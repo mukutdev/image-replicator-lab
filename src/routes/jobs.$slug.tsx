@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import {
   ArrowRight,
@@ -68,7 +69,7 @@ function JobNotFound() {
 
 const matchReasons = ["3 years retail experience", "Lives 5 miles away", "Salary expectation fits"];
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="border-t border-border pt-8 first:border-0 first:pt-0">
       <h2 className="text-xl font-semibold text-ink">{title}</h2>

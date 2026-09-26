@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { SlidersHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -69,7 +70,7 @@ interface FilterPanelProps {
 
 type ListKey = "categories" | "locations" | "jobTypes" | "workModes";
 
-function Group({ title, children, first }: { title: string; children: React.ReactNode; first?: boolean }) {
+function Group({ title, children, first }: { title: string; children: ReactNode; first?: boolean }) {
   return (
     <div>
       {first ? null : <Separator className="mb-5" />}
