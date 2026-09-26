@@ -35,9 +35,9 @@ import { Route as EmployerIndexRouteImport } from './routes/employer.index'
 import { Route as EmployerBillingRouteImport } from './routes/employer.billing'
 import { Route as EmployerCandidatesRouteImport } from './routes/employer.candidates'
 import { Route as EmployerCompanyRouteImport } from './routes/employer.company'
+import { Route as EmployerMatchesRouteImport } from './routes/employer.matches'
 import { Route as EmployerMessagesRouteImport } from './routes/employer.messages'
 import { Route as EmployerRecruitRouteImport } from './routes/employer.recruit'
-import { Route as EmployerSearchRouteImport } from './routes/employer.search'
 import { Route as JobsIndexRouteImport } from './routes/jobs.index'
 import { Route as JobsSlugRouteImport } from './routes/jobs.$slug'
 import { Route as EmployerJobsIndexRouteImport } from './routes/employer.jobs.index'
@@ -173,6 +173,11 @@ const EmployerCompanyRoute = EmployerCompanyRouteImport.update({
   path: '/company',
   getParentRoute: () => EmployerRoute,
 } as any)
+const EmployerMatchesRoute = EmployerMatchesRouteImport.update({
+  id: '/matches',
+  path: '/matches',
+  getParentRoute: () => EmployerRoute,
+} as any)
 const EmployerMessagesRoute = EmployerMessagesRouteImport.update({
   id: '/messages',
   path: '/messages',
@@ -181,11 +186,6 @@ const EmployerMessagesRoute = EmployerMessagesRouteImport.update({
 const EmployerRecruitRoute = EmployerRecruitRouteImport.update({
   id: '/recruit',
   path: '/recruit',
-  getParentRoute: () => EmployerRoute,
-} as any)
-const EmployerSearchRoute = EmployerSearchRouteImport.update({
-  id: '/search',
-  path: '/search',
   getParentRoute: () => EmployerRoute,
 } as any)
 const JobsIndexRoute = JobsIndexRouteImport.update({
@@ -233,9 +233,9 @@ export interface FileRoutesByFullPath {
   '/employer/billing': typeof EmployerBillingRoute
   '/employer/candidates': typeof EmployerCandidatesRoute
   '/employer/company': typeof EmployerCompanyRoute
+  '/employer/matches': typeof EmployerMatchesRoute
   '/employer/messages': typeof EmployerMessagesRoute
   '/employer/recruit': typeof EmployerRecruitRoute
-  '/employer/search': typeof EmployerSearchRoute
   '/jobs/$slug': typeof JobsSlugRoute
   '/admin/': typeof AdminIndexRoute
   '/candidate/': typeof CandidateIndexRoute
@@ -264,9 +264,9 @@ export interface FileRoutesByTo {
   '/employer/billing': typeof EmployerBillingRoute
   '/employer/candidates': typeof EmployerCandidatesRoute
   '/employer/company': typeof EmployerCompanyRoute
+  '/employer/matches': typeof EmployerMatchesRoute
   '/employer/messages': typeof EmployerMessagesRoute
   '/employer/recruit': typeof EmployerRecruitRoute
-  '/employer/search': typeof EmployerSearchRoute
   '/jobs/$slug': typeof JobsSlugRoute
   '/admin': typeof AdminIndexRoute
   '/candidate': typeof CandidateIndexRoute
@@ -300,9 +300,9 @@ export interface FileRoutesById {
   '/employer/billing': typeof EmployerBillingRoute
   '/employer/candidates': typeof EmployerCandidatesRoute
   '/employer/company': typeof EmployerCompanyRoute
+  '/employer/matches': typeof EmployerMatchesRoute
   '/employer/messages': typeof EmployerMessagesRoute
   '/employer/recruit': typeof EmployerRecruitRoute
-  '/employer/search': typeof EmployerSearchRoute
   '/jobs/$slug': typeof JobsSlugRoute
   '/admin/': typeof AdminIndexRoute
   '/candidate/': typeof CandidateIndexRoute
@@ -337,9 +337,9 @@ export interface FileRouteTypes {
     | '/employer/billing'
     | '/employer/candidates'
     | '/employer/company'
+    | '/employer/matches'
     | '/employer/messages'
     | '/employer/recruit'
-    | '/employer/search'
     | '/jobs/$slug'
     | '/admin/'
     | '/candidate/'
@@ -368,9 +368,9 @@ export interface FileRouteTypes {
     | '/employer/billing'
     | '/employer/candidates'
     | '/employer/company'
+    | '/employer/matches'
     | '/employer/messages'
     | '/employer/recruit'
-    | '/employer/search'
     | '/jobs/$slug'
     | '/admin'
     | '/candidate'
@@ -403,9 +403,9 @@ export interface FileRouteTypes {
     | '/employer/billing'
     | '/employer/candidates'
     | '/employer/company'
+    | '/employer/matches'
     | '/employer/messages'
     | '/employer/recruit'
-    | '/employer/search'
     | '/jobs/$slug'
     | '/admin/'
     | '/candidate/'
@@ -611,6 +611,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EmployerCompanyRouteImport
       parentRoute: typeof EmployerRoute
     }
+    '/employer/matches': {
+      id: '/employer/matches'
+      path: '/matches'
+      fullPath: '/employer/matches'
+      preLoaderRoute: typeof EmployerMatchesRouteImport
+      parentRoute: typeof EmployerRoute
+    }
     '/employer/messages': {
       id: '/employer/messages'
       path: '/messages'
@@ -623,13 +630,6 @@ declare module '@tanstack/react-router' {
       path: '/recruit'
       fullPath: '/employer/recruit'
       preLoaderRoute: typeof EmployerRecruitRouteImport
-      parentRoute: typeof EmployerRoute
-    }
-    '/employer/search': {
-      id: '/employer/search'
-      path: '/search'
-      fullPath: '/employer/search'
-      preLoaderRoute: typeof EmployerSearchRouteImport
       parentRoute: typeof EmployerRoute
     }
     '/jobs/': {
@@ -711,9 +711,9 @@ interface EmployerRouteChildren {
   EmployerBillingRoute: typeof EmployerBillingRoute
   EmployerCandidatesRoute: typeof EmployerCandidatesRoute
   EmployerCompanyRoute: typeof EmployerCompanyRoute
+  EmployerMatchesRoute: typeof EmployerMatchesRoute
   EmployerMessagesRoute: typeof EmployerMessagesRoute
   EmployerRecruitRoute: typeof EmployerRecruitRoute
-  EmployerSearchRoute: typeof EmployerSearchRoute
   EmployerIndexRoute: typeof EmployerIndexRoute
   EmployerJobsNewRoute: typeof EmployerJobsNewRoute
   EmployerJobsIndexRoute: typeof EmployerJobsIndexRoute
@@ -723,9 +723,9 @@ const EmployerRouteChildren: EmployerRouteChildren = {
   EmployerBillingRoute: EmployerBillingRoute,
   EmployerCandidatesRoute: EmployerCandidatesRoute,
   EmployerCompanyRoute: EmployerCompanyRoute,
+  EmployerMatchesRoute: EmployerMatchesRoute,
   EmployerMessagesRoute: EmployerMessagesRoute,
   EmployerRecruitRoute: EmployerRecruitRoute,
-  EmployerSearchRoute: EmployerSearchRoute,
   EmployerIndexRoute: EmployerIndexRoute,
   EmployerJobsNewRoute: EmployerJobsNewRoute,
   EmployerJobsIndexRoute: EmployerJobsIndexRoute,

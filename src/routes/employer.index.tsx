@@ -105,7 +105,7 @@ function EmployerDashboard() {
                     {j.active} actively looking
                   </p>
                 </div>
-                <Link to="/employer/candidates" className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-primary hover:text-primary-hover">
+                <Link to="/employer/matches" className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-primary hover:text-primary-hover">
                   View all matches <ArrowRight className="size-4" aria-hidden />
                 </Link>
               </header>

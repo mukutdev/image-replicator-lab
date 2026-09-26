@@ -14,8 +14,8 @@ import { DashboardLayout, type DashboardNavItem } from "@/components/layout/Dash
 const navItems: DashboardNavItem[] = [
   { to: "/employer", label: "Dashboard", icon: LayoutDashboard },
   { to: "/employer/jobs", label: "Your jobs", icon: Briefcase },
-  { to: "/employer/candidates", label: "AI candidate matches", icon: Sparkles },
-  { to: "/employer/search", label: "Search candidates", icon: Search },
+  { to: "/employer/matches", label: "AI candidate matches", icon: Sparkles },
+  { to: "/employer/candidates", label: "Search candidates", icon: Search },
   { to: "/employer/messages", label: "Messages", icon: MessageSquare },
   { to: "/employer/recruit", label: "Recruit", icon: Megaphone },
   { to: "/employer/company", label: "Company profile", icon: Building2 },

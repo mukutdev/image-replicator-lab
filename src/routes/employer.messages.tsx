@@ -1,45 +1,33 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { MessageSquare } from "lucide-react";
-import { EmptyState, PageHeader } from "@/components/jobsanytime";
-import { candidateById, conversations } from "@/mocks";
+import { MessagesInbox } from "@/components/jobsanytime/MessagesInbox";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { pageHead } from "@/lib/seo";
+import { employerConversations } from "@/mocks";
 
 export const Route = createFileRoute("/employer/messages")({
-  head: () => ({
-    meta: [
-      { title: "Messages — JobsAnytime for employers" },
-      { name: "description", content: "Conversations with candidates in your hiring pipeline." },
-      { property: "og:title", content: "Messages — JobsAnytime for employers" },
-      { property: "og:description", content: "Keep candidate conversations in one place." },
-    ],
-  }),
+  head: () => pageHead("Messages", "Talk with candidates about your open jobs."),
   component: EmployerMessages,
 });
 
 function EmployerMessages() {
   return (
-    <div className="space-y-6">
-      <PageHeader title="Messages" description="Candidate conversations tied to your job posts." />
-      {conversations.length ? (
-        <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-surface">
-          {conversations.map((conv) => (
-            <li key={conv.id} className="flex items-center justify-between gap-4 p-4">
-              <div className="min-w-0">
-                <p className="truncate font-semibold text-ink">
-                  {candidateById(conv.candidate_id)?.full_name}
-                </p>
-                <p className="truncate text-sm text-muted-foreground">{conv.subject}</p>
-              </div>
-              {conv.unread_count > 0 ? (
-                <span className="nums rounded-full bg-primary px-2 py-0.5 text-xs font-semibold text-primary-foreground">
-                  {conv.unread_count}
-                </span>
-              ) : null}
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <EmptyState icon={MessageSquare} title="No messages yet" />
-      )}
-    </div>
+    <MessagesInbox
+      initial={employerConversations.map((c) => ({
+        id: c.id,
+        name: c.candidate_name,
+        subtitle: c.job_title,
+        detail: `Candidate · ${c.job_title}`,
+        avatar: (
+          <Avatar className="size-10 shrink-0">
+            <AvatarFallback className="bg-ink text-xs font-semibold text-ink-foreground">
+              {c.candidate_name.split(" ").map((p) => p[0]).join("")}
+            </AvatarFallback>
+          </Avatar>
+        ),
+        unread: c.unread,
+        last_time: c.last_time,
+        messages: c.messages.map((m) => ({ id: m.id, mine: m.from === "me", body: m.body, time: m.time })),
+      }))}
+    />
   );
 }

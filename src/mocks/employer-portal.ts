@@ -85,3 +85,164 @@ export const employerRecentApplications: { id: string; name: string; job: string
   { id: "ea4", name: "Avi Klein", job: "Delivery Driver", applied: "Yesterday", status: "interview", label: "Interview" },
   { id: "ea5", name: "Chaim Gold", job: "Warehouse Associate", applied: "2 days ago", status: "rejected", label: "Rejected" },
 ];
+
+/* ---------- Jobs ---------- */
+export type EmployerJobStatus = "active" | "paused" | "closed" | "draft";
+
+export interface EmployerJob {
+  id: string;
+  title: string;
+  location: string;
+  job_type: string;
+  status: EmployerJobStatus;
+  applications: number;
+  matches: number;
+  views: number;
+  boosted: boolean;
+  posted: string;
+}
+
+export const employerJobs: EmployerJob[] = [
+  { id: "ej_01", title: "Showroom Salesperson", location: "Lakewood, NJ", job_type: "Full-time", status: "active", applications: 14, matches: 23, views: 412, boosted: true, posted: "Sep 18" },
+  { id: "ej_02", title: "Warehouse Associate", location: "Lakewood, NJ", job_type: "Full-time", status: "active", applications: 9, matches: 17, views: 268, boosted: false, posted: "Sep 20" },
+  { id: "ej_03", title: "Office Administrator", location: "Lakewood, NJ", job_type: "Part-time", status: "active", applications: 8, matches: 29, views: 301, boosted: true, posted: "Sep 21" },
+  { id: "ej_04", title: "Delivery Driver", location: "Lakewood, NJ", job_type: "Full-time", status: "active", applications: 6, matches: 12, views: 190, boosted: false, posted: "Sep 23" },
+  { id: "ej_05", title: "Interior Design Consultant", location: "Lakewood, NJ", job_type: "Contract", status: "paused", applications: 3, matches: 7, views: 88, boosted: false, posted: "Sep 02" },
+  { id: "ej_06", title: "Seasonal Stock Helper", location: "Toms River, NJ", job_type: "Temporary", status: "closed", applications: 21, matches: 15, views: 530, boosted: false, posted: "Aug 10" },
+  { id: "ej_07", title: "Bookkeeper", location: "Lakewood, NJ", job_type: "Part-time", status: "draft", applications: 0, matches: 0, views: 0, boosted: false, posted: "—" },
+];
+
+/* ---------- Candidate pool (matches + search) ---------- */
+export interface PoolCandidate extends MatchedCandidate {
+  job_id: string;
+  experience_years: number;
+  availability: "Immediately" | "2 weeks" | "1 month";
+  job_type: string;
+  skills: string[];
+  summary: string;
+  history: { role: string; company: string; years: string }[];
+  email: string;
+  phone: string;
+  opted_in: boolean;
+}
+
+const extra: Record<string, Omit<PoolCandidate, keyof MatchedCandidate | "job_id">> = {};
+function mk(c: MatchedCandidate, exp: number, availability: PoolCandidate["availability"], job_type: string, skills: string[], prev: string, opted_in = true) {
+  extra[c.id] = {
+    experience_years: exp,
+    availability,
+    job_type,
+    skills,
+    summary: `${c.current_title} with ${exp} years of experience in the Lakewood area. Reliable, customer-focused and ready to grow with a local team.`,
+    history: [
+      { role: c.current_title, company: prev, years: `${2026 - Math.min(exp, 3)} – Present` },
+      { role: "Associate", company: "Ocean County Retail", years: `${2026 - exp} – ${2026 - Math.min(exp, 3)}` },
+    ],
+    email: `${c.name.split(" ")[0]!.toLowerCase()}@example.com`,
+    phone: "+1 (732) 555-01" + String(10 + Object.keys(extra).length),
+    opted_in,
+  };
+}
+
+export const candidatePool: PoolCandidate[] = (() => {
+  const all: PoolCandidate[] = [];
+  const meta: [number, PoolCandidate["availability"], string, string[], string, boolean?][] = [
+    [5, "Immediately", "Full-time", ["Furniture sales", "Upselling", "POS"], "Ashley HomeStore"],
+    [3, "2 weeks", "Full-time", ["Showroom sales", "CRM", "Customer service"], "Raymour & Flanigan"],
+    [4, "Immediately", "Part-time", ["Customer service", "Phones", "Returns"], "Target", false],
+    [6, "Immediately", "Full-time", ["Forklift", "Inventory", "Loading"], "Home Depot"],
+    [2, "2 weeks", "Full-time", ["Inventory systems", "Receiving", "Stocking"], "Costco"],
+    [3, "1 month", "Full-time", ["Heavy lifting", "Assembly", "Delivery"], "IKEA"],
+    [8, "2 weeks", "Part-time", ["QuickBooks", "Scheduling", "Payroll"], "Lakewood Dental"],
+    [4, "Immediately", "Part-time", ["Scheduling", "Excel", "Filing"], "BCHS Lakewood"],
+    [2, "1 month", "Full-time", ["Phones", "Front desk", "Excel"], "Monmouth Medical", false],
+    [7, "Immediately", "Full-time", ["CDL-B", "Furniture delivery", "Route planning"], "Bob's Discount Furniture"],
+    [3, "2 weeks", "Full-time", ["Route planning", "Customer handoff"], "FedEx"],
+    [1, "Immediately", "Temporary", ["Driving", "Loading"], "Amazon Flex"],
+  ];
+  employerJobMatches.forEach((j) =>
+    j.top.forEach((c) => {
+      const m = meta[all.length]!;
+      mk(c, m[0], m[1], m[2], m[3], m[4], m[5] ?? true);
+      all.push({ ...c, job_id: j.job_id, ...extra[c.id]! });
+    }),
+  );
+  return all;
+})();
+
+/* ---------- Employer conversations ---------- */
+export interface EmployerConversation {
+  id: string;
+  candidate_name: string;
+  job_title: string;
+  unread: number;
+  last_time: string;
+  messages: { id: string; from: "me" | "them"; body: string; time: string }[];
+}
+
+export const employerConversations: EmployerConversation[] = [
+  { id: "ec1", candidate_name: "Sarah Lieberman", job_title: "Showroom Salesperson", unread: 1, last_time: "9:42 AM", messages: [
+    { id: "1", from: "me", body: "Hi Sarah, your furniture sales background is a great fit. Can you come in for a showroom visit?", time: "Yesterday" },
+    { id: "2", from: "them", body: "Thank you! I'm free Wednesday or Thursday afternoon.", time: "9:42 AM" },
+  ] },
+  { id: "ec2", candidate_name: "David Rosen", job_title: "Warehouse Associate", unread: 0, last_time: "Mon", messages: [
+    { id: "1", from: "me", body: "Hi David, are you still available for early shifts?", time: "Mon" },
+    { id: "2", from: "them", body: "Yes, 6 AM starts work well for me.", time: "Mon" },
+  ] },
+  { id: "ec3", candidate_name: "Miriam Stein", job_title: "Office Administrator", unread: 2, last_time: "Sep 24", messages: [
+    { id: "1", from: "them", body: "Hello, I saw the office role. Is it flexible on hours?", time: "Sep 24" },
+    { id: "2", from: "them", body: "I can do mornings 9–2.", time: "Sep 24" },
+  ] },
+];
+
+/* ---------- Recruit campaign ---------- */
+export const campaignStats = { found: 40, contacted: 12, replied: 3 };
+export const campaignCandidates: { name: string; title: string; score: number; status: "Replied" | "Contacted" | "Queued" | "Not interested" }[] = [
+  { name: "Sarah Lieberman", title: "Retail Sales Lead", score: 95, status: "Replied" },
+  { name: "Moshe Katz", title: "Sales Associate", score: 91, status: "Replied" },
+  { name: "Tova Green", title: "Store Associate", score: 88, status: "Contacted" },
+  { name: "Yael Cohen", title: "Showroom Assistant", score: 86, status: "Contacted" },
+  { name: "Ari Brenner", title: "Sales Rep", score: 84, status: "Not interested" },
+  { name: "Rivka Adler", title: "Retail Associate", score: 82, status: "Queued" },
+];
+
+/* ---------- Billing ---------- */
+export interface EmployerPlan {
+  id: string;
+  name: string;
+  price: number;
+  tagline: string;
+}
+export const employerPlans: EmployerPlan[] = [
+  { id: "basic", name: "Basic", price: 49, tagline: "For occasional hiring" },
+  { id: "pro", name: "Pro", price: 199, tagline: "For growing teams" },
+  { id: "recruit", name: "Recruit", price: 499, tagline: "AI recruits for you" },
+];
+export const planFeatures: { label: string; values: [string | boolean, string | boolean, string | boolean] }[] = [
+  { label: "Active job posts", values: ["2", "10", "Unlimited"] },
+  { label: "AI candidate matches", values: [true, true, true] },
+  { label: "Candidate contacts / month", values: ["10", "100", "Unlimited"] },
+  { label: "Resume database search", values: [true, true, true] },
+  { label: "See contact details", values: [false, true, true] },
+  { label: "Featured boosts / month", values: ["0", "2", "5"] },
+  { label: "AI outreach campaigns", values: [false, false, true] },
+  { label: "Dedicated hiring advisor", values: [false, false, true] },
+];
+export const invoices = [
+  { id: "INV-2026-009", date: "Sep 1, 2026", amount: 49, status: "Paid" },
+  { id: "INV-2026-008", date: "Aug 1, 2026", amount: 49, status: "Paid" },
+  { id: "INV-2026-007", date: "Jul 1, 2026", amount: 49, status: "Paid" },
+  { id: "INV-2026-006", date: "Jun 12, 2026", amount: 29, status: "Paid" },
+];
+
+/* ---------- Company profile ---------- */
+export const employerCompany = {
+  name: "Lakewood Home Furnishings",
+  tagline: "Family-owned furniture showroom since 1998",
+  industry: "Retail · Home furnishings",
+  size: "50–100 employees",
+  location: "Lakewood, NJ",
+  website: "lakewoodhomefurnishings.com",
+  about:
+    "We're a family-run furniture showroom serving Ocean County for over 25 years. Our team of designers, sales staff and delivery crews helps local families furnish their homes with quality pieces at fair prices.",
+};
