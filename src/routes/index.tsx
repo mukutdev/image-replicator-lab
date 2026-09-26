@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import type { ReactNode } from "react";
 import {
   ArrowRight,
   BadgeCheck,
@@ -16,8 +17,6 @@ import {
   Sparkles,
   Truck,
   UserPlus,
-  Users,
-  Zap,
   ArrowUpRight,
   Cpu,
   ScanSearch,
@@ -435,7 +434,7 @@ function Home() {
   );
 }
 
-function SectionTag({ children, dark = false }: { children: React.ReactNode; dark?: boolean }) {
+function SectionTag({ children, dark = false }: { children: ReactNode; dark?: boolean }) {
   return (
     <span
       className={`inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.16em] ${dark ? "text-accent-cyan" : "text-primary"}`}
