@@ -123,7 +123,7 @@ function CandidateDashboard() {
             <h2 className="text-xl font-semibold text-ink">Jobs for you</h2>
             <p className="text-sm text-muted-foreground">Ranked by how well they fit your profile.</p>
           </div>
-          <Link to="/candidate/matches" className="inline-flex items-center gap-1 text-sm font-semibold text-primary hover:text-primary-hover">
+          <Link to="/candidate/matches" className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-sm font-semibold text-primary hover:text-primary-hover">
             See all matches <ArrowRight className="size-4" aria-hidden />
           </Link>
         </div>
@@ -137,14 +137,14 @@ function CandidateDashboard() {
                 <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{label}</p>
                 <div className="grid gap-4 md:grid-cols-2">
                   {items.map((m) => (
-                    <article key={m.id} className="flex flex-col rounded-xl border border-border bg-surface p-5 transition-shadow hover:shadow-md">
-                      <div className="flex items-start gap-3">
+                    <article key={m.id} className="flex min-w-0 flex-col rounded-xl border border-border bg-surface p-5 transition-shadow hover:shadow-md">
+                      <div className="flex flex-wrap items-start gap-3">
                         <CompanyLogo id={m.companyId} size="md" />
                         <div className="min-w-0 flex-1">
                           <h3 className="truncate text-base font-semibold text-ink">{m.title}</h3>
                           <p className="truncate text-sm text-muted-foreground">{m.company}</p>
                         </div>
-                        <MatchBadge tier={m.tier} score={m.score} reasons={m.reasons} />
+                        <MatchBadge tier={m.tier} score={m.score} reasons={m.reasons} className="shrink-0" />
                       </div>
                       <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-foreground">
                         <span className="inline-flex items-center gap-1"><MapPin className="size-4 text-muted-foreground" aria-hidden />{m.location}</span>
