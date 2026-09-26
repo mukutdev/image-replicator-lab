@@ -1,29 +1,120 @@
+import { useState, type ReactNode } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { CandidateCard, PageHeader } from "@/components/jobsanytime";
-import { candidateById } from "@/mocks";
+import { Eye, EyeOff } from "lucide-react";
+import { toast } from "sonner";
+import { z } from "zod";
+import { ChoiceChip, PageHeader, toggleIn } from "@/components/jobsanytime";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
+import { Textarea } from "@/components/ui/textarea";
+import { pageHead } from "@/lib/seo";
+import { alertCategories, currentCandidate } from "@/mocks";
 
 export const Route = createFileRoute("/candidate/profile")({
-  head: () => ({
-    meta: [
-      { title: "My profile — JobsAnytime" },
-      { name: "description", content: "The profile employers see when you are matched to a role." },
-      { property: "og:title", content: "My profile — JobsAnytime" },
-      { property: "og:description", content: "Keep your skills and preferences current." },
-    ],
-  }),
-  component: CandidateProfile,
+  head: () => pageHead("Your profile", "Personal details, work preferences and privacy settings."),
+  component: ProfilePage,
 });
 
-function CandidateProfile() {
-  const candidate = candidateById("cand_01");
+const schema = z.object({
+  name: z.string().trim().min(1, "Name is required").max(80),
+  email: z.string().trim().email("Enter a valid email").max(120),
+  phone: z.string().trim().max(30),
+  city: z.string().trim().max(60),
+  headline: z.string().trim().max(120),
+});
+
+function ProfilePage() {
+  const [form, setForm] = useState({
+    name: currentCandidate.full_name, email: currentCandidate.email, phone: currentCandidate.phone,
+    city: `${currentCandidate.city}, ${currentCandidate.state}`, headline: currentCandidate.headline,
+  });
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [roles, setRoles] = useState(["Retail", "Operations"]);
+  const [modes, setModes] = useState(["On-site", "Hybrid"]);
+  const [salMin, setSalMin] = useState("");
+  const [salMax, setSalMax] = useState("");
+  const [visible, setVisible] = useState(true);
+
+  const save = () => {
+    const r = schema.safeParse(form);
+    if (!r.success) {
+      setErrors(Object.fromEntries(r.error.issues.map((i) => [String(i.path[0]), i.message])));
+      return;
+    }
+    setErrors({});
+    toast.success("Profile saved");
+  };
+
+  const f = (k: keyof typeof form, label: string, type = "text") => (
+    <div className="space-y-1.5">
+      <Label htmlFor={k}>{label}</Label>
+      <Input id={k} type={type} value={form[k]} onChange={(e) => setForm({ ...form, [k]: e.target.value })} aria-invalid={!!errors[k]} />
+      {errors[k] ? <p className="text-xs text-destructive">{errors[k]}</p> : null}
+    </div>
+  );
 
   return (
-    <div className="space-y-6">
-      <PageHeader title="My profile" description="This is how employers see you in match results." />
-      {candidate ? <CandidateCard candidate={candidate} className="max-w-2xl" /> : null}
-      <p className="rounded-xl border border-dashed border-border bg-surface p-4 text-sm text-muted-foreground">
-        Profile editing arrives in the next step.
-      </p>
+    <div className="mx-auto max-w-3xl space-y-6">
+      <PageHeader title="Your profile" description="The better we know you, the better your matches." />
+
+      <Card title="Personal details">
+        <div className="grid gap-4 sm:grid-cols-2">
+          {f("name", "Full name")}
+          {f("email", "Email", "email")}
+          {f("phone", "Phone", "tel")}
+          {f("city", "City")}
+        </div>
+        <div className="mt-4 space-y-1.5">
+          <Label htmlFor="headline">Headline</Label>
+          <Textarea id="headline" rows={2} maxLength={120} value={form.headline} onChange={(e) => setForm({ ...form, headline: e.target.value })} />
+        </div>
+      </Card>
+
+      <Card title="Work preferences">
+        <div className="space-y-5">
+          <div className="space-y-2">
+            <Label>Roles you want</Label>
+            <div className="flex flex-wrap gap-2">{alertCategories.slice(0, 8).map((c) => <ChoiceChip key={c} label={c} selected={roles.includes(c)} onToggle={() => setRoles(toggleIn(roles, c))} />)}</div>
+          </div>
+          <div className="space-y-2">
+            <Label>Work mode</Label>
+            <div className="flex flex-wrap gap-2">{["On-site", "Hybrid", "Remote"].map((c) => <ChoiceChip key={c} label={c} selected={modes.includes(c)} onToggle={() => setModes(toggleIn(modes, c))} />)}</div>
+          </div>
+          <div className="space-y-2">
+            <Label>Salary expectations (per year)</Label>
+            <div className="flex items-center gap-2">
+              <Input inputMode="numeric" placeholder="Min, e.g. 55,000" value={salMin} onChange={(e) => setSalMin(e.target.value.replace(/[^\d,]/g, "").slice(0, 9))} />
+              <span className="text-muted-foreground">–</span>
+              <Input inputMode="numeric" placeholder="Max, e.g. 70,000" value={salMax} onChange={(e) => setSalMax(e.target.value.replace(/[^\d,]/g, "").slice(0, 9))} />
+            </div>
+            {!salMin ? <p className="text-xs text-muted-foreground">Adding this raises your profile strength to 85%.</p> : null}
+          </div>
+        </div>
+      </Card>
+
+      <Card title="Privacy">
+        <div className="flex items-start gap-3">
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-muted text-ink">{visible ? <Eye className="size-4" /> : <EyeOff className="size-4" />}</span>
+          <div className="flex-1">
+            <Label htmlFor="visible" className="text-sm font-semibold text-ink">Let employers find my profile</Label>
+            <p className="text-sm text-muted-foreground">{visible ? "Verified employers can see your profile and invite you to apply." : "Only employers you apply to can see your profile."}</p>
+          </div>
+          <Switch id="visible" checked={visible} onCheckedChange={setVisible} />
+        </div>
+      </Card>
+
+      <div className="flex justify-end"><Button size="lg" onClick={save}>Save profile</Button></div>
     </div>
+  );
+}
+
+function Card({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="rounded-xl border border-border bg-surface p-5">
+      <h2 className="mb-4 text-base font-semibold text-ink">{title}</h2>
+      {children}
+    </section>
   );
 }

@@ -1,31 +1,61 @@
+import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { JobCard, PageHeader } from "@/components/jobsanytime";
-import { jobById, matchesForCandidate } from "@/mocks";
+import { Sparkles } from "lucide-react";
+import { EmptyState, JobCard, PageHeader } from "@/components/jobsanytime";
+import { cn } from "@/lib/utils";
+import { pageHead } from "@/lib/seo";
+import { candidateMatches, jobById, type MatchTier } from "@/mocks";
 
 export const Route = createFileRoute("/candidate/matches")({
-  head: () => ({
-    meta: [
-      { title: "My matches — JobsAnytime" },
-      { name: "description", content: "Roles matched to your experience, with the reasons why." },
-      { property: "og:title", content: "My matches — JobsAnytime" },
-      { property: "og:description", content: "See why each role was matched to you." },
-    ],
-  }),
-  component: CandidateMatches,
+  head: () => pageHead("Jobs for you", "Every job matched to your profile, ranked by fit."),
+  component: MatchesPage,
 });
 
-function CandidateMatches() {
-  const matches = matchesForCandidate("cand_01");
+const tabs: { value: MatchTier | "all"; label: string }[] = [
+  { value: "all", label: "All" },
+  { value: "strong", label: "Strong" },
+  { value: "good", label: "Good" },
+  { value: "potential", label: "Potential" },
+];
+
+function MatchesPage() {
+  const [tier, setTier] = useState<MatchTier | "all">("all");
+  const list = candidateMatches.filter((m) => tier === "all" || m.tier === tier);
 
   return (
-    <div className="space-y-6">
-      <PageHeader title="My matches" description="Ranked by how closely each role fits your profile." />
-      <div className="grid gap-4 xl:grid-cols-2">
-        {matches.map((match) => {
-          const job = jobById(match.job_id);
-          return job ? <JobCard key={match.id} job={job} match={match} /> : null;
+    <div className="mx-auto max-w-5xl space-y-6">
+      <PageHeader title="Jobs for you" description="Ranked by how well each job fits your experience, location and salary." />
+      <div role="tablist" className="flex gap-1 overflow-x-auto border-b border-border">
+        {tabs.map((t) => {
+          const count = t.value === "all" ? candidateMatches.length : candidateMatches.filter((m) => m.tier === t.value).length;
+          const active = tier === t.value;
+          return (
+            <button
+              key={t.value}
+              role="tab"
+              aria-selected={active}
+              onClick={() => setTier(t.value)}
+              className={cn(
+                "-mb-px flex items-center gap-2 whitespace-nowrap border-b-2 px-4 py-2.5 text-sm font-medium transition-colors",
+                active ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:text-ink",
+              )}
+            >
+              {t.label}
+              <span className="nums rounded-full bg-muted px-2 text-xs text-muted-foreground">{count}</span>
+            </button>
+          );
         })}
       </div>
+      {list.length ? (
+        <div className="space-y-3">
+          {list.map((m) => {
+            const job = jobById(m.job_id);
+            return job ? <JobCard key={m.id} job={job} match={m} /> : null;
+          })}
+        </div>
+      ) : (
+        <EmptyState icon={Sparkles} title="No matches in this group yet" description="We'll add jobs here as soon as they fit you." />
+      )}
     </div>
   );
 }
