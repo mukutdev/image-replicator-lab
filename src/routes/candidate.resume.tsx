@@ -1,25 +1,350 @@
+import { useRef, useState, type ReactNode } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { PageHeader } from "@/components/jobsanytime";
+import { Check, Download, FileText, Loader2, Plus, Sparkles, Trash2, UploadCloud, X } from "lucide-react";
+import { toast } from "sonner";
+import { ChoiceChip, PageHeader } from "@/components/jobsanytime";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { cn } from "@/lib/utils";
+import { pageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/candidate/resume")({
-  head: () => ({
-    meta: [
-      { title: "Resume — JobsAnytime" },
-      { name: "description", content: "Upload and manage the resume employers see." },
-      { property: "og:title", content: "Resume — JobsAnytime" },
-      { property: "og:description", content: "Upload and manage the resume employers see." },
-    ],
-  }),
+  head: () => pageHead("Resume", "Upload your resume or build one step by step with AI help."),
   component: ResumePage,
 });
 
 function ResumePage() {
   return (
-    <div className="space-y-6">
-      <PageHeader title="Resume" description="Upload and manage the resume employers see." />
-      <p className="rounded-xl border border-dashed border-border bg-surface p-4 text-sm text-muted-foreground">
-        This page arrives in a later step.
-      </p>
+    <div className="mx-auto max-w-6xl space-y-6">
+      <PageHeader title="Resume" description="Employers see this when you apply. Keep it current for better matches." />
+      <Tabs defaultValue="upload">
+        <TabsList className="h-11">
+          <TabsTrigger value="upload" className="px-4 py-2"><UploadCloud className="mr-2 size-4" />Upload resume</TabsTrigger>
+          <TabsTrigger value="builder" className="px-4 py-2"><Sparkles className="mr-2 size-4" />AI Resume Builder</TabsTrigger>
+        </TabsList>
+        <TabsContent value="upload" className="mt-6"><UploadTab /></TabsContent>
+        <TabsContent value="builder" className="mt-6"><BuilderTab /></TabsContent>
+      </Tabs>
+    </div>
+  );
+}
+
+/* ---------------- Upload tab ---------------- */
+
+const initialExtracted = {
+  experience: [
+    { role: "Store Supervisor", company: "Lakewood Home Goods", years: "2021 – Present" },
+    { role: "Sales Associate", company: "Brick Township Outlet", years: "2018 – 2021" },
+  ],
+  skills: ["Retail sales", "Team leadership", "Inventory", "POS systems", "Customer service", "Excel"],
+  education: [{ school: "Ocean County College", degree: "A.A. Business Administration", years: "2016 – 2018" }],
+};
+
+function UploadTab() {
+  const [file, setFile] = useState<string | null>("Mukut_Resume_2026.pdf");
+  const [dragging, setDragging] = useState(false);
+  const [data, setData] = useState(initialExtracted);
+  const [newSkill, setNewSkill] = useState("");
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  const accept = (f: File | undefined) => {
+    if (!f) return;
+    setFile(f.name);
+    toast.success("Resume uploaded. We pulled out your details below.");
+  };
+
+  return (
+    <div className="grid gap-6 lg:grid-cols-[380px_1fr]">
+      <div className="space-y-4">
+        <div
+          onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
+          onDragLeave={() => setDragging(false)}
+          onDrop={(e) => { e.preventDefault(); setDragging(false); accept(e.dataTransfer.files[0]); }}
+          onClick={() => inputRef.current?.click()}
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) => e.key === "Enter" && inputRef.current?.click()}
+          className={cn(
+            "flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed bg-surface px-6 py-10 text-center transition-colors",
+            dragging ? "border-primary bg-primary/5" : "border-border hover:border-primary/50",
+          )}
+        >
+          <span className="flex size-12 items-center justify-center rounded-full bg-primary/10 text-primary"><UploadCloud className="size-6" /></span>
+          <p className="mt-4 font-semibold text-ink">Drag and drop your resume</p>
+          <p className="mt-1 text-sm text-muted-foreground">or click to browse · PDF or DOCX, up to 5 MB</p>
+          <input ref={inputRef} type="file" accept=".pdf,.doc,.docx" className="hidden" onChange={(e) => accept(e.target.files?.[0])} />
+        </div>
+        {file ? (
+          <div className="flex items-center gap-3 rounded-xl border border-border bg-surface p-4">
+            <FileText className="size-5 text-primary" />
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-semibold text-ink">{file}</p>
+              <p className="text-xs text-muted-foreground">Read by AI · details extracted</p>
+            </div>
+            <button type="button" aria-label="Remove file" onClick={() => setFile(null)} className="rounded-md p-1 text-muted-foreground hover:bg-muted hover:text-ink"><X className="size-4" /></button>
+          </div>
+        ) : null}
+      </div>
+
+      <div className="rounded-xl border border-border bg-surface">
+        <div className="flex items-center gap-2 border-b border-border px-5 py-4">
+          <Sparkles className="size-4 text-primary" />
+          <h2 className="text-base font-semibold text-ink">What we found in your resume</h2>
+          <span className="ml-auto text-xs text-muted-foreground">Edit anything that looks off</span>
+        </div>
+        <div className="space-y-6 p-5">
+          <FieldGroup title="Experience">
+            {data.experience.map((x, i) => (
+              <div key={i} className="grid gap-2 sm:grid-cols-3">
+                {(["role", "company", "years"] as const).map((k) => (
+                  <Input key={k} aria-label={k} value={x[k]} onChange={(e) => setData((d) => ({ ...d, experience: d.experience.map((y, j) => (j === i ? { ...y, [k]: e.target.value } : y)) }))} />
+                ))}
+              </div>
+            ))}
+          </FieldGroup>
+          <FieldGroup title="Skills">
+            <div className="flex flex-wrap gap-2">
+              {data.skills.map((s) => (
+                <span key={s} className="inline-flex items-center gap-1 rounded-full bg-muted px-3 py-1 text-sm text-ink">
+                  {s}
+                  <button type="button" aria-label={`Remove ${s}`} onClick={() => setData((d) => ({ ...d, skills: d.skills.filter((x) => x !== s) }))}><X className="size-3.5 text-muted-foreground hover:text-ink" /></button>
+                </span>
+              ))}
+            </div>
+            <form
+              className="flex gap-2"
+              onSubmit={(e) => {
+                e.preventDefault();
+                const v = newSkill.trim().slice(0, 40);
+                if (v && !data.skills.includes(v)) setData((d) => ({ ...d, skills: [...d.skills, v] }));
+                setNewSkill("");
+              }}
+            >
+              <Input placeholder="Add a skill" value={newSkill} maxLength={40} onChange={(e) => setNewSkill(e.target.value)} className="max-w-xs" />
+              <Button type="submit" variant="outline"><Plus className="size-4" />Add</Button>
+            </form>
+          </FieldGroup>
+          <FieldGroup title="Education">
+            {data.education.map((x, i) => (
+              <div key={i} className="grid gap-2 sm:grid-cols-3">
+                {(["school", "degree", "years"] as const).map((k) => (
+                  <Input key={k} aria-label={k} value={x[k]} onChange={(e) => setData((d) => ({ ...d, education: d.education.map((y, j) => (j === i ? { ...y, [k]: e.target.value } : y)) }))} />
+                ))}
+              </div>
+            ))}
+          </FieldGroup>
+          <div className="flex justify-end border-t border-border pt-5">
+            <Button onClick={() => toast.success("Resume details saved")}>Save details</Button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function FieldGroup({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="space-y-3">
+      <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{title}</h3>
+      {children}
+    </section>
+  );
+}
+
+/* ---------------- Builder tab ---------------- */
+
+const steps = ["Personal info", "Experience", "Education", "Skills", "Summary"] as const;
+
+interface ResumeDraft {
+  name: string; email: string; phone: string; city: string;
+  jobs: { role: string; company: string; years: string; details: string }[];
+  school: string; degree: string; eduYears: string;
+  skills: string[];
+  summary: string;
+}
+
+const draftInit: ResumeDraft = {
+  name: "Mukut", email: "mukut@example.com", phone: "+1 (732) 555-0142", city: "Lakewood, NJ",
+  jobs: [{ role: "Store Supervisor", company: "Lakewood Home Goods", years: "2021 – Present", details: "Ran the floor and helped customers. Did inventory." }],
+  school: "Ocean County College", degree: "A.A. Business Administration", eduYears: "2016 – 2018",
+  skills: ["Retail sales", "Team leadership", "Inventory"],
+  summary: "Retail worker looking for a new job.",
+};
+
+const improved: Record<string, string> = {
+  details: "Led a team of 6 associates across a 12,000 sq ft store, lifting weekly sales 18% through better floor coverage. Owned monthly inventory counts with 99% accuracy.",
+  summary: "Retail supervisor with 7+ years of experience leading teams, driving sales and keeping inventory accurate. Known for calm, customer-first service and training new staff quickly. Looking for an operations or store management role in the tristate area.",
+};
+
+const skillIdeas = ["Retail sales", "Team leadership", "Inventory", "Scheduling", "Cash handling", "Merchandising", "POS systems", "Excel", "Customer service", "Training"];
+
+function BuilderTab() {
+  const [step, setStep] = useState(0);
+  const [d, setD] = useState(draftInit);
+  const [template, setTemplate] = useState<"classic" | "modern">("modern");
+  const set = <K extends keyof ResumeDraft>(k: K, v: ResumeDraft[K]) => setD((p) => ({ ...p, [k]: v }));
+
+  return (
+    <div className="grid gap-6 lg:grid-cols-[1fr_440px]">
+      <div className="rounded-xl border border-border bg-surface">
+        {/* Stepper */}
+        <ol className="flex gap-1 overflow-x-auto border-b border-border p-3">
+          {steps.map((s, i) => (
+            <li key={s}>
+              <button
+                type="button"
+                onClick={() => setStep(i)}
+                className={cn(
+                  "flex items-center gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium",
+                  i === step ? "bg-primary/10 text-primary" : "text-muted-foreground hover:text-ink",
+                )}
+              >
+                <span className={cn("nums flex size-6 items-center justify-center rounded-full text-xs", i < step ? "bg-primary text-primary-foreground" : i === step ? "border-2 border-primary" : "border border-border")}>
+                  {i < step ? <Check className="size-3.5" /> : i + 1}
+                </span>
+                {s}
+              </button>
+            </li>
+          ))}
+        </ol>
+
+        <div className="space-y-4 p-5">
+          {step === 0 ? (
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field label="Full name"><Input value={d.name} maxLength={80} onChange={(e) => set("name", e.target.value)} /></Field>
+              <Field label="Email"><Input type="email" value={d.email} maxLength={120} onChange={(e) => set("email", e.target.value)} /></Field>
+              <Field label="Phone"><Input value={d.phone} maxLength={30} onChange={(e) => set("phone", e.target.value)} /></Field>
+              <Field label="City"><Input value={d.city} maxLength={60} onChange={(e) => set("city", e.target.value)} /></Field>
+            </div>
+          ) : null}
+
+          {step === 1 ? (
+            <div className="space-y-5">
+              {d.jobs.map((j, i) => {
+                const upd = (patch: Partial<typeof j>) => set("jobs", d.jobs.map((x, k) => (k === i ? { ...x, ...patch } : x)));
+                return (
+                  <div key={i} className="space-y-3 rounded-lg border border-border p-4">
+                    <div className="grid gap-3 sm:grid-cols-3">
+                      <Field label="Job title"><Input value={j.role} onChange={(e) => upd({ role: e.target.value })} /></Field>
+                      <Field label="Company"><Input value={j.company} onChange={(e) => upd({ company: e.target.value })} /></Field>
+                      <Field label="Dates"><Input value={j.years} onChange={(e) => upd({ years: e.target.value })} /></Field>
+                    </div>
+                    <AiTextarea label="What did you do?" value={j.details} onChange={(v) => upd({ details: v })} improvedText={improved["details"] ?? ""} />
+                    {d.jobs.length > 1 ? (
+                      <Button variant="ghost" size="sm" onClick={() => set("jobs", d.jobs.filter((_, k) => k !== i))}><Trash2 className="size-4" />Remove</Button>
+                    ) : null}
+                  </div>
+                );
+              })}
+              <Button variant="outline" onClick={() => set("jobs", [...d.jobs, { role: "", company: "", years: "", details: "" }])}><Plus className="size-4" />Add another job</Button>
+            </div>
+          ) : null}
+
+          {step === 2 ? (
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field label="School"><Input value={d.school} onChange={(e) => set("school", e.target.value)} /></Field>
+              <Field label="Degree or certificate"><Input value={d.degree} onChange={(e) => set("degree", e.target.value)} /></Field>
+              <Field label="Dates"><Input value={d.eduYears} onChange={(e) => set("eduYears", e.target.value)} /></Field>
+            </div>
+          ) : null}
+
+          {step === 3 ? (
+            <div className="space-y-3">
+              <p className="text-sm text-muted-foreground">Pick the skills that describe you best.</p>
+              <div className="flex flex-wrap gap-2">
+                {skillIdeas.map((s) => (
+                  <ChoiceChip key={s} label={s} selected={d.skills.includes(s)} onToggle={() => set("skills", d.skills.includes(s) ? d.skills.filter((x) => x !== s) : [...d.skills, s])} />
+                ))}
+              </div>
+            </div>
+          ) : null}
+
+          {step === 4 ? (
+            <AiTextarea label="Professional summary" value={d.summary} onChange={(v) => set("summary", v)} improvedText={improved["summary"] ?? ""} rows={6} />
+          ) : null}
+
+          <div className="flex items-center justify-between border-t border-border pt-4">
+            <Button variant="ghost" disabled={step === 0} onClick={() => setStep((s) => s - 1)}>Back</Button>
+            {step < steps.length - 1 ? (
+              <Button onClick={() => setStep((s) => s + 1)}>Next: {steps[step + 1]}</Button>
+            ) : (
+              <Button variant="outline" onClick={() => toast.success("Resume saved to your profile")}>Save resume</Button>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Preview */}
+      <div className="space-y-3 lg:sticky lg:top-24 lg:self-start">
+        <div className="flex items-center gap-2">
+          <span className="text-sm font-medium text-muted-foreground">Template</span>
+          {(["modern", "classic"] as const).map((t) => (
+            <button key={t} type="button" onClick={() => setTemplate(t)} className={cn("rounded-lg border px-3 py-1.5 text-sm font-medium capitalize", template === t ? "border-primary bg-primary/10 text-primary" : "border-border bg-surface text-foreground")}>{t}</button>
+          ))}
+          <Button className="ml-auto" size="sm" onClick={() => toast("PDF download arrives in a later step")}><Download className="size-4" />Download PDF</Button>
+        </div>
+        <ResumePreview d={d} template={template} />
+      </div>
+    </div>
+  );
+}
+
+function Field({ label, children }: { label: string; children: ReactNode }) {
+  return <div className="space-y-1.5"><Label className="text-sm text-ink">{label}</Label>{children}</div>;
+}
+
+function AiTextarea({ label, value, onChange, improvedText, rows = 4 }: { label: string; value: string; onChange: (v: string) => void; improvedText: string; rows?: number }) {
+  const [busy, setBusy] = useState(false);
+  return (
+    <div className="space-y-1.5">
+      <div className="flex items-center justify-between">
+        <Label className="text-sm text-ink">{label}</Label>
+        <Button
+          type="button" variant="ghost" size="sm" disabled={busy} className="text-primary hover:text-primary"
+          onClick={() => { setBusy(true); setTimeout(() => { onChange(improvedText); setBusy(false); }, 900); }}
+        >
+          {busy ? <Loader2 className="size-4 animate-spin" /> : <Sparkles className="size-4" />}
+          Improve with AI
+        </Button>
+      </div>
+      <Textarea rows={rows} value={value} maxLength={1000} onChange={(e) => onChange(e.target.value)} />
+    </div>
+  );
+}
+
+function ResumePreview({ d, template }: { d: ResumeDraft; template: "classic" | "modern" }) {
+  const modern = template === "modern";
+  return (
+    <div className="aspect-[1/1.3] overflow-hidden rounded-xl border border-border bg-surface p-6 text-[11px] leading-relaxed text-foreground shadow-sm">
+      <div className={cn(modern ? "-m-6 mb-5 bg-ink p-6 text-ink-foreground" : "mb-4 border-b-2 border-ink pb-3 text-center")}>
+        <p className={cn("text-xl font-bold", !modern && "font-serif text-ink")}>{d.name || "Your name"}</p>
+        <p className={cn("mt-1", modern ? "opacity-75" : "text-muted-foreground")}>{[d.email, d.phone, d.city].filter(Boolean).join("  ·  ")}</p>
+      </div>
+      <PreviewSection title="Summary" modern={modern}><p>{d.summary}</p></PreviewSection>
+      <PreviewSection title="Experience" modern={modern}>
+        {d.jobs.map((j, i) => (
+          <div key={i} className="mb-2">
+            <p className="font-semibold text-ink">{j.role}{j.company ? `, ${j.company}` : ""} <span className="font-normal text-muted-foreground">· {j.years}</span></p>
+            <p>{j.details}</p>
+          </div>
+        ))}
+      </PreviewSection>
+      <PreviewSection title="Education" modern={modern}>
+        <p><span className="font-semibold text-ink">{d.degree}</span>, {d.school} <span className="text-muted-foreground">· {d.eduYears}</span></p>
+      </PreviewSection>
+      <PreviewSection title="Skills" modern={modern}><p>{d.skills.join(" · ")}</p></PreviewSection>
+    </div>
+  );
+}
+
+function PreviewSection({ title, modern, children }: { title: string; modern: boolean; children: ReactNode }) {
+  return (
+    <div className="mb-4">
+      <p className={cn("mb-1 text-[10px] font-bold uppercase tracking-widest", modern ? "text-primary" : "border-b border-border pb-0.5 text-ink")}>{title}</p>
+      {children}
     </div>
   );
 }
