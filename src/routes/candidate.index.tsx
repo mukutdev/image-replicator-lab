@@ -182,7 +182,7 @@ function CandidateDashboard() {
 
       <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
         {/* Recent applications */}
-        <section className="rounded-xl border border-border bg-surface">
+        <section className="min-w-0 rounded-xl border border-border bg-surface">
           <div className="flex items-center justify-between border-b border-border px-5 py-4">
             <h2 className="text-base font-semibold text-ink">Recent applications</h2>
             <Link to="/candidate/applications" className="text-sm font-semibold text-primary hover:text-primary-hover">View all</Link>
