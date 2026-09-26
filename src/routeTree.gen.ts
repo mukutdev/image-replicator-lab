@@ -14,6 +14,7 @@ import { Route as AdminRouteImport } from './routes/admin'
 import { Route as CandidateRouteImport } from './routes/candidate'
 import { Route as EmployerRouteImport } from './routes/employer'
 import { Route as EmployersRouteImport } from './routes/employers'
+import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as JobsRouteImport } from './routes/jobs'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as SignupRouteImport } from './routes/signup'
@@ -66,6 +67,11 @@ const EmployerRoute = EmployerRouteImport.update({
 const EmployersRoute = EmployersRouteImport.update({
   id: '/employers',
   path: '/employers',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
+  id: '/forgot-password',
+  path: '/forgot-password',
   getParentRoute: () => rootRouteImport,
 } as any)
 const JobsRoute = JobsRouteImport.update({
@@ -215,6 +221,7 @@ export interface FileRoutesByFullPath {
   '/candidate': typeof CandidateRouteWithChildren
   '/employer': typeof EmployerRouteWithChildren
   '/employers': typeof EmployersRoute
+  '/forgot-password': typeof ForgotPasswordRoute
   '/jobs': typeof JobsRouteWithChildren
   '/login': typeof LoginRoute
   '/signup': typeof SignupRoute
@@ -247,6 +254,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/employers': typeof EmployersRoute
+  '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
   '/signup': typeof SignupRoute
   '/admin/companies': typeof AdminCompaniesRoute
@@ -282,6 +290,7 @@ export interface FileRoutesById {
   '/candidate': typeof CandidateRouteWithChildren
   '/employer': typeof EmployerRouteWithChildren
   '/employers': typeof EmployersRoute
+  '/forgot-password': typeof ForgotPasswordRoute
   '/jobs': typeof JobsRouteWithChildren
   '/login': typeof LoginRoute
   '/signup': typeof SignupRoute
@@ -319,6 +328,7 @@ export interface FileRouteTypes {
     | '/candidate'
     | '/employer'
     | '/employers'
+    | '/forgot-password'
     | '/jobs'
     | '/login'
     | '/signup'
@@ -351,6 +361,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/employers'
+    | '/forgot-password'
     | '/login'
     | '/signup'
     | '/admin/companies'
@@ -385,6 +396,7 @@ export interface FileRouteTypes {
     | '/candidate'
     | '/employer'
     | '/employers'
+    | '/forgot-password'
     | '/jobs'
     | '/login'
     | '/signup'
@@ -421,6 +433,7 @@ export interface RootRouteChildren {
   CandidateRoute: typeof CandidateRouteWithChildren
   EmployerRoute: typeof EmployerRouteWithChildren
   EmployersRoute: typeof EmployersRoute
+  ForgotPasswordRoute: typeof ForgotPasswordRoute
   JobsRoute: typeof JobsRouteWithChildren
   LoginRoute: typeof LoginRoute
   SignupRoute: typeof SignupRoute
@@ -462,6 +475,13 @@ declare module '@tanstack/react-router' {
       path: '/employers'
       fullPath: '/employers'
       preLoaderRoute: typeof EmployersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/forgot-password': {
+      id: '/forgot-password'
+      path: '/forgot-password'
+      fullPath: '/forgot-password'
+      preLoaderRoute: typeof ForgotPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/jobs': {
@@ -753,6 +773,7 @@ const rootRouteChildren: RootRouteChildren = {
   CandidateRoute: CandidateRouteWithChildren,
   EmployerRoute: EmployerRouteWithChildren,
   EmployersRoute: EmployersRoute,
+  ForgotPasswordRoute: ForgotPasswordRoute,
   JobsRoute: JobsRouteWithChildren,
   LoginRoute: LoginRoute,
   SignupRoute: SignupRoute,
