@@ -84,7 +84,7 @@ const countBy = (key: "category" | "city", value: string) =>
   jobs.filter((j) => j[key] === value).length;
 
 function Home() {
-  const featured = [...jobs].sort((a, b) => Number(b.featured) - Number(a.featured)).slice(0, 6);
+  const featured = [...jobs].sort((a, b) => Number(b.featured) - Number(a.featured)).slice(0, 8);
 
   return (
     <PublicLayout>
@@ -222,44 +222,37 @@ function Home() {
           </Link>
         </div>
 
-        <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-          {featured.map((job) => {
+        <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          {featured.slice(0, 8).map((job) => {
             const company = companyById(job.company_id);
             return (
               <Link
                 key={job.id}
                 to="/jobs/$slug"
                 params={{ slug: job.slug }}
-                className="group flex flex-col rounded-2xl border border-border bg-surface p-6 transition-all hover:-translate-y-1 hover:border-primary/30 hover:shadow-card-hover"
+                className="group relative flex flex-col rounded-2xl border border-border bg-surface p-5 transition-all hover:-translate-y-1 hover:border-primary/30 hover:shadow-card-hover"
               >
-                <div className="flex items-start justify-between gap-3">
-                  <span className="flex size-12 items-center justify-center rounded-xl bg-background text-base font-bold text-ink">
-                    {company?.name.slice(0, 1)}
-                  </span>
+                <div className="flex items-center gap-3">
+                  <CompanyLogo id={job.company_id} />
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-medium text-ink">{company?.name}</p>
+                    <p className="text-xs text-muted-foreground">{job.city}, {job.state}</p>
+                  </div>
                   {job.featured ? (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-featured/15 px-2.5 py-1 text-xs font-semibold text-ink">
-                      <Star className="size-3 fill-featured text-featured" aria-hidden />
-                      Featured
-                    </span>
+                    <Star className="size-4 shrink-0 fill-featured text-featured" aria-label="Featured" />
                   ) : null}
                 </div>
-                <p className="mt-5 text-sm text-muted-foreground">{company?.name}</p>
-                <h3 className="mt-1 text-lg font-semibold text-ink group-hover:text-primary">{job.title}</h3>
-                <div className="mb-6 mt-4 flex flex-wrap gap-2 text-xs">
-                  <span className="rounded-full bg-background px-2.5 py-1 text-foreground">
-                    {job.city}, {job.state}
-                  </span>
-                  <span className="rounded-full bg-background px-2.5 py-1 text-foreground">
-                    {jobTypeLabels[job.job_type]}
-                  </span>
-                  <span className="rounded-full bg-background px-2.5 py-1 text-foreground">
-                    {workModeLabels[job.work_mode]}
-                  </span>
+                <h3 className="mt-4 line-clamp-2 min-h-12 text-base font-semibold leading-snug text-ink group-hover:text-primary">
+                  {job.title}
+                </h3>
+                <div className="mt-3 flex flex-wrap gap-1.5 text-[11px] font-medium">
+                  <span className="rounded-md bg-background px-2 py-1 text-foreground">{jobTypeLabels[job.job_type]}</span>
+                  <span className="rounded-md bg-background px-2 py-1 text-foreground">{workModeLabels[job.work_mode]}</span>
                 </div>
-                <div className="mt-auto flex items-center justify-between border-t border-border pt-5">
-                  <p className="nums text-lg font-bold text-ink">{formatSalary(job)}</p>
-                  <span className="flex size-9 items-center justify-center rounded-full bg-background text-ink transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
-                    <ArrowUpRight className="size-4" aria-hidden />
+                <div className="mt-5 flex items-center justify-between border-t border-dashed border-border pt-4">
+                  <p className="nums text-sm font-bold text-ink">{formatSalary(job)}</p>
+                  <span className="inline-flex items-center gap-1 text-xs font-semibold text-primary opacity-0 transition-opacity group-hover:opacity-100">
+                    Apply <ArrowUpRight className="size-3.5" aria-hidden />
                   </span>
                 </div>
               </Link>
@@ -566,5 +559,31 @@ function Track({ title, steps }: { title: string; steps: Step[] }) {
         ))}
       </ol>
     </div>
+  );
+}
+
+const logoStyles = [
+  "bg-primary text-primary-foreground",
+  "bg-ink text-accent-cyan",
+  "bg-featured text-ink",
+  "bg-match-strong text-match-strong-foreground",
+  "bg-match-potential text-match-potential-foreground",
+  "bg-match-good text-match-good-foreground",
+];
+
+function CompanyLogo({ id }: { id: string }) {
+  const n = (parseInt(id.replace(/\D/g, ""), 10) || 1) % logoStyles.length;
+  const shapes = [
+    <path key="0" d="M12 3 21 20H3z" />,
+    <><circle key="a" cx="9" cy="12" r="6" /><circle key="b" cx="15" cy="12" r="6" opacity=".55" /></>,
+    <path key="2" d="M4 4h7v7H4zM13 13h7v7h-7zM13 4l7 7h-7zM4 20l7-7v7z" />,
+    <path key="3" d="M12 2c3 4 7 5 7 10a7 7 0 0 1-14 0c0-5 4-6 7-10z" />,
+    <path key="4" d="M3 12a9 9 0 0 1 18 0h-6a3 3 0 0 0-6 0z M9 15h6v6H9z" />,
+    <path key="5" d="M12 2 22 8v8l-10 6L2 16V8z" />,
+  ];
+  return (
+    <span className={`flex size-11 shrink-0 items-center justify-center rounded-xl ${logoStyles[n]}`} aria-hidden>
+      <svg viewBox="0 0 24 24" className="size-5 fill-current">{shapes[n]}</svg>
+    </span>
   );
 }
