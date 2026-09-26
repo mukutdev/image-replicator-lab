@@ -8,3 +8,4 @@ export * from "./messages";
 export * from "./plans";
 export * from "./notifications";
 export * from "./format";
+export * from "./candidate-portal";

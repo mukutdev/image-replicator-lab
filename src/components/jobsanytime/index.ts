@@ -7,3 +7,4 @@ export { FilterPanel, emptyFilters, type JobFilters } from "./FilterPanel";
 export { CompanyLogo } from "./CompanyLogo";
 export { StatusPill } from "./StatusPill";
 export { PageHeader } from "./PageHeader";
+export { ChoiceChip, toggleIn } from "./ChoiceChip";
