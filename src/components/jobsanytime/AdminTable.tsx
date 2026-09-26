@@ -89,7 +89,7 @@ export function AdminTable<T extends { id: string; status: RowStatus }>({
       ) : null}
 
       {view.length ? (
-        <div className="overflow-x-auto">
+        <div className="relative overflow-x-auto">
           <table className="w-full min-w-[760px] text-left text-sm">
             <thead className="bg-background text-[11px] uppercase tracking-wide text-muted-foreground">
               <tr>
