@@ -1,0 +1,121 @@
+import { Link } from "@tanstack/react-router";
+import { Bell } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
+import type { ReactNode } from "react";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { unreadNotificationCount } from "@/mocks";
+
+export interface DashboardNavItem {
+  to: string;
+  label: string;
+  icon: LucideIcon;
+}
+
+interface DashboardLayoutProps {
+  title: string;
+  navItems: DashboardNavItem[];
+  userName: string;
+  userRole: string;
+  children: ReactNode;
+}
+
+function initials(name: string) {
+  return name
+    .split(" ")
+    .map((p) => p[0])
+    .slice(0, 2)
+    .join("");
+}
+
+export function DashboardLayout({
+  title,
+  navItems,
+  userName,
+  userRole,
+  children,
+}: DashboardLayoutProps) {
+  return (
+    <div className="min-h-screen bg-background lg:flex">
+      {/* Desktop sidebar */}
+      <aside className="hidden w-64 shrink-0 flex-col bg-sidebar px-4 py-6 lg:flex">
+        <Link to="/" className="px-2 text-lg font-bold text-sidebar-foreground">
+          Jobs<span className="text-primary">Anytime</span>
+        </Link>
+        <p className="mt-1 px-2 text-xs uppercase tracking-wide text-sidebar-foreground/60">
+          {title}
+        </p>
+        <nav className="mt-8 flex flex-1 flex-col gap-1">
+          {navItems.map((item) => (
+            <Link
+              key={item.to}
+              to={item.to}
+              className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-sidebar-foreground/75 transition-colors hover:bg-sidebar-foreground/10 hover:text-sidebar-foreground"
+              activeProps={{
+                className: "bg-sidebar-foreground/10 text-sidebar-foreground font-semibold",
+              }}
+              activeOptions={{ exact: item.to.split("/").length <= 2 }}
+            >
+              <item.icon className="size-5" aria-hidden />
+              {item.label}
+            </Link>
+          ))}
+        </nav>
+      </aside>
+
+      <div className="flex min-w-0 flex-1 flex-col">
+        {/* Top bar */}
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-border bg-surface px-4 sm:px-6">
+          <div className="min-w-0">
+            <p className="truncate text-sm font-semibold text-ink lg:hidden">
+              Jobs<span className="text-primary">Anytime</span>
+            </p>
+            <p className="hidden truncate text-sm text-muted-foreground lg:block">{title}</p>
+          </div>
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              aria-label="Notifications"
+              className="relative rounded-lg p-2 text-muted-foreground hover:bg-muted hover:text-ink"
+            >
+              <Bell className="size-5" aria-hidden />
+              {unreadNotificationCount > 0 ? (
+                <span className="nums absolute -right-0.5 -top-0.5 flex size-4 items-center justify-center rounded-full bg-primary text-[10px] font-semibold text-primary-foreground">
+                  {unreadNotificationCount}
+                </span>
+              ) : null}
+            </button>
+            <div className="flex items-center gap-2">
+              <Avatar className="size-9">
+                <AvatarFallback className="bg-ink text-xs font-semibold text-ink-foreground">
+                  {initials(userName)}
+                </AvatarFallback>
+              </Avatar>
+              <div className="hidden sm:block">
+                <p className="text-sm font-semibold text-ink">{userName}</p>
+                <p className="text-xs text-muted-foreground">{userRole}</p>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <main className="flex-1 px-4 py-6 pb-24 sm:px-6 lg:pb-10">{children}</main>
+      </div>
+
+      {/* Mobile bottom tabs */}
+      <nav className="fixed inset-x-0 bottom-0 z-40 flex border-t border-border bg-surface lg:hidden">
+        {navItems.slice(0, 5).map((item) => (
+          <Link
+            key={item.to}
+            to={item.to}
+            className="flex flex-1 flex-col items-center gap-1 py-2 text-[11px] font-medium text-muted-foreground"
+            activeProps={{ className: "text-primary" }}
+            activeOptions={{ exact: item.to.split("/").length <= 2 }}
+          >
+            <item.icon className="size-5" aria-hidden />
+            {item.label}
+          </Link>
+        ))}
+      </nav>
+    </div>
+  );
+}
