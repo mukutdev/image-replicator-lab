@@ -188,7 +188,7 @@ function BuilderTab() {
   const set = <K extends keyof ResumeDraft>(k: K, v: ResumeDraft[K]) => setD((p) => ({ ...p, [k]: v }));
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[1fr_440px]">
+    <div className="grid gap-6 xl:grid-cols-[1fr_400px]">
       <div className="rounded-xl border border-border bg-surface">
         {/* Stepper */}
         <ol className="flex gap-1 overflow-x-auto border-b border-border p-3">
@@ -278,7 +278,7 @@ function BuilderTab() {
       </div>
 
       {/* Preview */}
-      <div className="space-y-3 lg:sticky lg:top-24 lg:self-start">
+      <div className="space-y-3 xl:sticky xl:top-24 xl:self-start">
         <div className="flex items-center gap-2">
           <span className="text-sm font-medium text-muted-foreground">Template</span>
           {(["modern", "classic"] as const).map((t) => (

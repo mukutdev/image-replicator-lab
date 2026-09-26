@@ -25,7 +25,8 @@ function WhatsAppPage() {
   const [error, setError] = useState<string | null>(null);
   const [code, setCode] = useState("");
 
-  const masked = phone.replace(/\d(?=(?:\D*\d){2})/g, "•");
+  const digits = phone.replace(/\D/g, "");
+  const masked = `+${digits.slice(0, digits.length - 10) || "1"} (•••) •••-••${digits.slice(-2)}`;
 
   const sendCode = () => {
     const r = phoneSchema.safeParse(phone);
