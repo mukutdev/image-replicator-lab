@@ -188,8 +188,8 @@ function BuilderTab() {
   const set = <K extends keyof ResumeDraft>(k: K, v: ResumeDraft[K]) => setD((p) => ({ ...p, [k]: v }));
 
   return (
-    <div className="grid gap-6 xl:grid-cols-[1fr_400px]">
-      <div className="rounded-xl border border-border bg-surface">
+    <div className="grid gap-6 2xl:grid-cols-[1fr_420px]">
+      <div className="min-w-0 rounded-xl border border-border bg-surface">
         {/* Stepper */}
         <ol className="flex gap-1 overflow-x-auto border-b border-border p-3">
           {steps.map((s, i) => (
@@ -278,7 +278,7 @@ function BuilderTab() {
       </div>
 
       {/* Preview */}
-      <div className="space-y-3 xl:sticky xl:top-24 xl:self-start">
+      <div className="space-y-3 min-w-0 2xl:sticky 2xl:top-24 2xl:self-start">
         <div className="flex items-center gap-2">
           <span className="text-sm font-medium text-muted-foreground">Template</span>
           {(["modern", "classic"] as const).map((t) => (
@@ -318,7 +318,7 @@ function AiTextarea({ label, value, onChange, improvedText, rows = 4 }: { label:
 function ResumePreview({ d, template }: { d: ResumeDraft; template: "classic" | "modern" }) {
   const modern = template === "modern";
   return (
-    <div className="aspect-[1/1.3] overflow-hidden rounded-xl border border-border bg-surface p-6 text-[11px] leading-relaxed text-foreground shadow-sm">
+    <div className="mx-auto aspect-[1/1.3] w-full max-w-[520px] overflow-hidden rounded-xl border border-border bg-surface p-6 text-[11px] leading-relaxed text-foreground shadow-sm">
       <div className={cn(modern ? "-m-6 mb-5 bg-ink p-6 text-ink-foreground" : "mb-4 border-b-2 border-ink pb-3 text-center")}>
         <p className={cn("text-xl font-bold", !modern && "font-serif text-ink")}>{d.name || "Your name"}</p>
         <p className={cn("mt-1", modern ? "opacity-75" : "text-muted-foreground")}>{[d.email, d.phone, d.city].filter(Boolean).join("  ·  ")}</p>
