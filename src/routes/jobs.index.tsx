@@ -1,6 +1,23 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { FilterPanel, JobCard, PageHeader } from "@/components/jobsanytime";
-import { jobs, matchesForJob } from "@/mocks";
+import { ChevronLeft, ChevronRight, MapPin, Search, SearchX, X } from "lucide-react";
+import { useMemo, useState } from "react";
+import {
+  EmptyState,
+  emptyFilters,
+  FilterPanel,
+  JobCard,
+  type JobFilters,
+} from "@/components/jobsanytime";
+import { Button } from "@/components/ui/button";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { cn } from "@/lib/utils";
+import { companyById, jobs, type Job } from "@/mocks";
 
 export const Route = createFileRoute("/jobs/")({
   head: () => ({
@@ -9,28 +26,221 @@ export const Route = createFileRoute("/jobs/")({
       {
         name: "description",
         content:
-          "Browse 20 open roles in Brooklyn, Lakewood, Monsey, Monroe, Passaic, Manhattan and Williamsburg.",
+          "Search and filter open roles in Brooklyn, Lakewood, Monsey, Monroe, Passaic, Manhattan and Williamsburg.",
       },
-      { property: "og:title", content: "Browse jobs in New York & New Jersey" },
-      { property: "og:description", content: "Filter tristate roles by category, location and job type." },
+      { property: "og:title", content: "Browse jobs in New York & New Jersey — JobsAnytime" },
+      { property: "og:description", content: "Filter tristate roles by category, pay, location and job type." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: JobsPage,
 });
 
+const PAGE_SIZE = 6;
+const TODAY = new Date("2026-09-26").getTime();
+
+const annual = (j: Job) => (j.salary_period === "hour" ? j.salary_max * 2080 : j.salary_max);
+const daysAgo = (j: Job) => (TODAY - new Date(j.posted_at).getTime()) / 86400000;
+
+function applyFilters(list: Job[], q: string, loc: string, f: JobFilters) {
+  const kw = q.trim().toLowerCase();
+  const where = loc.trim().toLowerCase();
+  return list.filter((j) => {
+    const company = companyById(j.company_id)?.name ?? "";
+    if (kw && !`${j.title} ${j.category} ${company} ${j.description}`.toLowerCase().includes(kw)) return false;
+    if (where && !`${j.city} ${j.state}`.toLowerCase().includes(where)) return false;
+    if (f.categories.length && !f.categories.includes(j.category)) return false;
+    if (f.locations.length && !f.locations.includes(`${j.city}, ${j.state}`)) return false;
+    if (f.jobTypes.length && !f.jobTypes.includes(j.job_type)) return false;
+    if (f.workModes.length && !f.workModes.includes(j.work_mode)) return false;
+    if (f.minSalary && annual(j) < f.minSalary) return false;
+    if (f.posted !== "any" && daysAgo(j) > Number(f.posted)) return false;
+    if (f.experience === "entry" && j.experience_years > 1) return false;
+    if (f.experience === "mid" && (j.experience_years < 2 || j.experience_years > 4)) return false;
+    if (f.experience === "senior" && j.experience_years < 5) return false;
+    return true;
+  });
+}
+
 function JobsPage() {
+  const [q, setQ] = useState("");
+  const [loc, setLoc] = useState("");
+  const [query, setQuery] = useState({ q: "", loc: "" });
+  const [filters, setFilters] = useState<JobFilters>(emptyFilters);
+  const [sort, setSort] = useState("relevant");
+  const [page, setPage] = useState(1);
+
+  const results = useMemo(() => {
+    const list = applyFilters(jobs, query.q, query.loc, filters);
+    if (sort === "newest") return [...list].sort((a, b) => daysAgo(a) - daysAgo(b));
+    if (sort === "salary") return [...list].sort((a, b) => annual(b) - annual(a));
+    return [...list].sort((a, b) => Number(b.featured) - Number(a.featured));
+  }, [query, filters, sort]);
+
+  const pages = Math.max(1, Math.ceil(results.length / PAGE_SIZE));
+  const current = Math.min(page, pages);
+  const visible = results.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE);
+
+  const updateFilters = (next: JobFilters) => {
+    setFilters(next);
+    setPage(1);
+  };
+  const resetAll = () => {
+    setQ("");
+    setLoc("");
+    setQuery({ q: "", loc: "" });
+    updateFilters(emptyFilters);
+  };
+
+  const activeChips = [
+    ...filters.categories.map((v) => ({ key: "categories" as const, v })),
+    ...filters.locations.map((v) => ({ key: "locations" as const, v })),
+  ];
+
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
-      <PageHeader
-        title="Find your next role"
-        description={`${jobs.length} open positions across the NY/NJ tristate area.`}
-      />
-      <div className="mt-6 grid gap-6 lg:grid-cols-[260px_1fr]">
-        <FilterPanel className="h-fit" />
-        <div className="grid gap-4 md:grid-cols-2">
-          {jobs.map((job) => (
-            <JobCard key={job.id} job={job} match={matchesForJob(job.id)[0]} />
-          ))}
+    <div>
+      <section className="border-b border-border bg-hero px-4 py-10 sm:px-6 sm:py-14">
+        <div className="mx-auto max-w-7xl">
+          <h1 className="text-[2rem] font-bold leading-tight text-ink sm:text-[2.5rem]">Find your next job</h1>
+          <p className="mt-2 text-muted-foreground">Open roles across New York and New Jersey, updated daily.</p>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              setQuery({ q, loc });
+              setPage(1);
+            }}
+            className="mt-6 flex max-w-3xl flex-col gap-2 rounded-xl border border-border bg-surface p-2 shadow-card-hover sm:flex-row sm:items-center"
+          >
+            <label className="flex flex-1 items-center gap-2 px-3 py-2.5">
+              <Search className="size-5 text-muted-foreground" aria-hidden />
+              <input
+                value={q}
+                onChange={(e) => setQ(e.target.value)}
+                placeholder="Job title, keyword or company"
+                aria-label="Keyword"
+                className="w-full bg-transparent text-base text-ink outline-none placeholder:text-muted-foreground"
+              />
+            </label>
+            <div className="hidden h-8 w-px bg-border sm:block" />
+            <label className="flex flex-1 items-center gap-2 border-t border-border px-3 py-2.5 sm:border-t-0">
+              <MapPin className="size-5 text-muted-foreground" aria-hidden />
+              <input
+                value={loc}
+                onChange={(e) => setLoc(e.target.value)}
+                placeholder="City or state"
+                aria-label="Location"
+                className="w-full bg-transparent text-base text-ink outline-none placeholder:text-muted-foreground"
+              />
+            </label>
+            <Button type="submit" size="lg" className="h-11 bg-primary px-8 text-primary-foreground hover:bg-primary-hover">
+              Search
+            </Button>
+          </form>
+        </div>
+      </section>
+
+      <div className="mx-auto grid max-w-7xl gap-6 px-4 py-8 sm:px-6 lg:grid-cols-[280px_1fr] lg:gap-8">
+        <FilterPanel
+          className="h-fit lg:sticky lg:top-24"
+          value={filters}
+          onChange={updateFilters}
+          resultCount={results.length}
+        />
+
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-sm text-muted-foreground">
+              <span className="nums font-semibold text-ink">{results.length}</span>{" "}
+              {results.length === 1 ? "job" : "jobs"} found
+            </p>
+            <div className="flex items-center gap-2">
+              <span className="hidden text-sm text-muted-foreground sm:inline">Sort by</span>
+              <Select value={sort} onValueChange={setSort}>
+                <SelectTrigger className="w-44 bg-surface" aria-label="Sort results">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="relevant">Most relevant</SelectItem>
+                  <SelectItem value="newest">Newest</SelectItem>
+                  <SelectItem value="salary">Highest salary</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+
+          {activeChips.length ? (
+            <div className="mt-4 flex flex-wrap gap-2">
+              {activeChips.map((c) => (
+                <button
+                  key={c.key + c.v}
+                  type="button"
+                  onClick={() => updateFilters({ ...filters, [c.key]: filters[c.key].filter((x) => x !== c.v) })}
+                  className="inline-flex items-center gap-1 rounded-full border border-border bg-surface px-3 py-1 text-xs font-medium text-ink hover:border-primary"
+                >
+                  {c.v}
+                  <X className="size-3" aria-hidden />
+                </button>
+              ))}
+            </div>
+          ) : null}
+
+          {visible.length ? (
+            <div className="mt-5 space-y-3">
+              {visible.map((job) => (
+                <JobCard key={job.id} job={job} />
+              ))}
+            </div>
+          ) : (
+            <EmptyState
+              className="mt-5"
+              icon={SearchX}
+              title="No jobs match your search"
+              description="Try fewer filters, a different keyword, or a nearby location."
+              action={
+                <Button variant="outline" onClick={resetAll}>
+                  Clear search and filters
+                </Button>
+              }
+            />
+          )}
+
+          {pages > 1 ? (
+            <nav className="mt-8 flex items-center justify-center gap-1" aria-label="Pagination">
+              <button
+                type="button"
+                disabled={current === 1}
+                onClick={() => setPage(current - 1)}
+                className="flex size-10 items-center justify-center rounded-lg border border-border bg-surface text-ink disabled:opacity-40"
+                aria-label="Previous page"
+              >
+                <ChevronLeft className="size-4" />
+              </button>
+              {Array.from({ length: pages }, (_, i) => i + 1).map((n) => (
+                <button
+                  key={n}
+                  type="button"
+                  onClick={() => setPage(n)}
+                  aria-current={n === current ? "page" : undefined}
+                  className={cn(
+                    "nums size-10 rounded-lg text-sm font-semibold",
+                    n === current ? "bg-ink text-ink-foreground" : "text-ink hover:bg-surface",
+                  )}
+                >
+                  {n}
+                </button>
+              ))}
+              <button
+                type="button"
+                disabled={current === pages}
+                onClick={() => setPage(current + 1)}
+                className="flex size-10 items-center justify-center rounded-lg border border-border bg-surface text-ink disabled:opacity-40"
+                aria-label="Next page"
+              >
+                <ChevronRight className="size-4" />
+              </button>
+            </nav>
+          ) : null}
         </div>
       </div>
     </div>
