@@ -1,36 +1,42 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { PageHeader } from "@/components/jobsanytime";
-import { companyById, formatPostedAt, jobs } from "@/mocks";
+import { AdminStatus, AdminTable } from "@/components/jobsanytime/AdminTable";
+import { pageHead } from "@/lib/seo";
+import { adminJobs } from "@/mocks";
 
 export const Route = createFileRoute("/admin/jobs")({
-  head: () => ({
-    meta: [
-      { title: "All jobs — JobsAnytime admin" },
-      { name: "description", content: "Every job post on the platform, newest first." },
-      { property: "og:title", content: "All jobs — JobsAnytime admin" },
-      { property: "og:description", content: "Review and moderate job posts." },
-    ],
-  }),
-  component: AdminJobs,
+  head: () => pageHead("Admin · Jobs", "Every job post across NY & NJ."),
+  component: Page,
 });
 
-function AdminJobs() {
+const statuses = ["active", "pending", "flagged", "blocked"];
+const uniq = (a: string[]) => Array.from(new Set(a)).sort();
+
+function Page() {
   return (
-    <div className="space-y-6">
-      <PageHeader title="All jobs" description={`${jobs.length} posts on the platform.`} />
-      <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-surface">
-        {jobs.map((job) => (
-          <li key={job.id} className="flex items-center justify-between gap-4 p-4">
-            <div className="min-w-0">
-              <p className="truncate font-semibold text-ink">{job.title}</p>
-              <p className="truncate text-sm text-muted-foreground">
-                {companyById(job.company_id)?.name} · {job.city}, {job.state}
-              </p>
-            </div>
-            <p className="shrink-0 text-sm text-muted-foreground">{formatPostedAt(job.posted_at)}</p>
-          </li>
-        ))}
-      </ul>
+    <div className="space-y-4">
+      <PageHeader title="Jobs" description={`${adminJobs.length} total · Every job post across NY & NJ.`} />
+      <AdminTable
+        noun="job"
+        rows={adminJobs}
+        searchText={(r) => `${r.title} ${r.company}`}
+        title={(r) => r.title}
+        subtitle={(r) => r.company}
+        filters={[
+          { key: "cat", label: "Category", options: uniq(adminJobs.map((r) => r.category)), get: (r) => r.category },
+          { key: "loc", label: "Location", options: uniq(adminJobs.map((r) => r.location)), get: (r) => r.location },
+          { key: "st", label: "Status", options: statuses, get: (r) => r.status },
+        ]}
+        columns={[
+          { key: "t", label: "Job", render: (r) => <div><p className="font-medium text-ink">{r.title}{r.featured ? <span className="ml-1.5 rounded-full bg-featured/20 px-1.5 text-[10px] font-semibold text-ink">Featured</span> : null}</p><p className="text-xs text-muted-foreground">{r.company}</p></div> },
+          { key: "l", label: "Location", render: (r) => r.location },
+          { key: "c", label: "Category", render: (r) => r.category },
+          { key: "a", label: "Apps", className: "nums text-right", render: (r) => r.applications },
+          { key: "p", label: "Posted", className: "nums", render: (r) => r.posted },
+          { key: "s", label: "Status", render: (r) => <AdminStatus s={r.status} /> },
+        ]}
+        detail={(r) => [["Company", r.company], ["Location", r.location], ["Category", r.category], ["Applications", r.applications], ["Featured", r.featured ? "Yes" : "No"], ["Posted", r.posted]]}
+      />
     </div>
   );
 }

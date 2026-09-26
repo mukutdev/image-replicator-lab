@@ -1,22 +1,23 @@
 import { createFileRoute, Outlet } from "@tanstack/react-router";
-import { Briefcase, Building2, LayoutDashboard, Users } from "lucide-react";
+import { BarChart3, Bell, Briefcase, Building2, CreditCard, FileText, LayoutDashboard, Sparkles, Star, Users } from "lucide-react";
 import { DashboardLayout, type DashboardNavItem } from "@/components/layout/DashboardLayout";
 
 const navItems: DashboardNavItem[] = [
   { to: "/admin", label: "Overview", icon: LayoutDashboard },
+  { to: "/admin/candidates", label: "Candidates", icon: Users },
+  { to: "/admin/employers", label: "Employers", icon: Building2 },
   { to: "/admin/jobs", label: "Jobs", icon: Briefcase },
-  { to: "/admin/companies", label: "Companies", icon: Building2 },
-  { to: "/admin/users", label: "Users", icon: Users },
+  { to: "/admin/applications", label: "Applications", icon: FileText },
+  { to: "/admin/subscriptions", label: "Subscriptions", icon: CreditCard },
+  { to: "/admin/featured", label: "Featured jobs", icon: Star },
+  { to: "/admin/alerts", label: "Alerts & opt-ins", icon: Bell },
+  { to: "/admin/ai-content", label: "AI content", icon: Sparkles },
+  { to: "/admin/reports", label: "Reports", icon: BarChart3 },
 ];
 
 export const Route = createFileRoute("/admin")({
   component: () => (
-    <DashboardLayout
-      title="Admin console"
-      navItems={navItems}
-      userName="Avi Stern"
-      userRole="Platform admin"
-    >
+    <DashboardLayout title="Admin console" navItems={navItems} userName="Avi Stern" userRole="Platform admin">
       <Outlet />
     </DashboardLayout>
   ),
