@@ -169,4 +169,3 @@ export function PublicLayout({ children }: { children: ReactNode }) {
   );
 }
 
-export { X };
