@@ -1,32 +1,83 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { Briefcase, Building2, Users } from "lucide-react";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { AlertTriangle, Bell, Briefcase, Building2, DollarSign, FileText, Users } from "lucide-react";
+import { Bar, BarChart, CartesianGrid, Line, LineChart, XAxis, YAxis } from "recharts";
 import { PageHeader, StatTile } from "@/components/jobsanytime";
-import { candidates, companies, jobs } from "@/mocks";
+import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from "@/components/ui/chart";
+import { Button } from "@/components/ui/button";
+import { pageHead } from "@/lib/seo";
+import { adminStats, jobsPerWeek, needsAttention, signupSeries } from "@/mocks";
 
 export const Route = createFileRoute("/admin/")({
-  head: () => ({
-    meta: [
-      { title: "Admin overview — JobsAnytime" },
-      { name: "description", content: "Platform-wide activity across jobs, companies and users." },
-      { property: "og:title", content: "Admin overview — JobsAnytime" },
-      { property: "og:description", content: "Monitor marketplace health at a glance." },
-    ],
-  }),
-  component: AdminOverview,
+  head: () => pageHead("Admin overview", "Platform health for JobsAnytime: users, jobs, alerts and revenue."),
+  component: Overview,
 });
 
-function AdminOverview() {
+const signupCfg = { candidates: { label: "Candidates", color: "var(--primary)" }, employers: { label: "Employers", color: "var(--accent-cyan)" } } satisfies ChartConfig;
+const jobsCfg = { jobs: { label: "Jobs posted", color: "var(--primary)" } } satisfies ChartConfig;
+const n = (v: number) => v.toLocaleString("en-US");
+
+function Overview() {
   return (
-    <div className="space-y-6">
-      <PageHeader title="Platform overview" description="Marketplace activity across the tristate area." />
-      <div className="grid gap-4 sm:grid-cols-3">
-        <StatTile label="Jobs" value={jobs.length} icon={Briefcase} />
-        <StatTile label="Companies" value={companies.length} icon={Building2} />
-        <StatTile label="Candidates" value={candidates.length} icon={Users} />
+    <div className="space-y-5">
+      <PageHeader title="Overview" description="Everything happening on JobsAnytime this month." />
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+        <StatTile label="Total candidates" value={n(adminStats.candidates)} hint="+8.2% vs last month" icon={Users} />
+        <StatTile label="Employers" value={n(adminStats.employers)} hint="+14 this month" icon={Building2} />
+        <StatTile label="Active jobs" value={n(adminStats.activeJobs)} hint="+5.1%" icon={Briefcase} />
+        <StatTile label="Applications (Sep)" value={n(adminStats.applicationsMonth)} hint="+11.4%" icon={FileText} />
+        <StatTile label="Alerts sent" value={n(adminStats.alertsSent)} hint="Email + WhatsApp" icon={Bell} />
+        <StatTile label="Revenue (Sep)" value={`$${n(adminStats.revenueMonth)}`} hint="+6.7%" icon={DollarSign} />
       </div>
-      <p className="rounded-xl border border-dashed border-border bg-surface p-4 text-sm text-muted-foreground">
-        Moderation tools arrive in the next step.
-      </p>
+
+      <div className="grid gap-4 lg:grid-cols-2">
+        <section className="rounded-xl border border-border bg-surface p-4">
+          <h2 className="text-sm font-semibold text-ink">Signups over time</h2>
+          <ChartContainer config={signupCfg} className="mt-3 h-56 w-full">
+            <LineChart data={signupSeries} margin={{ left: -16, right: 8 }}>
+              <CartesianGrid vertical={false} />
+              <XAxis dataKey="month" tickLine={false} axisLine={false} />
+              <YAxis tickLine={false} axisLine={false} />
+              <ChartTooltip content={<ChartTooltipContent />} />
+              <Line dataKey="candidates" stroke="var(--color-candidates)" strokeWidth={2} dot={false} />
+              <Line dataKey="employers" stroke="var(--color-employers)" strokeWidth={2} dot={false} />
+            </LineChart>
+          </ChartContainer>
+        </section>
+        <section className="rounded-xl border border-border bg-surface p-4">
+          <h2 className="text-sm font-semibold text-ink">Jobs posted per week</h2>
+          <ChartContainer config={jobsCfg} className="mt-3 h-56 w-full">
+            <BarChart data={jobsPerWeek} margin={{ left: -16, right: 8 }}>
+              <CartesianGrid vertical={false} />
+              <XAxis dataKey="week" tickLine={false} axisLine={false} />
+              <YAxis tickLine={false} axisLine={false} />
+              <ChartTooltip content={<ChartTooltipContent />} />
+              <Bar dataKey="jobs" fill="var(--color-jobs)" radius={4} />
+            </BarChart>
+          </ChartContainer>
+        </section>
+      </div>
+
+      <section className="rounded-xl border border-border bg-surface">
+        <div className="flex items-center justify-between border-b border-border px-4 py-3">
+          <h2 className="flex items-center gap-2 text-sm font-semibold text-ink"><AlertTriangle className="size-4 text-featured" />Needs attention <span className="nums rounded-full bg-featured/20 px-2 text-xs">{needsAttention.length}</span></h2>
+          <Link to="/admin/jobs" className="text-xs font-medium text-primary hover:text-primary-hover">Review all</Link>
+        </div>
+        <ul className="divide-y divide-border">
+          {needsAttention.map((a) => (
+            <li key={a.id} className="flex flex-col gap-2 px-4 py-2.5 text-sm sm:flex-row sm:items-center">
+              <span className="w-24 shrink-0 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">{a.kind}</span>
+              <div className="min-w-0 flex-1">
+                <p className="truncate font-medium text-ink">{a.title}</p>
+                <p className="truncate text-xs text-muted-foreground">{a.reason} · {a.when}</p>
+              </div>
+              <div className="flex gap-2">
+                <Button size="sm" variant="outline" className="h-7">Review</Button>
+                <Button size="sm" variant="ghost" className="h-7 text-muted-foreground">Dismiss</Button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
     </div>
   );
 }
