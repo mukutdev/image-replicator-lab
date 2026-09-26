@@ -1,5 +1,7 @@
 import { Link } from "@tanstack/react-router";
-import { Briefcase, Building2, Clock, MapPin, Star } from "lucide-react";
+import { Bookmark, Briefcase, Clock, MapPin, Star } from "lucide-react";
+import { useState } from "react";
+import { CompanyLogo } from "./CompanyLogo";
 import { MatchBadge } from "./MatchBadge";
 import { cn } from "@/lib/utils";
 import {
@@ -20,61 +22,79 @@ interface JobCardProps {
 
 export function JobCard({ job, match, className }: JobCardProps) {
   const company = companyById(job.company_id);
+  const [saved, setSaved] = useState(false);
 
   return (
     <article
       className={cn(
-        "rounded-xl border border-border bg-surface p-4 transition-shadow hover:shadow-card-hover sm:p-6",
+        "group relative flex flex-col gap-4 rounded-2xl border border-border bg-surface p-5 transition-all hover:border-primary/30 hover:shadow-card-hover sm:flex-row sm:items-center sm:gap-5",
         className,
       )}
     >
-      <div className="flex flex-wrap items-start gap-2">
-        {job.featured ? (
-          <span className="inline-flex items-center gap-1 rounded-full bg-featured/20 px-3 py-1 text-xs font-semibold text-ink">
-            <Star className="size-3.5" aria-hidden />
-            Featured
-          </span>
-        ) : null}
-        {match ? <MatchBadge tier={match.tier} score={match.score} reasons={match.reasons} /> : null}
+      <CompanyLogo id={job.company_id} size="md" />
+
+      <div className="min-w-0 flex-1">
+        <div className="flex flex-wrap items-center gap-2">
+          {company ? (
+            <Link
+              to="/companies/$slug"
+              params={{ slug: company.slug }}
+              className="relative z-10 text-sm text-muted-foreground hover:text-primary"
+            >
+              {company.name}
+            </Link>
+          ) : null}
+          {job.featured ? (
+            <span className="inline-flex items-center gap-1 rounded-full bg-featured/15 px-2 py-0.5 text-[11px] font-semibold text-ink">
+              <Star className="size-3 fill-featured text-featured" aria-hidden />
+              Featured
+            </span>
+          ) : null}
+          {match ? <MatchBadge tier={match.tier} score={match.score} reasons={match.reasons} /> : null}
+        </div>
+
+        <h3 className="mt-1 text-base font-semibold text-ink sm:text-lg">
+          <Link
+            to="/jobs/$slug"
+            params={{ slug: job.slug }}
+            className="after:absolute after:inset-0 group-hover:text-primary"
+          >
+            {job.title}
+          </Link>
+        </h3>
+
+        <dl className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
+          <dd className="flex items-center gap-1.5">
+            <MapPin className="size-4" aria-hidden />
+            {job.city}, {job.state} · {workModeLabels[job.work_mode]}
+          </dd>
+          <dd className="flex items-center gap-1.5">
+            <Briefcase className="size-4" aria-hidden />
+            {jobTypeLabels[job.job_type]}
+          </dd>
+          <dd className="flex items-center gap-1.5">
+            <Clock className="size-4" aria-hidden />
+            {formatPostedAt(job.posted_at)}
+          </dd>
+        </dl>
       </div>
 
-      <h3 className="mt-2 text-lg font-semibold">
-        <Link to="/jobs/$slug" params={{ slug: job.slug }} className="hover:text-primary">
-          {job.title}
-        </Link>
-      </h3>
-
-      {company ? (
-        <p className="mt-1 flex items-center gap-1.5 text-sm text-muted-foreground">
-          <Building2 className="size-4" aria-hidden />
-          <Link to="/companies/$slug" params={{ slug: company.slug }} className="hover:text-primary">
-            {company.name}
-          </Link>
-        </p>
-      ) : null}
-
-      <p className="mt-3 line-clamp-2 text-sm">{job.description}</p>
-
-      <dl className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-sm text-muted-foreground">
-        <dd className="flex items-center gap-1.5">
-          <MapPin className="size-4" aria-hidden />
-          {job.city}, {job.state}
-          <span className="text-border">·</span>
-          {workModeLabels[job.work_mode]}
-        </dd>
-        <dd className="flex items-center gap-1.5">
-          <Briefcase className="size-4" aria-hidden />
-          {jobTypeLabels[job.job_type]}
-        </dd>
-        <dd className="flex items-center gap-1.5">
-          <Clock className="size-4" aria-hidden />
-          {formatPostedAt(job.posted_at)}
-        </dd>
-      </dl>
-
-      <div className="mt-4 flex items-center justify-between border-t border-border pt-4">
-        <p className="nums text-base font-semibold text-ink">{formatSalary(job)}</p>
-        <p className="nums text-xs text-muted-foreground">{job.applicant_count} applicants</p>
+      <div className="flex items-center justify-between gap-4 border-t border-border pt-4 sm:flex-col sm:items-end sm:border-0 sm:pt-0">
+        <p className="nums text-base font-bold text-ink">{formatSalary(job)}</p>
+        <button
+          type="button"
+          onClick={() => setSaved((v) => !v)}
+          aria-label={saved ? "Remove from saved jobs" : "Save job"}
+          aria-pressed={saved}
+          className={cn(
+            "relative z-10 flex size-9 items-center justify-center rounded-full border transition-colors",
+            saved
+              ? "border-primary bg-primary text-primary-foreground"
+              : "border-border text-muted-foreground hover:border-primary hover:text-primary",
+          )}
+        >
+          <Bookmark className={cn("size-4", saved && "fill-current")} aria-hidden />
+        </button>
       </div>
     </article>
   );
