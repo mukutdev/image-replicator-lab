@@ -68,7 +68,7 @@ function CompanyDetail() {
             </div>
             <Button asChild size="lg" className="bg-primary text-primary-foreground hover:bg-primary-hover">
               <a href="#open-jobs">
-                See <span className="nums">{jobs.length}</span> open {jobs.length === 1 ? "job" : "jobs"}
+                <span className="nums">{`See ${jobs.length} open ${jobs.length === 1 ? "job" : "jobs"}`}</span>
               </a>
             </Button>
           </div>

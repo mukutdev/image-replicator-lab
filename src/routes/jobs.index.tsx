@@ -38,6 +38,7 @@ export const Route = createFileRoute("/jobs/")({
 });
 
 const PAGE_SIZE = 6;
+const sortLabels: Record<string, string> = { relevant: "Most relevant", newest: "Newest", salary: "Highest salary" };
 const TODAY = new Date("2026-09-26").getTime();
 
 const annual = (j: Job) => (j.salary_period === "hour" ? j.salary_max * 2080 : j.salary_max);
@@ -158,7 +159,7 @@ function JobsPage() {
               <span className="hidden text-sm text-muted-foreground sm:inline">Sort by</span>
               <Select value={sort} onValueChange={setSort}>
                 <SelectTrigger className="w-44 bg-surface" aria-label="Sort results">
-                  <SelectValue />
+                  <SelectValue>{sortLabels[sort]}</SelectValue>
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="relevant">Most relevant</SelectItem>
