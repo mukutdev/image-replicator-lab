@@ -1,8 +1,11 @@
+import type { ReactNode } from "react";
 import { SlidersHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Separator } from "@/components/ui/separator";
+import { Slider } from "@/components/ui/slider";
 import {
   Drawer,
   DrawerClose,
@@ -12,93 +15,183 @@ import {
   DrawerTrigger,
 } from "@/components/ui/drawer";
 import { cn } from "@/lib/utils";
-import { jobCategories, jobCities, jobTypeLabels, workModeLabels } from "@/mocks";
+import { jobCategories, jobCities } from "@/mocks";
 
-export interface FilterGroup {
-  id: string;
-  label: string;
-  options: string[];
+export interface JobFilters {
+  categories: string[];
+  locations: string[];
+  jobTypes: string[];
+  workModes: string[];
+  minSalary: number;
+  posted: string;
+  experience: string;
 }
 
-export const defaultFilterGroups: FilterGroup[] = [
-  { id: "category", label: "Category", options: jobCategories },
-  { id: "location", label: "Location", options: jobCities },
-  { id: "job_type", label: "Job type", options: Object.values(jobTypeLabels) },
-  { id: "work_mode", label: "Work setting", options: Object.values(workModeLabels) },
+export const emptyFilters: JobFilters = {
+  categories: [],
+  locations: [],
+  jobTypes: [],
+  workModes: [],
+  minSalary: 0,
+  posted: "any",
+  experience: "any",
+};
+
+export const jobTypeOptions = [
+  { value: "full_time", label: "Full-time" },
+  { value: "part_time", label: "Part-time" },
+  { value: "contract", label: "Contract" },
+  { value: "temporary", label: "Temporary" },
+];
+export const workModeOptions = [
+  { value: "onsite", label: "On-site" },
+  { value: "remote", label: "Remote" },
+  { value: "hybrid", label: "Hybrid" },
+];
+export const postedOptions = [
+  { value: "any", label: "Any time" },
+  { value: "1", label: "Last 24 hours" },
+  { value: "7", label: "Last 7 days" },
+  { value: "30", label: "Last 30 days" },
+];
+export const experienceOptions = [
+  { value: "any", label: "Any level" },
+  { value: "entry", label: "Entry (0–1 yrs)" },
+  { value: "mid", label: "Mid (2–4 yrs)" },
+  { value: "senior", label: "Senior (5+ yrs)" },
 ];
 
 interface FilterPanelProps {
-  groups?: FilterGroup[];
+  value: JobFilters;
+  onChange: (next: JobFilters) => void;
+  resultCount?: number;
   className?: string;
 }
 
-function FilterList({ groups }: { groups: FilterGroup[] }) {
+type ListKey = "categories" | "locations" | "jobTypes" | "workModes";
+
+function Group({ title, children, first }: { title: string; children: ReactNode; first?: boolean }) {
   return (
-    <div className="space-y-6">
-      {groups.map((group, index) => (
-        <div key={group.id}>
-          {index > 0 ? <Separator className="mb-6" /> : null}
-          <p className="text-sm font-semibold text-ink">{group.label}</p>
-          <ul className="mt-3 space-y-2">
-            {group.options.map((option) => {
-              const id = `${group.id}-${option}`;
-              return (
-                <li key={id} className="flex items-center gap-2">
-                  <Checkbox id={id} />
-                  <Label htmlFor={id} className="text-sm font-normal text-foreground">
-                    {option}
-                  </Label>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-      ))}
+    <div>
+      {first ? null : <Separator className="mb-5" />}
+      <p className="text-sm font-semibold text-ink">{title}</p>
+      <div className="mt-3">{children}</div>
     </div>
   );
 }
 
-export function FilterPanel({ groups = defaultFilterGroups, className }: FilterPanelProps) {
+function FilterBody({ value, onChange }: Pick<FilterPanelProps, "value" | "onChange">) {
+  const toggle = (key: ListKey, v: string) => {
+    const list = value[key];
+    onChange({ ...value, [key]: list.includes(v) ? list.filter((x) => x !== v) : [...list, v] });
+  };
+
+  const checks = (key: ListKey, options: { value: string; label: string }[]) => (
+    <ul className="space-y-2.5">
+      {options.map((o) => {
+        const id = `${key}-${o.value}`;
+        return (
+          <li key={id} className="flex items-center gap-2.5">
+            <Checkbox id={id} checked={value[key].includes(o.value)} onCheckedChange={() => toggle(key, o.value)} />
+            <Label htmlFor={id} className="text-sm font-normal text-foreground">
+              {o.label}
+            </Label>
+          </li>
+        );
+      })}
+    </ul>
+  );
+
+  const radios = (key: "posted" | "experience", options: { value: string; label: string }[]) => (
+    <RadioGroup value={value[key]} onValueChange={(v) => onChange({ ...value, [key]: v })} className="gap-2.5">
+      {options.map((o) => {
+        const id = `${key}-${o.value}`;
+        return (
+          <div key={id} className="flex items-center gap-2.5">
+            <RadioGroupItem id={id} value={o.value} />
+            <Label htmlFor={id} className="text-sm font-normal text-foreground">
+              {o.label}
+            </Label>
+          </div>
+        );
+      })}
+    </RadioGroup>
+  );
+
+  return (
+    <div className="space-y-5">
+      <Group title="Category" first>
+        {checks("categories", jobCategories.map((c) => ({ value: c, label: c })))}
+      </Group>
+      <Group title="Location">{checks("locations", jobCities.map((c) => ({ value: c, label: c })))}</Group>
+      <Group title="Minimum salary">
+        <div className="flex items-center justify-between text-sm">
+          <span className="text-muted-foreground">Per year</span>
+          <span className="nums font-semibold text-ink">
+            {value.minSalary === 0 ? "Any" : `$${value.minSalary / 1000}k+`}
+          </span>
+        </div>
+        <Slider
+          className="mt-4"
+          min={0}
+          max={150000}
+          step={5000}
+          value={[value.minSalary]}
+          onValueChange={([v]) => onChange({ ...value, minSalary: v ?? 0 })}
+          aria-label="Minimum salary"
+        />
+        <div className="nums mt-2 flex justify-between text-xs text-muted-foreground">
+          <span>$0</span>
+          <span>$150k</span>
+        </div>
+      </Group>
+      <Group title="Job type">{checks("jobTypes", jobTypeOptions)}</Group>
+      <Group title="Work mode">{checks("workModes", workModeOptions)}</Group>
+      <Group title="Date posted">{radios("posted", postedOptions)}</Group>
+      <Group title="Experience level">{radios("experience", experienceOptions)}</Group>
+    </div>
+  );
+}
+
+export function FilterPanel({ value, onChange, resultCount, className }: FilterPanelProps) {
+  const clear = () => onChange(emptyFilters);
+
   return (
     <>
-      {/* Desktop sidebar */}
-      <aside
-        className={cn(
-          "hidden rounded-xl border border-border bg-surface p-6 lg:block",
-          className,
-        )}
-      >
+      <aside className={cn("hidden rounded-2xl border border-border bg-surface p-5 lg:block", className)}>
         <div className="flex items-center justify-between">
-          <h2 className="text-base font-semibold">Filters</h2>
-          <button type="button" className="text-sm font-medium text-primary hover:text-primary-hover">
-            Clear
+          <h2 className="text-base font-semibold text-ink">Filters</h2>
+          <button type="button" onClick={clear} className="text-sm font-medium text-primary hover:text-primary-hover">
+            Clear all
           </button>
         </div>
-        <div className="mt-6">
-          <FilterList groups={groups} />
+        <div className="mt-5">
+          <FilterBody value={value} onChange={onChange} />
         </div>
       </aside>
 
-      {/* Mobile drawer */}
       <div className="lg:hidden">
         <Drawer>
           <DrawerTrigger asChild>
-            <Button variant="outline" className="w-full justify-center gap-2">
-              <SlidersHorizontal className="size-5" aria-hidden />
+            <Button variant="outline" className="gap-2">
+              <SlidersHorizontal className="size-4" aria-hidden />
               Filters
             </Button>
           </DrawerTrigger>
-          <DrawerContent className="max-h-[85vh]">
-            <DrawerHeader>
+          <DrawerContent className="max-h-[88vh]">
+            <DrawerHeader className="flex flex-row items-center justify-between">
               <DrawerTitle>Filters</DrawerTitle>
+              <button type="button" onClick={clear} className="text-sm font-medium text-primary">
+                Clear all
+              </button>
             </DrawerHeader>
             <div className="overflow-y-auto px-4 pb-4">
-              <FilterList groups={groups} />
+              <FilterBody value={value} onChange={onChange} />
             </div>
             <div className="border-t border-border p-4">
               <DrawerClose asChild>
                 <Button className="w-full bg-primary text-primary-foreground hover:bg-primary-hover">
-                  Show results
+                  Show {resultCount ?? ""} results
                 </Button>
               </DrawerClose>
             </div>
