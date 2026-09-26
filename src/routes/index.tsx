@@ -1,96 +1,339 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, Search, Sparkles } from "lucide-react";
+import {
+  ArrowRight,
+  BadgeCheck,
+  Briefcase,
+  Calculator,
+  ClipboardList,
+  GraduationCap,
+  HeartPulse,
+  Laptop,
+  MapPin,
+  MessageCircle,
+  Search,
+  Send,
+  ShoppingBag,
+  Sparkles,
+  Truck,
+  UserPlus,
+  Users,
+  Zap,
+} from "lucide-react";
 import { PublicLayout } from "@/components/layout/PublicLayout";
-import { JobCard, PageHeader, StatTile } from "@/components/jobsanytime";
+import { JobCard } from "@/components/jobsanytime";
 import { Button } from "@/components/ui/button";
-import { jobs, jobMatches } from "@/mocks";
+import { jobs } from "@/mocks";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "JobsAnytime — AI hiring for the NY/NJ tristate area" },
+      { title: "JobsAnytime — Find work that fits. Hire people who fit." },
       {
         name: "description",
         content:
-          "JobsAnytime matches candidates and employers across Brooklyn, Lakewood, Monsey, Monroe, Passaic, Manhattan and Williamsburg.",
+          "AI-matched jobs and candidates across the NY/NJ tristate area, with instant WhatsApp job alerts.",
       },
       { property: "og:title", content: "JobsAnytime — AI hiring for the NY/NJ tristate area" },
       {
         property: "og:description",
-        content: "Find your next role or your next hire across New York and New Jersey.",
+        content: "Get matched to jobs in Brooklyn, Lakewood, Monsey and more. Alerts on WhatsApp.",
       },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: Home,
 });
 
+const popular = ["Sales", "Office Admin", "Driver", "Bookkeeper", "Warehouse", "Remote"];
+
+const categories = [
+  { name: "Sales", icon: ShoppingBag },
+  { name: "Administration", icon: ClipboardList },
+  { name: "Logistics", icon: Truck },
+  { name: "Finance", icon: Calculator },
+  { name: "Healthcare", icon: HeartPulse },
+  { name: "Education", icon: GraduationCap },
+  { name: "Technology", icon: Laptop },
+  { name: "Operations", icon: Briefcase },
+];
+
+const locations = [
+  "Brooklyn",
+  "Lakewood",
+  "Monsey",
+  "Monroe",
+  "Passaic",
+  "Manhattan",
+  "Williamsburg",
+];
+
+const countBy = (key: "category" | "city", value: string) =>
+  jobs.filter((j) => j[key] === value).length;
+
 function Home() {
-  const featured = jobs.filter((j) => j.featured).slice(0, 3);
+  const featured = [...jobs].sort((a, b) => Number(b.featured) - Number(a.featured)).slice(0, 6);
 
   return (
     <PublicLayout>
-      <section className="bg-ink px-4 py-16 sm:px-6 sm:py-20">
-        <div className="mx-auto max-w-3xl text-center">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-ink-foreground/10 px-3 py-1 text-xs font-semibold text-ink-foreground">
+      {/* Hero */}
+      <section className="bg-surface px-4 pb-16 pt-16 sm:px-6 sm:pt-24">
+        <div className="mx-auto max-w-4xl text-center">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-match-strong px-3 py-1 text-xs font-semibold text-match-strong-foreground">
             <Sparkles className="size-3.5" aria-hidden />
             AI matching for NY & NJ
           </span>
-          <h1 className="mt-4 text-2xl font-bold text-ink-foreground sm:text-[2.5rem] sm:leading-tight">
-            Hiring and job hunting, anytime
+          <h1 className="mt-6 text-[2rem] font-bold leading-tight text-ink sm:text-5xl">
+            Find work that fits you.
+            <br className="hidden sm:block" /> Hire people who fit your team.
           </h1>
-          <p className="mt-4 text-base text-ink-foreground/75">
-            Every job comes with a match tier and the reasons behind it, so candidates and employers
-            both know where they stand.
+          <p className="mx-auto mt-6 max-w-2xl text-base text-muted-foreground sm:text-lg">
+            Our AI matches you with the right jobs and the right people, then sends new matches
+            straight to your WhatsApp.
           </p>
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center">
+
+          <form
+            onSubmit={(e) => e.preventDefault()}
+            className="mx-auto mt-10 flex max-w-3xl flex-col gap-2 rounded-xl border border-border bg-surface p-2 shadow-card-hover sm:flex-row"
+          >
+            <label className="flex flex-1 items-center gap-2 rounded-lg px-3 py-3">
+              <Search className="size-5 text-muted-foreground" aria-hidden />
+              <input
+                placeholder="Job title or keyword"
+                className="w-full bg-transparent text-base text-ink outline-none placeholder:text-muted-foreground"
+              />
+            </label>
+            <div className="hidden w-px bg-border sm:block" />
+            <label className="flex flex-1 items-center gap-2 rounded-lg border-t border-border px-3 py-3 sm:border-t-0">
+              <MapPin className="size-5 text-muted-foreground" aria-hidden />
+              <input
+                placeholder="City or town"
+                className="w-full bg-transparent text-base text-ink outline-none placeholder:text-muted-foreground"
+              />
+            </label>
             <Button
-              asChild
+              type="submit"
               size="lg"
-              className="bg-primary text-primary-foreground hover:bg-primary-hover"
+              className="h-12 bg-primary px-8 text-primary-foreground hover:bg-primary-hover"
             >
-              <Link to="/jobs">
-                <Search className="size-5" aria-hidden />
-                Find jobs
-              </Link>
+              Search
             </Button>
-            <Button
-              asChild
-              size="lg"
-              variant="outline"
-              className="border-ink-foreground/25 bg-transparent text-ink-foreground hover:bg-ink-foreground/10 hover:text-ink-foreground"
-            >
-              <Link to="/employers">
-                For employers
-                <ArrowRight className="size-5" aria-hidden />
+          </form>
+
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
+            <span className="text-sm text-muted-foreground">Popular:</span>
+            {popular.map((p) => (
+              <Link
+                key={p}
+                to="/jobs"
+                className="rounded-full border border-border bg-surface px-3 py-1 text-sm text-foreground transition-colors hover:border-primary hover:text-primary"
+              >
+                {p}
               </Link>
-            </Button>
+            ))}
           </div>
         </div>
       </section>
 
-      <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
-        <div className="grid gap-4 sm:grid-cols-3">
-          <StatTile label="Open roles" value={jobs.length} hint="Across NY and NJ" />
-          <StatTile label="Matches generated" value={jobMatches.length} hint="This week" />
-          <StatTile label="Tristate cities" value={7} hint="Brooklyn to Lakewood" />
+      {/* Stats */}
+      <section className="border-y border-border bg-background">
+        <div className="mx-auto grid max-w-5xl gap-6 px-4 py-8 text-center sm:grid-cols-3 sm:px-6">
+          {[
+            { icon: Users, value: "12,000+", label: "job seekers" },
+            { icon: Zap, value: "New", label: "jobs posted daily" },
+            { icon: MapPin, value: "Tristate", label: "area focused" },
+          ].map((s) => (
+            <div key={s.label} className="flex items-center justify-center gap-3">
+              <s.icon className="size-5 text-primary" aria-hidden />
+              <p className="text-base">
+                <span className="nums font-bold text-ink">{s.value}</span>{" "}
+                <span className="text-muted-foreground">{s.label}</span>
+              </p>
+            </div>
+          ))}
         </div>
       </section>
 
-      <section className="mx-auto max-w-7xl px-4 pb-4 sm:px-6">
-        <PageHeader
-          eyebrow="Featured"
-          title="Roles hiring right now"
-          description="A sample of what employers are posting this week."
-          action={
-            <Button asChild variant="outline">
-              <Link to="/jobs">See all jobs</Link>
-            </Button>
-          }
-        />
-        <div className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+      {/* Featured jobs */}
+      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-24">
+        <div className="flex items-end justify-between gap-4">
+          <div>
+            <p className="text-sm font-semibold text-primary">Featured</p>
+            <h2 className="mt-1 text-2xl font-bold text-ink">Jobs hiring right now</h2>
+          </div>
+          <Link
+            to="/jobs"
+            className="inline-flex items-center gap-1 text-sm font-semibold text-primary hover:text-primary-hover"
+          >
+            View all jobs <ArrowRight className="size-4" aria-hidden />
+          </Link>
+        </div>
+        <div className="mt-8 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {featured.map((job) => (
             <JobCard key={job.id} job={job} />
           ))}
+        </div>
+      </section>
+
+      {/* How it works */}
+      <section className="bg-surface px-4 py-16 sm:px-6 sm:py-24">
+        <div className="mx-auto max-w-6xl">
+          <h2 className="text-center text-2xl font-bold text-ink">How it works</h2>
+          <div className="mt-10 grid gap-6 md:grid-cols-2">
+            {[
+              {
+                title: "For job seekers",
+                steps: [
+                  { icon: UserPlus, t: "Create profile", d: "Tell us your skills and what you want." },
+                  { icon: Sparkles, t: "Get matched", d: "AI surfaces jobs that truly fit you." },
+                  { icon: Send, t: "Apply in one tap", d: "Your profile goes straight to the employer." },
+                ],
+              },
+              {
+                title: "For employers",
+                steps: [
+                  { icon: Briefcase, t: "Post a job", d: "Describe the role in a few minutes." },
+                  { icon: Sparkles, t: "AI finds candidates", d: "We rank seekers by real fit." },
+                  { icon: MessageCircle, t: "Contact the best matches", d: "Reach out and hire faster." },
+                ],
+              },
+            ].map((col) => (
+              <div key={col.title} className="rounded-xl border border-border p-6 sm:p-8">
+                <h3 className="text-xl font-semibold text-ink">{col.title}</h3>
+                <ol className="mt-6 space-y-6">
+                  {col.steps.map((s, i) => (
+                    <li key={s.t} className="flex gap-4">
+                      <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-match-strong text-match-strong-foreground">
+                        <s.icon className="size-5" aria-hidden />
+                      </span>
+                      <div>
+                        <p className="font-semibold text-ink">
+                          <span className="nums text-muted-foreground">{i + 1}.</span> {s.t}
+                        </p>
+                        <p className="text-sm text-muted-foreground">{s.d}</p>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* WhatsApp */}
+      <section className="px-4 py-16 sm:px-6 sm:py-24">
+        <div className="mx-auto grid max-w-6xl items-center gap-12 md:grid-cols-2">
+          <div>
+            <p className="text-sm font-semibold text-primary">WhatsApp alerts</p>
+            <h2 className="mt-1 text-2xl font-bold text-ink sm:text-[2rem] sm:leading-tight">
+              New matches, right where you already chat
+            </h2>
+            <p className="mt-4 text-base text-muted-foreground">
+              Get an instant message the moment a job that fits you is posted. No app to check, no
+              inbox to dig through.
+            </p>
+            <Button
+              asChild
+              size="lg"
+              variant="outline"
+              className="mt-8 border-primary text-primary hover:bg-match-strong hover:text-primary"
+            >
+              <Link to="/signup">
+                <MessageCircle className="size-5" aria-hidden />
+                Get job alerts on WhatsApp
+              </Link>
+            </Button>
+          </div>
+
+          <div className="mx-auto w-full max-w-xs rounded-[2.5rem] border-8 border-ink bg-background p-3 shadow-card-hover">
+            <div className="flex items-center gap-2 rounded-t-2xl bg-primary px-4 py-3 text-primary-foreground">
+              <span className="flex size-8 items-center justify-center rounded-full bg-primary-foreground/20 text-xs font-bold">
+                JA
+              </span>
+              <div>
+                <p className="text-sm font-semibold">JobsAnytime</p>
+                <p className="text-xs opacity-80">online</p>
+              </div>
+            </div>
+            <div className="min-h-72 space-y-3 p-3">
+              <div className="rounded-xl rounded-tl-none bg-surface p-3 text-sm shadow-sm">
+                <p className="font-semibold text-ink">New job that matches you:</p>
+                <p className="mt-2 font-semibold text-ink">Showroom Salesperson</p>
+                <p className="text-muted-foreground">Lakewood, NJ</p>
+                <p className="nums font-semibold text-ink">$65,000+</p>
+                <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-match-strong px-2 py-0.5 text-xs font-semibold text-match-strong-foreground">
+                  <BadgeCheck className="size-3.5" aria-hidden /> Strong Match
+                </span>
+                <div className="mt-3 border-t border-border pt-2 text-center font-semibold text-primary">
+                  View Job
+                </div>
+                <p className="mt-1 text-right text-[11px] text-muted-foreground">9:41 AM</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Browse */}
+      <section className="bg-surface px-4 py-16 sm:px-6 sm:py-24">
+        <div className="mx-auto max-w-7xl">
+          <h2 className="text-2xl font-bold text-ink">Browse by category</h2>
+          <div className="mt-8 grid grid-cols-2 gap-4 lg:grid-cols-4">
+            {categories.map((c) => (
+              <Link
+                key={c.name}
+                to="/jobs"
+                className="flex items-center gap-3 rounded-xl border border-border p-4 transition-shadow hover:shadow-card-hover sm:p-6"
+              >
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-background text-primary">
+                  <c.icon className="size-5" aria-hidden />
+                </span>
+                <div className="min-w-0">
+                  <p className="truncate font-semibold text-ink">{c.name}</p>
+                  <p className="nums text-sm text-muted-foreground">
+                    {countBy("category", c.name)} jobs
+                  </p>
+                </div>
+              </Link>
+            ))}
+          </div>
+
+          <h2 className="mt-16 text-2xl font-bold text-ink">Browse by location</h2>
+          <div className="mt-8 flex flex-wrap gap-3">
+            {locations.map((l) => (
+              <Link
+                key={l}
+                to="/jobs"
+                className="inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 text-sm transition-colors hover:border-primary hover:text-primary"
+              >
+                <MapPin className="size-4" aria-hidden />
+                <span className="font-medium">{l}</span>
+                <span className="nums text-muted-foreground">{countBy("city", l)}</span>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Employer CTA */}
+      <section className="px-4 py-16 sm:px-6 sm:py-24">
+        <div className="mx-auto flex max-w-6xl flex-col items-start gap-6 rounded-xl bg-ink p-8 sm:flex-row sm:items-center sm:justify-between sm:p-12">
+          <div>
+            <h2 className="text-2xl font-bold text-ink-foreground sm:text-[2rem]">
+              We find candidates for you.
+            </h2>
+            <p className="mt-2 text-ink-foreground/75">
+              Post once. Our AI ranks the best local talent and hands you a shortlist.
+            </p>
+          </div>
+          <Button
+            asChild
+            size="lg"
+            className="bg-primary text-primary-foreground hover:bg-primary-hover"
+          >
+            <Link to="/employer/jobs/new">Post a Job</Link>
+          </Button>
         </div>
       </section>
     </PublicLayout>
