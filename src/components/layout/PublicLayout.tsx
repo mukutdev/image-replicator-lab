@@ -55,7 +55,7 @@ function Navbar() {
           aria-label={open ? "Close menu" : "Open menu"}
           className="text-ink-foreground md:hidden"
         >
-          {open ? <Menu className="size-5" /> : <Menu className="size-5" />}
+          {open ? <X className="size-5" /> : <Menu className="size-5" />}
         </button>
       </div>
 
