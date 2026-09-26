@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as EmployersRouteImport } from './routes/employers'
 import { Route as JobsRouteImport } from './routes/jobs'
+import { Route as LoginRouteImport } from './routes/login'
 import { Route as CompaniesSlugRouteImport } from './routes/companies.$slug'
 import { Route as JobsIndexRouteImport } from './routes/jobs.index'
 import { Route as JobsSlugRouteImport } from './routes/jobs.$slug'
@@ -29,6 +30,11 @@ const EmployersRoute = EmployersRouteImport.update({
 const JobsRoute = JobsRouteImport.update({
   id: '/jobs',
   path: '/jobs',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CompaniesSlugRoute = CompaniesSlugRouteImport.update({
@@ -51,6 +57,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/employers': typeof EmployersRoute
   '/jobs': typeof JobsRouteWithChildren
+  '/login': typeof LoginRoute
   '/companies/$slug': typeof CompaniesSlugRoute
   '/jobs/$slug': typeof JobsSlugRoute
   '/jobs/': typeof JobsIndexRoute
@@ -58,6 +65,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/employers': typeof EmployersRoute
+  '/login': typeof LoginRoute
   '/companies/$slug': typeof CompaniesSlugRoute
   '/jobs/$slug': typeof JobsSlugRoute
   '/jobs': typeof JobsIndexRoute
@@ -67,6 +75,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/employers': typeof EmployersRoute
   '/jobs': typeof JobsRouteWithChildren
+  '/login': typeof LoginRoute
   '/companies/$slug': typeof CompaniesSlugRoute
   '/jobs/$slug': typeof JobsSlugRoute
   '/jobs/': typeof JobsIndexRoute
@@ -74,14 +83,22 @@ export interface FileRoutesById {
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/employers' | '/jobs' | '/companies/$slug' | '/jobs/$slug' | '/jobs/'
+    | '/'
+    | '/employers'
+    | '/jobs'
+    | '/login'
+    | '/companies/$slug'
+    | '/jobs/$slug'
+    | '/jobs/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/employers' | '/companies/$slug' | '/jobs/$slug' | '/jobs'
+  to:
+    '/' | '/employers' | '/login' | '/companies/$slug' | '/jobs/$slug' | '/jobs'
   id:
     | '__root__'
     | '/'
     | '/employers'
     | '/jobs'
+    | '/login'
     | '/companies/$slug'
     | '/jobs/$slug'
     | '/jobs/'
@@ -91,6 +108,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   EmployersRoute: typeof EmployersRoute
   JobsRoute: typeof JobsRouteWithChildren
+  LoginRoute: typeof LoginRoute
   CompaniesSlugRoute: typeof CompaniesSlugRoute
 }
 
@@ -115,6 +133,13 @@ declare module '@tanstack/react-router' {
       path: '/jobs'
       fullPath: '/jobs'
       preLoaderRoute: typeof JobsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/companies/$slug': {
@@ -157,6 +182,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   EmployersRoute: EmployersRoute,
   JobsRoute: JobsRouteWithChildren,
+  LoginRoute: LoginRoute,
   CompaniesSlugRoute: CompaniesSlugRoute,
 }
 export const routeTree = rootRouteImport
