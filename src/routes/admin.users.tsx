@@ -25,7 +25,7 @@ function AdminUsers() {
               <p className="truncate font-semibold text-ink">{candidate.full_name}</p>
               <p className="truncate text-sm text-muted-foreground">{candidate.headline}</p>
             </div>
-            <p className="shrink-0 text-sm text-muted-foreground">{candidate.location}</p>
+            <p className="shrink-0 text-sm text-muted-foreground">{candidate.city}, {candidate.state}</p>
           </li>
         ))}
       </ul>
