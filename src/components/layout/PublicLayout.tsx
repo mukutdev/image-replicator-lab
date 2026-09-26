@@ -56,10 +56,6 @@ function Navbar() {
               {link.label}
             </Link>
           ))}
-          <span className="ml-2 inline-flex items-center gap-1.5 rounded-full bg-background px-2.5 py-1 font-mono text-[11px] text-muted-foreground">
-            <span className="size-1.5 animate-pulse-dot rounded-full bg-wa-green" />
-            match engine live
-          </span>
         </nav>
 
         <div className="hidden items-center gap-1 md:flex">
