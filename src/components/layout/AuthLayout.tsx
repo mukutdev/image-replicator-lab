@@ -21,7 +21,7 @@ export function AuthLayout({ children }: { children: ReactNode }) {
         <div className="bg-grid absolute inset-0 opacity-60" aria-hidden />
         <div className="relative mx-auto max-w-md">
           <p className="font-mono text-xs uppercase tracking-widest text-accent-cyan">Smarter job search · NY & NJ</p>
-          <h2 className="mt-4 text-[2rem] font-bold leading-tight">
+          <h2 className="mt-4 text-[2rem] font-bold leading-tight text-ink-foreground">
             The right job finds you. <span className="text-gradient">Not the other way around.</span>
           </h2>
           <p className="mt-4 text-ink-foreground/70">
