@@ -24,6 +24,7 @@ import {
 } from "lucide-react";
 import { PublicLayout } from "@/components/layout/PublicLayout";
 import { Button } from "@/components/ui/button";
+import { CompanyLogo } from "@/components/jobsanytime";
 import { companyById, formatSalary, jobs, jobTypeLabels, workModeLabels } from "@/mocks";
 import heroPerson from "@/assets/hero-person.png";
 
@@ -562,28 +563,3 @@ function Track({ title, steps }: { title: string; steps: Step[] }) {
   );
 }
 
-const logoStyles = [
-  "bg-primary text-primary-foreground",
-  "bg-ink text-accent-cyan",
-  "bg-featured text-ink",
-  "bg-match-strong text-match-strong-foreground",
-  "bg-match-potential text-match-potential-foreground",
-  "bg-match-good text-match-good-foreground",
-];
-
-function CompanyLogo({ id }: { id: string }) {
-  const n = (parseInt(id.replace(/\D/g, ""), 10) || 1) % logoStyles.length;
-  const shapes = [
-    <path key="0" d="M12 3 21 20H3z" />,
-    <><circle key="a" cx="9" cy="12" r="6" /><circle key="b" cx="15" cy="12" r="6" opacity=".55" /></>,
-    <path key="2" d="M4 4h7v7H4zM13 13h7v7h-7zM13 4l7 7h-7zM4 20l7-7v7z" />,
-    <path key="3" d="M12 2c3 4 7 5 7 10a7 7 0 0 1-14 0c0-5 4-6 7-10z" />,
-    <path key="4" d="M3 12a9 9 0 0 1 18 0h-6a3 3 0 0 0-6 0z M9 15h6v6H9z" />,
-    <path key="5" d="M12 2 22 8v8l-10 6L2 16V8z" />,
-  ];
-  return (
-    <span className={`flex size-11 shrink-0 items-center justify-center rounded-xl ${logoStyles[n]}`} aria-hidden>
-      <svg viewBox="0 0 24 24" className="size-5 fill-current">{shapes[n]}</svg>
-    </span>
-  );
-}

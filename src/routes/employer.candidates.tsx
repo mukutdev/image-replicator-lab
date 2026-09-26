@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { CandidateCard, FilterPanel, PageHeader } from "@/components/jobsanytime";
+import { useState } from "react";
+import { CandidateCard, emptyFilters, FilterPanel, PageHeader } from "@/components/jobsanytime";
 import { candidates, matchesForCandidate } from "@/mocks";
 
 export const Route = createFileRoute("/employer/candidates")({
@@ -19,7 +20,7 @@ function EmployerCandidates() {
     <div className="space-y-6">
       <PageHeader title="Candidates" description="Matched to your open roles across NY and NJ." />
       <div className="grid gap-6 lg:grid-cols-[260px_1fr]">
-        <FilterPanel className="h-fit" />
+        <CandidateFilters />
         <div className="grid gap-4 xl:grid-cols-2">
           {candidates.map((candidate) => (
             <CandidateCard
@@ -32,4 +33,9 @@ function EmployerCandidates() {
       </div>
     </div>
   );
+}
+
+function CandidateFilters() {
+  const [filters, setFilters] = useState(emptyFilters);
+  return <FilterPanel className="h-fit" value={filters} onChange={setFilters} />;
 }
