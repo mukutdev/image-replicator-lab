@@ -93,7 +93,7 @@ function Channel({ icon: Icon, label, hint, checked, onChange, disabled }: { ico
         </p>
         <p className="text-xs text-muted-foreground">{hint}</p>
       </div>
-      <Switch checked={checked} onCheckedChange={onChange} disabled={disabled} aria-label={`${label} alerts`} />
+      <Switch checked={checked} onCheckedChange={(v) => onChange?.(v)} disabled={!!disabled} aria-label={`${label} alerts`} />
     </div>
   );
 }
