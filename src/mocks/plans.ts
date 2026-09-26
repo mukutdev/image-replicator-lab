@@ -1,0 +1,58 @@
+import type { Plan } from "./types";
+
+export const plans: Plan[] = [
+  {
+    id: "plan_starter",
+    name: "Starter",
+    audience: "employer",
+    price: 0,
+    interval: "month",
+    description: "Post your first role and see how matching works.",
+    features: ["1 active job post", "Basic match tiers", "Email notifications"],
+    job_post_limit: 1,
+    recommended: false,
+  },
+  {
+    id: "plan_growth",
+    name: "Growth",
+    audience: "employer",
+    price: 249,
+    interval: "month",
+    description: "For teams hiring a few roles at a time across the tristate area.",
+    features: [
+      "10 active job posts",
+      "Full match reasons on every candidate",
+      "Candidate messaging",
+      "Featured placement for 1 job",
+    ],
+    job_post_limit: 10,
+    recommended: true,
+  },
+  {
+    id: "plan_agency",
+    name: "Agency",
+    audience: "employer",
+    price: 699,
+    interval: "month",
+    description: "For staffing agencies and multi-location employers.",
+    features: [
+      "Unlimited job posts",
+      "Team seats and shared pipelines",
+      "Priority support",
+      "Bulk candidate outreach",
+    ],
+    job_post_limit: null,
+    recommended: false,
+  },
+  {
+    id: "plan_candidate_free",
+    name: "Job Seeker",
+    audience: "candidate",
+    price: 0,
+    interval: "month",
+    description: "Always free for candidates.",
+    features: ["Unlimited applications", "Daily match alerts", "Message employers directly"],
+    job_post_limit: null,
+    recommended: false,
+  },
+];
