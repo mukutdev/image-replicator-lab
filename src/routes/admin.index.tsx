@@ -29,7 +29,7 @@ function Overview() {
         <StatTile label="Revenue (Sep)" value={`$${n(adminStats.revenueMonth)}`} hint="+6.7%" icon={DollarSign} />
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-2">
         <section className="min-w-0 rounded-xl border border-border bg-surface p-4">
           <h2 className="text-sm font-semibold text-ink">Signups over time</h2>
           <ChartContainer config={signupCfg} className="mt-3 h-56 w-full">

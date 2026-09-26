@@ -16,7 +16,7 @@ function ReportsPage() {
   return (
     <div className="space-y-5">
       <PageHeader title="Reports" description="Download summaries of how the marketplace is doing." />
-      <div className="grid gap-4 lg:grid-cols-[1fr_340px]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
         <ul className="min-w-0 divide-y divide-border rounded-xl border border-border bg-surface">
           {reports.map((r) => (
             <li key={r.id} className="flex items-center gap-3 px-4 py-3">
