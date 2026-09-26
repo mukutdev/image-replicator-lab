@@ -14,8 +14,10 @@ const statusConfig: Record<ApplicationStatus, { label: string; className: string
 export function StatusPill({
   status,
   className,
+  label,
 }: {
   status: ApplicationStatus;
+  label?: string | undefined;
   className?: string;
 }) {
   const config = statusConfig[status];
@@ -27,7 +29,7 @@ export function StatusPill({
         className,
       )}
     >
-      {config.label}
+      {label ?? config.label}
     </span>
   );
 }
