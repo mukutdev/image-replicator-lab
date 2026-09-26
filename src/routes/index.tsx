@@ -15,6 +15,7 @@ import {
   Send,
   ShoppingBag,
   Sparkles,
+  Star,
   Truck,
   UserPlus,
   ArrowUpRight,
@@ -22,9 +23,8 @@ import {
   ScanSearch,
 } from "lucide-react";
 import { PublicLayout } from "@/components/layout/PublicLayout";
-import { JobCard } from "@/components/jobsanytime";
 import { Button } from "@/components/ui/button";
-import { jobs } from "@/mocks";
+import { companyById, formatSalary, jobs, jobTypeLabels, workModeLabels } from "@/mocks";
 import heroPerson from "@/assets/hero-person.png";
 
 export const Route = createFileRoute("/")({
@@ -62,19 +62,17 @@ const categories = [
 ];
 
 const locations = [
-  "Brooklyn",
-  "Lakewood",
-  "Monsey",
-  "Monroe",
-  "Passaic",
-  "Manhattan",
-  "Williamsburg",
+  { name: "Brooklyn", state: "NY" },
+  { name: "Manhattan", state: "NY" },
+  { name: "Williamsburg", state: "NY" },
+  { name: "Monsey", state: "NY" },
+  { name: "Monroe", state: "NY" },
+  { name: "Lakewood", state: "NJ" },
+  { name: "Passaic", state: "NJ" },
 ];
 
 const countBy = (key: "category" | "city", value: string) =>
   jobs.filter((j) => j[key] === value).length;
-
-const maxCity = Math.max(...locations.map((l) => countBy("city", l)));
 
 function Home() {
   const featured = [...jobs].sort((a, b) => Number(b.featured) - Number(a.featured)).slice(0, 6);
@@ -199,25 +197,65 @@ function Home() {
 
       {/* Featured jobs */}
       <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 sm:py-28">
-        <div className="grid gap-6 lg:grid-cols-[1fr_auto] lg:items-end">
+        <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <SectionTag>01 · AI-ranked roles</SectionTag>
-            <h2 className="mt-4 max-w-2xl text-[2rem] font-bold leading-tight text-ink sm:text-[2.5rem]">
-              Featured jobs, sorted by how well they fit — not by who paid most.
+            <h2 className="text-[2rem] font-bold leading-tight text-ink sm:text-[2.5rem]">
+              Featured jobs
             </h2>
+            <p className="mt-2 text-muted-foreground">Hand-picked roles hiring this week across NY & NJ.</p>
           </div>
           <Link
             to="/jobs"
-            className="group inline-flex items-center gap-2 font-semibold text-primary hover:text-primary-hover"
+            className="group inline-flex items-center gap-2 rounded-full border border-border bg-surface px-5 py-2.5 text-sm font-semibold text-ink hover:border-primary hover:text-primary"
           >
             View all jobs
             <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden />
           </Link>
         </div>
-        <div className="mt-10 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {featured.map((job) => (
-            <JobCard key={job.id} job={job} />
-          ))}
+
+        <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+          {featured.map((job) => {
+            const company = companyById(job.company_id);
+            return (
+              <Link
+                key={job.id}
+                to="/jobs/$slug"
+                params={{ slug: job.slug }}
+                className="group flex flex-col rounded-2xl border border-border bg-surface p-6 transition-all hover:-translate-y-1 hover:border-primary/30 hover:shadow-card-hover"
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <span className="flex size-12 items-center justify-center rounded-xl bg-background text-base font-bold text-ink">
+                    {company?.name.slice(0, 1)}
+                  </span>
+                  {job.featured ? (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-featured/15 px-2.5 py-1 text-xs font-semibold text-ink">
+                      <Star className="size-3 fill-featured text-featured" aria-hidden />
+                      Featured
+                    </span>
+                  ) : null}
+                </div>
+                <p className="mt-5 text-sm text-muted-foreground">{company?.name}</p>
+                <h3 className="mt-1 text-lg font-semibold text-ink group-hover:text-primary">{job.title}</h3>
+                <div className="mb-6 mt-4 flex flex-wrap gap-2 text-xs">
+                  <span className="rounded-full bg-background px-2.5 py-1 text-foreground">
+                    {job.city}, {job.state}
+                  </span>
+                  <span className="rounded-full bg-background px-2.5 py-1 text-foreground">
+                    {jobTypeLabels[job.job_type]}
+                  </span>
+                  <span className="rounded-full bg-background px-2.5 py-1 text-foreground">
+                    {workModeLabels[job.work_mode]}
+                  </span>
+                </div>
+                <div className="mt-auto flex items-center justify-between border-t border-border pt-5">
+                  <p className="nums text-lg font-bold text-ink">{formatSalary(job)}</p>
+                  <span className="flex size-9 items-center justify-center rounded-full bg-background text-ink transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
+                    <ArrowUpRight className="size-4" aria-hidden />
+                  </span>
+                </div>
+              </Link>
+            );
+          })}
         </div>
       </section>
 
@@ -251,52 +289,54 @@ function Home() {
       </section>
 
       {/* Browse */}
-      <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 sm:py-28">
-        <SectionTag>03 · Explore</SectionTag>
-        <div className="mt-4 grid gap-12 lg:grid-cols-[1.5fr_1fr]">
-          <div>
-            <h2 className="text-2xl font-bold text-ink">Browse by category</h2>
-            <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
-              {categories.map((c) => (
-                <Link
-                  key={c.name}
-                  to="/jobs"
-                  className="group relative flex aspect-square flex-col justify-between rounded-xl border border-border bg-surface p-4 transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-card-hover"
-                >
-                  <c.icon className="size-6 text-ink transition-colors group-hover:text-primary" aria-hidden />
-                  <div>
-                    <p className="font-semibold text-ink">{c.name}</p>
-                    <p className="nums font-mono text-xs text-muted-foreground">
-                      {String(countBy("category", c.name)).padStart(2, "0")} open
-                    </p>
-                  </div>
-                  <ArrowUpRight className="absolute right-3 top-3 size-4 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" aria-hidden />
-                </Link>
-              ))}
-            </div>
+      <section className="bg-surface px-4 py-20 sm:px-6 sm:py-28">
+        <div className="mx-auto max-w-7xl">
+          <div className="text-center">
+            <h2 className="text-[2rem] font-bold leading-tight text-ink sm:text-[2.5rem]">
+              Browse by category
+            </h2>
+            <p className="mt-2 text-muted-foreground">Pick a field and see every open role in it.</p>
           </div>
-          <div>
-            <h2 className="text-2xl font-bold text-ink">Browse by location</h2>
-            <ul className="mt-6 divide-y divide-border rounded-xl border border-border bg-surface">
-              {locations.map((l) => {
-                const n = countBy("city", l);
-                return (
-                  <li key={l}>
-                    <Link to="/jobs" className="group flex items-center gap-4 px-4 py-3.5 hover:bg-background">
-                      <MapPin className="size-4 text-muted-foreground group-hover:text-primary" aria-hidden />
-                      <span className="flex-1 font-medium text-ink">{l}</span>
-                      <span className="h-1.5 w-20 overflow-hidden rounded-full bg-background">
-                        <span
-                          className="block h-full rounded-full bg-primary"
-                          style={{ width: `${Math.max(8, (n / maxCity) * 100)}%` }}
-                        />
-                      </span>
-                      <span className="nums w-6 text-right font-mono text-xs text-muted-foreground">{n}</span>
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
+          <div className="mt-10 grid grid-cols-2 gap-4 md:grid-cols-4">
+            {categories.map((c) => (
+              <Link
+                key={c.name}
+                to="/jobs"
+                className="group flex flex-col items-center rounded-2xl border border-border bg-background p-6 text-center transition-all hover:-translate-y-1 hover:border-primary/30 hover:bg-surface hover:shadow-card-hover"
+              >
+                <span className="flex size-14 items-center justify-center rounded-2xl bg-surface text-primary shadow-sm transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
+                  <c.icon className="size-6" aria-hidden />
+                </span>
+                <p className="mt-4 font-semibold text-ink">{c.name}</p>
+                <p className="nums mt-1 text-sm text-muted-foreground">{countBy("category", c.name)} open jobs</p>
+              </Link>
+            ))}
+          </div>
+
+          <div className="mt-24 text-center">
+            <h2 className="text-[2rem] font-bold leading-tight text-ink sm:text-[2.5rem]">
+              Browse by location
+            </h2>
+            <p className="mt-2 text-muted-foreground">Local jobs close to home, across the tristate area.</p>
+          </div>
+          <div className="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-7">
+            {locations.map((l, i) => (
+              <Link
+                key={l.name}
+                to="/jobs"
+                className={`group relative flex min-h-36 flex-col justify-between overflow-hidden rounded-2xl p-5 transition-all hover:-translate-y-1 hover:shadow-card-hover ${
+                  i === 0 ? "col-span-2 bg-ink text-ink-foreground sm:col-span-1" : "border border-border bg-background text-ink"
+                }`}
+              >
+                <MapPin className={`size-5 ${i === 0 ? "text-accent-cyan" : "text-primary"}`} aria-hidden />
+                <div>
+                  <p className={`text-lg font-bold ${i === 0 ? "text-ink-foreground" : "text-ink"}`}>{l.name}</p>
+                  <p className={`nums text-sm ${i === 0 ? "text-ink-foreground/65" : "text-muted-foreground"}`}>
+                    {l.state} · {countBy("city", l.name)} jobs
+                  </p>
+                </div>
+              </Link>
+            ))}
           </div>
         </div>
       </section>
