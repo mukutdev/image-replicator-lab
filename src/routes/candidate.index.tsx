@@ -25,7 +25,7 @@ function CandidateOverview() {
       <div className="grid gap-4 sm:grid-cols-3">
         <StatTile label="New matches" value={matches.length} icon={Sparkles} />
         <StatTile label="Active applications" value={apps.length} icon={FileText} />
-        <StatTile label="Unread messages" value={conversations[0].unread_count} icon={MessageSquare} />
+        <StatTile label="Unread messages" value={conversations[0]?.unread_count ?? 0} icon={MessageSquare} />
       </div>
       <p className="rounded-xl border border-dashed border-border bg-surface p-4 text-sm text-muted-foreground">
         Full overview content arrives in the next step.

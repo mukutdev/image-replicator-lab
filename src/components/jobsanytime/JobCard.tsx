@@ -14,8 +14,8 @@ import {
 
 interface JobCardProps {
   job: Job;
-  match?: JobMatch;
-  className?: string;
+  match?: JobMatch | undefined;
+  className?: string | undefined;
 }
 
 export function JobCard({ job, match, className }: JobCardProps) {

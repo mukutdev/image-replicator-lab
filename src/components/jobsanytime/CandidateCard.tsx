@@ -14,8 +14,8 @@ function initials(name: string) {
 
 interface CandidateCardProps {
   candidate: Candidate;
-  match?: JobMatch;
-  className?: string;
+  match?: JobMatch | undefined;
+  className?: string | undefined;
 }
 
 export function CandidateCard({ candidate, match, className }: CandidateCardProps) {
