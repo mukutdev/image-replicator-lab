@@ -10,6 +10,7 @@ import {
   Sparkles,
   User,
 } from "lucide-react";
+import { OnboardingModal } from "@/components/jobsanytime/OnboardingModal";
 import { DashboardLayout, type DashboardNavItem } from "@/components/layout/DashboardLayout";
 
 const navItems: DashboardNavItem[] = [
@@ -28,6 +29,7 @@ export const Route = createFileRoute("/candidate")({
   component: () => (
     <DashboardLayout title="Candidate workspace" navItems={navItems} userName="Mukut" userRole="Candidate">
       <Outlet />
+      <OnboardingModal />
     </DashboardLayout>
   ),
 });
