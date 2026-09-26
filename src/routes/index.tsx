@@ -228,7 +228,7 @@ function Home() {
         <div className="relative mx-auto max-w-7xl">
           <div className="max-w-2xl">
             <SectionTag dark>02 · The match engine</SectionTag>
-            <h2 className="mt-4 text-[2rem] font-bold leading-tight sm:text-[2.5rem]">
+            <h2 className="mt-4 text-[2rem] font-bold leading-tight text-ink-foreground sm:text-[2.5rem]">
               One engine. Two sides. Every match explained.
             </h2>
             <p className="mt-4 text-ink-foreground/65">
@@ -387,7 +387,7 @@ function Home() {
           <div className="relative grid items-center gap-10 lg:grid-cols-2">
             <div>
               <SectionTag dark>For employers</SectionTag>
-              <h2 className="mt-4 text-[2rem] font-bold leading-tight sm:text-5xl">
+              <h2 className="mt-4 text-[2rem] font-bold leading-tight text-ink-foreground sm:text-5xl">
                 We find candidates <span className="text-gradient">for you.</span>
               </h2>
               <p className="mt-4 max-w-md text-ink-foreground/65">
@@ -461,7 +461,7 @@ const employerSteps: Step[] = [
 function Track({ title, steps }: { title: string; steps: Step[] }) {
   return (
     <div className="rounded-2xl border border-ink-foreground/10 bg-ink-foreground/[0.03] p-6 backdrop-blur sm:p-8">
-      <p className="text-lg font-semibold">{title}</p>
+      <p className="text-lg font-semibold text-ink-foreground">{title}</p>
       <ol className="relative mt-6 space-y-6 before:absolute before:bottom-5 before:left-5 before:top-5 before:w-px before:bg-ink-foreground/15">
         {steps.map((s, i) => (
           <li key={s.t} className="relative flex gap-4">

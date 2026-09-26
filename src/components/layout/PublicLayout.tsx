@@ -27,7 +27,7 @@ function LogoMark({ className = "size-8" }: { className?: string }) {
 function Logo({ inverted = false }: { inverted?: boolean }) {
   return (
     <Link to="/" className="flex items-center gap-2">
-      <LogoMark />
+      <LogoMark className={inverted ? "size-8 ring-1 ring-ink-foreground/20" : "size-8"} />
       <span
         className={`text-lg font-extrabold tracking-tight ${inverted ? "text-ink-foreground" : "text-ink"}`}
       >
