@@ -23,6 +23,7 @@ import { PublicLayout } from "@/components/layout/PublicLayout";
 import { JobCard } from "@/components/jobsanytime";
 import { Button } from "@/components/ui/button";
 import { jobs } from "@/mocks";
+import heroPerson from "@/assets/hero-person.png";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -77,60 +78,99 @@ function Home() {
   return (
     <PublicLayout>
       {/* Hero */}
-      <section className="bg-surface px-4 pb-16 pt-16 sm:px-6 sm:pt-24">
-        <div className="mx-auto max-w-4xl text-center">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-match-strong px-3 py-1 text-xs font-semibold text-match-strong-foreground">
-            <Sparkles className="size-3.5" aria-hidden />
-            AI matching for NY & NJ
-          </span>
-          <h1 className="mt-6 text-[2rem] font-bold leading-tight text-ink sm:text-5xl">
-            Find work that fits you.
-            <br className="hidden sm:block" /> Hire people who fit your team.
-          </h1>
-          <p className="mx-auto mt-6 max-w-2xl text-base text-muted-foreground sm:text-lg">
-            Our AI matches you with the right jobs and the right people, then sends new matches
-            straight to your WhatsApp.
-          </p>
+      <section className="relative overflow-hidden bg-hero px-4 pt-12 sm:px-6 lg:pt-16">
+        <div className="mx-auto grid max-w-7xl items-center gap-10 lg:grid-cols-[1.1fr_0.9fr]">
+          <div className="pb-8 lg:pb-20">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-4 py-1.5 text-xs font-semibold tracking-[0.2em] text-ink">
+              <Sparkles className="size-3.5 text-primary" aria-hidden />
+              AI HIRING · NY / NJ
+            </span>
+            <h1 className="mt-6 text-[2.25rem] font-bold leading-[1.1] text-ink sm:text-5xl lg:text-[3.5rem]">
+              Find work that <span className="text-gradient">fits you.</span>
+              <br />
+              Hire people who <span className="text-gradient">fit your team.</span>
+            </h1>
+            <p className="mt-6 max-w-xl text-base text-muted-foreground sm:text-lg">
+              AI matches you with the right jobs and the right people, then sends every new match
+              straight to your WhatsApp.
+            </p>
 
-          <form
-            onSubmit={(e) => e.preventDefault()}
-            className="mx-auto mt-10 flex max-w-3xl flex-col gap-2 rounded-xl border border-border bg-surface p-2 shadow-card-hover sm:flex-row"
-          >
-            <label className="flex flex-1 items-center gap-2 rounded-lg px-3 py-3">
-              <Search className="size-5 text-muted-foreground" aria-hidden />
-              <input
-                placeholder="Job title or keyword"
-                className="w-full bg-transparent text-base text-ink outline-none placeholder:text-muted-foreground"
-              />
-            </label>
-            <div className="hidden w-px bg-border sm:block" />
-            <label className="flex flex-1 items-center gap-2 rounded-lg border-t border-border px-3 py-3 sm:border-t-0">
-              <MapPin className="size-5 text-muted-foreground" aria-hidden />
-              <input
-                placeholder="City or town"
-                className="w-full bg-transparent text-base text-ink outline-none placeholder:text-muted-foreground"
-              />
-            </label>
-            <Button
-              type="submit"
-              size="lg"
-              className="h-12 bg-primary px-8 text-primary-foreground hover:bg-primary-hover"
+            <form
+              onSubmit={(e) => e.preventDefault()}
+              className="mt-8 flex max-w-2xl flex-col gap-2 rounded-xl border border-border bg-surface p-2 shadow-card-hover sm:flex-row sm:items-center"
             >
-              Search
-            </Button>
-          </form>
-
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
-            <span className="text-sm text-muted-foreground">Popular:</span>
-            {popular.map((p) => (
-              <Link
-                key={p}
-                to="/jobs"
-                className="rounded-full border border-border bg-surface px-3 py-1 text-sm text-foreground transition-colors hover:border-primary hover:text-primary"
+              <label className="flex flex-1 items-center gap-2 px-3 py-3">
+                <Search className="size-5 text-muted-foreground" aria-hidden />
+                <input
+                  placeholder="Job title or keyword"
+                  className="w-full bg-transparent text-base text-ink outline-none placeholder:text-muted-foreground"
+                />
+              </label>
+              <div className="hidden h-8 w-px bg-border sm:block" />
+              <label className="flex flex-1 items-center gap-2 border-t border-border px-3 py-3 sm:border-t-0">
+                <MapPin className="size-5 text-muted-foreground" aria-hidden />
+                <input
+                  placeholder="Location"
+                  className="w-full bg-transparent text-base text-ink outline-none placeholder:text-muted-foreground"
+                />
+              </label>
+              <Button
+                type="submit"
+                size="lg"
+                className="h-12 bg-primary px-8 text-primary-foreground hover:bg-primary-hover"
               >
-                {p}
-              </Link>
-            ))}
+                Search
+              </Button>
+            </form>
+
+            <div className="mt-6 flex flex-wrap items-center gap-2">
+              <span className="text-sm text-muted-foreground">Popular:</span>
+              {popular.map((p) => (
+                <Link
+                  key={p}
+                  to="/jobs"
+                  className="rounded-full border border-border bg-surface px-3 py-1 text-sm text-foreground transition-colors hover:border-primary hover:text-primary"
+                >
+                  {p}
+                </Link>
+              ))}
+            </div>
+          </div>
+
+          <div className="relative mx-auto w-full max-w-md self-end lg:max-w-none">
+            <div className="absolute inset-x-6 bottom-0 top-16 rounded-t-[10rem] bg-primary/10" />
+            <img
+              src={heroPerson}
+              alt="Job seeker smiling while browsing jobs on a laptop"
+              width={1024}
+              height={1152}
+              className="relative mx-auto w-full max-w-md"
+            />
+            <div className="absolute left-0 top-1/2 rounded-xl border border-border bg-surface p-3 shadow-card-hover">
+              <p className="text-xs font-semibold text-ink">12,000+ job seekers</p>
+              <div className="mt-2 flex -space-x-2">
+                {["SL", "MK", "RB", "AD"].map((i) => (
+                  <span
+                    key={i}
+                    className="flex size-8 items-center justify-center rounded-full border-2 border-surface bg-ink text-[10px] font-semibold text-ink-foreground"
+                  >
+                    {i}
+                  </span>
+                ))}
+                <span className="flex size-8 items-center justify-center rounded-full border-2 border-surface bg-primary text-sm font-bold text-primary-foreground">
+                  +
+                </span>
+              </div>
+            </div>
+            <div className="absolute right-0 top-20 flex items-center gap-2 rounded-xl border border-border bg-surface px-3 py-2 shadow-card-hover">
+              <span className="flex size-8 items-center justify-center rounded-full bg-match-strong text-match-strong-foreground">
+                <BadgeCheck className="size-4" aria-hidden />
+              </span>
+              <div>
+                <p className="text-xs font-semibold text-ink">Strong Match</p>
+                <p className="nums text-xs text-muted-foreground">94% fit · Lakewood</p>
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -222,7 +262,7 @@ function Home() {
       </section>
 
       {/* WhatsApp */}
-      <section className="px-4 py-16 sm:px-6 sm:py-24">
+      <section className="bg-hero px-4 py-16 sm:px-6 sm:py-24">
         <div className="mx-auto grid max-w-6xl items-center gap-12 md:grid-cols-2">
           <div>
             <p className="text-sm font-semibold text-primary">WhatsApp alerts</p>
@@ -246,30 +286,54 @@ function Home() {
             </Button>
           </div>
 
-          <div className="mx-auto w-full max-w-xs rounded-[2.5rem] border-8 border-ink bg-background p-3 shadow-card-hover">
-            <div className="flex items-center gap-2 rounded-t-2xl bg-primary px-4 py-3 text-primary-foreground">
-              <span className="flex size-8 items-center justify-center rounded-full bg-primary-foreground/20 text-xs font-bold">
+          <div className="mx-auto w-full max-w-[340px] overflow-hidden rounded-[2.75rem] border-[10px] border-ink bg-wa-bg shadow-card-hover">
+            <div className="flex items-center justify-between bg-wa-header px-5 pt-2 text-[11px] font-semibold text-wa-text">
+              <span className="nums">9:41</span>
+              <span>●●● 5G</span>
+            </div>
+            <div className="flex items-center gap-3 bg-wa-header px-3 py-2.5 text-wa-text">
+              <ArrowRight className="size-5 rotate-180" aria-hidden />
+              <span className="flex size-9 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
                 JA
               </span>
-              <div>
-                <p className="text-sm font-semibold">JobsAnytime</p>
-                <p className="text-xs opacity-80">online</p>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-semibold">JobsAnytime NY/NJ</p>
+                <p className="truncate text-[11px] text-wa-muted">Official job alerts</p>
               </div>
+              <Search className="size-4 text-wa-muted" aria-hidden />
             </div>
-            <div className="min-h-72 space-y-3 p-3">
-              <div className="rounded-xl rounded-tl-none bg-surface p-3 text-sm shadow-sm">
-                <p className="font-semibold text-ink">New job that matches you:</p>
-                <p className="mt-2 font-semibold text-ink">Showroom Salesperson</p>
-                <p className="text-muted-foreground">Lakewood, NJ</p>
-                <p className="nums font-semibold text-ink">$65,000+</p>
-                <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-match-strong px-2 py-0.5 text-xs font-semibold text-match-strong-foreground">
-                  <BadgeCheck className="size-3.5" aria-hidden /> Strong Match
-                </span>
-                <div className="mt-3 border-t border-border pt-2 text-center font-semibold text-primary">
+            <div className="min-h-[420px] space-y-3 px-3 py-4 text-wa-text">
+              <p className="mx-auto w-fit rounded-md bg-wa-bubble px-3 py-1 text-[11px] text-wa-muted">
+                Today
+              </p>
+              <div className="max-w-[88%] rounded-lg rounded-tl-none bg-wa-bubble p-2.5 text-[13px] leading-snug">
+                <p>Hi Sarah 👋 We found 3 new jobs this week.</p>
+                <p className="mt-1 text-right text-[10px] text-wa-muted">9:12 AM</p>
+              </div>
+              <div className="max-w-[92%] overflow-hidden rounded-lg rounded-tl-none bg-wa-bubble text-[13px] leading-snug">
+                <div className="p-2.5">
+                  <p className="font-semibold">🔔 New job that matches you:</p>
+                  <p className="mt-2 font-bold">Showroom Salesperson</p>
+                  <p>💵 <span className="nums font-semibold">$65,000+</span></p>
+                  <p>📍 Lakewood, NJ | Full-time</p>
+                  <p className="mt-2">
+                    ✅ <span className="font-semibold text-wa-green">Strong Match</span> — your
+                    retail experience fits.
+                  </p>
+                  <p className="mt-1 text-right text-[10px] text-wa-muted">9:41 AM</p>
+                </div>
+                <div className="border-t border-wa-bg py-2 text-center text-sm font-semibold text-wa-link">
                   View Job
                 </div>
-                <p className="mt-1 text-right text-[11px] text-muted-foreground">9:41 AM</p>
               </div>
+            </div>
+            <div className="flex items-center gap-2 bg-wa-bg px-2 pb-4">
+              <div className="flex-1 rounded-full bg-wa-header px-4 py-2 text-xs text-wa-muted">
+                Message
+              </div>
+              <span className="flex size-9 items-center justify-center rounded-full bg-wa-green text-wa-bg">
+                <Send className="size-4" aria-hidden />
+              </span>
             </div>
           </div>
         </div>
