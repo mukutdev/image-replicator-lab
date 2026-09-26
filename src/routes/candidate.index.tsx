@@ -140,7 +140,7 @@ function CandidateDashboard() {
                     <article key={m.id} className="flex min-w-0 flex-col rounded-xl border border-border bg-surface p-5 transition-shadow hover:shadow-md">
                       <div className="flex flex-wrap items-start gap-3">
                         <CompanyLogo id={m.companyId} size="md" />
-                        <div className="min-w-0 flex-1">
+                        <div className="min-w-[160px] flex-1">
                           <h3 className="truncate text-base font-semibold text-ink">{m.title}</h3>
                           <p className="truncate text-sm text-muted-foreground">{m.company}</p>
                         </div>
