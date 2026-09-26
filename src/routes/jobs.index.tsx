@@ -1,5 +1,4 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { PublicLayout } from "@/components/layout/PublicLayout";
 import { FilterPanel, JobCard, PageHeader } from "@/components/jobsanytime";
 import { jobs, matchesForJob } from "@/mocks";
 
