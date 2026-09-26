@@ -236,7 +236,7 @@ function Home() {
                 </div>
                 <p className="mt-5 text-sm text-muted-foreground">{company?.name}</p>
                 <h3 className="mt-1 text-lg font-semibold text-ink group-hover:text-primary">{job.title}</h3>
-                <div className="mt-4 flex flex-wrap gap-2 text-xs">
+                <div className="mb-6 mt-4 flex flex-wrap gap-2 text-xs">
                   <span className="rounded-full bg-background px-2.5 py-1 text-foreground">
                     {job.city}, {job.state}
                   </span>
