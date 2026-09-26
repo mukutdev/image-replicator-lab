@@ -1,5 +1,5 @@
 import { Sparkles } from "lucide-react";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { matchTierLabels, type MatchTier } from "@/mocks";
 
@@ -34,6 +34,7 @@ export function MatchBadge({ tier, score, reasons, className }: MatchBadgeProps)
   if (!reasons?.length) return badge;
 
   return (
+    <TooltipProvider delayDuration={150}>
     <Tooltip>
       <TooltipTrigger asChild>
         <button type="button" className="cursor-help focus:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-full">
@@ -52,5 +53,6 @@ export function MatchBadge({ tier, score, reasons, className }: MatchBadgeProps)
         </ul>
       </TooltipContent>
     </Tooltip>
+    </TooltipProvider>
   );
 }

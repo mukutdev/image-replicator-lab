@@ -1,23 +1,32 @@
 import { createFileRoute, Outlet } from "@tanstack/react-router";
-import { FileText, LayoutDashboard, MessageSquare, Sparkles, User } from "lucide-react";
+import {
+  Bell,
+  Bookmark,
+  FileText,
+  LayoutDashboard,
+  MessageCircle,
+  MessageSquare,
+  ScrollText,
+  Sparkles,
+  User,
+} from "lucide-react";
 import { DashboardLayout, type DashboardNavItem } from "@/components/layout/DashboardLayout";
 
 const navItems: DashboardNavItem[] = [
-  { to: "/candidate", label: "Overview", icon: LayoutDashboard },
-  { to: "/candidate/matches", label: "Matches", icon: Sparkles },
+  { to: "/candidate", label: "Dashboard", icon: LayoutDashboard },
+  { to: "/candidate/matches", label: "Jobs for you", icon: Sparkles },
   { to: "/candidate/applications", label: "Applications", icon: FileText },
+  { to: "/candidate/saved", label: "Saved jobs", icon: Bookmark },
+  { to: "/candidate/resume", label: "Resume", icon: ScrollText },
+  { to: "/candidate/alerts", label: "Job alerts", icon: Bell },
+  { to: "/candidate/whatsapp", label: "WhatsApp alerts", icon: MessageCircle },
   { to: "/candidate/messages", label: "Messages", icon: MessageSquare },
   { to: "/candidate/profile", label: "Profile", icon: User },
 ];
 
 export const Route = createFileRoute("/candidate")({
   component: () => (
-    <DashboardLayout
-      title="Candidate workspace"
-      navItems={navItems}
-      userName="Shira Feldman"
-      userRole="Candidate"
-    >
+    <DashboardLayout title="Candidate workspace" navItems={navItems} userName="Mukut" userRole="Candidate">
       <Outlet />
     </DashboardLayout>
   ),

@@ -22,10 +22,14 @@ import { Route as AdminCompaniesRouteImport } from './routes/admin.companies'
 import { Route as AdminJobsRouteImport } from './routes/admin.jobs'
 import { Route as AdminUsersRouteImport } from './routes/admin.users'
 import { Route as CandidateIndexRouteImport } from './routes/candidate.index'
+import { Route as CandidateAlertsRouteImport } from './routes/candidate.alerts'
 import { Route as CandidateApplicationsRouteImport } from './routes/candidate.applications'
 import { Route as CandidateMatchesRouteImport } from './routes/candidate.matches'
 import { Route as CandidateMessagesRouteImport } from './routes/candidate.messages'
 import { Route as CandidateProfileRouteImport } from './routes/candidate.profile'
+import { Route as CandidateResumeRouteImport } from './routes/candidate.resume'
+import { Route as CandidateSavedRouteImport } from './routes/candidate.saved'
+import { Route as CandidateWhatsappRouteImport } from './routes/candidate.whatsapp'
 import { Route as CompaniesSlugRouteImport } from './routes/companies.$slug'
 import { Route as EmployerIndexRouteImport } from './routes/employer.index'
 import { Route as EmployerBillingRouteImport } from './routes/employer.billing'
@@ -101,6 +105,11 @@ const CandidateIndexRoute = CandidateIndexRouteImport.update({
   path: '/',
   getParentRoute: () => CandidateRoute,
 } as any)
+const CandidateAlertsRoute = CandidateAlertsRouteImport.update({
+  id: '/alerts',
+  path: '/alerts',
+  getParentRoute: () => CandidateRoute,
+} as any)
 const CandidateApplicationsRoute = CandidateApplicationsRouteImport.update({
   id: '/applications',
   path: '/applications',
@@ -119,6 +128,21 @@ const CandidateMessagesRoute = CandidateMessagesRouteImport.update({
 const CandidateProfileRoute = CandidateProfileRouteImport.update({
   id: '/profile',
   path: '/profile',
+  getParentRoute: () => CandidateRoute,
+} as any)
+const CandidateResumeRoute = CandidateResumeRouteImport.update({
+  id: '/resume',
+  path: '/resume',
+  getParentRoute: () => CandidateRoute,
+} as any)
+const CandidateSavedRoute = CandidateSavedRouteImport.update({
+  id: '/saved',
+  path: '/saved',
+  getParentRoute: () => CandidateRoute,
+} as any)
+const CandidateWhatsappRoute = CandidateWhatsappRouteImport.update({
+  id: '/whatsapp',
+  path: '/whatsapp',
   getParentRoute: () => CandidateRoute,
 } as any)
 const CompaniesSlugRoute = CompaniesSlugRouteImport.update({
@@ -179,10 +203,14 @@ export interface FileRoutesByFullPath {
   '/admin/companies': typeof AdminCompaniesRoute
   '/admin/jobs': typeof AdminJobsRoute
   '/admin/users': typeof AdminUsersRoute
+  '/candidate/alerts': typeof CandidateAlertsRoute
   '/candidate/applications': typeof CandidateApplicationsRoute
   '/candidate/matches': typeof CandidateMatchesRoute
   '/candidate/messages': typeof CandidateMessagesRoute
   '/candidate/profile': typeof CandidateProfileRoute
+  '/candidate/resume': typeof CandidateResumeRoute
+  '/candidate/saved': typeof CandidateSavedRoute
+  '/candidate/whatsapp': typeof CandidateWhatsappRoute
   '/companies/$slug': typeof CompaniesSlugRoute
   '/employer/billing': typeof EmployerBillingRoute
   '/employer/candidates': typeof EmployerCandidatesRoute
@@ -203,10 +231,14 @@ export interface FileRoutesByTo {
   '/admin/companies': typeof AdminCompaniesRoute
   '/admin/jobs': typeof AdminJobsRoute
   '/admin/users': typeof AdminUsersRoute
+  '/candidate/alerts': typeof CandidateAlertsRoute
   '/candidate/applications': typeof CandidateApplicationsRoute
   '/candidate/matches': typeof CandidateMatchesRoute
   '/candidate/messages': typeof CandidateMessagesRoute
   '/candidate/profile': typeof CandidateProfileRoute
+  '/candidate/resume': typeof CandidateResumeRoute
+  '/candidate/saved': typeof CandidateSavedRoute
+  '/candidate/whatsapp': typeof CandidateWhatsappRoute
   '/companies/$slug': typeof CompaniesSlugRoute
   '/employer/billing': typeof EmployerBillingRoute
   '/employer/candidates': typeof EmployerCandidatesRoute
@@ -232,10 +264,14 @@ export interface FileRoutesById {
   '/admin/companies': typeof AdminCompaniesRoute
   '/admin/jobs': typeof AdminJobsRoute
   '/admin/users': typeof AdminUsersRoute
+  '/candidate/alerts': typeof CandidateAlertsRoute
   '/candidate/applications': typeof CandidateApplicationsRoute
   '/candidate/matches': typeof CandidateMatchesRoute
   '/candidate/messages': typeof CandidateMessagesRoute
   '/candidate/profile': typeof CandidateProfileRoute
+  '/candidate/resume': typeof CandidateResumeRoute
+  '/candidate/saved': typeof CandidateSavedRoute
+  '/candidate/whatsapp': typeof CandidateWhatsappRoute
   '/companies/$slug': typeof CompaniesSlugRoute
   '/employer/billing': typeof EmployerBillingRoute
   '/employer/candidates': typeof EmployerCandidatesRoute
@@ -262,10 +298,14 @@ export interface FileRouteTypes {
     | '/admin/companies'
     | '/admin/jobs'
     | '/admin/users'
+    | '/candidate/alerts'
     | '/candidate/applications'
     | '/candidate/matches'
     | '/candidate/messages'
     | '/candidate/profile'
+    | '/candidate/resume'
+    | '/candidate/saved'
+    | '/candidate/whatsapp'
     | '/companies/$slug'
     | '/employer/billing'
     | '/employer/candidates'
@@ -286,10 +326,14 @@ export interface FileRouteTypes {
     | '/admin/companies'
     | '/admin/jobs'
     | '/admin/users'
+    | '/candidate/alerts'
     | '/candidate/applications'
     | '/candidate/matches'
     | '/candidate/messages'
     | '/candidate/profile'
+    | '/candidate/resume'
+    | '/candidate/saved'
+    | '/candidate/whatsapp'
     | '/companies/$slug'
     | '/employer/billing'
     | '/employer/candidates'
@@ -314,10 +358,14 @@ export interface FileRouteTypes {
     | '/admin/companies'
     | '/admin/jobs'
     | '/admin/users'
+    | '/candidate/alerts'
     | '/candidate/applications'
     | '/candidate/matches'
     | '/candidate/messages'
     | '/candidate/profile'
+    | '/candidate/resume'
+    | '/candidate/saved'
+    | '/candidate/whatsapp'
     | '/companies/$slug'
     | '/employer/billing'
     | '/employer/candidates'
@@ -436,6 +484,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CandidateIndexRouteImport
       parentRoute: typeof CandidateRoute
     }
+    '/candidate/alerts': {
+      id: '/candidate/alerts'
+      path: '/alerts'
+      fullPath: '/candidate/alerts'
+      preLoaderRoute: typeof CandidateAlertsRouteImport
+      parentRoute: typeof CandidateRoute
+    }
     '/candidate/applications': {
       id: '/candidate/applications'
       path: '/applications'
@@ -462,6 +517,27 @@ declare module '@tanstack/react-router' {
       path: '/profile'
       fullPath: '/candidate/profile'
       preLoaderRoute: typeof CandidateProfileRouteImport
+      parentRoute: typeof CandidateRoute
+    }
+    '/candidate/resume': {
+      id: '/candidate/resume'
+      path: '/resume'
+      fullPath: '/candidate/resume'
+      preLoaderRoute: typeof CandidateResumeRouteImport
+      parentRoute: typeof CandidateRoute
+    }
+    '/candidate/saved': {
+      id: '/candidate/saved'
+      path: '/saved'
+      fullPath: '/candidate/saved'
+      preLoaderRoute: typeof CandidateSavedRouteImport
+      parentRoute: typeof CandidateRoute
+    }
+    '/candidate/whatsapp': {
+      id: '/candidate/whatsapp'
+      path: '/whatsapp'
+      fullPath: '/candidate/whatsapp'
+      preLoaderRoute: typeof CandidateWhatsappRouteImport
       parentRoute: typeof CandidateRoute
     }
     '/companies/$slug': {
@@ -547,18 +623,26 @@ const AdminRouteChildren: AdminRouteChildren = {
 const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
 
 interface CandidateRouteChildren {
+  CandidateAlertsRoute: typeof CandidateAlertsRoute
   CandidateApplicationsRoute: typeof CandidateApplicationsRoute
   CandidateMatchesRoute: typeof CandidateMatchesRoute
   CandidateMessagesRoute: typeof CandidateMessagesRoute
   CandidateProfileRoute: typeof CandidateProfileRoute
+  CandidateResumeRoute: typeof CandidateResumeRoute
+  CandidateSavedRoute: typeof CandidateSavedRoute
+  CandidateWhatsappRoute: typeof CandidateWhatsappRoute
   CandidateIndexRoute: typeof CandidateIndexRoute
 }
 
 const CandidateRouteChildren: CandidateRouteChildren = {
+  CandidateAlertsRoute: CandidateAlertsRoute,
   CandidateApplicationsRoute: CandidateApplicationsRoute,
   CandidateMatchesRoute: CandidateMatchesRoute,
   CandidateMessagesRoute: CandidateMessagesRoute,
   CandidateProfileRoute: CandidateProfileRoute,
+  CandidateResumeRoute: CandidateResumeRoute,
+  CandidateSavedRoute: CandidateSavedRoute,
+  CandidateWhatsappRoute: CandidateWhatsappRoute,
   CandidateIndexRoute: CandidateIndexRoute,
 }
 
