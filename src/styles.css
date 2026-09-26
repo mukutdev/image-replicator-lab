@@ -19,6 +19,7 @@
   --radius-4xl: calc(var(--radius) + 16px);
 
   --font-sans: "Figtree", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
 
   --text-xs: 0.75rem;
   --text-sm: 0.875rem;
@@ -210,3 +211,20 @@
 
 @utility bg-hero { background-image: var(--hero-gradient); }
 @utility text-gradient { background-image: var(--text-gradient); -webkit-background-clip: text; background-clip: text; color: transparent; }
+@utility bg-grid {
+  background-image:
+    linear-gradient(to right, color-mix(in oklab, var(--ink-foreground) 7%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in oklab, var(--ink-foreground) 7%, transparent) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+@utility bg-grid-light {
+  background-image:
+    linear-gradient(to right, color-mix(in oklab, var(--ink) 5%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in oklab, var(--ink) 5%, transparent) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+@utility glow-primary {
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--primary) 40%, transparent), 0 12px 40px -12px color-mix(in oklab, var(--primary) 55%, transparent);
+}
+@keyframes pulse-dot { 0%,100% { opacity: 1 } 50% { opacity: .35 } }
+@utility animate-pulse-dot { animation: pulse-dot 1.6s ease-in-out infinite; }
