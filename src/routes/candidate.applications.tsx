@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { PageHeader, StatusPill } from "@/components/jobsanytime";
-import { applications, jobById, companyById } from "@/mocks";
+import { applications, companyById, formatPostedAt, jobById } from "@/mocks";
 
 export const Route = createFileRoute("/candidate/applications")({
   head: () => ({
@@ -30,7 +30,7 @@ function CandidateApplications() {
               <div>
                 <p className="font-semibold text-ink">{job?.title}</p>
                 <p className="text-sm text-muted-foreground">
-                  {company?.name} · applied {app.applied_at}
+                  {company?.name} · applied {formatPostedAt(app.applied_at)}
                 </p>
               </div>
               <StatusPill status={app.status} />
