@@ -64,7 +64,7 @@ function WhatsAppPage() {
         {stage === "code" ? (
           <div className="space-y-4">
             <p className="text-sm text-foreground">Enter the 6-digit code we sent to <span className="nums font-semibold text-ink">{phone}</span>.</p>
-            <InputOTP maxLength={6} value={code} onChange={setCode} inputMode="numeric" pattern="^[0-9]*$">
+            <InputOTP autoFocus maxLength={6} value={code} onChange={setCode} inputMode="numeric" pattern="^[0-9]*$">
               <InputOTPGroup>
                 {[0, 1, 2, 3, 4, 5].map((i) => <InputOTPSlot key={i} index={i} className="size-11 text-base" />)}
               </InputOTPGroup>
