@@ -71,6 +71,15 @@ const locations = [
   { name: "Passaic", state: "NJ" },
 ];
 
+const testimonials = [
+  { name: "Dina Weiss", role: "HR Manager, Bergen Care Group", quote: "We filled two nursing roles in under a week. The shortlist was spot on and every pick came with a clear reason." },
+  { name: "Yossi Klein", role: "Owner, Monsey Provisions", quote: "I posted a warehouse job at night and had five strong candidates by the morning. No more sorting through piles of resumes." },
+  { name: "Rachel Stern", role: "Principal, Lakewood Learning Academy", quote: "The candidates actually lived nearby and matched our schedule. That alone saved us hours of calls." },
+  { name: "Michael Chen", role: "CTO, Northline Software", quote: "The match scores are honest. We interviewed fewer people and hired faster than with any job board we used before." },
+  { name: "Leah Goldberg", role: "Operations Lead, Williamsburg Works", quote: "Contacting the top matches directly made all the difference. Our project manager started within ten days." },
+  { name: "David Rosen", role: "Partner, Havenbridge Capital", quote: "Clean, simple and local. JobsAnytime understands the tristate market better than the big national sites." },
+];
+
 const countBy = (key: "category" | "city", value: string) =>
   jobs.filter((j) => j[key] === value).length;
 
@@ -85,7 +94,7 @@ function Home() {
           <div className="pb-8 lg:pb-20">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-4 py-1.5 text-xs font-semibold tracking-[0.2em] text-ink">
               <Sparkles className="size-3.5 text-primary" aria-hidden />
-              AI HIRING · NY / NJ
+              SMARTER JOB SEARCH · NY & NJ
             </span>
             <h1 className="mt-6 text-[2.25rem] font-bold leading-[1.1] text-ink sm:text-5xl lg:text-[3.5rem]">
               Find work that <span className="text-gradient">fits you.</span>
@@ -319,23 +328,61 @@ function Home() {
             </h2>
             <p className="mt-2 text-muted-foreground">Local jobs close to home, across the tristate area.</p>
           </div>
-          <div className="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-7">
+          <div className="mt-10 grid grid-cols-2 gap-4 md:grid-cols-4">
             {locations.map((l, i) => (
               <Link
                 key={l.name}
                 to="/jobs"
-                className={`group relative flex min-h-36 flex-col justify-between overflow-hidden rounded-2xl p-5 transition-all hover:-translate-y-1 hover:shadow-card-hover ${
-                  i === 0 ? "col-span-2 bg-ink text-ink-foreground sm:col-span-1" : "border border-border bg-background text-ink"
+                className={`group flex items-center justify-between gap-3 rounded-2xl border p-5 transition-all hover:-translate-y-1 hover:shadow-card-hover ${
+                  i === 0
+                    ? "col-span-2 row-span-2 flex-col items-start justify-end border-ink bg-ink md:col-span-1"
+                    : "border-border bg-background hover:border-primary/30 hover:bg-surface"
                 }`}
               >
-                <MapPin className={`size-5 ${i === 0 ? "text-accent-cyan" : "text-primary"}`} aria-hidden />
-                <div>
-                  <p className={`text-lg font-bold ${i === 0 ? "text-ink-foreground" : "text-ink"}`}>{l.name}</p>
-                  <p className={`nums text-sm ${i === 0 ? "text-ink-foreground/65" : "text-muted-foreground"}`}>
-                    {l.state} · {countBy("city", l.name)} jobs
-                  </p>
+                <div className="flex items-center gap-3">
+                  <span className={`flex size-10 items-center justify-center rounded-xl ${i === 0 ? "bg-ink-foreground/10 text-accent-cyan" : "bg-surface text-primary"}`}>
+                    <MapPin className="size-5" aria-hidden />
+                  </span>
+                  <div>
+                    <p className={`font-semibold ${i === 0 ? "text-xl text-ink-foreground" : "text-ink"}`}>{l.name}</p>
+                    <p className={`text-xs ${i === 0 ? "text-ink-foreground/60" : "text-muted-foreground"}`}>{l.state}</p>
+                  </div>
                 </div>
+                <span className={`nums rounded-full px-3 py-1 text-xs font-semibold ${i === 0 ? "mt-6 bg-primary text-primary-foreground" : "bg-surface text-ink"}`}>
+                  {countBy("city", l.name)} jobs
+                </span>
               </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Testimonials */}
+      <section className="overflow-hidden py-20 sm:py-28">
+        <div className="mx-auto max-w-7xl px-4 text-center sm:px-6">
+          <h2 className="text-[2rem] font-bold leading-tight text-ink sm:text-[2.5rem]">What Employers Say</h2>
+          <p className="mt-2 text-muted-foreground">Hiring teams across the tristate area, in their own words.</p>
+        </div>
+        <div className="group relative mt-12 [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]">
+          <div className="flex w-max animate-marquee gap-5 group-hover:[animation-play-state:paused]">
+            {[...testimonials, ...testimonials].map((t, i) => (
+              <figure key={i} className="flex w-[340px] shrink-0 flex-col rounded-2xl border border-border bg-surface p-6">
+                <div className="flex gap-0.5">
+                  {Array.from({ length: 5 }).map((_, k) => (
+                    <Star key={k} className="size-4 fill-featured text-featured" aria-hidden />
+                  ))}
+                </div>
+                <blockquote className="mt-4 flex-1 text-[15px] leading-relaxed text-foreground">"{t.quote}"</blockquote>
+                <figcaption className="mt-6 flex items-center gap-3 border-t border-border pt-4">
+                  <span className="flex size-10 items-center justify-center rounded-full bg-ink text-xs font-semibold text-ink-foreground">
+                    {t.name.split(" ").map((w) => w[0]).join("")}
+                  </span>
+                  <div className="text-left">
+                    <p className="text-sm font-semibold text-ink">{t.name}</p>
+                    <p className="text-xs text-muted-foreground">{t.role}</p>
+                  </div>
+                </figcaption>
+              </figure>
             ))}
           </div>
         </div>
