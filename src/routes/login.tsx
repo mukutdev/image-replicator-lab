@@ -1,52 +1,45 @@
+import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { PublicLayout } from "@/components/layout/PublicLayout";
+import { toast } from "sonner";
+import { AuthField, AuthLayout, emailOk, GoogleButton, OrDivider } from "@/components/layout/AuthLayout";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { pageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/login")({
-  head: () => ({
-    meta: [
-      { title: "Sign in — JobsAnytime" },
-      { name: "description", content: "Sign in to your JobsAnytime candidate or employer account." },
-      { property: "og:title", content: "Sign in — JobsAnytime" },
-      { property: "og:description", content: "Access your matches, applications and messages." },
-    ],
-  }),
+  head: () => pageHead("Sign in", "Sign in to your JobsAnytime candidate or employer account."),
   component: LoginPage,
 });
 
 function LoginPage() {
+  const [email, setEmail] = useState("");
+  const [pw, setPw] = useState("");
+  const [err, setErr] = useState<{ email?: string; pw?: string }>({});
+
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const next: typeof err = {};
+    if (!email.trim()) next.email = "Enter your email";
+    else if (!emailOk(email)) next.email = "That doesn't look like a valid email";
+    if (!pw) next.pw = "Enter your password";
+    setErr(next);
+    if (!next.email && !next.pw) toast("Sign in will work once accounts are connected");
+  };
+
   return (
-    <PublicLayout>
-      <div className="mx-auto max-w-md px-4 py-12 sm:px-6">
-        <h1 className="text-xl font-bold">Sign in</h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Accounts arrive in a later step — this screen is layout only for now.
-        </p>
-        <form className="mt-8 space-y-4">
-          <div className="space-y-2">
-            <Label htmlFor="email">Email</Label>
-            <Input id="email" type="email" placeholder="you@example.com" disabled />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="password">Password</Label>
-            <Input id="password" type="password" placeholder="••••••••" disabled />
-          </div>
-          <Button
-            type="button"
-            className="w-full bg-primary text-primary-foreground hover:bg-primary-hover"
-          >
-            Sign in
-          </Button>
-        </form>
-        <p className="mt-6 text-sm text-muted-foreground">
-          New here?{" "}
-          <Link to="/signup" className="font-medium text-primary hover:text-primary-hover">
-            Create an account
-          </Link>
-        </p>
-      </div>
-    </PublicLayout>
+    <AuthLayout>
+      <h1 className="text-2xl font-bold text-ink">Welcome back</h1>
+      <p className="mt-1 text-muted-foreground">Sign in to see your matches and messages.</p>
+      <div className="mt-8"><GoogleButton /></div>
+      <div className="my-6"><OrDivider /></div>
+      <form onSubmit={submit} noValidate className="space-y-4">
+        <AuthField id="email" label="Email" type="email" autoComplete="email" placeholder="you@example.com" value={email} onChange={setEmail} error={err.email} />
+        <AuthField id="password" label="Password" type="password" autoComplete="current-password" placeholder="Your password" value={pw} onChange={setPw} error={err.pw}
+          extra={<Link to="/forgot-password" className="text-xs font-medium text-primary hover:text-primary-hover">Forgot password?</Link>} />
+        <Button type="submit" size="lg" className="h-11 w-full">Sign in</Button>
+      </form>
+      <p className="mt-6 text-center text-sm text-muted-foreground">
+        New to JobsAnytime? <Link to="/signup" className="font-medium text-primary hover:text-primary-hover">Create an account</Link>
+      </p>
+    </AuthLayout>
   );
 }
