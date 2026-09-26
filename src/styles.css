@@ -63,6 +63,9 @@
   --color-ring: var(--ring);
   --color-ring-offset-background: var(--background);
 
+  --color-emerald: var(--emerald);
+  --color-emerald-hover: var(--emerald-hover);
+  --color-emerald-foreground: var(--emerald-foreground);
   --color-match-strong: var(--match-strong);
   --color-match-strong-foreground: var(--match-strong-foreground);
   --color-match-good: var(--match-good);
@@ -136,6 +139,9 @@
   --input: oklch(0.9276 0.0058 264.53);
   --ring: oklch(0.55 0.23 262);
 
+  --emerald: oklch(0.63 0.14 163);
+  --emerald-hover: oklch(0.53 0.12 163);
+  --emerald-foreground: oklch(1 0 0);
   --match-strong: oklch(0.9549 0.0299 167.46);
   --match-strong-foreground: oklch(0.4715 0.0971 165.6);
   --match-good: oklch(0.9462 0.0252 249.95);

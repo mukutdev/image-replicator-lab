@@ -1,5 +1,5 @@
 import { Link, type LinkProps } from "@tanstack/react-router";
-import { Bell } from "lucide-react";
+import { Bell, Plus } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -16,6 +16,7 @@ interface DashboardLayoutProps {
   navItems: DashboardNavItem[];
   userName: string;
   userRole: string;
+  primaryAction?: { to: NonNullable<LinkProps["to"]>; label: string } | undefined;
   children: ReactNode;
 }
 
@@ -32,6 +33,7 @@ export function DashboardLayout({
   navItems,
   userName,
   userRole,
+  primaryAction,
   children,
 }: DashboardLayoutProps) {
   return (
@@ -44,6 +46,15 @@ export function DashboardLayout({
         <p className="mt-1 px-2 text-xs uppercase tracking-wide text-sidebar-foreground/60">
           {title}
         </p>
+        {primaryAction ? (
+          <Link
+            to={primaryAction.to}
+            className="mt-6 flex items-center justify-center gap-2 rounded-lg bg-emerald px-4 py-2.5 text-sm font-semibold text-emerald-foreground transition-colors hover:bg-emerald-hover"
+          >
+            <Plus className="size-5" aria-hidden />
+            {primaryAction.label}
+          </Link>
+        ) : null}
         <nav className="mt-8 flex flex-1 flex-col gap-1">
           {navItems.map((item) => (
             <Link
@@ -100,6 +111,16 @@ export function DashboardLayout({
 
         <main className="flex-1 px-4 py-6 pb-24 sm:px-6 lg:pb-10">{children}</main>
       </div>
+
+      {primaryAction ? (
+        <Link
+          to={primaryAction.to}
+          aria-label={primaryAction.label}
+          className="fixed bottom-20 right-4 z-40 flex size-14 items-center justify-center rounded-full bg-emerald text-emerald-foreground shadow-lg transition-colors hover:bg-emerald-hover lg:hidden"
+        >
+          <Plus className="size-6" aria-hidden />
+        </Link>
+      ) : null}
 
       {/* Mobile bottom tabs */}
       <nav className="fixed inset-x-0 bottom-0 z-40 flex border-t border-border bg-surface lg:hidden">
