@@ -17,7 +17,7 @@ function ReportsPage() {
     <div className="space-y-5">
       <PageHeader title="Reports" description="Download summaries of how the marketplace is doing." />
       <div className="grid gap-4 lg:grid-cols-[1fr_340px]">
-        <ul className="divide-y divide-border rounded-xl border border-border bg-surface">
+        <ul className="min-w-0 divide-y divide-border rounded-xl border border-border bg-surface">
           {reports.map((r) => (
             <li key={r.id} className="flex items-center gap-3 px-4 py-3">
               <FileBarChart className="size-5 shrink-0 text-primary" />
@@ -29,7 +29,7 @@ function ReportsPage() {
             </li>
           ))}
         </ul>
-        <section className="rounded-xl border border-border bg-surface p-4">
+        <section className="min-w-0 rounded-xl border border-border bg-surface p-4">
           <h2 className="text-sm font-semibold text-ink">Active jobs by location</h2>
           <ul className="mt-3 space-y-2.5">
             {topLocations.map((l) => (

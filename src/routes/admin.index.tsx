@@ -30,7 +30,7 @@ function Overview() {
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <section className="rounded-xl border border-border bg-surface p-4">
+        <section className="min-w-0 rounded-xl border border-border bg-surface p-4">
           <h2 className="text-sm font-semibold text-ink">Signups over time</h2>
           <ChartContainer config={signupCfg} className="mt-3 h-56 w-full">
             <LineChart data={signupSeries} margin={{ left: -16, right: 8 }}>
@@ -43,7 +43,7 @@ function Overview() {
             </LineChart>
           </ChartContainer>
         </section>
-        <section className="rounded-xl border border-border bg-surface p-4">
+        <section className="min-w-0 rounded-xl border border-border bg-surface p-4">
           <h2 className="text-sm font-semibold text-ink">Jobs posted per week</h2>
           <ChartContainer config={jobsCfg} className="mt-3 h-56 w-full">
             <BarChart data={jobsPerWeek} margin={{ left: -16, right: 8 }}>
