@@ -19,9 +19,15 @@ import { Route as JobsRouteImport } from './routes/jobs'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as SignupRouteImport } from './routes/signup'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
-import { Route as AdminCompaniesRouteImport } from './routes/admin.companies'
+import { Route as AdminAiContentRouteImport } from './routes/admin.ai-content'
+import { Route as AdminAlertsRouteImport } from './routes/admin.alerts'
+import { Route as AdminApplicationsRouteImport } from './routes/admin.applications'
+import { Route as AdminCandidatesRouteImport } from './routes/admin.candidates'
+import { Route as AdminEmployersRouteImport } from './routes/admin.employers'
+import { Route as AdminFeaturedRouteImport } from './routes/admin.featured'
 import { Route as AdminJobsRouteImport } from './routes/admin.jobs'
-import { Route as AdminUsersRouteImport } from './routes/admin.users'
+import { Route as AdminReportsRouteImport } from './routes/admin.reports'
+import { Route as AdminSubscriptionsRouteImport } from './routes/admin.subscriptions'
 import { Route as CandidateIndexRouteImport } from './routes/candidate.index'
 import { Route as CandidateAlertsRouteImport } from './routes/candidate.alerts'
 import { Route as CandidateApplicationsRouteImport } from './routes/candidate.applications'
@@ -94,9 +100,34 @@ const AdminIndexRoute = AdminIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AdminRoute,
 } as any)
-const AdminCompaniesRoute = AdminCompaniesRouteImport.update({
-  id: '/companies',
-  path: '/companies',
+const AdminAiContentRoute = AdminAiContentRouteImport.update({
+  id: '/ai-content',
+  path: '/ai-content',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminAlertsRoute = AdminAlertsRouteImport.update({
+  id: '/alerts',
+  path: '/alerts',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminApplicationsRoute = AdminApplicationsRouteImport.update({
+  id: '/applications',
+  path: '/applications',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminCandidatesRoute = AdminCandidatesRouteImport.update({
+  id: '/candidates',
+  path: '/candidates',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminEmployersRoute = AdminEmployersRouteImport.update({
+  id: '/employers',
+  path: '/employers',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminFeaturedRoute = AdminFeaturedRouteImport.update({
+  id: '/featured',
+  path: '/featured',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminJobsRoute = AdminJobsRouteImport.update({
@@ -104,9 +135,14 @@ const AdminJobsRoute = AdminJobsRouteImport.update({
   path: '/jobs',
   getParentRoute: () => AdminRoute,
 } as any)
-const AdminUsersRoute = AdminUsersRouteImport.update({
-  id: '/users',
-  path: '/users',
+const AdminReportsRoute = AdminReportsRouteImport.update({
+  id: '/reports',
+  path: '/reports',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminSubscriptionsRoute = AdminSubscriptionsRouteImport.update({
+  id: '/subscriptions',
+  path: '/subscriptions',
   getParentRoute: () => AdminRoute,
 } as any)
 const CandidateIndexRoute = CandidateIndexRouteImport.update({
@@ -225,9 +261,15 @@ export interface FileRoutesByFullPath {
   '/jobs': typeof JobsRouteWithChildren
   '/login': typeof LoginRoute
   '/signup': typeof SignupRoute
-  '/admin/companies': typeof AdminCompaniesRoute
+  '/admin/ai-content': typeof AdminAiContentRoute
+  '/admin/alerts': typeof AdminAlertsRoute
+  '/admin/applications': typeof AdminApplicationsRoute
+  '/admin/candidates': typeof AdminCandidatesRoute
+  '/admin/employers': typeof AdminEmployersRoute
+  '/admin/featured': typeof AdminFeaturedRoute
   '/admin/jobs': typeof AdminJobsRoute
-  '/admin/users': typeof AdminUsersRoute
+  '/admin/reports': typeof AdminReportsRoute
+  '/admin/subscriptions': typeof AdminSubscriptionsRoute
   '/candidate/alerts': typeof CandidateAlertsRoute
   '/candidate/applications': typeof CandidateApplicationsRoute
   '/candidate/matches': typeof CandidateMatchesRoute
@@ -257,9 +299,15 @@ export interface FileRoutesByTo {
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
   '/signup': typeof SignupRoute
-  '/admin/companies': typeof AdminCompaniesRoute
+  '/admin/ai-content': typeof AdminAiContentRoute
+  '/admin/alerts': typeof AdminAlertsRoute
+  '/admin/applications': typeof AdminApplicationsRoute
+  '/admin/candidates': typeof AdminCandidatesRoute
+  '/admin/employers': typeof AdminEmployersRoute
+  '/admin/featured': typeof AdminFeaturedRoute
   '/admin/jobs': typeof AdminJobsRoute
-  '/admin/users': typeof AdminUsersRoute
+  '/admin/reports': typeof AdminReportsRoute
+  '/admin/subscriptions': typeof AdminSubscriptionsRoute
   '/candidate/alerts': typeof CandidateAlertsRoute
   '/candidate/applications': typeof CandidateApplicationsRoute
   '/candidate/matches': typeof CandidateMatchesRoute
@@ -294,9 +342,15 @@ export interface FileRoutesById {
   '/jobs': typeof JobsRouteWithChildren
   '/login': typeof LoginRoute
   '/signup': typeof SignupRoute
-  '/admin/companies': typeof AdminCompaniesRoute
+  '/admin/ai-content': typeof AdminAiContentRoute
+  '/admin/alerts': typeof AdminAlertsRoute
+  '/admin/applications': typeof AdminApplicationsRoute
+  '/admin/candidates': typeof AdminCandidatesRoute
+  '/admin/employers': typeof AdminEmployersRoute
+  '/admin/featured': typeof AdminFeaturedRoute
   '/admin/jobs': typeof AdminJobsRoute
-  '/admin/users': typeof AdminUsersRoute
+  '/admin/reports': typeof AdminReportsRoute
+  '/admin/subscriptions': typeof AdminSubscriptionsRoute
   '/candidate/alerts': typeof CandidateAlertsRoute
   '/candidate/applications': typeof CandidateApplicationsRoute
   '/candidate/matches': typeof CandidateMatchesRoute
@@ -332,9 +386,15 @@ export interface FileRouteTypes {
     | '/jobs'
     | '/login'
     | '/signup'
-    | '/admin/companies'
+    | '/admin/ai-content'
+    | '/admin/alerts'
+    | '/admin/applications'
+    | '/admin/candidates'
+    | '/admin/employers'
+    | '/admin/featured'
     | '/admin/jobs'
-    | '/admin/users'
+    | '/admin/reports'
+    | '/admin/subscriptions'
     | '/candidate/alerts'
     | '/candidate/applications'
     | '/candidate/matches'
@@ -364,9 +424,15 @@ export interface FileRouteTypes {
     | '/forgot-password'
     | '/login'
     | '/signup'
-    | '/admin/companies'
+    | '/admin/ai-content'
+    | '/admin/alerts'
+    | '/admin/applications'
+    | '/admin/candidates'
+    | '/admin/employers'
+    | '/admin/featured'
     | '/admin/jobs'
-    | '/admin/users'
+    | '/admin/reports'
+    | '/admin/subscriptions'
     | '/candidate/alerts'
     | '/candidate/applications'
     | '/candidate/matches'
@@ -400,9 +466,15 @@ export interface FileRouteTypes {
     | '/jobs'
     | '/login'
     | '/signup'
-    | '/admin/companies'
+    | '/admin/ai-content'
+    | '/admin/alerts'
+    | '/admin/applications'
+    | '/admin/candidates'
+    | '/admin/employers'
+    | '/admin/featured'
     | '/admin/jobs'
-    | '/admin/users'
+    | '/admin/reports'
+    | '/admin/subscriptions'
     | '/candidate/alerts'
     | '/candidate/applications'
     | '/candidate/matches'
@@ -512,11 +584,46 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminIndexRouteImport
       parentRoute: typeof AdminRoute
     }
-    '/admin/companies': {
-      id: '/admin/companies'
-      path: '/companies'
-      fullPath: '/admin/companies'
-      preLoaderRoute: typeof AdminCompaniesRouteImport
+    '/admin/ai-content': {
+      id: '/admin/ai-content'
+      path: '/ai-content'
+      fullPath: '/admin/ai-content'
+      preLoaderRoute: typeof AdminAiContentRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/alerts': {
+      id: '/admin/alerts'
+      path: '/alerts'
+      fullPath: '/admin/alerts'
+      preLoaderRoute: typeof AdminAlertsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/applications': {
+      id: '/admin/applications'
+      path: '/applications'
+      fullPath: '/admin/applications'
+      preLoaderRoute: typeof AdminApplicationsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/candidates': {
+      id: '/admin/candidates'
+      path: '/candidates'
+      fullPath: '/admin/candidates'
+      preLoaderRoute: typeof AdminCandidatesRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/employers': {
+      id: '/admin/employers'
+      path: '/employers'
+      fullPath: '/admin/employers'
+      preLoaderRoute: typeof AdminEmployersRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/featured': {
+      id: '/admin/featured'
+      path: '/featured'
+      fullPath: '/admin/featured'
+      preLoaderRoute: typeof AdminFeaturedRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/jobs': {
@@ -526,11 +633,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminJobsRouteImport
       parentRoute: typeof AdminRoute
     }
-    '/admin/users': {
-      id: '/admin/users'
-      path: '/users'
-      fullPath: '/admin/users'
-      preLoaderRoute: typeof AdminUsersRouteImport
+    '/admin/reports': {
+      id: '/admin/reports'
+      path: '/reports'
+      fullPath: '/admin/reports'
+      preLoaderRoute: typeof AdminReportsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/subscriptions': {
+      id: '/admin/subscriptions'
+      path: '/subscriptions'
+      fullPath: '/admin/subscriptions'
+      preLoaderRoute: typeof AdminSubscriptionsRouteImport
       parentRoute: typeof AdminRoute
     }
     '/candidate/': {
@@ -684,16 +798,28 @@ declare module '@tanstack/react-router' {
 }
 
 interface AdminRouteChildren {
-  AdminCompaniesRoute: typeof AdminCompaniesRoute
+  AdminAiContentRoute: typeof AdminAiContentRoute
+  AdminAlertsRoute: typeof AdminAlertsRoute
+  AdminApplicationsRoute: typeof AdminApplicationsRoute
+  AdminCandidatesRoute: typeof AdminCandidatesRoute
+  AdminEmployersRoute: typeof AdminEmployersRoute
+  AdminFeaturedRoute: typeof AdminFeaturedRoute
   AdminJobsRoute: typeof AdminJobsRoute
-  AdminUsersRoute: typeof AdminUsersRoute
+  AdminReportsRoute: typeof AdminReportsRoute
+  AdminSubscriptionsRoute: typeof AdminSubscriptionsRoute
   AdminIndexRoute: typeof AdminIndexRoute
 }
 
 const AdminRouteChildren: AdminRouteChildren = {
-  AdminCompaniesRoute: AdminCompaniesRoute,
+  AdminAiContentRoute: AdminAiContentRoute,
+  AdminAlertsRoute: AdminAlertsRoute,
+  AdminApplicationsRoute: AdminApplicationsRoute,
+  AdminCandidatesRoute: AdminCandidatesRoute,
+  AdminEmployersRoute: AdminEmployersRoute,
+  AdminFeaturedRoute: AdminFeaturedRoute,
   AdminJobsRoute: AdminJobsRoute,
-  AdminUsersRoute: AdminUsersRoute,
+  AdminReportsRoute: AdminReportsRoute,
+  AdminSubscriptionsRoute: AdminSubscriptionsRoute,
   AdminIndexRoute: AdminIndexRoute,
 }
 
