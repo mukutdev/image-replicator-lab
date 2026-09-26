@@ -1,4 +1,4 @@
-import { Link } from "@tanstack/react-router";
+import { Link, type LinkProps } from "@tanstack/react-router";
 import { Bell } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
@@ -6,7 +6,7 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { unreadNotificationCount } from "@/mocks";
 
 export interface DashboardNavItem {
-  to: string;
+  to: LinkProps["to"];
   label: string;
   icon: LucideIcon;
 }
@@ -53,7 +53,7 @@ export function DashboardLayout({
               activeProps={{
                 className: "bg-sidebar-foreground/10 text-sidebar-foreground font-semibold",
               }}
-              activeOptions={{ exact: item.to.split("/").length <= 2 }}
+              activeOptions={{ exact: String(item.to).split("/").length <= 2 }}
             >
               <item.icon className="size-5" aria-hidden />
               {item.label}
@@ -109,7 +109,7 @@ export function DashboardLayout({
             to={item.to}
             className="flex flex-1 flex-col items-center gap-1 py-2 text-[11px] font-medium text-muted-foreground"
             activeProps={{ className: "text-primary" }}
-            activeOptions={{ exact: item.to.split("/").length <= 2 }}
+            activeOptions={{ exact: String(item.to).split("/").length <= 2 }}
           >
             <item.icon className="size-5" aria-hidden />
             {item.label}
