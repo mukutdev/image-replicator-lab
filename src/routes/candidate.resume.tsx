@@ -198,7 +198,8 @@ function UploadTab() {
               </div>
             ))}
           </FieldGroup>
-          <div className="flex justify-end border-t border-border pt-5">
+          <div className="flex flex-wrap justify-end gap-2 border-t border-border pt-5">
+            <Button variant="outline" onClick={() => toast.success("AI polished your job titles and skills")}><Sparkles className="size-4 text-primary" />Improve with AI</Button>
             <Button onClick={() => toast.success("Resume details saved")}>Save details</Button>
           </div>
         </div>
