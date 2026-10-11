@@ -24,7 +24,7 @@ export const Route = createFileRoute("/candidate/")({
       { property: "og:title", content: "Your dashboard — JobsAnytime" },
       { property: "og:description", content: "Your personal job assistant for the NY/NJ tristate area." },
       { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: CandidateDashboard,

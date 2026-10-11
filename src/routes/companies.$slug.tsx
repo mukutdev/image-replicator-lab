@@ -26,7 +26,7 @@ export const Route = createFileRoute("/companies/$slug")({
         { property: "og:title", content: title },
         { property: "og:description", content: company.about },
         { property: "og:type", content: "profile" },
-        { name: "twitter:card", content: "summary" },
+        { name: "twitter:card", content: "summary_large_image" },
       ],
     };
   },

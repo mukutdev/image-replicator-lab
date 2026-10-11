@@ -32,7 +32,7 @@ export const Route = createFileRoute("/jobs/")({
       { property: "og:title", content: "Browse jobs in New York & New Jersey — JobsAnytime" },
       { property: "og:description", content: "Filter tristate roles by category, pay, location and job type." },
       { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: JobsPage,
