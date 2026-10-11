@@ -42,7 +42,7 @@ export const adminJobs: AdminJob[] = [
     id: j.id, title: j.title, company: companies.find((c) => c.id === j.company_id)?.name ?? "—",
     location: `${j.city}, ${j.state}`, category: j.category, posted: j.posted_at.slice(0, 10),
     applications: (i * 5) % 31, featured: j.featured,
-    status: (i === 3 ? "flagged" : i === 11 ? "pending" : "active") as RowStatus,
+    status: (i === 3 ? "flagged" : i === 11 || i === 6 || i === 14 ? "pending" : "active") as RowStatus,
   })),
   ...Array.from({ length: 14 }, (_, i) => ({
     id: `job_x${i}`, title: pick(["Cashier", "Stock Associate", "Receptionist", "Bookkeeper", "Driver (CDL-B)", "Teacher's Aide", "Medical Assistant"], i),

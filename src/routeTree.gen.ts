@@ -38,6 +38,7 @@ import { Route as AdminSubscriptionsRouteImport } from './routes/admin.subscript
 import { Route as CandidateIndexRouteImport } from './routes/candidate.index'
 import { Route as CandidateAlertsRouteImport } from './routes/candidate.alerts'
 import { Route as CandidateApplicationsRouteImport } from './routes/candidate.applications'
+import { Route as CandidateContactsRouteImport } from './routes/candidate.contacts'
 import { Route as CandidateMatchesRouteImport } from './routes/candidate.matches'
 import { Route as CandidateMessagesRouteImport } from './routes/candidate.messages'
 import { Route as CandidateProfileRouteImport } from './routes/candidate.profile'
@@ -52,6 +53,7 @@ import { Route as EmployerCompanyRouteImport } from './routes/employer.company'
 import { Route as EmployerMatchesRouteImport } from './routes/employer.matches'
 import { Route as EmployerMessagesRouteImport } from './routes/employer.messages'
 import { Route as EmployerRecruitRouteImport } from './routes/employer.recruit'
+import { Route as EmployerTeamRouteImport } from './routes/employer.team'
 import { Route as JobsIndexRouteImport } from './routes/jobs.index'
 import { Route as JobsSlugRouteImport } from './routes/jobs.$slug'
 import { Route as EmployerJobsIndexRouteImport } from './routes/employer.jobs.index'
@@ -203,6 +205,11 @@ const CandidateApplicationsRoute = CandidateApplicationsRouteImport.update({
   path: '/applications',
   getParentRoute: () => CandidateRoute,
 } as any)
+const CandidateContactsRoute = CandidateContactsRouteImport.update({
+  id: '/contacts',
+  path: '/contacts',
+  getParentRoute: () => CandidateRoute,
+} as any)
 const CandidateMatchesRoute = CandidateMatchesRouteImport.update({
   id: '/matches',
   path: '/matches',
@@ -273,6 +280,11 @@ const EmployerRecruitRoute = EmployerRecruitRouteImport.update({
   path: '/recruit',
   getParentRoute: () => EmployerRoute,
 } as any)
+const EmployerTeamRoute = EmployerTeamRouteImport.update({
+  id: '/team',
+  path: '/team',
+  getParentRoute: () => EmployerRoute,
+} as any)
 const JobsIndexRoute = JobsIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -327,6 +339,7 @@ export interface FileRoutesByFullPath {
   '/admin/subscriptions': typeof AdminSubscriptionsRoute
   '/candidate/alerts': typeof CandidateAlertsRoute
   '/candidate/applications': typeof CandidateApplicationsRoute
+  '/candidate/contacts': typeof CandidateContactsRoute
   '/candidate/matches': typeof CandidateMatchesRoute
   '/candidate/messages': typeof CandidateMessagesRoute
   '/candidate/profile': typeof CandidateProfileRoute
@@ -340,6 +353,7 @@ export interface FileRoutesByFullPath {
   '/employer/matches': typeof EmployerMatchesRoute
   '/employer/messages': typeof EmployerMessagesRoute
   '/employer/recruit': typeof EmployerRecruitRoute
+  '/employer/team': typeof EmployerTeamRoute
   '/jobs/$slug': typeof JobsSlugRoute
   '/admin/': typeof AdminIndexRoute
   '/candidate/': typeof CandidateIndexRoute
@@ -373,6 +387,7 @@ export interface FileRoutesByTo {
   '/admin/subscriptions': typeof AdminSubscriptionsRoute
   '/candidate/alerts': typeof CandidateAlertsRoute
   '/candidate/applications': typeof CandidateApplicationsRoute
+  '/candidate/contacts': typeof CandidateContactsRoute
   '/candidate/matches': typeof CandidateMatchesRoute
   '/candidate/messages': typeof CandidateMessagesRoute
   '/candidate/profile': typeof CandidateProfileRoute
@@ -386,6 +401,7 @@ export interface FileRoutesByTo {
   '/employer/matches': typeof EmployerMatchesRoute
   '/employer/messages': typeof EmployerMessagesRoute
   '/employer/recruit': typeof EmployerRecruitRoute
+  '/employer/team': typeof EmployerTeamRoute
   '/jobs/$slug': typeof JobsSlugRoute
   '/admin': typeof AdminIndexRoute
   '/candidate': typeof CandidateIndexRoute
@@ -424,6 +440,7 @@ export interface FileRoutesById {
   '/admin/subscriptions': typeof AdminSubscriptionsRoute
   '/candidate/alerts': typeof CandidateAlertsRoute
   '/candidate/applications': typeof CandidateApplicationsRoute
+  '/candidate/contacts': typeof CandidateContactsRoute
   '/candidate/matches': typeof CandidateMatchesRoute
   '/candidate/messages': typeof CandidateMessagesRoute
   '/candidate/profile': typeof CandidateProfileRoute
@@ -437,6 +454,7 @@ export interface FileRoutesById {
   '/employer/matches': typeof EmployerMatchesRoute
   '/employer/messages': typeof EmployerMessagesRoute
   '/employer/recruit': typeof EmployerRecruitRoute
+  '/employer/team': typeof EmployerTeamRoute
   '/jobs/$slug': typeof JobsSlugRoute
   '/admin/': typeof AdminIndexRoute
   '/candidate/': typeof CandidateIndexRoute
@@ -476,6 +494,7 @@ export interface FileRouteTypes {
     | '/admin/subscriptions'
     | '/candidate/alerts'
     | '/candidate/applications'
+    | '/candidate/contacts'
     | '/candidate/matches'
     | '/candidate/messages'
     | '/candidate/profile'
@@ -489,6 +508,7 @@ export interface FileRouteTypes {
     | '/employer/matches'
     | '/employer/messages'
     | '/employer/recruit'
+    | '/employer/team'
     | '/jobs/$slug'
     | '/admin/'
     | '/candidate/'
@@ -522,6 +542,7 @@ export interface FileRouteTypes {
     | '/admin/subscriptions'
     | '/candidate/alerts'
     | '/candidate/applications'
+    | '/candidate/contacts'
     | '/candidate/matches'
     | '/candidate/messages'
     | '/candidate/profile'
@@ -535,6 +556,7 @@ export interface FileRouteTypes {
     | '/employer/matches'
     | '/employer/messages'
     | '/employer/recruit'
+    | '/employer/team'
     | '/jobs/$slug'
     | '/admin'
     | '/candidate'
@@ -572,6 +594,7 @@ export interface FileRouteTypes {
     | '/admin/subscriptions'
     | '/candidate/alerts'
     | '/candidate/applications'
+    | '/candidate/contacts'
     | '/candidate/matches'
     | '/candidate/messages'
     | '/candidate/profile'
@@ -585,6 +608,7 @@ export interface FileRouteTypes {
     | '/employer/matches'
     | '/employer/messages'
     | '/employer/recruit'
+    | '/employer/team'
     | '/jobs/$slug'
     | '/admin/'
     | '/candidate/'
@@ -814,6 +838,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CandidateApplicationsRouteImport
       parentRoute: typeof CandidateRoute
     }
+    '/candidate/contacts': {
+      id: '/candidate/contacts'
+      path: '/contacts'
+      fullPath: '/candidate/contacts'
+      preLoaderRoute: typeof CandidateContactsRouteImport
+      parentRoute: typeof CandidateRoute
+    }
     '/candidate/matches': {
       id: '/candidate/matches'
       path: '/matches'
@@ -912,6 +943,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EmployerRecruitRouteImport
       parentRoute: typeof EmployerRoute
     }
+    '/employer/team': {
+      id: '/employer/team'
+      path: '/team'
+      fullPath: '/employer/team'
+      preLoaderRoute: typeof EmployerTeamRouteImport
+      parentRoute: typeof EmployerRoute
+    }
     '/jobs/': {
       id: '/jobs/'
       path: '/'
@@ -993,6 +1031,7 @@ const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
 interface CandidateRouteChildren {
   CandidateAlertsRoute: typeof CandidateAlertsRoute
   CandidateApplicationsRoute: typeof CandidateApplicationsRoute
+  CandidateContactsRoute: typeof CandidateContactsRoute
   CandidateMatchesRoute: typeof CandidateMatchesRoute
   CandidateMessagesRoute: typeof CandidateMessagesRoute
   CandidateProfileRoute: typeof CandidateProfileRoute
@@ -1005,6 +1044,7 @@ interface CandidateRouteChildren {
 const CandidateRouteChildren: CandidateRouteChildren = {
   CandidateAlertsRoute: CandidateAlertsRoute,
   CandidateApplicationsRoute: CandidateApplicationsRoute,
+  CandidateContactsRoute: CandidateContactsRoute,
   CandidateMatchesRoute: CandidateMatchesRoute,
   CandidateMessagesRoute: CandidateMessagesRoute,
   CandidateProfileRoute: CandidateProfileRoute,
@@ -1025,6 +1065,7 @@ interface EmployerRouteChildren {
   EmployerMatchesRoute: typeof EmployerMatchesRoute
   EmployerMessagesRoute: typeof EmployerMessagesRoute
   EmployerRecruitRoute: typeof EmployerRecruitRoute
+  EmployerTeamRoute: typeof EmployerTeamRoute
   EmployerIndexRoute: typeof EmployerIndexRoute
   EmployerJobsNewRoute: typeof EmployerJobsNewRoute
   EmployerJobsIndexRoute: typeof EmployerJobsIndexRoute
@@ -1037,6 +1078,7 @@ const EmployerRouteChildren: EmployerRouteChildren = {
   EmployerMatchesRoute: EmployerMatchesRoute,
   EmployerMessagesRoute: EmployerMessagesRoute,
   EmployerRecruitRoute: EmployerRecruitRoute,
+  EmployerTeamRoute: EmployerTeamRoute,
   EmployerIndexRoute: EmployerIndexRoute,
   EmployerJobsNewRoute: EmployerJobsNewRoute,
   EmployerJobsIndexRoute: EmployerJobsIndexRoute,
