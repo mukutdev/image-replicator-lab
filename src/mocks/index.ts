@@ -12,3 +12,4 @@ export * from "./candidate-portal";
 export * from "./employer-portal";
 export * from "./admin-portal";
 export * from "./admin-moderation";
+export * from "./markets";
