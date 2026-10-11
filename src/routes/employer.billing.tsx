@@ -105,7 +105,7 @@ function BillingPage() {
               {planFeatures.map((f) => (
                 <li key={f.label} className="flex items-center justify-between gap-3 py-2.5 text-sm">
                   <span className="min-w-0 text-foreground">{f.label}</span>
-                  <span className="shrink-0"><Cell v={f.values[employerPlans.indexOf(p)]} /></span>
+                  <span className="shrink-0"><Cell v={f.values[employerPlans.indexOf(p)] ?? false} /></span>
                 </li>
               ))}
             </ul>

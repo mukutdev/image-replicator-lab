@@ -61,3 +61,13 @@ P-059,Candidate,One-tap apply flow,/jobs/$slug,Static UI,2026-10-11,"Profile, re
 P-060,Employer,Applicants list per job,/employer/jobs,Static UI,2026-10-11,"Tier, date, status dropdown, profile drawer"
 P-061,Shared components,Phone layout pass (375px),—,Static UI,2026-10-11,"Tables stack as cards, dialogs fit"
 P-062,Design system,"JobsAnytime branding, icons, share image",—,Static UI,2026-10-11,"JA favicon set, manifest, share image, meta tags"
+P-063,Employer,"Job statuses, expiry and Renew",/employer/jobs,Static UI,2026-10-11,"5 statuses, expiry warning, renew $69 or plan"
+P-064,Employer,Team page,/employer/team,Static UI,2026-10-11,"Members, invite, seat limit, remove"
+P-065,Employer,Billing states and demo toggle,/employer/billing,Static UI,2026-10-11,Failed payment and paused banners
+P-066,Employer,Invoice receipt page,/employer/receipt/$invoiceId,Static UI,2026-10-11,"Plan, period, saving, card, PDF placeholder"
+P-067,Employer,Feature this job add-on,/employer/jobs/new,Functional,2026-10-11,Price from central plans config
+P-068,Candidate,Phone and email privacy switch,/candidate/resume,Static UI,2026-10-11,Cards show messages-only contact
+P-069,Candidate,Companies that contacted me,/candidate/contacts,Static UI,2026-10-11,Company list with block action
+P-070,Admin,Candidate access log,/admin/candidate-access,Functional,2026-10-11,Filter by company and action
+P-071,Admin,Employer usage vs plan limits,/admin/employers,Static UI,2026-10-11,"Postings, views, contacts, seats"
+P-072,Admin,Pending approval filter and Reject,/admin/jobs,Static UI,2026-10-11,Reject asks for reason
