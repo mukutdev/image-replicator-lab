@@ -87,7 +87,7 @@ export const employerRecentApplications: { id: string; name: string; job: string
 ];
 
 /* ---------- Jobs ---------- */
-export type EmployerJobStatus = "active" | "paused" | "closed" | "draft";
+export type EmployerJobStatus = "pending" | "active" | "paused" | "closed" | "expired" | "draft";
 
 export interface EmployerJob {
   id: string;
@@ -100,15 +100,19 @@ export interface EmployerJob {
   views: number;
   boosted: boolean;
   posted: string;
+  /** Days until the 30-day posting expires (negative = already expired). */
+  expires_in?: number;
 }
 
 export const employerJobs: EmployerJob[] = [
-  { id: "ej_01", title: "Showroom Salesperson", location: "Lakewood, NJ", job_type: "Full-time", status: "active", applications: 14, matches: 23, views: 412, boosted: true, posted: "Sep 18" },
-  { id: "ej_02", title: "Warehouse Associate", location: "Lakewood, NJ", job_type: "Full-time", status: "active", applications: 9, matches: 17, views: 268, boosted: false, posted: "Sep 20" },
-  { id: "ej_03", title: "Office Administrator", location: "Lakewood, NJ", job_type: "Part-time", status: "active", applications: 8, matches: 29, views: 301, boosted: true, posted: "Sep 21" },
-  { id: "ej_04", title: "Delivery Driver", location: "Lakewood, NJ", job_type: "Full-time", status: "active", applications: 6, matches: 12, views: 190, boosted: false, posted: "Sep 23" },
-  { id: "ej_05", title: "Interior Design Consultant", location: "Lakewood, NJ", job_type: "Contract", status: "paused", applications: 3, matches: 7, views: 88, boosted: false, posted: "Sep 02" },
+  { expires_in: 18, id: "ej_01", title: "Showroom Salesperson", location: "Lakewood, NJ", job_type: "Full-time", status: "active", applications: 14, matches: 23, views: 412, boosted: true, posted: "Sep 18" },
+  { expires_in: 20, id: "ej_02", title: "Warehouse Associate", location: "Lakewood, NJ", job_type: "Full-time", status: "active", applications: 9, matches: 17, views: 268, boosted: false, posted: "Sep 20" },
+  { expires_in: 21, id: "ej_03", title: "Office Administrator", location: "Lakewood, NJ", job_type: "Part-time", status: "active", applications: 8, matches: 29, views: 301, boosted: true, posted: "Sep 21" },
+  { expires_in: 3, id: "ej_04", title: "Delivery Driver", location: "Lakewood, NJ", job_type: "Full-time", status: "active", applications: 6, matches: 12, views: 190, boosted: false, posted: "Sep 23" },
+  { expires_in: 9, id: "ej_05", title: "Interior Design Consultant", location: "Lakewood, NJ", job_type: "Contract", status: "paused", applications: 3, matches: 7, views: 88, boosted: false, posted: "Sep 02" },
   { id: "ej_06", title: "Seasonal Stock Helper", location: "Toms River, NJ", job_type: "Temporary", status: "closed", applications: 21, matches: 15, views: 530, boosted: false, posted: "Aug 10" },
+  { expires_in: 30, id: "ej_07", title: "Bookkeeper", location: "Lakewood, NJ", job_type: "Part-time", status: "pending", applications: 0, matches: 0, views: 0, boosted: false, posted: "Oct 11" },
+  { expires_in: -4, id: "ej_08", title: "Customer Service Rep", location: "Lakewood, NJ", job_type: "Full-time", status: "expired", applications: 11, matches: 19, views: 344, boosted: false, posted: "Sep 07" },
   { id: "ej_07", title: "Bookkeeper", location: "Lakewood, NJ", job_type: "Part-time", status: "draft", applications: 0, matches: 0, views: 0, boosted: false, posted: "—" },
 ];
 
