@@ -29,6 +29,7 @@ import { Route as AdminEmployersRouteImport } from './routes/admin.employers'
 import { Route as AdminFeaturedRouteImport } from './routes/admin.featured'
 import { Route as AdminJobsRouteImport } from './routes/admin.jobs'
 import { Route as AdminMessagesRouteImport } from './routes/admin.messages'
+import { Route as AdminPricingRouteImport } from './routes/admin.pricing'
 import { Route as AdminReportsRouteImport } from './routes/admin.reports'
 import { Route as AdminSensitiveRouteImport } from './routes/admin.sensitive'
 import { Route as AdminSubscriptionsRouteImport } from './routes/admin.subscriptions'
@@ -152,6 +153,11 @@ const AdminJobsRoute = AdminJobsRouteImport.update({
 const AdminMessagesRoute = AdminMessagesRouteImport.update({
   id: '/messages',
   path: '/messages',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminPricingRoute = AdminPricingRouteImport.update({
+  id: '/pricing',
+  path: '/pricing',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminReportsRoute = AdminReportsRouteImport.update({
@@ -295,6 +301,7 @@ export interface FileRoutesByFullPath {
   '/admin/featured': typeof AdminFeaturedRoute
   '/admin/jobs': typeof AdminJobsRoute
   '/admin/messages': typeof AdminMessagesRoute
+  '/admin/pricing': typeof AdminPricingRoute
   '/admin/reports': typeof AdminReportsRoute
   '/admin/sensitive': typeof AdminSensitiveRoute
   '/admin/subscriptions': typeof AdminSubscriptionsRoute
@@ -337,6 +344,7 @@ export interface FileRoutesByTo {
   '/admin/featured': typeof AdminFeaturedRoute
   '/admin/jobs': typeof AdminJobsRoute
   '/admin/messages': typeof AdminMessagesRoute
+  '/admin/pricing': typeof AdminPricingRoute
   '/admin/reports': typeof AdminReportsRoute
   '/admin/sensitive': typeof AdminSensitiveRoute
   '/admin/subscriptions': typeof AdminSubscriptionsRoute
@@ -384,6 +392,7 @@ export interface FileRoutesById {
   '/admin/featured': typeof AdminFeaturedRoute
   '/admin/jobs': typeof AdminJobsRoute
   '/admin/messages': typeof AdminMessagesRoute
+  '/admin/pricing': typeof AdminPricingRoute
   '/admin/reports': typeof AdminReportsRoute
   '/admin/sensitive': typeof AdminSensitiveRoute
   '/admin/subscriptions': typeof AdminSubscriptionsRoute
@@ -432,6 +441,7 @@ export interface FileRouteTypes {
     | '/admin/featured'
     | '/admin/jobs'
     | '/admin/messages'
+    | '/admin/pricing'
     | '/admin/reports'
     | '/admin/sensitive'
     | '/admin/subscriptions'
@@ -474,6 +484,7 @@ export interface FileRouteTypes {
     | '/admin/featured'
     | '/admin/jobs'
     | '/admin/messages'
+    | '/admin/pricing'
     | '/admin/reports'
     | '/admin/sensitive'
     | '/admin/subscriptions'
@@ -520,6 +531,7 @@ export interface FileRouteTypes {
     | '/admin/featured'
     | '/admin/jobs'
     | '/admin/messages'
+    | '/admin/pricing'
     | '/admin/reports'
     | '/admin/sensitive'
     | '/admin/subscriptions'
@@ -700,6 +712,13 @@ declare module '@tanstack/react-router' {
       path: '/messages'
       fullPath: '/admin/messages'
       preLoaderRoute: typeof AdminMessagesRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/pricing': {
+      id: '/admin/pricing'
+      path: '/pricing'
+      fullPath: '/admin/pricing'
+      preLoaderRoute: typeof AdminPricingRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/reports': {
@@ -884,6 +903,7 @@ interface AdminRouteChildren {
   AdminFeaturedRoute: typeof AdminFeaturedRoute
   AdminJobsRoute: typeof AdminJobsRoute
   AdminMessagesRoute: typeof AdminMessagesRoute
+  AdminPricingRoute: typeof AdminPricingRoute
   AdminReportsRoute: typeof AdminReportsRoute
   AdminSensitiveRoute: typeof AdminSensitiveRoute
   AdminSubscriptionsRoute: typeof AdminSubscriptionsRoute
@@ -901,6 +921,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminFeaturedRoute: AdminFeaturedRoute,
   AdminJobsRoute: AdminJobsRoute,
   AdminMessagesRoute: AdminMessagesRoute,
+  AdminPricingRoute: AdminPricingRoute,
   AdminReportsRoute: AdminReportsRoute,
   AdminSensitiveRoute: AdminSensitiveRoute,
   AdminSubscriptionsRoute: AdminSubscriptionsRoute,
