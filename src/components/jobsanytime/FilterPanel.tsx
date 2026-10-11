@@ -15,7 +15,7 @@ import {
   DrawerTrigger,
 } from "@/components/ui/drawer";
 import { cn } from "@/lib/utils";
-import { jobCategories, jobCities } from "@/mocks";
+import { jobCategories, marketsByState } from "@/mocks";
 
 export interface JobFilters {
   categories: string[];
@@ -123,7 +123,16 @@ function FilterBody({ value, onChange }: Pick<FilterPanelProps, "value" | "onCha
       <Group title="Category" first>
         {checks("categories", jobCategories.map((c) => ({ value: c, label: c })))}
       </Group>
-      <Group title="Location">{checks("locations", jobCities.map((c) => ({ value: c, label: c })))}</Group>
+      <Group title="Location">
+        <div className="max-h-72 space-y-4 overflow-y-auto pr-1">
+          {marketsByState().map((g) => (
+            <div key={g.state}>
+              <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{g.label}</p>
+              {checks("locations", g.markets.map((m) => ({ value: m.slug, label: m.name })))}
+            </div>
+          ))}
+        </div>
+      </Group>
       <Group title="Minimum salary">
         <div className="flex items-center justify-between text-sm">
           <span className="text-muted-foreground">Per year</span>

@@ -16,6 +16,7 @@ import { Route as EmployerRouteImport } from './routes/employer'
 import { Route as EmployersRouteImport } from './routes/employers'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as JobsRouteImport } from './routes/jobs'
+import { Route as LocationsRouteImport } from './routes/locations'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as SignupRouteImport } from './routes/signup'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
@@ -28,6 +29,7 @@ import { Route as AdminCandidatesRouteImport } from './routes/admin.candidates'
 import { Route as AdminEmployersRouteImport } from './routes/admin.employers'
 import { Route as AdminFeaturedRouteImport } from './routes/admin.featured'
 import { Route as AdminJobsRouteImport } from './routes/admin.jobs'
+import { Route as AdminMarketsRouteImport } from './routes/admin.markets'
 import { Route as AdminMessagesRouteImport } from './routes/admin.messages'
 import { Route as AdminPricingRouteImport } from './routes/admin.pricing'
 import { Route as AdminReportsRouteImport } from './routes/admin.reports'
@@ -54,6 +56,7 @@ import { Route as JobsIndexRouteImport } from './routes/jobs.index'
 import { Route as JobsSlugRouteImport } from './routes/jobs.$slug'
 import { Route as EmployerJobsIndexRouteImport } from './routes/employer.jobs.index'
 import { Route as EmployerJobsNewRouteImport } from './routes/employer.jobs.new'
+import { Route as JobsLocationSlugRouteImport } from './routes/jobs.location.$slug'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -88,6 +91,11 @@ const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
 const JobsRoute = JobsRouteImport.update({
   id: '/jobs',
   path: '/jobs',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LocationsRoute = LocationsRouteImport.update({
+  id: '/locations',
+  path: '/locations',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginRoute = LoginRouteImport.update({
@@ -148,6 +156,11 @@ const AdminFeaturedRoute = AdminFeaturedRouteImport.update({
 const AdminJobsRoute = AdminJobsRouteImport.update({
   id: '/jobs',
   path: '/jobs',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminMarketsRoute = AdminMarketsRouteImport.update({
+  id: '/markets',
+  path: '/markets',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminMessagesRoute = AdminMessagesRouteImport.update({
@@ -280,6 +293,11 @@ const EmployerJobsNewRoute = EmployerJobsNewRouteImport.update({
   path: '/jobs/new',
   getParentRoute: () => EmployerRoute,
 } as any)
+const JobsLocationSlugRoute = JobsLocationSlugRouteImport.update({
+  id: '/location/$slug',
+  path: '/location/$slug',
+  getParentRoute: () => JobsRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -289,6 +307,7 @@ export interface FileRoutesByFullPath {
   '/employers': typeof EmployersRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/jobs': typeof JobsRouteWithChildren
+  '/locations': typeof LocationsRoute
   '/login': typeof LoginRoute
   '/signup': typeof SignupRoute
   '/admin/ai-content': typeof AdminAiContentRoute
@@ -300,6 +319,7 @@ export interface FileRoutesByFullPath {
   '/admin/employers': typeof AdminEmployersRoute
   '/admin/featured': typeof AdminFeaturedRoute
   '/admin/jobs': typeof AdminJobsRoute
+  '/admin/markets': typeof AdminMarketsRoute
   '/admin/messages': typeof AdminMessagesRoute
   '/admin/pricing': typeof AdminPricingRoute
   '/admin/reports': typeof AdminReportsRoute
@@ -326,12 +346,14 @@ export interface FileRoutesByFullPath {
   '/employer/': typeof EmployerIndexRoute
   '/jobs/': typeof JobsIndexRoute
   '/employer/jobs/new': typeof EmployerJobsNewRoute
+  '/jobs/location/$slug': typeof JobsLocationSlugRoute
   '/employer/jobs/': typeof EmployerJobsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/employers': typeof EmployersRoute
   '/forgot-password': typeof ForgotPasswordRoute
+  '/locations': typeof LocationsRoute
   '/login': typeof LoginRoute
   '/signup': typeof SignupRoute
   '/admin/ai-content': typeof AdminAiContentRoute
@@ -343,6 +365,7 @@ export interface FileRoutesByTo {
   '/admin/employers': typeof AdminEmployersRoute
   '/admin/featured': typeof AdminFeaturedRoute
   '/admin/jobs': typeof AdminJobsRoute
+  '/admin/markets': typeof AdminMarketsRoute
   '/admin/messages': typeof AdminMessagesRoute
   '/admin/pricing': typeof AdminPricingRoute
   '/admin/reports': typeof AdminReportsRoute
@@ -369,6 +392,7 @@ export interface FileRoutesByTo {
   '/employer': typeof EmployerIndexRoute
   '/jobs': typeof JobsIndexRoute
   '/employer/jobs/new': typeof EmployerJobsNewRoute
+  '/jobs/location/$slug': typeof JobsLocationSlugRoute
   '/employer/jobs': typeof EmployerJobsIndexRoute
 }
 export interface FileRoutesById {
@@ -380,6 +404,7 @@ export interface FileRoutesById {
   '/employers': typeof EmployersRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/jobs': typeof JobsRouteWithChildren
+  '/locations': typeof LocationsRoute
   '/login': typeof LoginRoute
   '/signup': typeof SignupRoute
   '/admin/ai-content': typeof AdminAiContentRoute
@@ -391,6 +416,7 @@ export interface FileRoutesById {
   '/admin/employers': typeof AdminEmployersRoute
   '/admin/featured': typeof AdminFeaturedRoute
   '/admin/jobs': typeof AdminJobsRoute
+  '/admin/markets': typeof AdminMarketsRoute
   '/admin/messages': typeof AdminMessagesRoute
   '/admin/pricing': typeof AdminPricingRoute
   '/admin/reports': typeof AdminReportsRoute
@@ -417,6 +443,7 @@ export interface FileRoutesById {
   '/employer/': typeof EmployerIndexRoute
   '/jobs/': typeof JobsIndexRoute
   '/employer/jobs/new': typeof EmployerJobsNewRoute
+  '/jobs/location/$slug': typeof JobsLocationSlugRoute
   '/employer/jobs/': typeof EmployerJobsIndexRoute
 }
 export interface FileRouteTypes {
@@ -429,6 +456,7 @@ export interface FileRouteTypes {
     | '/employers'
     | '/forgot-password'
     | '/jobs'
+    | '/locations'
     | '/login'
     | '/signup'
     | '/admin/ai-content'
@@ -440,6 +468,7 @@ export interface FileRouteTypes {
     | '/admin/employers'
     | '/admin/featured'
     | '/admin/jobs'
+    | '/admin/markets'
     | '/admin/messages'
     | '/admin/pricing'
     | '/admin/reports'
@@ -466,12 +495,14 @@ export interface FileRouteTypes {
     | '/employer/'
     | '/jobs/'
     | '/employer/jobs/new'
+    | '/jobs/location/$slug'
     | '/employer/jobs/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/employers'
     | '/forgot-password'
+    | '/locations'
     | '/login'
     | '/signup'
     | '/admin/ai-content'
@@ -483,6 +514,7 @@ export interface FileRouteTypes {
     | '/admin/employers'
     | '/admin/featured'
     | '/admin/jobs'
+    | '/admin/markets'
     | '/admin/messages'
     | '/admin/pricing'
     | '/admin/reports'
@@ -509,6 +541,7 @@ export interface FileRouteTypes {
     | '/employer'
     | '/jobs'
     | '/employer/jobs/new'
+    | '/jobs/location/$slug'
     | '/employer/jobs'
   id:
     | '__root__'
@@ -519,6 +552,7 @@ export interface FileRouteTypes {
     | '/employers'
     | '/forgot-password'
     | '/jobs'
+    | '/locations'
     | '/login'
     | '/signup'
     | '/admin/ai-content'
@@ -530,6 +564,7 @@ export interface FileRouteTypes {
     | '/admin/employers'
     | '/admin/featured'
     | '/admin/jobs'
+    | '/admin/markets'
     | '/admin/messages'
     | '/admin/pricing'
     | '/admin/reports'
@@ -556,6 +591,7 @@ export interface FileRouteTypes {
     | '/employer/'
     | '/jobs/'
     | '/employer/jobs/new'
+    | '/jobs/location/$slug'
     | '/employer/jobs/'
   fileRoutesById: FileRoutesById
 }
@@ -567,6 +603,7 @@ export interface RootRouteChildren {
   EmployersRoute: typeof EmployersRoute
   ForgotPasswordRoute: typeof ForgotPasswordRoute
   JobsRoute: typeof JobsRouteWithChildren
+  LocationsRoute: typeof LocationsRoute
   LoginRoute: typeof LoginRoute
   SignupRoute: typeof SignupRoute
   CompaniesSlugRoute: typeof CompaniesSlugRoute
@@ -621,6 +658,13 @@ declare module '@tanstack/react-router' {
       path: '/jobs'
       fullPath: '/jobs'
       preLoaderRoute: typeof JobsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/locations': {
+      id: '/locations'
+      path: '/locations'
+      fullPath: '/locations'
+      preLoaderRoute: typeof LocationsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login': {
@@ -705,6 +749,13 @@ declare module '@tanstack/react-router' {
       path: '/jobs'
       fullPath: '/admin/jobs'
       preLoaderRoute: typeof AdminJobsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/markets': {
+      id: '/admin/markets'
+      path: '/markets'
+      fullPath: '/admin/markets'
+      preLoaderRoute: typeof AdminMarketsRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/messages': {
@@ -889,6 +940,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EmployerJobsNewRouteImport
       parentRoute: typeof EmployerRoute
     }
+    '/jobs/location/$slug': {
+      id: '/jobs/location/$slug'
+      path: '/location/$slug'
+      fullPath: '/jobs/location/$slug'
+      preLoaderRoute: typeof JobsLocationSlugRouteImport
+      parentRoute: typeof JobsRoute
+    }
   }
 }
 
@@ -902,6 +960,7 @@ interface AdminRouteChildren {
   AdminEmployersRoute: typeof AdminEmployersRoute
   AdminFeaturedRoute: typeof AdminFeaturedRoute
   AdminJobsRoute: typeof AdminJobsRoute
+  AdminMarketsRoute: typeof AdminMarketsRoute
   AdminMessagesRoute: typeof AdminMessagesRoute
   AdminPricingRoute: typeof AdminPricingRoute
   AdminReportsRoute: typeof AdminReportsRoute
@@ -920,6 +979,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminEmployersRoute: AdminEmployersRoute,
   AdminFeaturedRoute: AdminFeaturedRoute,
   AdminJobsRoute: AdminJobsRoute,
+  AdminMarketsRoute: AdminMarketsRoute,
   AdminMessagesRoute: AdminMessagesRoute,
   AdminPricingRoute: AdminPricingRoute,
   AdminReportsRoute: AdminReportsRoute,
@@ -989,11 +1049,13 @@ const EmployerRouteWithChildren = EmployerRoute._addFileChildren(
 interface JobsRouteChildren {
   JobsSlugRoute: typeof JobsSlugRoute
   JobsIndexRoute: typeof JobsIndexRoute
+  JobsLocationSlugRoute: typeof JobsLocationSlugRoute
 }
 
 const JobsRouteChildren: JobsRouteChildren = {
   JobsSlugRoute: JobsSlugRoute,
   JobsIndexRoute: JobsIndexRoute,
+  JobsLocationSlugRoute: JobsLocationSlugRoute,
 }
 
 const JobsRouteWithChildren = JobsRoute._addFileChildren(JobsRouteChildren)
@@ -1006,6 +1068,7 @@ const rootRouteChildren: RootRouteChildren = {
   EmployersRoute: EmployersRoute,
   ForgotPasswordRoute: ForgotPasswordRoute,
   JobsRoute: JobsRouteWithChildren,
+  LocationsRoute: LocationsRoute,
   LoginRoute: LoginRoute,
   SignupRoute: SignupRoute,
   CompaniesSlugRoute: CompaniesSlugRoute,

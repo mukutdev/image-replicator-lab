@@ -1,0 +1,40 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { MapPin } from "lucide-react";
+import { PublicLayout } from "@/components/layout/PublicLayout";
+import { pageHead } from "@/lib/seo";
+import { markets, marketsByState, jobsInMarket } from "@/mocks/markets";
+
+export const Route = createFileRoute("/locations")({
+  head: () => pageHead("Job locations", "Browse JobsAnytime communities by state and find local jobs near you."),
+  component: LocationsPage,
+});
+
+function LocationsPage() {
+  return (
+    <PublicLayout>
+      <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+        <h1 className="text-3xl font-bold text-ink sm:text-4xl">All locations</h1>
+        <p className="mt-2 text-muted-foreground">{markets.length} communities across the country. Pick one to see local jobs.</p>
+        <div className="mt-10 columns-1 gap-6 sm:columns-2 lg:columns-3">
+          {marketsByState().map((g) => (
+            <section key={g.state} className="mb-6 break-inside-avoid rounded-xl border border-border bg-surface p-5">
+              <h2 className="flex items-center gap-2 font-semibold text-ink"><MapPin className="size-4 text-primary" />{g.label}</h2>
+              <ul className="mt-3 space-y-1.5">
+                {g.markets.map((m) => {
+                  const n = jobsInMarket(m.slug).length;
+                  return (
+                    <li key={m.slug}>
+                      <Link to="/jobs/location/$slug" params={{ slug: m.slug }} className="flex justify-between gap-2 text-sm text-foreground hover:text-primary">
+                        <span>{m.name}</span>{n ? <span className="nums text-xs text-muted-foreground">{n} jobs</span> : null}
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          ))}
+        </div>
+      </div>
+    </PublicLayout>
+  );
+}

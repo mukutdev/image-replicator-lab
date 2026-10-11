@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { jobMarket, markets } from "@/mocks/markets";
 import { ChevronLeft, ChevronRight, MapPin, Search, SearchX, X } from "lucide-react";
 import { useMemo, useState } from "react";
 import {
@@ -52,7 +53,7 @@ function applyFilters(list: Job[], q: string, loc: string, f: JobFilters) {
     if (kw && !`${j.title} ${j.category} ${company} ${j.description}`.toLowerCase().includes(kw)) return false;
     if (where && !`${j.city} ${j.state}`.toLowerCase().includes(where)) return false;
     if (f.categories.length && !f.categories.includes(j.category)) return false;
-    if (f.locations.length && !f.locations.includes(`${j.city}, ${j.state}`)) return false;
+    if (f.locations.length && !f.locations.includes(jobMarket(j)?.slug ?? "")) return false;
     if (f.jobTypes.length && !f.jobTypes.includes(j.job_type)) return false;
     if (f.workModes.length && !f.workModes.includes(j.work_mode)) return false;
     if (f.minSalary && annual(j) < f.minSalary) return false;
@@ -179,7 +180,7 @@ function JobsPage() {
                   onClick={() => updateFilters({ ...filters, [c.key]: filters[c.key].filter((x) => x !== c.v) })}
                   className="inline-flex items-center gap-1 rounded-full border border-border bg-surface px-3 py-1 text-xs font-medium text-ink hover:border-primary"
                 >
-                  {c.v}
+                  {c.key === "locations" ? (markets.find((m) => m.slug === c.v)?.name ?? c.v) : c.v}
                   <X className="size-3" aria-hidden />
                 </button>
               ))}
