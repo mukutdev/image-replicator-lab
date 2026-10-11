@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-10-11 (home page wording)
+
+- Home page title and description now say "Jewish Communities Nationwide" instead of NY/NJ tristate.
+- Home page share title and share description use the same nationwide wording.
+
 ## 2026-10-11 (branding)
 
 - New JA favicon set, app manifest and 1200x630 share image.
