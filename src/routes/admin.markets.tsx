@@ -84,18 +84,18 @@ function AdminMarkets() {
       </div>
 
       <div className="overflow-x-auto rounded-xl border border-border bg-surface">
-        <table className="w-full min-w-[760px] text-left text-sm">
+        <table className="stack-table w-full min-w-[760px] text-left text-sm">
           <thead className="border-b border-border bg-background text-xs uppercase tracking-wide text-muted-foreground">
             <tr><th className="px-5 py-3">Market</th><th className="px-3 py-3">State</th><th className="px-3 py-3">ZIP codes</th><th className="px-3 py-3 text-right">Jobs</th><th className="px-3 py-3 text-right">Candidates</th><th className="px-3 py-3">WhatsApp group</th><th className="px-3 py-3"><span className="sr-only">Actions</span></th></tr>
           </thead>
           <tbody className="divide-y divide-border">
             {rows.map((m) => (
               <tr key={m.slug}>
-                <td className="px-5 py-3 font-medium text-ink">{m.name}</td>
+                <td className="stack-primary px-5 py-3 font-medium text-ink">{m.name}</td>
                 <td className="px-3 py-3 text-muted-foreground">{m.state}</td>
-                <td className="nums px-3 py-3 text-xs text-muted-foreground">{m.zips.join(", ") || "—"}</td>
-                <td className="nums px-3 py-3 text-right text-ink">{jobsInMarket(m.slug).length}</td>
-                <td className="nums px-3 py-3 text-right text-ink">{candidatesFor(seed.indexOf(m) + 1)}</td>
+                <td className="stack-primary nums px-3 py-3 text-xs text-muted-foreground">ZIPs: {m.zips.join(", ") || "—"}</td>
+                <td className="nums px-3 py-3 text-right text-ink">{jobsInMarket(m.slug).length}<span className="md:hidden"> jobs</span></td>
+                <td className="nums px-3 py-3 text-right text-ink">{candidatesFor(seed.indexOf(m) + 1)}<span className="md:hidden"> candidates</span></td>
                 <td className="px-3 py-3"><span className="inline-flex items-center gap-1 text-xs text-foreground"><MessageCircle className="size-3.5 text-match-strong-foreground" />{m.whatsappGroup}</span></td>
                 <td className="px-3 py-3 text-right"><Button size="sm" variant="ghost" onClick={() => { setEditing(m); setZips(m.zips.join(", ")); }}><Pencil className="size-4" />ZIPs</Button></td>
               </tr>

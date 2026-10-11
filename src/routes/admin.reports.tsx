@@ -47,16 +47,16 @@ function ReportsPage() {
         ))}
       </div>
       <div className="overflow-x-auto rounded-xl border border-border bg-surface">
-        <table className="w-full min-w-[820px] text-left text-sm">
+        <table className="stack-table w-full min-w-[820px] text-left text-sm">
           <thead className="bg-background text-[11px] uppercase tracking-wide text-muted-foreground">
             <tr><th className="px-3 py-2">Reported by</th><th className="px-3 py-2">What</th><th className="px-3 py-2">Reason</th><th className="px-3 py-2">Date</th><th className="px-3 py-2">Status</th><th className="px-3 py-2 text-right">Actions</th></tr>
           </thead>
           <tbody className="divide-y divide-border">
             {list.map((r) => (
               <tr key={r.id} className="align-top">
-                <td className="px-3 py-2.5 font-medium text-ink">{r.reporter}</td>
+                <td className="stack-primary px-3 py-2.5 font-medium text-ink">{r.reporter}</td>
                 <td className="px-3 py-2.5"><p className="text-ink">{r.target}</p><p className="text-xs text-muted-foreground">{r.target_type}</p></td>
-                <td className="max-w-xs px-3 py-2.5"><p className="font-medium text-ink">{r.reason}</p><p className="text-xs text-muted-foreground">{r.details}</p></td>
+                <td className="stack-primary max-w-xs px-3 py-2.5"><p className="font-medium text-ink">{r.reason}</p><p className="text-xs text-muted-foreground">{r.details}</p></td>
                 <td className="nums whitespace-nowrap px-3 py-2.5 text-muted-foreground">{r.date}</td>
                 <td className="px-3 py-2.5"><AdminStatus s={r.status === "open" ? "pending" : r.status} /></td>
                 <td className="px-3 py-2 text-right">
