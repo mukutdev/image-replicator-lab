@@ -144,7 +144,7 @@ function CandidateDashboard() {
                           <h3 className="truncate text-base font-semibold text-ink">{m.title}</h3>
                           <p className="truncate text-sm text-muted-foreground">{m.company}</p>
                         </div>
-                        <MatchBadge tier={m.tier} score={m.score} reasons={m.reasons} className="shrink-0" />
+                        <MatchBadge tier={m.tier} reasons={m.reasons} className="shrink-0" />
                       </div>
                       <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-foreground">
                         <span className="inline-flex items-center gap-1"><MapPin className="size-4 text-muted-foreground" aria-hidden />{m.location}</span>

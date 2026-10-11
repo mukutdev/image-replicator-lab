@@ -40,7 +40,7 @@ function RecruitPage() {
 
   return (
     <div className="mx-auto max-w-6xl space-y-6">
-      <PageHeader title="Recruit" description="Let AI reach out to your best-matched candidates for you." />
+      <PageHeader title="Recruit" description="Tell us who you need. We'll find the best candidates and help you reach out." />
 
       <div className="grid gap-6 lg:grid-cols-2">
         <section className="min-w-0 space-y-5 rounded-xl border border-border bg-surface p-5 sm:p-6">
@@ -115,7 +115,7 @@ function RecruitPage() {
                   <Avatar className="size-9"><AvatarFallback className="bg-ink text-xs font-semibold text-ink-foreground">{initialsOf(c.name)}</AvatarFallback></Avatar>
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-semibold text-ink">{c.name}</p>
-                    <p className="truncate text-xs text-muted-foreground">{c.title} · <span className="nums">{c.score}</span>% match</p>
+                    <p className="truncate text-xs text-muted-foreground">{c.title}</p>
                   </div>
                   <span className={cn("shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold", statusClass[c.status])}>{c.status}</span>
                 </li>
