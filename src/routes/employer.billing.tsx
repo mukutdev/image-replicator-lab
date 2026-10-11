@@ -46,7 +46,7 @@ function BillingPage() {
         })}
       </div>
 
-      <section className="hidden overflow-x-auto rounded-xl border border-border bg-surface sm:block">
+      <section className="hidden overflow-x-auto rounded-xl border border-border bg-surface md:block">
         <table className="w-full text-sm">
           <thead className="border-b border-border bg-background">
             <tr>
@@ -70,7 +70,7 @@ function BillingPage() {
       </section>
 
       {/* Phone: one card per plan instead of a scrolling table */}
-      <div className="space-y-4 sm:hidden">
+      <div className="space-y-4 md:hidden">
         {employerPlans.map((p) => (
           <div key={p.id} className={cn("rounded-xl border bg-surface p-5", p.id === current ? "border-2 border-primary" : "border-border")}>
             <div className="flex items-center justify-between gap-3">
