@@ -114,6 +114,6 @@ export const reports = [
   { id: "r2", name: "Match quality", desc: "Share of Strong / Good / Potential matches that led to interviews", period: "Last 30 days", updated: "Today" },
   { id: "r3", name: "Revenue by plan", desc: "MRR split by Basic, Pro, Recruit and boosts", period: "Q3 2026", updated: "Yesterday" },
   { id: "r4", name: "Alerts delivery", desc: "Email and WhatsApp sent, opened and clicked", period: "Last 7 days", updated: "Today" },
-  { id: "r5", name: "Jobs by location", desc: "Active jobs per town across NY & NJ", period: "Sep 2026", updated: "2 days ago" },
+  { id: "r5", name: "Jobs by location", desc: "Active jobs per town across Jewish communities nationwide", period: "Sep 2026", updated: "2 days ago" },
 ];
 export const topLocations = towns.map((t, i) => ({ town: t, jobs: 320 - i * 38 }));

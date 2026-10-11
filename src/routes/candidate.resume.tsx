@@ -239,7 +239,7 @@ const draftInit: ResumeDraft = {
 
 const improved: Record<string, string> = {
   details: "Led a team of 6 associates across a 12,000 sq ft store, lifting weekly sales 18% through better floor coverage. Owned monthly inventory counts with 99% accuracy.",
-  summary: "Retail supervisor with 7+ years of experience leading teams, driving sales and keeping inventory accurate. Known for calm, customer-first service and training new staff quickly. Looking for an operations or store management role in the tristate area.",
+  summary: "Retail supervisor with 7+ years of experience leading teams, driving sales and keeping inventory accurate. Known for calm, customer-first service and training new staff quickly. Looking for an operations or store management role in Jewish communities nationwide.",
 };
 
 const skillIdeas = ["Retail sales", "Team leadership", "Inventory", "Scheduling", "Cash handling", "Merchandising", "POS systems", "Excel", "Customer service", "Training"];

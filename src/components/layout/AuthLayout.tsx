@@ -21,7 +21,7 @@ export function AuthLayout({
           Jobs<span className="text-gradient">Anytime</span>
         </Link>
         <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-10">{children}</main>
-        <p className="text-xs text-muted-foreground">© 2026 JobsAnytime · NY & NJ</p>
+        <p className="text-xs text-muted-foreground">© 2026 JobsAnytime</p>
       </div>
       <aside className="relative hidden overflow-hidden bg-ink p-12 text-ink-foreground lg:flex lg:flex-col lg:justify-center">
         <div className="bg-grid absolute inset-0 opacity-60" aria-hidden />

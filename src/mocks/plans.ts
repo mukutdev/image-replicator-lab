@@ -18,7 +18,7 @@ export const plans: Plan[] = [
     audience: "employer",
     price: 249,
     interval: "month",
-    description: "For teams hiring a few roles at a time across the tristate area.",
+    description: "For teams hiring a few roles at a time across Jewish communities nationwide.",
     features: [
       "10 active job posts",
       "Full match reasons on every candidate",

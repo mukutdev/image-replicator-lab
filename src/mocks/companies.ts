@@ -37,7 +37,7 @@ export const companies: Company[] = [
     name: "Monsey Provisions",
     tagline: "Regional grocery distribution",
     about:
-      "Family-run distributor moving kosher grocery inventory to more than 300 storefronts across the tristate area.",
+      "Family-run distributor moving kosher grocery inventory to more than 300 storefronts across Jewish communities nationwide.",
     industry: "Logistics",
     size: "250-500",
     location: "Monsey, NY",

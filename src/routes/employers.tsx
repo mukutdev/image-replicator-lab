@@ -15,7 +15,7 @@ export const Route = createFileRoute("/employers")({
       { property: "og:title", content: "For employers — JobsAnytime" },
       {
         property: "og:description",
-        content: "Hire faster across the NY/NJ tristate area with explained candidate matches.",
+        content: "Hire faster across Jewish communities nationwide with explained candidate matches.",
       },
     ],
   }),
@@ -30,7 +30,7 @@ function EmployersPage() {
       <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
         <PageHeader
           eyebrow="For employers"
-          title="Hire across the tristate area with explained matches"
+          title="Hire across Jewish communities nationwide with explained matches"
           description="Every candidate arrives with a match tier and the reasons behind it, so your team spends time on the right conversations."
           action={
             <Button asChild className="bg-primary text-primary-foreground hover:bg-primary-hover">
