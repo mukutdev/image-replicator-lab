@@ -34,7 +34,7 @@ const statusStyle: Record<EmployerJobStatus, { label: string; className: string 
 };
 
 function StatusTag({ s }: { s: EmployerJobStatus }) {
-  return <span className={cn("inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold", statusStyle[s].className)}>{statusStyle[s].label}</span>;
+  return <span className={cn("inline-flex whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold", statusStyle[s].className)}>{statusStyle[s].label}</span>;
 }
 
 function EmployerJobs() {
