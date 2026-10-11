@@ -1,3 +1,4 @@
+import { Building } from "lucide-react";
 import { createFileRoute, Outlet } from "@tanstack/react-router";
 import {
   Bell,
@@ -22,6 +23,7 @@ const navItems: DashboardNavItem[] = [
   { to: "/candidate/alerts", label: "Job alerts", icon: Bell },
   { to: "/candidate/whatsapp", label: "WhatsApp alerts", icon: MessageCircle },
   { to: "/candidate/messages", label: "Messages", icon: MessageSquare },
+  { to: "/candidate/contacts", label: "Companies that contacted me", icon: Building },
   { to: "/candidate/profile", label: "Profile", icon: User },
 ];
 

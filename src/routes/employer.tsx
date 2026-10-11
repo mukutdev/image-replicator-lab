@@ -1,3 +1,4 @@
+import { UsersRound } from "lucide-react";
 import { createFileRoute, Outlet } from "@tanstack/react-router";
 import {
   Briefcase,
@@ -19,6 +20,7 @@ const navItems: DashboardNavItem[] = [
   { to: "/employer/messages", label: "Messages", icon: MessageSquare },
   { to: "/employer/recruit", label: "Recruit", icon: Megaphone },
   { to: "/employer/company", label: "Company profile", icon: Building2 },
+  { to: "/employer/team", label: "Team", icon: UsersRound },
   { to: "/employer/billing", label: "Billing", icon: CreditCard },
 ];
 
