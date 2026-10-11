@@ -1,5 +1,7 @@
 # Changelog
 
+## 2026-10-11 (mobile pricing cards)
+
 ## 2026-10-11 (nationwide wording)
 
 - Replaced all NY/NJ and tristate wording with "Jewish communities nationwide" across pages, titles and share tags.
