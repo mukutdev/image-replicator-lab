@@ -93,7 +93,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         content: "Find jobs matched to you and get alerts on WhatsApp. Employers post a job and JobsAnytime's AI finds the right candidates.",
       },
       { property: "og:type", content: "website" },
-      { property: "og:url", content: "https://jobsanytime.mukutdev.site" },
       { property: "og:image", content: "https://jobsanytime.mukutdev.site/og-image.png" },
       { property: "og:image:width", content: "1200" },
       { property: "og:image:height", content: "630" },
