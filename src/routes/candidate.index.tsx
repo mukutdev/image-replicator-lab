@@ -3,6 +3,8 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   ArrowRight,
   Bookmark,
+  Check,
+  Sparkles,
   CalendarCheck,
   MapPin,
   MessageCircle,
@@ -50,9 +52,9 @@ const dashMatches: DashMatch[] = [
 ];
 
 const tierOrder: { tier: MatchTier; label: string }[] = [
-  { tier: "strong", label: "Strong matches" },
-  { tier: "good", label: "Good matches" },
-  { tier: "potential", label: "Worth a look" },
+  { tier: "strong", label: "Strong" },
+  { tier: "good", label: "Good" },
+  { tier: "potential", label: "Potential" },
 ];
 
 const recentApps: { id: string; title: string; company: string; companyId: string; date: string; status: ApplicationStatus; label: string }[] = [
@@ -71,6 +73,7 @@ function greetingFor(hour: number) {
 
 function CandidateDashboard() {
   const [greeting, setGreeting] = useState("Good morning");
+  const [tab, setTab] = useState<MatchTier>("strong");
   const [saved, setSaved] = useState<Set<string>>(new Set(["m2"]));
 
   useEffect(() => {
@@ -95,6 +98,67 @@ function CandidateDashboard() {
         </p>
       </div>
 
+      {/* Your Matches */}
+      <section className="rounded-xl border border-border bg-surface p-5 sm:p-6">
+        <div className="flex items-end justify-between gap-4">
+          <div>
+            <p className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-primary"><Sparkles className="size-3.5" aria-hidden />AI matching</p>
+            <h2 className="mt-1 text-xl font-semibold text-ink sm:text-2xl">Your Matches</h2>
+            <p className="text-sm text-muted-foreground">Jobs picked for you, and why they fit.</p>
+          </div>
+          <Link to="/candidate/matches" className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-sm font-semibold text-primary hover:text-primary-hover">
+            See all <ArrowRight className="size-4" aria-hidden />
+          </Link>
+        </div>
+        <div role="tablist" className="mt-4 flex gap-1 overflow-x-auto border-b border-border">
+          {tierOrder.map((t) => {
+            const active = tab === t.tier;
+            return (
+              <button key={t.tier} role="tab" aria-selected={active} onClick={() => setTab(t.tier)}
+                className={cn("-mb-px flex items-center gap-2 whitespace-nowrap border-b-2 px-4 py-2.5 text-sm font-medium", active ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:text-ink")}>
+                {t.label}<span className="nums rounded-full bg-muted px-2 text-xs text-muted-foreground">{dashMatches.filter((m) => m.tier === t.tier).length}</span>
+              </button>
+            );
+          })}
+        </div>
+        <div className="mt-5 grid gap-4 md:grid-cols-2">
+          {dashMatches.filter((m) => m.tier === tab).map((m) => (
+                    <article key={m.id} className="flex min-w-0 flex-col rounded-xl border border-border bg-surface p-5 transition-shadow hover:shadow-md">
+                      <div className="flex flex-wrap items-start gap-3">
+                        <CompanyLogo id={m.companyId} size="md" />
+                        <div className="min-w-[160px] flex-1">
+                          <h3 className="truncate text-base font-semibold text-ink">{m.title}</h3>
+                          <p className="truncate text-sm text-muted-foreground">{m.company}</p>
+                        </div>
+                        <MatchBadge tier={m.tier} reasons={m.reasons} className="shrink-0" />
+                      </div>
+                      <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-foreground">
+                        <span className="inline-flex items-center gap-1"><MapPin className="size-4 text-muted-foreground" aria-hidden />{m.location}</span>
+                        <span className="nums font-semibold text-ink">{m.salary}</span>
+                      </div>
+                      <ul className="mt-3 space-y-1.5">
+                        {m.reasons.slice(0, 3).map((r) => (
+                          <li key={r} className="flex items-center gap-2 text-sm text-foreground"><Check className="size-4 shrink-0 text-match-strong-foreground" aria-hidden />{r}</li>
+                        ))}
+                      </ul>
+                      <div className="mt-4 flex items-center gap-2 border-t border-border pt-4">
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => toggleSave(m.id)}
+                          aria-pressed={saved.has(m.id)}
+                          className={cn(saved.has(m.id) && "text-primary")}
+                        >
+                          <Bookmark className={cn("size-4", saved.has(m.id) && "fill-current")} aria-hidden />
+                          {saved.has(m.id) ? "Saved" : "Save"}
+                        </Button>
+                        <Button size="sm" className="ml-auto">Apply</Button>
+                      </div>
+                    </article>
+          ))}
+        </div>
+      </section>
+
       {/* Profile strength */}
       <section className="rounded-xl border border-border bg-surface p-5 sm:p-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -116,62 +180,6 @@ function CandidateDashboard() {
         </div>
       </section>
 
-      {/* Jobs for you */}
-      <section>
-        <div className="flex items-end justify-between gap-4">
-          <div>
-            <h2 className="text-xl font-semibold text-ink">Jobs for you</h2>
-            <p className="text-sm text-muted-foreground">Ranked by how well they fit your profile.</p>
-          </div>
-          <Link to="/candidate/matches" className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-sm font-semibold text-primary hover:text-primary-hover">
-            See all matches <ArrowRight className="size-4" aria-hidden />
-          </Link>
-        </div>
-
-        <div className="mt-5 space-y-6">
-          {tierOrder.map(({ tier, label }) => {
-            const items = dashMatches.filter((m) => m.tier === tier);
-            if (!items.length) return null;
-            return (
-              <div key={tier}>
-                <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{label}</p>
-                <div className="grid gap-4 md:grid-cols-2">
-                  {items.map((m) => (
-                    <article key={m.id} className="flex min-w-0 flex-col rounded-xl border border-border bg-surface p-5 transition-shadow hover:shadow-md">
-                      <div className="flex flex-wrap items-start gap-3">
-                        <CompanyLogo id={m.companyId} size="md" />
-                        <div className="min-w-[160px] flex-1">
-                          <h3 className="truncate text-base font-semibold text-ink">{m.title}</h3>
-                          <p className="truncate text-sm text-muted-foreground">{m.company}</p>
-                        </div>
-                        <MatchBadge tier={m.tier} reasons={m.reasons} className="shrink-0" />
-                      </div>
-                      <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-foreground">
-                        <span className="inline-flex items-center gap-1"><MapPin className="size-4 text-muted-foreground" aria-hidden />{m.location}</span>
-                        <span className="nums font-semibold text-ink">{m.salary}</span>
-                      </div>
-                      <p className="mt-2 text-sm text-muted-foreground">{m.reasons.join(" · ")}</p>
-                      <div className="mt-4 flex items-center gap-2 border-t border-border pt-4">
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => toggleSave(m.id)}
-                          aria-pressed={saved.has(m.id)}
-                          className={cn(saved.has(m.id) && "text-primary")}
-                        >
-                          <Bookmark className={cn("size-4", saved.has(m.id) && "fill-current")} aria-hidden />
-                          {saved.has(m.id) ? "Saved" : "Save"}
-                        </Button>
-                        <Button size="sm" className="ml-auto">Apply</Button>
-                      </div>
-                    </article>
-                  ))}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </section>
 
       {/* Stats */}
       <section className="grid grid-cols-3 gap-3 sm:gap-4">

@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Bookmark, Briefcase, Clock, MapPin, Star } from "lucide-react";
+import { Bookmark, Briefcase, Check, Clock, MapPin, Star } from "lucide-react";
 import { useState } from "react";
 import { CompanyLogo } from "./CompanyLogo";
 import { MatchBadge } from "./MatchBadge";
@@ -77,6 +77,15 @@ export function JobCard({ job, match, className }: JobCardProps) {
             {formatPostedAt(job.posted_at)}
           </dd>
         </dl>
+        {match?.reasons.length ? (
+          <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1">
+            {match.reasons.slice(0, 3).map((r) => (
+              <li key={r} className="flex items-center gap-1.5 text-sm text-foreground">
+                <Check className="size-4 shrink-0 text-match-strong-foreground" aria-hidden />{r}
+              </li>
+            ))}
+          </ul>
+        ) : null}
       </div>
 
       <div className="flex items-center justify-between gap-4 border-t border-border pt-4 sm:flex-col sm:items-end sm:border-0 sm:pt-0">
