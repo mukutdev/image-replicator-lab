@@ -27,7 +27,7 @@ P-025,Employer,AI candidate search,/employer/candidates,Static UI,2026-10-11,"Ke
 P-026,Employer,Messages,/employer/messages,Static UI,2026-10-11,"Prefilled drafts, candidate status dropdown"
 P-027,Employer,Recruit campaigns,/employer/recruit,Static UI,2026-10-11,Natural-language campaign prompt
 P-028,Employer,Company profile,/employer/company,Static UI,2026-10-11,"Profile editor, not saved"
-P-029,Employer,Billing,/employer/billing,Static UI,2026-10-11,Plans and invoices mock
+P-029,Employer,Billing,/employer/billing,Static UI,2026-10-11,Plans and invoices mock; feature table becomes cards on phones
 P-030,Admin,Overview,/admin,Static UI,2026-10-11,"Grouped Needs attention, stats"
 P-031,Admin,Candidates,/admin/candidates,Static UI,2026-10-11,"Suspend/reactivate/delete, in-memory; cards on phone"
 P-032,Admin,Employers,/admin/employers,Static UI,2026-10-11,"Moderation actions, status pills"
