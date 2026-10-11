@@ -6,8 +6,8 @@ import { Button } from "@/components/ui/button";
 import { pageHead } from "@/lib/seo";
 import { reports, topLocations } from "@/mocks";
 
-export const Route = createFileRoute("/admin/reports")({
-  head: () => pageHead("Admin · Reports", "Marketplace, revenue and alert reports."),
+export const Route = createFileRoute("/admin/analytics")({
+  head: () => pageHead("Admin · Analytics", "Marketplace, revenue and alert reports."),
   component: ReportsPage,
 });
 
@@ -15,7 +15,7 @@ function ReportsPage() {
   const max = Math.max(...topLocations.map((l) => l.jobs));
   return (
     <div className="space-y-5">
-      <PageHeader title="Reports" description="Download summaries of how the marketplace is doing." />
+      <PageHeader title="Analytics" description="Download summaries of how the marketplace is doing." />
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
         <ul className="min-w-0 divide-y divide-border rounded-xl border border-border bg-surface">
           {reports.map((r) => (
