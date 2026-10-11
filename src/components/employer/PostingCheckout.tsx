@@ -2,6 +2,8 @@ import { useState } from "react";
 import { Check, Repeat } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { Checkbox } from "@/components/ui/checkbox";
+import { ADDONS } from "@/lib/plans-config";
 import { addDays, fmtDate, money, PERIOD_DAYS, priceFor, usePricing } from "@/lib/pricing";
 
 export type PostingPlan = "one_time" | "recurring";
@@ -11,7 +13,8 @@ export function PostingCheckout({ boostPrice, onPay, onBack }: { boostPrice: num
   const [plan, setPlan] = useState<PostingPlan | null>(null);
   const one = priceFor("one_time_posting", s.regularPrice, s);
   const rec = priceFor("recurring_posting", s.regularPrice, s);
-  const boost = boostPrice != null ? priceFor("featured_boost", boostPrice, s) : null;
+  const [feature, setFeature] = useState(boostPrice != null);
+  const boost = feature ? priceFor("featured_boost", ADDONS.featuredJob.price, s) : null;
   const chosen = plan === "recurring" ? rec : one;
   const today = chosen.total + (boost?.total ?? 0);
   const renew = fmtDate(addDays(new Date(), PERIOD_DAYS));
@@ -48,6 +51,14 @@ export function PostingCheckout({ boostPrice, onPay, onBack }: { boostPrice: num
           <Button size="lg" className="mt-6 w-full" onClick={() => setPlan("recurring")}><Repeat className="size-4" />Start recurring plan, {money(rec.total)} / 30 days</Button>
         </div>
       </div>
+      <label htmlFor="addon-feature" className={cn("flex cursor-pointer items-start gap-3 rounded-xl border bg-surface p-4", feature ? "border-featured bg-featured/10" : "border-border")}>
+        <Checkbox id="addon-feature" checked={feature} onCheckedChange={(v) => setFeature(v === true)} className="mt-0.5" />
+        <span className="min-w-0 flex-1">
+          <span className="block text-sm font-semibold text-ink">{ADDONS.featuredJob.label} <span className="font-normal text-muted-foreground">(optional)</span></span>
+          <span className="block text-sm text-muted-foreground">Pin your job to the top of search and the home page for {ADDONS.featuredJob.days} days.</span>
+        </span>
+        <span className="nums text-sm font-bold text-ink">{money(ADDONS.featuredJob.price)}</span>
+      </label>
       <p className="text-center text-sm text-muted-foreground">Recurring plan = the same 30-day posting, {s.discountPct}% cheaper, renewed automatically until you cancel.</p>
 
       {plan ? (
@@ -57,7 +68,7 @@ export function PostingCheckout({ boostPrice, onPay, onBack }: { boostPrice: num
             <Row k="Plan" v={plan === "recurring" ? "JobsAnytime Recurring Plan" : "One-time job posting"} />
             <Row k="Regular price" v={money(chosen.regular)} />
             {plan === "recurring" ? <Row k="Discount" v={`−${money(chosen.discount)} (${s.discountPct}%)`} accent /> : null}
-            {boost ? <Row k="Featured boost (14 days)" v={money(boost.total)} /> : null}
+            {boost ? <Row k={`Feature this job (${ADDONS.featuredJob.days} days)`} v={money(boost.total)} /> : null}
             <div className="border-t border-border pt-2"><Row k="Total today" v={money(today)} bold /></div>
           </dl>
           {plan === "recurring" ? <p className="mt-2 text-xs text-muted-foreground">Then {money(rec.total)} every 30 days starting {renew}. Cancel anytime.</p> : null}

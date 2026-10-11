@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Eye, Pencil, RotateCcw, ShieldBan, Star, CheckCircle2, Trash2 } from "lucide-react";
+import { Eye, Pencil, RotateCcw, ShieldBan, Star, CheckCircle2, Trash2, XCircle } from "lucide-react";
 import { toast } from "sonner";
 import type { RowAction } from "./AdminTable";
 import { ReasonDialog, type ReasonRequest } from "./ReasonDialog";
@@ -42,6 +42,13 @@ export function useJobActions<T extends { id: string; title: string; company: st
     {
       label: "Approve", icon: CheckCircle2, show: (r) => r.status === "pending" || r.status === "flagged",
       run: (r, api) => { api.update(r.id, { status: "active" } as Partial<T>); logAction("Approve", "Job", r.title); toast.success(`“${r.title}” approved`); },
+    },
+    {
+      label: "Reject", icon: XCircle, destructive: true, show: (r) => r.status === "pending",
+      run: (r, api) => setReq({
+        title: `Reject “${r.title}”`, description: `The reason is sent to ${r.company}.`, confirmLabel: "Reject and notify", destructive: true,
+        onConfirm: (reason) => { api.update(r.id, { status: "removed" } as Partial<T>); logAction("Reject", "Job", r.title, `${reason} – sent to employer`); toast.success(`Rejected. ${r.company} was told why.`); },
+      }),
     },
     { label: "Edit", icon: Pencil, show: (r) => r.status !== "removed", run: () => toast("Editing opens in a later step") },
     {

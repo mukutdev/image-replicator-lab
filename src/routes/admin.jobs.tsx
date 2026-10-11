@@ -29,6 +29,7 @@ function Page() {
         filters={[
           { key: "cat", label: "Category", options: uniq(adminJobs.map((r) => r.category)), get: (r) => r.category },
           { key: "loc", label: "Location", options: uniq(adminJobs.map((r) => r.location)), get: (r) => r.location },
+          { key: "pa", label: "Approval", options: ["Pending approval"], get: (r) => (r.status === "pending" ? "Pending approval" : "") },
           { key: "st", label: "Status", options: statuses, get: (r) => r.status },
         ]}
         columns={[

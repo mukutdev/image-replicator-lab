@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-10-11 (job lifecycle, team, privacy, billing states)
+- Your jobs: Pending/Active/Paused/Closed/Expired badges, expiry dates and Renew; admin Pending approval filter + Reject.
+- New pages: employer Team, candidate Companies that contacted me, admin Candidate access, invoice receipt.
+- Candidate phone/email privacy switch; employer cards and profiles respect it.
+- Billing: failed-payment and paused banners with preview-only demo switch; admin employer usage vs limits.
+- Checkout: optional "Feature this job" add-on priced from a central plans config.
+
 ## 2026-10-11 (mobile pricing cards)
 
 - Billing feature-comparison table now shows as stacked per-plan cards on phones (below 768px); no sideways scrolling anywhere pricing appears.

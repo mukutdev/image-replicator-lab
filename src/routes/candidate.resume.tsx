@@ -11,6 +11,8 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
 import { pageHead } from "@/lib/seo";
+import { Switch } from "@/components/ui/switch";
+import { setShareContact, useShareContact } from "@/lib/candidate-privacy";
 
 export const Route = createFileRoute("/candidate/resume")({
   head: () => pageHead("Resume", "Upload your resume or build one step by step with AI help."),
@@ -44,6 +46,7 @@ const visibilityOptions = [
 
 function VisibilityCard() {
   const [value, setValue] = useState<string>("visible");
+  const share = useShareContact();
   return (
     <section className="rounded-xl border border-border bg-surface p-5 sm:p-6">
       <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
@@ -61,6 +64,13 @@ function VisibilityCard() {
               </Label>
             ))}
           </RadioGroup>
+          <div className="mt-4 flex items-start justify-between gap-4 rounded-lg border border-border p-4">
+            <Label htmlFor="share-contact" className="min-w-0 cursor-pointer font-normal">
+              <span className="block text-sm font-semibold text-ink">Allow employers to see my phone and email</span>
+              <span className="mt-1 block text-sm leading-relaxed text-muted-foreground">{share ? "Employers can see your phone and email once you reply to them." : "Employers can only message you through JobsAnytime."}</span>
+            </Label>
+            <Switch id="share-contact" checked={share} onCheckedChange={setShareContact} />
+          </div>
         </div>
         <div className="min-w-0">
           <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">This is how employers see you</p>
@@ -82,7 +92,7 @@ function VisibilityCard() {
                 {["Retail sales", "Team leadership", "Inventory"].map((k) => <span key={k} className="rounded-full bg-muted px-2.5 py-0.5 text-xs text-ink">{k}</span>)}
               </div>
               <div className="mt-3 space-y-1 border-t border-border pt-3 text-xs text-muted-foreground">
-                <p className="flex items-center gap-1.5"><Lock className="size-3.5" />Full name, phone and email hidden</p>
+                {share ? <p className="flex items-center gap-1.5"><Lock className="size-3.5" />Full name, phone and email hidden</p> : <><p className="flex items-center gap-1.5"><Lock className="size-3.5" />Full name hidden</p><p className="flex items-center gap-1.5"><Lock className="size-3.5" />Contact through JobsAnytime messages</p></>}
                 <p className="flex items-center gap-1.5"><Lock className="size-3.5" />Resume download hidden</p>
               </div>
               {value === "applied" ? <p className="mt-3 text-xs text-muted-foreground">Shown only to employers you've applied to.</p> : null}

@@ -25,6 +25,7 @@ import { Route as AdminAlertsRouteImport } from './routes/admin.alerts'
 import { Route as AdminAnalyticsRouteImport } from './routes/admin.analytics'
 import { Route as AdminApplicationsRouteImport } from './routes/admin.applications'
 import { Route as AdminAuditLogRouteImport } from './routes/admin.audit-log'
+import { Route as AdminCandidateAccessRouteImport } from './routes/admin.candidate-access'
 import { Route as AdminCandidatesRouteImport } from './routes/admin.candidates'
 import { Route as AdminEmployersRouteImport } from './routes/admin.employers'
 import { Route as AdminFeaturedRouteImport } from './routes/admin.featured'
@@ -38,6 +39,7 @@ import { Route as AdminSubscriptionsRouteImport } from './routes/admin.subscript
 import { Route as CandidateIndexRouteImport } from './routes/candidate.index'
 import { Route as CandidateAlertsRouteImport } from './routes/candidate.alerts'
 import { Route as CandidateApplicationsRouteImport } from './routes/candidate.applications'
+import { Route as CandidateContactsRouteImport } from './routes/candidate.contacts'
 import { Route as CandidateMatchesRouteImport } from './routes/candidate.matches'
 import { Route as CandidateMessagesRouteImport } from './routes/candidate.messages'
 import { Route as CandidateProfileRouteImport } from './routes/candidate.profile'
@@ -52,10 +54,12 @@ import { Route as EmployerCompanyRouteImport } from './routes/employer.company'
 import { Route as EmployerMatchesRouteImport } from './routes/employer.matches'
 import { Route as EmployerMessagesRouteImport } from './routes/employer.messages'
 import { Route as EmployerRecruitRouteImport } from './routes/employer.recruit'
+import { Route as EmployerTeamRouteImport } from './routes/employer.team'
 import { Route as JobsIndexRouteImport } from './routes/jobs.index'
 import { Route as JobsSlugRouteImport } from './routes/jobs.$slug'
 import { Route as EmployerJobsIndexRouteImport } from './routes/employer.jobs.index'
 import { Route as EmployerJobsNewRouteImport } from './routes/employer.jobs.new'
+import { Route as EmployerReceiptInvoiceIdRouteImport } from './routes/employer.receipt.$invoiceId'
 import { Route as JobsLocationSlugRouteImport } from './routes/jobs.location.$slug'
 
 const IndexRoute = IndexRouteImport.update({
@@ -138,6 +142,11 @@ const AdminAuditLogRoute = AdminAuditLogRouteImport.update({
   path: '/audit-log',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminCandidateAccessRoute = AdminCandidateAccessRouteImport.update({
+  id: '/candidate-access',
+  path: '/candidate-access',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminCandidatesRoute = AdminCandidatesRouteImport.update({
   id: '/candidates',
   path: '/candidates',
@@ -201,6 +210,11 @@ const CandidateAlertsRoute = CandidateAlertsRouteImport.update({
 const CandidateApplicationsRoute = CandidateApplicationsRouteImport.update({
   id: '/applications',
   path: '/applications',
+  getParentRoute: () => CandidateRoute,
+} as any)
+const CandidateContactsRoute = CandidateContactsRouteImport.update({
+  id: '/contacts',
+  path: '/contacts',
   getParentRoute: () => CandidateRoute,
 } as any)
 const CandidateMatchesRoute = CandidateMatchesRouteImport.update({
@@ -273,6 +287,11 @@ const EmployerRecruitRoute = EmployerRecruitRouteImport.update({
   path: '/recruit',
   getParentRoute: () => EmployerRoute,
 } as any)
+const EmployerTeamRoute = EmployerTeamRouteImport.update({
+  id: '/team',
+  path: '/team',
+  getParentRoute: () => EmployerRoute,
+} as any)
 const JobsIndexRoute = JobsIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -293,6 +312,12 @@ const EmployerJobsNewRoute = EmployerJobsNewRouteImport.update({
   path: '/jobs/new',
   getParentRoute: () => EmployerRoute,
 } as any)
+const EmployerReceiptInvoiceIdRoute =
+  EmployerReceiptInvoiceIdRouteImport.update({
+    id: '/receipt/$invoiceId',
+    path: '/receipt/$invoiceId',
+    getParentRoute: () => EmployerRoute,
+  } as any)
 const JobsLocationSlugRoute = JobsLocationSlugRouteImport.update({
   id: '/location/$slug',
   path: '/location/$slug',
@@ -315,6 +340,7 @@ export interface FileRoutesByFullPath {
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/applications': typeof AdminApplicationsRoute
   '/admin/audit-log': typeof AdminAuditLogRoute
+  '/admin/candidate-access': typeof AdminCandidateAccessRoute
   '/admin/candidates': typeof AdminCandidatesRoute
   '/admin/employers': typeof AdminEmployersRoute
   '/admin/featured': typeof AdminFeaturedRoute
@@ -327,6 +353,7 @@ export interface FileRoutesByFullPath {
   '/admin/subscriptions': typeof AdminSubscriptionsRoute
   '/candidate/alerts': typeof CandidateAlertsRoute
   '/candidate/applications': typeof CandidateApplicationsRoute
+  '/candidate/contacts': typeof CandidateContactsRoute
   '/candidate/matches': typeof CandidateMatchesRoute
   '/candidate/messages': typeof CandidateMessagesRoute
   '/candidate/profile': typeof CandidateProfileRoute
@@ -340,12 +367,14 @@ export interface FileRoutesByFullPath {
   '/employer/matches': typeof EmployerMatchesRoute
   '/employer/messages': typeof EmployerMessagesRoute
   '/employer/recruit': typeof EmployerRecruitRoute
+  '/employer/team': typeof EmployerTeamRoute
   '/jobs/$slug': typeof JobsSlugRoute
   '/admin/': typeof AdminIndexRoute
   '/candidate/': typeof CandidateIndexRoute
   '/employer/': typeof EmployerIndexRoute
   '/jobs/': typeof JobsIndexRoute
   '/employer/jobs/new': typeof EmployerJobsNewRoute
+  '/employer/receipt/$invoiceId': typeof EmployerReceiptInvoiceIdRoute
   '/jobs/location/$slug': typeof JobsLocationSlugRoute
   '/employer/jobs/': typeof EmployerJobsIndexRoute
 }
@@ -361,6 +390,7 @@ export interface FileRoutesByTo {
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/applications': typeof AdminApplicationsRoute
   '/admin/audit-log': typeof AdminAuditLogRoute
+  '/admin/candidate-access': typeof AdminCandidateAccessRoute
   '/admin/candidates': typeof AdminCandidatesRoute
   '/admin/employers': typeof AdminEmployersRoute
   '/admin/featured': typeof AdminFeaturedRoute
@@ -373,6 +403,7 @@ export interface FileRoutesByTo {
   '/admin/subscriptions': typeof AdminSubscriptionsRoute
   '/candidate/alerts': typeof CandidateAlertsRoute
   '/candidate/applications': typeof CandidateApplicationsRoute
+  '/candidate/contacts': typeof CandidateContactsRoute
   '/candidate/matches': typeof CandidateMatchesRoute
   '/candidate/messages': typeof CandidateMessagesRoute
   '/candidate/profile': typeof CandidateProfileRoute
@@ -386,12 +417,14 @@ export interface FileRoutesByTo {
   '/employer/matches': typeof EmployerMatchesRoute
   '/employer/messages': typeof EmployerMessagesRoute
   '/employer/recruit': typeof EmployerRecruitRoute
+  '/employer/team': typeof EmployerTeamRoute
   '/jobs/$slug': typeof JobsSlugRoute
   '/admin': typeof AdminIndexRoute
   '/candidate': typeof CandidateIndexRoute
   '/employer': typeof EmployerIndexRoute
   '/jobs': typeof JobsIndexRoute
   '/employer/jobs/new': typeof EmployerJobsNewRoute
+  '/employer/receipt/$invoiceId': typeof EmployerReceiptInvoiceIdRoute
   '/jobs/location/$slug': typeof JobsLocationSlugRoute
   '/employer/jobs': typeof EmployerJobsIndexRoute
 }
@@ -412,6 +445,7 @@ export interface FileRoutesById {
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/applications': typeof AdminApplicationsRoute
   '/admin/audit-log': typeof AdminAuditLogRoute
+  '/admin/candidate-access': typeof AdminCandidateAccessRoute
   '/admin/candidates': typeof AdminCandidatesRoute
   '/admin/employers': typeof AdminEmployersRoute
   '/admin/featured': typeof AdminFeaturedRoute
@@ -424,6 +458,7 @@ export interface FileRoutesById {
   '/admin/subscriptions': typeof AdminSubscriptionsRoute
   '/candidate/alerts': typeof CandidateAlertsRoute
   '/candidate/applications': typeof CandidateApplicationsRoute
+  '/candidate/contacts': typeof CandidateContactsRoute
   '/candidate/matches': typeof CandidateMatchesRoute
   '/candidate/messages': typeof CandidateMessagesRoute
   '/candidate/profile': typeof CandidateProfileRoute
@@ -437,12 +472,14 @@ export interface FileRoutesById {
   '/employer/matches': typeof EmployerMatchesRoute
   '/employer/messages': typeof EmployerMessagesRoute
   '/employer/recruit': typeof EmployerRecruitRoute
+  '/employer/team': typeof EmployerTeamRoute
   '/jobs/$slug': typeof JobsSlugRoute
   '/admin/': typeof AdminIndexRoute
   '/candidate/': typeof CandidateIndexRoute
   '/employer/': typeof EmployerIndexRoute
   '/jobs/': typeof JobsIndexRoute
   '/employer/jobs/new': typeof EmployerJobsNewRoute
+  '/employer/receipt/$invoiceId': typeof EmployerReceiptInvoiceIdRoute
   '/jobs/location/$slug': typeof JobsLocationSlugRoute
   '/employer/jobs/': typeof EmployerJobsIndexRoute
 }
@@ -464,6 +501,7 @@ export interface FileRouteTypes {
     | '/admin/analytics'
     | '/admin/applications'
     | '/admin/audit-log'
+    | '/admin/candidate-access'
     | '/admin/candidates'
     | '/admin/employers'
     | '/admin/featured'
@@ -476,6 +514,7 @@ export interface FileRouteTypes {
     | '/admin/subscriptions'
     | '/candidate/alerts'
     | '/candidate/applications'
+    | '/candidate/contacts'
     | '/candidate/matches'
     | '/candidate/messages'
     | '/candidate/profile'
@@ -489,12 +528,14 @@ export interface FileRouteTypes {
     | '/employer/matches'
     | '/employer/messages'
     | '/employer/recruit'
+    | '/employer/team'
     | '/jobs/$slug'
     | '/admin/'
     | '/candidate/'
     | '/employer/'
     | '/jobs/'
     | '/employer/jobs/new'
+    | '/employer/receipt/$invoiceId'
     | '/jobs/location/$slug'
     | '/employer/jobs/'
   fileRoutesByTo: FileRoutesByTo
@@ -510,6 +551,7 @@ export interface FileRouteTypes {
     | '/admin/analytics'
     | '/admin/applications'
     | '/admin/audit-log'
+    | '/admin/candidate-access'
     | '/admin/candidates'
     | '/admin/employers'
     | '/admin/featured'
@@ -522,6 +564,7 @@ export interface FileRouteTypes {
     | '/admin/subscriptions'
     | '/candidate/alerts'
     | '/candidate/applications'
+    | '/candidate/contacts'
     | '/candidate/matches'
     | '/candidate/messages'
     | '/candidate/profile'
@@ -535,12 +578,14 @@ export interface FileRouteTypes {
     | '/employer/matches'
     | '/employer/messages'
     | '/employer/recruit'
+    | '/employer/team'
     | '/jobs/$slug'
     | '/admin'
     | '/candidate'
     | '/employer'
     | '/jobs'
     | '/employer/jobs/new'
+    | '/employer/receipt/$invoiceId'
     | '/jobs/location/$slug'
     | '/employer/jobs'
   id:
@@ -560,6 +605,7 @@ export interface FileRouteTypes {
     | '/admin/analytics'
     | '/admin/applications'
     | '/admin/audit-log'
+    | '/admin/candidate-access'
     | '/admin/candidates'
     | '/admin/employers'
     | '/admin/featured'
@@ -572,6 +618,7 @@ export interface FileRouteTypes {
     | '/admin/subscriptions'
     | '/candidate/alerts'
     | '/candidate/applications'
+    | '/candidate/contacts'
     | '/candidate/matches'
     | '/candidate/messages'
     | '/candidate/profile'
@@ -585,12 +632,14 @@ export interface FileRouteTypes {
     | '/employer/matches'
     | '/employer/messages'
     | '/employer/recruit'
+    | '/employer/team'
     | '/jobs/$slug'
     | '/admin/'
     | '/candidate/'
     | '/employer/'
     | '/jobs/'
     | '/employer/jobs/new'
+    | '/employer/receipt/$invoiceId'
     | '/jobs/location/$slug'
     | '/employer/jobs/'
   fileRoutesById: FileRoutesById
@@ -723,6 +772,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminAuditLogRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/candidate-access': {
+      id: '/admin/candidate-access'
+      path: '/candidate-access'
+      fullPath: '/admin/candidate-access'
+      preLoaderRoute: typeof AdminCandidateAccessRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/candidates': {
       id: '/admin/candidates'
       path: '/candidates'
@@ -812,6 +868,13 @@ declare module '@tanstack/react-router' {
       path: '/applications'
       fullPath: '/candidate/applications'
       preLoaderRoute: typeof CandidateApplicationsRouteImport
+      parentRoute: typeof CandidateRoute
+    }
+    '/candidate/contacts': {
+      id: '/candidate/contacts'
+      path: '/contacts'
+      fullPath: '/candidate/contacts'
+      preLoaderRoute: typeof CandidateContactsRouteImport
       parentRoute: typeof CandidateRoute
     }
     '/candidate/matches': {
@@ -912,6 +975,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EmployerRecruitRouteImport
       parentRoute: typeof EmployerRoute
     }
+    '/employer/team': {
+      id: '/employer/team'
+      path: '/team'
+      fullPath: '/employer/team'
+      preLoaderRoute: typeof EmployerTeamRouteImport
+      parentRoute: typeof EmployerRoute
+    }
     '/jobs/': {
       id: '/jobs/'
       path: '/'
@@ -940,6 +1010,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EmployerJobsNewRouteImport
       parentRoute: typeof EmployerRoute
     }
+    '/employer/receipt/$invoiceId': {
+      id: '/employer/receipt/$invoiceId'
+      path: '/receipt/$invoiceId'
+      fullPath: '/employer/receipt/$invoiceId'
+      preLoaderRoute: typeof EmployerReceiptInvoiceIdRouteImport
+      parentRoute: typeof EmployerRoute
+    }
     '/jobs/location/$slug': {
       id: '/jobs/location/$slug'
       path: '/location/$slug'
@@ -956,6 +1033,7 @@ interface AdminRouteChildren {
   AdminAnalyticsRoute: typeof AdminAnalyticsRoute
   AdminApplicationsRoute: typeof AdminApplicationsRoute
   AdminAuditLogRoute: typeof AdminAuditLogRoute
+  AdminCandidateAccessRoute: typeof AdminCandidateAccessRoute
   AdminCandidatesRoute: typeof AdminCandidatesRoute
   AdminEmployersRoute: typeof AdminEmployersRoute
   AdminFeaturedRoute: typeof AdminFeaturedRoute
@@ -975,6 +1053,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminAnalyticsRoute: AdminAnalyticsRoute,
   AdminApplicationsRoute: AdminApplicationsRoute,
   AdminAuditLogRoute: AdminAuditLogRoute,
+  AdminCandidateAccessRoute: AdminCandidateAccessRoute,
   AdminCandidatesRoute: AdminCandidatesRoute,
   AdminEmployersRoute: AdminEmployersRoute,
   AdminFeaturedRoute: AdminFeaturedRoute,
@@ -993,6 +1072,7 @@ const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
 interface CandidateRouteChildren {
   CandidateAlertsRoute: typeof CandidateAlertsRoute
   CandidateApplicationsRoute: typeof CandidateApplicationsRoute
+  CandidateContactsRoute: typeof CandidateContactsRoute
   CandidateMatchesRoute: typeof CandidateMatchesRoute
   CandidateMessagesRoute: typeof CandidateMessagesRoute
   CandidateProfileRoute: typeof CandidateProfileRoute
@@ -1005,6 +1085,7 @@ interface CandidateRouteChildren {
 const CandidateRouteChildren: CandidateRouteChildren = {
   CandidateAlertsRoute: CandidateAlertsRoute,
   CandidateApplicationsRoute: CandidateApplicationsRoute,
+  CandidateContactsRoute: CandidateContactsRoute,
   CandidateMatchesRoute: CandidateMatchesRoute,
   CandidateMessagesRoute: CandidateMessagesRoute,
   CandidateProfileRoute: CandidateProfileRoute,
@@ -1025,8 +1106,10 @@ interface EmployerRouteChildren {
   EmployerMatchesRoute: typeof EmployerMatchesRoute
   EmployerMessagesRoute: typeof EmployerMessagesRoute
   EmployerRecruitRoute: typeof EmployerRecruitRoute
+  EmployerTeamRoute: typeof EmployerTeamRoute
   EmployerIndexRoute: typeof EmployerIndexRoute
   EmployerJobsNewRoute: typeof EmployerJobsNewRoute
+  EmployerReceiptInvoiceIdRoute: typeof EmployerReceiptInvoiceIdRoute
   EmployerJobsIndexRoute: typeof EmployerJobsIndexRoute
 }
 
@@ -1037,8 +1120,10 @@ const EmployerRouteChildren: EmployerRouteChildren = {
   EmployerMatchesRoute: EmployerMatchesRoute,
   EmployerMessagesRoute: EmployerMessagesRoute,
   EmployerRecruitRoute: EmployerRecruitRoute,
+  EmployerTeamRoute: EmployerTeamRoute,
   EmployerIndexRoute: EmployerIndexRoute,
   EmployerJobsNewRoute: EmployerJobsNewRoute,
+  EmployerReceiptInvoiceIdRoute: EmployerReceiptInvoiceIdRoute,
   EmployerJobsIndexRoute: EmployerJobsIndexRoute,
 }
 
