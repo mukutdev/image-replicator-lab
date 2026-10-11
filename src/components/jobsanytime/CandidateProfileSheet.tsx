@@ -9,6 +9,7 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { contactLocked, displayName, setContactDraft } from "@/lib/employer-contact";
+import { hidesContact } from "@/lib/candidate-privacy";
 import { employerJobMatches, type PoolCandidate } from "@/mocks";
 
 export function CandidateProfileSheet({
@@ -84,7 +85,12 @@ export function CandidateProfileSheet({
 
                 <section>
                   <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Contact</h3>
-                  {locked ? (
+                  {hidesContact(c) ? (
+                    <div className="mt-2 rounded-lg border border-dashed border-border p-4">
+                      <p className="flex items-center gap-2 text-sm text-ink"><MessageSquare className="size-4 text-muted-foreground" />Contact through JobsAnytime messages</p>
+                      <p className="mt-1 text-xs text-muted-foreground">This candidate keeps their phone and email private.</p>
+                    </div>
+                  ) : locked ? (
                     <div className="mt-2 rounded-lg border border-dashed border-border p-4">
                       <p className="flex items-center gap-2 text-sm text-muted-foreground"><Lock className="size-4" />Full name · •••••@example.com · (•••) •••-••••</p>
                       <p className="mt-1 flex items-center gap-2 text-sm text-muted-foreground"><Lock className="size-4" />Resume download</p>

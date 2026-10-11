@@ -1,3 +1,4 @@
+import { hidesContact } from "@/lib/candidate-privacy";
 import { Lock, MapPin } from "lucide-react";
 import { MatchBadge } from "./MatchBadge";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -52,7 +53,9 @@ export function PoolCandidateCard({
           <MatchBadge tier={c.tier} reasons={c.reasons} />
         </div>
         <p className="text-xs text-muted-foreground sm:text-right">{c.reasons.join(" · ")}</p>
-        {locked ? (
+        {hidesContact(c) ? (
+          <span className="inline-flex items-center gap-1 text-xs text-muted-foreground"><Lock className="size-3.5" aria-hidden />Contact through JobsAnytime messages</span>
+        ) : locked ? (
           <span className="inline-flex items-center gap-1 text-xs text-muted-foreground"><Lock className="size-3.5" aria-hidden />Phone, email & resume locked</span>
         ) : null}
       </div>
