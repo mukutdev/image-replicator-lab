@@ -8,6 +8,8 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSepara
 import { cn } from "@/lib/utils";
 import { pageHead } from "@/lib/seo";
 import { employerJobs, type EmployerJob, type EmployerJobStatus } from "@/mocks";
+import { RecurringInfo, type RecurringSub } from "@/components/employer/RecurringPlan";
+import { addDays, PERIOD_DAYS } from "@/lib/pricing";
 
 export const Route = createFileRoute("/employer/jobs/")({
   head: () => pageHead("Your jobs", "Manage your job posts, applications and AI matches."),
@@ -27,6 +29,10 @@ function StatusTag({ s }: { s: EmployerJobStatus }) {
 
 function EmployerJobs() {
   const [jobs, setJobs] = useState(employerJobs);
+  const [subs, setSubs] = useState<Record<string, RecurringSub>>(() => {
+    const mk = (startOffset: number): RecurringSub => { const start = addDays(new Date(), -startOffset); return { start, end: addDays(start, PERIOD_DAYS), price: 82, cancelled: false }; };
+    return { ej_01: mk(12), ej_03: mk(4) };
+  });
   const update = (id: string, patch: Partial<EmployerJob>) => setJobs((js) => js.map((j) => (j.id === id ? { ...j, ...patch } : j)));
 
   const actions = (j: EmployerJob) => (
@@ -56,6 +62,7 @@ function EmployerJobs() {
         {j.boosted ? <span className="inline-flex items-center gap-1 rounded-full bg-featured/15 px-2 py-0.5 text-[11px] font-semibold text-ink"><Star className="size-3 fill-featured text-featured" />Featured</span> : null}
       </p>
       <p className="text-xs text-muted-foreground">{j.location} · {j.job_type} · Posted {j.posted}</p>
+      {subs[j.id] ? <RecurringInfo title={j.title} sub={subs[j.id]!} onCancel={() => setSubs((s) => ({ ...s, [j.id]: { ...s[j.id]!, cancelled: true } }))} /> : null}
     </div>
   );
 
