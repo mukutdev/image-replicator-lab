@@ -21,6 +21,8 @@ const jobsCfg = { jobs: { label: "Jobs posted", color: "var(--primary)" } } sati
 const n = (v: number) => v.toLocaleString("en-US");
 
 function Overview() {
+  const [dismissed, setDismissed] = useState<string[]>([]);
+  const items = attentionItems.filter((a) => !dismissed.includes(a.id));
   return (
     <div className="space-y-5">
       <PageHeader title="Overview" description="Everything happening on JobsAnytime this month." />
