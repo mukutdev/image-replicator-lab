@@ -11,7 +11,7 @@ export const Route = createFileRoute("/admin/candidates")({
 });
 
 const statuses = ["active", "suspended", "deleted"];
-const label = (s: string) => (s === "suspended" || s === "deleted" ? s : "active");
+const label = (s: string) => (s === "deleted" ? s : s === "suspended" || s === "blocked" ? "suspended" : "active");
 const uniq = (a: string[]) => Array.from(new Set(a)).sort();
 
 function Page() {

@@ -1,5 +1,5 @@
 import { createFileRoute, Outlet } from "@tanstack/react-router";
-import { BarChart3, Bell, Briefcase, Building2, CreditCard, FileText, LayoutDashboard, Sparkles, Star, Users } from "lucide-react";
+import { BarChart3, Bell, Flag, MessageSquareWarning, ShieldAlert, ScrollText, Briefcase, Building2, CreditCard, FileText, LayoutDashboard, Sparkles, Star, Users } from "lucide-react";
 import { DashboardLayout, type DashboardNavItem } from "@/components/layout/DashboardLayout";
 
 const navItems: DashboardNavItem[] = [
@@ -12,7 +12,11 @@ const navItems: DashboardNavItem[] = [
   { to: "/admin/featured", label: "Featured jobs", icon: Star },
   { to: "/admin/alerts", label: "Alerts & opt-ins", icon: Bell },
   { to: "/admin/ai-content", label: "AI content", icon: Sparkles },
-  { to: "/admin/reports", label: "Reports", icon: BarChart3 },
+  { to: "/admin/reports", label: "Reports", icon: Flag },
+  { to: "/admin/messages", label: "Messages", icon: MessageSquareWarning },
+  { to: "/admin/sensitive", label: "Sensitive information", icon: ShieldAlert },
+  { to: "/admin/audit-log", label: "Audit log", icon: ScrollText },
+  { to: "/admin/analytics", label: "Analytics", icon: BarChart3 },
 ];
 
 export const Route = createFileRoute("/admin")({
