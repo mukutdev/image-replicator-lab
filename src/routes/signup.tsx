@@ -14,8 +14,18 @@ export const Route = createFileRoute("/signup")({
 
 type Role = "seeker" | "employer";
 const roles = [
-  { id: "seeker" as const, icon: Briefcase, title: "I'm looking for a job", text: "Get matched to jobs near you and alerts on WhatsApp." },
-  { id: "employer" as const, icon: Building2, title: "I'm hiring", text: "Post jobs and get a ranked list of candidates." },
+  {
+    id: "seeker" as const,
+    icon: Briefcase,
+    title: "I'm looking for a job",
+    text: "Get matched with jobs that fit you and receive alerts by WhatsApp.",
+  },
+  {
+    id: "employer" as const,
+    icon: Building2,
+    title: "I'm hiring",
+    text: "Post a job and let AI find the right candidates for you.",
+  },
 ];
 
 function SignupPage() {
@@ -36,47 +46,118 @@ function SignupPage() {
   };
 
   return (
-    <AuthLayout>
+    <AuthLayout active={role ?? undefined}>
       {step === 0 ? (
         <>
-          <h1 className="text-2xl font-bold text-ink">Create your account</h1>
-          <p className="mt-1 text-muted-foreground">First, what brings you to JobsAnytime?</p>
+          <h1 className="text-2xl font-bold text-ink">Welcome to JobsAnytime</h1>
+          <p className="mt-1 text-muted-foreground">What are you looking to do?</p>
           <div role="radiogroup" className="mt-8 grid gap-3">
             {roles.map((r) => {
               const on = role === r.id;
               return (
-                <button key={r.id} type="button" role="radio" aria-checked={on} onClick={() => setRole(r.id)}
-                  className={cn("flex items-start gap-4 rounded-xl border-2 p-5 text-left transition-colors", on ? "border-primary bg-primary/5" : "border-border hover:border-primary/40")}>
-                  <span className={cn("flex size-12 shrink-0 items-center justify-center rounded-lg", on ? "bg-primary text-primary-foreground" : "bg-muted text-ink")}><r.icon className="size-6" /></span>
+                <button
+                  key={r.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={on}
+                  onClick={() => setRole(r.id)}
+                  className={cn(
+                    "flex items-start gap-4 rounded-xl border-2 p-5 text-left transition-colors",
+                    on ? "border-primary bg-primary/5" : "border-border hover:border-primary/40",
+                  )}
+                >
+                  <span
+                    className={cn(
+                      "flex size-12 shrink-0 items-center justify-center rounded-lg",
+                      on ? "bg-primary text-primary-foreground" : "bg-muted text-ink",
+                    )}
+                  >
+                    <r.icon className="size-6" />
+                  </span>
                   <span className="flex-1">
                     <span className="block font-semibold text-ink">{r.title}</span>
                     <span className="mt-0.5 block text-sm text-muted-foreground">{r.text}</span>
                   </span>
-                  <span className={cn("mt-1 flex size-5 shrink-0 items-center justify-center rounded-full border", on ? "border-primary bg-primary text-primary-foreground" : "border-border")}>{on ? <Check className="size-3" /> : null}</span>
+                  <span
+                    className={cn(
+                      "mt-1 flex size-5 shrink-0 items-center justify-center rounded-full border",
+                      on ? "border-primary bg-primary text-primary-foreground" : "border-border",
+                    )}
+                  >
+                    {on ? <Check className="size-3" /> : null}
+                  </span>
                 </button>
               );
             })}
           </div>
-          <Button size="lg" className="mt-6 h-11 w-full" disabled={!role} onClick={() => setStep(1)}>Continue</Button>
+          <Button size="lg" className="mt-6 h-11 w-full" disabled={!role} onClick={() => setStep(1)}>
+            Continue
+          </Button>
         </>
       ) : (
         <>
-          <button type="button" onClick={() => setStep(0)} className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-primary"><ArrowLeft className="size-4" />Change</button>
-          <h1 className="mt-4 text-2xl font-bold text-ink">{role === "employer" ? "Start hiring" : "Start your job search"}</h1>
-          <p className="mt-1 text-muted-foreground">{role === "employer" ? "Create your employer account." : "Create your free candidate account."}</p>
-          <div className="mt-8"><GoogleButton /></div>
-          <div className="my-6"><OrDivider /></div>
+          <button
+            type="button"
+            onClick={() => setStep(0)}
+            className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-primary"
+          >
+            <ArrowLeft className="size-4" />
+            Change choice
+          </button>
+          <h1 className="mt-4 text-2xl font-bold text-ink">Create your account</h1>
+          <p className="mt-1 text-muted-foreground">
+            {role === "employer" ? "Create your employer account." : "Create your free candidate account."}
+          </p>
+          <div className="mt-8">
+            <GoogleButton />
+          </div>
+          <div className="my-6">
+            <OrDivider />
+          </div>
           <form onSubmit={submit} noValidate className="space-y-4">
-            <AuthField id="name" label="Full name" autoComplete="name" placeholder="Your name" value={f.name} onChange={(v) => setF({ ...f, name: v })} error={err.name} />
-            <AuthField id="email" label={role === "employer" ? "Work email" : "Email"} type="email" autoComplete="email" placeholder="you@example.com" value={f.email} onChange={(v) => setF({ ...f, email: v })} error={err.email} />
-            <AuthField id="password" label="Password" type="password" autoComplete="new-password" placeholder="At least 8 characters" value={f.pw} onChange={(v) => setF({ ...f, pw: v })} error={err.pw} />
-            <Button type="submit" size="lg" className="h-11 w-full">Create account</Button>
-            <p className="text-center text-xs text-muted-foreground">By continuing you agree to our Terms and Privacy Policy.</p>
+            <AuthField
+              id="name"
+              label="Full name"
+              autoComplete="name"
+              placeholder="Your name"
+              value={f.name}
+              onChange={(v) => setF({ ...f, name: v })}
+              error={err.name}
+            />
+            <AuthField
+              id="email"
+              label={role === "employer" ? "Work email" : "Email"}
+              type="email"
+              autoComplete="email"
+              placeholder="you@example.com"
+              value={f.email}
+              onChange={(v) => setF({ ...f, email: v })}
+              error={err.email}
+            />
+            <AuthField
+              id="password"
+              label="Password"
+              type="password"
+              autoComplete="new-password"
+              placeholder="At least 8 characters"
+              value={f.pw}
+              onChange={(v) => setF({ ...f, pw: v })}
+              error={err.pw}
+            />
+            <Button type="submit" size="lg" className="h-11 w-full">
+              Create account
+            </Button>
+            <p className="text-center text-xs text-muted-foreground">
+              By continuing you agree to our Terms and Privacy Policy.
+            </p>
           </form>
         </>
       )}
       <p className="mt-6 text-center text-sm text-muted-foreground">
-        Already have an account? <Link to="/login" className="font-medium text-primary hover:text-primary-hover">Sign in</Link>
+        Already have an account?{" "}
+        <Link to="/login" className="font-medium text-primary hover:text-primary-hover">
+          Sign in
+        </Link>
       </p>
     </AuthLayout>
   );
