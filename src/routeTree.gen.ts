@@ -29,6 +29,7 @@ import { Route as AdminCandidatesRouteImport } from './routes/admin.candidates'
 import { Route as AdminEmployersRouteImport } from './routes/admin.employers'
 import { Route as AdminFeaturedRouteImport } from './routes/admin.featured'
 import { Route as AdminJobsRouteImport } from './routes/admin.jobs'
+import { Route as AdminMarketsRouteImport } from './routes/admin.markets'
 import { Route as AdminMessagesRouteImport } from './routes/admin.messages'
 import { Route as AdminPricingRouteImport } from './routes/admin.pricing'
 import { Route as AdminReportsRouteImport } from './routes/admin.reports'
@@ -155,6 +156,11 @@ const AdminFeaturedRoute = AdminFeaturedRouteImport.update({
 const AdminJobsRoute = AdminJobsRouteImport.update({
   id: '/jobs',
   path: '/jobs',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminMarketsRoute = AdminMarketsRouteImport.update({
+  id: '/markets',
+  path: '/markets',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminMessagesRoute = AdminMessagesRouteImport.update({
@@ -313,6 +319,7 @@ export interface FileRoutesByFullPath {
   '/admin/employers': typeof AdminEmployersRoute
   '/admin/featured': typeof AdminFeaturedRoute
   '/admin/jobs': typeof AdminJobsRoute
+  '/admin/markets': typeof AdminMarketsRoute
   '/admin/messages': typeof AdminMessagesRoute
   '/admin/pricing': typeof AdminPricingRoute
   '/admin/reports': typeof AdminReportsRoute
@@ -358,6 +365,7 @@ export interface FileRoutesByTo {
   '/admin/employers': typeof AdminEmployersRoute
   '/admin/featured': typeof AdminFeaturedRoute
   '/admin/jobs': typeof AdminJobsRoute
+  '/admin/markets': typeof AdminMarketsRoute
   '/admin/messages': typeof AdminMessagesRoute
   '/admin/pricing': typeof AdminPricingRoute
   '/admin/reports': typeof AdminReportsRoute
@@ -408,6 +416,7 @@ export interface FileRoutesById {
   '/admin/employers': typeof AdminEmployersRoute
   '/admin/featured': typeof AdminFeaturedRoute
   '/admin/jobs': typeof AdminJobsRoute
+  '/admin/markets': typeof AdminMarketsRoute
   '/admin/messages': typeof AdminMessagesRoute
   '/admin/pricing': typeof AdminPricingRoute
   '/admin/reports': typeof AdminReportsRoute
@@ -459,6 +468,7 @@ export interface FileRouteTypes {
     | '/admin/employers'
     | '/admin/featured'
     | '/admin/jobs'
+    | '/admin/markets'
     | '/admin/messages'
     | '/admin/pricing'
     | '/admin/reports'
@@ -504,6 +514,7 @@ export interface FileRouteTypes {
     | '/admin/employers'
     | '/admin/featured'
     | '/admin/jobs'
+    | '/admin/markets'
     | '/admin/messages'
     | '/admin/pricing'
     | '/admin/reports'
@@ -553,6 +564,7 @@ export interface FileRouteTypes {
     | '/admin/employers'
     | '/admin/featured'
     | '/admin/jobs'
+    | '/admin/markets'
     | '/admin/messages'
     | '/admin/pricing'
     | '/admin/reports'
@@ -737,6 +749,13 @@ declare module '@tanstack/react-router' {
       path: '/jobs'
       fullPath: '/admin/jobs'
       preLoaderRoute: typeof AdminJobsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/markets': {
+      id: '/admin/markets'
+      path: '/markets'
+      fullPath: '/admin/markets'
+      preLoaderRoute: typeof AdminMarketsRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/messages': {
@@ -941,6 +960,7 @@ interface AdminRouteChildren {
   AdminEmployersRoute: typeof AdminEmployersRoute
   AdminFeaturedRoute: typeof AdminFeaturedRoute
   AdminJobsRoute: typeof AdminJobsRoute
+  AdminMarketsRoute: typeof AdminMarketsRoute
   AdminMessagesRoute: typeof AdminMessagesRoute
   AdminPricingRoute: typeof AdminPricingRoute
   AdminReportsRoute: typeof AdminReportsRoute
@@ -959,6 +979,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminEmployersRoute: AdminEmployersRoute,
   AdminFeaturedRoute: AdminFeaturedRoute,
   AdminJobsRoute: AdminJobsRoute,
+  AdminMarketsRoute: AdminMarketsRoute,
   AdminMessagesRoute: AdminMessagesRoute,
   AdminPricingRoute: AdminPricingRoute,
   AdminReportsRoute: AdminReportsRoute,
