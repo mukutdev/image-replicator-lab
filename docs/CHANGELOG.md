@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-10-11 (nationwide wording)
+
+- Replaced all NY/NJ and tristate wording with "Jewish communities nationwide" across pages, titles and share tags.
+- Home stats now read "80+ communities nationwide"; auth footer and WhatsApp mock header updated.
+- Job search, signup, employers, candidate and admin pages use nationwide wording.
+- Real place names (job locations, "Tri-State HVAC" company name) unchanged.
+
 ## 2026-10-11 (home page wording)
 
 - Home page title and description now say "Jewish Communities Nationwide" instead of NY/NJ tristate.

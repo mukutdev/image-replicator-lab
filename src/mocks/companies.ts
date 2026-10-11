@@ -37,7 +37,7 @@ export const companies: Company[] = [
     name: "Monsey Provisions",
     tagline: "Regional grocery distribution",
     about:
-      "Family-run distributor moving kosher grocery inventory to more than 300 storefronts across the tristate area.",
+      "Family-run distributor moving kosher grocery inventory to more than 300 storefronts across Jewish communities nationwide.",
     industry: "Logistics",
     size: "250-500",
     location: "Monsey, NY",
@@ -82,7 +82,7 @@ export const companies: Company[] = [
     name: "Northline Software",
     tagline: "Operations software for local businesses",
     about:
-      "A 40-person product team building scheduling and billing tools used by service businesses in the tristate area.",
+      "A 40-person product team building scheduling and billing tools used by service businesses in Jewish communities nationwide.",
     industry: "Technology",
     size: "20-50",
     location: "Brooklyn, NY",

@@ -22,7 +22,7 @@ export const Route = createFileRoute("/candidate/")({
       { title: "Your dashboard — JobsAnytime" },
       { name: "description", content: "Your matched jobs, applications and alerts in one calm place." },
       { property: "og:title", content: "Your dashboard — JobsAnytime" },
-      { property: "og:description", content: "Your personal job assistant for the NY/NJ tristate area." },
+      { property: "og:description", content: "Your personal job assistant across Jewish communities nationwide." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

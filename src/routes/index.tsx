@@ -75,7 +75,7 @@ const testimonials = [
   { name: "Rachel Stern", role: "Principal, Lakewood Learning Academy", quote: "The candidates actually lived nearby and matched our schedule. That alone saved us hours of calls." },
   { name: "Michael Chen", role: "CTO, Northline Software", quote: "The match scores are honest. We interviewed fewer people and hired faster than with any job board we used before." },
   { name: "Leah Goldberg", role: "Operations Lead, Williamsburg Works", quote: "Contacting the top matches directly made all the difference. Our project manager started within ten days." },
-  { name: "David Rosen", role: "Partner, Havenbridge Capital", quote: "Clean, simple and local. JobsAnytime understands the tristate market better than the big national sites." },
+  { name: "David Rosen", role: "Partner, Havenbridge Capital", quote: "Clean, simple and local. JobsAnytime understands Jewish communities better than the big national sites." },
 ];
 
 const countBy = (key: "category" | "city", value: string) =>
@@ -92,7 +92,7 @@ function Home() {
           <div className="pb-8 lg:pb-20">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-4 py-1.5 text-xs font-semibold tracking-[0.2em] text-ink">
               <Sparkles className="size-3.5 text-primary" aria-hidden />
-              SMARTER JOB SEARCH · NY & NJ
+              SMARTER JOB SEARCH · NATIONWIDE
             </span>
             <h1 className="mt-6 text-[2.25rem] font-bold leading-[1.1] text-ink sm:text-5xl lg:text-[3.5rem]">
               Find work that <span className="text-gradient">fits you.</span>
@@ -190,7 +190,7 @@ function Home() {
           {[
             { k: "job_seekers", v: "12,000+", d: "active profiles" },
             { k: "new_jobs", v: "Daily", d: "fresh roles posted" },
-            { k: "coverage", v: "NY · NJ", d: "tristate focused" },
+            { k: "coverage", v: "80+", d: "communities nationwide" },
             { k: "avg_match_time", v: "< 60s", d: "from post to shortlist" },
           ].map((s) => (
             <div key={s.k} className="py-6 sm:px-6 sm:first:pl-0">
@@ -209,7 +209,7 @@ function Home() {
             <h2 className="text-[2rem] font-bold leading-tight text-ink sm:text-[2.5rem]">
               Featured jobs
             </h2>
-            <p className="mt-2 text-muted-foreground">Hand-picked roles hiring this week across NY & NJ.</p>
+            <p className="mt-2 text-muted-foreground">Hand-picked roles hiring this week across Jewish communities nationwide.</p>
           </div>
           <Link
             to="/jobs"
@@ -317,7 +317,7 @@ function Home() {
             <h2 className="text-[2rem] font-bold leading-tight text-ink sm:text-[2.5rem]">
               Browse by location
             </h2>
-            <p className="mt-2 text-muted-foreground">Local jobs close to home, across the tristate area.</p>
+            <p className="mt-2 text-muted-foreground">Local jobs close to home, across Jewish communities nationwide.</p>
           </div>
           <div className="mt-10 grid gap-4 md:grid-cols-3">
             {marketsByState().slice(0, 3).map((g, gi) => (
@@ -348,7 +348,7 @@ function Home() {
       <section className="overflow-hidden py-20 sm:py-28">
         <div className="mx-auto max-w-7xl px-4 text-center sm:px-6">
           <h2 className="text-[2rem] font-bold leading-tight text-ink sm:text-[2.5rem]">What Employers Say</h2>
-          <p className="mt-2 text-muted-foreground">Hiring teams across the tristate area, in their own words.</p>
+          <p className="mt-2 text-muted-foreground">Hiring teams across Jewish communities nationwide, in their own words.</p>
         </div>
         <div className="group relative mt-12 [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]">
           <div className="flex w-max animate-marquee gap-5 group-hover:[animation-play-state:paused]">
@@ -411,7 +411,7 @@ function Home() {
                 JA
               </span>
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-semibold">JobsAnytime NY/NJ</p>
+                <p className="truncate text-sm font-semibold">JobsAnytime</p>
                 <p className="truncate text-[11px] text-wa-muted">Official job alerts</p>
               </div>
               <Search className="size-4 text-wa-muted" aria-hidden />

@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 import { pageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/signup")({
-  head: () => pageHead("Create your account", "Join JobsAnytime to find work or hire across NY & NJ."),
+  head: () => pageHead("Create your account", "Join JobsAnytime to find work or hire across Jewish communities nationwide."),
   component: SignupPage,
 });
 

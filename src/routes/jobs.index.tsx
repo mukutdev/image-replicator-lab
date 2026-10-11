@@ -23,14 +23,14 @@ import { companyById, jobs, type Job } from "@/mocks";
 export const Route = createFileRoute("/jobs/")({
   head: () => ({
     meta: [
-      { title: "Browse jobs in New York & New Jersey — JobsAnytime" },
+      { title: "Browse jobs in Jewish communities nationwide — JobsAnytime" },
       {
         name: "description",
         content:
           "Search and filter open roles in Brooklyn, Lakewood, Monsey, Monroe, Passaic, Manhattan and Williamsburg.",
       },
-      { property: "og:title", content: "Browse jobs in New York & New Jersey — JobsAnytime" },
-      { property: "og:description", content: "Filter tristate roles by category, pay, location and job type." },
+      { property: "og:title", content: "Browse jobs in Jewish communities nationwide — JobsAnytime" },
+      { property: "og:description", content: "Filter roles nationwide by category, pay, location and job type." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

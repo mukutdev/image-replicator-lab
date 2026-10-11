@@ -1,19 +1,19 @@
 ID,Area,Feature,Route,Status,Last updated,Notes
-P-001,Public site,Home page,/,Static UI,2026-10-11,"Nationwide wording in title, description, share tags"
-P-002,Public site,Job search,/jobs,Functional,2026-10-11,"Client-side search, filters, sort, pagination"
+P-001,Public site,Home page,/,Static UI,2026-10-11,"Nationwide wording in title, description,"Nationwide wording in title, description, share tags, body"
+P-002,Public site,Job search,/jobs,Functional,2026-10-11,"Client-side search, filters, sort,"Search, filters; nationwide title and description"
 P-003,Public site,Job detail,/jobs/$slug,Static UI,2026-10-11,"One-tap apply modal, Applied state, sign-in prompt"
 P-004,Public site,Jobs by location,/jobs/location/$slug,Static UI,2026-10-11,Jobs filtered by market
 P-005,Public site,All locations,/locations,Static UI,2026-10-11,80 markets grouped by state
 P-006,Public site,Company profile,/companies/$slug,Static UI,2026-10-11,Company info and open jobs
 P-007,Public site,For employers,/employers,Static UI,2026-10-11,Employer marketing page
-P-008,Auth,Signup with role choice,/signup,Static UI,2026-10-11,"Choice step, then form; not connected"
+P-008,Auth,Signup with role choice,/signup,Static UI,2026-10-11,"Choice step,"Choice step, then form; nationwide wording"
 P-009,Auth,Login,/login,Static UI,2026-10-11,Validation only; not connected
 P-010,Auth,Forgot password,/forgot-password,Static UI,2026-10-11,Confirmation screen; no email sent
 P-011,Candidate,Dashboard,/candidate,Static UI,2026-10-11,"Your Matches tabs, onboarding modal"
 P-012,Candidate,Your Matches,/candidate/matches,Static UI,2026-10-11,Strong/Good/Potential tiers with reasons
 P-013,Candidate,Applications,/candidate/applications,Static UI,2026-10-11,Mock application statuses
 P-014,Candidate,Saved jobs,/candidate/saved,Static UI,2026-10-11,Mock saved list
-P-015,Candidate,Resume and visibility,/candidate/resume,Static UI,2026-10-11,"Upload, AI extract, visibility options"
+P-015,Candidate,Resume and visibility,/candidate/resume,Static UI,2026-10-11,"Upload, AI extract,"Upload, AI extract, visibility; nationwide wording"
 P-016,Candidate,Job alerts,/candidate/alerts,Static UI,2026-10-11,"Alert settings, not saved"
 P-017,Candidate,WhatsApp verification,/candidate/whatsapp,Static UI,2026-10-11,Demo verification flow
 P-018,Candidate,Messages,/candidate/messages,Static UI,2026-10-11,Mock threads

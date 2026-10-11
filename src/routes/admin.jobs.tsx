@@ -6,7 +6,7 @@ import { pageHead } from "@/lib/seo";
 import { adminJobs } from "@/mocks";
 
 export const Route = createFileRoute("/admin/jobs")({
-  head: () => pageHead("Admin · Jobs", "Every job post across NY & NJ."),
+  head: () => pageHead("Admin · Jobs", "Every job post across Jewish communities nationwide."),
   component: Page,
 });
 
@@ -18,7 +18,7 @@ function Page() {
   return (
     <div className="space-y-4">
       {dialog}
-      <PageHeader title="Jobs" description={`${adminJobs.length} total · Every job post across NY & NJ.`} />
+      <PageHeader title="Jobs" description={`${adminJobs.length} total · Every job post across Jewish communities nationwide.`} />
       <AdminTable
         noun="job"
         actions={actions}

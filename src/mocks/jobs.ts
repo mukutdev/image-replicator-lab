@@ -489,7 +489,7 @@ export const jobs: Job[] = [
     state: "NY",
     salary_min: 78000,
     salary_max: 96000,
-    description: "Own onboarding and renewals for 80 small-business accounts in the tristate area.",
+    description: "Own onboarding and renewals for 80 small-business accounts in Jewish communities nationwide.",
     responsibilities: [
       "Run onboarding calls and training",
       "Track health scores and renewal risk",
