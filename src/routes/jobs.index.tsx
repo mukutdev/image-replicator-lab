@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { jobMarket } from "@/mocks/markets";
+import { jobMarket, markets } from "@/mocks/markets";
 import { ChevronLeft, ChevronRight, MapPin, Search, SearchX, X } from "lucide-react";
 import { useMemo, useState } from "react";
 import {
@@ -180,7 +180,7 @@ function JobsPage() {
                   onClick={() => updateFilters({ ...filters, [c.key]: filters[c.key].filter((x) => x !== c.v) })}
                   className="inline-flex items-center gap-1 rounded-full border border-border bg-surface px-3 py-1 text-xs font-medium text-ink hover:border-primary"
                 >
-                  {c.v}
+                  {c.key === "locations" ? (markets.find((m) => m.slug === c.v)?.name ?? c.v) : c.v}
                   <X className="size-3" aria-hidden />
                 </button>
               ))}

@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { markets, marketsByState } from "@/mocks/markets";
 import type { ReactNode } from "react";
 import {
   ArrowRight,
@@ -62,15 +63,6 @@ const categories = [
   { name: "Operations", icon: Briefcase },
 ];
 
-const locations = [
-  { name: "Brooklyn", state: "NY" },
-  { name: "Manhattan", state: "NY" },
-  { name: "Williamsburg", state: "NY" },
-  { name: "Monsey", state: "NY" },
-  { name: "Monroe", state: "NY" },
-  { name: "Lakewood", state: "NJ" },
-  { name: "Passaic", state: "NJ" },
-];
 
 const testimonials = [
   { name: "Dina Weiss", role: "HR Manager, Bergen Care Group", quote: "We filled two nursing roles in under a week. The shortlist was spot on and every pick came with a clear reason." },
@@ -322,31 +314,27 @@ function Home() {
             </h2>
             <p className="mt-2 text-muted-foreground">Local jobs close to home, across the tristate area.</p>
           </div>
-          <div className="mt-10 grid grid-cols-2 gap-4 md:grid-cols-4">
-            {locations.map((l, i) => (
-              <Link
-                key={l.name}
-                to="/jobs"
-                className={`group flex items-center justify-between gap-3 rounded-2xl border p-5 transition-all hover:-translate-y-1 hover:shadow-card-hover ${
-                  i === 0
-                    ? "col-span-2 row-span-2 flex-col items-start justify-end border-ink bg-ink md:col-span-1"
-                    : "border-border bg-background hover:border-primary/30 hover:bg-surface"
-                }`}
-              >
-                <div className="flex items-center gap-3">
-                  <span className={`flex size-10 items-center justify-center rounded-xl ${i === 0 ? "bg-ink-foreground/10 text-accent-cyan" : "bg-surface text-primary"}`}>
-                    <MapPin className="size-5" aria-hidden />
-                  </span>
-                  <div>
-                    <p className={`font-semibold ${i === 0 ? "text-xl text-ink-foreground" : "text-ink"}`}>{l.name}</p>
-                    <p className={`text-xs ${i === 0 ? "text-ink-foreground/60" : "text-muted-foreground"}`}>{l.state}</p>
-                  </div>
-                </div>
-                <span className={`nums rounded-full px-3 py-1 text-xs font-semibold ${i === 0 ? "mt-6 bg-primary text-primary-foreground" : "bg-surface text-ink"}`}>
-                  {countBy("city", l.name)} jobs
-                </span>
-              </Link>
+          <div className="mt-10 grid gap-4 md:grid-cols-3">
+            {marketsByState().slice(0, 3).map((g, gi) => (
+              <div key={g.state} className={`rounded-2xl border p-5 ${gi === 0 ? "border-ink bg-ink" : "border-border bg-background"}`}>
+                <p className={`flex items-center gap-2 font-semibold ${gi === 0 ? "text-ink-foreground" : "text-ink"}`}>
+                  <MapPin className={`size-4 ${gi === 0 ? "text-accent-cyan" : "text-primary"}`} aria-hidden />{g.label}
+                  <span className={`nums ml-auto text-xs font-normal ${gi === 0 ? "text-ink-foreground/60" : "text-muted-foreground"}`}>{g.markets.length} communities</span>
+                </p>
+                <ul className="mt-4 flex flex-wrap gap-2">
+                  {g.markets.slice(0, 12).map((m) => (
+                    <li key={m.slug}>
+                      <Link to="/jobs/location/$slug" params={{ slug: m.slug }} className={`inline-flex rounded-full px-3 py-1 text-xs font-medium transition-colors ${gi === 0 ? "bg-ink-foreground/10 text-ink-foreground hover:bg-primary hover:text-primary-foreground" : "bg-surface text-ink hover:bg-primary hover:text-primary-foreground"}`}>
+                        {m.city}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             ))}
+          </div>
+          <div className="mt-6 text-center">
+            <Link to="/locations" className="text-sm font-semibold text-primary hover:text-primary-hover">See all {markets.length} locations by state →</Link>
           </div>
         </div>
       </section>
