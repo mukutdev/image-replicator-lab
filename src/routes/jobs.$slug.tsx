@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { CompanyLogo, JobCard } from "@/components/jobsanytime";
+import { ApplyDialog } from "@/components/jobsanytime/ApplyDialog";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import {
@@ -95,6 +96,8 @@ function JobDetail() {
   const { job } = Route.useLoaderData();
   const company = companyById(job.company_id);
   const [saved, setSaved] = useState(false);
+  const [applyOpen, setApplyOpen] = useState(false);
+  const [applied, setApplied] = useState(false);
   const [copied, setCopied] = useState(false);
   const similar = jobs
     .filter((j) => j.id !== job.id)
@@ -167,9 +170,10 @@ function JobDetail() {
           </div>
 
           <div className="flex gap-2 lg:shrink-0">
-            <Button size="lg" className="h-12 flex-1 bg-primary px-8 text-primary-foreground hover:bg-primary-hover lg:flex-none">
-              Apply now
+            <Button size="lg" disabled={applied} onClick={() => setApplyOpen(true)} className="h-12 flex-1 bg-primary px-8 text-primary-foreground hover:bg-primary-hover lg:flex-none">
+              {applied ? <><Check className="size-4" aria-hidden />Applied</> : "Apply now"}
             </Button>
+            <ApplyDialog open={applyOpen} onOpenChange={setApplyOpen} jobTitle={job.title} company={company?.name ?? "the employer"} onApplied={() => setApplied(true)} />
             <Button
               size="lg"
               variant="outline"

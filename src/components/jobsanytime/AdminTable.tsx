@@ -100,7 +100,7 @@ export function AdminTable<T extends { id: string; status: RowStatus }>({
 
       {view.length ? (
         <div className="relative overflow-x-auto">
-          <table className="w-full min-w-[760px] text-left text-sm">
+          <table className="stack-table w-full min-w-[760px] text-left text-sm">
             <thead className="bg-background text-[11px] uppercase tracking-wide text-muted-foreground">
               <tr>
                 <th className="w-10 px-3 py-2"><Checkbox checked={allOn} onCheckedChange={() => setSel((s) => { const n = new Set(s); view.forEach((r) => (allOn ? n.delete(r.id) : n.add(r.id))); return n; })} aria-label="Select page" /></th>
@@ -111,8 +111,8 @@ export function AdminTable<T extends { id: string; status: RowStatus }>({
             <tbody className="divide-y divide-border">
               {view.map((r) => (
                 <tr key={r.id} onClick={() => setOpen(r)} className={cn("cursor-pointer hover:bg-background", sel.has(r.id) && "bg-primary/5")}>
-                  <td className="px-3 py-2" onClick={(e) => e.stopPropagation()}><Checkbox checked={sel.has(r.id)} onCheckedChange={() => toggle(r.id)} aria-label={`Select ${title(r)}`} /></td>
-                  {columns.map((c) => <td key={c.key} className={cn("px-3 py-2", c.className)}>{c.render(r)}</td>)}
+                  <td className="px-3 py-2 max-md:!hidden" onClick={(e) => e.stopPropagation()}><Checkbox checked={sel.has(r.id)} onCheckedChange={() => toggle(r.id)} aria-label={`Select ${title(r)}`} /></td>
+                  {columns.map((c, ci) => <td key={c.key} className={cn("px-3 py-2", c.className, ci === 0 && "stack-primary")}>{c.render(r)}</td>)}
                   <td className="px-3 py-1" onClick={(e) => e.stopPropagation()}>
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild><Button variant="ghost" size="icon" className="size-8" aria-label={`Actions for ${title(r)}`}><MoreHorizontal className="size-4" /></Button></DropdownMenuTrigger>

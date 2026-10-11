@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Copy, MoreHorizontal, Pause, Pencil, Play, Plus, Rocket, Star, XCircle } from "lucide-react";
+import { Trash2, Copy, MoreHorizontal, Pause, Pencil, Play, Plus, Rocket, Star, XCircle } from "lucide-react";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/jobsanytime";
 import { Button } from "@/components/ui/button";
@@ -10,6 +10,8 @@ import { pageHead } from "@/lib/seo";
 import { employerJobs, type EmployerJob, type EmployerJobStatus } from "@/mocks";
 import { RecurringInfo, type RecurringSub } from "@/components/employer/RecurringPlan";
 import { addDays, PERIOD_DAYS } from "@/lib/pricing";
+import { ApplicantsSheet } from "@/components/employer/ApplicantsSheet";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 
 export const Route = createFileRoute("/employer/jobs/")({
   head: () => pageHead("Your jobs", "Manage your job posts, applications and AI matches."),
@@ -29,6 +31,9 @@ function StatusTag({ s }: { s: EmployerJobStatus }) {
 
 function EmployerJobs() {
   const [jobs, setJobs] = useState(employerJobs);
+  const [del, setDel] = useState<EmployerJob | null>(null);
+  const [apps, setApps] = useState<EmployerJob | null>(null);
+  const appsBtn = (j: EmployerJob) => <button type="button" disabled={!j.applications} onClick={() => setApps(j)} className="nums font-semibold text-ink underline-offset-2 hover:text-primary hover:underline disabled:no-underline disabled:opacity-60">{j.applications}</button>;
   const [subs, setSubs] = useState<Record<string, RecurringSub>>(() => {
     const mk = (startOffset: number): RecurringSub => { const start = addDays(new Date(), -startOffset); return { start, end: addDays(start, PERIOD_DAYS), price: 82, cancelled: false }; };
     return { ej_01: mk(12), ej_03: mk(4) };
@@ -51,6 +56,7 @@ function EmployerJobs() {
         <DropdownMenuItem onClick={() => { setJobs((js) => [{ ...j, id: j.id + "-copy" + js.length, title: `${j.title} (copy)`, status: "draft", applications: 0, matches: 0, views: 0, boosted: false, posted: "—" }, ...js]); toast.success("Draft copy created"); }}><Copy className="size-4" />Duplicate</DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem disabled={j.status === "closed"} className="text-destructive focus:text-destructive" onClick={() => update(j.id, { status: "closed", boosted: false })}><XCircle className="size-4" />Close</DropdownMenuItem>
+        <DropdownMenuItem className="text-destructive focus:text-destructive" onClick={() => setDel(j)}><Trash2 className="size-4" />Delete</DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   );
@@ -91,7 +97,7 @@ function EmployerJobs() {
               <tr key={j.id} className={cn(j.status === "closed" && "opacity-60")}>
                 <td className="px-5 py-4">{title(j)}</td>
                 <td className="px-3 py-4"><StatusTag s={j.status} /></td>
-                <td className="nums px-3 py-4 text-right font-semibold text-ink">{j.applications}</td>
+                <td className="px-3 py-4 text-right">{appsBtn(j)}</td>
                 <td className="nums px-3 py-4 text-right text-ink">{j.matches}</td>
                 <td className="nums px-3 py-4 text-right text-muted-foreground">{j.views}</td>
                 <td className="px-3 py-4 text-right">{actions(j)}</td>
@@ -107,11 +113,25 @@ function EmployerJobs() {
             <div className="flex items-start justify-between gap-2">{title(j)}{actions(j)}</div>
             <div className="mt-3 flex items-center justify-between">
               <StatusTag s={j.status} />
-              <p className="nums text-xs text-muted-foreground"><b className="text-ink">{j.applications}</b> apps · <b className="text-ink">{j.matches}</b> matches · {j.views} views</p>
+              <p className="nums text-xs text-muted-foreground">{appsBtn(j)} apps · <b className="text-ink">{j.matches}</b> matches · {j.views} views</p>
             </div>
           </li>
         ))}
       </ul>
+
+      <ApplicantsSheet job={apps} onClose={() => setApps(null)} />
+      <AlertDialog open={!!del} onOpenChange={(v) => !v && setDel(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete this job?</AlertDialogTitle>
+            <AlertDialogDescription>This can't be undone. Applicants will no longer see it.</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction className="bg-destructive text-destructive-foreground hover:bg-destructive/90" onClick={() => { if (del) { setJobs((js) => js.filter((x) => x.id !== del.id)); toast.success(`${del.title} deleted`); } setDel(null); }}>Delete job</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

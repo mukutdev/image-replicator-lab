@@ -31,14 +31,14 @@ function AlertsPage() {
       </div>
       <section className="overflow-x-auto rounded-xl border border-border bg-surface">
         <h2 className="border-b border-border px-4 py-3 text-sm font-semibold text-ink">Recent opt-in / opt-out log</h2>
-        <table className="w-full min-w-[560px] text-left text-sm">
+        <table className="stack-table w-full min-w-[560px] text-left text-sm">
           <thead className="bg-background text-[11px] uppercase tracking-wide text-muted-foreground">
             <tr><th className="px-4 py-2">Candidate</th><th className="px-3 py-2">Channel</th><th className="px-3 py-2">Action</th><th className="px-3 py-2">How</th><th className="px-3 py-2">When</th></tr>
           </thead>
           <tbody className="divide-y divide-border">
             {optLog.map((l) => (
               <tr key={l.id}>
-                <td className="px-4 py-2 font-medium text-ink">{l.name}</td>
+                <td className="stack-primary px-4 py-2 font-medium text-ink">{l.name}</td>
                 <td className="px-3 py-2">{l.channel}</td>
                 <td className="px-3 py-2"><span className={cn("rounded-full px-2 py-0.5 text-[11px] font-semibold", l.action === "Opted in" ? "bg-match-strong text-match-strong-foreground" : "bg-destructive/10 text-destructive")}>{l.action}</span></td>
                 <td className="px-3 py-2 text-muted-foreground">{l.via}</td>

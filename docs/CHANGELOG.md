@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-10-11 (update)
+
+- Job page: one-tap apply with profile, resume choice, note and success screen; button turns to Applied.
+- Your jobs: Delete action with confirmation and toast.
+- Your jobs: click application count to open applicants with status and profile drawer.
+- Phone (375px): admin tables become cards, pop-ups fit the screen.
+
 ## 2026-10-11
 
 - Public site: home page, job search with filters, job and company pages, employer page, and an All locations page with jobs for each location.
