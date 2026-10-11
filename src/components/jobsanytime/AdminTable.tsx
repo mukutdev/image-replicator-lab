@@ -1,4 +1,5 @@
 import { useMemo, useState, type ReactNode } from "react";
+import type { LucideIcon } from "lucide-react";
 import { Ban, ChevronLeft, ChevronRight, Eye, MoreHorizontal, Pencil, Search, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { EmptyState } from "./EmptyState";
@@ -12,6 +13,8 @@ import { cn } from "@/lib/utils";
 import type { RowStatus } from "@/mocks";
 
 export interface Column<T> { key: string; label: string; render: (row: T) => ReactNode; className?: string }
+export interface RowApi<T> { update: (id: string, patch: Partial<T>) => void }
+export interface RowAction<T> { label: string | ((r: T) => string); icon: LucideIcon; destructive?: boolean; show?: (r: T) => boolean; run: (r: T, api: RowApi<T>) => void }
 export interface Filter<T> { key: string; label: string; options: string[]; get: (row: T) => string }
 
 const statusStyle: Record<string, string> = {
@@ -20,6 +23,9 @@ const statusStyle: Record<string, string> = {
   pending: "bg-match-good text-match-good-foreground",
   flagged: "bg-featured/20 text-ink",
   blocked: "bg-destructive/10 text-destructive",
+  suspended: "bg-destructive/10 text-destructive",
+  deleted: "bg-muted text-muted-foreground line-through",
+  removed: "bg-muted text-muted-foreground line-through",
 };
 export function AdminStatus({ s }: { s: string }) {
   return <span className={cn("inline-flex rounded-full px-2 py-0.5 text-[11px] font-semibold capitalize", statusStyle[s] ?? "bg-muted text-muted-foreground")}>{s}</span>;
@@ -29,8 +35,9 @@ const PAGE = 10;
 
 /** Dense, searchable, filterable admin table with bulk select, row actions and a detail drawer. */
 export function AdminTable<T extends { id: string; status: RowStatus }>({
-  rows: initial, columns, filters = [], searchText, title, subtitle, detail, noun,
+  rows: initial, columns, filters = [], searchText, title, subtitle, detail, noun, actions,
 }: {
+  actions?: RowAction<T>[] | undefined;
   rows: T[]; columns: Column<T>[]; filters?: Filter<T>[]; searchText: (r: T) => string;
   title: (r: T) => string; subtitle?: (r: T) => string; detail: (r: T) => [string, ReactNode][]; noun: string;
 }) {
@@ -55,6 +62,9 @@ export function AdminTable<T extends { id: string; status: RowStatus }>({
 
   const block = (ids: string[]) => { setRows((rs) => rs.map((r) => (ids.includes(r.id) ? { ...r, status: r.status === "blocked" ? "active" : "blocked" } : r))); toast.success(`${ids.length} ${noun}${ids.length > 1 ? "s" : ""} updated`); };
   const remove = (ids: string[]) => { setRows((rs) => rs.filter((r) => !ids.includes(r.id))); setSel(new Set()); setOpen(null); toast.success(`${ids.length} ${noun}${ids.length > 1 ? "s" : ""} removed`); };
+  const api: RowApi<T> = { update: (id, patch) => { setRows((rs) => rs.map((r) => (r.id === id ? { ...r, ...patch } : r))); setOpen((o) => (o && o.id === id ? { ...o, ...patch } : o)); } };
+  const label = (a: RowAction<T>, r: T) => (typeof a.label === "function" ? a.label(r) : a.label);
+  const visible = (r: T) => (actions ?? []).filter((a) => !a.show || a.show(r));
   const toggle = (id: string) => setSel((s) => { const n = new Set(s); n.has(id) ? n.delete(id) : n.add(id); return n; });
 
   return (
@@ -79,7 +89,7 @@ export function AdminTable<T extends { id: string; status: RowStatus }>({
         </div>
       </div>
 
-      {sel.size ? (
+      {sel.size && !actions ? (
         <div className="flex flex-wrap items-center gap-2 border-b border-border bg-primary/5 px-3 py-2 text-sm">
           <span className="nums font-medium text-ink">{sel.size} selected</span>
           <Button size="sm" variant="outline" className="h-7" onClick={() => block([...sel])}><Ban className="size-3.5" />Block</Button>
@@ -106,6 +116,13 @@ export function AdminTable<T extends { id: string; status: RowStatus }>({
                   <td className="px-3 py-1" onClick={(e) => e.stopPropagation()}>
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild><Button variant="ghost" size="icon" className="size-8" aria-label={`Actions for ${title(r)}`}><MoreHorizontal className="size-4" /></Button></DropdownMenuTrigger>
+                      {actions ? (
+                        <DropdownMenuContent align="end">
+                          {visible(r).map((a) => (
+                            <DropdownMenuItem key={label(a, r)} className={cn(a.destructive && "text-destructive focus:text-destructive")} onClick={() => (a.label === "View" ? setOpen(r) : a.run(r, api))}><a.icon className="size-4" />{label(a, r)}</DropdownMenuItem>
+                          ))}
+                        </DropdownMenuContent>
+                      ) : (
                       <DropdownMenuContent align="end">
                         <DropdownMenuItem onClick={() => setOpen(r)}><Eye className="size-4" />View</DropdownMenuItem>
                         <DropdownMenuItem onClick={() => toast("Editing opens in a later step")}><Pencil className="size-4" />Edit</DropdownMenuItem>
@@ -113,6 +130,7 @@ export function AdminTable<T extends { id: string; status: RowStatus }>({
                         <DropdownMenuSeparator />
                         <DropdownMenuItem className="text-destructive focus:text-destructive" onClick={() => remove([r.id])}><Trash2 className="size-4" />Remove</DropdownMenuItem>
                       </DropdownMenuContent>
+                      )}
                     </DropdownMenu>
                   </td>
                 </tr>
@@ -148,11 +166,19 @@ export function AdminTable<T extends { id: string; status: RowStatus }>({
                 ))}
                 <div className="flex justify-between gap-4 py-2.5"><dt className="text-muted-foreground">ID</dt><dd className="font-mono text-xs text-muted-foreground">{open.id}</dd></div>
               </dl>
+              {actions ? (
+                <div className="flex flex-wrap gap-2 p-4">
+                  {visible(open).filter((a) => a.label !== "View").map((a) => (
+                    <Button key={label(a, open)} variant="outline" size="sm" className={cn(a.destructive && "text-destructive")} onClick={() => a.run(open, api)}><a.icon className="size-4" />{label(a, open)}</Button>
+                  ))}
+                </div>
+              ) : (
               <div className="flex gap-2 p-4">
                 <Button variant="outline" className="flex-1" onClick={() => toast("Editing opens in a later step")}><Pencil className="size-4" />Edit</Button>
                 <Button variant="outline" onClick={() => block([open.id])}><Ban className="size-4" />Block</Button>
                 <Button variant="outline" className="text-destructive" onClick={() => remove([open.id])}><Trash2 className="size-4" />Remove</Button>
               </div>
+              )}
             </>
           ) : null}
         </SheetContent>
