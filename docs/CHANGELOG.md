@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-10-11 (branding)
+
+- New JA favicon set, app manifest and 1200x630 share image.
+- Site title, description and share tags now use JobsAnytime branding.
+- Removed builder-platform mentions from site tags, README and package name.
+
 ## 2026-10-11 (update)
 
 - Job page: one-tap apply with profile, resume choice, note and success screen; button turns to Applied.

@@ -60,3 +60,4 @@ P-058,Mock data,Pricing rules,—,Functional,2026-10-11,"Discount only on recurr
 P-059,Candidate,One-tap apply flow,/jobs/$slug,Static UI,2026-10-11,"Profile, resume, note, success screen"
 P-060,Employer,Applicants list per job,/employer/jobs,Static UI,2026-10-11,"Tier, date, status dropdown, profile drawer"
 P-061,Shared components,Phone layout pass (375px),—,Static UI,2026-10-11,"Tables stack as cards, dialogs fit"
+P-062,Design system,"JobsAnytime branding, icons, share image",—,Static UI,2026-10-11,"JA favicon set, manifest, share image, meta tags"
