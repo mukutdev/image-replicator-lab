@@ -45,7 +45,7 @@ export function CandidateCard({ candidate, match, className }: CandidateCardProp
 
       {match ? (
         <div className="mt-3">
-          <MatchBadge tier={match.tier} score={match.score} reasons={match.reasons} />
+          <MatchBadge tier={match.tier} reasons={match.reasons} />
         </div>
       ) : null}
 

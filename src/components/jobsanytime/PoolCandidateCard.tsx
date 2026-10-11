@@ -1,7 +1,7 @@
 import { Lock, MapPin } from "lucide-react";
 import { MatchBadge } from "./MatchBadge";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { cn } from "@/lib/utils";
+import { displayName } from "@/lib/employer-contact";
 import type { PoolCandidate } from "@/mocks";
 
 export function initialsOf(name: string) {
@@ -21,10 +21,12 @@ export function PoolCandidateCard({
   locked?: boolean | undefined;
 }) {
   return (
-    <button
-      type="button"
+    <div
+      role="button"
+      tabIndex={0}
       onClick={onOpen}
-      className="flex w-full flex-col gap-4 rounded-xl border border-border bg-surface p-4 text-left transition-shadow hover:shadow-md sm:flex-row sm:items-center"
+      onKeyDown={(e) => { if (e.key === "Enter") onOpen(); }}
+      className="flex w-full cursor-pointer flex-col gap-4 rounded-xl border border-border bg-surface p-4 text-left transition-shadow hover:shadow-md sm:flex-row sm:items-center"
     >
       <div className="flex min-w-0 flex-1 items-center gap-3">
         {rank ? <span className="nums w-6 shrink-0 text-center text-sm font-semibold text-muted-foreground">{rank}</span> : null}
@@ -32,7 +34,7 @@ export function PoolCandidateCard({
           <AvatarFallback className="bg-ink text-sm font-semibold text-ink-foreground">{initialsOf(c.name)}</AvatarFallback>
         </Avatar>
         <div className="min-w-0">
-          <p className="truncate font-semibold text-ink">{c.name}</p>
+          <p className="truncate font-semibold text-ink">{displayName(c.name, locked)}</p>
           <p className="truncate text-sm text-muted-foreground">
             {c.current_title} · <span className="nums">{c.experience_years}</span> yrs
           </p>
@@ -42,17 +44,18 @@ export function PoolCandidateCard({
           </p>
         </div>
       </div>
-      <div className="flex flex-wrap items-center gap-2 sm:justify-end">
-        {c.skills.slice(0, 2).map((s) => (
-          <span key={s} className="rounded-full bg-muted px-2.5 py-0.5 text-xs text-ink">{s}</span>
-        ))}
+      <div className="flex flex-col gap-2 sm:items-end">
+        <div className="flex flex-wrap items-center gap-2 sm:justify-end">
+          {c.skills.slice(0, 3).map((s) => (
+            <span key={s} className="rounded-full bg-muted px-2.5 py-0.5 text-xs text-ink">{s}</span>
+          ))}
+          <MatchBadge tier={c.tier} reasons={c.reasons} />
+        </div>
+        <p className="text-xs text-muted-foreground sm:text-right">{c.reasons.join(" · ")}</p>
         {locked ? (
-          <span className="inline-flex items-center gap-1 text-xs text-muted-foreground"><Lock className="size-3.5" aria-hidden />Contact locked</span>
+          <span className="inline-flex items-center gap-1 text-xs text-muted-foreground"><Lock className="size-3.5" aria-hidden />Phone, email & resume locked</span>
         ) : null}
-        <span className={cn("shrink-0")}>
-          <MatchBadge tier={c.tier} score={c.score} />
-        </span>
       </div>
-    </button>
+    </div>
   );
 }

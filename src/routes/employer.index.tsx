@@ -15,14 +15,18 @@ import {
   Zap,
   type LucideIcon,
 } from "lucide-react";
-import { toast } from "sonner";
+import { CandidateProfileSheet } from "@/components/jobsanytime/CandidateProfileSheet";
+import { UpgradeDialog } from "@/components/jobsanytime/UpgradeDialog";
+import { contactLocked, detailsLocked, displayName } from "@/lib/employer-contact";
 import { MatchBadge, StatusPill } from "@/components/jobsanytime";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { pageHead } from "@/lib/seo";
 import {
+  candidatePool,
   currentEmployer,
+  type PoolCandidate,
   employerJobMatches,
   employerRecentApplications,
   employerStats,
@@ -49,13 +53,59 @@ function EmployerDashboard() {
       else n.add(id);
       return n;
     });
+  const [open, setOpen] = useState<PoolCandidate | null>(null);
+  const [upgrade, setUpgrade] = useState(false);
+  const contact = (c: MatchedCandidate) => {
+    if (contactLocked) return setUpgrade(true);
+    setOpen(candidatePool.find((p) => p.id === c.id) ?? null);
+  };
 
   return (
     <div className="mx-auto max-w-6xl space-y-8">
+      <CandidateProfileSheet c={open} onClose={() => setOpen(null)} locked={detailsLocked} />
+      <UpgradeDialog open={upgrade} onOpenChange={setUpgrade} />
       <div>
         <p className="text-sm font-medium text-muted-foreground">{currentEmployer.company_name}</p>
         <h1 className="mt-1 text-2xl font-bold text-ink sm:text-[32px] sm:leading-tight">Hiring overview</h1>
       </div>
+
+      {/* AI matches */}
+      <section className="space-y-5">
+        <div className="flex items-end justify-between gap-4">
+          <div>
+            <p className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-primary">
+              <Sparkles className="size-3.5" aria-hidden /> AI matching
+            </p>
+            <h2 className="mt-1 text-2xl font-bold text-ink sm:text-[32px] sm:leading-tight">We found candidates for you</h2>
+            <p className="text-sm text-muted-foreground">Top matches for each active job, ranked by fit.</p>
+          </div>
+        </div>
+
+        <div className="space-y-4">
+          {employerJobMatches.map((j) => (
+            <article key={j.job_id} className="rounded-xl border border-border bg-surface">
+              <header className="flex flex-col gap-2 border-b border-border px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+                <div className="min-w-0">
+                  <h3 className="text-base font-semibold text-ink">{j.title}</h3>
+                  <p className="nums text-sm text-muted-foreground">
+                    <span className="font-semibold text-ink">{j.total}</span> candidates match ·{" "}
+                    <span className="font-semibold text-match-strong-foreground">{j.strong} strong</span> ·{" "}
+                    {j.active} actively looking
+                  </p>
+                </div>
+                <Link to="/employer/matches" className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-primary hover:text-primary-hover">
+                  View all matches <ArrowRight className="size-4" aria-hidden />
+                </Link>
+              </header>
+              <div className="grid gap-3 p-4 md:grid-cols-3">
+                {j.top.map((c) => (
+                  <MatchCandidate key={c.id} c={c} shortlisted={shortlisted.has(c.id)} onShortlist={() => toggle(c.id)} onContact={() => contact(c)} />
+                ))}
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
 
       {/* Stats */}
       <section className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
@@ -79,44 +129,6 @@ function EmployerDashboard() {
             </div>
           );
         })}
-      </section>
-
-      {/* AI matches */}
-      <section className="space-y-5">
-        <div className="flex items-end justify-between gap-4">
-          <div>
-            <p className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-primary">
-              <Sparkles className="size-3.5" aria-hidden /> AI matching
-            </p>
-            <h2 className="mt-1 text-xl font-semibold text-ink sm:text-2xl">We found candidates for you</h2>
-            <p className="text-sm text-muted-foreground">Top matches for each active job, ranked by fit.</p>
-          </div>
-        </div>
-
-        <div className="space-y-4">
-          {employerJobMatches.map((j) => (
-            <article key={j.job_id} className="rounded-xl border border-border bg-surface">
-              <header className="flex flex-col gap-2 border-b border-border px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
-                <div className="min-w-0">
-                  <h3 className="text-base font-semibold text-ink">{j.title}</h3>
-                  <p className="nums text-sm text-muted-foreground">
-                    <span className="font-semibold text-ink">{j.total}</span> candidates match ·{" "}
-                    <span className="font-semibold text-match-strong-foreground">{j.strong} strong</span> ·{" "}
-                    {j.active} actively looking
-                  </p>
-                </div>
-                <Link to="/employer/matches" className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-primary hover:text-primary-hover">
-                  View all matches <ArrowRight className="size-4" aria-hidden />
-                </Link>
-              </header>
-              <div className="grid gap-3 p-4 md:grid-cols-3">
-                {j.top.map((c) => (
-                  <MatchCandidate key={c.id} c={c} shortlisted={shortlisted.has(c.id)} onShortlist={() => toggle(c.id)} />
-                ))}
-              </div>
-            </article>
-          ))}
-        </div>
       </section>
 
       <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
@@ -174,7 +186,7 @@ function EmployerDashboard() {
   );
 }
 
-function MatchCandidate({ c, shortlisted, onShortlist }: { c: MatchedCandidate; shortlisted: boolean; onShortlist: () => void }) {
+function MatchCandidate({ c, shortlisted, onShortlist, onContact }: { c: MatchedCandidate; shortlisted: boolean; onShortlist: () => void; onContact: () => void }) {
   return (
     <div className="flex min-w-0 flex-col rounded-lg border border-border p-4 transition-shadow hover:shadow-md">
       <div className="flex items-start gap-3">
@@ -182,15 +194,15 @@ function MatchCandidate({ c, shortlisted, onShortlist }: { c: MatchedCandidate; 
           <AvatarFallback className="bg-ink text-xs font-semibold text-ink-foreground">{initials(c.name)}</AvatarFallback>
         </Avatar>
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-semibold text-ink">{c.name}</p>
+          <p className="truncate text-sm font-semibold text-ink">{displayName(c.name, detailsLocked)}</p>
           <p className="truncate text-xs text-muted-foreground">{c.current_title}</p>
           <p className="mt-0.5 flex items-center gap-1 truncate text-xs text-muted-foreground"><MapPin className="size-3.5" aria-hidden />{c.location}</p>
         </div>
       </div>
-      <div className="mt-3"><MatchBadge tier={c.tier} score={c.score} reasons={c.reasons} /></div>
+      <div className="mt-3"><MatchBadge tier={c.tier} reasons={c.reasons} /></div>
       <p className="mt-2 text-xs text-muted-foreground">{c.reasons.join(" · ")}</p>
       <div className="mt-4 flex gap-2">
-        <Button size="sm" variant="outline" className="flex-1" onClick={() => toast.success(`Message draft opened for ${c.name}`)}>
+        <Button size="sm" variant="outline" className="flex-1" onClick={onContact}>
           <MessageSquare className="size-4" aria-hidden />Contact
         </Button>
         <Button size="sm" variant="ghost" className={cn("flex-1", shortlisted && "text-featured")} aria-pressed={shortlisted} onClick={onShortlist}>

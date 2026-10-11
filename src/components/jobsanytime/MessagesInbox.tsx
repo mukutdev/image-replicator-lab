@@ -2,7 +2,8 @@ import { useState, type ReactNode } from "react";
 import { ArrowLeft, MessageSquare, Send } from "lucide-react";
 import { EmptyState } from "./EmptyState";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 
 export interface InboxMessage {
@@ -21,13 +22,26 @@ export interface InboxConversation {
   unread: number;
   last_time: string;
   messages: InboxMessage[];
+  status?: string | undefined;
 }
 
 /** Shared two-pane inbox used by candidate and employer messages. */
-export function MessagesInbox({ initial }: { initial: InboxConversation[] }) {
+export function MessagesInbox({
+  initial,
+  statusOptions,
+  initialActiveId,
+  initialDraft,
+}: {
+  initial: InboxConversation[];
+  statusOptions?: string[] | undefined;
+  initialActiveId?: string | undefined;
+  initialDraft?: string | undefined;
+}) {
   const [convs, setConvs] = useState(initial);
-  const [activeId, setActiveId] = useState<string | null>(initial[0]?.id ?? null);
-  const [mobileOpen, setMobileOpen] = useState(false);
+  const [activeId, setActiveId] = useState<string | null>(initialActiveId ?? initial[0]?.id ?? null);
+  const [mobileOpen, setMobileOpen] = useState(!!initialActiveId);
+  const [draftFor] = useState(initialActiveId);
+  const setStatus = (id: string, status: string) => setConvs((cs) => cs.map((c) => (c.id === id ? { ...c, status } : c)));
   const active = convs.find((c) => c.id === activeId);
 
   const open = (id: string) => {
@@ -80,7 +94,7 @@ export function MessagesInbox({ initial }: { initial: InboxConversation[] }) {
       </aside>
       <section className={cn("min-w-0 flex-1 flex-col md:flex", mobileOpen ? "flex" : "hidden")}>
         {active ? (
-          <Thread key={active.id} conv={active} onBack={() => setMobileOpen(false)} onSend={send} />
+          <Thread key={active.id} conv={active} onBack={() => setMobileOpen(false)} onSend={send} statusOptions={statusOptions} onStatus={(v) => setStatus(active.id, v)} draft={active.id === draftFor ? initialDraft : undefined} />
         ) : (
           <EmptyState icon={MessageSquare} title="Pick a conversation" className="m-auto" />
         )}
@@ -89,8 +103,13 @@ export function MessagesInbox({ initial }: { initial: InboxConversation[] }) {
   );
 }
 
-function Thread({ conv, onBack, onSend }: { conv: InboxConversation; onBack: () => void; onSend: (t: string) => void }) {
-  const [text, setText] = useState("");
+function Thread({
+  conv, onBack, onSend, statusOptions, onStatus, draft,
+}: {
+  conv: InboxConversation; onBack: () => void; onSend: (t: string) => void;
+  statusOptions?: string[] | undefined; onStatus: (v: string) => void; draft?: string | undefined;
+}) {
+  const [text, setText] = useState(draft ?? "");
   return (
     <>
       <header className="flex items-center gap-3 border-b border-border px-4 py-3">
@@ -102,6 +121,14 @@ function Thread({ conv, onBack, onSend }: { conv: InboxConversation; onBack: () 
           <p className="truncate text-sm font-semibold text-ink">{conv.name}</p>
           <p className="truncate text-xs text-muted-foreground">{conv.detail ?? conv.subtitle}</p>
         </div>
+        {statusOptions?.length ? (
+          <Select value={conv.status ?? statusOptions[0]!} onValueChange={onStatus}>
+            <SelectTrigger className="ml-auto h-9 w-36 shrink-0" aria-label="Candidate status">
+              <SelectValue>{conv.status ?? statusOptions[0]}</SelectValue>
+            </SelectTrigger>
+            <SelectContent>{statusOptions.map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}</SelectContent>
+          </Select>
+        ) : null}
       </header>
       <div className="flex-1 space-y-3 overflow-y-auto bg-background p-4">
         {conv.messages.map((m) => (
@@ -119,7 +146,7 @@ function Thread({ conv, onBack, onSend }: { conv: InboxConversation; onBack: () 
         ))}
       </div>
       <form
-        className="flex gap-2 border-t border-border p-3"
+        className="flex items-end gap-2 border-t border-border p-3"
         onSubmit={(e) => {
           e.preventDefault();
           const t = text.trim().slice(0, 2000);
@@ -129,7 +156,7 @@ function Thread({ conv, onBack, onSend }: { conv: InboxConversation; onBack: () 
           }
         }}
       >
-        <Input value={text} maxLength={2000} onChange={(e) => setText(e.target.value)} placeholder="Write a message…" aria-label="Message" />
+        <Textarea rows={draft ? 3 : 1} value={text} maxLength={2000} onChange={(e) => setText(e.target.value)} placeholder="Write a message…" aria-label="Message" className="min-h-10 resize-none" />
         <Button type="submit" size="icon" aria-label="Send" disabled={!text.trim()}>
           <Send className="size-4" />
         </Button>

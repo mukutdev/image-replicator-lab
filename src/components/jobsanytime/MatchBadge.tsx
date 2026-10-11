@@ -1,4 +1,5 @@
-import { Sparkles } from "lucide-react";
+import { useState } from "react";
+import { Check, Sparkles } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { matchTierLabels, type MatchTier } from "@/mocks";
@@ -11,23 +12,19 @@ const tierStyles: Record<MatchTier, string> = {
 
 interface MatchBadgeProps {
   tier: MatchTier;
-  score?: number;
-  reasons?: string[];
-  className?: string;
+  /** Kept for data compatibility; numbers are never shown. */
+  score?: number | undefined;
+  reasons?: string[] | undefined;
+  className?: string | undefined;
 }
 
-export function MatchBadge({ tier, score, reasons, className }: MatchBadgeProps) {
+/** Tier-only badge. Hover or tap shows the full reasons list. */
+export function MatchBadge({ tier, reasons, className }: MatchBadgeProps) {
+  const [open, setOpen] = useState(false);
   const badge = (
-    <span
-      className={cn(
-        "inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold",
-        tierStyles[tier],
-        className,
-      )}
-    >
+    <span className={cn("inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold", tierStyles[tier], className)}>
       <Sparkles className="size-3.5" aria-hidden />
       {matchTierLabels[tier]}
-      {typeof score === "number" ? <span className="nums opacity-80">{score}%</span> : null}
     </span>
   );
 
@@ -35,24 +32,30 @@ export function MatchBadge({ tier, score, reasons, className }: MatchBadgeProps)
 
   return (
     <TooltipProvider delayDuration={150}>
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <button type="button" className="cursor-help focus:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-full">
-          {badge}
-        </button>
-      </TooltipTrigger>
-      <TooltipContent side="top" className="max-w-xs">
-        <p className="mb-1 font-semibold">Why this match</p>
-        <ul className="space-y-1">
-          {reasons.map((reason) => (
-            <li key={reason} className="flex gap-1.5">
-              <span aria-hidden>•</span>
-              <span>{reason}</span>
-            </li>
-          ))}
-        </ul>
-      </TooltipContent>
-    </Tooltip>
+      <Tooltip open={open} onOpenChange={setOpen}>
+        <TooltipTrigger asChild>
+          <span
+            role="button"
+            tabIndex={0}
+            onClick={(e) => { e.stopPropagation(); setOpen((o) => !o); }}
+            onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); setOpen((o) => !o); } }}
+            className="inline-flex cursor-help rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            {badge}
+          </span>
+        </TooltipTrigger>
+        <TooltipContent side="top" className="max-w-xs">
+          <p className="mb-1 font-semibold">Why this match</p>
+          <ul className="space-y-1">
+            {reasons.map((reason) => (
+              <li key={reason} className="flex items-start gap-1.5">
+                <Check className="mt-0.5 size-3.5 shrink-0" aria-hidden />
+                <span>{reason}</span>
+              </li>
+            ))}
+          </ul>
+        </TooltipContent>
+      </Tooltip>
     </TooltipProvider>
   );
 }

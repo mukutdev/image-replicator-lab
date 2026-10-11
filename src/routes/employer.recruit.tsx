@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { MessageCircle, Send, ShieldCheck, Users, Reply } from "lucide-react";
+import { Sparkles, MessageCircle, Send, ShieldCheck, Users, Reply } from "lucide-react";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/jobsanytime";
 import { initialsOf } from "@/components/jobsanytime/PoolCandidateCard";
@@ -36,24 +36,29 @@ function RecruitPage() {
   const [tier, setTier] = useState("good");
   const job = employerJobMatches.find((j) => j.job_id === jobId)!;
   const [msg, setMsg] = useState("");
+  const [who, setWho] = useState("");
   const message = msg || `Hi {first_name}, ${currentEmployer.company_name} is hiring a ${job.title} in Lakewood. Based on your profile you look like a great fit. Interested in hearing more? Reply YES and we'll share details.`;
 
   return (
     <div className="mx-auto max-w-6xl space-y-6">
-      <PageHeader title="Recruit" description="Let AI reach out to your best-matched candidates for you." />
+      <PageHeader title="Recruit" description="Tell us who you need. We'll find the best candidates and help you reach out." />
 
       <div className="grid gap-6 lg:grid-cols-2">
         <section className="min-w-0 space-y-5 rounded-xl border border-border bg-surface p-5 sm:p-6">
           <h2 className="font-semibold text-ink">New campaign</h2>
           <div className="space-y-1.5">
-            <Label>1. Choose a job</Label>
+            <Label htmlFor="who" className="flex items-center gap-1.5"><Sparkles className="size-4 text-primary" />1. Describe who you need</Label>
+            <Textarea id="who" rows={2} maxLength={300} value={who} onChange={(e) => setWho(e.target.value)} placeholder="e.g. friendly salesperson with furniture experience who can work Sundays in Lakewood" />
+          </div>
+          <div className="space-y-1.5">
+            <Label>2. Choose a job</Label>
             <Select value={jobId} onValueChange={setJobId}>
               <SelectTrigger className="w-full"><SelectValue>{job.title}</SelectValue></SelectTrigger>
               <SelectContent>{employerJobMatches.map((j) => <SelectItem key={j.job_id} value={j.job_id}>{j.title}</SelectItem>)}</SelectContent>
             </Select>
           </div>
           <div className="space-y-1.5">
-            <Label>2. Match threshold</Label>
+            <Label>3. Match threshold</Label>
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
               {thresholds.map((t) => (
                 <button key={t.value} type="button" aria-pressed={tier === t.value} onClick={() => setTier(t.value)}
@@ -64,7 +69,7 @@ function RecruitPage() {
             </div>
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="msg">3. Outreach message</Label>
+            <Label htmlFor="msg">4. Outreach message</Label>
             <Textarea id="msg" rows={4} maxLength={600} value={message} onChange={(e) => setMsg(e.target.value)} />
           </div>
           <div>
@@ -115,7 +120,7 @@ function RecruitPage() {
                   <Avatar className="size-9"><AvatarFallback className="bg-ink text-xs font-semibold text-ink-foreground">{initialsOf(c.name)}</AvatarFallback></Avatar>
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-semibold text-ink">{c.name}</p>
-                    <p className="truncate text-xs text-muted-foreground">{c.title} · <span className="nums">{c.score}</span>% match</p>
+                    <p className="truncate text-xs text-muted-foreground">{c.title}</p>
                   </div>
                   <span className={cn("shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold", statusClass[c.status])}>{c.status}</span>
                 </li>

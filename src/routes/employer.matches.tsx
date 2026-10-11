@@ -6,6 +6,7 @@ import { PoolCandidateCard } from "@/components/jobsanytime/PoolCandidateCard";
 import { CandidateProfileSheet } from "@/components/jobsanytime/CandidateProfileSheet";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
+import { byTier, detailsLocked } from "@/lib/employer-contact";
 import { pageHead } from "@/lib/seo";
 import { candidatePool, employerJobMatches, type MatchTier, type PoolCandidate } from "@/mocks";
 
@@ -26,12 +27,12 @@ function MatchesPage() {
   const [tier, setTier] = useState<MatchTier | "all">("all");
   const [open, setOpen] = useState<PoolCandidate | null>(null);
   const job = employerJobMatches.find((j) => j.job_id === jobId)!;
-  const forJob = candidatePool.filter((c) => c.job_id === jobId).sort((a, b) => b.score - a.score);
+  const forJob = candidatePool.filter((c) => c.job_id === jobId).sort(byTier);
   const list = forJob.filter((c) => tier === "all" || c.tier === tier);
 
   return (
     <div className="mx-auto max-w-5xl space-y-6">
-      <PageHeader title="AI candidate matches" description="Pick a job to see who fits best, ranked by our matching engine." />
+      <PageHeader title="AI candidate matches" description="Pick a job to see who fits best, grouped by match tier." />
 
       <div className="flex flex-col gap-3 rounded-xl border border-border bg-surface p-4 sm:flex-row sm:items-center sm:justify-between">
         <Select value={jobId} onValueChange={(v) => { setJobId(v); setTier("all"); }}>
@@ -62,14 +63,14 @@ function MatchesPage() {
 
       {list.length ? (
         <div className="space-y-3">
-          {list.map((c, i) => <PoolCandidateCard key={c.id} c={c} rank={i + 1} onOpen={() => setOpen(c)} />)}
+          {list.map((c, i) => <PoolCandidateCard key={c.id} c={c} rank={i + 1} onOpen={() => setOpen(c)} locked={detailsLocked} />)}
         </div>
       ) : (
         <EmptyState icon={Sparkles} title="No candidates in this tier yet" description="New matches appear as candidates join." />
       )}
       <p className="text-center text-xs text-muted-foreground">Showing top matches. Full lists load in a later step.</p>
 
-      <CandidateProfileSheet c={open} onClose={() => setOpen(null)} />
+      <CandidateProfileSheet c={open} onClose={() => setOpen(null)} locked={detailsLocked} />
     </div>
   );
 }

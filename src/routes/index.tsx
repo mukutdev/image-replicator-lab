@@ -180,7 +180,7 @@ function Home() {
               </span>
               <div>
                 <p className="text-xs font-semibold text-ink">Strong Match</p>
-                <p className="nums text-xs text-muted-foreground">94% fit · Lakewood</p>
+                <p className="nums text-xs text-muted-foreground">5 yrs sales · Lakewood</p>
               </div>
             </div>
           </div>
@@ -487,9 +487,9 @@ function Home() {
                 </span>
               </div>
               {[
-                { i: "SL", n: "Sarah L.", r: "6 yrs retail · 12 min away", s: 94 },
-                { i: "MK", n: "Moshe K.", r: "Furniture sales · Lakewood", s: 88 },
-                { i: "RB", n: "Rachel B.", r: "Showroom lead · bilingual", s: 81 },
+                { i: "SL", n: "Sarah L.", r: "6 yrs retail · 12 min away", s: "Strong Match" },
+                { i: "MK", n: "Moshe K.", r: "Furniture sales · Lakewood", s: "Strong Match" },
+                { i: "RB", n: "Rachel B.", r: "Showroom lead · bilingual", s: "Good Match" },
               ].map((c) => (
                 <div key={c.n} className="flex items-center gap-3 rounded-xl px-2 py-3 odd:bg-ink-foreground/[0.03]">
                   <span className="flex size-10 items-center justify-center rounded-full bg-ink-foreground/10 text-xs font-semibold">
@@ -499,12 +499,7 @@ function Home() {
                     <p className="font-semibold">{c.n}</p>
                     <p className="truncate text-xs text-ink-foreground/55">{c.r}</p>
                   </div>
-                  <div className="w-24">
-                    <p className="nums text-right font-mono text-sm font-medium text-accent-cyan">{c.s}%</p>
-                    <span className="mt-1 block h-1 rounded-full bg-ink-foreground/10">
-                      <span className="block h-full rounded-full bg-accent-cyan" style={{ width: `${c.s}%` }} />
-                    </span>
-                  </div>
+                  <span className="shrink-0 rounded-full bg-accent-cyan/15 px-2.5 py-0.5 text-xs font-semibold text-accent-cyan">{c.s}</span>
                 </div>
               ))}
             </div>

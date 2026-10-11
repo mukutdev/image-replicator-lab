@@ -50,7 +50,7 @@ export function JobCard({ job, match, className }: JobCardProps) {
               Featured
             </span>
           ) : null}
-          {match ? <MatchBadge tier={match.tier} score={match.score} reasons={match.reasons} /> : null}
+          {match ? <MatchBadge tier={match.tier} reasons={match.reasons} /> : null}
         </div>
 
         <h3 className="mt-1 text-base font-semibold text-ink sm:text-lg">
