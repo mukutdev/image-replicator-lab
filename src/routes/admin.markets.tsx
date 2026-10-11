@@ -35,7 +35,7 @@ function AdminMarkets() {
     if (!editing) return;
     const z = zips.split(/[\s,]+/).filter((x) => /^\d{5}$/.test(x));
     setList((l) => l.map((m) => (m.slug === editing.slug ? { ...m, zips: z } : m)));
-    logAction("Edited market ZIP codes", "job", editing.name, z.join(", "));
+    logAction("Edited market ZIP codes", "Job", editing.name, z.join(", "));
     toast.success(`ZIP codes updated for ${editing.name}`);
     setEditing(null);
   };
@@ -45,7 +45,7 @@ function AdminMarkets() {
     const name = `${city}, ${state}`;
     const m: Market = { slug: name.toLowerCase().replace(/[^a-z0-9]+/g, "-"), name, city, state, zips: nm.zips.split(/[\s,]+/).filter((x) => /^\d{5}$/.test(x)), whatsappGroup: `JA · ${city} Jobs` };
     setList((l) => [...l, m].sort((a, b) => a.name.localeCompare(b.name)));
-    logAction("Added market", "job", name);
+    logAction("Added market", "Job", name);
     toast.success(`${name} added`);
     setAdding(false); setNm({ city: "", state: "", zips: "" });
   };
@@ -69,7 +69,7 @@ function AdminMarkets() {
                 <Button variant="outline" disabled={!assign[j.id]} onClick={() => {
                   const m = list.find((x) => x.slug === assign[j.id]);
                   setUnmapped((u) => u.filter((x) => x.id !== j.id));
-                  logAction("Assigned job to market", "job", j.title, m?.name ?? "");
+                  logAction("Assigned job to market", "Job", j.title, m?.name ?? "");
                   toast.success(`${j.title} assigned to ${m?.name}`);
                 }}>Assign to market</Button>
               </li>
