@@ -11,6 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { cn } from "@/lib/utils";
 import { pageHead } from "@/lib/seo";
 import { currentEmployer, jobCategories } from "@/mocks";
+import { PostingCheckout } from "@/components/employer/PostingCheckout";
 
 export const Route = createFileRoute("/employer/jobs/new")({
   head: () => pageHead("Post a new job", "Describe the role in your own words and let AI write the job post."),
@@ -35,7 +36,7 @@ const sample: Draft = {
   benefits: "Commission on every sale\nPaid time off\nStaff discount on furniture\nClosed on Shabbos and Yom Tov",
 };
 
-const steps = ["Describe", "Review details", "Preview & publish"];
+const steps = ["Describe", "Review details", "Preview", "Choose plan"];
 
 function NewJob() {
   const [step, setStep] = useState(0);
@@ -150,10 +151,18 @@ function NewJob() {
               <p className="nums mt-3 text-lg font-bold text-ink">$29 <span className="text-sm font-normal text-muted-foreground">/ 14 days</span></p>
               <Button variant="outline" className="mt-3 w-full" onClick={() => setBoost(!boost)}>{boost ? <><Check className="size-4" />Boost added</> : "Add boost"}</Button>
             </div>
-            <Button size="lg" className="w-full" onClick={() => { toast.success("Job published"); void navigate({ to: "/employer/jobs" }); }}>Publish job</Button>
+            <Button size="lg" className="w-full" onClick={() => setStep(3)}>Continue to publish</Button>
             <Button variant="ghost" className="w-full" onClick={() => setStep(1)}>Back to edit</Button>
           </aside>
         </div>
+      ) : null}
+
+      {step === 3 ? (
+        <PostingCheckout
+          boostPrice={boost ? 29 : null}
+          onBack={() => setStep(2)}
+          onPay={(plan) => { toast.success(plan === "recurring" ? "Job published on the Recurring Plan" : "Job published for 30 days"); void navigate({ to: "/employer/jobs" }); }}
+        />
       ) : null}
     </div>
   );
