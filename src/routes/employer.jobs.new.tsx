@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 import { pageHead } from "@/lib/seo";
 import { currentEmployer, jobCategories } from "@/mocks";
 import { PostingCheckout } from "@/components/employer/PostingCheckout";
+import { LocationField } from "@/components/employer/LocationField";
 
 export const Route = createFileRoute("/employer/jobs/new")({
   head: () => pageHead("Post a new job", "Describe the role in your own words and let AI write the job post."),
@@ -104,7 +105,7 @@ function NewJob() {
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Job title" className="sm:col-span-2"><Input value={d.title} maxLength={120} onChange={(e) => set("title")(e.target.value)} /></Field>
             <Field label="Category"><Pick value={d.category} options={jobCategories} onChange={set("category")} /></Field>
-            <Field label="Location"><Input value={d.location} maxLength={80} onChange={(e) => set("location")(e.target.value)} /></Field>
+            <LocationField value={d.location} onChange={set("location")} />
             <Field label="Salary min ($/yr)"><Input inputMode="numeric" className="nums" value={d.min} onChange={(e) => set("min")(e.target.value.replace(/\D/g, ""))} /></Field>
             <Field label="Salary max ($/yr)"><Input inputMode="numeric" className="nums" value={d.max} onChange={(e) => set("max")(e.target.value.replace(/\D/g, ""))} /></Field>
             <Field label="Job type"><Pick value={d.job_type} options={["Full-time", "Part-time", "Contract", "Temporary"]} onChange={set("job_type")} /></Field>
