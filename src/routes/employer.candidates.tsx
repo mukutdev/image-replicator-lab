@@ -34,7 +34,8 @@ function SearchPage() {
 
   const results = useMemo(() => {
     return candidatePool.filter((c) =>
-      criteria.every((k) => k.test(c)) &&
+      criteria.filter((k) => !k.soft).every((k) => k.test(c)) &&
+      (!criteria.some((k) => k.soft) || criteria.some((k) => k.soft && k.test(c))) &&
       (!f.locs.length || f.locs.includes(c.location)) &&
       c.experience_years >= f.minExp &&
       (!f.avail.length || f.avail.includes(c.availability)) &&
@@ -110,7 +111,7 @@ function SearchPage() {
   );
 }
 
-interface Criterion { label: string; test: (c: PoolCandidate) => boolean }
+interface Criterion { label: string; test: (c: PoolCandidate) => boolean; soft?: boolean }
 
 const examples = [
   "Warehouse worker who can drive a forklift, available immediately",
@@ -136,7 +137,7 @@ function parseQuery(q: string): Criterion[] {
   const words = t.replace(/[^a-z\s-]/g, " ").split(/\s+/).filter((w) => w.length > 3 && !stop.has(w) && !out.some((o) => o.label.toLowerCase() === w));
   for (const w of words) {
     const stem = w.replace(/(ing|er|s)$/, "");
-    if (stem.length > 3 && candidatePool.some((c) => has(c, stem))) out.push({ label: w === "drive" ? "can drive" : `${w} experience`, test: (c) => has(c, stem) });
+    if (stem.length > 3 && candidatePool.some((c) => has(c, stem))) out.push({ label: w === "drive" ? "can drive" : `${w} experience`, test: (c) => has(c, stem), soft: true });
   }
   return out;
 }
