@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { PageHeader } from "@/components/jobsanytime";
 import { AdminStatus, AdminTable } from "@/components/jobsanytime/AdminTable";
+import { useJobActions } from "@/components/jobsanytime/useModeration";
 import { pageHead } from "@/lib/seo";
 import { adminJobs } from "@/mocks";
 
@@ -9,15 +10,18 @@ export const Route = createFileRoute("/admin/jobs")({
   component: Page,
 });
 
-const statuses = ["active", "pending", "flagged", "blocked"];
+const statuses = ["active", "pending", "flagged", "removed"];
 const uniq = (a: string[]) => Array.from(new Set(a)).sort();
 
 function Page() {
+  const { actions, dialog } = useJobActions<(typeof adminJobs)[number]>();
   return (
     <div className="space-y-4">
+      {dialog}
       <PageHeader title="Jobs" description={`${adminJobs.length} total · Every job post across NY & NJ.`} />
       <AdminTable
         noun="job"
+        actions={actions}
         rows={adminJobs}
         searchText={(r) => `${r.title} ${r.company}`}
         title={(r) => r.title}

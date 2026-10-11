@@ -2,7 +2,7 @@
 import { companies } from "./companies";
 import { jobs } from "./jobs";
 
-export type RowStatus = "active" | "blocked" | "pending" | "flagged";
+export type RowStatus = "active" | "blocked" | "pending" | "flagged" | "suspended" | "deleted" | "removed";
 
 const first = ["Sarah", "Moshe", "Rivka", "David", "Leah", "Yosef", "Miriam", "Ari", "Chana", "Eli", "Tova", "Daniel", "Esther", "Shlomo", "Naomi", "Avi", "Rachel", "Benny", "Dina", "Yaakov"];
 const last = ["Lieberman", "Katz", "Stein", "Rosen", "Green", "Cohen", "Adler", "Brenner", "Levy", "Weiss", "Friedman", "Klein"];
