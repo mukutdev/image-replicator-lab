@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { jobMarket } from "@/mocks/markets";
 import { ChevronLeft, ChevronRight, MapPin, Search, SearchX, X } from "lucide-react";
 import { useMemo, useState } from "react";
 import {
@@ -52,7 +53,7 @@ function applyFilters(list: Job[], q: string, loc: string, f: JobFilters) {
     if (kw && !`${j.title} ${j.category} ${company} ${j.description}`.toLowerCase().includes(kw)) return false;
     if (where && !`${j.city} ${j.state}`.toLowerCase().includes(where)) return false;
     if (f.categories.length && !f.categories.includes(j.category)) return false;
-    if (f.locations.length && !f.locations.includes(`${j.city}, ${j.state}`)) return false;
+    if (f.locations.length && !f.locations.includes(jobMarket(j)?.slug ?? "")) return false;
     if (f.jobTypes.length && !f.jobTypes.includes(j.job_type)) return false;
     if (f.workModes.length && !f.workModes.includes(j.work_mode)) return false;
     if (f.minSalary && annual(j) < f.minSalary) return false;
