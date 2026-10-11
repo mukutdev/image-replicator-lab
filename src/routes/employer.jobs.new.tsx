@@ -11,6 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { cn } from "@/lib/utils";
 import { pageHead } from "@/lib/seo";
 import { currentEmployer, jobCategories } from "@/mocks";
+import { ADDONS } from "@/lib/plans-config";
 import { PostingCheckout } from "@/components/employer/PostingCheckout";
 import { LocationField } from "@/components/employer/LocationField";
 
@@ -149,7 +150,7 @@ function NewJob() {
               <Rocket className="size-6 text-featured" />
               <h3 className="mt-3 font-semibold text-ink">Boost this job</h3>
               <p className="mt-1 text-sm text-muted-foreground">Featured at the top of search and sent to Strong matches on WhatsApp. Up to 3× more applicants.</p>
-              <p className="nums mt-3 text-lg font-bold text-ink">$29 <span className="text-sm font-normal text-muted-foreground">/ 14 days</span></p>
+              <p className="nums mt-3 text-lg font-bold text-ink">${ADDONS.featuredJob.price} <span className="text-sm font-normal text-muted-foreground">/ {ADDONS.featuredJob.days} days</span></p>
               <Button variant="outline" className="mt-3 w-full" onClick={() => setBoost(!boost)}>{boost ? <><Check className="size-4" />Boost added</> : "Add boost"}</Button>
             </div>
             <Button size="lg" className="w-full" onClick={() => setStep(3)}>Continue to publish</Button>
@@ -160,7 +161,7 @@ function NewJob() {
 
       {step === 3 ? (
         <PostingCheckout
-          boostPrice={boost ? 29 : null}
+          boostPrice={boost ? ADDONS.featuredJob.price : null}
           onBack={() => setStep(2)}
           onPay={(plan) => { toast.success(plan === "recurring" ? "Job published on the Recurring Plan" : "Job published for 30 days"); void navigate({ to: "/employer/jobs" }); }}
         />

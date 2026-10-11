@@ -59,6 +59,7 @@ import { Route as JobsIndexRouteImport } from './routes/jobs.index'
 import { Route as JobsSlugRouteImport } from './routes/jobs.$slug'
 import { Route as EmployerJobsIndexRouteImport } from './routes/employer.jobs.index'
 import { Route as EmployerJobsNewRouteImport } from './routes/employer.jobs.new'
+import { Route as EmployerReceiptInvoiceIdRouteImport } from './routes/employer.receipt.$invoiceId'
 import { Route as JobsLocationSlugRouteImport } from './routes/jobs.location.$slug'
 
 const IndexRoute = IndexRouteImport.update({
@@ -311,6 +312,12 @@ const EmployerJobsNewRoute = EmployerJobsNewRouteImport.update({
   path: '/jobs/new',
   getParentRoute: () => EmployerRoute,
 } as any)
+const EmployerReceiptInvoiceIdRoute =
+  EmployerReceiptInvoiceIdRouteImport.update({
+    id: '/receipt/$invoiceId',
+    path: '/receipt/$invoiceId',
+    getParentRoute: () => EmployerRoute,
+  } as any)
 const JobsLocationSlugRoute = JobsLocationSlugRouteImport.update({
   id: '/location/$slug',
   path: '/location/$slug',
@@ -367,6 +374,7 @@ export interface FileRoutesByFullPath {
   '/employer/': typeof EmployerIndexRoute
   '/jobs/': typeof JobsIndexRoute
   '/employer/jobs/new': typeof EmployerJobsNewRoute
+  '/employer/receipt/$invoiceId': typeof EmployerReceiptInvoiceIdRoute
   '/jobs/location/$slug': typeof JobsLocationSlugRoute
   '/employer/jobs/': typeof EmployerJobsIndexRoute
 }
@@ -416,6 +424,7 @@ export interface FileRoutesByTo {
   '/employer': typeof EmployerIndexRoute
   '/jobs': typeof JobsIndexRoute
   '/employer/jobs/new': typeof EmployerJobsNewRoute
+  '/employer/receipt/$invoiceId': typeof EmployerReceiptInvoiceIdRoute
   '/jobs/location/$slug': typeof JobsLocationSlugRoute
   '/employer/jobs': typeof EmployerJobsIndexRoute
 }
@@ -470,6 +479,7 @@ export interface FileRoutesById {
   '/employer/': typeof EmployerIndexRoute
   '/jobs/': typeof JobsIndexRoute
   '/employer/jobs/new': typeof EmployerJobsNewRoute
+  '/employer/receipt/$invoiceId': typeof EmployerReceiptInvoiceIdRoute
   '/jobs/location/$slug': typeof JobsLocationSlugRoute
   '/employer/jobs/': typeof EmployerJobsIndexRoute
 }
@@ -525,6 +535,7 @@ export interface FileRouteTypes {
     | '/employer/'
     | '/jobs/'
     | '/employer/jobs/new'
+    | '/employer/receipt/$invoiceId'
     | '/jobs/location/$slug'
     | '/employer/jobs/'
   fileRoutesByTo: FileRoutesByTo
@@ -574,6 +585,7 @@ export interface FileRouteTypes {
     | '/employer'
     | '/jobs'
     | '/employer/jobs/new'
+    | '/employer/receipt/$invoiceId'
     | '/jobs/location/$slug'
     | '/employer/jobs'
   id:
@@ -627,6 +639,7 @@ export interface FileRouteTypes {
     | '/employer/'
     | '/jobs/'
     | '/employer/jobs/new'
+    | '/employer/receipt/$invoiceId'
     | '/jobs/location/$slug'
     | '/employer/jobs/'
   fileRoutesById: FileRoutesById
@@ -997,6 +1010,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EmployerJobsNewRouteImport
       parentRoute: typeof EmployerRoute
     }
+    '/employer/receipt/$invoiceId': {
+      id: '/employer/receipt/$invoiceId'
+      path: '/receipt/$invoiceId'
+      fullPath: '/employer/receipt/$invoiceId'
+      preLoaderRoute: typeof EmployerReceiptInvoiceIdRouteImport
+      parentRoute: typeof EmployerRoute
+    }
     '/jobs/location/$slug': {
       id: '/jobs/location/$slug'
       path: '/location/$slug'
@@ -1089,6 +1109,7 @@ interface EmployerRouteChildren {
   EmployerTeamRoute: typeof EmployerTeamRoute
   EmployerIndexRoute: typeof EmployerIndexRoute
   EmployerJobsNewRoute: typeof EmployerJobsNewRoute
+  EmployerReceiptInvoiceIdRoute: typeof EmployerReceiptInvoiceIdRoute
   EmployerJobsIndexRoute: typeof EmployerJobsIndexRoute
 }
 
@@ -1102,6 +1123,7 @@ const EmployerRouteChildren: EmployerRouteChildren = {
   EmployerTeamRoute: EmployerTeamRoute,
   EmployerIndexRoute: EmployerIndexRoute,
   EmployerJobsNewRoute: EmployerJobsNewRoute,
+  EmployerReceiptInvoiceIdRoute: EmployerReceiptInvoiceIdRoute,
   EmployerJobsIndexRoute: EmployerJobsIndexRoute,
 }
 
