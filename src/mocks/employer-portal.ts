@@ -233,10 +233,10 @@ export const planFeatures: { label: string; values: [string | boolean, string | 
   { label: "Dedicated hiring advisor", values: [false, false, true] },
 ];
 export const invoices = [
-  { id: "INV-2026-009", date: "Sep 1, 2026", amount: 49, status: "Paid" },
-  { id: "INV-2026-008", date: "Aug 1, 2026", amount: 49, status: "Paid" },
-  { id: "INV-2026-007", date: "Jul 1, 2026", amount: 49, status: "Paid" },
-  { id: "INV-2026-006", date: "Jun 12, 2026", amount: 29, status: "Paid" },
+  { id: "INV-2026-009", date: "Sep 1, 2026", amount: 49, status: "Paid", plan: "Basic plan", period: "Sep 1 – Sep 30, 2026", regular: 49, saving: 0, card: "4242" },
+  { id: "INV-2026-008", date: "Aug 1, 2026", amount: 49, status: "Paid", plan: "Basic plan", period: "Aug 1 – Aug 31, 2026", regular: 49, saving: 0, card: "4242" },
+  { id: "INV-2026-007", date: "Jul 1, 2026", amount: 49, status: "Paid", plan: "Basic plan", period: "Jul 1 – Jul 31, 2026", regular: 49, saving: 0, card: "4242" },
+  { id: "INV-2026-006", date: "Jun 12, 2026", amount: 82, status: "Paid", plan: "JobsAnytime Recurring Plan", period: "Jun 12 – Jul 11, 2026", regular: 100, saving: 18, card: "4242" },
 ];
 
 /* ---------- Company profile ---------- */
