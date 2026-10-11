@@ -1,0 +1,59 @@
+ID,Area,Feature,Route,Status,Last updated,Notes
+P-001,Public site,Home page,/,Static UI,2026-10-11,"AI-first hero, jobs, categories, locations, testimonials"
+P-002,Public site,Job search,/jobs,Functional,2026-10-11,"Client-side search, filters, sort, pagination"
+P-003,Public site,Job detail,/jobs/$slug,Static UI,2026-10-11,"Match box, similar jobs; apply is placeholder"
+P-004,Public site,Jobs by location,/jobs/location/$slug,Static UI,2026-10-11,Jobs filtered by market
+P-005,Public site,All locations,/locations,Static UI,2026-10-11,80 markets grouped by state
+P-006,Public site,Company profile,/companies/$slug,Static UI,2026-10-11,Company info and open jobs
+P-007,Public site,For employers,/employers,Static UI,2026-10-11,Employer marketing page
+P-008,Auth,Signup with role choice,/signup,Static UI,2026-10-11,"Choice step, then form; not connected"
+P-009,Auth,Login,/login,Static UI,2026-10-11,Validation only; not connected
+P-010,Auth,Forgot password,/forgot-password,Static UI,2026-10-11,Confirmation screen; no email sent
+P-011,Candidate,Dashboard,/candidate,Static UI,2026-10-11,"Your Matches tabs, onboarding modal"
+P-012,Candidate,Your Matches,/candidate/matches,Static UI,2026-10-11,Strong/Good/Potential tiers with reasons
+P-013,Candidate,Applications,/candidate/applications,Static UI,2026-10-11,Mock application statuses
+P-014,Candidate,Saved jobs,/candidate/saved,Static UI,2026-10-11,Mock saved list
+P-015,Candidate,Resume and visibility,/candidate/resume,Static UI,2026-10-11,"Upload, AI extract, visibility options"
+P-016,Candidate,Job alerts,/candidate/alerts,Static UI,2026-10-11,"Alert settings, not saved"
+P-017,Candidate,WhatsApp verification,/candidate/whatsapp,Static UI,2026-10-11,Demo verification flow
+P-018,Candidate,Messages,/candidate/messages,Static UI,2026-10-11,Mock threads
+P-019,Candidate,Profile,/candidate/profile,Static UI,2026-10-11,Editable mock profile
+P-020,Employer,Dashboard,/employer,Static UI,2026-10-11,"Matches first, then stats"
+P-021,Employer,Your jobs,/employer/jobs,Static UI,2026-10-11,"Recurring plan badge, manage and cancel"
+P-022,Employer,AI job creator,/employer/jobs/new,Static UI,2026-10-11,"Wizard, address autocomplete, checkout step"
+P-023,Employer,Posting checkout,/employer/jobs/new,Functional,2026-10-11,One-time vs recurring pricing math
+P-024,Employer,AI matches,/employer/matches,Static UI,2026-10-11,Tier badges and reasons
+P-025,Employer,AI candidate search,/employer/candidates,Static UI,2026-10-11,"Keyword-based criteria chips, locked profiles"
+P-026,Employer,Messages,/employer/messages,Static UI,2026-10-11,"Prefilled drafts, candidate status dropdown"
+P-027,Employer,Recruit campaigns,/employer/recruit,Static UI,2026-10-11,Natural-language campaign prompt
+P-028,Employer,Company profile,/employer/company,Static UI,2026-10-11,"Profile editor, not saved"
+P-029,Employer,Billing,/employer/billing,Static UI,2026-10-11,Plans and invoices mock
+P-030,Admin,Overview,/admin,Static UI,2026-10-11,"Grouped Needs attention, stats"
+P-031,Admin,Candidates,/admin/candidates,Static UI,2026-10-11,"Suspend/reactivate/delete, in-memory"
+P-032,Admin,Employers,/admin/employers,Static UI,2026-10-11,"Moderation actions, status pills"
+P-033,Admin,Jobs,/admin/jobs,Static UI,2026-10-11,"Approve, remove, feature actions"
+P-034,Admin,Applications,/admin/applications,Static UI,2026-10-11,Searchable table
+P-035,Admin,Subscriptions,/admin/subscriptions,Static UI,2026-10-11,Mock subscriptions table
+P-036,Admin,Featured jobs,/admin/featured,Static UI,2026-10-11,Featured job management
+P-037,Admin,Alerts & opt-ins,/admin/alerts,Static UI,2026-10-11,Opt-in log
+P-038,Admin,AI content,/admin/ai-content,Static UI,2026-10-11,Moderation actions
+P-039,Admin,Reports,/admin/reports,Static UI,2026-10-11,"Dismiss, warn, suspend, remove"
+P-040,Admin,Messages moderation,/admin/messages,Static UI,2026-10-11,Read-only flagged threads
+P-041,Admin,Sensitive information,/admin/sensitive,Static UI,2026-10-11,"Masked items, redact/remove actions"
+P-042,Admin,Audit log,/admin/audit-log,Functional,2026-10-11,"Records admin actions, filterable; resets on reload"
+P-043,Admin,Pricing,/admin/pricing,Functional,2026-10-11,Live price preview drives checkout
+P-044,Admin,Markets,/admin/markets,Static UI,2026-10-11,"ZIPs, WhatsApp groups, unmapped jobs"
+P-045,Admin,Analytics,/admin/analytics,Static UI,2026-10-11,Charts and placeholder downloads
+P-046,Shared components,Public layout header/footer,—,Static UI,2026-10-11,Shared public navigation
+P-047,Shared components,Dashboard layout and sidebars,—,Static UI,2026-10-11,"Candidate, employer, admin sidebars"
+P-048,Shared components,Auth split layout,—,Static UI,2026-10-11,Navy panel with role cards
+P-049,Shared components,"Job, candidate, match cards",—,Static UI,2026-10-11,Reusable cards and tier badges
+P-050,Shared components,Filter panel,—,Functional,2026-10-11,Markets grouped by state
+P-051,Shared components,Location autocomplete,—,Functional,2026-10-11,"Mock suggestions, auto-maps market"
+P-052,Shared components,Upgrade and reason dialogs,—,Static UI,2026-10-11,Reusable modals
+P-053,Design system,"Tokens, Figtree, blue palette",—,Static UI,2026-10-11,Semantic tokens in styles.css
+P-054,Design system,shadcn UI components,—,Static UI,2026-10-11,Themed base components
+P-055,Mock data,"Jobs, companies, candidates",—,Static UI,2026-10-11,Typed mock files
+P-056,Mock data,Portal and moderation data,—,Static UI,2026-10-11,"Candidate, employer, admin mocks"
+P-057,Mock data,Markets list,—,Functional,2026-10-11,"80 markets with address matching, tested"
+P-058,Mock data,Pricing rules,—,Functional,2026-10-11,"Discount only on recurring, tested"
