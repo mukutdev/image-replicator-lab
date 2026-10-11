@@ -32,16 +32,20 @@ import heroPerson from "@/assets/hero-person.png";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "JobsAnytime — Find work that fits. Hire people who fit." },
+      { title: "JobsAnytime | Jobs and Hiring in Jewish Communities Nationwide" },
       {
         name: "description",
         content:
-          "AI-matched jobs and candidates across the NY/NJ tristate area, with instant WhatsApp job alerts.",
+          "AI-matched jobs and candidates across Jewish communities nationwide, with instant WhatsApp job alerts.",
       },
-      { property: "og:title", content: "JobsAnytime — AI hiring for the NY/NJ tristate area" },
+      {
+        property: "og:title",
+        content: "JobsAnytime | Jobs and Hiring in Jewish Communities Nationwide",
+      },
       {
         property: "og:description",
-        content: "Get matched to jobs in Brooklyn, Lakewood, Monsey and more. Alerts on WhatsApp.",
+        content:
+          "AI-matched jobs and candidates across Jewish communities nationwide, with instant WhatsApp job alerts.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
