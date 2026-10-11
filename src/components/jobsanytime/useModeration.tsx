@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Eye, Pencil, RotateCcw, ShieldBan, Star, StarOff, CheckCircle2, Trash2 } from "lucide-react";
+import { Eye, Pencil, RotateCcw, ShieldBan, Star, CheckCircle2, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import type { RowAction } from "./AdminTable";
 import { ReasonDialog, type ReasonRequest } from "./ReasonDialog";
@@ -59,4 +59,3 @@ export function useJobActions<T extends { id: string; title: string; company: st
   return { actions, dialog: <ReasonDialog request={req} onClose={() => setReq(null)} /> };
 }
 
-export { StarOff };
