@@ -46,8 +46,8 @@ function BillingPage() {
         })}
       </div>
 
-      <section className="overflow-x-auto rounded-xl border border-border bg-surface">
-        <table className="w-full min-w-[520px] text-sm">
+      <section className="hidden overflow-x-auto rounded-xl border border-border bg-surface md:block">
+        <table className="w-full text-sm">
           <thead className="border-b border-border bg-background">
             <tr>
               <th className="px-5 py-3 text-left font-semibold text-ink">Compare features</th>
@@ -68,6 +68,26 @@ function BillingPage() {
           </tbody>
         </table>
       </section>
+
+      {/* Phone: one card per plan instead of a scrolling table */}
+      <div className="space-y-4 md:hidden">
+        {employerPlans.map((p) => (
+          <div key={p.id} className={cn("rounded-xl border bg-surface p-5", p.id === current ? "border-2 border-primary" : "border-border")}>
+            <div className="flex items-center justify-between gap-3">
+              <h3 className="font-semibold text-ink">{p.name}</h3>
+              {p.id === current ? <span className="rounded-full bg-primary px-2.5 py-0.5 text-xs font-semibold text-primary-foreground">Current</span> : null}
+            </div>
+            <ul className="mt-3 divide-y divide-border">
+              {planFeatures.map((f) => (
+                <li key={f.label} className="flex items-center justify-between gap-3 py-2.5 text-sm">
+                  <span className="min-w-0 text-foreground">{f.label}</span>
+                  <span className="shrink-0"><Cell v={f.values[employerPlans.indexOf(p)]} /></span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
 
       <section className="rounded-xl border border-border bg-surface">
         <h2 className="border-b border-border px-5 py-3 font-semibold text-ink">Invoices</h2>
