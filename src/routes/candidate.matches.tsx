@@ -7,24 +7,23 @@ import { pageHead } from "@/lib/seo";
 import { candidateMatches, jobById, type MatchTier } from "@/mocks";
 
 export const Route = createFileRoute("/candidate/matches")({
-  head: () => pageHead("Jobs for you", "Every job matched to your profile, ranked by fit."),
+  head: () => pageHead("Your Matches", "Jobs our AI matched to your profile, grouped by how well they fit."),
   component: MatchesPage,
 });
 
 const tabs: { value: MatchTier | "all"; label: string }[] = [
-  { value: "all", label: "All" },
   { value: "strong", label: "Strong" },
   { value: "good", label: "Good" },
   { value: "potential", label: "Potential" },
 ];
 
 function MatchesPage() {
-  const [tier, setTier] = useState<MatchTier | "all">("all");
+  const [tier, setTier] = useState<MatchTier | "all">("strong");
   const list = candidateMatches.filter((m) => tier === "all" || m.tier === tier);
 
   return (
     <div className="mx-auto max-w-5xl space-y-6">
-      <PageHeader title="Jobs for you" description="Ranked by how well each job fits your experience, location and salary." />
+      <PageHeader title="Your Matches" description="Jobs our AI picked for you, grouped by how well they fit your experience, location and salary." />
       <div role="tablist" className="flex gap-1 overflow-x-auto border-b border-border">
         {tabs.map((t) => {
           const count = t.value === "all" ? candidateMatches.length : candidateMatches.filter((m) => m.tier === t.value).length;
