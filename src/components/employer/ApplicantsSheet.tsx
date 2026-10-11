@@ -41,11 +41,11 @@ export function ApplicantsSheet({ job, onClose }: { job: EmployerJob | null; onC
                       <span className="min-w-0">
                         <span className="block truncate font-semibold text-ink hover:text-primary">{displayName(c.name, detailsLocked)}</span>
                         <span className="block truncate text-xs text-muted-foreground">{c.current_title}</span>
-                        <span className="mt-1 flex flex-wrap items-center gap-2"><MatchBadge tier={c.tier} /><span className="nums text-xs text-muted-foreground">Applied Sep {24 - (i % 10)}</span></span>
+                        <span className="mt-1 flex flex-wrap items-center gap-2"><MatchBadge tier={c.tier} className="whitespace-nowrap" /><span className="nums text-xs text-muted-foreground">Applied Sep {24 - (i % 10)}</span></span>
                       </span>
                     </button>
                     <Select value={s} onValueChange={(v) => setStatus((m) => ({ ...m, [c.id]: v as AppStatus }))}>
-                      <SelectTrigger className="h-8 w-[118px] text-xs" aria-label={`Status for ${c.name}`}><SelectValue /></SelectTrigger>
+                      <SelectTrigger className="h-8 w-[108px] text-xs" aria-label={`Status for ${c.name}`}><SelectValue /></SelectTrigger>
                       <SelectContent>{applicantStatuses.map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}</SelectContent>
                     </Select>
                   </li>
