@@ -9,7 +9,13 @@ import { cn } from "@/lib/utils";
 import { pageHead } from "@/lib/seo";
 import { employerJobs, type EmployerJob, type EmployerJobStatus } from "@/mocks";
 import { RecurringInfo, type RecurringSub } from "@/components/employer/RecurringPlan";
-import { addDays, PERIOD_DAYS } from "@/lib/pricing";
+import { addDays, fmtDate, money, PERIOD_DAYS } from "@/lib/pricing";
+import { AlertTriangle, RefreshCw } from "lucide-react";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Label } from "@/components/ui/label";
+import { PLAN_LIMITS, POSTINGS_USED, RENEW_PRICE } from "@/lib/plans-config";
+import { currentEmployer } from "@/mocks";
 import { ApplicantsSheet } from "@/components/employer/ApplicantsSheet";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 
@@ -19,6 +25,8 @@ export const Route = createFileRoute("/employer/jobs/")({
 });
 
 const statusStyle: Record<EmployerJobStatus, { label: string; className: string }> = {
+  pending: { label: "Pending approval", className: "bg-primary/10 text-primary" },
+  expired: { label: "Expired", className: "bg-destructive/10 text-destructive" },
   active: { label: "Active", className: "bg-match-strong text-match-strong-foreground" },
   paused: { label: "Paused", className: "bg-featured/15 text-ink" },
   closed: { label: "Closed", className: "bg-muted text-muted-foreground" },
@@ -38,6 +46,20 @@ function EmployerJobs() {
     const mk = (startOffset: number): RecurringSub => { const start = addDays(new Date(), -startOffset); return { start, end: addDays(start, PERIOD_DAYS), price: 82, cancelled: false }; };
     return { ej_01: mk(12), ej_03: mk(4) };
   });
+  const [renew, setRenew] = useState<EmployerJob | null>(null);
+  const [renewWith, setRenewWith] = useState<"pay" | "plan">("pay");
+  const [planUsed, setPlanUsed] = useState(POSTINGS_USED);
+  const planLeft = Math.max(0, PLAN_LIMITS[currentEmployer.plan as keyof typeof PLAN_LIMITS].postings - planUsed);
+  const expiry = (j: EmployerJob) => {
+    if (j.status === "expired") return <Button size="sm" variant="outline" className="mt-2" onClick={() => { setRenewWith("pay"); setRenew(j); }}><RefreshCw className="size-4" />Renew</Button>;
+    if (j.status !== "active" || j.expires_in == null) return null;
+    return (
+      <p className="mt-1 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+        Expires on {fmtDate(addDays(new Date(), j.expires_in))}
+        {j.expires_in <= 3 ? <span className="inline-flex items-center gap-1 rounded-full bg-featured/15 px-2 py-0.5 font-semibold text-ink"><AlertTriangle className="size-3" />Expires in {j.expires_in} day{j.expires_in === 1 ? "" : "s"}</span> : null}
+      </p>
+    );
+  };
   const update = (id: string, patch: Partial<EmployerJob>) => setJobs((js) => js.map((j) => (j.id === id ? { ...j, ...patch } : j)));
 
   const actions = (j: EmployerJob) => (
@@ -68,6 +90,7 @@ function EmployerJobs() {
         {j.boosted ? <span className="inline-flex items-center gap-1 rounded-full bg-featured/15 px-2 py-0.5 text-[11px] font-semibold text-ink"><Star className="size-3 fill-featured text-featured" />Featured</span> : null}
       </p>
       <p className="text-xs text-muted-foreground">{j.location} · {j.job_type} · Posted {j.posted}</p>
+      {expiry(j)}
       {subs[j.id] ? <RecurringInfo title={j.title} sub={subs[j.id]!} onCancel={() => setSubs((s) => ({ ...s, [j.id]: { ...s[j.id]!, cancelled: true } }))} /> : null}
     </div>
   );
@@ -119,6 +142,32 @@ function EmployerJobs() {
         ))}
       </ul>
 
+      <Dialog open={!!renew} onOpenChange={(v) => !v && setRenew(null)}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Renew “{renew?.title}”</DialogTitle>
+            <DialogDescription>Your job goes live again for another 30 days.</DialogDescription>
+          </DialogHeader>
+          <RadioGroup value={renewWith} onValueChange={(v) => setRenewWith(v as "pay" | "plan")} className="gap-3">
+            <Label htmlFor="rn-pay" className={cn("flex cursor-pointer items-center gap-3 rounded-lg border p-4 font-normal", renewWith === "pay" ? "border-primary bg-primary/5" : "border-border")}>
+              <RadioGroupItem id="rn-pay" value="pay" /><span className="nums text-sm font-semibold text-ink">Renew for 30 days, {money(RENEW_PRICE)}</span>
+            </Label>
+            <Label htmlFor="rn-plan" className={cn("flex cursor-pointer items-center gap-3 rounded-lg border p-4 font-normal", planLeft === 0 && "opacity-50", renewWith === "plan" ? "border-primary bg-primary/5" : "border-border")}>
+              <RadioGroupItem id="rn-plan" value="plan" disabled={planLeft === 0} /><span className="nums text-sm font-semibold text-ink">Use a posting from your plan ({planLeft} left)</span>
+            </Label>
+          </RadioGroup>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setRenew(null)}>Cancel</Button>
+            <Button onClick={() => {
+              if (!renew) return;
+              update(renew.id, { status: "active", expires_in: PERIOD_DAYS });
+              if (renewWith === "plan") setPlanUsed((n) => n + 1);
+              toast.success(renewWith === "plan" ? `${renew.title} renewed with a plan posting` : `${renew.title} renewed for ${money(RENEW_PRICE)}`);
+              setRenew(null);
+            }}>{renewWith === "plan" ? "Use plan posting" : `Pay ${money(RENEW_PRICE)} and renew`}</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
       <ApplicantsSheet job={apps} onClose={() => setApps(null)} />
       <AlertDialog open={!!del} onOpenChange={(v) => !v && setDel(null)}>
         <AlertDialogContent>
