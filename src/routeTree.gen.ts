@@ -23,10 +23,14 @@ import { Route as AdminAiContentRouteImport } from './routes/admin.ai-content'
 import { Route as AdminAlertsRouteImport } from './routes/admin.alerts'
 import { Route as AdminAnalyticsRouteImport } from './routes/admin.analytics'
 import { Route as AdminApplicationsRouteImport } from './routes/admin.applications'
+import { Route as AdminAuditLogRouteImport } from './routes/admin.audit-log'
 import { Route as AdminCandidatesRouteImport } from './routes/admin.candidates'
 import { Route as AdminEmployersRouteImport } from './routes/admin.employers'
 import { Route as AdminFeaturedRouteImport } from './routes/admin.featured'
 import { Route as AdminJobsRouteImport } from './routes/admin.jobs'
+import { Route as AdminMessagesRouteImport } from './routes/admin.messages'
+import { Route as AdminReportsRouteImport } from './routes/admin.reports'
+import { Route as AdminSensitiveRouteImport } from './routes/admin.sensitive'
 import { Route as AdminSubscriptionsRouteImport } from './routes/admin.subscriptions'
 import { Route as CandidateIndexRouteImport } from './routes/candidate.index'
 import { Route as CandidateAlertsRouteImport } from './routes/candidate.alerts'
@@ -120,6 +124,11 @@ const AdminApplicationsRoute = AdminApplicationsRouteImport.update({
   path: '/applications',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminAuditLogRoute = AdminAuditLogRouteImport.update({
+  id: '/audit-log',
+  path: '/audit-log',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminCandidatesRoute = AdminCandidatesRouteImport.update({
   id: '/candidates',
   path: '/candidates',
@@ -138,6 +147,21 @@ const AdminFeaturedRoute = AdminFeaturedRouteImport.update({
 const AdminJobsRoute = AdminJobsRouteImport.update({
   id: '/jobs',
   path: '/jobs',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminMessagesRoute = AdminMessagesRouteImport.update({
+  id: '/messages',
+  path: '/messages',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminReportsRoute = AdminReportsRouteImport.update({
+  id: '/reports',
+  path: '/reports',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminSensitiveRoute = AdminSensitiveRouteImport.update({
+  id: '/sensitive',
+  path: '/sensitive',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminSubscriptionsRoute = AdminSubscriptionsRouteImport.update({
@@ -265,10 +289,14 @@ export interface FileRoutesByFullPath {
   '/admin/alerts': typeof AdminAlertsRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/applications': typeof AdminApplicationsRoute
+  '/admin/audit-log': typeof AdminAuditLogRoute
   '/admin/candidates': typeof AdminCandidatesRoute
   '/admin/employers': typeof AdminEmployersRoute
   '/admin/featured': typeof AdminFeaturedRoute
   '/admin/jobs': typeof AdminJobsRoute
+  '/admin/messages': typeof AdminMessagesRoute
+  '/admin/reports': typeof AdminReportsRoute
+  '/admin/sensitive': typeof AdminSensitiveRoute
   '/admin/subscriptions': typeof AdminSubscriptionsRoute
   '/candidate/alerts': typeof CandidateAlertsRoute
   '/candidate/applications': typeof CandidateApplicationsRoute
@@ -303,10 +331,14 @@ export interface FileRoutesByTo {
   '/admin/alerts': typeof AdminAlertsRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/applications': typeof AdminApplicationsRoute
+  '/admin/audit-log': typeof AdminAuditLogRoute
   '/admin/candidates': typeof AdminCandidatesRoute
   '/admin/employers': typeof AdminEmployersRoute
   '/admin/featured': typeof AdminFeaturedRoute
   '/admin/jobs': typeof AdminJobsRoute
+  '/admin/messages': typeof AdminMessagesRoute
+  '/admin/reports': typeof AdminReportsRoute
+  '/admin/sensitive': typeof AdminSensitiveRoute
   '/admin/subscriptions': typeof AdminSubscriptionsRoute
   '/candidate/alerts': typeof CandidateAlertsRoute
   '/candidate/applications': typeof CandidateApplicationsRoute
@@ -346,10 +378,14 @@ export interface FileRoutesById {
   '/admin/alerts': typeof AdminAlertsRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/applications': typeof AdminApplicationsRoute
+  '/admin/audit-log': typeof AdminAuditLogRoute
   '/admin/candidates': typeof AdminCandidatesRoute
   '/admin/employers': typeof AdminEmployersRoute
   '/admin/featured': typeof AdminFeaturedRoute
   '/admin/jobs': typeof AdminJobsRoute
+  '/admin/messages': typeof AdminMessagesRoute
+  '/admin/reports': typeof AdminReportsRoute
+  '/admin/sensitive': typeof AdminSensitiveRoute
   '/admin/subscriptions': typeof AdminSubscriptionsRoute
   '/candidate/alerts': typeof CandidateAlertsRoute
   '/candidate/applications': typeof CandidateApplicationsRoute
@@ -390,10 +426,14 @@ export interface FileRouteTypes {
     | '/admin/alerts'
     | '/admin/analytics'
     | '/admin/applications'
+    | '/admin/audit-log'
     | '/admin/candidates'
     | '/admin/employers'
     | '/admin/featured'
     | '/admin/jobs'
+    | '/admin/messages'
+    | '/admin/reports'
+    | '/admin/sensitive'
     | '/admin/subscriptions'
     | '/candidate/alerts'
     | '/candidate/applications'
@@ -428,10 +468,14 @@ export interface FileRouteTypes {
     | '/admin/alerts'
     | '/admin/analytics'
     | '/admin/applications'
+    | '/admin/audit-log'
     | '/admin/candidates'
     | '/admin/employers'
     | '/admin/featured'
     | '/admin/jobs'
+    | '/admin/messages'
+    | '/admin/reports'
+    | '/admin/sensitive'
     | '/admin/subscriptions'
     | '/candidate/alerts'
     | '/candidate/applications'
@@ -470,10 +514,14 @@ export interface FileRouteTypes {
     | '/admin/alerts'
     | '/admin/analytics'
     | '/admin/applications'
+    | '/admin/audit-log'
     | '/admin/candidates'
     | '/admin/employers'
     | '/admin/featured'
     | '/admin/jobs'
+    | '/admin/messages'
+    | '/admin/reports'
+    | '/admin/sensitive'
     | '/admin/subscriptions'
     | '/candidate/alerts'
     | '/candidate/applications'
@@ -612,6 +660,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminApplicationsRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/audit-log': {
+      id: '/admin/audit-log'
+      path: '/audit-log'
+      fullPath: '/admin/audit-log'
+      preLoaderRoute: typeof AdminAuditLogRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/candidates': {
       id: '/admin/candidates'
       path: '/candidates'
@@ -638,6 +693,27 @@ declare module '@tanstack/react-router' {
       path: '/jobs'
       fullPath: '/admin/jobs'
       preLoaderRoute: typeof AdminJobsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/messages': {
+      id: '/admin/messages'
+      path: '/messages'
+      fullPath: '/admin/messages'
+      preLoaderRoute: typeof AdminMessagesRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/reports': {
+      id: '/admin/reports'
+      path: '/reports'
+      fullPath: '/admin/reports'
+      preLoaderRoute: typeof AdminReportsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/sensitive': {
+      id: '/admin/sensitive'
+      path: '/sensitive'
+      fullPath: '/admin/sensitive'
+      preLoaderRoute: typeof AdminSensitiveRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/subscriptions': {
@@ -802,10 +878,14 @@ interface AdminRouteChildren {
   AdminAlertsRoute: typeof AdminAlertsRoute
   AdminAnalyticsRoute: typeof AdminAnalyticsRoute
   AdminApplicationsRoute: typeof AdminApplicationsRoute
+  AdminAuditLogRoute: typeof AdminAuditLogRoute
   AdminCandidatesRoute: typeof AdminCandidatesRoute
   AdminEmployersRoute: typeof AdminEmployersRoute
   AdminFeaturedRoute: typeof AdminFeaturedRoute
   AdminJobsRoute: typeof AdminJobsRoute
+  AdminMessagesRoute: typeof AdminMessagesRoute
+  AdminReportsRoute: typeof AdminReportsRoute
+  AdminSensitiveRoute: typeof AdminSensitiveRoute
   AdminSubscriptionsRoute: typeof AdminSubscriptionsRoute
   AdminIndexRoute: typeof AdminIndexRoute
 }
@@ -815,10 +895,14 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminAlertsRoute: AdminAlertsRoute,
   AdminAnalyticsRoute: AdminAnalyticsRoute,
   AdminApplicationsRoute: AdminApplicationsRoute,
+  AdminAuditLogRoute: AdminAuditLogRoute,
   AdminCandidatesRoute: AdminCandidatesRoute,
   AdminEmployersRoute: AdminEmployersRoute,
   AdminFeaturedRoute: AdminFeaturedRoute,
   AdminJobsRoute: AdminJobsRoute,
+  AdminMessagesRoute: AdminMessagesRoute,
+  AdminReportsRoute: AdminReportsRoute,
+  AdminSensitiveRoute: AdminSensitiveRoute,
   AdminSubscriptionsRoute: AdminSubscriptionsRoute,
   AdminIndexRoute: AdminIndexRoute,
 }
