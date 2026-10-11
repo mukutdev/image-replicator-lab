@@ -1,12 +1,13 @@
 import { useRef, useState, type ReactNode } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { Check, Download, FileText, Loader2, Plus, Sparkles, Trash2, UploadCloud, X } from "lucide-react";
+import { Briefcase, Eye, EyeOff, Lock, MapPin, Check, Download, FileText, Loader2, Plus, Sparkles, Trash2, UploadCloud, X } from "lucide-react";
 import { toast } from "sonner";
 import { ChoiceChip, PageHeader } from "@/components/jobsanytime";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
 import { pageHead } from "@/lib/seo";
@@ -20,6 +21,7 @@ function ResumePage() {
   return (
     <div className="mx-auto max-w-6xl space-y-6">
       <PageHeader title="Resume" description="Employers see this when you apply. Keep it current for better matches." />
+      <VisibilityCard />
       <Tabs defaultValue="upload">
         <TabsList className="h-11">
           <TabsTrigger value="upload" className="px-4 py-2"><UploadCloud className="mr-2 size-4" />Upload resume</TabsTrigger>
@@ -29,6 +31,66 @@ function ResumePage() {
         <TabsContent value="builder" className="mt-6"><BuilderTab /></TabsContent>
       </Tabs>
     </div>
+  );
+}
+
+/* ---------------- Profile visibility ---------------- */
+
+const visibilityOptions = [
+  { value: "visible", icon: Eye, label: "Visible to employers", text: "Employers on JobsAnytime can find your profile in search and AI matches. Your phone and email stay hidden until you reply to a message." },
+  { value: "applied", icon: Briefcase, label: "Only jobs I apply to", text: "Only employers you apply to can see your profile." },
+  { value: "hidden", icon: EyeOff, label: "Hidden", text: "No employer can find you. You can still apply to jobs." },
+] as const;
+
+function VisibilityCard() {
+  const [value, setValue] = useState<string>("visible");
+  return (
+    <section className="rounded-xl border border-border bg-surface p-5 sm:p-6">
+      <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
+        <div className="min-w-0">
+          <h2 className="text-base font-semibold text-ink">Profile visibility</h2>
+          <p className="text-sm text-muted-foreground">Choose who can see your profile.</p>
+          <RadioGroup value={value} onValueChange={setValue} className="mt-4 gap-3">
+            {visibilityOptions.map((o) => (
+              <Label key={o.value} htmlFor={`vis-${o.value}`} className={cn("flex cursor-pointer items-start gap-3 rounded-lg border p-4 font-normal", value === o.value ? "border-primary bg-primary/5" : "border-border")}>
+                <RadioGroupItem id={`vis-${o.value}`} value={o.value} className="mt-0.5" />
+                <span className="min-w-0">
+                  <span className="flex items-center gap-2 text-sm font-semibold text-ink"><o.icon className="size-4 text-muted-foreground" />{o.label}</span>
+                  <span className="mt-1 block text-sm leading-relaxed text-muted-foreground">{o.text}</span>
+                </span>
+              </Label>
+            ))}
+          </RadioGroup>
+        </div>
+        <div className="min-w-0">
+          <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">This is how employers see you</p>
+          {value === "hidden" ? (
+            <div className="rounded-xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
+              <EyeOff className="mx-auto mb-2 size-5" />Employers can't find you in search or matches.
+            </div>
+          ) : (
+            <div className="rounded-xl border border-border bg-background p-4">
+              <div className="flex items-center gap-3">
+                <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-ink text-sm font-semibold text-ink-foreground">MR</span>
+                <div className="min-w-0">
+                  <p className="font-semibold text-ink">Mukut R.</p>
+                  <p className="truncate text-sm text-muted-foreground">Store Supervisor · <span className="nums">6</span> yrs</p>
+                  <p className="flex items-center gap-1 text-xs text-muted-foreground"><MapPin className="size-3.5" />Lakewood, NJ · Available in 2 weeks</p>
+                </div>
+              </div>
+              <div className="mt-3 flex flex-wrap gap-1.5">
+                {["Retail sales", "Team leadership", "Inventory"].map((k) => <span key={k} className="rounded-full bg-muted px-2.5 py-0.5 text-xs text-ink">{k}</span>)}
+              </div>
+              <div className="mt-3 space-y-1 border-t border-border pt-3 text-xs text-muted-foreground">
+                <p className="flex items-center gap-1.5"><Lock className="size-3.5" />Full name, phone and email hidden</p>
+                <p className="flex items-center gap-1.5"><Lock className="size-3.5" />Resume download hidden</p>
+              </div>
+              {value === "applied" ? <p className="mt-3 text-xs text-muted-foreground">Shown only to employers you've applied to.</p> : null}
+            </div>
+          )}
+        </div>
+      </div>
+    </section>
   );
 }
 
