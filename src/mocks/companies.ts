@@ -82,7 +82,7 @@ export const companies: Company[] = [
     name: "Northline Software",
     tagline: "Operations software for local businesses",
     about:
-      "A 40-person product team building scheduling and billing tools used by service businesses in the tristate area.",
+      "A 40-person product team building scheduling and billing tools used by service businesses in Jewish communities nationwide.",
     industry: "Technology",
     size: "20-50",
     location: "Brooklyn, NY",

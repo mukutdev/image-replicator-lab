@@ -348,7 +348,7 @@ function Home() {
       <section className="overflow-hidden py-20 sm:py-28">
         <div className="mx-auto max-w-7xl px-4 text-center sm:px-6">
           <h2 className="text-[2rem] font-bold leading-tight text-ink sm:text-[2.5rem]">What Employers Say</h2>
-          <p className="mt-2 text-muted-foreground">Hiring teams across the tristate area, in their own words.</p>
+          <p className="mt-2 text-muted-foreground">Hiring teams across Jewish communities nationwide, in their own words.</p>
         </div>
         <div className="group relative mt-12 [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]">
           <div className="flex w-max animate-marquee gap-5 group-hover:[animation-play-state:paused]">
