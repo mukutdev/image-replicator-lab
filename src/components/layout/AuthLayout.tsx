@@ -111,7 +111,7 @@ function PanelBlock({
       <p
         className={cn(
           "mb-2 font-mono text-[11px] uppercase tracking-widest transition-colors",
-          on ? "text-accent-cyan" : "text-ink-foreground/45",
+          on ? "text-accent-cyan" : "text-ink-foreground/60",
         )}
       >
         {label}
