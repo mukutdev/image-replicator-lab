@@ -7,7 +7,13 @@ import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 
 /** Split auth layout: form left, navy value panel right (desktop only). */
-export function AuthLayout({ children }: { children: ReactNode }) {
+export function AuthLayout({
+  children,
+  active,
+}: {
+  children: ReactNode;
+  active?: "seeker" | "employer" | undefined;
+}) {
   return (
     <div className="grid min-h-dvh bg-surface lg:grid-cols-2">
       <div className="flex flex-col px-5 py-6 sm:px-10">
@@ -19,31 +25,68 @@ export function AuthLayout({ children }: { children: ReactNode }) {
       </div>
       <aside className="relative hidden overflow-hidden bg-ink p-12 text-ink-foreground lg:flex lg:flex-col lg:justify-center">
         <div className="bg-grid absolute inset-0 opacity-60" aria-hidden />
-        <div className="relative mx-auto max-w-md">
-          <p className="font-mono text-xs uppercase tracking-widest text-accent-cyan">Smarter job search · NY & NJ</p>
-          <h2 className="mt-4 text-[2rem] font-bold leading-tight text-ink-foreground">
-            The right job finds you. <span className="text-gradient">Not the other way around.</span>
-          </h2>
-          <p className="mt-4 text-ink-foreground/70">
-            We read every job and every profile, then send you only the matches worth your time — on email or WhatsApp.
+        <div className="relative mx-auto w-full max-w-md">
+          <p className="font-mono text-xs uppercase tracking-widest text-accent-cyan">
+            AI recruiting · Jewish communities nationwide
           </p>
-          <div className="mt-10 rounded-xl bg-surface p-5 text-foreground shadow-xl">
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <p className="font-semibold text-ink">Showroom Sales Associate</p>
-                <p className="text-sm text-muted-foreground">Lakewood Home Furnishings</p>
+          <h2 className="mt-4 text-[2rem] font-bold leading-tight text-ink-foreground">
+            Jobs find the right people. <span className="text-gradient">People find the right jobs.</span>
+          </h2>
+
+          <div className="mt-10 space-y-6">
+            <PanelBlock label="For job seekers" on={active === "seeker"} dimmed={active === "employer"}>
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <p className="font-semibold text-ink">Showroom Sales Associate</p>
+                  <p className="text-sm text-muted-foreground">Lakewood Home Furnishings</p>
+                </div>
+                <span className="shrink-0 rounded-full bg-match-strong px-2.5 py-0.5 text-xs font-semibold text-match-strong-foreground">
+                  Strong Match
+                </span>
               </div>
-              <span className="shrink-0 rounded-full bg-match-strong px-2.5 py-0.5 text-xs font-semibold text-match-strong-foreground">Strong Match</span>
-            </div>
-            <p className="nums mt-3 flex items-center gap-3 text-sm text-muted-foreground">
-              <span className="flex items-center gap-1"><MapPin className="size-4" />Lakewood, NJ</span>
-              <span className="font-semibold text-ink">$48K – $60K</span>
-            </p>
-            <ul className="mt-4 space-y-1.5 border-t border-border pt-4 text-sm">
-              {["3 years retail experience", "Lives 2 miles away", "Salary fits your range"].map((r) => (
-                <li key={r} className="flex items-center gap-2"><Check className="size-4 text-match-strong-foreground" />{r}</li>
-              ))}
-            </ul>
+              <p className="nums mt-3 flex items-center gap-3 text-sm text-muted-foreground">
+                <span className="flex items-center gap-1">
+                  <MapPin className="size-4" />
+                  Lakewood, NJ
+                </span>
+                <span className="font-semibold text-ink">$48K – $60K</span>
+              </p>
+              <ul className="mt-4 space-y-1.5 border-t border-border pt-4 text-sm">
+                {["3 years retail experience", "Lives 2 miles away", "Salary fits your range"].map((r) => (
+                  <li key={r} className="flex items-center gap-2">
+                    <Check className="size-4 text-match-strong-foreground" />
+                    {r}
+                  </li>
+                ))}
+              </ul>
+            </PanelBlock>
+
+            <PanelBlock label="For employers" on={active === "employer"} dimmed={active === "seeker"}>
+              <p className="font-semibold text-ink">We found candidates for you</p>
+              <p className="nums mt-1 text-sm text-muted-foreground">
+                Showroom Sales Associate · <span className="font-semibold text-ink">23</span> matches ·{" "}
+                <span className="font-semibold text-ink">8</span> strong
+              </p>
+              <ul className="mt-4 space-y-2.5 border-t border-border pt-4">
+                {[
+                  { name: "Sarah Lieberman", title: "Retail Sales Lead", initials: "SL" },
+                  { name: "Moshe Katz", title: "Sales Associate", initials: "MK" },
+                ].map((c) => (
+                  <li key={c.name} className="flex items-center gap-3">
+                    <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-semibold text-ink">
+                      {c.initials}
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-sm font-semibold text-ink">{c.name}</span>
+                      <span className="block truncate text-xs text-muted-foreground">{c.title}</span>
+                    </span>
+                    <span className="shrink-0 rounded-full bg-match-strong px-2 py-0.5 text-[11px] font-semibold text-match-strong-foreground">
+                      Strong Match
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </PanelBlock>
           </div>
         </div>
       </aside>
@@ -51,18 +94,70 @@ export function AuthLayout({ children }: { children: ReactNode }) {
   );
 }
 
-export function AuthField({
-  id, label, type = "text", value, onChange, error, placeholder, autoComplete, extra,
+/** White card on the navy panel; lit up when that side of the platform is chosen. */
+function PanelBlock({
+  label,
+  on,
+  dimmed,
+  children,
 }: {
-  id: string; label: string; type?: string; value: string; onChange: (v: string) => void;
-  error?: string | undefined; placeholder?: string; autoComplete?: string; extra?: ReactNode;
+  label: string;
+  on: boolean;
+  dimmed: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <div>
+      <p
+        className={cn(
+          "mb-2 font-mono text-[11px] uppercase tracking-widest transition-colors",
+          on ? "text-accent-cyan" : "text-ink-foreground/45",
+        )}
+      >
+        {label}
+      </p>
+      <div
+        className={cn(
+          "rounded-xl bg-surface p-5 text-foreground shadow-xl transition-all duration-300",
+          on && "-translate-y-0.5 ring-2 ring-primary",
+          dimmed && "opacity-45",
+        )}
+      >
+        {children}
+      </div>
+    </div>
+  );
+}
+
+export function AuthField({
+  id,
+  label,
+  type = "text",
+  value,
+  onChange,
+  error,
+  placeholder,
+  autoComplete,
+  extra,
+}: {
+  id: string;
+  label: string;
+  type?: string;
+  value: string;
+  onChange: (v: string) => void;
+  error?: string | undefined;
+  placeholder?: string;
+  autoComplete?: string;
+  extra?: ReactNode;
 }) {
   const [show, setShow] = useState(false);
   const isPw = type === "password";
   return (
     <div className="space-y-1.5">
       <div className="flex items-center justify-between">
-        <Label htmlFor={id} className="text-sm font-medium text-ink">{label}</Label>
+        <Label htmlFor={id} className="text-sm font-medium text-ink">
+          {label}
+        </Label>
         {extra}
       </div>
       <div className="relative">
@@ -79,14 +174,21 @@ export function AuthField({
           className={cn("h-11", isPw && "pr-10", error && "border-destructive focus-visible:ring-destructive/30")}
         />
         {isPw ? (
-          <button type="button" onClick={() => setShow(!show)} aria-label={show ? "Hide password" : "Show password"}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-ink">
+          <button
+            type="button"
+            onClick={() => setShow(!show)}
+            aria-label={show ? "Hide password" : "Show password"}
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-ink"
+          >
             {show ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
           </button>
         ) : null}
       </div>
       {error ? (
-        <p id={`${id}-err`} className="flex items-center gap-1 text-xs font-medium text-destructive"><AlertCircle className="size-3.5" />{error}</p>
+        <p id={`${id}-err`} className="flex items-center gap-1 text-xs font-medium text-destructive">
+          <AlertCircle className="size-3.5" />
+          {error}
+        </p>
       ) : null}
     </div>
   );
@@ -109,7 +211,8 @@ export function GoogleButton({ label = "Continue with Google" }: { label?: strin
 export function OrDivider() {
   return (
     <div className="flex items-center gap-3 text-xs text-muted-foreground">
-      <span className="h-px flex-1 bg-border" />or<span className="h-px flex-1 bg-border" />
+      <span className="h-px flex-1 bg-border" />
+      or<span className="h-px flex-1 bg-border" />
     </div>
   );
 }
