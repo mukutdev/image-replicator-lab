@@ -1,0 +1,13 @@
+# Changelog
+
+## 2026-10-11
+
+- Public site: home page, job search with filters, job and company pages, employer page, and an All locations page with jobs for each location.
+- Sign-in pages: signup with job seeker / employer choice, login and forgot password (not connected to real accounts).
+- Candidate area: dashboard with Your Matches (Strong / Good / Potential), applications, saved jobs, resume with profile visibility, alerts, WhatsApp, messages and profile.
+- Employer area: dashboard, Your jobs, AI job creator with address autocomplete, matches, AI candidate search, messages, Recruit, company profile and billing.
+- Job posting checkout: one-time $100 or Recurring Plan at $82 every 30 days, with cancel flow.
+- Admin console: overview, user, job and content moderation, Reports, Messages, Sensitive information, Audit log, Pricing, Markets and Analytics.
+- 80 JobsAnytime locations, grouped by state, with automatic matching of job addresses.
+- Shared design system (Figtree, blue palette), reusable cards and layouts, typed mock data.
+- Everything runs on sample data only; changes reset when the page reloads.
