@@ -1,6 +1,5 @@
-import {
-  Check, Link } from "@tanstack/react-router";
-import { Bookmark, Briefcase, Clock, MapPin, Star } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import { Bookmark, Briefcase, Check, Clock, MapPin, Star } from "lucide-react";
 import { useState } from "react";
 import { CompanyLogo } from "./CompanyLogo";
 import { MatchBadge } from "./MatchBadge";
