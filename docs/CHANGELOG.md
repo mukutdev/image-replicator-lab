@@ -2,6 +2,9 @@
 
 ## 2026-10-11 (mobile pricing cards)
 
+- Billing feature-comparison table now shows as stacked per-plan cards on phones (below 768px); no sideways scrolling anywhere pricing appears.
+- Tracker updated: P-029 note.
+
 ## 2026-10-11 (nationwide wording)
 
 - Replaced all NY/NJ and tristate wording with "Jewish communities nationwide" across pages, titles and share tags.
