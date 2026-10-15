@@ -8,14 +8,11 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSepara
 import { cn } from "@/lib/utils";
 import { pageHead } from "@/lib/seo";
 import { employerJobs, type EmployerJob, type EmployerJobStatus } from "@/mocks";
-import { RecurringInfo, type RecurringSub } from "@/components/employer/RecurringPlan";
-import { addDays, fmtDate, money, PERIOD_DAYS } from "@/lib/pricing";
+import { addDays, fmtDate, PERIOD_DAYS } from "@/config/plans";
+import { canPost, postsLeftToday, takePost, useAccount } from "@/lib/employer-account";
+import { AccountSummary } from "@/components/employer/AccountSummary";
 import { AlertTriangle, RefreshCw } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { Label } from "@/components/ui/label";
-import { PLAN_LIMITS, POSTINGS_USED, RENEW_PRICE } from "@/lib/plans-config";
-import { currentEmployer } from "@/mocks";
 import { ApplicantsSheet } from "@/components/employer/ApplicantsSheet";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 
@@ -42,16 +39,11 @@ function EmployerJobs() {
   const [del, setDel] = useState<EmployerJob | null>(null);
   const [apps, setApps] = useState<EmployerJob | null>(null);
   const appsBtn = (j: EmployerJob) => <button type="button" disabled={!j.applications} onClick={() => setApps(j)} className="nums font-semibold text-ink underline-offset-2 hover:text-primary hover:underline disabled:no-underline disabled:opacity-60">{j.applications}</button>;
-  const [subs, setSubs] = useState<Record<string, RecurringSub>>(() => {
-    const mk = (startOffset: number): RecurringSub => { const start = addDays(new Date(), -startOffset); return { start, end: addDays(start, PERIOD_DAYS), price: 82, cancelled: false }; };
-    return { ej_01: mk(12), ej_03: mk(4) };
-  });
   const [renew, setRenew] = useState<EmployerJob | null>(null);
-  const [renewWith, setRenewWith] = useState<"pay" | "plan">("pay");
-  const [planUsed, setPlanUsed] = useState(POSTINGS_USED);
-  const planLeft = Math.max(0, PLAN_LIMITS[currentEmployer.plan as keyof typeof PLAN_LIMITS].postings - planUsed);
+  const account = useAccount();
+  const planLeft = postsLeftToday(account);
   const expiry = (j: EmployerJob) => {
-    if (j.status === "expired") return <Button size="sm" variant="outline" className="mt-2" onClick={() => { setRenewWith("pay"); setRenew(j); }}><RefreshCw className="size-4" />Renew</Button>;
+    if (j.status === "expired") return <Button size="sm" variant="outline" className="mt-2" onClick={() => setRenew(j)}><RefreshCw className="size-4" />Renew</Button>;
     if (j.status !== "active" || j.expires_in == null) return null;
     return (
       <p className="mt-1 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
@@ -91,7 +83,6 @@ function EmployerJobs() {
       </p>
       <p className="text-xs text-muted-foreground">{j.location} · {j.job_type} · Posted {j.posted}</p>
       {expiry(j)}
-      {subs[j.id] ? <RecurringInfo title={j.title} sub={subs[j.id]!} onCancel={() => setSubs((s) => ({ ...s, [j.id]: { ...s[j.id]!, cancelled: true } }))} /> : null}
     </div>
   );
 
@@ -102,6 +93,7 @@ function EmployerJobs() {
         description={`${jobs.filter((j) => j.status === "active").length} active · ${jobs.length} total`}
         action={<Button asChild variant="outline"><Link to="/employer/jobs/new"><Plus className="size-4" />New job</Link></Button>}
       />
+      <AccountSummary compact />
 
       <div className="hidden overflow-hidden rounded-xl border border-border bg-surface md:block">
         <table className="w-full text-left text-sm">
@@ -148,24 +140,31 @@ function EmployerJobs() {
             <DialogTitle>Renew “{renew?.title}”</DialogTitle>
             <DialogDescription>Your job goes live again for another 30 days.</DialogDescription>
           </DialogHeader>
-          <RadioGroup value={renewWith} onValueChange={(v) => setRenewWith(v as "pay" | "plan")} className="gap-3">
-            <Label htmlFor="rn-pay" className={cn("flex cursor-pointer items-center gap-3 rounded-lg border p-4 font-normal", renewWith === "pay" ? "border-primary bg-primary/5" : "border-border")}>
-              <RadioGroupItem id="rn-pay" value="pay" /><span className="nums text-sm font-semibold text-ink">Renew for 30 days, {money(RENEW_PRICE)}</span>
-            </Label>
-            <Label htmlFor="rn-plan" className={cn("flex cursor-pointer items-center gap-3 rounded-lg border p-4 font-normal", planLeft === 0 && "opacity-50", renewWith === "plan" ? "border-primary bg-primary/5" : "border-border")}>
-              <RadioGroupItem id="rn-plan" value="plan" disabled={planLeft === 0} /><span className="nums text-sm font-semibold text-ink">Use a posting from your plan ({planLeft} left)</span>
-            </Label>
-          </RadioGroup>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setRenew(null)}>Cancel</Button>
-            <Button onClick={() => {
-              if (!renew) return;
-              update(renew.id, { status: "active", expires_in: PERIOD_DAYS });
-              if (renewWith === "plan") setPlanUsed((n) => n + 1);
-              toast.success(renewWith === "plan" ? `${renew.title} renewed with a plan posting` : `${renew.title} renewed for ${money(RENEW_PRICE)}`);
-              setRenew(null);
-            }}>{renewWith === "plan" ? "Use plan posting" : `Pay ${money(RENEW_PRICE)} and renew`}</Button>
-          </DialogFooter>
+          {canPost(account) ? (
+            <>
+              <p className="nums rounded-lg border border-border p-4 text-sm text-ink">
+                {planLeft > 0 ? <>Uses 1 post from your plan ({planLeft} left today).</> : <>Uses 1 pack credit ({account.credits} left).</>}
+              </p>
+              <DialogFooter>
+                <Button variant="outline" onClick={() => setRenew(null)}>Cancel</Button>
+                <Button onClick={() => {
+                  if (!renew) return;
+                  const used = takePost();
+                  update(renew.id, { status: "active", expires_in: PERIOD_DAYS });
+                  toast.success(`${renew.title} renewed with ${used === "plan" ? "a plan post" : "1 credit"}`);
+                  setRenew(null);
+                }}>{planLeft > 0 ? "Use plan post" : "Use 1 credit"}</Button>
+              </DialogFooter>
+            </>
+          ) : (
+            <>
+              <p className="rounded-lg border border-featured bg-featured/10 p-4 text-sm text-ink">You have no credits or plan posts left. Buy a job pack or start a monthly plan to renew.</p>
+              <DialogFooter>
+                <Button variant="outline" onClick={() => setRenew(null)}>Cancel</Button>
+                <Button asChild><Link to="/pricing">See packs and plans</Link></Button>
+              </DialogFooter>
+            </>
+          )}
         </DialogContent>
       </Dialog>
       <ApplicantsSheet job={apps} onClose={() => setApps(null)} />
