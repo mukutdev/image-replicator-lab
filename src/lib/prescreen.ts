@@ -33,7 +33,7 @@ export function followUpFor(answer: string) {
 /* ---- in-memory store ---- */
 const reqs = ["Sales experience", "Customer service", "Sunday availability", "Product knowledge"];
 const mk = (id: string, candidate: string, level: Level, media: "voice" | "video", ev: Evidence[], summary: string): Interview => ({
-  id, jobId: "job_1", candidate, media, level, date: "Oct 14, 2026", minutes: media === "voice" ? 8 : 9,
+  id, jobId: "ej_01", candidate, media, level, date: "Oct 14, 2026", minutes: media === "voice" ? 8 : 9,
   answers: suggestQuestions("Showroom Salesperson").slice(0, 3).map((q, i) => ({
     question: q.text,
     answer: ["At my last store a couple couldn't decide on a sofa, so I brought fabric samples home-style and they bought the set.", "I sold mattresses and bedroom sets for two years, so I know the main brands.", "Yes, Sundays are fine and I can do two evenings."][i]!,
