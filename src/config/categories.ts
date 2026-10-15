@@ -179,7 +179,7 @@ export function suggestCategories(title: string, description = "", limit = 3): C
     for (const sub of c.subcategories) {
       let score = 0;
       for (const k of [...sub.keywords, sub.name.toLowerCase()]) {
-        const re = new RegExp(`\\b${k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`, "i");
+        const re = new RegExp(`\\b${k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i");
         if (re.test(t)) score += 3 * k.split(" ").length;
         if (re.test(d)) score += k.split(" ").length;
       }
