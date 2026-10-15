@@ -43,7 +43,7 @@ function AdminMarkets() {
     const city = nm.city.trim(), state = nm.state.trim().toUpperCase();
     if (!city || !/^[A-Z]{2}$/.test(state)) { toast.error("Enter a city and 2-letter state"); return; }
     const name = `${city}, ${state}`;
-    const m: Market = { slug: name.toLowerCase().replace(/[^a-z0-9]+/g, "-"), name, city, state, zips: nm.zips.split(/[\s,]+/).filter((x) => /^\d{5}$/.test(x)), whatsappGroup: `JA · ${city} Jobs` };
+    const m: Market = { slug: name.toLowerCase().replace(/[^a-z0-9]+/g, "-"), name, city, state, zips: nm.zips.split(/[\s,]+/).filter((x) => /^\d{5}$/.test(x)), whatsappGroup: `JA · ${city} Jobs`, lat: 0, lng: 0 };
     setList((l) => [...l, m].sort((a, b) => a.name.localeCompare(b.name)));
     logAction("Added market", "Job", name);
     toast.success(`${name} added`);

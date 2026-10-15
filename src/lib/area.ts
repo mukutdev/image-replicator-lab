@@ -23,7 +23,7 @@ export function featuredNear(list: Job[], area: Market | undefined, max: number,
   if (!area) return featured.slice(0, max).map((job) => ({ job, nationwide: false }));
   const near = featured.filter((j) => { const m = jobMarket(j); return m && milesBetween(area, m) <= radius; });
   const out = near.map((job) => ({ job, nationwide: false }));
-  if (out.length < 3) for (const job of featured) if (!near.includes(job) && out.length < Math.max(3, out.length)) out.push({ job, nationwide: true });
+  if (out.length < 3) for (const job of featured) if (!near.includes(job) && out.length < 3) out.push({ job, nationwide: true });
   return out.slice(0, max);
 }
 
