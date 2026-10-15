@@ -142,7 +142,7 @@ function Footer() {
           <div>
             <Logo inverted />
             <p className="mt-4 max-w-sm text-sm text-ink-foreground/65">
-              The AI recruiting marketplace for New York and New Jersey. Every match comes with the
+              The AI recruiting marketplace for Jewish communities nationwide. Every match comes with the
               reasons behind it.
             </p>
             <Link

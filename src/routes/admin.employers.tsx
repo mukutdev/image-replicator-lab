@@ -12,7 +12,7 @@ function usage(r: { plan: string }, i: number) {
   const seats = daily === 2 ? SEATS.recruiter : daily === 1 ? SEATS.single_daily : SEATS.pack;
   const f = (n: number, k: number) => Math.min(n, Math.round((n * ((i * k) % 11)) / 10));
   const posts = daily ? daily * 30 : 5;
-  return [[daily ? "Posts" : "Credits used", f(posts, 3), posts], ["Contacts", daily ? f(200, 5) : 0, daily ? 200 : 0], ["Seats", Math.max(1, f(seats, 4)), seats]] as const;
+  return [[daily ? "Posts" : "Credits used", f(posts, 3), posts], ["Contacts", daily ? f(200, 5) : 0, daily ? 200 : 0]] as const;
 }
 function Usage({ u }: { u: ReturnType<typeof usage> }) {
   return <div className="grid min-w-[180px] grid-cols-2 gap-x-3 gap-y-0.5 text-xs">{u.map(([k, a, b]) => <span key={k} className={b > 0 && a >= b ? "font-semibold text-destructive" : "text-muted-foreground"}>{k} <span className="nums">{a}/{b}</span></span>)}</div>;

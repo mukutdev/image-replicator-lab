@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { createFileRoute } from "@tanstack/react-router";
+import { notFound, createFileRoute } from "@tanstack/react-router";
 import { Ban, Building2, RotateCcw } from "lucide-react";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/jobsanytime";
@@ -9,6 +9,8 @@ import { cn } from "@/lib/utils";
 import { pageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/candidate/contacts")({
+  // Postponed for launch: page hidden (shows "not found"); code kept for later.
+  beforeLoad: () => { throw notFound(); },
   head: () => pageHead("Companies that contacted me", "See which employers reached out to you and block any company."),
   component: ContactsPage,
 });
