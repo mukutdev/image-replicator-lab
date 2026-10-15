@@ -8,7 +8,9 @@ import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
 import { pageHead } from "@/lib/seo";
-import { alertCategories, alertLocations } from "@/mocks";
+import { categoryLabel, popularCategories } from "@/config/categories";
+import { markets } from "@/mocks/markets";
+import { setAlertCats, setAlertLocs, useAlertPrefs } from "@/lib/alert-prefs";
 
 export const Route = createFileRoute("/candidate/alerts")({
   head: () => pageHead("Job alerts", "Choose which new jobs you hear about, and how."),
@@ -23,8 +25,10 @@ const frequencies = [
 ];
 
 function AlertsPage() {
-  const [cats, setCats] = useState(["Sales", "Operations", "Retail"]);
-  const [locs, setLocs] = useState(["Lakewood", "Brooklyn"]);
+  const { cats, locs } = useAlertPrefs();
+  const toggleCat = (slug: string) =>
+    setAlertCats(cats.some((c) => c.category === slug && !c.sub) ? cats.filter((c) => c.category !== slug) : [...cats, { category: slug }]);
+  const toggleLoc = (slug: string) => setAlertLocs(locs.includes(slug) ? locs.filter((x) => x !== slug) : [...locs, slug]);
   const [types, setTypes] = useState(["Full-time"]);
   const [salary, setSalary] = useState(55);
   const [freq, setFreq] = useState("daily");
@@ -35,8 +39,8 @@ function AlertsPage() {
     <div className="mx-auto max-w-3xl space-y-6">
       <PageHeader title="Job alerts" description="We'll only send jobs that match these choices." />
 
-      <Card title="Categories"><div className="flex flex-wrap gap-2">{alertCategories.map((c) => <ChoiceChip key={c} label={c} selected={cats.includes(c)} onToggle={() => setCats(toggleIn(cats, c))} />)}</div></Card>
-      <Card title="Locations"><div className="flex flex-wrap gap-2">{alertLocations.map((c) => <ChoiceChip key={c} label={c} selected={locs.includes(c)} onToggle={() => setLocs(toggleIn(locs, c))} />)}</div></Card>
+      <Card title="Categories"><div className="flex flex-wrap gap-2">{popularCategories().map((c) => <ChoiceChip key={c.slug} label={categoryLabel(c.slug)} selected={cats.some((x) => x.category === c.slug)} onToggle={() => toggleCat(c.slug)} />)}</div></Card>
+      <Card title="Locations"><div className="flex flex-wrap gap-2">{markets.map((m) => <ChoiceChip key={m.slug} label={m.name} selected={locs.includes(m.slug)} onToggle={() => toggleLoc(m.slug)} />)}</div></Card>
       <Card title="Job types"><div className="flex flex-wrap gap-2">{jobTypes.map((c) => <ChoiceChip key={c} label={c} selected={types.includes(c)} onToggle={() => setTypes(toggleIn(types, c))} />)}</div></Card>
 
       <Card title="Minimum salary">

@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-10-15 (Shared alert preferences)
+- WhatsApp alerts preferences now ask "Which jobs should we send you?" with category and location pickers
+- Job alerts and WhatsApp alerts share the same categories and locations — changing one updates the other
+
 ## 2026-10-15 (Cleanup)
 - Jobs page and footer now say "Jewish communities nationwide"
 - Notification uses "Strong match" instead of a percentage
