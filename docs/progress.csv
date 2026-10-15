@@ -94,3 +94,4 @@ P-092,Employer,Find candidates with AI Recruit from a job,/employer/jobs,Functio
 P-093,Employer,Prescreening setup + credits + review + compare,/employer/prescreening/$jobId,Functional,2026-10-15,Mock interviews; resets on reload
 P-094,Candidate,Step-by-step AI interview (voice/video),/candidate/interview/$jobId,Functional,2026-10-15,Real camera/mic preview; mock transcripts
 P-095,Admin,Prescreening settings + usage + interviews,/admin/prescreening,Functional,2026-10-15,Settings not saved
+P-096,Candidate,Shared alert preferences (categories + locations),/candidate/whatsapp + /candidate/alerts,Functional,2026-10-15,One shared store; resets on reload
