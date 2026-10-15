@@ -105,6 +105,22 @@ function ProfilePage() {
         </div>
       </Card>
 
+      <Card title="Alert channels">
+        <div className="space-y-4">
+          <div className="flex flex-wrap items-center gap-2 text-sm">
+            <span className="text-muted-foreground">Phone</span>
+            <span className="nums font-semibold text-ink">{form.phone || "Not added"}</span>
+            {form.phone ? <span className="rounded-full bg-match-strong px-2 py-0.5 text-[11px] font-semibold text-match-strong-foreground">Verified ✓</span> : null}
+          </div>
+          {([["email", "Email", false, ""], ["whatsapp", "WhatsApp", false, ""], ["sms", "SMS", true, "SMS coming soon"]] as const).map(([k, l, off, note]) => (
+            <div key={k} className={off ? "flex items-center justify-between opacity-60" : "flex items-center justify-between"}>
+              <Label htmlFor={`ch-${k}`} className="text-sm text-ink">{l}{note ? <span className="ml-2 text-xs text-muted-foreground">{note}</span> : null}</Label>
+              <Switch id={`ch-${k}`} disabled={off} checked={channels[k]} onCheckedChange={(v) => setChannels({ ...channels, [k]: v })} />
+            </div>
+          ))}
+        </div>
+      </Card>
+
       <Card title="Privacy">
         <div className="flex items-start gap-3">
           <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-muted text-ink">{visible ? <Eye className="size-4" /> : <EyeOff className="size-4" />}</span>
