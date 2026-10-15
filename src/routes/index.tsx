@@ -20,7 +20,6 @@ import {
   Sparkles,
   Star,
   Truck,
-  UserPlus,
   Check,
   LocateFixed,
 } from "lucide-react";
