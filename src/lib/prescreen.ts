@@ -63,3 +63,7 @@ export const getJobPrescreen = (id: string, title?: string) => jobs[id] ?? defau
 export function saveJobPrescreen(id: string, p: JobPrescreen) { jobs = { ...jobs, [id]: p }; emit(); }
 export function topUp(amount: number) { balance += amount; emit(); }
 export function addInterview(iv: Interview) { interviews = [iv, ...interviews]; emit(); }
+
+export const levelClass: Record<Level, string> = {
+  Strong: "bg-match-strong text-match-strong-foreground", Good: "bg-match-good text-match-good-foreground", Potential: "bg-match-potential text-match-potential-foreground",
+};

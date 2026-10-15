@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils";
 import { pageHead } from "@/lib/seo";
 import { employerJobs } from "@/mocks";
 import { PRESCREEN, canStartInterview, type MediaMode, type PrescreenMode } from "@/config/prescreen";
-import { getJobPrescreen, saveJobPrescreen, suggestQuestions, topUp, usePrescreen, type Evidence, type Interview, type JobPrescreen, type Level } from "@/lib/prescreen";
+import { getJobPrescreen, saveJobPrescreen, suggestQuestions, topUp, usePrescreen, levelClass, type Evidence, type Interview, type JobPrescreen } from "@/lib/prescreen";
 
 export const Route = createFileRoute("/employer/prescreening/$jobId")({
   validateSearch: (s: { tab?: unknown; candidate?: unknown }): { tab?: string; candidate?: string } => ({
@@ -23,9 +23,6 @@ export const Route = createFileRoute("/employer/prescreening/$jobId")({
   component: PrescreeningPage,
 });
 
-export const levelClass: Record<Level, string> = {
-  Strong: "bg-match-strong text-match-strong-foreground", Good: "bg-match-good text-match-good-foreground", Potential: "bg-match-potential text-match-potential-foreground",
-};
 const evClass: Record<Evidence, string> = { Strong: "text-match-strong-foreground", Partial: "text-ink", "Not shown": "text-muted-foreground" };
 const opt = (on: boolean) => cn("rounded-lg border px-3 py-2.5 text-left text-sm", on ? "border-primary bg-primary/5 text-ink" : "border-border text-muted-foreground hover:text-ink");
 

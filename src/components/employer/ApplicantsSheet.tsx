@@ -32,6 +32,7 @@ export function ApplicantsSheet({ job, onClose }: { job: EmployerJob | null; onC
             <SheetTitle>Applicants</SheetTitle>
             <SheetDescription>{job?.title} · <span className="nums">{list.length}</span> applicants</SheetDescription>
             {job ? <Link to="/employer/recruit" search={{ job: job.id }} className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline"><Sparkles className="size-4" />Find candidates with AI Recruit</Link> : null}
+            {job ? <Link to="/employer/prescreening/$jobId" params={{ jobId: job.id }} search={{ tab: "review" }} className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline"><Sparkles className="size-4" />Prescreening interviews</Link> : null}
           </SheetHeader>
           {list.length ? (
             <ul className="divide-y divide-border px-4 pb-6">

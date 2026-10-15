@@ -9,9 +9,8 @@ import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
 import { pageHead } from "@/lib/seo";
 import { PRESCREEN, interviewCost } from "@/config/prescreen";
-import { usePrescreen } from "@/lib/prescreen";
+import { levelClass, usePrescreen } from "@/lib/prescreen";
 import { employerJobs } from "@/mocks";
-import { levelClass } from "./employer.prescreening.$jobId";
 
 export const Route = createFileRoute("/admin/prescreening")({
   head: () => pageHead("Admin · Prescreening", "AI interview prices, limits, recording retention, usage and interviews."),

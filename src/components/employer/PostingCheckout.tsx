@@ -42,7 +42,11 @@ export function PostingCheckout({ boost, onDone, onBack }: { boost: boolean; onD
         <CheckCircle2 className="mx-auto size-10 text-match-strong-foreground" />
         <h2 className="mt-3 text-xl font-bold text-ink">Your job is live</h2>
         <p className="mt-1 text-sm text-muted-foreground">{done}. It stays up for 30 days.</p>
-        <Button className="mt-5 w-full" onClick={() => onDone(done)}>Go to your jobs</Button>
+        <div className="mt-5 rounded-lg bg-background p-3 text-left text-sm">
+          <p className="font-semibold text-ink">Add prescreening?</p>
+          <p className="text-muted-foreground">Written questions (free) or a short AI interview, set up from Your jobs → Prescreening.</p>
+        </div>
+        <Button className="mt-4 w-full" onClick={() => onDone(done)}>Go to your jobs</Button>
       </section>
     );
   }

@@ -40,6 +40,10 @@ export function ApplyDialog({ open, onOpenChange, jobTitle, company, onApplied }
             <CheckCircle2 className="mx-auto size-12 text-primary" />
             <DialogTitle className="mt-4 text-xl">Application sent to {company}</DialogTitle>
             <DialogDescription className="mt-1">We'll let you know when they view it.</DialogDescription>
+            <div className="mt-5 rounded-lg border border-primary/30 bg-primary/5 p-4 text-left">
+              <p className="font-semibold text-ink">Stand out to employers: complete a short interview (about 10 min)</p>
+              <Button asChild size="sm" className="mt-3"><Link to="/candidate/interview/$jobId" params={{ jobId: "ej_01" }}>Start interview</Link></Button>
+            </div>
             <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:justify-center">
               <Button asChild><Link to="/candidate/applications">View my applications</Link></Button>
               <Button asChild variant="outline"><Link to="/jobs">Back to jobs</Link></Button>

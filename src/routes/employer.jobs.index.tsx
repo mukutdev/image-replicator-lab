@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Trash2, Copy, MoreHorizontal, Pause, Pencil, Play, Plus, Rocket, Sparkles, Star, XCircle } from "lucide-react";
+import { Trash2, Copy, MoreHorizontal, Pause, Pencil, Play, Plus, Mic, Rocket, Sparkles, Star, XCircle } from "lucide-react";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/jobsanytime";
 import { Button } from "@/components/ui/button";
@@ -66,6 +66,7 @@ function EmployerJobs() {
         ) : j.status === "paused" ? (
           <DropdownMenuItem onClick={() => update(j.id, { status: "active" })}><Play className="size-4" />Resume</DropdownMenuItem>
         ) : null}
+        <DropdownMenuItem asChild><Link to="/employer/prescreening/$jobId" params={{ jobId: j.id }}><Mic className="size-4" />Prescreening</Link></DropdownMenuItem>
         <DropdownMenuItem asChild><Link to="/employer/recruit" search={{ job: j.id }}><Sparkles className="size-4" />Find candidates with AI Recruit</Link></DropdownMenuItem>
         <DropdownMenuItem disabled={j.boosted || j.status !== "active"} onClick={() => { update(j.id, { boosted: true }); toast.success(`${j.title} is now featured`); }}><Rocket className="size-4" />Boost</DropdownMenuItem>
         <DropdownMenuItem onClick={() => { setJobs((js) => [{ ...j, id: j.id + "-copy" + js.length, title: `${j.title} (copy)`, status: "draft", applications: 0, matches: 0, views: 0, boosted: false, posted: "—" }, ...js]); toast.success("Draft copy created"); }}><Copy className="size-4" />Duplicate</DropdownMenuItem>

@@ -1,4 +1,4 @@
-import { Tags } from "lucide-react";
+import { Mic, Tags } from "lucide-react";
 import { createFileRoute, Outlet } from "@tanstack/react-router";
 import { Eye, Map, DollarSign, BarChart3, Bell, Flag, MessageSquareWarning, ShieldAlert, ScrollText, Briefcase, Building2, CreditCard, FileText, LayoutDashboard, Sparkles, Star, Users } from "lucide-react";
 import { DashboardLayout, type DashboardNavItem } from "@/components/layout/DashboardLayout";
@@ -12,6 +12,7 @@ const navItems: DashboardNavItem[] = [
   { to: "/admin/subscriptions", label: "Subscriptions", icon: CreditCard },
   { to: "/admin/featured", label: "Featured jobs", icon: Star },
   { to: "/admin/alerts", label: "Alerts & opt-ins", icon: Bell },
+  { to: "/admin/prescreening", label: "Prescreening", icon: Mic },
   { to: "/admin/ai-content", label: "AI content", icon: Sparkles },
   { to: "/admin/reports", label: "Reports", icon: Flag },
   { to: "/admin/messages", label: "Messages", icon: MessageSquareWarning },
