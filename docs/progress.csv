@@ -74,3 +74,10 @@ P-072,Admin,Pending approval filter and Reject,/admin/jobs,Static UI,2026-10-11,
 P-073,Public site,Jobs near you location bar,/,Functional,2026-10-15,"Remembered area, geolocation, used on Jobs page"
 P-074,Public site,Featured jobs near area,/,Functional,2026-10-15,30-mile radius with nationwide fill
 P-075,Shared components,Compact job card,/jobs,Static UI,2026-10-15,Three-line card reused everywhere
+P-076,Mock data,Central category config (31 categories),-,Functional,2026-10-15,One list; all jobs remapped to category + subcategory
+P-077,Employer,Searchable category picker + AI suggestion,/employer/jobs/new,Functional,2026-10-15,"Keyword match, 2 alternatives, neutral title, Other field"
+P-078,Public site,Category and subcategory job filters,/jobs,Functional,2026-10-15,"Saved in URL, counts, distance filter"
+P-079,Public site,All categories page,/categories,Static UI,2026-10-15,Categories with subcategories and counts
+P-080,Public site,Category landing pages,/jobs/category/$slug/$sub,Static UI,2026-10-15,Category and subcategory job lists
+P-081,Admin,Categories manager,/admin/categories,Functional,2026-10-15,"Add, rename, reorder, hide, popular, keywords, promote Other"
+P-082,Candidate,Preferred categories,/candidate/profile,Functional,2026-10-15,Same picker; used as a match reason

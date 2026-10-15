@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-10-15 (job categories)
+- One shared list of 31 categories with subcategories and keywords; every page and all sample jobs use it.
+- Post a job: searchable category picker, "AI suggested" category with 2 alternatives, neutral title, "Describe the job type" for Other.
+- Job search: category, subcategory (with counts), employment type, work arrangement, location + distance; saved in the link.
+- New All categories page, category/subcategory job pages, Popular categories on home.
+- Admin Categories page; candidates pick preferred categories, used as a match reason.
+
 ## 2026-10-15 (home page refinements)
 - Home: stats block replaced by one trust line; "Jobs near you" location bar (search, Use my location, quick chips), remembered and used on Jobs page.
 - Featured jobs follow the chosen area (30-mile radius, "Featured nationwide" fill, 6 desktop / 4 mobile).
