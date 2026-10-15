@@ -1,3 +1,5 @@
+import { Link } from "@tanstack/react-router";
+import { Sparkles } from "lucide-react";
 import { useState } from "react";
 import { MatchBadge } from "@/components/jobsanytime";
 import { CandidateProfileSheet } from "@/components/jobsanytime/CandidateProfileSheet";
@@ -29,6 +31,7 @@ export function ApplicantsSheet({ job, onClose }: { job: EmployerJob | null; onC
           <SheetHeader className="text-left">
             <SheetTitle>Applicants</SheetTitle>
             <SheetDescription>{job?.title} · <span className="nums">{list.length}</span> applicants</SheetDescription>
+            {job ? <Link to="/employer/recruit" search={{ job: job.id }} className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline"><Sparkles className="size-4" />Find candidates with AI Recruit</Link> : null}
           </SheetHeader>
           {list.length ? (
             <ul className="divide-y divide-border px-4 pb-6">

@@ -31,7 +31,9 @@ export function MessagesInbox({
   statusOptions,
   initialActiveId,
   initialDraft,
+  onStatusChange,
 }: {
+  onStatusChange?: ((id: string, status: string) => void) | undefined;
   initial: InboxConversation[];
   statusOptions?: string[] | undefined;
   initialActiveId?: string | undefined;
@@ -41,7 +43,7 @@ export function MessagesInbox({
   const [activeId, setActiveId] = useState<string | null>(initialActiveId ?? initial[0]?.id ?? null);
   const [mobileOpen, setMobileOpen] = useState(!!initialActiveId);
   const [draftFor] = useState(initialActiveId);
-  const setStatus = (id: string, status: string) => setConvs((cs) => cs.map((c) => (c.id === id ? { ...c, status } : c)));
+  const setStatus = (id: string, status: string) => { setConvs((cs) => cs.map((c) => (c.id === id ? { ...c, status } : c))); onStatusChange?.(id, status); };
   const active = convs.find((c) => c.id === activeId);
 
   const open = (id: string) => {
