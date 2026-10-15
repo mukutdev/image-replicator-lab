@@ -5,7 +5,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { cn } from "@/lib/utils";
 import { BillingToggle, MonthlyCards, PackCards } from "@/components/pricing/PricingCards";
 import { addDays, BILLING_LABEL, FEATURED_BOOST, findPack, findPlan, money, PERIOD_DAYS, renewalTerms, type Billing, type MonthlyPlanId } from "@/config/plans";
-import { buyPack, canPost, postsLeftToday, startPlan, useAccount, usePost } from "@/lib/employer-account";
+import { buyPack, canPost, postsLeftToday, startPlan, useAccount, takePost } from "@/lib/employer-account";
 
 type Method = "credit" | "pack" | "plan";
 
@@ -31,7 +31,7 @@ export function PostingCheckout({ boost, onDone, onBack }: { boost: boolean; onD
   const pay = () => {
     if (method === "pack" && pack) buyPack(pack);
     if (method === "plan" && plan) startPlan(plan, billing);
-    usePost();
+    takePost();
     const msg = method === "plan" ? `Job published on ${mp!.name}` : method === "pack" ? `Pack bought and job published` : "Job published with 1 credit";
     setDone(msg);
   };

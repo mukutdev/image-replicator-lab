@@ -56,7 +56,7 @@ export function postsLeftToday(a: Account) { return a.plan ? Math.max(0, findPla
 export function canPost(a: Account) { return postsLeftToday(a) > 0 || a.credits > 0; }
 
 /** Uses one plan post (if any left today) or one pack credit. Returns what was used. */
-export function usePost(): "plan" | "credit" | null {
+export function takePost(): "plan" | "credit" | null {
   if (state.plan && postsLeftToday(state) > 0) { set({ plan: { ...state.plan, postsToday: state.plan.postsToday + 1 } }); return "plan"; }
   if (state.credits > 0) { set({ credits: state.credits - 1 }); return "credit"; }
   return null;
