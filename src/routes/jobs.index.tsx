@@ -151,7 +151,7 @@ function JobsPage() {
       <section className="border-b border-border bg-hero px-4 py-10 sm:px-6 sm:py-14">
         <div className="mx-auto max-w-7xl">
           <h1 className="text-[2rem] font-bold leading-tight text-ink sm:text-[2.5rem]">Find your next job</h1>
-          <p className="mt-2 text-muted-foreground">Open roles across New York and New Jersey, updated daily.</p>
+          <p className="mt-2 text-muted-foreground">Open roles across Jewish communities nationwide, updated daily.</p>
           <form
             onSubmit={(e) => {
               e.preventDefault();

@@ -18,7 +18,6 @@ const navItems: DashboardNavItem[] = [
   { to: "/admin/messages", label: "Messages", icon: MessageSquareWarning },
   { to: "/admin/sensitive", label: "Sensitive information", icon: ShieldAlert },
   { to: "/admin/audit-log", label: "Audit log", icon: ScrollText },
-  { to: "/admin/candidate-access", label: "Candidate access", icon: Eye },
   { to: "/admin/pricing", label: "Pricing", icon: DollarSign },
   { to: "/admin/markets", label: "Markets", icon: Map },
   { to: "/admin/categories", label: "Categories", icon: Tags },

@@ -22,7 +22,6 @@ const navItems: DashboardNavItem[] = [
   { to: "/employer/recruit", label: "Recruit", icon: Megaphone },
   { to: "/employer/company", label: "Company profile", icon: Building2 },
   { to: "/employer/clients", label: "Clients", icon: Contact },
-  { to: "/employer/team", label: "Team", icon: UsersRound },
   { to: "/employer/billing", label: "Billing", icon: CreditCard },
 ];
 

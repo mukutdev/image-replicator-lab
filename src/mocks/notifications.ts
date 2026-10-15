@@ -4,7 +4,7 @@ export const notifications: Notification[] = [
   {
     id: "notif_01",
     title: "New strong match",
-    body: "Avi Katz is a 96% match for Frontend Engineer.",
+    body: "Avi Katz is a Strong match for Showroom Sales Associate.",
     kind: "match",
     read: false,
     created_at: "2026-09-26T08:10:00Z",

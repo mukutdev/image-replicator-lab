@@ -1,10 +1,12 @@
 import { useMemo, useState } from "react";
-import { createFileRoute } from "@tanstack/react-router";
+import { notFound, createFileRoute } from "@tanstack/react-router";
 import { PageHeader } from "@/components/jobsanytime";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { pageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/admin/candidate-access")({
+  // Postponed for launch: page hidden (shows "not found"); code kept for later.
+  beforeLoad: () => { throw notFound(); },
   head: () => pageHead("Admin · Candidate access", "Log of every candidate profile view, contact and export by employers."),
   component: Page,
 });
