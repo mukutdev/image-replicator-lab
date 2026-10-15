@@ -6,7 +6,6 @@ import { MatchBadge } from "./MatchBadge";
 import { cn } from "@/lib/utils";
 import {
   companyById,
-  formatPostedAt,
   formatSalary,
   jobTypeLabels,
   workModeLabels,
@@ -28,7 +27,7 @@ interface JobCardProps {
 export function JobCard({ job, match, className, note, hideSave }: JobCardProps) {
   const company = companyById(job.company_id);
   const [saved, setSaved] = useState(false);
-  const posted = formatPostedAt(job.posted_at);
+  const posted = shortPosted(job.posted_at);
 
   return (
     <article
@@ -37,7 +36,7 @@ export function JobCard({ job, match, className, note, hideSave }: JobCardProps)
         className,
       )}
     >
-      <CompanyLogo id={job.company_id} size="sm" />
+      <CompanyLogo id={job.company_id} size="xs" />
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2">
           <h3 className="min-w-0 flex-1 truncate text-[15px] font-semibold text-ink">
@@ -71,7 +70,7 @@ export function JobCard({ job, match, className, note, hideSave }: JobCardProps)
           <p className="truncate">
             {jobTypeLabels[job.job_type]} · {workModeLabels[job.work_mode]} · <span className="nums font-semibold text-ink">{formatSalary(job)}</span>
           </p>
-          <span className="shrink-0">{posted === "Today" ? "Posted today" : `Posted ${posted}`}</span>
+          <span className="shrink-0">{posted}</span>
         </div>
         {match ? (
           <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -87,4 +86,10 @@ export function JobCard({ job, match, className, note, hideSave }: JobCardProps)
       </div>
     </article>
   );
+}
+
+function shortPosted(iso: string) {
+  const d = Math.max(0, Math.round((new Date("2026-09-26").getTime() - new Date(iso).getTime()) / 86400000));
+  if (d === 0) return "Posted today";
+  return d < 7 ? `Posted ${d}d ago` : `Posted ${Math.round(d / 7)}w ago`;
 }

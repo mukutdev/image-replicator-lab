@@ -22,6 +22,7 @@ const shapes = [
 ];
 
 const sizes = {
+  xs: "size-9 rounded-lg [&_svg]:size-4",
   sm: "size-10 rounded-lg [&_svg]:size-5",
   md: "size-12 rounded-xl [&_svg]:size-6",
   lg: "size-16 rounded-2xl [&_svg]:size-8",
