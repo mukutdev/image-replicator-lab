@@ -88,3 +88,6 @@ P-086,Mock data,Central plans config,—,Functional,2026-10-15,Only source of pr
 P-087,Candidate,WhatsApp message-us-first activation + preferences,/candidate/whatsapp,Functional,2026-10-15,JOIN code; mock reply; resets on reload
 P-088,Candidate,Alert channels (Email/WhatsApp/SMS soon),/candidate/profile,Functional,2026-10-15,SMS disabled
 P-089,Admin,WhatsApp status columns + filters,/admin/alerts,Functional,2026-10-15,Mock data
+P-090,Employer,AI Recruit: criteria chips + found summary + review/select + outreach,/employer/recruit,Functional,2026-10-15,Mock pool of 24; keyword parsing
+P-091,Employer,Recruit replies in Messages with pipeline stages,/employer/messages,Functional,2026-10-15,Resets on reload
+P-092,Employer,Find candidates with AI Recruit from a job,/employer/jobs,Functional,2026-10-15,Job menu + applicants panel

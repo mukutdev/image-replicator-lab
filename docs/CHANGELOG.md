@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-10-15 (AI Recruit)
+- Recruit: editable AI criteria chips and "Found 24 candidates" summary
+- Review list with tiers, reasons, checkboxes and Select all Strong
+- Outreach template with variables; in-app, email or WhatsApp (opted-in only)
+- Replies in Messages; Contacted → Replied → Interview → Hired / Not a fit; funnel stats
+- "Find candidates with AI Recruit" on Your jobs
+
 ## 2026-10-15
 - WhatsApp alerts: message-us-first activation (JOIN code, 3 steps, copy-code fallback)
 - WhatsApp preferences: categories, locations, instant/daily, Shabbos pause, pause 1 week, stop
