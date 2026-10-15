@@ -1,0 +1,17 @@
+import { describe, expect, it } from "vitest";
+import { featuredNear } from "@/lib/area";
+import { NEARBY_RADIUS_MILES } from "@/lib/home-config";
+import { jobs } from "@/mocks";
+import { markets } from "@/mocks/markets";
+
+const m = (slug: string) => markets.find((x) => x.slug === slug);
+
+describe("featured jobs near an area", () => {
+  it("uses a 30-mile radius", () => expect(NEARBY_RADIUS_MILES).toBe(30));
+  it("fills with nationwide jobs when fewer than 3 are nearby", () => {
+    const out = featuredNear(jobs, m("seattle-wa"), 6);
+    expect(out).toHaveLength(3);
+    expect(out.every((x) => x.nationwide)).toBe(true);
+  });
+  it("never shows more than 6", () => expect(featuredNear(jobs, m("manhattan-ny"), 6).length).toBeLessThanOrEqual(6));
+});
