@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-10-15 (new pricing)
+- Old prices and plans removed ($100/$82, "Save 18%", $69 renew, Starter/Growth/Agency, Basic/Pro/Recruit); one plans list now holds every price.
+- New: job packs (1/$75, 2/$125, 5/$225) and monthly plans Single Job Daily ($325 flexible / $299 auto) and Recruiter ($475 / $425).
+- Post a job: Use a credit / Buy a pack / Monthly plan, order summary, required terms checkbox, success screen; Renew uses a credit or plan post.
+- New /pricing page (linked in header, footer, employers page); credit and daily-post counters on dashboard and Your jobs.
+- Signup asks company or agency; agencies get a Clients page and "Hiring for" with "Keep client confidential".
+
 ## 2026-10-15 (job categories)
 - One shared list of 31 categories with subcategories and keywords; every page and all sample jobs use it.
 - Post a job: searchable category picker, "AI suggested" category with 2 alternatives, neutral title, "Describe the job type" for Other.
