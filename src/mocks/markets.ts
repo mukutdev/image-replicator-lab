@@ -1,4 +1,5 @@
 import { jobs } from "./jobs";
+import { marketCoords } from "./market-coords";
 
 export interface Market {
   slug: string;
@@ -7,6 +8,8 @@ export interface Market {
   state: string; // 2-letter state
   zips: string[];
   whatsappGroup: string; // internal only — never shown to employers
+  lat: number;
+  lng: number;
 }
 
 const raw = `Airmont, NY|Atlanta, GA|Aventura, FL|Bala Cynwyd, PA|Baltimore, MD|Belle Harbor, NY|Boca Raton, FL|Boro Park, NY|Brighton, MA|Brookline, MA|Catskills, NY|Cedarhurst, NY|Chicago, IL|Cincinnati, OH|Cleveland Heights, OH|Clifton, NJ|Dallas, TX|Detroit, MI|Elizabeth, NJ|Far Rockaway, NY|Flatbush, NY|Forest Hills, NY|Fort Lauderdale, FL|Fresh Meadows, NY|Great Neck, NY|Henderson, NV|Houston, TX|Inwood, NY|Jackson, NJ|Jacksonville, FL|Kensington, Brooklyn|Kew Garden Hills, NY|Kew Gardens, NY|Lakewood, NJ|Lawrence, NY|Linden, NJ|Long Beach, NY|Long Branch, NJ|Los Angeles, CA|Lower East Side, NY|Manhattan, NY|Marine Park, Brooklyn|Matawan, NJ|Miami Beach, FL|Minneapolis, MN|Monroe, NY|Monroe Township, NJ|Monsey, NY|Mountaindale, NY|New Rochelle, NY|New Square, NY|North Miami Beach, FL|North Plainfield, NJ|Norfolk, VA|Passaic, NJ|Peekskill, NY|Philadelphia, PA|Plano, TX|Pomona, NY|Providence, RI|Rego Park, NY|Rochester, NY|Roslyn Heights, NY|Savannah, GA|Scranton, PA|Seagate, Brooklyn|Seattle, WA|South Fallsburg, NY|South Bend, IN|Southfield, MI|Spring Valley, NY|St. Louis, MO|Staten Island, NY|Toms River, NJ|Union City, NJ|Upper West Side, Manhattan|Waterbury, CT|West Roxbury, MA|Williamsburg, Brooklyn|Woodmere, NY`;
@@ -21,7 +24,7 @@ export const markets: Market[] = raw.split("|").map((name, i) => {
   const [city = name, region = ""] = name.split(", ");
   const state = region === "Brooklyn" || region === "Manhattan" ? "NY" : region;
   const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-  return { slug, name, city, state, zips: knownZips[name] ?? [String(10000 + ((i * 7919) % 89999)).padStart(5, "0")], whatsappGroup: `JA · ${city} Jobs` };
+  return { slug, name, city, state, zips: knownZips[name] ?? [String(10000 + ((i * 7919) % 89999)).padStart(5, "0")], whatsappGroup: `JA · ${city} Jobs`, lat: marketCoords[name]?.[0] ?? 0, lng: marketCoords[name]?.[1] ?? 0 };
 });
 
 export const stateNames: Record<string, string> = {

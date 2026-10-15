@@ -1,7 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { jobMarket, markets } from "@/mocks/markets";
 import { ChevronLeft, ChevronRight, MapPin, Search, SearchX, X } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useArea } from "@/lib/area";
 import {
   EmptyState,
   emptyFilters,
@@ -72,6 +73,11 @@ function JobsPage() {
   const [filters, setFilters] = useState<JobFilters>(emptyFilters);
   const [sort, setSort] = useState("relevant");
   const [page, setPage] = useState(1);
+  const [area] = useArea();
+  // Start with the visitor's remembered area from the home page.
+  useEffect(() => {
+    if (area) setFilters((f) => (f.locations.length ? f : { ...f, locations: [area.slug] }));
+  }, [area]);
 
   const results = useMemo(() => {
     const list = applyFilters(jobs, query.q, query.loc, filters);
@@ -188,7 +194,7 @@ function JobsPage() {
           ) : null}
 
           {visible.length ? (
-            <div className="mt-5 space-y-3">
+            <div className="mt-5 grid gap-3 xl:grid-cols-2">
               {visible.map((job) => (
                 <JobCard key={job.id} job={job} />
               ))}
