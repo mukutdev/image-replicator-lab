@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-10-15 (Cleanup)
+- Jobs page and footer now say "Jewish communities nationwide"
+- Notification uses "Strong match" instead of a percentage
+- Postponed: Team, Candidate access log, Companies that contacted me — hidden from menus and pages; seat counts removed
+
 ## 2026-10-15 (Prescreening)
 - Employer: Prescreening per job (Off / Written / AI interview), up to 5 questions, Suggest with AI, credits and spending limit
 - Candidate: step-by-step interview with consent, device check, read-aloud questions, 1 retake, AI follow-up
