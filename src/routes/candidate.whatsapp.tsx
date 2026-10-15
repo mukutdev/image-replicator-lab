@@ -12,6 +12,7 @@ import { pageHead } from "@/lib/seo";
 import { categoryLabel } from "@/config/categories";
 import { markets } from "@/mocks/markets";
 import { WA_NUMBER, joinCode, waLink } from "@/lib/whatsapp";
+import { setAlertCats, setAlertLocs, useAlertPrefs } from "@/lib/alert-prefs";
 
 export const Route = createFileRoute("/candidate/whatsapp")({
   head: () => pageHead("WhatsApp alerts", "Message us once on WhatsApp to turn on job alerts. Pause or stop anytime."),
@@ -92,8 +93,9 @@ function WhatsAppPage() {
 }
 
 function Preferences({ onStop }: { onStop: () => void }) {
-  const [cats, setCats] = useState<{ category: string; sub?: string | undefined }[]>([{ category: "retail-showroom-sales" }]);
-  const [locs, setLocs] = useState<string[]>(["lakewood-nj"]);
+  const { cats, locs } = useAlertPrefs();
+  const setCats = setAlertCats;
+  const setLocs = setAlertLocs;
   const [freq, setFreq] = useState<"instant" | "daily">("instant");
   const [shabbos, setShabbos] = useState(true);
   const [paused, setPaused] = useState(false);
@@ -103,7 +105,7 @@ function Preferences({ onStop }: { onStop: () => void }) {
       <h2 className="font-semibold text-ink">Alert preferences</h2>
       {paused ? <p className="rounded-lg border border-featured bg-featured/10 p-3 text-sm text-ink">Alerts paused for 1 week.</p> : null}
       <div className="space-y-2">
-        <Label>Job categories</Label>
+        <Label>Which jobs should we send you?</Label>
         <CategoryPicker value={undefined} onChange={(v) => { if (!cats.some((c) => c.category === v.category && c.sub === v.sub)) setCats([...cats, v]); }} />
         <div className="flex flex-wrap gap-2">{cats.map((c) => <button key={c.category + (c.sub ?? "")} type="button" className={chip} onClick={() => setCats(cats.filter((x) => x !== c))}>{categoryLabel(c.category, c.sub)}<span aria-label="Remove">×</span></button>)}</div>
       </div>
