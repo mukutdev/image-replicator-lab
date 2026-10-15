@@ -99,6 +99,16 @@ export const optLog = Array.from({ length: 14 }, (_, i) => ({
   when: `${Math.floor(i * 1.7) + 1}h ago`,
 }));
 
+export const waStatusRows = Array.from({ length: 16 }, (_, i) => {
+  const status = (["Active", "Active", "Waiting", "Not started", "Paused", "Active", "Stopped"] as const)[i % 7]!;
+  const on = status === "Active" || status === "Paused" || status === "Stopped";
+  return {
+    id: `wa${i}`, name: adminCandidates[i * 2]!.name, status,
+    optedIn: on ? `Oct ${Math.max(1, 14 - i)}, 2026` : "—",
+    lastAlert: status === "Active" ? `${(i % 5) + 1}h ago` : status === "Paused" ? "6 days ago" : "—",
+  };
+});
+
 /* AI content */
 export interface AiItem { id: string; type: "Job post" | "Resume"; title: string; owner: string; created: string; excerpt: string; status: "pending" | "approved" | "flagged" }
 export const aiContent: AiItem[] = [
