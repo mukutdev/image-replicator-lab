@@ -23,19 +23,19 @@ function Page() {
         title={(r) => r.employer}
         subtitle={(r) => `${r.plan} · ${r.interval}`}
         filters={[
-          { key: "plan", label: "Plan", options: ["Basic", "Pro", "Recruit"], get: (r) => r.plan },
-          { key: "int", label: "Billing", options: ["Monthly", "Yearly"], get: (r) => r.interval },
+          { key: "plan", label: "Plan", options: ["Single Job Daily", "Recruiter plan"], get: (r) => r.plan },
+          { key: "int", label: "Billing", options: ["Flexible", "Auto-renew"], get: (r) => r.interval },
           { key: "st", label: "Status", options: statuses, get: (r) => r.status },
         ]}
         columns={[
           { key: "e", label: "Employer", render: (r) => <span className="font-medium text-ink">{r.employer}</span> },
           { key: "p", label: "Plan", render: (r) => r.plan },
-          { key: "a", label: "Amount", className: "nums text-right", render: (r) => `$${r.amount}` },
+          { key: "a", label: "Amount", className: "nums text-right", render: (r) => `$${r.amount}/mo` },
           { key: "i", label: "Billing", render: (r) => r.interval },
-          { key: "r", label: "Renews", className: "nums", render: (r) => r.renews },
+          { key: "r", label: "Renews / ends", className: "nums", render: (r) => r.renews },
           { key: "s", label: "Status", render: (r) => <AdminStatus s={r.status} /> },
         ]}
-        detail={(r) => [["Plan", r.plan], ["Amount", `$${r.amount} / ${r.interval === "Yearly" ? "mo, billed yearly" : "mo"}`], ["Renews", r.renews]]}
+        detail={(r) => [["Plan", r.plan], ["Amount", `$${r.amount} / month (${r.interval})`], ["Renews", r.renews]]}
       />
     </div>
   );
