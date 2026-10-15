@@ -1,10 +1,7 @@
-import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { PublicLayout } from "@/components/layout/PublicLayout";
 import { PageHeader } from "@/components/jobsanytime";
-import { Button } from "@/components/ui/button";
-import { BillingToggle, MonthlyCards, PackCards } from "@/components/pricing/PricingCards";
-import type { Billing } from "@/config/plans";
+import { PricingSections } from "@/components/pricing/PricingSections";
 import { pageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/pricing")({
@@ -19,32 +16,6 @@ const faq = [
   { q: "When do daily posts reset?", a: "Every day at midnight. Unused posts don't carry over." },
   { q: "Do agencies pay more?", a: "No. Companies and recruiting agencies pay the same prices." },
 ];
-
-export function PricingSections() {
-  const [billing, setBilling] = useState<Billing>("auto");
-  const post = <Button asChild variant="outline" className="w-full"><Link to="/employer/jobs/new">Post a job</Link></Button>;
-  return (
-    <div className="space-y-10">
-      <section className="space-y-4">
-        <div>
-          <h2 className="text-lg font-semibold text-ink">Job packs</h2>
-          <p className="text-sm text-muted-foreground">One-time payment. Each purchase adds post credits.</p>
-        </div>
-        <PackCards action={() => post} />
-      </section>
-      <section className="space-y-4">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <h2 className="text-lg font-semibold text-ink">Monthly plans</h2>
-            <p className="text-sm text-muted-foreground">New posts every day, plus candidate search and contacting.</p>
-          </div>
-          <BillingToggle value={billing} onChange={setBilling} />
-        </div>
-        <MonthlyCards billing={billing} action={() => <Button asChild className="w-full"><Link to="/employer/billing">Choose plan</Link></Button>} />
-      </section>
-    </div>
-  );
-}
 
 function PricingPage() {
   return (

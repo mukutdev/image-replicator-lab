@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 const navLinks = [
   { to: "/jobs", label: "Find Jobs" },
   { to: "/employers", label: "For Employers" },
+  { to: "/pricing", label: "Pricing" },
   { to: "/signup", label: "Job Alerts" },
 ] as const;
 
@@ -119,7 +120,7 @@ const footerCols = [
     links: [
       { to: "/employer/jobs/new", label: "Post a job" },
       { to: "/employer/candidates", label: "AI shortlists" },
-      { to: "/employer/billing", label: "Pricing" },
+      { to: "/pricing", label: "Pricing" },
     ],
   },
   {
