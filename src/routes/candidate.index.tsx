@@ -97,6 +97,14 @@ function CandidateDashboard() {
           We found 6 new jobs that fit you. Here's what's worth your time today.
         </p>
       </div>
+      <div className="flex flex-col gap-3 rounded-xl border border-primary/30 bg-primary/5 p-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <p className="font-semibold text-ink">Stand out to employers: complete a short interview (about 10 min)</p>
+          <p className="text-sm text-muted-foreground">Invited by Lakewood Home Furnishings · Showroom Salesperson</p>
+        </div>
+        <Button asChild size="sm"><Link to="/candidate/interview/$jobId" params={{ jobId: "ej_01" }}>Start interview</Link></Button>
+      </div>
+
 
       {/* Your Matches */}
       <section className="rounded-xl border border-border bg-surface p-5 sm:p-6">
