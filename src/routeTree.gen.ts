@@ -53,6 +53,7 @@ import { Route as CompaniesSlugRouteImport } from './routes/companies.$slug'
 import { Route as EmployerIndexRouteImport } from './routes/employer.index'
 import { Route as EmployerBillingRouteImport } from './routes/employer.billing'
 import { Route as EmployerCandidatesRouteImport } from './routes/employer.candidates'
+import { Route as EmployerClientsRouteImport } from './routes/employer.clients'
 import { Route as EmployerCompanyRouteImport } from './routes/employer.company'
 import { Route as EmployerMatchesRouteImport } from './routes/employer.matches'
 import { Route as EmployerMessagesRouteImport } from './routes/employer.messages'
@@ -287,6 +288,11 @@ const EmployerCandidatesRoute = EmployerCandidatesRouteImport.update({
   path: '/candidates',
   getParentRoute: () => EmployerRoute,
 } as any)
+const EmployerClientsRoute = EmployerClientsRouteImport.update({
+  id: '/clients',
+  path: '/clients',
+  getParentRoute: () => EmployerRoute,
+} as any)
 const EmployerCompanyRoute = EmployerCompanyRouteImport.update({
   id: '/company',
   path: '/company',
@@ -396,6 +402,7 @@ export interface FileRoutesByFullPath {
   '/companies/$slug': typeof CompaniesSlugRoute
   '/employer/billing': typeof EmployerBillingRoute
   '/employer/candidates': typeof EmployerCandidatesRoute
+  '/employer/clients': typeof EmployerClientsRoute
   '/employer/company': typeof EmployerCompanyRoute
   '/employer/matches': typeof EmployerMatchesRoute
   '/employer/messages': typeof EmployerMessagesRoute
@@ -451,6 +458,7 @@ export interface FileRoutesByTo {
   '/companies/$slug': typeof CompaniesSlugRoute
   '/employer/billing': typeof EmployerBillingRoute
   '/employer/candidates': typeof EmployerCandidatesRoute
+  '/employer/clients': typeof EmployerClientsRoute
   '/employer/company': typeof EmployerCompanyRoute
   '/employer/matches': typeof EmployerMatchesRoute
   '/employer/messages': typeof EmployerMessagesRoute
@@ -511,6 +519,7 @@ export interface FileRoutesById {
   '/companies/$slug': typeof CompaniesSlugRoute
   '/employer/billing': typeof EmployerBillingRoute
   '/employer/candidates': typeof EmployerCandidatesRoute
+  '/employer/clients': typeof EmployerClientsRoute
   '/employer/company': typeof EmployerCompanyRoute
   '/employer/matches': typeof EmployerMatchesRoute
   '/employer/messages': typeof EmployerMessagesRoute
@@ -572,6 +581,7 @@ export interface FileRouteTypes {
     | '/companies/$slug'
     | '/employer/billing'
     | '/employer/candidates'
+    | '/employer/clients'
     | '/employer/company'
     | '/employer/matches'
     | '/employer/messages'
@@ -627,6 +637,7 @@ export interface FileRouteTypes {
     | '/companies/$slug'
     | '/employer/billing'
     | '/employer/candidates'
+    | '/employer/clients'
     | '/employer/company'
     | '/employer/matches'
     | '/employer/messages'
@@ -686,6 +697,7 @@ export interface FileRouteTypes {
     | '/companies/$slug'
     | '/employer/billing'
     | '/employer/candidates'
+    | '/employer/clients'
     | '/employer/company'
     | '/employer/matches'
     | '/employer/messages'
@@ -1030,6 +1042,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EmployerCandidatesRouteImport
       parentRoute: typeof EmployerRoute
     }
+    '/employer/clients': {
+      id: '/employer/clients'
+      path: '/clients'
+      fullPath: '/employer/clients'
+      preLoaderRoute: typeof EmployerClientsRouteImport
+      parentRoute: typeof EmployerRoute
+    }
     '/employer/company': {
       id: '/employer/company'
       path: '/company'
@@ -1201,6 +1220,7 @@ const CandidateRouteWithChildren = CandidateRoute._addFileChildren(
 interface EmployerRouteChildren {
   EmployerBillingRoute: typeof EmployerBillingRoute
   EmployerCandidatesRoute: typeof EmployerCandidatesRoute
+  EmployerClientsRoute: typeof EmployerClientsRoute
   EmployerCompanyRoute: typeof EmployerCompanyRoute
   EmployerMatchesRoute: typeof EmployerMatchesRoute
   EmployerMessagesRoute: typeof EmployerMessagesRoute
@@ -1215,6 +1235,7 @@ interface EmployerRouteChildren {
 const EmployerRouteChildren: EmployerRouteChildren = {
   EmployerBillingRoute: EmployerBillingRoute,
   EmployerCandidatesRoute: EmployerCandidatesRoute,
+  EmployerClientsRoute: EmployerClientsRoute,
   EmployerCompanyRoute: EmployerCompanyRoute,
   EmployerMatchesRoute: EmployerMatchesRoute,
   EmployerMessagesRoute: EmployerMessagesRoute,

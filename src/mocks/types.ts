@@ -115,17 +115,6 @@ export interface Message {
   read: boolean;
 }
 
-export interface Plan {
-  id: string;
-  name: string;
-  audience: "employer" | "candidate";
-  price: number;
-  interval: PlanInterval;
-  description: string;
-  features: string[];
-  job_post_limit: number | null;
-  recommended: boolean;
-}
 
 export interface Notification {
   id: string;
