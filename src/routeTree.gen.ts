@@ -35,6 +35,7 @@ import { Route as AdminFeaturedRouteImport } from './routes/admin.featured'
 import { Route as AdminJobsRouteImport } from './routes/admin.jobs'
 import { Route as AdminMarketsRouteImport } from './routes/admin.markets'
 import { Route as AdminMessagesRouteImport } from './routes/admin.messages'
+import { Route as AdminPrescreeningRouteImport } from './routes/admin.prescreening'
 import { Route as AdminPricingRouteImport } from './routes/admin.pricing'
 import { Route as AdminReportsRouteImport } from './routes/admin.reports'
 import { Route as AdminSensitiveRouteImport } from './routes/admin.sensitive'
@@ -61,8 +62,10 @@ import { Route as EmployerRecruitRouteImport } from './routes/employer.recruit'
 import { Route as EmployerTeamRouteImport } from './routes/employer.team'
 import { Route as JobsIndexRouteImport } from './routes/jobs.index'
 import { Route as JobsSlugRouteImport } from './routes/jobs.$slug'
+import { Route as CandidateInterviewJobIdRouteImport } from './routes/candidate.interview.$jobId'
 import { Route as EmployerJobsIndexRouteImport } from './routes/employer.jobs.index'
 import { Route as EmployerJobsNewRouteImport } from './routes/employer.jobs.new'
+import { Route as EmployerPrescreeningJobIdRouteImport } from './routes/employer.prescreening.$jobId'
 import { Route as EmployerReceiptInvoiceIdRouteImport } from './routes/employer.receipt.$invoiceId'
 import { Route as JobsLocationSlugRouteImport } from './routes/jobs.location.$slug'
 import { Route as JobsCategorySlugIndexRouteImport } from './routes/jobs.category.$slug.index'
@@ -198,6 +201,11 @@ const AdminMessagesRoute = AdminMessagesRouteImport.update({
   path: '/messages',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminPrescreeningRoute = AdminPrescreeningRouteImport.update({
+  id: '/prescreening',
+  path: '/prescreening',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminPricingRoute = AdminPricingRouteImport.update({
   id: '/pricing',
   path: '/pricing',
@@ -328,6 +336,11 @@ const JobsSlugRoute = JobsSlugRouteImport.update({
   path: '/$slug',
   getParentRoute: () => JobsRoute,
 } as any)
+const CandidateInterviewJobIdRoute = CandidateInterviewJobIdRouteImport.update({
+  id: '/interview/$jobId',
+  path: '/interview/$jobId',
+  getParentRoute: () => CandidateRoute,
+} as any)
 const EmployerJobsIndexRoute = EmployerJobsIndexRouteImport.update({
   id: '/jobs/',
   path: '/jobs/',
@@ -338,6 +351,12 @@ const EmployerJobsNewRoute = EmployerJobsNewRouteImport.update({
   path: '/jobs/new',
   getParentRoute: () => EmployerRoute,
 } as any)
+const EmployerPrescreeningJobIdRoute =
+  EmployerPrescreeningJobIdRouteImport.update({
+    id: '/prescreening/$jobId',
+    path: '/prescreening/$jobId',
+    getParentRoute: () => EmployerRoute,
+  } as any)
 const EmployerReceiptInvoiceIdRoute =
   EmployerReceiptInvoiceIdRouteImport.update({
     id: '/receipt/$invoiceId',
@@ -386,6 +405,7 @@ export interface FileRoutesByFullPath {
   '/admin/jobs': typeof AdminJobsRoute
   '/admin/markets': typeof AdminMarketsRoute
   '/admin/messages': typeof AdminMessagesRoute
+  '/admin/prescreening': typeof AdminPrescreeningRoute
   '/admin/pricing': typeof AdminPricingRoute
   '/admin/reports': typeof AdminReportsRoute
   '/admin/sensitive': typeof AdminSensitiveRoute
@@ -413,7 +433,9 @@ export interface FileRoutesByFullPath {
   '/candidate/': typeof CandidateIndexRoute
   '/employer/': typeof EmployerIndexRoute
   '/jobs/': typeof JobsIndexRoute
+  '/candidate/interview/$jobId': typeof CandidateInterviewJobIdRoute
   '/employer/jobs/new': typeof EmployerJobsNewRoute
+  '/employer/prescreening/$jobId': typeof EmployerPrescreeningJobIdRoute
   '/employer/receipt/$invoiceId': typeof EmployerReceiptInvoiceIdRoute
   '/jobs/location/$slug': typeof JobsLocationSlugRoute
   '/employer/jobs/': typeof EmployerJobsIndexRoute
@@ -442,6 +464,7 @@ export interface FileRoutesByTo {
   '/admin/jobs': typeof AdminJobsRoute
   '/admin/markets': typeof AdminMarketsRoute
   '/admin/messages': typeof AdminMessagesRoute
+  '/admin/prescreening': typeof AdminPrescreeningRoute
   '/admin/pricing': typeof AdminPricingRoute
   '/admin/reports': typeof AdminReportsRoute
   '/admin/sensitive': typeof AdminSensitiveRoute
@@ -469,7 +492,9 @@ export interface FileRoutesByTo {
   '/candidate': typeof CandidateIndexRoute
   '/employer': typeof EmployerIndexRoute
   '/jobs': typeof JobsIndexRoute
+  '/candidate/interview/$jobId': typeof CandidateInterviewJobIdRoute
   '/employer/jobs/new': typeof EmployerJobsNewRoute
+  '/employer/prescreening/$jobId': typeof EmployerPrescreeningJobIdRoute
   '/employer/receipt/$invoiceId': typeof EmployerReceiptInvoiceIdRoute
   '/jobs/location/$slug': typeof JobsLocationSlugRoute
   '/employer/jobs': typeof EmployerJobsIndexRoute
@@ -503,6 +528,7 @@ export interface FileRoutesById {
   '/admin/jobs': typeof AdminJobsRoute
   '/admin/markets': typeof AdminMarketsRoute
   '/admin/messages': typeof AdminMessagesRoute
+  '/admin/prescreening': typeof AdminPrescreeningRoute
   '/admin/pricing': typeof AdminPricingRoute
   '/admin/reports': typeof AdminReportsRoute
   '/admin/sensitive': typeof AdminSensitiveRoute
@@ -530,7 +556,9 @@ export interface FileRoutesById {
   '/candidate/': typeof CandidateIndexRoute
   '/employer/': typeof EmployerIndexRoute
   '/jobs/': typeof JobsIndexRoute
+  '/candidate/interview/$jobId': typeof CandidateInterviewJobIdRoute
   '/employer/jobs/new': typeof EmployerJobsNewRoute
+  '/employer/prescreening/$jobId': typeof EmployerPrescreeningJobIdRoute
   '/employer/receipt/$invoiceId': typeof EmployerReceiptInvoiceIdRoute
   '/jobs/location/$slug': typeof JobsLocationSlugRoute
   '/employer/jobs/': typeof EmployerJobsIndexRoute
@@ -565,6 +593,7 @@ export interface FileRouteTypes {
     | '/admin/jobs'
     | '/admin/markets'
     | '/admin/messages'
+    | '/admin/prescreening'
     | '/admin/pricing'
     | '/admin/reports'
     | '/admin/sensitive'
@@ -592,7 +621,9 @@ export interface FileRouteTypes {
     | '/candidate/'
     | '/employer/'
     | '/jobs/'
+    | '/candidate/interview/$jobId'
     | '/employer/jobs/new'
+    | '/employer/prescreening/$jobId'
     | '/employer/receipt/$invoiceId'
     | '/jobs/location/$slug'
     | '/employer/jobs/'
@@ -621,6 +652,7 @@ export interface FileRouteTypes {
     | '/admin/jobs'
     | '/admin/markets'
     | '/admin/messages'
+    | '/admin/prescreening'
     | '/admin/pricing'
     | '/admin/reports'
     | '/admin/sensitive'
@@ -648,7 +680,9 @@ export interface FileRouteTypes {
     | '/candidate'
     | '/employer'
     | '/jobs'
+    | '/candidate/interview/$jobId'
     | '/employer/jobs/new'
+    | '/employer/prescreening/$jobId'
     | '/employer/receipt/$invoiceId'
     | '/jobs/location/$slug'
     | '/employer/jobs'
@@ -681,6 +715,7 @@ export interface FileRouteTypes {
     | '/admin/jobs'
     | '/admin/markets'
     | '/admin/messages'
+    | '/admin/prescreening'
     | '/admin/pricing'
     | '/admin/reports'
     | '/admin/sensitive'
@@ -708,7 +743,9 @@ export interface FileRouteTypes {
     | '/candidate/'
     | '/employer/'
     | '/jobs/'
+    | '/candidate/interview/$jobId'
     | '/employer/jobs/new'
+    | '/employer/prescreening/$jobId'
     | '/employer/receipt/$invoiceId'
     | '/jobs/location/$slug'
     | '/employer/jobs/'
@@ -916,6 +953,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminMessagesRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/prescreening': {
+      id: '/admin/prescreening'
+      path: '/prescreening'
+      fullPath: '/admin/prescreening'
+      preLoaderRoute: typeof AdminPrescreeningRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/pricing': {
       id: '/admin/pricing'
       path: '/pricing'
@@ -1098,6 +1142,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof JobsSlugRouteImport
       parentRoute: typeof JobsRoute
     }
+    '/candidate/interview/$jobId': {
+      id: '/candidate/interview/$jobId'
+      path: '/interview/$jobId'
+      fullPath: '/candidate/interview/$jobId'
+      preLoaderRoute: typeof CandidateInterviewJobIdRouteImport
+      parentRoute: typeof CandidateRoute
+    }
     '/employer/jobs/': {
       id: '/employer/jobs/'
       path: '/jobs'
@@ -1110,6 +1161,13 @@ declare module '@tanstack/react-router' {
       path: '/jobs/new'
       fullPath: '/employer/jobs/new'
       preLoaderRoute: typeof EmployerJobsNewRouteImport
+      parentRoute: typeof EmployerRoute
+    }
+    '/employer/prescreening/$jobId': {
+      id: '/employer/prescreening/$jobId'
+      path: '/prescreening/$jobId'
+      fullPath: '/employer/prescreening/$jobId'
+      preLoaderRoute: typeof EmployerPrescreeningJobIdRouteImport
       parentRoute: typeof EmployerRoute
     }
     '/employer/receipt/$invoiceId': {
@@ -1157,6 +1215,7 @@ interface AdminRouteChildren {
   AdminJobsRoute: typeof AdminJobsRoute
   AdminMarketsRoute: typeof AdminMarketsRoute
   AdminMessagesRoute: typeof AdminMessagesRoute
+  AdminPrescreeningRoute: typeof AdminPrescreeningRoute
   AdminPricingRoute: typeof AdminPricingRoute
   AdminReportsRoute: typeof AdminReportsRoute
   AdminSensitiveRoute: typeof AdminSensitiveRoute
@@ -1178,6 +1237,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminJobsRoute: AdminJobsRoute,
   AdminMarketsRoute: AdminMarketsRoute,
   AdminMessagesRoute: AdminMessagesRoute,
+  AdminPrescreeningRoute: AdminPrescreeningRoute,
   AdminPricingRoute: AdminPricingRoute,
   AdminReportsRoute: AdminReportsRoute,
   AdminSensitiveRoute: AdminSensitiveRoute,
@@ -1198,6 +1258,7 @@ interface CandidateRouteChildren {
   CandidateSavedRoute: typeof CandidateSavedRoute
   CandidateWhatsappRoute: typeof CandidateWhatsappRoute
   CandidateIndexRoute: typeof CandidateIndexRoute
+  CandidateInterviewJobIdRoute: typeof CandidateInterviewJobIdRoute
 }
 
 const CandidateRouteChildren: CandidateRouteChildren = {
@@ -1211,6 +1272,7 @@ const CandidateRouteChildren: CandidateRouteChildren = {
   CandidateSavedRoute: CandidateSavedRoute,
   CandidateWhatsappRoute: CandidateWhatsappRoute,
   CandidateIndexRoute: CandidateIndexRoute,
+  CandidateInterviewJobIdRoute: CandidateInterviewJobIdRoute,
 }
 
 const CandidateRouteWithChildren = CandidateRoute._addFileChildren(
@@ -1228,6 +1290,7 @@ interface EmployerRouteChildren {
   EmployerTeamRoute: typeof EmployerTeamRoute
   EmployerIndexRoute: typeof EmployerIndexRoute
   EmployerJobsNewRoute: typeof EmployerJobsNewRoute
+  EmployerPrescreeningJobIdRoute: typeof EmployerPrescreeningJobIdRoute
   EmployerReceiptInvoiceIdRoute: typeof EmployerReceiptInvoiceIdRoute
   EmployerJobsIndexRoute: typeof EmployerJobsIndexRoute
 }
@@ -1243,6 +1306,7 @@ const EmployerRouteChildren: EmployerRouteChildren = {
   EmployerTeamRoute: EmployerTeamRoute,
   EmployerIndexRoute: EmployerIndexRoute,
   EmployerJobsNewRoute: EmployerJobsNewRoute,
+  EmployerPrescreeningJobIdRoute: EmployerPrescreeningJobIdRoute,
   EmployerReceiptInvoiceIdRoute: EmployerReceiptInvoiceIdRoute,
   EmployerJobsIndexRoute: EmployerJobsIndexRoute,
 }

@@ -91,3 +91,6 @@ P-089,Admin,WhatsApp status columns + filters,/admin/alerts,Functional,2026-10-1
 P-090,Employer,AI Recruit: criteria chips + found summary + review/select + outreach,/employer/recruit,Functional,2026-10-15,Mock pool of 24; keyword parsing
 P-091,Employer,Recruit replies in Messages with pipeline stages,/employer/messages,Functional,2026-10-15,Resets on reload
 P-092,Employer,Find candidates with AI Recruit from a job,/employer/jobs,Functional,2026-10-15,Job menu + applicants panel
+P-093,Employer,Prescreening setup + credits + review + compare,/employer/prescreening/$jobId,Functional,2026-10-15,Mock interviews; resets on reload
+P-094,Candidate,Step-by-step AI interview (voice/video),/candidate/interview/$jobId,Functional,2026-10-15,Real camera/mic preview; mock transcripts
+P-095,Admin,Prescreening settings + usage + interviews,/admin/prescreening,Functional,2026-10-15,Settings not saved
