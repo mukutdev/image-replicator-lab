@@ -292,7 +292,7 @@ function Home() {
             <Reveal className="flex flex-col gap-3">
               <div className="max-w-sm rounded-xl rounded-tl-none bg-wa-bubble p-3 text-[13px] leading-snug text-wa-text">
                 <p className="text-[11px] font-semibold text-wa-green">WhatsApp · JobsAnytime</p>
-                <p className="mt-1">🔔 New job match near you: <span className="font-semibold">Showroom Sales Associate</span> · Lakewood · <span className="nums">$20–24/hr</span></p>
+                <p className="mt-1">New job match near you: <span className="font-semibold">Showroom Sales Associate</span> · Lakewood · <span className="nums">$20–24/hr</span></p>
                 <p className="mt-1 font-semibold text-wa-link">View job</p>
               </div>
               <div className="rounded-xl bg-surface p-4 text-foreground">

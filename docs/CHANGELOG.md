@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-10-15 (home page refinements)
+- Home: stats block replaced by one trust line; "Jobs near you" location bar (search, Use my location, quick chips), remembered and used on Jobs page.
+- Featured jobs follow the chosen area (30-mile radius, "Featured nationwide" fill, 6 desktop / 4 mobile).
+- Compact three-line job card everywhere; Jobs page shows two columns on wide screens.
+- Match section is now a product demo (candidate ↔ job, top candidates, WhatsApp/email alert); Browse by location shows 4 popular areas.
+- Tighter mobile spacing on the home page.
+
 ## 2026-10-11 (job lifecycle, team, privacy, billing states)
 - Your jobs: Pending/Active/Paused/Closed/Expired badges, expiry dates and Renew; admin Pending approval filter + Reject.
 - New pages: employer Team, candidate Companies that contacted me, admin Candidate access, invoice receipt.
