@@ -8,8 +8,8 @@ import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { pageHead } from "@/lib/seo";
-import { PLAN_LIMITS } from "@/lib/plans-config";
-import { currentEmployer } from "@/mocks";
+import { findPlan, SEATS } from "@/config/plans";
+import { useAccount } from "@/lib/employer-account";
 
 export const Route = createFileRoute("/employer/team")({
   head: () => pageHead("Team", "Invite recruiters and manage who can use your company account."),
@@ -24,7 +24,9 @@ const initial: Member[] = [
 ];
 
 function TeamPage() {
-  const limit = PLAN_LIMITS[currentEmployer.plan as keyof typeof PLAN_LIMITS].seats;
+  const account = useAccount();
+  const limit = account.plan ? SEATS[account.plan.id] : SEATS.pack;
+  const planName = account.plan ? findPlan(account.plan.id).name : "Job packs";
   const [members, setMembers] = useState(initial);
   const [email, setEmail] = useState("");
   const [err, setErr] = useState("");
@@ -46,13 +48,13 @@ function TeamPage() {
       <section className="rounded-xl border border-border bg-surface p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="nums font-semibold text-ink">{members.length} of {limit} seats used</p>
-          <span className="text-sm text-muted-foreground">{currentEmployer.plan} plan</span>
+          <span className="text-sm text-muted-foreground">{planName}</span>
         </div>
         <Progress value={(members.length / limit) * 100} className="mt-3 h-2" />
         {full ? (
           <div className="mt-4 flex flex-col gap-3 rounded-lg border border-primary/40 bg-primary/5 p-4 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-sm text-ink">All seats are used. Upgrade your plan to add more team members.</p>
-            <Button asChild size="sm"><Link to="/employer/billing">Upgrade plan</Link></Button>
+            <p className="text-sm text-ink">All seats are used. Start or upgrade a monthly plan to add more team members.</p>
+            <Button asChild size="sm"><Link to="/pricing">See plans</Link></Button>
           </div>
         ) : (
           <div className="mt-4">

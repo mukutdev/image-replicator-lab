@@ -4,7 +4,6 @@ import type { ApplicationStatus, MatchTier } from "./types";
 export const currentEmployer = {
   company_name: "Lakewood Home Furnishings",
   contact_name: "Yosef Adler",
-  plan: "Basic",
   contacts_used: 8,
   contacts_limit: 10,
 };
@@ -211,32 +210,11 @@ export const campaignCandidates: { name: string; title: string; score: number; s
 ];
 
 /* ---------- Billing ---------- */
-export interface EmployerPlan {
-  id: string;
-  name: string;
-  price: number;
-  tagline: string;
-}
-export const employerPlans: EmployerPlan[] = [
-  { id: "basic", name: "Basic", price: 49, tagline: "For occasional hiring" },
-  { id: "pro", name: "Pro", price: 199, tagline: "For growing teams" },
-  { id: "recruit", name: "Recruit", price: 499, tagline: "AI recruits for you" },
-];
-export const planFeatures: { label: string; values: [string | boolean, string | boolean, string | boolean] }[] = [
-  { label: "Active job posts", values: ["2", "10", "Unlimited"] },
-  { label: "AI candidate matches", values: [true, true, true] },
-  { label: "Candidate contacts / month", values: ["10", "100", "Unlimited"] },
-  { label: "Resume database search", values: [true, true, true] },
-  { label: "See contact details", values: [false, true, true] },
-  { label: "Featured boosts / month", values: ["0", "2", "5"] },
-  { label: "AI outreach campaigns", values: [false, false, true] },
-  { label: "Dedicated hiring advisor", values: [false, false, true] },
-];
 export const invoices = [
-  { id: "INV-2026-009", date: "Sep 1, 2026", amount: 49, status: "Paid", plan: "Basic plan", period: "Sep 1 – Sep 30, 2026", regular: 49, saving: 0, card: "4242" },
-  { id: "INV-2026-008", date: "Aug 1, 2026", amount: 49, status: "Paid", plan: "Basic plan", period: "Aug 1 – Aug 31, 2026", regular: 49, saving: 0, card: "4242" },
-  { id: "INV-2026-007", date: "Jul 1, 2026", amount: 49, status: "Paid", plan: "Basic plan", period: "Jul 1 – Jul 31, 2026", regular: 49, saving: 0, card: "4242" },
-  { id: "INV-2026-006", date: "Jun 12, 2026", amount: 82, status: "Paid", plan: "JobsAnytime Recurring Plan", period: "Jun 12 – Jul 11, 2026", regular: 100, saving: 18, card: "4242" },
+  { id: "INV-2026-009", date: "Sep 18, 2026", amount: 125, status: "Paid", plan: "Job pack · 2 posts", period: "One-time", regular: 125, saving: 0, card: "4242" },
+  { id: "INV-2026-008", date: "Aug 2, 2026", amount: 75, status: "Paid", plan: "Job pack · 1 post", period: "One-time", regular: 75, saving: 0, card: "4242" },
+  { id: "INV-2026-007", date: "Jul 1, 2026", amount: 299, status: "Paid", plan: "Single Job Daily · Auto-renew", period: "Jul 1 – Jul 30, 2026", regular: 299, saving: 0, card: "4242" },
+  { id: "INV-2026-006", date: "Jun 12, 2026", amount: 225, status: "Paid", plan: "Job pack · 5 posts", period: "One-time", regular: 225, saving: 0, card: "4242" },
 ];
 
 /* ---------- Company profile ---------- */

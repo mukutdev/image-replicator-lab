@@ -89,8 +89,8 @@ function SearchPage() {
       {locked ? (
         <div className="flex flex-col gap-3 rounded-xl border border-featured/40 bg-featured/10 p-4 sm:flex-row sm:items-center">
           <Lock className="size-5 shrink-0 text-ink" />
-          <p className="flex-1 text-sm text-ink">You're on the <b>Basic</b> plan. Contact details are hidden. Upgrade to contact candidates directly.</p>
-          <Button asChild size="sm"><Link to="/employer/billing">Upgrade to contact</Link></Button>
+          <p className="flex-1 text-sm text-ink">Job packs don't include candidate search or contacting. Contact details are hidden. Start a monthly plan to contact candidates directly.</p>
+          <Button asChild size="sm"><Link to="/pricing">See monthly plans</Link></Button>
         </div>
       ) : null}
 
