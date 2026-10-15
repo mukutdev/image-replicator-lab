@@ -35,6 +35,8 @@ function ProfilePage() {
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const prefCats = usePreferredCategories();
+  /** Alert channels; sms stays false until SMS launches (field kept for later). */
+  const [channels, setChannels] = useState({ email: true, whatsapp: true, sms: false });
   const [modes, setModes] = useState(["On-site", "Hybrid"]);
   const [salMin, setSalMin] = useState("");
   const [salMax, setSalMax] = useState("");

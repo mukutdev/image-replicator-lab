@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-10-15
+- WhatsApp alerts: message-us-first activation (JOIN code, 3 steps, copy-code fallback)
+- WhatsApp preferences: categories, locations, instant/daily, Shabbos pause, pause 1 week, stop
+- Profile: Alert channels with verified phone; SMS coming soon
+- Admin alerts: WhatsApp status, opted-in, last alert, eligible, status filters
+
 ## 2026-10-15 (new pricing)
 - Old prices and plans removed ($100/$82, "Save 18%", $69 renew, Starter/Growth/Agency, Basic/Pro/Recruit); one plans list now holds every price.
 - New: job packs (1/$75, 2/$125, 5/$225) and monthly plans Single Job Daily ($325 flexible / $299 auto) and Recruiter ($475 / $425).
