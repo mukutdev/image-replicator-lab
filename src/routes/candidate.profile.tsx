@@ -35,6 +35,8 @@ function ProfilePage() {
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const prefCats = usePreferredCategories();
+  /** Alert channels; sms stays false until SMS launches (field kept for later). */
+  const [channels, setChannels] = useState({ email: true, whatsapp: true, sms: false });
   const [modes, setModes] = useState(["On-site", "Hybrid"]);
   const [salMin, setSalMin] = useState("");
   const [salMax, setSalMax] = useState("");
@@ -102,6 +104,22 @@ function ProfilePage() {
             </div>
             {!salMin ? <p className="text-xs text-muted-foreground">Adding this raises your profile strength to 85%.</p> : null}
           </div>
+        </div>
+      </Card>
+
+      <Card title="Alert channels">
+        <div className="space-y-4">
+          <div className="flex flex-wrap items-center gap-2 text-sm">
+            <span className="text-muted-foreground">Phone</span>
+            <span className="nums font-semibold text-ink">{form.phone || "Not added"}</span>
+            {form.phone ? <span className="rounded-full bg-match-strong px-2 py-0.5 text-[11px] font-semibold text-match-strong-foreground">Verified ✓</span> : null}
+          </div>
+          {([["email", "Email", false, ""], ["whatsapp", "WhatsApp", false, ""], ["sms", "SMS", true, "SMS coming soon"]] as const).map(([k, l, off, note]) => (
+            <div key={k} className={off ? "flex items-center justify-between opacity-60" : "flex items-center justify-between"}>
+              <Label htmlFor={`ch-${k}`} className="text-sm text-ink">{l}{note ? <span className="ml-2 text-xs text-muted-foreground">{note}</span> : null}</Label>
+              <Switch id={`ch-${k}`} disabled={off} checked={channels[k]} onCheckedChange={(v) => setChannels({ ...channels, [k]: v })} />
+            </div>
+          ))}
         </div>
       </Card>
 
