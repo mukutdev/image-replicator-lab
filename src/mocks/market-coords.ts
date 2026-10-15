@@ -1,0 +1,23 @@
+/** Approximate lat/lng per market (mock). */
+export const marketCoords: Record<string, [number, number]> = {
+  "Airmont, NY": [41.10, -74.12], "Atlanta, GA": [33.75, -84.39], "Aventura, FL": [25.96, -80.14], "Bala Cynwyd, PA": [40.01, -75.23],
+  "Baltimore, MD": [39.29, -76.61], "Belle Harbor, NY": [40.58, -73.85], "Boca Raton, FL": [26.37, -80.13], "Boro Park, NY": [40.63, -73.99],
+  "Brighton, MA": [42.35, -71.16], "Brookline, MA": [42.33, -71.12], "Catskills, NY": [41.70, -74.65], "Cedarhurst, NY": [40.62, -73.72],
+  "Chicago, IL": [41.88, -87.63], "Cincinnati, OH": [39.10, -84.51], "Cleveland Heights, OH": [41.52, -81.56], "Clifton, NJ": [40.86, -74.16],
+  "Dallas, TX": [32.78, -96.80], "Detroit, MI": [42.33, -83.05], "Elizabeth, NJ": [40.66, -74.21], "Far Rockaway, NY": [40.60, -73.75],
+  "Flatbush, NY": [40.64, -73.96], "Forest Hills, NY": [40.72, -73.84], "Fort Lauderdale, FL": [26.12, -80.14], "Fresh Meadows, NY": [40.73, -73.79],
+  "Great Neck, NY": [40.80, -73.73], "Henderson, NV": [36.04, -114.98], "Houston, TX": [29.76, -95.37], "Inwood, NY": [40.62, -73.75],
+  "Jackson, NJ": [40.10, -74.36], "Jacksonville, FL": [30.33, -81.66], "Kensington, Brooklyn": [40.64, -73.97], "Kew Garden Hills, NY": [40.73, -73.82],
+  "Kew Gardens, NY": [40.71, -73.83], "Lakewood, NJ": [40.10, -74.22], "Lawrence, NY": [40.62, -73.73], "Linden, NJ": [40.62, -74.24],
+  "Long Beach, NY": [40.59, -73.66], "Long Branch, NJ": [40.30, -73.99], "Los Angeles, CA": [34.05, -118.24], "Lower East Side, NY": [40.72, -73.99],
+  "Manhattan, NY": [40.78, -73.97], "Marine Park, Brooklyn": [40.61, -73.93], "Matawan, NJ": [40.41, -74.23], "Miami Beach, FL": [25.79, -80.13],
+  "Minneapolis, MN": [44.98, -93.27], "Monroe, NY": [41.33, -74.19], "Monroe Township, NJ": [40.33, -74.43], "Monsey, NY": [41.11, -74.07],
+  "Mountaindale, NY": [41.69, -74.53], "New Rochelle, NY": [40.91, -73.78], "New Square, NY": [41.14, -74.03], "North Miami Beach, FL": [25.93, -80.16],
+  "North Plainfield, NJ": [40.63, -74.43], "Norfolk, VA": [36.85, -76.29], "Passaic, NJ": [40.86, -74.13], "Peekskill, NY": [41.29, -73.92],
+  "Philadelphia, PA": [39.95, -75.17], "Plano, TX": [33.02, -96.70], "Pomona, NY": [41.17, -74.04], "Providence, RI": [41.82, -71.41],
+  "Rego Park, NY": [40.73, -73.86], "Rochester, NY": [43.16, -77.61], "Roslyn Heights, NY": [40.78, -73.64], "Savannah, GA": [32.08, -81.09],
+  "Scranton, PA": [41.41, -75.66], "Seagate, Brooklyn": [40.58, -74.01], "Seattle, WA": [47.61, -122.33], "South Fallsburg, NY": [41.72, -74.64],
+  "South Bend, IN": [41.68, -86.25], "Southfield, MI": [42.47, -83.22], "Spring Valley, NY": [41.11, -74.04], "St. Louis, MO": [38.63, -90.20],
+  "Staten Island, NY": [40.58, -74.15], "Toms River, NJ": [39.95, -74.20], "Union City, NJ": [40.78, -74.02], "Upper West Side, Manhattan": [40.79, -73.97],
+  "Waterbury, CT": [41.56, -73.05], "West Roxbury, MA": [42.28, -71.15], "Williamsburg, Brooklyn": [40.71, -73.96], "Woodmere, NY": [40.63, -73.71],
+};
