@@ -2,7 +2,7 @@ import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { ArrowLeft, CreditCard, Download } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { money } from "@/lib/pricing";
+import { money } from "@/config/plans";
 import { pageHead } from "@/lib/seo";
 import { currentEmployer, invoices } from "@/mocks";
 

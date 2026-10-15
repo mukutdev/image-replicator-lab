@@ -1,3 +1,4 @@
+import { MONTHLY_PLANS } from "@/config/plans";
 /** Mock data for the admin console. Deterministic so SSR and client match. */
 import { companies } from "./companies";
 import { jobs } from "./jobs";
@@ -27,12 +28,12 @@ export const adminCandidates: AdminCandidate[] = Array.from({ length: 46 }, (_, 
   };
 });
 
-export interface AdminEmployer { id: string; name: string; contact: string; location: string; plan: string; jobs: number; joined: string; verified: boolean; status: RowStatus }
+export interface AdminEmployer { id: string; name: string; contact: string; location: string; plan: string; agency: boolean; jobs: number; joined: string; verified: boolean; status: RowStatus }
 const extraCos = ["Monroe Auto Parts", "Passaic Dental Group", "Brooklyn Bagel Co.", "Williamsburg Print Shop", "Lakewood Home Furnishings", "Monsey Kosher Market", "Hudson Logistics", "Tri-State HVAC", "Ocean Pharmacy", "Crown Heights Tutors", "Five Towns Realty", "Garden State Movers", "Rockland Cabinetry", "Borough Park Optical"];
 export const adminEmployers: AdminEmployer[] = [...companies.map((c) => c.name), ...extraCos].map((name, i) => ({
   id: `emp_${String(i + 1).padStart(3, "0")}`, name,
   contact: `${pick(first, i + 4)} ${pick(last, i + 2)}`,
-  location: pick(towns, i * 2 + 1), plan: pick(["Basic", "Pro", "Recruit", "Basic", "Pro"], i),
+  location: pick(towns, i * 2 + 1), plan: pick(["Job packs", "Single Job Daily", "Recruiter plan", "Job packs", "Single Job Daily"], i), agency: i % 4 === 2,
   jobs: (i * 3) % 9, joined: day(i * 3), verified: i % 4 !== 1,
   status: i === 7 ? "flagged" : i === 12 ? "blocked" : i % 6 === 5 ? "pending" : "active",
 }));
@@ -61,10 +62,10 @@ export const adminApplications: AdminApplication[] = Array.from({ length: 52 }, 
 });
 
 export interface AdminSubscription { id: string; employer: string; plan: string; amount: number; interval: string; renews: string; status: RowStatus }
-const planPrice: Record<string, number> = { Basic: 49, Pro: 199, Recruit: 499 };
-export const adminSubscriptions: AdminSubscription[] = adminEmployers.map((e, i) => ({
-  id: `sub_${String(i + 1).padStart(3, "0")}`, employer: e.name, plan: e.plan, amount: planPrice[e.plan] ?? 0,
-  interval: i % 4 === 0 ? "Yearly" : "Monthly", renews: day(-(i * 2 + 5)),
+export const adminSubscriptions: AdminSubscription[] = adminEmployers.filter((e) => e.plan !== "Job packs").map((e, i) => ({
+  id: `sub_${String(i + 1).padStart(3, "0")}`, employer: e.name, plan: e.plan,
+  amount: MONTHLY_PLANS.find((p) => p.name === e.plan)!.prices[i % 3 === 0 ? "flexible" : "auto"],
+  interval: i % 3 === 0 ? "Flexible" : "Auto-renew", renews: day(-(i * 2 + 5)),
   status: i % 7 === 3 ? "pending" : i === 12 ? "blocked" : "active",
 }));
 
@@ -113,7 +114,7 @@ export const aiContent: AiItem[] = [
 export const reports = [
   { id: "r1", name: "Monthly marketplace summary", desc: "Signups, jobs, applications and revenue", period: "Sep 2026", updated: "Today" },
   { id: "r2", name: "Match quality", desc: "Share of Strong / Good / Potential matches that led to interviews", period: "Last 30 days", updated: "Today" },
-  { id: "r3", name: "Revenue by plan", desc: "MRR split by Basic, Pro, Recruit and boosts", period: "Q3 2026", updated: "Yesterday" },
+  { id: "r3", name: "Revenue by plan", desc: "Revenue split by job packs, Single Job Daily, Recruiter plan and boosts", period: "Q3 2026", updated: "Yesterday" },
   { id: "r4", name: "Alerts delivery", desc: "Email and WhatsApp sent, opened and clicked", period: "Last 7 days", updated: "Today" },
   { id: "r5", name: "Jobs by location", desc: "Active jobs per town across Jewish communities nationwide", period: "Sep 2026", updated: "2 days ago" },
 ];

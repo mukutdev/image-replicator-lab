@@ -16,6 +16,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { CandidateProfileSheet } from "@/components/jobsanytime/CandidateProfileSheet";
+import { AccountSummary } from "@/components/employer/AccountSummary";
 import { UpgradeDialog } from "@/components/jobsanytime/UpgradeDialog";
 import { contactLocked, detailsLocked, displayName } from "@/lib/employer-contact";
 import { MatchBadge, StatusPill } from "@/components/jobsanytime";
@@ -155,32 +156,7 @@ function EmployerDashboard() {
         </section>
 
         {/* Plan */}
-        <section className="h-fit rounded-xl border border-border bg-surface p-5">
-          <div className="flex items-center justify-between">
-            <p className="text-sm text-muted-foreground">Current plan</p>
-            <span className="rounded-full bg-muted px-3 py-1 text-xs font-semibold text-ink">{currentEmployer.plan}</span>
-          </div>
-          <div className="mt-4">
-            <div className="flex items-baseline justify-between text-sm">
-              <span className="text-foreground">Candidate contacts</span>
-              <span className="nums font-semibold text-ink">{currentEmployer.contacts_used} / {currentEmployer.contacts_limit}</span>
-            </div>
-            <div className="mt-2 h-2 overflow-hidden rounded-full bg-muted">
-              <div className="h-full rounded-full bg-featured" style={{ width: `${(currentEmployer.contacts_used / currentEmployer.contacts_limit) * 100}%` }} />
-            </div>
-          </div>
-          <div className="mt-5 rounded-lg bg-primary/5 p-4">
-            <p className="flex items-center gap-2 text-sm font-semibold text-ink"><Zap className="size-4 text-primary" aria-hidden />Unlock unlimited candidate contacts</p>
-            <ul className="mt-2 space-y-1 text-sm text-foreground">
-              {["Contact every match", "Priority AI ranking", "Featured job posts"].map((f) => (
-                <li key={f} className="flex items-center gap-2"><Check className="size-4 text-primary" aria-hidden />{f}</li>
-              ))}
-            </ul>
-            <Button asChild variant="outline" className="mt-4 w-full">
-              <Link to="/employer/billing">Upgrade plan</Link>
-            </Button>
-          </div>
-        </section>
+        <AccountSummary className="h-fit" />
       </div>
     </div>
   );

@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 import { pageHead } from "@/lib/seo";
@@ -14,7 +15,8 @@ import { currentEmployer } from "@/mocks";
 import { CategoryPicker, type CategoryValue } from "@/components/jobsanytime";
 import { categoryLabel, OTHER_SLUG, professionalTitle, suggestCategories } from "@/config/categories";
 import { reportOtherDescription } from "@/lib/category-admin";
-import { ADDONS } from "@/lib/plans-config";
+import { FEATURED_BOOST } from "@/config/plans";
+import { useAccount } from "@/lib/employer-account";
 import { PostingCheckout } from "@/components/employer/PostingCheckout";
 import { LocationField } from "@/components/employer/LocationField";
 
@@ -55,6 +57,10 @@ function NewJob() {
   const [otherDesc, setOtherDesc] = useState("");
   const [rawTitle, setRawTitle] = useState("");
   const navigate = useNavigate();
+  const account = useAccount();
+  const [hiringFor, setHiringFor] = useState("");
+  const [confidential, setConfidential] = useState(false);
+  const clientName = account.type === "agency" ? (confidential ? "Confidential client" : account.clients.find((c) => c.id === hiringFor)?.name ?? currentEmployer.company_name) : currentEmployer.company_name;
 
   const generate = () => {
     setLoading(true);
@@ -127,6 +133,16 @@ function NewJob() {
               <Input value={d.title} maxLength={120} onChange={(e) => set("title")(e.target.value)} />
               {rawTitle && rawTitle.trim().toLowerCase() !== d.title.toLowerCase() ? <span className="text-xs text-muted-foreground">AI suggested a professional, gender-neutral title. You can edit it.</span> : null}
             </Field>
+            {account.type === "agency" ? (
+              <Field label="Hiring for" className="sm:col-span-2">
+                <Select value={hiringFor} onValueChange={setHiringFor}>
+                  <SelectTrigger><SelectValue placeholder={account.clients.length ? "Choose a client" : "Add clients on the Clients page"} /></SelectTrigger>
+                  <SelectContent>{account.clients.map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}</SelectContent>
+                </Select>
+                <label className="mt-2 flex items-center gap-2 text-sm text-ink"><Checkbox checked={confidential} onCheckedChange={(v) => setConfidential(v === true)} />Keep client confidential</label>
+                {confidential ? <span className="text-xs text-muted-foreground">The job will show "Confidential client" instead of the name.</span> : null}
+              </Field>
+            ) : null}
             {aiPick ? (
               <div className="rounded-lg border border-primary/30 bg-primary/5 p-3 text-sm sm:col-span-2">
                 <p className="flex flex-wrap items-center gap-1.5 text-ink">
@@ -172,7 +188,7 @@ function NewJob() {
         <div className="grid gap-6 lg:grid-cols-[1fr_300px]">
           <article className="rounded-xl border border-border bg-surface p-5 sm:p-6">
             <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Public preview</p>
-            <p className="mt-4 text-sm font-medium text-muted-foreground">{currentEmployer.company_name}</p>
+            <p className="mt-4 text-sm font-medium text-muted-foreground">{clientName}</p>
             <h2 className="mt-1 flex flex-wrap items-center gap-2 text-2xl font-bold text-ink">
               {d.title}
               {boost ? <span className="inline-flex items-center gap-1 rounded-full bg-featured/15 px-2 py-0.5 text-xs font-semibold text-ink"><Star className="size-3 fill-featured text-featured" />Featured</span> : null}
@@ -195,7 +211,7 @@ function NewJob() {
               <Rocket className="size-6 text-featured" />
               <h3 className="mt-3 font-semibold text-ink">Boost this job</h3>
               <p className="mt-1 text-sm text-muted-foreground">Featured at the top of search and sent to Strong matches on WhatsApp. Up to 3× more applicants.</p>
-              <p className="nums mt-3 text-lg font-bold text-ink">${ADDONS.featuredJob.price} <span className="text-sm font-normal text-muted-foreground">/ {ADDONS.featuredJob.days} days</span></p>
+              <p className="nums mt-3 text-lg font-bold text-ink">${FEATURED_BOOST.price} <span className="text-sm font-normal text-muted-foreground">/ {FEATURED_BOOST.days} days</span></p>
               <Button variant="outline" className="mt-3 w-full" onClick={() => setBoost(!boost)}>{boost ? <><Check className="size-4" />Boost added</> : "Add boost"}</Button>
             </div>
             <Button size="lg" className="w-full" onClick={() => setStep(3)}>Continue to publish</Button>
@@ -206,9 +222,9 @@ function NewJob() {
 
       {step === 3 ? (
         <PostingCheckout
-          boostPrice={boost ? ADDONS.featuredJob.price : null}
+          boost={boost}
           onBack={() => setStep(2)}
-          onPay={(plan) => { toast.success(plan === "recurring" ? "Job published on the Recurring Plan" : "Job published for 30 days"); void navigate({ to: "/employer/jobs" }); }}
+          onDone={(msg) => { toast.success(msg); void navigate({ to: "/employer/jobs" }); }}
         />
       ) : null}
     </div>

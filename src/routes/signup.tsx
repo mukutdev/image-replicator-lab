@@ -6,6 +6,7 @@ import { AuthField, AuthLayout, emailOk, GoogleButton, OrDivider } from "@/compo
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { pageHead } from "@/lib/seo";
+import { setEmployerType, type EmployerType } from "@/lib/employer-account";
 
 export const Route = createFileRoute("/signup")({
   head: () => pageHead("Create your account", "Join JobsAnytime to find work or hire across Jewish communities nationwide."),
@@ -31,6 +32,7 @@ const roles = [
 function SignupPage() {
   const [role, setRole] = useState<Role | null>(null);
   const [step, setStep] = useState<0 | 1>(0);
+  const [etype, setEtype] = useState<EmployerType>("company");
   const [f, setF] = useState({ name: "", email: "", pw: "" });
   const [err, setErr] = useState<Partial<Record<keyof typeof f, string>>>({});
 
@@ -42,7 +44,7 @@ function SignupPage() {
     else if (!emailOk(f.email)) n.email = "That doesn't look like a valid email";
     if (f.pw.length < 8) n.pw = "Use at least 8 characters";
     setErr(n);
-    if (!Object.keys(n).length) toast("Sign up will work once accounts are connected");
+    if (!Object.keys(n).length) { if (role === "employer") setEmployerType(etype); toast("Sign up will work once accounts are connected"); }
   };
 
   return (
@@ -115,6 +117,17 @@ function SignupPage() {
             <OrDivider />
           </div>
           <form onSubmit={submit} noValidate className="space-y-4">
+            {role === "employer" ? (
+              <fieldset className="space-y-2">
+                <legend className="text-sm font-medium text-ink">Are you hiring for your own company, or for clients (recruiting agency)?</legend>
+                <div className="grid gap-2 sm:grid-cols-2">
+                  {([["company", "My own company"], ["agency", "Clients (recruiting agency)"]] as const).map(([v, l]) => (
+                    <button key={v} type="button" role="radio" aria-checked={etype === v} onClick={() => setEtype(v)}
+                      className={cn("rounded-lg border px-3 py-2.5 text-left text-sm font-medium", etype === v ? "border-primary bg-primary/5 text-ink" : "border-border text-muted-foreground")}>{l}</button>
+                  ))}
+                </div>
+              </fieldset>
+            ) : null}
             <AuthField
               id="name"
               label="Full name"

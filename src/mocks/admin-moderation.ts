@@ -12,7 +12,7 @@ export const attentionItems: AttentionItem[] = [
   { id: "at5", type: "Flagged messages", title: "Hudson Logistics → Sarah L.", reason: "Off-platform payment request", when: "1 hr ago", to: "/admin/messages" },
   { id: "at6", type: "Sensitive information detected", title: "Message from Moshe K.", reason: "Looks like a Social Security number", when: "25 min ago", to: "/admin/sensitive" },
   { id: "at7", type: "Sensitive information detected", title: "Resume · Dina Klein", reason: "Looks like a bank account number", when: "2 hr ago", to: "/admin/sensitive" },
-  { id: "at8", type: "Failed payments", title: "Brick Auto Group · Pro plan", reason: "Card declined · $199", when: "This morning", to: "/admin/subscriptions" },
+  { id: "at8", type: "Failed payments", title: "Brick Auto Group · Recruiter plan", reason: "Card declined · $425", when: "This morning", to: "/admin/subscriptions" },
 ];
 
 export type ReportStatus = "open" | "dismissed" | "warned" | "suspended" | "removed";

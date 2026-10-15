@@ -19,6 +19,7 @@ import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as JobsRouteImport } from './routes/jobs'
 import { Route as LocationsRouteImport } from './routes/locations'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as SignupRouteImport } from './routes/signup'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminAiContentRouteImport } from './routes/admin.ai-content'
@@ -52,6 +53,7 @@ import { Route as CompaniesSlugRouteImport } from './routes/companies.$slug'
 import { Route as EmployerIndexRouteImport } from './routes/employer.index'
 import { Route as EmployerBillingRouteImport } from './routes/employer.billing'
 import { Route as EmployerCandidatesRouteImport } from './routes/employer.candidates'
+import { Route as EmployerClientsRouteImport } from './routes/employer.clients'
 import { Route as EmployerCompanyRouteImport } from './routes/employer.company'
 import { Route as EmployerMatchesRouteImport } from './routes/employer.matches'
 import { Route as EmployerMessagesRouteImport } from './routes/employer.messages'
@@ -114,6 +116,11 @@ const LocationsRoute = LocationsRouteImport.update({
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PricingRoute = PricingRouteImport.update({
+  id: '/pricing',
+  path: '/pricing',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SignupRoute = SignupRouteImport.update({
@@ -281,6 +288,11 @@ const EmployerCandidatesRoute = EmployerCandidatesRouteImport.update({
   path: '/candidates',
   getParentRoute: () => EmployerRoute,
 } as any)
+const EmployerClientsRoute = EmployerClientsRouteImport.update({
+  id: '/clients',
+  path: '/clients',
+  getParentRoute: () => EmployerRoute,
+} as any)
 const EmployerCompanyRoute = EmployerCompanyRouteImport.update({
   id: '/company',
   path: '/company',
@@ -359,6 +371,7 @@ export interface FileRoutesByFullPath {
   '/jobs': typeof JobsRouteWithChildren
   '/locations': typeof LocationsRoute
   '/login': typeof LoginRoute
+  '/pricing': typeof PricingRoute
   '/signup': typeof SignupRoute
   '/admin/ai-content': typeof AdminAiContentRoute
   '/admin/alerts': typeof AdminAlertsRoute
@@ -389,6 +402,7 @@ export interface FileRoutesByFullPath {
   '/companies/$slug': typeof CompaniesSlugRoute
   '/employer/billing': typeof EmployerBillingRoute
   '/employer/candidates': typeof EmployerCandidatesRoute
+  '/employer/clients': typeof EmployerClientsRoute
   '/employer/company': typeof EmployerCompanyRoute
   '/employer/matches': typeof EmployerMatchesRoute
   '/employer/messages': typeof EmployerMessagesRoute
@@ -413,6 +427,7 @@ export interface FileRoutesByTo {
   '/forgot-password': typeof ForgotPasswordRoute
   '/locations': typeof LocationsRoute
   '/login': typeof LoginRoute
+  '/pricing': typeof PricingRoute
   '/signup': typeof SignupRoute
   '/admin/ai-content': typeof AdminAiContentRoute
   '/admin/alerts': typeof AdminAlertsRoute
@@ -443,6 +458,7 @@ export interface FileRoutesByTo {
   '/companies/$slug': typeof CompaniesSlugRoute
   '/employer/billing': typeof EmployerBillingRoute
   '/employer/candidates': typeof EmployerCandidatesRoute
+  '/employer/clients': typeof EmployerClientsRoute
   '/employer/company': typeof EmployerCompanyRoute
   '/employer/matches': typeof EmployerMatchesRoute
   '/employer/messages': typeof EmployerMessagesRoute
@@ -472,6 +488,7 @@ export interface FileRoutesById {
   '/jobs': typeof JobsRouteWithChildren
   '/locations': typeof LocationsRoute
   '/login': typeof LoginRoute
+  '/pricing': typeof PricingRoute
   '/signup': typeof SignupRoute
   '/admin/ai-content': typeof AdminAiContentRoute
   '/admin/alerts': typeof AdminAlertsRoute
@@ -502,6 +519,7 @@ export interface FileRoutesById {
   '/companies/$slug': typeof CompaniesSlugRoute
   '/employer/billing': typeof EmployerBillingRoute
   '/employer/candidates': typeof EmployerCandidatesRoute
+  '/employer/clients': typeof EmployerClientsRoute
   '/employer/company': typeof EmployerCompanyRoute
   '/employer/matches': typeof EmployerMatchesRoute
   '/employer/messages': typeof EmployerMessagesRoute
@@ -532,6 +550,7 @@ export interface FileRouteTypes {
     | '/jobs'
     | '/locations'
     | '/login'
+    | '/pricing'
     | '/signup'
     | '/admin/ai-content'
     | '/admin/alerts'
@@ -562,6 +581,7 @@ export interface FileRouteTypes {
     | '/companies/$slug'
     | '/employer/billing'
     | '/employer/candidates'
+    | '/employer/clients'
     | '/employer/company'
     | '/employer/matches'
     | '/employer/messages'
@@ -586,6 +606,7 @@ export interface FileRouteTypes {
     | '/forgot-password'
     | '/locations'
     | '/login'
+    | '/pricing'
     | '/signup'
     | '/admin/ai-content'
     | '/admin/alerts'
@@ -616,6 +637,7 @@ export interface FileRouteTypes {
     | '/companies/$slug'
     | '/employer/billing'
     | '/employer/candidates'
+    | '/employer/clients'
     | '/employer/company'
     | '/employer/matches'
     | '/employer/messages'
@@ -644,6 +666,7 @@ export interface FileRouteTypes {
     | '/jobs'
     | '/locations'
     | '/login'
+    | '/pricing'
     | '/signup'
     | '/admin/ai-content'
     | '/admin/alerts'
@@ -674,6 +697,7 @@ export interface FileRouteTypes {
     | '/companies/$slug'
     | '/employer/billing'
     | '/employer/candidates'
+    | '/employer/clients'
     | '/employer/company'
     | '/employer/matches'
     | '/employer/messages'
@@ -703,6 +727,7 @@ export interface RootRouteChildren {
   JobsRoute: typeof JobsRouteWithChildren
   LocationsRoute: typeof LocationsRoute
   LoginRoute: typeof LoginRoute
+  PricingRoute: typeof PricingRoute
   SignupRoute: typeof SignupRoute
   CompaniesSlugRoute: typeof CompaniesSlugRoute
 }
@@ -777,6 +802,13 @@ declare module '@tanstack/react-router' {
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pricing': {
+      id: '/pricing'
+      path: '/pricing'
+      fullPath: '/pricing'
+      preLoaderRoute: typeof PricingRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/signup': {
@@ -1010,6 +1042,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EmployerCandidatesRouteImport
       parentRoute: typeof EmployerRoute
     }
+    '/employer/clients': {
+      id: '/employer/clients'
+      path: '/clients'
+      fullPath: '/employer/clients'
+      preLoaderRoute: typeof EmployerClientsRouteImport
+      parentRoute: typeof EmployerRoute
+    }
     '/employer/company': {
       id: '/employer/company'
       path: '/company'
@@ -1181,6 +1220,7 @@ const CandidateRouteWithChildren = CandidateRoute._addFileChildren(
 interface EmployerRouteChildren {
   EmployerBillingRoute: typeof EmployerBillingRoute
   EmployerCandidatesRoute: typeof EmployerCandidatesRoute
+  EmployerClientsRoute: typeof EmployerClientsRoute
   EmployerCompanyRoute: typeof EmployerCompanyRoute
   EmployerMatchesRoute: typeof EmployerMatchesRoute
   EmployerMessagesRoute: typeof EmployerMessagesRoute
@@ -1195,6 +1235,7 @@ interface EmployerRouteChildren {
 const EmployerRouteChildren: EmployerRouteChildren = {
   EmployerBillingRoute: EmployerBillingRoute,
   EmployerCandidatesRoute: EmployerCandidatesRoute,
+  EmployerClientsRoute: EmployerClientsRoute,
   EmployerCompanyRoute: EmployerCompanyRoute,
   EmployerMatchesRoute: EmployerMatchesRoute,
   EmployerMessagesRoute: EmployerMessagesRoute,
@@ -1239,6 +1280,7 @@ const rootRouteChildren: RootRouteChildren = {
   JobsRoute: JobsRouteWithChildren,
   LocationsRoute: LocationsRoute,
   LoginRoute: LoginRoute,
+  PricingRoute: PricingRoute,
   SignupRoute: SignupRoute,
   CompaniesSlugRoute: CompaniesSlugRoute,
 }

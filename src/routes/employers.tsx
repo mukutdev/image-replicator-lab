@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { PublicLayout } from "@/components/layout/PublicLayout";
 import { PageHeader, StatTile } from "@/components/jobsanytime";
 import { Button } from "@/components/ui/button";
-import { plans } from "@/mocks";
+import { PricingSections } from "@/components/pricing/PricingSections";
 
 export const Route = createFileRoute("/employers")({
   head: () => ({
@@ -23,8 +23,6 @@ export const Route = createFileRoute("/employers")({
 });
 
 function EmployersPage() {
-  const employerPlans = plans.filter((p) => p.audience === "employer");
-
   return (
     <PublicLayout>
       <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
@@ -45,37 +43,11 @@ function EmployersPage() {
           <StatTile label="Employers hiring" value="380" />
         </div>
 
-        <h2 className="mt-12 text-lg font-semibold">Plans</h2>
-        <div className="mt-4 grid gap-4 md:grid-cols-3">
-          {employerPlans.map((plan) => (
-            <div
-              key={plan.id}
-              className="rounded-xl border border-border bg-surface p-6 transition-shadow hover:shadow-card-hover"
-            >
-              {plan.recommended ? (
-                <span className="inline-flex rounded-full bg-featured/20 px-3 py-1 text-xs font-semibold text-ink">
-                  Most popular
-                </span>
-              ) : null}
-              <h3 className="mt-2 text-lg font-semibold">{plan.name}</h3>
-              <p className="nums mt-1 text-xl font-bold text-ink">
-                ${plan.price}
-                <span className="text-sm font-medium text-muted-foreground">/{plan.interval}</span>
-              </p>
-              <p className="mt-2 text-sm text-muted-foreground">{plan.description}</p>
-              <ul className="mt-4 space-y-2 text-sm">
-                {plan.features.map((f) => (
-                  <li key={f} className="flex gap-2">
-                    <span className="text-primary" aria-hidden>
-                      •
-                    </span>
-                    {f}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
+        <div className="mt-12 flex flex-wrap items-baseline justify-between gap-2">
+          <h2 className="text-xl font-bold text-ink">Pricing</h2>
+          <Link to="/pricing" className="text-sm font-semibold text-primary hover:underline">Full pricing and FAQ</Link>
         </div>
+        <div className="mt-4"><PricingSections /></div>
       </div>
     </PublicLayout>
   );
