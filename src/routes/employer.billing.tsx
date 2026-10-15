@@ -61,7 +61,7 @@ function BillingPage() {
           <h2 className="text-lg font-semibold text-ink">Monthly plans</h2>
           <BillingToggle value={billing} onChange={setBilling} />
         </div>
-        <MonthlyCards billing={billing} selected={a.plan?.id} action={(id) => (
+        <MonthlyCards billing={billing} selected={a.plan?.id ?? null} action={(id) => (
           <Button className="w-full" variant={a.plan?.id === id ? "outline" : "default"} disabled={a.plan?.id === id && a.plan.billing === billing}
             onClick={() => { startPlan(id, billing); toast.success(`${findPlan(id).name} started (demo, no charge)`); }}>
             {a.plan?.id === id && a.plan.billing === billing ? "Your plan" : `Start ${findPlan(id).name}`}
