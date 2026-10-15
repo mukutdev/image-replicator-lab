@@ -1,4 +1,6 @@
 import type { JobMatch } from "./types";
+import { jobs } from "./jobs";
+import { categorySignal } from "@/lib/candidate-prefs";
 
 export const jobMatches: JobMatch[] = [
   {
@@ -151,8 +153,13 @@ export const jobMatches: JobMatch[] = [
   },
 ];
 
+/** Category is one matching signal: a preferred-category hit adds a reason. */
 export const matchesForCandidate = (candidateId: string) =>
-  jobMatches.filter((m) => m.candidate_id === candidateId);
+  jobMatches.filter((m) => m.candidate_id === candidateId).map((m) => {
+    const job = jobs.find((j) => j.id === m.job_id);
+    const sig = job ? categorySignal(job) : null;
+    return sig?.reason && !m.reasons.includes(sig.reason) ? { ...m, reasons: [sig.reason, ...m.reasons] } : m;
+  });
 export const matchesForJob = (jobId: string) => jobMatches.filter((m) => m.job_id === jobId);
 export const matchForJobCandidate = (jobId: string, candidateId: string) =>
   jobMatches.find((m) => m.job_id === jobId && m.candidate_id === candidateId);

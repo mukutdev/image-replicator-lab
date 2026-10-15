@@ -10,7 +10,10 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 import { pageHead } from "@/lib/seo";
-import { currentEmployer, jobCategories } from "@/mocks";
+import { currentEmployer } from "@/mocks";
+import { CategoryPicker, type CategoryValue } from "@/components/jobsanytime";
+import { categoryLabel, OTHER_SLUG, professionalTitle, suggestCategories } from "@/config/categories";
+import { reportOtherDescription } from "@/lib/category-admin";
 import { ADDONS } from "@/lib/plans-config";
 import { PostingCheckout } from "@/components/employer/PostingCheckout";
 import { LocationField } from "@/components/employer/LocationField";
@@ -28,7 +31,7 @@ interface Draft {
 
 const sample: Draft = {
   title: "Showroom Sales Associate",
-  category: jobCategories[0] ?? "Retail",
+  category: "",
   location: "Lakewood, NJ",
   min: "48000", max: "60000",
   job_type: "Full-time", work_mode: "On-site",
@@ -46,11 +49,27 @@ function NewJob() {
   const [loading, setLoading] = useState(false);
   const [d, setD] = useState<Draft>(sample);
   const [boost, setBoost] = useState(false);
+  const [cat, setCat] = useState<CategoryValue | undefined>();
+  const [alts, setAlts] = useState<CategoryValue[]>([]);
+  const [aiPick, setAiPick] = useState<CategoryValue | undefined>();
+  const [otherDesc, setOtherDesc] = useState("");
+  const [rawTitle, setRawTitle] = useState("");
   const navigate = useNavigate();
 
   const generate = () => {
     setLoading(true);
-    setTimeout(() => { setLoading(false); setStep(1); }, 1800);
+    setTimeout(() => {
+      // Mock AI: keyword match on title + description. The real AI replaces this later.
+      const firstLine = prompt.split(/[.,\n]/)[0] ?? "";
+      const titleGuess = /sales ?(lady|girl|man|woman|person)|salesperson|showroom/i.test(prompt) ? "Showroom Sales Associate" : professionalTitle(firstLine.replace(/^(need|looking for|hiring)\s+(a|an)?\s*/i, "").slice(0, 60));
+      setRawTitle(firstLine);
+      const hits = suggestCategories(titleGuess, prompt);
+      const toV = (h: (typeof hits)[number]) => ({ category: h.category.slug, sub: h.sub?.slug });
+      const top = hits[0] ? toV(hits[0]) : undefined;
+      setD((x) => ({ ...x, title: titleGuess || x.title }));
+      setCat(top); setAiPick(top); setAlts(hits.slice(1, 3).map(toV));
+      setLoading(false); setStep(1);
+    }, 1800);
   };
   const set = (k: keyof Draft) => (v: string) => setD({ ...d, [k]: v });
 
@@ -104,13 +123,39 @@ function NewJob() {
         <section className="space-y-5 rounded-xl border border-border bg-surface p-5 sm:p-6">
           <p className="flex items-center gap-2 rounded-lg bg-primary/5 px-3 py-2 text-sm text-ink"><Sparkles className="size-4 text-primary" />Generated from your description. Edit anything below.</p>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Job title" className="sm:col-span-2"><Input value={d.title} maxLength={120} onChange={(e) => set("title")(e.target.value)} /></Field>
-            <Field label="Category"><Pick value={d.category} options={jobCategories} onChange={set("category")} /></Field>
+            <Field label="Job title" className="sm:col-span-2">
+              <Input value={d.title} maxLength={120} onChange={(e) => set("title")(e.target.value)} />
+              {rawTitle && rawTitle.trim().toLowerCase() !== d.title.toLowerCase() ? <span className="text-xs text-muted-foreground">AI suggested a professional, gender-neutral title. You can edit it.</span> : null}
+            </Field>
+            {aiPick ? (
+              <div className="rounded-lg border border-primary/30 bg-primary/5 p-3 text-sm sm:col-span-2">
+                <p className="flex flex-wrap items-center gap-1.5 text-ink">
+                  <Sparkles className="size-4 text-primary" aria-hidden />AI suggested: <span className="font-semibold">{categoryLabel(aiPick.category, aiPick.sub)}</span>
+                  <span className="text-muted-foreground">·</span>
+                  <button type="button" className="font-medium text-primary hover:underline" onClick={() => document.getElementById("job-category")?.click()}>Change</button>
+                </p>
+                {alts.length ? (
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    <span className="text-xs text-muted-foreground">Or:</span>
+                    {alts.map((a) => (
+                      <button key={a.category + a.sub} type="button" onClick={() => setCat(a)} className={cn("rounded-full border px-2.5 py-0.5 text-xs", cat?.sub === a.sub && cat?.category === a.category ? "border-primary bg-primary/10 text-ink" : "border-border bg-surface text-ink hover:border-primary")}>{categoryLabel(a.category, a.sub)}</button>
+                    ))}
+                  </div>
+                ) : null}
+              </div>
+            ) : null}
+            <Field label="Category (required) › Subcategory (recommended)" className="sm:col-span-2">
+              <CategoryPicker id="job-category" value={cat} onChange={setCat} />
+              {cat && !cat.sub ? <span className="text-xs text-muted-foreground">Adding a subcategory helps the right people find this job.</span> : null}
+            </Field>
+            {cat?.category === OTHER_SLUG ? (
+              <Field label="Describe the job type" className="sm:col-span-2"><Input value={otherDesc} maxLength={80} placeholder="e.g. Sukkah builder" onChange={(e) => setOtherDesc(e.target.value)} /></Field>
+            ) : null}
             <LocationField value={d.location} onChange={set("location")} />
             <Field label="Salary min ($/yr)"><Input inputMode="numeric" className="nums" value={d.min} onChange={(e) => set("min")(e.target.value.replace(/\D/g, ""))} /></Field>
             <Field label="Salary max ($/yr)"><Input inputMode="numeric" className="nums" value={d.max} onChange={(e) => set("max")(e.target.value.replace(/\D/g, ""))} /></Field>
-            <Field label="Job type"><Pick value={d.job_type} options={["Full-time", "Part-time", "Contract", "Temporary"]} onChange={set("job_type")} /></Field>
-            <Field label="Work mode"><Pick value={d.work_mode} options={["On-site", "Hybrid", "Remote"]} onChange={set("work_mode")} /></Field>
+            <Field label="Employment type"><Pick value={d.job_type} options={["Full-time", "Part-time", "Temporary", "Contract", "Internship"]} onChange={set("job_type")} /></Field>
+            <Field label="Work arrangement"><Pick value={d.work_mode} options={["On-site", "Hybrid", "Remote"]} onChange={set("work_mode")} /></Field>
           </div>
           <Field label="Description"><Textarea rows={4} maxLength={3000} value={d.description} onChange={(e) => set("description")(e.target.value)} /></Field>
           <Field label="Responsibilities (one per line)"><Textarea rows={4} value={d.responsibilities} onChange={(e) => set("responsibilities")(e.target.value)} /></Field>
@@ -118,7 +163,7 @@ function NewJob() {
           <Field label="Benefits (one per line)"><Textarea rows={4} value={d.benefits} onChange={(e) => set("benefits")(e.target.value)} /></Field>
           <div className="flex justify-between">
             <Button variant="outline" onClick={() => setStep(0)}>Back</Button>
-            <Button onClick={() => setStep(2)}>Preview job</Button>
+            <Button disabled={!cat || (cat.category === OTHER_SLUG && !otherDesc.trim())} onClick={() => { if (cat?.category === OTHER_SLUG) reportOtherDescription(otherDesc); setStep(2); }}>Preview job</Button>
           </div>
         </section>
       ) : null}

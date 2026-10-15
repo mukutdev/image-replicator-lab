@@ -6,23 +6,16 @@ import { FEATURED_MAX, FEATURED_MAX_MOBILE, NEARBY_RADIUS_MILES, POPULAR_AREAS, 
 import {
   ArrowRight,
   BadgeCheck,
-  Briefcase,
-  Calculator,
-  ClipboardList,
-  GraduationCap,
-  HeartPulse,
-  Laptop,
   MapPin,
   MessageCircle,
   Search,
   Send,
-  ShoppingBag,
   Sparkles,
   Star,
-  Truck,
   Check,
   LocateFixed,
 } from "lucide-react";
+import { popularCategories } from "@/config/categories";
 import { PublicLayout } from "@/components/layout/PublicLayout";
 import { Button } from "@/components/ui/button";
 import { CompanyLogo, JobCard, MatchBadge } from "@/components/jobsanytime";
@@ -57,16 +50,6 @@ export const Route = createFileRoute("/")({
 
 const popular = ["Sales", "Office Admin", "Driver", "Bookkeeper", "Warehouse", "Remote"];
 
-const categories = [
-  { name: "Sales", icon: ShoppingBag },
-  { name: "Administration", icon: ClipboardList },
-  { name: "Logistics", icon: Truck },
-  { name: "Finance", icon: Calculator },
-  { name: "Healthcare", icon: HeartPulse },
-  { name: "Education", icon: GraduationCap },
-  { name: "Technology", icon: Laptop },
-  { name: "Operations", icon: Briefcase },
-];
 
 
 const testimonials = [
@@ -311,24 +294,28 @@ function Home() {
         <div className="mx-auto max-w-7xl">
           <div className="text-center">
             <h2 className="text-2xl font-bold leading-tight text-ink sm:text-[2.5rem]">
-              Browse by category
+              Popular categories
             </h2>
             <p className="mt-2 text-muted-foreground">Pick a field and see every open role in it.</p>
           </div>
           <div className="mt-5 grid grid-cols-2 gap-3 md:mt-10 md:grid-cols-4 md:gap-4">
-            {categories.map((c) => (
+            {popularCategories().map((c) => (
               <Link
-                key={c.name}
-                to="/jobs"
+                key={c.slug}
+                to="/jobs/category/$slug"
+                params={{ slug: c.slug }}
                 className="group flex flex-col items-center rounded-2xl border border-border bg-background p-6 text-center transition-all hover:-translate-y-1 hover:border-primary/30 hover:bg-surface hover:shadow-card-hover"
               >
                 <span className="flex size-14 items-center justify-center rounded-2xl bg-surface text-primary shadow-sm transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
                   <c.icon className="size-6" aria-hidden />
                 </span>
                 <p className="mt-4 font-semibold text-ink">{c.name}</p>
-                <p className="nums mt-1 text-sm text-muted-foreground">{countBy("category", c.name)} open jobs</p>
+                <p className="nums mt-1 text-sm text-muted-foreground">{countBy("category", c.slug)} open jobs</p>
               </Link>
             ))}
+          </div>
+          <div className="mt-6 text-center">
+            <Link to="/categories" className="inline-flex items-center gap-1 text-sm font-semibold text-primary hover:text-primary-hover">View all categories<ArrowRight className="size-4" aria-hidden /></Link>
           </div>
 
           <div className="mt-10 text-center md:mt-24">

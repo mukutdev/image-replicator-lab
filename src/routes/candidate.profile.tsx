@@ -10,7 +10,10 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { pageHead } from "@/lib/seo";
-import { alertCategories, currentCandidate } from "@/mocks";
+import { currentCandidate } from "@/mocks";
+import { CategoryPicker } from "@/components/jobsanytime";
+import { categoryLabel } from "@/config/categories";
+import { setPreferredCategories, usePreferredCategories } from "@/lib/candidate-prefs";
 
 export const Route = createFileRoute("/candidate/profile")({
   head: () => pageHead("Your profile", "Personal details, work preferences and privacy settings."),
@@ -31,7 +34,7 @@ function ProfilePage() {
     city: `${currentCandidate.city}, ${currentCandidate.state}`, headline: currentCandidate.headline,
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [roles, setRoles] = useState(["Retail", "Operations"]);
+  const prefCats = usePreferredCategories();
   const [modes, setModes] = useState(["On-site", "Hybrid"]);
   const [salMin, setSalMin] = useState("");
   const [salMax, setSalMax] = useState("");
@@ -75,8 +78,16 @@ function ProfilePage() {
       <Card title="Work preferences">
         <div className="space-y-5">
           <div className="space-y-2">
-            <Label>Roles you want</Label>
-            <div className="flex flex-wrap gap-2">{alertCategories.slice(0, 8).map((c) => <ChoiceChip key={c} label={c} selected={roles.includes(c)} onToggle={() => setRoles(toggleIn(roles, c))} />)}</div>
+            <Label>Preferred categories</Label>
+            <CategoryPicker value={undefined} onChange={(v) => { if (!prefCats.some((p) => p.category === v.category && p.sub === v.sub)) setPreferredCategories([...prefCats, v]); }} />
+            <div className="flex flex-wrap gap-2">
+              {prefCats.map((p) => (
+                <button key={p.category + (p.sub ?? "")} type="button" onClick={() => setPreferredCategories(prefCats.filter((x) => x !== p))} className="inline-flex items-center gap-1 rounded-full border border-primary/40 bg-primary/5 px-3 py-1 text-xs font-medium text-ink hover:border-primary">
+                  {categoryLabel(p.category, p.sub)}<span aria-label="Remove">×</span>
+                </button>
+              ))}
+            </div>
+            <p className="text-xs text-muted-foreground">We use these as one signal when matching you to jobs.</p>
           </div>
           <div className="space-y-2">
             <Label>Work mode</Label>

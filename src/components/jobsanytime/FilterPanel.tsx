@@ -15,10 +15,16 @@ import {
   DrawerTrigger,
 } from "@/components/ui/drawer";
 import { cn } from "@/lib/utils";
-import { jobCategories, marketsByState } from "@/mocks";
+import { jobs, marketsByState } from "@/mocks";
+import { activeCategories, categoryBySlug } from "@/config/categories";
 
 export interface JobFilters {
-  categories: string[];
+  /** Category slug ("" = all) */
+  category: string;
+  /** Subcategory slugs within the category */
+  subs: string[];
+  /** Miles around the selected locations (0 = exact location only) */
+  distance: number;
   locations: string[];
   jobTypes: string[];
   workModes: string[];
@@ -28,7 +34,9 @@ export interface JobFilters {
 }
 
 export const emptyFilters: JobFilters = {
-  categories: [],
+  category: "",
+  subs: [],
+  distance: 0,
   locations: [],
   jobTypes: [],
   workModes: [],
@@ -40,13 +48,14 @@ export const emptyFilters: JobFilters = {
 export const jobTypeOptions = [
   { value: "full_time", label: "Full-time" },
   { value: "part_time", label: "Part-time" },
-  { value: "contract", label: "Contract" },
   { value: "temporary", label: "Temporary" },
+  { value: "contract", label: "Contract" },
+  { value: "internship", label: "Internship" },
 ];
 export const workModeOptions = [
   { value: "onsite", label: "On-site" },
-  { value: "remote", label: "Remote" },
   { value: "hybrid", label: "Hybrid" },
+  { value: "remote", label: "Remote" },
 ];
 export const postedOptions = [
   { value: "any", label: "Any time" },
@@ -68,7 +77,7 @@ interface FilterPanelProps {
   className?: string;
 }
 
-type ListKey = "categories" | "locations" | "jobTypes" | "workModes";
+type ListKey = "subs" | "locations" | "jobTypes" | "workModes";
 
 function Group({ title, children, first }: { title: string; children: ReactNode; first?: boolean }) {
   return (
@@ -86,7 +95,7 @@ function FilterBody({ value, onChange }: Pick<FilterPanelProps, "value" | "onCha
     onChange({ ...value, [key]: list.includes(v) ? list.filter((x) => x !== v) : [...list, v] });
   };
 
-  const checks = (key: ListKey, options: { value: string; label: string }[]) => (
+  const checks = (key: ListKey, options: { value: string; label: string; count?: number }[]) => (
     <ul className="space-y-2.5">
       {options.map((o) => {
         const id = `${key}-${o.value}`;
@@ -96,6 +105,7 @@ function FilterBody({ value, onChange }: Pick<FilterPanelProps, "value" | "onCha
             <Label htmlFor={id} className="text-sm font-normal text-foreground">
               {o.label}
             </Label>
+            {o.count !== undefined ? <span className="nums ml-auto text-xs text-muted-foreground">{o.count}</span> : null}
           </li>
         );
       })}
@@ -118,11 +128,27 @@ function FilterBody({ value, onChange }: Pick<FilterPanelProps, "value" | "onCha
     </RadioGroup>
   );
 
+  const cat = value.category ? categoryBySlug(value.category) : undefined;
   return (
     <div className="space-y-5">
       <Group title="Category" first>
-        {checks("categories", jobCategories.map((c) => ({ value: c, label: c })))}
+        <select
+          aria-label="Category"
+          value={value.category}
+          onChange={(e) => onChange({ ...value, category: e.target.value, subs: [] })}
+          className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm text-ink"
+        >
+          <option value="">All categories</option>
+          {activeCategories().map((c) => (
+            <option key={c.slug} value={c.slug}>{c.name} ({jobs.filter((j) => j.category === c.slug).length})</option>
+          ))}
+        </select>
       </Group>
+      {cat ? (
+        <Group title="Subcategory">
+          {checks("subs", cat.subcategories.map((s) => ({ value: s.slug, label: s.name, count: jobs.filter((j) => j.category === cat.slug && j.subcategory === s.slug).length })))}
+        </Group>
+      ) : null}
       <Group title="Location">
         <div className="max-h-72 space-y-4 overflow-y-auto pr-1">
           {marketsByState().map((g) => (
@@ -132,6 +158,16 @@ function FilterBody({ value, onChange }: Pick<FilterPanelProps, "value" | "onCha
             </div>
           ))}
         </div>
+        {value.locations.length ? (
+          <select
+            aria-label="Distance"
+            value={value.distance}
+            onChange={(e) => onChange({ ...value, distance: Number(e.target.value) })}
+            className="mt-3 h-10 w-full rounded-md border border-input bg-background px-3 text-sm text-ink"
+          >
+            {[0, 10, 30, 50].map((d) => <option key={d} value={d}>{d ? `Within ${d} miles` : "This location only"}</option>)}
+          </select>
+        ) : null}
       </Group>
       <Group title="Minimum salary">
         <div className="flex items-center justify-between text-sm">
@@ -154,8 +190,8 @@ function FilterBody({ value, onChange }: Pick<FilterPanelProps, "value" | "onCha
           <span>$150k</span>
         </div>
       </Group>
-      <Group title="Job type">{checks("jobTypes", jobTypeOptions)}</Group>
-      <Group title="Work mode">{checks("workModes", workModeOptions)}</Group>
+      <Group title="Employment type">{checks("jobTypes", jobTypeOptions)}</Group>
+      <Group title="Work arrangement">{checks("workModes", workModeOptions)}</Group>
       <Group title="Date posted">{radios("posted", postedOptions)}</Group>
       <Group title="Experience level">{radios("experience", experienceOptions)}</Group>
     </div>

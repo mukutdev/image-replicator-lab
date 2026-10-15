@@ -1,3 +1,4 @@
+import { popularCategories } from "@/config/categories";
 // Mock data for the signed-in candidate "Mukut". Shaped like future DB rows.
 import type { ApplicationStatus, JobMatch } from "./types";
 
@@ -105,5 +106,5 @@ export const candidateConversations: CandidateConversation[] = [
   },
 ];
 
-export const alertCategories = ["Sales", "Office Admin", "Operations", "Retail", "Warehouse", "Driver", "Bookkeeping", "Customer Service", "Healthcare", "Education"];
+export const alertCategories = popularCategories().map((c) => c.name);
 export const alertLocations = ["Brooklyn", "Lakewood", "Monsey", "Monroe", "Passaic", "Manhattan", "Williamsburg"];
