@@ -1,13 +1,14 @@
 /** Mock data for the admin console. Deterministic so SSR and client match. */
 import { companies } from "./companies";
 import { jobs } from "./jobs";
+import { categoryLabel, popularCategories } from "@/config/categories";
 
 export type RowStatus = "active" | "blocked" | "pending" | "flagged" | "suspended" | "deleted" | "removed";
 
 const first = ["Sarah", "Moshe", "Rivka", "David", "Leah", "Yosef", "Miriam", "Ari", "Chana", "Eli", "Tova", "Daniel", "Esther", "Shlomo", "Naomi", "Avi", "Rachel", "Benny", "Dina", "Yaakov"];
 const last = ["Lieberman", "Katz", "Stein", "Rosen", "Green", "Cohen", "Adler", "Brenner", "Levy", "Weiss", "Friedman", "Klein"];
 const towns = ["Brooklyn, NY", "Lakewood, NJ", "Monsey, NY", "Monroe, NY", "Passaic, NJ", "Manhattan, NY", "Williamsburg, NY"];
-const cats = ["Retail", "Warehouse", "Office & Admin", "Healthcare", "Education", "Driving", "Sales", "Tech"];
+const cats = popularCategories().map((c) => c.name);
 const pick = <T,>(a: T[], i: number) => a[i % a.length]!;
 const day = (i: number) => {
   const d = new Date(Date.UTC(2026, 8, 26 - (i % 60)));
@@ -40,7 +41,7 @@ export interface AdminJob { id: string; title: string; company: string; location
 export const adminJobs: AdminJob[] = [
   ...jobs.map((j, i) => ({
     id: j.id, title: j.title, company: companies.find((c) => c.id === j.company_id)?.name ?? "—",
-    location: `${j.city}, ${j.state}`, category: j.category, posted: j.posted_at.slice(0, 10),
+    location: `${j.city}, ${j.state}`, category: categoryLabel(j.category, j.subcategory), posted: j.posted_at.slice(0, 10),
     applications: (i * 5) % 31, featured: j.featured,
     status: (i === 3 ? "flagged" : i === 11 || i === 6 || i === 14 ? "pending" : "active") as RowStatus,
   })),

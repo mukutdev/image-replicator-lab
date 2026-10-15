@@ -1,4 +1,6 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { milesBetween } from "@/lib/area";
+import { categoryName, subBySlug } from "@/config/categories";
 import { jobMarket, markets } from "@/mocks/markets";
 import { ChevronLeft, ChevronRight, MapPin, Search, SearchX, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
@@ -36,7 +38,27 @@ export const Route = createFileRoute("/jobs/")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
+  validateSearch: (s: { category?: unknown; sub?: unknown; type?: unknown; mode?: unknown; loc?: unknown; miles?: unknown }): JobsSearch => ({
+    category: typeof s.category === "string" ? s.category : undefined,
+    sub: typeof s.sub === "string" ? s.sub : undefined,
+    type: typeof s.type === "string" ? s.type : undefined,
+    mode: typeof s.mode === "string" ? s.mode : undefined,
+    loc: typeof s.loc === "string" ? s.loc : undefined,
+    miles: typeof s.miles === "number" ? s.miles : undefined,
+  }),
   component: JobsPage,
+});
+
+/** Filters live in the URL, e.g. /jobs?category=retail-showroom-sales&sub=showroom-sales */
+export interface JobsSearch { category?: string | undefined; sub?: string | undefined; type?: string | undefined; mode?: string | undefined; loc?: string | undefined; miles?: number | undefined }
+const list = (v?: string) => (v ? v.split(",").filter(Boolean) : []);
+const fromSearch = (s: JobsSearch): JobFilters => ({
+  ...emptyFilters, category: s.category ?? "", subs: list(s.sub), jobTypes: list(s.type), workModes: list(s.mode),
+  locations: list(s.loc), distance: s.miles ?? 0,
+});
+const toSearch = (f: JobFilters): JobsSearch => ({
+  category: f.category || undefined, sub: f.subs.join(",") || undefined, type: f.jobTypes.join(",") || undefined,
+  mode: f.workModes.join(",") || undefined, loc: f.locations.join(",") || undefined, miles: f.distance || undefined,
 });
 
 const PAGE_SIZE = 6;
@@ -51,10 +73,19 @@ function applyFilters(list: Job[], q: string, loc: string, f: JobFilters) {
   const where = loc.trim().toLowerCase();
   return list.filter((j) => {
     const company = companyById(j.company_id)?.name ?? "";
-    if (kw && !`${j.title} ${j.category} ${company} ${j.description}`.toLowerCase().includes(kw)) return false;
+    if (kw && !`${j.title} ${categoryName(j.category)} ${company} ${j.description}`.toLowerCase().includes(kw)) return false;
     if (where && !`${j.city} ${j.state}`.toLowerCase().includes(where)) return false;
-    if (f.categories.length && !f.categories.includes(j.category)) return false;
-    if (f.locations.length && !f.locations.includes(jobMarket(j)?.slug ?? "")) return false;
+    if (f.category && j.category !== f.category) return false;
+    if (f.subs.length && !f.subs.includes(j.subcategory ?? "")) return false;
+    if (f.locations.length) {
+      const m = jobMarket(j);
+      const ok = m && f.locations.some((slug) => {
+        if (slug === m.slug) return true;
+        const sel = markets.find((x) => x.slug === slug);
+        return !!sel && f.distance > 0 && milesBetween(sel, m) <= f.distance;
+      });
+      if (!ok) return false;
+    }
     if (f.jobTypes.length && !f.jobTypes.includes(j.job_type)) return false;
     if (f.workModes.length && !f.workModes.includes(j.work_mode)) return false;
     if (f.minSalary && annual(j) < f.minSalary) return false;
@@ -70,7 +101,16 @@ function JobsPage() {
   const [q, setQ] = useState("");
   const [loc, setLoc] = useState("");
   const [query, setQuery] = useState({ q: "", loc: "" });
-  const [filters, setFilters] = useState<JobFilters>(emptyFilters);
+  const search = Route.useSearch();
+  const navigate = useNavigate({ from: "/jobs/" });
+  const [filters, setFiltersState] = useState<JobFilters>(() => fromSearch(search));
+  const setFilters = (fn: JobFilters | ((f: JobFilters) => JobFilters)) =>
+    setFiltersState((prev) => {
+      const next = typeof fn === "function" ? fn(prev) : fn;
+      void navigate({ search: toSearch(next), replace: true });
+      return next;
+    });
+  useEffect(() => { setFiltersState(fromSearch(search)); }, [search.category, search.sub]); // eslint-disable-line react-hooks/exhaustive-deps
   const [sort, setSort] = useState("relevant");
   const [page, setPage] = useState(1);
   const [area] = useArea();
@@ -102,7 +142,7 @@ function JobsPage() {
   };
 
   const activeChips = [
-    ...filters.categories.map((v) => ({ key: "categories" as const, v })),
+    ...filters.subs.map((v) => ({ key: "subs" as const, v })),
     ...filters.locations.map((v) => ({ key: "locations" as const, v })),
   ];
 
@@ -177,6 +217,11 @@ function JobsPage() {
             </div>
           </div>
 
+          {filters.category ? (
+            <button type="button" onClick={() => updateFilters({ ...filters, category: "", subs: [] })} className="mt-4 mr-2 inline-flex items-center gap-1 rounded-full border border-primary/40 bg-primary/5 px-3 py-1 text-xs font-medium text-ink hover:border-primary">
+              {categoryName(filters.category)}<X className="size-3" aria-hidden />
+            </button>
+          ) : null}
           {activeChips.length ? (
             <div className="mt-4 flex flex-wrap gap-2">
               {activeChips.map((c) => (
@@ -186,7 +231,7 @@ function JobsPage() {
                   onClick={() => updateFilters({ ...filters, [c.key]: filters[c.key].filter((x) => x !== c.v) })}
                   className="inline-flex items-center gap-1 rounded-full border border-border bg-surface px-3 py-1 text-xs font-medium text-ink hover:border-primary"
                 >
-                  {c.key === "locations" ? (markets.find((m) => m.slug === c.v)?.name ?? c.v) : c.v}
+                  {c.key === "locations" ? (markets.find((m) => m.slug === c.v)?.name ?? c.v) : (subBySlug(filters.category, c.v)?.name ?? c.v)}
                   <X className="size-3" aria-hidden />
                 </button>
               ))}

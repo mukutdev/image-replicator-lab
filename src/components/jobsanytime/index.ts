@@ -8,3 +8,5 @@ export { CompanyLogo } from "./CompanyLogo";
 export { StatusPill } from "./StatusPill";
 export { PageHeader } from "./PageHeader";
 export { ChoiceChip, toggleIn } from "./ChoiceChip";
+export { CategoryPicker, type CategoryValue } from "./CategoryPicker";
+export { CategoryJobs } from "./CategoryJobs";

@@ -33,7 +33,9 @@ export interface Job {
   slug: string;
   company_id: string;
   title: string;
+  /** Category slug (src/config/categories.ts) */
   category: string;
+  subcategory?: string;
   job_type: JobType;
   work_mode: WorkMode;
   city: string;
@@ -61,6 +63,7 @@ export interface Candidate {
   summary: string;
   city: string;
   state: "NY" | "NJ";
+  /** Category slug */
   category: string;
   experience_years: number;
   desired_salary_min: number;

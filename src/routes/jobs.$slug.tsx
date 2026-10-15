@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { categoryLabel, categoryName } from "@/config/categories";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import {
   ArrowRight,
@@ -121,8 +122,8 @@ function JobDetail() {
           Jobs
         </Link>
         <ChevronRight className="size-4" aria-hidden />
-        <Link to="/jobs" className="hover:text-primary">
-          {job.category}
+        <Link to="/jobs/category/$slug" params={{ slug: job.category }} className="hover:text-primary">
+          {categoryLabel(job.category, job.subcategory)}
         </Link>
         <ChevronRight className="size-4" aria-hidden />
         <span className="truncate font-medium text-ink">{job.title}</span>
@@ -278,7 +279,7 @@ function JobDetail() {
               </span>
               <p className="mt-4 font-semibold">Get alerts for jobs like this</p>
               <p className="mt-1 text-sm text-ink-foreground/65">
-                New {job.category.toLowerCase()} roles near {job.city}, sent to WhatsApp or email.
+                New {categoryName(job.category).toLowerCase()} roles near {job.city}, sent to WhatsApp or email.
               </p>
               <input
                 type="text"
