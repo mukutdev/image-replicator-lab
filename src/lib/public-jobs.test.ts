@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatDbSalary, salaryVisible } from "./public-jobs";
+import { formatSalary, salaryVisible } from "./public-jobs";
 
 const base = { salary_min: 48000, salary_max: 60000, salary_period: "year" as const, hide_salary: false, post_type: "standard" as const };
 
@@ -11,6 +11,20 @@ describe("salary visibility", () => {
     expect(salaryVisible({ ...base, post_type: "free", hide_salary: true })).toBe(true);
   });
   it("formats a yearly range", () => {
-    expect(formatDbSalary(base)).toBe("$48K – $60K");
+    expect(formatSalary(base)).toBe("$48K – $60K / year");
+  });
+  it("formats an hourly range", () => {
+    expect(formatSalary({ ...base, salary_min: 20, salary_max: 24, salary_period: "hour" })).toBe("$20 – $24 / hour");
+  });
+  it("formats day, week and month", () => {
+    expect(formatSalary({ ...base, salary_min: 150, salary_max: 200, salary_period: "day" })).toBe("$150 – $200 / day");
+    expect(formatSalary({ ...base, salary_min: 900, salary_max: 1100, salary_period: "week" })).toBe("$900 – $1,100 / week");
+    expect(formatSalary({ ...base, salary_min: 4000, salary_max: 5000, salary_period: "month" })).toBe("$4,000 – $5,000 / month");
+  });
+  it("only a minimum reads From", () => {
+    expect(formatSalary({ ...base, salary_min: 20, salary_max: null, salary_period: "hour" })).toBe("From $20 / hour");
+  });
+  it("hidden salary on a paid post", () => {
+    expect(formatSalary({ ...base, hide_salary: true })).toBe("Salary not disclosed");
   });
 });
