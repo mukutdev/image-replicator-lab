@@ -13,7 +13,7 @@ import { pageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/admin/jobs")({
   head: () => pageHead("Admin · Jobs", "Every job post across Jewish communities nationwide."),
-  validateSearch: (s: Record<string, unknown>): { status?: string } => (typeof s.status === "string" ? { status: s.status === "pending" ? "pending_approval" : s.status } : {}),
+  validateSearch: (s: Record<string, unknown>): { status?: string } => (typeof s["status"] === "string" ? { status: s["status"] === "pending" ? "pending_approval" : s["status"] } : {}),
   component: Page,
 });
 
