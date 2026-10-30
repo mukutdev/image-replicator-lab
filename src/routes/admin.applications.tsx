@@ -1,40 +1,39 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { PageHeader } from "@/components/jobsanytime";
-import { AdminStatus, AdminTable } from "@/components/jobsanytime/AdminTable";
+import { SampleTag } from "@/components/jobsanytime/SampleTag";
+import { DataList, FilterSelect, fmtDate, Pager } from "@/components/admin/AdminKit";
+import { listApplicationsForAdmin } from "@/lib/db/admin";
+import type { ApplicationStatus } from "@/lib/db/types";
+import { APPLICATION_STATUS_LABEL } from "@/lib/employer-jobs";
 import { pageHead } from "@/lib/seo";
-import { adminApplications } from "@/mocks";
 
 export const Route = createFileRoute("/admin/applications")({
-  head: () => pageHead("Admin · Applications", "Every application sent through JobsAnytime."),
+  head: () => pageHead("Admin · Applications", "Every application across the platform."),
   component: Page,
 });
 
-const statuses = ["active", "pending", "flagged", "blocked"];
-const uniq = (a: string[]) => Array.from(new Set(a)).sort();
-
 function Page() {
+  const [status, setStatus] = useState("");
+  const [page, setPage] = useState(1);
+  const list = useQuery({ queryKey: ["admin", "applications", status, page], queryFn: () => listApplicationsForAdmin({ status, page }), placeholderData: keepPreviousData });
+  const opts = (Object.keys(APPLICATION_STATUS_LABEL) as ApplicationStatus[]).map((s) => [s, APPLICATION_STATUS_LABEL[s]] as [string, string]);
   return (
     <div className="space-y-4">
-      <PageHeader title="Applications" description={`${adminApplications.length} total · Every application sent through JobsAnytime.`} />
-      <AdminTable
-        noun="application"
-        rows={adminApplications}
-        searchText={(r) => `${r.candidate} ${r.job} ${r.company}`}
-        title={(r) => `${r.candidate} → ${r.job}`}
-        subtitle={(r) => r.company}
-        filters={[
-          { key: "stage", label: "Stage", options: ["Sent", "Viewed", "Shortlisted", "Interview", "Hired", "Not selected"], get: (r) => r.stage },
-          { key: "st", label: "Status", options: statuses, get: (r) => r.status },
+      <PageHeader title="Applications" description={`${list.data?.total ?? 0} total`} />
+      <FilterSelect label="Status" value={status} onChange={(v) => { setStatus(v); setPage(1); }} options={opts} />
+      <DataList
+        rows={list.data?.rows ?? []} rowKey={(a) => a.id} loading={list.isLoading} error={list.error} empty="No applications yet."
+        cols={[
+          { label: "Job", render: (a) => a.job ? <span className="font-medium text-ink"><Link to="/jobs/$slug" params={{ slug: a.job.slug }} className="hover:text-primary">{a.job.title}</Link><SampleTag isDemo={a.job.is_demo} className="ml-1.5 align-middle" /></span> : "—" },
+          { label: "Company", render: (a) => a.job?.company?.name ?? "—" },
+          { label: "Candidate", render: (a) => <div><p className="text-ink">{a.candidate?.full_name || "No name yet"}</p><p className="text-xs text-muted-foreground break-all">{a.candidate?.email}</p></div> },
+          { label: "Status", render: (a) => <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-ink">{APPLICATION_STATUS_LABEL[a.status]}</span> },
+          { label: "Applied", className: "nums", render: (a) => fmtDate(a.created_at) },
         ]}
-        columns={[
-          { key: "c", label: "Candidate", render: (r) => <span className="font-medium text-ink">{r.candidate}</span> },
-          { key: "j", label: "Job", render: (r) => <div><p className="text-ink">{r.job}</p><p className="text-xs text-muted-foreground">{r.company}</p></div> },
-          { key: "g", label: "Stage", render: (r) => r.stage },
-          { key: "d", label: "Applied", className: "nums", render: (r) => r.applied },
-          { key: "s", label: "Status", render: (r) => <AdminStatus s={r.status} /> },
-        ]}
-        detail={(r) => [["Candidate", r.candidate], ["Job", r.job], ["Company", r.company], ["Stage", r.stage], ["Applied", r.applied]]}
       />
+      <Pager page={page} total={list.data?.total ?? 0} onPage={setPage} />
     </div>
   );
 }
