@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 import { pageHead } from "@/lib/seo";
 import { employerJobs, type EmployerJob, type EmployerJobStatus } from "@/mocks";
 import { addDays, fmtDate, PERIOD_DAYS } from "@/config/plans";
-import { canPost, postsLeftToday, takePost, useAccount } from "@/lib/employer-account";
+import { canPost, planPostsLeft, takePost, useAccount } from "@/lib/employer-account";
 import { AccountSummary } from "@/components/employer/AccountSummary";
 import { AlertTriangle, RefreshCw } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -41,7 +41,7 @@ function EmployerJobs() {
   const appsBtn = (j: EmployerJob) => <button type="button" disabled={!j.applications} onClick={() => setApps(j)} className="nums font-semibold text-ink underline-offset-2 hover:text-primary hover:underline disabled:no-underline disabled:opacity-60">{j.applications}</button>;
   const [renew, setRenew] = useState<EmployerJob | null>(null);
   const account = useAccount();
-  const planLeft = postsLeftToday(account);
+  const planLeft = planPostsLeft(account);
   const expiry = (j: EmployerJob) => {
     if (j.status === "expired") return <Button size="sm" variant="outline" className="mt-2" onClick={() => setRenew(j)}><RefreshCw className="size-4" />Renew</Button>;
     if (j.status !== "active" || j.expires_in == null) return null;
@@ -145,7 +145,7 @@ function EmployerJobs() {
           {canPost(account) ? (
             <>
               <p className="nums rounded-lg border border-border p-4 text-sm text-ink">
-                {planLeft > 0 ? <>Uses 1 post from your plan ({planLeft} left today).</> : <>Uses 1 pack credit ({account.credits} left).</>}
+                {planLeft > 0 ? <>Uses 1 active post from your plan{planLeft === Infinity ? "" : ` (${planLeft} left)`}.</> : <>Uses 1 pack credit ({account.credits} left).</>}
               </p>
               <DialogFooter>
                 <Button variant="outline" onClick={() => setRenew(null)}>Cancel</Button>
@@ -160,10 +160,10 @@ function EmployerJobs() {
             </>
           ) : (
             <>
-              <p className="rounded-lg border border-featured bg-featured/10 p-4 text-sm text-ink">You have no credits or plan posts left. Buy a job pack or start a monthly plan to renew.</p>
+              <p className="rounded-lg border border-featured bg-featured/10 p-4 text-sm text-ink">You have no pack credits or plan posts left. Buy the 3-post pack or start a monthly plan to renew.</p>
               <DialogFooter>
                 <Button variant="outline" onClick={() => setRenew(null)}>Cancel</Button>
-                <Button asChild><Link to="/employer/billing">See packs and plans</Link></Button>
+                <Button asChild><Link to="/employer/billing">See pack and plans</Link></Button>
               </DialogFooter>
             </>
           )}

@@ -24,7 +24,6 @@ function Page() {
         subtitle={(r) => r.plan}
         filters={[
           { key: "plan", label: "Plan", options: ["Employer Monthly", "Recruiter Pro", "Recruiter Agency"], get: (r) => r.plan },
-          { key: "int", label: "Billing", options: ["Flexible", "Auto-renew"], get: (r) => r.interval },
           { key: "st", label: "Status", options: statuses, get: (r) => r.status },
         ]}
         columns={[

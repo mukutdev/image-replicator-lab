@@ -65,7 +65,7 @@ export interface AdminSubscription { id: string; employer: string; plan: string;
 export const adminSubscriptions: AdminSubscription[] = adminEmployers.filter((e) => e.plan !== "Pay per post").map((e, i) => ({
   id: `sub_${String(i + 1).padStart(3, "0")}`, employer: e.name, plan: e.plan,
   amount: PRICING.monthly.find((p) => p.name === e.plan)!.price,
-  interval: i % 3 === 0 ? "Flexible" : "Auto-renew", renews: day(-(i * 2 + 5)),
+  interval: "Monthly", renews: day(-(i * 2 + 5)),
   status: i % 7 === 3 ? "pending" : i === 12 ? "blocked" : "active",
 }));
 
