@@ -1,0 +1,107 @@
+import { useEffect, useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
+import { Skeleton } from "@/components/ui/skeleton";
+import { getJobById, updateJob } from "@/lib/db/jobs";
+import { CHANGES_SENT_FOR_REVIEW, friendlyError } from "@/lib/db/errors";
+import { EMPLOYMENT, labelOf, locationFields, validateJobForm, type JobFormErrors } from "@/lib/employer-jobs";
+
+type F = { title: string; description: string; location: string; employment: string; min: string; max: string; hide: boolean };
+
+export function EditJobDialog({ job, onClose }: { job: { id: string; title: string } | null; onClose: () => void }) {
+  const qc = useQueryClient();
+  const q = useQuery({ queryKey: ["employer", "job", job?.id], queryFn: () => getJobById(job!.id), enabled: !!job });
+  const [f, setF] = useState<F | null>(null);
+  const [errs, setErrs] = useState<JobFormErrors>({});
+  useEffect(() => {
+    const j = q.data;
+    if (!j) { setF(null); return; }
+    setErrs({});
+    setF({
+      title: j.title, description: j.description,
+      location: [j.address, j.city, `${j.state}${j.zip ? ` ${j.zip}` : ""}`].filter(Boolean).join(", "),
+      employment: labelOf(EMPLOYMENT, j.employment_type),
+      min: j.salary_min != null ? String(j.salary_min) : "", max: j.salary_max != null ? String(j.salary_max) : "",
+      hide: j.hide_salary,
+    });
+  }, [q.data]);
+  const free = q.data?.post_type === "free";
+
+  const save = useMutation({
+    mutationFn: async (v: F) => {
+      const j = q.data!;
+      const textChanged = v.title.trim() !== j.title || v.description.trim() !== j.description;
+      return updateJob(j.id, {
+        ...(textChanged ? { title: v.title, description: v.description } : {}),
+        employment_type: EMPLOYMENT[v.employment]!,
+        ...locationFields(v.location),
+        salary_min: v.min ? +v.min : null, salary_max: v.max ? +v.max : null,
+        salary_period: v.min || v.max ? (j.salary_period ?? "year") : null,
+        hide_salary: free ? false : v.hide,
+      });
+    },
+    onSuccess: (r) => {
+      toast.success(r.requeued ? CHANGES_SENT_FOR_REVIEW : "Job saved");
+      void qc.invalidateQueries({ queryKey: ["employer"] });
+      onClose();
+    },
+    onError: (e) => toast.error(friendlyError(e)),
+  });
+
+  const submit = () => {
+    if (!f || !q.data) return;
+    const e = validateJobForm({ title: f.title, description: f.description, category: q.data.category_slug, employment: f.employment, location: f.location, min: f.min, max: f.max }, free ? "free" : "standard");
+    setErrs(e);
+    if (!Object.keys(e).length) save.mutate(f);
+  };
+  const set = (k: keyof F) => (v: string) => f && setF({ ...f, [k]: v });
+  const err = (k: keyof JobFormErrors) => (errs[k] ? <span role="alert" className="block text-xs text-destructive">{errs[k]}</span> : null);
+  const live = q.data?.status === "active" || q.data?.status === "paused";
+
+  return (
+    <Dialog open={!!job} onOpenChange={(v) => !v && onClose()}>
+      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
+        <DialogHeader>
+          <DialogTitle>Edit job</DialogTitle>
+          <DialogDescription>{live ? "Changing the title or description sends a live job back for review." : "Update the details of this post."}</DialogDescription>
+        </DialogHeader>
+        {!f ? (
+          q.isError ? <p role="alert" className="text-sm text-destructive">{friendlyError(q.error)}</p> : <div className="space-y-3">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-10 w-full" />)}</div>
+        ) : (
+          <div className="space-y-4">
+            <div className="space-y-1.5"><Label htmlFor="ej-title">Job title</Label><Input id="ej-title" maxLength={120} value={f.title} onChange={(e) => set("title")(e.target.value)} />{err("title")}</div>
+            <div className="space-y-1.5"><Label htmlFor="ej-desc">Description</Label><Textarea id="ej-desc" rows={8} maxLength={10000} value={f.description} onChange={(e) => set("description")(e.target.value)} />{err("description")}</div>
+            <div className="space-y-1.5"><Label htmlFor="ej-loc">Location</Label><Input id="ej-loc" maxLength={120} placeholder="City, ST or street, City, ST ZIP" value={f.location} onChange={(e) => set("location")(e.target.value)} />{err("location")}</div>
+            <div className="space-y-1.5">
+              <Label>Employment type</Label>
+              <Select value={f.employment} onValueChange={set("employment")}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>{Object.keys(EMPLOYMENT).map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}</SelectContent>
+              </Select>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1.5"><Label htmlFor="ej-min">Salary min</Label><Input id="ej-min" inputMode="numeric" className="nums" value={f.min} onChange={(e) => set("min")(e.target.value.replace(/\D/g, ""))} /></div>
+              <div className="space-y-1.5"><Label htmlFor="ej-max">Salary max</Label><Input id="ej-max" inputMode="numeric" className="nums" value={f.max} onChange={(e) => set("max")(e.target.value.replace(/\D/g, ""))} />{err("max")}</div>
+            </div>
+            {err("salary")}
+            <label className="flex items-center gap-2 text-sm text-ink">
+              <Checkbox checked={!free && f.hide} disabled={free} onCheckedChange={(v) => setF({ ...f, hide: v === true })} />
+              Hide salary on the listing{free ? " (not available on free posts)" : ""}
+            </label>
+          </div>
+        )}
+        <DialogFooter>
+          <Button variant="outline" onClick={onClose}>Cancel</Button>
+          <Button disabled={!f} loading={save.isPending} loadingText="Saving…" onClick={submit}>Save changes</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
