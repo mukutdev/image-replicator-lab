@@ -32,7 +32,7 @@ export function JobCard({ job, match, className, note, hideSave }: JobCardProps)
   return (
     <article
       className={cn(
-        "group relative flex gap-3 rounded-xl border border-border bg-surface p-3.5 transition-all hover:border-primary/30 hover:shadow-card-hover",
+        "group relative flex min-w-0 gap-3 rounded-xl border border-border bg-surface p-3.5 transition-all hover:border-primary/30 hover:shadow-card-hover",
         className,
       )}
     >
