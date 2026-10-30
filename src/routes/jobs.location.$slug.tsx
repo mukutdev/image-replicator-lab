@@ -1,9 +1,13 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
-import { EmptyState, JobCard } from "@/components/jobsanytime";
+import { useQuery } from "@tanstack/react-query";
+import { EmptyState } from "@/components/jobsanytime";
+import { PublicJobCard } from "@/components/jobsanytime/PublicJobCard";
+import { JobCardSkeleton } from "@/components/motion/Skeletons";
+import { listPublicJobs } from "@/lib/db/jobs";
 import { Button } from "@/components/ui/button";
 import { pageHead } from "@/lib/seo";
-import { jobsInMarket, markets } from "@/mocks/markets";
+import { markets } from "@/mocks/markets";
 
 export const Route = createFileRoute("/jobs/location/$slug")({
   loader: ({ params }) => {
@@ -25,15 +29,18 @@ function MarketNotFound() {
 
 function MarketJobs() {
   const { market } = Route.useLoaderData();
-  const list = jobsInMarket(market.slug);
+  const q = useQuery({ queryKey: ["public-jobs", "market", market.slug], queryFn: () => listPublicJobs({ markets: [market.slug] }) });
+  const list = q.data?.rows ?? [];
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
       <Link to="/locations" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-primary"><ArrowLeft className="size-4" />All locations</Link>
       <h1 className="mt-3 text-3xl font-bold text-ink">Jobs in {market.name}</h1>
-      <p className="nums mt-1 text-muted-foreground">{list.length} open jobs</p>
+      <p className="nums mt-1 text-muted-foreground">{q.isLoading ? "…" : q.data?.total ?? 0} open jobs</p>
       <div className="mt-8">
-        {list.length ? (
-          <div className="grid gap-4 md:grid-cols-2">{list.map((j) => <JobCard key={j.id} job={j} />)}</div>
+        {q.isLoading ? (
+          <div className="grid gap-4 md:grid-cols-2">{[0, 1, 2, 3].map((i) => <JobCardSkeleton key={i} />)}</div>
+        ) : list.length ? (
+          <div className="grid gap-4 md:grid-cols-2">{list.map((j) => <PublicJobCard key={j.id} job={j} />)}</div>
         ) : (
           <EmptyState title="No jobs here yet" description="New jobs in this community will show up here. Try a nearby location." />
         )}
