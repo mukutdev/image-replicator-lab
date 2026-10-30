@@ -97,7 +97,7 @@ P-095,Admin,Prescreening settings + usage + interviews,/admin/prescreening,Funct
 P-096,Candidate,Shared alert preferences (categories + locations),/candidate/whatsapp + /candidate/alerts,Functional,2026-10-15,One shared store; resets on reload
 P-097,Employer,Post a job: Free / Standard / Featured / pack credit / monthly plan,/employer/jobs/new,Functional,2026-10-30,Free post needs salary; one active free post; hide salary on paid posts only
 P-098,Shared components,"Testimonials (hidden, kept for later)",—,Static UI,2026-10-30,Removed from home page; clipping fixed
-P-099,Shared components,Database data layer (profiles/companies/jobs/applications/admin/storage),src/lib/db,Not started,2026-10-30,Code ready; no page uses it yet
+P-099,Shared components,Database data layer (profiles/companies/jobs/applications/admin/storage),src/lib/db,Not started,2026-10-30,"Code ready; no page uses it yet; resumes 5 MB, logos 2 MB"
 P-100,Shared components,Friendly database error messages,src/lib/db/errors.ts,Not started,2026-10-30,Code ready; no page uses it yet
 P-101,Shared components,"Sample" tag for is_demo content,—,Static UI,2026-10-30,Not placed on any page yet
 P-102,Auth,Real sign up with email confirmation,/signup,Functional,2026-10-30,Saved to database; email + password only
