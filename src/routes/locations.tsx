@@ -14,7 +14,7 @@ function LocationsPage() {
     <PublicLayout>
       <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
         <h1 className="text-3xl font-bold text-ink sm:text-4xl">All locations</h1>
-        <p className="mt-2 text-muted-foreground">{markets.length} communities across the country. Pick one to see local jobs.</p>
+        <p className="mt-2 text-muted-foreground">Serving Jewish communities across America, and growing. Active in NY &amp; NJ communities now, expanding.</p>
         <div className="mt-10 columns-1 gap-6 sm:columns-2 lg:columns-3">
           {marketsByState().map((g) => (
             <section key={g.state} className="mb-6 break-inside-avoid rounded-xl border border-border bg-surface p-5">
@@ -25,7 +25,7 @@ function LocationsPage() {
                   return (
                     <li key={m.slug}>
                       <Link to="/jobs/location/$slug" params={{ slug: m.slug }} className="flex justify-between gap-2 text-sm text-foreground hover:text-primary">
-                        <span>{m.name}</span>{n ? <span className="nums text-xs text-muted-foreground">{n} jobs</span> : null}
+                        <span>{m.name}</span><span className="nums text-xs text-muted-foreground">{n ? `${n} jobs` : "No jobs yet"}</span>
                       </Link>
                     </li>
                   );
