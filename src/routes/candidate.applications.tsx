@@ -70,7 +70,7 @@ function ApplicationsPage() {
                 {rows.map((a) => (
                   <tr key={a.id}>
                     <td className="px-5 py-4 font-semibold text-ink">
-                      {a.job?.status === "active" ? <Link to="/jobs/$slug" params={{ slug: a.job.slug }} className="hover:text-primary">{a.job.title}</Link> : <>{a.job?.title ?? "Job removed"}{a.job && a.job.status !== "active" ? <span className="ml-2 text-xs font-normal text-muted-foreground">No longer open</span> : null}</>}
+                      {a.job?.status === "active" ? <Link to="/jobs/$slug" params={{ slug: a.job.slug }} className="hover:text-primary">{a.job.title}</Link> : <>{a.job?.title ?? "Job removed"}{a.job ? <span className="ml-2 text-xs font-normal text-muted-foreground">No longer open</span> : null}</>}
                     </td>
                     <td className="px-5 py-4">
                       <span className="flex items-center gap-2"><DbCompanyLogo name={a.job?.company?.name ?? "?"} url={a.job?.company?.logo_url} />{a.job?.company?.name}</span>
