@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-10-30 (Admin on real data)
+- Admin Jobs: real approval queue (Approve, Reject with reason), search/filter all jobs, Sample tag, Close, Delete.
+- Admin Candidates and Employers: real lists, search, details, Suspend / Unsuspend.
+- Admin Applications and Audit log read the database.
+- Overview: real "Needs attention" counts and a Sample data card (type DELETE to remove it all).
+
 ## 2026-10-30 (Candidate side + public jobs on real data)
 - Jobs list, job page, category, location and company pages read live jobs from the database (20 per page, search, filters).
 - Sample jobs show the Sample tag and "Sample listing, applications closed".
