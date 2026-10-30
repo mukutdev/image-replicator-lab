@@ -15,4 +15,11 @@ describe("ai job writer mapping", () => {
   it("drops unknown categories", () => {
     expect(validPair({ category_slug: "not-real", subcategory_slug: null })).toBeUndefined();
   });
+  it("pings the writer once to warm it up", async () => {
+    invoke.mockClear();
+    warmUpJobWriter();
+    await Promise.resolve();
+    expect(invoke).toHaveBeenCalledTimes(1);
+    expect(invoke).toHaveBeenCalledWith("ai-job-writer", { body: { action: "ping" } });
+  });
 });
