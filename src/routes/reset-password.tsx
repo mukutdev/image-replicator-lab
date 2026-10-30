@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { pageHead } from "@/lib/seo";
 import { supabase } from "@/integrations/supabase/client";
 import { friendlyAuthError, getSessionInfo, homeFor } from "@/lib/auth";
+import { PASSWORD_RULE, passwordError } from "@/lib/password";
 
 export const Route = createFileRoute("/reset-password")({
   ssr: false,
@@ -37,8 +38,8 @@ function ResetPage() {
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     const n: typeof err = {};
-    if (pw.length < 8) n.pw = "Use at least 8 characters";
-    else if (pw.length > 72) n.pw = "Use 72 characters or fewer";
+    const pwErr = passwordError(pw);
+    if (pwErr) n.pw = pwErr;
     if (pw2 !== pw) n.pw2 = "Passwords don't match";
     setErr(n);
     if (Object.keys(n).length) return;
@@ -73,7 +74,7 @@ function ResetPage() {
           <p className="mt-1 text-muted-foreground">Use at least 8 characters.</p>
           <form onSubmit={submit} noValidate className="mt-8 space-y-4">
             {formErr ? <p role="alert" className="rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive">{formErr}</p> : null}
-            <AuthField id="password" label="New password" type="password" autoComplete="new-password" placeholder="At least 8 characters" value={pw} onChange={setPw} error={err.pw} />
+            <AuthField id="password" label="New password" type="password" autoComplete="new-password" placeholder="At least 8 characters" value={pw} onChange={setPw} error={err.pw} hint={PASSWORD_RULE} />
             <AuthField id="password2" label="Confirm new password" type="password" autoComplete="new-password" placeholder="Type it again" value={pw2} onChange={setPw2} error={err.pw2} />
             <Button type="submit" size="lg" className="h-11 w-full" disabled={!ready} loading={busy} loadingText="Saving…">Save new password</Button>
           </form>

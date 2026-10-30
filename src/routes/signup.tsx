@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { pageHead } from "@/lib/seo";
 import { supabase } from "@/integrations/supabase/client";
 import { friendlyAuthError } from "@/lib/auth";
+import { PASSWORD_RULE, passwordError } from "@/lib/password";
 
 export const Route = createFileRoute("/signup")({
   head: () => pageHead("Create your account", "Join JobsAnytime to find work or hire across Jewish communities nationwide."),
@@ -24,8 +25,8 @@ function SignupPage() {
     const n: typeof err = {};
     if (!f.email.trim()) n.email = "Enter your email";
     else if (!emailOk(f.email)) n.email = "That doesn't look like a valid email";
-    if (f.pw.length < 8) n.pw = "Use at least 8 characters";
-    else if (f.pw.length > 72) n.pw = "Use 72 characters or fewer";
+    const pwErr = passwordError(f.pw);
+    if (pwErr) n.pw = pwErr;
     setErr(n);
     setFormErr(null);
     if (Object.keys(n).length) return;
@@ -63,7 +64,7 @@ function SignupPage() {
             <AuthField id="email" label="Email" type="email" autoComplete="email" placeholder="you@example.com"
               value={f.email} onChange={(v) => setF({ ...f, email: v })} error={err.email} />
             <AuthField id="password" label="Password" type="password" autoComplete="new-password" placeholder="At least 8 characters"
-              value={f.pw} onChange={(v) => setF({ ...f, pw: v })} error={err.pw} />
+              value={f.pw} onChange={(v) => setF({ ...f, pw: v })} error={err.pw} hint={PASSWORD_RULE} />
             <Button type="submit" size="lg" className="h-11 w-full" loading={busy} loadingText="Creating your account…">
               Create account
             </Button>

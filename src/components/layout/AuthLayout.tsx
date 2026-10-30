@@ -146,6 +146,7 @@ export function AuthField({
   placeholder,
   autoComplete,
   extra,
+  hint,
 }: {
   id: string;
   label: string;
@@ -156,6 +157,8 @@ export function AuthField({
   placeholder?: string;
   autoComplete?: string;
   extra?: ReactNode;
+  /** Rule text shown under the field while there is no error. */
+  hint?: ReactNode;
 }) {
   const [show, setShow] = useState(false);
   const isPw = type === "password";
@@ -196,6 +199,8 @@ export function AuthField({
           <AlertCircle className="size-3.5" />
           {error}
         </p>
+      ) : hint ? (
+        <p className="text-xs text-muted-foreground">{hint}</p>
       ) : null}
     </div>
   );
