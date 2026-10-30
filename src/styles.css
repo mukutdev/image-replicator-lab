@@ -39,6 +39,7 @@
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
   --color-accent-cyan: var(--accent-cyan);
+  --color-warning: var(--warning);
   --color-wa-bg: var(--wa-bg);
   --color-wa-header: var(--wa-header);
   --color-wa-bubble: var(--wa-bubble);
@@ -109,6 +110,7 @@
   --primary: oklch(0.55 0.23 262);
   --primary-hover: oklch(0.48 0.22 263);
   --primary-foreground: oklch(1 0 0);
+  --warning: oklch(0.72 0.17 55);
   --accent-cyan: oklch(0.68 0.15 230);
   --hero-gradient: linear-gradient(135deg, oklch(0.97 0.015 260), oklch(0.985 0.005 250) 50%, oklch(0.94 0.04 215));
   --text-gradient: linear-gradient(90deg, var(--primary), var(--accent-cyan));
