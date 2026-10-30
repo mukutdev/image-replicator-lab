@@ -40,6 +40,7 @@ function Logo({ inverted = false }: { inverted?: boolean }) {
 
 function Navbar() {
   const [open, setOpen] = useState(false);
+  const { data: session } = useSessionInfo();
 
   return (
     <header className="sticky top-0 z-40 px-3 pt-3 sm:px-6">
