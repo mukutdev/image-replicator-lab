@@ -63,7 +63,7 @@ export async function requireSignedIn(href: string) {
 }
 
 /** Friendly messages for sign-in / sign-up errors. */
-export function friendlyAuthError(err: { message?: string; code?: string } | null | undefined): string {
+export function friendlyAuthError(err: { message?: string | undefined; code?: string | undefined } | null | undefined): string {
   const m = `${err?.code ?? ""} ${err?.message ?? ""}`;
   if (/invalid_credentials|Invalid login credentials/i.test(m)) return "Wrong email or password.";
   if (/email_not_confirmed|Email not confirmed/i.test(m)) return "Please confirm your email first. Check your inbox for the link.";
