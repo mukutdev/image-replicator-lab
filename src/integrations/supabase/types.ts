@@ -134,7 +134,7 @@ export type Database = {
           is_demo: boolean
           logo_url: string | null
           name: string
-          owner_id: string
+          owner_id: string | null
           slug: string
           state: string | null
           updated_at: string
@@ -149,7 +149,7 @@ export type Database = {
           is_demo?: boolean
           logo_url?: string | null
           name: string
-          owner_id: string
+          owner_id?: string | null
           slug: string
           state?: string | null
           updated_at?: string
@@ -164,7 +164,7 @@ export type Database = {
           is_demo?: boolean
           logo_url?: string | null
           name?: string
-          owner_id?: string
+          owner_id?: string | null
           slug?: string
           state?: string | null
           updated_at?: string
