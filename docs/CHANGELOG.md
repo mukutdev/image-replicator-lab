@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-10-30 (Signup subtitle)
+- Signup subtitle now reads "Create your account in seconds."
+
 ## 2026-10-30
 - Fixed build: added missing database library package.
 
