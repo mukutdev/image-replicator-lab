@@ -14,6 +14,8 @@ import { getPublicJobBySlug, listPublicJobs } from "@/lib/db/jobs";
 import { hasApplied } from "@/lib/db/applications";
 import { rememberReturnTo, useSessionInfo } from "@/lib/auth";
 import { ARRANGEMENT_LABEL, EMPLOYMENT_LABEL, formatSalary, postedAgo, SAMPLE_CLOSED } from "@/lib/public-jobs";
+import { ShareMenu } from "@/components/jobsanytime/ShareMenu";
+import { currentOrigin, sharePayload } from "@/lib/share";
 
 const jobQuery = (slug: string) => queryOptions({ queryKey: ["public-job", slug], queryFn: () => getPublicJobBySlug(slug) });
 
@@ -68,7 +70,6 @@ function JobDetail() {
   const navigate = useNavigate();
   const { href } = useLocation();
   const [applyOpen, setApplyOpen] = useState(false);
-  const [copied, setCopied] = useState(false);
   const applied = useQuery({ queryKey: ["candidate", "applied", job?.id], queryFn: () => hasApplied(job!.id), enabled: !!job && !!session });
   const [justApplied, setJustApplied] = useState(false);
   const similar = useQuery({
@@ -81,9 +82,7 @@ function JobDetail() {
   const salary = formatSalary(job);
   const isApplied = justApplied || !!applied.data;
 
-  const share = async () => {
-    try { await navigator.clipboard.writeText(window.location.href); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch { /* clipboard unavailable */ }
-  };
+  const share = sharePayload(job, company?.name ?? "JobsAnytime", currentOrigin());
   const onApply = () => {
     if (!session) {
       rememberReturnTo(href);
@@ -133,9 +132,11 @@ function JobDetail() {
             {!job.is_demo && session ? (
               <ApplyDialog open={applyOpen} onOpenChange={setApplyOpen} jobId={job.id} jobTitle={job.title} company={company?.name ?? "the employer"} onApplied={() => setJustApplied(true)} />
             ) : null}
-            <Button size="lg" variant="outline" onClick={share} className="h-12" aria-label="Share job">
-              <Share2 className="size-4" aria-hidden /><span className="hidden sm:inline">{copied ? "Link copied" : "Share"}</span>
-            </Button>
+            <ShareMenu share={share}>
+              <Button size="lg" variant="outline" className="h-12" aria-label="Share job">
+                <Share2 className="size-4" aria-hidden /><span className="hidden sm:inline">Share</span>
+              </Button>
+            </ShareMenu>
           </div>
         </div>
       </header>
