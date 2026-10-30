@@ -13,6 +13,7 @@ import { pageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/admin/jobs")({
   head: () => pageHead("Admin · Jobs", "Every job post across Jewish communities nationwide."),
+  validateSearch: (s: Record<string, unknown>): { status?: string } => (typeof s["status"] === "string" ? { status: s["status"] === "pending" ? "pending_approval" : s["status"] } : {}),
   component: Page,
 });
 
@@ -36,7 +37,8 @@ function JobCell({ j }: { j: Job }) {
 function Page() {
   const qc = useQueryClient();
   const [q, setQ] = useState("");
-  const [status, setStatus] = useState("");
+  const initial = Route.useSearch();
+  const [status, setStatus] = useState(initial.status ?? "");
   const [sample, setSample] = useState("");
   const [page, setPage] = useState(1);
   const [act, setAct] = useState<Act>(null);
