@@ -10,8 +10,7 @@ import {
   MessageSquare,
   Sparkles,
   Star,
-  TrendingDown,
-  TrendingUp,
+  Clock,
   Zap,
   type LucideIcon,
 } from "lucide-react";
@@ -19,7 +18,13 @@ import { CandidateProfileSheet } from "@/components/jobsanytime/CandidateProfile
 import { AccountSummary } from "@/components/employer/AccountSummary";
 import { UpgradeDialog } from "@/components/jobsanytime/UpgradeDialog";
 import { contactLocked, detailsLocked, displayName } from "@/lib/employer-contact";
-import { MatchBadge, StatusPill } from "@/components/jobsanytime";
+import { MatchBadge } from "@/components/jobsanytime";
+import { useQuery } from "@tanstack/react-query";
+import { StatCardSkeleton, TableSkeleton } from "@/components/motion/Skeletons";
+import { listCompanyJobStatuses } from "@/lib/db/jobs";
+import { companyApplicationsOverview } from "@/lib/db/applications";
+import { friendlyError } from "@/lib/db/errors";
+import { APPLICATION_STATUS_LABEL } from "@/lib/employer-jobs";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -29,8 +34,6 @@ import {
   currentEmployer,
   type PoolCandidate,
   employerJobMatches,
-  employerRecentApplications,
-  employerStats,
   type MatchedCandidate,
 } from "@/mocks";
 
@@ -39,13 +42,14 @@ export const Route = createFileRoute("/employer/")({
   component: EmployerDashboard,
 });
 
-const statIcons: LucideIcon[] = [Briefcase, FileText, Sparkles, Eye];
+
 
 function initials(name: string) {
   return name.split(" ").map((p) => p[0]).slice(0, 2).join("");
 }
 
 function EmployerDashboard() {
+  const { company } = Route.useRouteContext();
   const [shortlisted, setShortlisted] = useState<Set<string>>(new Set());
   const toggle = (id: string) =>
     setShortlisted((s) => {
@@ -66,7 +70,7 @@ function EmployerDashboard() {
       <CandidateProfileSheet c={open} onClose={() => setOpen(null)} locked={detailsLocked} />
       <UpgradeDialog open={upgrade} onOpenChange={setUpgrade} />
       <div>
-        <p className="text-sm font-medium text-muted-foreground">{currentEmployer.company_name}</p>
+        <p className="text-sm font-medium text-muted-foreground">{company.name}</p>
         <h1 className="mt-1 text-2xl font-bold text-ink sm:text-[32px] sm:leading-tight">Hiring overview</h1>
       </div>
 
@@ -78,7 +82,7 @@ function EmployerDashboard() {
               <Sparkles className="size-3.5" aria-hidden /> AI matching
             </p>
             <h2 className="mt-1 text-2xl font-bold text-ink sm:text-[32px] sm:leading-tight">We found candidates for you</h2>
-            <p className="text-sm text-muted-foreground">Top matches for each active job, ranked by fit.</p>
+            <p className="text-sm text-muted-foreground">Top matches for each active job, ranked by fit. <span className="font-medium">Sample matches for now.</span></p>
           </div>
         </div>
 
@@ -108,52 +112,11 @@ function EmployerDashboard() {
         </div>
       </section>
 
-      {/* Stats */}
-      <section className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
-        {employerStats.map((s, i) => {
-          const Icon = statIcons[i] ?? Briefcase;
-          const up = s.trend >= 0;
-          return (
-            <div key={s.label} className="rounded-xl border border-border bg-surface p-4">
-              <div className="flex items-center justify-between gap-2">
-                <p className="text-sm text-muted-foreground">{s.label}</p>
-                <Icon className="size-5 text-primary" aria-hidden />
-              </div>
-              <p className="nums mt-2 text-2xl font-bold text-ink">{s.value}</p>
-              <p className="mt-1 flex items-center gap-1 text-xs">
-                <span className={cn("nums inline-flex items-center gap-0.5 font-semibold", up ? "text-match-strong-foreground" : "text-destructive")}>
-                  {up ? <TrendingUp className="size-3.5" aria-hidden /> : <TrendingDown className="size-3.5" aria-hidden />}
-                  {s.label === "Active jobs" ? `+${s.trend}` : `${up ? "+" : ""}${s.trend}%`}
-                </span>
-                <span className="text-muted-foreground">{s.label === "Active jobs" ? "this week" : s.hint}</span>
-              </p>
-            </div>
-          );
-        })}
-      </section>
+      {/* Stats (real) */}
+      <DashboardStats />
 
       <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
-        {/* Recent applications */}
-        <section className="min-w-0 rounded-xl border border-border bg-surface">
-          <div className="flex items-center justify-between border-b border-border px-5 py-4">
-            <h2 className="text-base font-semibold text-ink">Recent applications</h2>
-            <Link to="/employer/jobs" className="text-sm font-semibold text-primary hover:text-primary-hover">View all</Link>
-          </div>
-          <ul className="divide-y divide-border">
-            {employerRecentApplications.map((a) => (
-              <li key={a.id} className="flex items-center gap-3 px-5 py-3">
-                <Avatar className="size-9">
-                  <AvatarFallback className="bg-muted text-xs font-semibold text-ink">{initials(a.name)}</AvatarFallback>
-                </Avatar>
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-semibold text-ink">{a.name}</p>
-                  <p className="truncate text-xs text-muted-foreground">{a.job} · {a.applied}</p>
-                </div>
-                <StatusPill status={a.status} label={a.label} />
-              </li>
-            ))}
-          </ul>
-        </section>
+        <RecentApplications />
 
         {/* Plan */}
         <AccountSummary className="h-fit" />
@@ -186,5 +149,68 @@ function MatchCandidate({ c, shortlisted, onShortlist, onContact }: { c: Matched
         </Button>
       </div>
     </div>
+  );
+}
+
+function useOverview() {
+  const { company } = Route.useRouteContext();
+  const jobs = useQuery({ queryKey: ["employer", "job-statuses", company.id], queryFn: () => listCompanyJobStatuses(company.id) });
+  const apps = useQuery({ queryKey: ["employer", "apps-overview", company.id], queryFn: () => companyApplicationsOverview(company.id) });
+  return { jobs, apps };
+}
+
+function DashboardStats() {
+  const { jobs, apps } = useOverview();
+  if (jobs.isLoading || apps.isLoading) return <section className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">{[0, 1, 2, 3].map((i) => <StatCardSkeleton key={i} />)}</section>;
+  if (jobs.isError || apps.isError) return <p role="alert" className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">{friendlyError(jobs.error ?? apps.error)}</p>;
+  const js = jobs.data ?? [];
+  const stats: { label: string; value: number; hint: string; icon: LucideIcon }[] = [
+    { label: "Active jobs", value: js.filter((j) => j.status === "active").length, hint: `${js.length} total`, icon: Briefcase },
+    { label: "Pending approval", value: js.filter((j) => j.status === "pending_approval").length, hint: "Waiting for review", icon: Clock },
+    { label: "Applications", value: apps.data?.total ?? 0, hint: "All jobs", icon: FileText },
+    { label: "New applicants", value: apps.data?.newCount ?? 0, hint: "Not reviewed yet", icon: Eye },
+  ];
+  return (
+    <section className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
+      {stats.map((s) => (
+        <div key={s.label} className="rounded-xl border border-border bg-surface p-4">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-sm text-muted-foreground">{s.label}</p>
+            <s.icon className="size-5 text-primary" aria-hidden />
+          </div>
+          <p className="nums mt-2 text-2xl font-bold text-ink">{s.value}</p>
+          <p className="mt-1 text-xs text-muted-foreground">{s.hint}</p>
+        </div>
+      ))}
+    </section>
+  );
+}
+
+function RecentApplications() {
+  const { apps } = useOverview();
+  const rows = apps.data?.recent ?? [];
+  return (
+    <section className="min-w-0 rounded-xl border border-border bg-surface">
+      <div className="flex items-center justify-between border-b border-border px-5 py-4">
+        <h2 className="text-base font-semibold text-ink">Recent applications</h2>
+        <Link to="/employer/jobs" className="text-sm font-semibold text-primary hover:text-primary-hover">View all</Link>
+      </div>
+      {apps.isLoading ? <div className="p-3"><TableSkeleton rows={3} /></div> : !rows.length ? (
+        <p className="px-5 py-6 text-sm text-muted-foreground">No applications yet. They'll show up here as candidates apply.</p>
+      ) : (
+        <ul className="divide-y divide-border">
+          {rows.map((a) => (
+            <li key={a.id} className="flex items-center gap-3 px-5 py-3">
+              <Avatar className="size-9"><AvatarFallback className="bg-muted text-xs font-semibold text-ink">{initials(a.name)}</AvatarFallback></Avatar>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-semibold text-ink">{a.name}</p>
+                <p className="truncate text-xs text-muted-foreground">{a.job} · {new Date(a.created_at).toLocaleDateString("en-US", { month: "short", day: "numeric" })}</p>
+              </div>
+              <span className="whitespace-nowrap rounded-full bg-muted px-2.5 py-0.5 text-xs font-semibold text-ink">{APPLICATION_STATUS_LABEL[a.status]}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }
