@@ -1,7 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { findMarket, jobsInMarket, markets, type Market } from "@/mocks/markets";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { featuredNear, nearestMarket, useArea } from "@/lib/area";
+import { dbJobsNear, nearestMarket, useArea } from "@/lib/area";
+import { useQuery } from "@tanstack/react-query";
+import { listHomeJobs } from "@/lib/db/jobs";
+import { PublicJobCard } from "@/components/jobsanytime/PublicJobCard";
+import { JobCardSkeleton } from "@/components/motion/Skeletons";
 import { FEATURED_MAX, FEATURED_MAX_MOBILE, NEARBY_RADIUS_MILES, POPULAR_AREAS, TRUST_STATS } from "@/lib/home-config";
 import {
   ArrowRight,
@@ -56,7 +60,8 @@ const countBy = (key: "category" | "city", value: string) =>
 
 function Home() {
   const [area, setArea] = useArea();
-  const featured = featuredNear(jobs, area, FEATURED_MAX);
+  const homeJobs = useQuery({ queryKey: ["home-jobs"], queryFn: () => listHomeJobs(), staleTime: 60_000 });
+  const featured = dbJobsNear(homeJobs.data ?? [], area, FEATURED_MAX);
 
   return (
     <PublicLayout>
@@ -156,11 +161,14 @@ function Home() {
           </Link>
         </div>
         <div className="mt-5 grid gap-3 md:mt-8 md:grid-cols-2 lg:grid-cols-3">
+          {homeJobs.isPending && Array.from({ length: FEATURED_MAX }, (_, i) => (
+            <JobCardSkeleton key={i} className={i >= FEATURED_MAX_MOBILE ? "hidden md:flex" : undefined} />
+          ))}
+          {homeJobs.isError && <p className="text-sm text-muted-foreground">Couldn't load jobs right now. <Link to="/jobs" className="text-primary underline">See all jobs</Link></p>}
           {featured.map(({ job, nationwide }, i) => (
-            <JobCard
+            <PublicJobCard
               key={job.id}
               job={job}
-              hideSave
               note={area && nationwide ? "Featured nationwide" : undefined}
               className={i >= FEATURED_MAX_MOBILE ? "hidden md:flex" : undefined}
             />
