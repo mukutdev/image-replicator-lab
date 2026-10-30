@@ -10,7 +10,14 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { pageHead } from "@/lib/seo";
-import { currentCandidate } from "@/mocks";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { FileText, Upload } from "lucide-react";
+import { Skeleton } from "@/components/ui/skeleton";
+import { getMyCandidateProfile, getMyProfile, updateMyProfile, upsertMyCandidateProfile } from "@/lib/db/profiles";
+import { uploadResume } from "@/lib/db/storage";
+import { DbFriendlyError, friendlyError } from "@/lib/db/errors";
+import { findMarket } from "@/mocks/markets";
+import type { CategoryValue } from "@/components/jobsanytime/CategoryPicker";
 import { CategoryPicker } from "@/components/jobsanytime";
 import { categoryLabel } from "@/config/categories";
 import { setPreferredCategories, usePreferredCategories } from "@/lib/candidate-prefs";
@@ -22,17 +29,37 @@ export const Route = createFileRoute("/candidate/profile")({
 
 const schema = z.object({
   name: z.string().trim().min(1, "Name is required").max(80),
-  email: z.string().trim().email("Enter a valid email").max(120),
-  phone: z.string().trim().max(30),
-  city: z.string().trim().max(60),
-  headline: z.string().trim().max(120),
+  phone: z.string().trim().max(30).regex(/^[\d\s()+.-]*$/, "Use digits only, e.g. 732 555 0100"),
+  city: z.string().trim().max(80).refine((v) => !v || /^[^,]+,\s*[A-Za-z]{2}$/.test(v), "Use “City, ST”, e.g. Lakewood, NJ"),
+  headline: z.string().trim().max(160),
 });
 
+const toPref = (v: string): CategoryValue => { const [category, sub] = v.split("/"); return sub ? { category: category!, sub } : { category: category! }; };
+const fromPref = (p: CategoryValue) => (p.sub ? `${p.category}/${p.sub}` : p.category);
+const resumeName = (path: string) => (path.endsWith(".docx") ? "Resume (Word)" : "Resume (PDF)");
+const profileKey = ["candidate", "profile"] as const;
+
 function ProfilePage() {
+  const q = useQuery({ queryKey: profileKey, queryFn: async () => ({ p: await getMyProfile(), c: await getMyCandidateProfile() }) });
+  if (q.isLoading) return <div className="mx-auto max-w-3xl space-y-4">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-40 w-full rounded-xl" />)}</div>;
+  if (q.isError) return <p role="alert" className="mx-auto max-w-3xl rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">{friendlyError(q.error)}</p>;
+  return <ProfileForm data={q.data!} />;
+}
+
+function ProfileForm({ data }: { data: { p: Awaited<ReturnType<typeof getMyProfile>>; c: Awaited<ReturnType<typeof getMyCandidateProfile>> } }) {
+  const { session } = Route.useRouteContext();
+  const qc = useQueryClient();
+  const c = data.c;
   const [form, setForm] = useState({
-    name: currentCandidate.full_name, email: currentCandidate.email, phone: currentCandidate.phone,
-    city: `${currentCandidate.city}, ${currentCandidate.state}`, headline: currentCandidate.headline,
+    name: data.p?.full_name ?? "", email: session.email, phone: data.p?.phone ?? "",
+    city: c?.city ? `${c.city}${c.state ? `, ${c.state}` : ""}` : "", headline: c?.headline ?? "",
   });
+  const [resume, setResume] = useState<string | null>(c?.resume_path ?? null);
+  const [uploading, setUploading] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [share, setShare] = useState(!!c?.share_contact);
+  // Seed the shared category picker from the saved profile once.
+  useState(() => { if (c?.preferred_categories.length) setPreferredCategories(c.preferred_categories.map(toPref)); return null; });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const prefCats = usePreferredCategories();
   /** Alert channels; sms stays false until SMS launches (field kept for later). */
@@ -40,16 +67,49 @@ function ProfilePage() {
   const [modes, setModes] = useState(["On-site", "Hybrid"]);
   const [salMin, setSalMin] = useState("");
   const [salMax, setSalMax] = useState("");
-  const [visible, setVisible] = useState(true);
+  const [visible, setVisible] = useState(!!c?.visible_to_employers);
 
-  const save = () => {
+  const onResume = async (file: File | undefined) => {
+    if (!file) return;
+    setUploading(true);
+    try {
+      const path = await uploadResume(file);
+      await upsertMyCandidateProfile({ resume_path: path });
+      setResume(path);
+      toast.success("Resume uploaded");
+      void qc.invalidateQueries({ queryKey: ["candidate"] });
+    } catch (e) {
+      toast.error(e instanceof DbFriendlyError ? e.message : friendlyError(e));
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const save = async () => {
     const r = schema.safeParse(form);
     if (!r.success) {
       setErrors(Object.fromEntries(r.error.issues.map((i) => [String(i.path[0]), i.message])));
       return;
     }
     setErrors({});
-    toast.success("Profile saved");
+    setSaving(true);
+    try {
+      const [city, state] = r.data.city ? r.data.city.split(",").map((x) => x.trim()) : [null, null];
+      await updateMyProfile({ full_name: r.data.name, phone: r.data.phone || null });
+      await upsertMyCandidateProfile({
+        headline: r.data.headline || null, city: city || null, state: state ? state.toUpperCase() : null,
+        market_slug: r.data.city ? findMarket(r.data.city)?.slug ?? null : null,
+        preferred_categories: prefCats.map(fromPref).slice(0, 31),
+        visible_to_employers: visible, share_contact: share,
+      });
+      toast.success("Profile saved");
+      void qc.invalidateQueries({ queryKey: ["candidate"] });
+      void qc.invalidateQueries({ queryKey: ["session-info"] });
+    } catch (e) {
+      toast.error(friendlyError(e));
+    } finally {
+      setSaving(false);
+    }
   };
 
   const f = (k: keyof typeof form, label: string, type = "text") => (
@@ -67,14 +127,29 @@ function ProfilePage() {
       <Card title="Personal details">
         <div className="grid gap-4 sm:grid-cols-2">
           {f("name", "Full name")}
-          {f("email", "Email", "email")}
+          <div className="space-y-1.5"><Label htmlFor="email">Email</Label><Input id="email" value={form.email} disabled /><p className="text-xs text-muted-foreground">Your sign-in email.</p></div>
           {f("phone", "Phone", "tel")}
           {f("city", "City")}
         </div>
         <div className="mt-4 space-y-1.5">
           <Label htmlFor="headline">Headline</Label>
-          <Textarea id="headline" rows={2} maxLength={120} value={form.headline} onChange={(e) => setForm({ ...form, headline: e.target.value })} />
+          <Textarea id="headline" rows={2} maxLength={160} value={form.headline} onChange={(e) => setForm({ ...form, headline: e.target.value })} />
         </div>
+      </Card>
+
+      <Card title="Resume">
+        {resume ? (
+          <div className="flex items-center justify-between gap-3">
+            <p className="flex items-center gap-2 text-sm text-ink"><FileText className="size-4 text-primary" />{resumeName(resume)} on file</p>
+            <ResumeButton label="Replace" busy={uploading} onFile={onResume} />
+          </div>
+        ) : (
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-sm text-muted-foreground">No resume yet. Add one so you can apply in one tap.</p>
+            <ResumeButton label="Upload resume" busy={uploading} onFile={onResume} />
+          </div>
+        )}
+        <p className="mt-2 text-xs text-muted-foreground">PDF or Word (.docx), up to 5 MB. Only employers you apply to can open it.</p>
       </Card>
 
       <Card title="Work preferences">
@@ -132,10 +207,27 @@ function ProfilePage() {
           </div>
           <Switch id="visible" checked={visible} onCheckedChange={setVisible} />
         </div>
+        <div className="mt-4 flex items-start gap-3 border-t border-border pt-4">
+          <div className="flex-1">
+            <Label htmlFor="share" className="text-sm font-semibold text-ink">Allow employers to see my phone and email</Label>
+            <p className="text-sm text-muted-foreground">{share ? "Employers you apply to can see your phone and email." : "Employers can only reach you through JobsAnytime."}</p>
+          </div>
+          <Switch id="share" checked={share} onCheckedChange={setShare} />
+        </div>
       </Card>
 
-      <div className="flex justify-end"><Button size="lg" onClick={save}>Save profile</Button></div>
+      <div className="flex justify-end"><Button size="lg" loading={saving} loadingText="Saving…" onClick={() => void save()}>Save profile</Button></div>
     </div>
+  );
+}
+
+function ResumeButton({ label, busy, onFile }: { label: string; busy: boolean; onFile: (f: File | undefined) => void }) {
+  return (
+    <label className={`inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-border px-3 py-1.5 text-sm font-medium text-ink hover:bg-muted ${busy ? "pointer-events-none opacity-60" : ""}`}>
+      <Upload className="size-4" />{busy ? "Uploading…" : label}
+      <input type="file" className="sr-only" disabled={busy} accept="application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+        onChange={(e) => { onFile(e.target.files?.[0]); e.target.value = ""; }} />
+    </label>
   );
 }
 
