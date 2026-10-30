@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-10-30 (Oct 24 price ladder)
+- New prices: Free post, Standard $89, Featured $149, 3-post pack $225; Employer Monthly $199, Recruiter Pro $399, Recruiter Agency $799
+- Old packs, Single Job Daily, Recruiter plan and interview top-ups removed; add-ons $60 / $35
+- Prescreening uses interview allowances with overflow prices and a spending limit
+- Only Recruiter Agency unlocks candidate search; all prices editable in Admin → Pricing
+
+## 2026-10-30 (Oct 24 front-end review)
+- Home: "Hiring Just Got Easier.", honest coverage wording, one real number, testimonials removed, example labels
+- No prices on public pages; /pricing redirects to /employers; "Post your job free"
+- Jobs: location dropdown, only areas with jobs, top 6 + Show more
+- Signup asks for email only, then "What brings you here?" with Skip
+
 ## 2026-10-30 (Hero graphic)
 - Home page hero now shows the supplied graphic (man with laptop, WhatsApp alert cards) on the right
 - Removed the old stock photo, its arch backdrop and the extra "Strong Match" card — the new graphic carries its own cards
