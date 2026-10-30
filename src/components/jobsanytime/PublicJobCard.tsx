@@ -1,9 +1,11 @@
 import { Link } from "@tanstack/react-router";
-import { Star } from "lucide-react";
+import { MoreHorizontal, Star } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { PublicJob } from "@/lib/db/jobs";
+import { currentOrigin, sharePayload } from "@/lib/share";
 import { ARRANGEMENT_LABEL, EMPLOYMENT_LABEL, formatSalary, postedAgo } from "@/lib/public-jobs";
 import { SampleTag } from "./SampleTag";
+import { ShareMenu } from "./ShareMenu";
 
 export function DbCompanyLogo({ name, url, size = "xs", className }: { name: string; url: string | null | undefined; size?: "xs" | "md" | "lg" | "xl"; className?: string }) {
   const s = { xs: "size-10 text-xs", md: "size-12 text-sm", lg: "size-16 text-lg", xl: "size-20 text-xl" }[size];
@@ -17,6 +19,7 @@ export function DbCompanyLogo({ name, url, size = "xs", className }: { name: str
 /** Compact three-line card for a job from the database. */
 export function PublicJobCard({ job, className, note }: { job: PublicJob; className?: string | undefined; note?: string | undefined }) {
   const salary = formatSalary(job);
+  const share = sharePayload(job, job.company?.name ?? "JobsAnytime", currentOrigin());
   return (
     <article className={cn("group relative flex min-w-0 gap-3 rounded-xl border border-border bg-surface p-3.5 transition-all hover:border-primary/30 hover:shadow-card-hover", className)}>
       <DbCompanyLogo name={job.company?.name ?? "?"} url={job.company?.logo_url} />
@@ -27,6 +30,15 @@ export function PublicJobCard({ job, className, note }: { job: PublicJob; classN
           </h3>
           {job.is_demo ? <SampleTag /> : null}
           {job.post_type === "featured" ? <Star className="size-4 shrink-0 fill-featured text-featured" aria-label="Featured" /> : null}
+          <ShareMenu share={share}>
+            <button
+              type="button"
+              aria-label={`Share ${job.title}`}
+              className="relative z-10 flex size-7 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-ink"
+            >
+              <MoreHorizontal className="size-4" aria-hidden />
+            </button>
+          </ShareMenu>
         </div>
         <p className="truncate text-sm text-muted-foreground">
           {job.company ? <Link to="/companies/$slug" params={{ slug: job.company.slug }} className="relative z-10 hover:text-primary">{job.company.name}</Link> : null}

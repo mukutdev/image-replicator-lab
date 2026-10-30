@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-10-30 (job sharing)
+- Every job can be shared: "Share on WhatsApp" opens a prefilled message (bold title, company, city/state, salary line, apply link), "Copy link" copies the job URL with a "Link copied" toast.
+- Phones with a share sheet also get "More…" using the native sheet; desktop shows only WhatsApp and copy.
+- Share is on the job page (next to Apply) and in the job card "…" menu; employers can share their own active jobs from My jobs.
+- No database changes.
+
 ## 2026-10-30 (admin dashboard)
 - Admin home now uses real stats: stat cards, 30-day activity chart, approval queue, recent applications, top categories.
 - "Include sample jobs" toggle; auto-refresh every 60s and after approve/reject.
