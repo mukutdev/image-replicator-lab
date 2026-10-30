@@ -22,10 +22,10 @@ export function RichTextEditor({ value, onChange, id, ai = true, invalid }: { va
 
   const editor = useEditor({
     immediatelyRender: false,
+    shouldRerenderOnTransaction: true,
     extensions: [StarterKit.configure({
       heading: false, blockquote: false, code: false, codeBlock: false, horizontalRule: false, strike: false,
-      // v3 extras (ignored if absent)
-      ...({ link: false, underline: false } as Record<string, false>),
+      link: false, underline: false,
     })],
     content: toEditorHtml(value),
     editorProps: {
