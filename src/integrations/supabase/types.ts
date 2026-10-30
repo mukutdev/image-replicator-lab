@@ -376,6 +376,10 @@ export type Database = {
         Args: { _suspended: boolean; _user_id: string }
         Returns: undefined
       }
+      consume_ops_key: {
+        Args: { _key: string; _purpose: string }
+        Returns: boolean
+      }
       expire_jobs: { Args: never; Returns: number }
       set_my_role: {
         Args: { _role: Database["public"]["Enums"]["app_role"] }

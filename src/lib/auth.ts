@@ -68,7 +68,7 @@ export function friendlyAuthError(err: { message?: string | undefined; code?: st
   if (/invalid_credentials|Invalid login credentials/i.test(m)) return "Wrong email or password.";
   if (/email_not_confirmed|Email not confirmed/i.test(m)) return "Please confirm your email first. Check your inbox for the link.";
   if (/user_already_exists|already registered|already been registered/i.test(m)) return "That email is already registered. Sign in instead.";
-  if (/weak_password|Password should/i.test(m)) return "Please choose a stronger password (at least 8 characters).";
+  if (/weak_password|Password should/i.test(m)) return "Use at least 8 characters with letters and numbers.";
   if (/rate limit|over_email_send_rate_limit|429/i.test(m)) return "Too many tries. Please wait a few minutes and try again.";
   if (/same_password|different from the old/i.test(m)) return "Your new password must be different from the old one.";
   if (/expired|invalid.*(token|link)|otp_expired/i.test(m)) return "This link has expired. Please ask for a new one.";
