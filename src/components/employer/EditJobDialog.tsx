@@ -11,6 +11,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getJobById, updateJob } from "@/lib/db/jobs";
 import { CHANGES_SENT_FOR_REVIEW, friendlyError } from "@/lib/db/errors";
+import { RichTextEditor } from "@/components/jobsanytime/RichTextEditor";
+import { toEditorHtml } from "@/lib/rich-text";
 import { EMPLOYMENT, labelOf, locationFields, validateJobForm, type JobFormErrors } from "@/lib/employer-jobs";
 
 type F = { title: string; description: string; location: string; employment: string; min: string; max: string; hide: boolean };
@@ -25,7 +27,7 @@ export function EditJobDialog({ job, onClose }: { job: { id: string; title: stri
     if (!j) { setF(null); return; }
     setErrs({});
     setF({
-      title: j.title, description: j.description,
+      title: j.title, description: toEditorHtml(j.description),
       location: [j.address, j.city, `${j.state}${j.zip ? ` ${j.zip}` : ""}`].filter(Boolean).join(", "),
       employment: labelOf(EMPLOYMENT, j.employment_type),
       min: j.salary_min != null ? String(j.salary_min) : "", max: j.salary_max != null ? String(j.salary_max) : "",
@@ -37,7 +39,7 @@ export function EditJobDialog({ job, onClose }: { job: { id: string; title: stri
   const save = useMutation({
     mutationFn: async (v: F) => {
       const j = q.data!;
-      const textChanged = v.title.trim() !== j.title || v.description.trim() !== j.description;
+      const textChanged = v.title.trim() !== j.title || v.description !== toEditorHtml(j.description);
       return updateJob(j.id, {
         ...(textChanged ? { title: v.title, description: v.description } : {}),
         employment_type: EMPLOYMENT[v.employment]!,
@@ -77,7 +79,7 @@ export function EditJobDialog({ job, onClose }: { job: { id: string; title: stri
         ) : (
           <div className="space-y-4">
             <div className="space-y-1.5"><Label htmlFor="ej-title">Job title</Label><Input id="ej-title" maxLength={120} value={f.title} onChange={(e) => set("title")(e.target.value)} />{err("title")}</div>
-            <div className="space-y-1.5"><Label htmlFor="ej-desc">Description</Label><Textarea id="ej-desc" rows={8} maxLength={10000} value={f.description} onChange={(e) => set("description")(e.target.value)} />{err("description")}</div>
+            <div className="space-y-1.5"><Label htmlFor="ej-desc">Description</Label><RichTextEditor id="ej-desc" value={f.description} onChange={set("description")} invalid={!!errs.description} />{err("description")}</div>
             <div className="space-y-1.5"><Label htmlFor="ej-loc">Location</Label><Input id="ej-loc" maxLength={120} placeholder="City, ST or street, City, ST ZIP" value={f.location} onChange={(e) => set("location")(e.target.value)} />{err("location")}</div>
             <div className="space-y-1.5">
               <Label>Employment type</Label>
