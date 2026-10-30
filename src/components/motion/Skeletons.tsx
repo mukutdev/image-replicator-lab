@@ -1,6 +1,6 @@
 import { Skeleton } from "@/components/ui/skeleton";
 
-export function JobCardSkeleton({ className }: { className?: string } = {}) {
+export function JobCardSkeleton({ className }: { className?: string | undefined } = {}) {
   return (
     <div className={`rounded-xl border border-border bg-surface p-4 ${className ?? ""}`} aria-hidden>
       <Skeleton className="h-4 w-2/3" />

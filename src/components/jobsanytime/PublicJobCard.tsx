@@ -15,7 +15,7 @@ export function DbCompanyLogo({ name, url, size = "xs", className }: { name: str
 }
 
 /** Compact three-line card for a job from the database. */
-export function PublicJobCard({ job, className, note }: { job: PublicJob; className?: string; note?: string }) {
+export function PublicJobCard({ job, className, note }: { job: PublicJob; className?: string | undefined; note?: string | undefined }) {
   const salary = formatDbSalary(job);
   return (
     <article className={cn("group relative flex min-w-0 gap-3 rounded-xl border border-border bg-surface p-3.5 transition-all hover:border-primary/30 hover:shadow-card-hover", className)}>
