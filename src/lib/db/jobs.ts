@@ -52,8 +52,7 @@ export async function listCompanyJobs(companyId: string, page = 1) {
   return { rows: unwrap(res) ?? [], total: res.count ?? 0 };
 }
 
-export const jobSchema = z
-  .object({
+const jobBase = z.object({
     company_id: z.string().uuid(),
     title: z.string().trim().min(3).max(120),
     description: z.string().trim().min(30).max(10000),
@@ -71,8 +70,8 @@ export const jobSchema = z
     salary_period: z.enum(["hour", "day", "week", "month", "year"]).nullable().optional(),
     hide_salary: z.boolean().default(false),
     post_type: z.enum(["free", "standard", "featured", "plan"]).default("free"),
-  })
-  .refine((v) => v.salary_min == null || v.salary_max == null || v.salary_max >= v.salary_min, {
+  });
+export const jobSchema = jobBase.refine((v) => v.salary_min == null || v.salary_max == null || v.salary_max >= v.salary_min, {
     message: "Maximum salary must be at least the minimum.",
     path: ["salary_max"],
   });
@@ -88,7 +87,7 @@ export type JobEdit = Partial<Omit<z.input<typeof jobSchema>, "company_id">>;
 
 /** Returns `requeued: true` when editing a live job sent it back for review. */
 export async function updateJob(id: string, input: JobEdit) {
-  const v = (jobSchema as unknown as z.ZodEffects<z.AnyZodObject>).innerType().omit({ company_id: true }).partial().parse(input);
+  const v = jobBase.omit({ company_id: true }).partial().parse(input);
   const before = unwrap(await supabase.from("jobs").select("status").eq("id", id).single());
   const after = unwrap(await supabase.from("jobs").update(v).eq("id", id).select("id, status").single());
   return { ...after, requeued: before.status !== "pending_approval" && after.status === "pending_approval" };
