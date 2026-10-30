@@ -1,0 +1,45 @@
+import { Link } from "@tanstack/react-router";
+import { Star } from "lucide-react";
+import { cn } from "@/lib/utils";
+import type { PublicJob } from "@/lib/db/jobs";
+import { ARRANGEMENT_LABEL, EMPLOYMENT_LABEL, formatDbSalary, postedAgo } from "@/lib/public-jobs";
+import { SampleTag } from "./SampleTag";
+
+export function DbCompanyLogo({ name, url, size = "xs", className }: { name: string; url: string | null | undefined; size?: "xs" | "md" | "lg" | "xl"; className?: string }) {
+  const s = { xs: "size-10 text-xs", md: "size-12 text-sm", lg: "size-16 text-lg", xl: "size-20 text-xl" }[size];
+  return (
+    <span className={cn("flex shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border bg-primary font-bold text-primary-foreground", s, className)}>
+      {url ? <img src={url} alt="" className="size-full bg-surface object-cover" /> : name.split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase()}
+    </span>
+  );
+}
+
+/** Compact three-line card for a job from the database. */
+export function PublicJobCard({ job, className }: { job: PublicJob; className?: string }) {
+  const salary = formatDbSalary(job);
+  return (
+    <article className={cn("group relative flex min-w-0 gap-3 rounded-xl border border-border bg-surface p-3.5 transition-all hover:border-primary/30 hover:shadow-card-hover", className)}>
+      <DbCompanyLogo name={job.company?.name ?? "?"} url={job.company?.logo_url} />
+      <div className="min-w-0 flex-1">
+        <div className="flex items-center gap-2">
+          <h3 className="min-w-0 flex-1 truncate text-[15px] font-semibold text-ink">
+            <Link to="/jobs/$slug" params={{ slug: job.slug }} className="after:absolute after:inset-0 group-hover:text-primary">{job.title}</Link>
+          </h3>
+          {job.is_demo ? <SampleTag /> : null}
+          {job.post_type === "featured" ? <Star className="size-4 shrink-0 fill-featured text-featured" aria-label="Featured" /> : null}
+        </div>
+        <p className="truncate text-sm text-muted-foreground">
+          {job.company ? <Link to="/companies/$slug" params={{ slug: job.company.slug }} className="relative z-10 hover:text-primary">{job.company.name}</Link> : null}
+          {" · "}{job.city}, {job.state}
+        </p>
+        <div className="mt-0.5 flex items-center justify-between gap-2 text-xs text-muted-foreground">
+          <p className="min-w-0 truncate">
+            {EMPLOYMENT_LABEL[job.employment_type]} · {ARRANGEMENT_LABEL[job.work_arrangement]}
+            {salary ? <> · <span className="nums font-semibold text-ink">{salary}</span></> : null}
+          </p>
+          <span className="shrink-0">{postedAgo(job.published_at)}</span>
+        </div>
+      </div>
+    </article>
+  );
+}
