@@ -42,6 +42,14 @@ export async function generateJobPost(description: string): Promise<AiJobResult>
   return data as AiJobResult;
 }
 
+/**
+ * Warms the writer function so the employer's first "Generate" isn't a cold start.
+ * Result and errors are ignored on purpose - it never affects the form.
+ */
+export function warmUpJobWriter() {
+  void supabase.functions.invoke("ai-job-writer", { body: { action: "ping" } }).catch(() => {});
+}
+
 /** Only keep a category/subcategory pair that exists in the config. */
 export function validPair(p: Pair | null | undefined): { category: string; sub?: string | undefined } | undefined {
   if (!p?.category_slug || !categoryBySlug(p.category_slug)) return undefined;

@@ -27,7 +27,7 @@ import type { PostType } from "@/lib/db/types";
 import { ARRANGEMENT, composeDescription, EMPLOYMENT, locationFields, PAID_DRAFT, SUBMITTED_FOR_REVIEW, validateJobForm, type JobFormErrors } from "@/lib/employer-jobs";
 import { formatSalary } from "@/lib/public-jobs";
 import { LocationField } from "@/components/employer/LocationField";
-import { AI_GENERIC_ERROR, AiWriterMessage, generateJobPost, toFormFields, validPair, type SalaryPeriod } from "@/lib/ai-job-writer";
+import { AI_GENERIC_ERROR, AiWriterMessage, generateJobPost, toFormFields, validPair, warmUpJobWriter, type SalaryPeriod } from "@/lib/ai-job-writer";
 
 export const Route = createFileRoute("/employer/jobs/new")({
   head: () => pageHead("Post a new job", "Describe the role in your own words and let AI write the job post."),
