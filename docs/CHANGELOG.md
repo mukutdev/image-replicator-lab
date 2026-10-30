@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-10-30 (Password rule)
+- Sign up and reset-password show "At least 8 characters, with letters and numbers" under the password field
+- Both forms check the rule with zod before sending; a weak password shows "Use at least 8 characters with letters and numbers."
+- A weak_password reply from the database now shows the same wording
+
 ## 2026-10-30 (Smooth motion)
 - Submit buttons show a spinner and loading text, and are disabled while working
 - Pages fade in with a slight rise; sign-up steps slide forward with a 1-2-3 indicator

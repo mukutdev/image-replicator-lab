@@ -111,3 +111,4 @@ P-109,Shared components,Button loading states (spinner + loading text),—,Funct
 P-110,Design system,Page transitions + sign-up step indicator,—,Functional,2026-10-30,200ms fade-rise; fades only with reduce motion
 P-111,Shared components,Success moments and sign-out toast,—,Functional,2026-10-30,Envelope icon; 600ms check; lands on home
 P-112,Shared components,Loading skeletons and toast style,—,Functional,2026-10-30,Toasts bottom center on phones; top right on desktop
+P-113,Auth,Password rule on sign up and reset,/signup + /reset-password,Functional,2026-10-30,"Rule shown under the field; zod check; ""Use at least 8 characters with letters and numbers."""
