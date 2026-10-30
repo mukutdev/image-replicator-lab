@@ -12,4 +12,6 @@ export default defineConfig({
     // nitro/vite builds from this
     server: { entry: "server" },
   },
+  // Pre-bundle framer-motion with React so the preview never loads two React copies.
+  vite: { optimizeDeps: { include: ["framer-motion"] } },
 });
