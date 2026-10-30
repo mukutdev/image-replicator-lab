@@ -67,7 +67,7 @@ export function JobCard({ job, match, className, note, hideSave }: JobCardProps)
           {" · "}{job.city}, {job.state}
         </p>
         <div className="mt-0.5 flex items-center justify-between gap-2 text-xs text-muted-foreground">
-          <p className="truncate">
+          <p className="min-w-0 truncate">
             {jobTypeLabels[job.job_type]} · {workModeLabels[job.work_mode]} · <span className="nums font-semibold text-ink">{formatSalary(job)}</span>
           </p>
           <span className="shrink-0">{posted}</span>
