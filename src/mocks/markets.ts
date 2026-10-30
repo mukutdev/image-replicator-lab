@@ -52,6 +52,9 @@ export function findMarket(place: string, list: Market[] = markets): Market | un
 
 export const jobMarket = (j: { city: string; state: string }) => findMarket(`${j.city}, ${j.state}`);
 export const jobsInMarket = (slug: string) => jobs.filter((j) => jobMarket(j)?.slug === slug);
+/** Markets that currently have open jobs, most jobs first. */
+export const marketsWithJobs = () =>
+  markets.map((market) => ({ market, count: jobsInMarket(market.slug).length })).filter((m) => m.count > 0).sort((a, b) => b.count - a.count);
 
 /** Mock address autocomplete. */
 const streets = ["Clifton Ave", "Main St", "Route 9", "Madison Ave", "Forest Ave"];

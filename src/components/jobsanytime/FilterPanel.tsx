@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { SlidersHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -15,7 +15,8 @@ import {
   DrawerTrigger,
 } from "@/components/ui/drawer";
 import { cn } from "@/lib/utils";
-import { jobs, marketsByState } from "@/mocks";
+import { jobs } from "@/mocks";
+import { marketsWithJobs } from "@/mocks/markets";
 import { activeCategories, categoryBySlug } from "@/config/categories";
 
 export interface JobFilters {
@@ -150,14 +151,7 @@ function FilterBody({ value, onChange }: Pick<FilterPanelProps, "value" | "onCha
         </Group>
       ) : null}
       <Group title="Location">
-        <div className="max-h-72 space-y-4 overflow-y-auto pr-1">
-          {marketsByState().map((g) => (
-            <div key={g.state}>
-              <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{g.label}</p>
-              {checks("locations", g.markets.map((m) => ({ value: m.slug, label: m.name })))}
-            </div>
-          ))}
-        </div>
+        <LocationChecks render={checks} selected={value.locations} />
         {value.locations.length ? (
           <select
             aria-label="Distance"
@@ -244,5 +238,23 @@ export function FilterPanel({ value, onChange, resultCount, className }: FilterP
         </Drawer>
       </div>
     </>
+  );
+}
+
+/** Only areas with open jobs; top 6 first, the rest behind "Show more". */
+function LocationChecks({ render, selected }: { render: (key: ListKey, o: { value: string; label: string; count?: number }[]) => ReactNode; selected: string[] }) {
+  const [all, setAll] = useState(false);
+  const list = marketsWithJobs();
+  const top = list.slice(0, 6);
+  const shown = all ? list : [...top, ...list.slice(6).filter((m) => selected.includes(m.market.slug))];
+  return (
+    <div>
+      {render("locations", shown.map((m) => ({ value: m.market.slug, label: m.market.name, count: m.count })))}
+      {list.length > 6 ? (
+        <button type="button" onClick={() => setAll((v) => !v)} className="mt-2.5 text-sm font-semibold text-primary hover:text-primary-hover">
+          {all ? "Show less" : `Show more (${list.length - 6})`}
+        </button>
+      ) : null}
+    </div>
   );
 }
