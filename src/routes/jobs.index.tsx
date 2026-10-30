@@ -12,13 +12,6 @@ import {
   type JobFilters,
 } from "@/components/jobsanytime";
 import { Button } from "@/components/ui/button";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 import { useQuery, keepPreviousData } from "@tanstack/react-query";
 import { listLiveFacets, listPublicJobs } from "@/lib/db/jobs";
@@ -34,7 +27,7 @@ export const Route = createFileRoute("/jobs/")({
       {
         name: "description",
         content:
-          "Search and filter open roles in Brooklyn, Lakewood, Monsey, Monroe, Passaic, Manhattan and Williamsburg.",
+          "Search and filter open roles in Jewish communities nationwide.",
       },
       { property: "og:title", content: "Browse jobs in Jewish communities nationwide — JobsAnytime" },
       { property: "og:description", content: "Filter roles nationwide by category, pay, location and job type." },
