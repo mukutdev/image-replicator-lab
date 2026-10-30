@@ -6,6 +6,8 @@ import { currentOrigin, sharePayload } from "@/lib/share";
 import { ARRANGEMENT_LABEL, EMPLOYMENT_LABEL, formatSalary, postedAgo } from "@/lib/public-jobs";
 import { SampleTag } from "./SampleTag";
 import { ShareMenu } from "./ShareMenu";
+import { motion } from "framer-motion";
+import { useCardMotion } from "@/components/motion/Framer";
 
 export function DbCompanyLogo({ name, url, size = "xs", className }: { name: string; url: string | null | undefined; size?: "xs" | "md" | "lg" | "xl"; className?: string }) {
   const s = { xs: "size-10 text-xs", md: "size-12 text-sm", lg: "size-16 text-lg", xl: "size-20 text-xl" }[size];
@@ -17,11 +19,12 @@ export function DbCompanyLogo({ name, url, size = "xs", className }: { name: str
 }
 
 /** Compact three-line card for a job from the database. */
-export function PublicJobCard({ job, className, note }: { job: PublicJob; className?: string | undefined; note?: string | undefined }) {
+export function PublicJobCard({ job, className, note, index = 0 }: { job: PublicJob; className?: string | undefined; note?: string | undefined; index?: number }) {
   const salary = formatSalary(job);
   const share = sharePayload(job, job.company?.name ?? "JobsAnytime", currentOrigin());
+  const m = useCardMotion(index);
   return (
-    <article className={cn("group relative flex min-w-0 gap-3 rounded-xl border border-border bg-surface p-3.5 transition-all hover:border-primary/30 hover:shadow-card-hover", className)}>
+    <motion.article {...m} className={cn("group relative flex min-w-0 gap-3 rounded-xl border border-border bg-surface p-3.5 transition-[border-color,box-shadow] duration-200 hover:border-primary/30 hover:shadow-card-hover", className)}>
       <DbCompanyLogo name={job.company?.name ?? "?"} url={job.company?.logo_url} />
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2">
@@ -52,6 +55,6 @@ export function PublicJobCard({ job, className, note }: { job: PublicJob; classN
           <span className="shrink-0">{note ? <span className="font-medium text-primary">{note}</span> : postedAgo(job.published_at)}</span>
         </div>
       </div>
-    </article>
+    </motion.article>
   );
 }

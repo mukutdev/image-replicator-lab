@@ -140,6 +140,16 @@ function JobDetail() {
           </div>
         </div>
       </header>
+      {!job.is_demo ? (
+        <>
+          <div className="h-20 lg:hidden" aria-hidden />
+          <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-surface/95 p-3 backdrop-blur pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:hidden">
+            <Button size="lg" disabled={isApplied} onClick={onApply} className="h-12 w-full bg-primary text-primary-foreground hover:bg-primary-hover">
+              {isApplied ? <><Check className="size-4" aria-hidden />Applied</> : "Apply now"}
+            </Button>
+          </div>
+        </>
+      ) : null}
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_340px] lg:gap-8">
         <article className="space-y-8 rounded-2xl border border-border bg-surface p-6 sm:p-8">
@@ -180,7 +190,7 @@ function JobDetail() {
             <h2 className="text-2xl font-bold text-ink">Similar jobs</h2>
             <Link to="/jobs" search={{ category: job.category_slug }} className="inline-flex items-center gap-1 text-sm font-semibold text-primary hover:text-primary-hover">View all <ArrowRight className="size-4" aria-hidden /></Link>
           </div>
-          <div className="mt-6 space-y-3">{similar.data.rows.map((j) => <PublicJobCard key={j.id} job={j} />)}</div>
+          <div className="mt-6 space-y-3">{similar.data.rows.map((j, i) => <PublicJobCard key={j.id} job={j} index={i} />)}</div>
         </section>
       ) : null}
     </div>

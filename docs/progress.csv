@@ -129,3 +129,4 @@ P-RICH-DESC,Employer,Rich text job description + AI rewrite pills,/employer/jobs
 P-ADMIN-DASH,Admin,Admin dashboard home (real stats),/admin,Functional,2026-10-30,admin_dashboard_stats RPC
 P-SHARE,Public site,Share a job (WhatsApp, copy link, phone sheet),/jobs + /jobs/$slug,Functional,2026-10-30,wa.me text with title/company/city/salary; "More…" only when the phone can share
 P-SHARE-EMP,Employer,Share own active job to WhatsApp,/employer/jobs,Functional,2026-10-30,Shown for active jobs only
+P-MOTION,Design system,Site-wide motion (page fade-up, card stagger + lift, button press, shimmer skeletons, animated success check, dialog scale, sliding phone menu, sticky phone Apply bar),All pages,Functional,2026-10-30,framer-motion; respects reduce motion

@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-10-30 (motion polish)
+- Fixed a blank preview after adding the animation library (it now loads together with React).
+- Pages fade in with an 8px rise; job and stat cards stagger in 40ms apart and lift 2px on hover.
+- Buttons press to 0.98; badges change color smoothly; skeletons shimmer; dialogs scale from 0.98.
+- Success toasts show an animated check (post job, apply, applicant status).
+- Phone menu slides in from the side; job page has a sticky Apply bar on phones.
+
 ## 2026-10-30 (job sharing)
 - Every job can be shared: "Share on WhatsApp" opens a prefilled message (bold title, company, city/state, salary line, apply link), "Copy link" copies the job URL with a "Link copied" toast.
 - Phones with a share sheet also get "More…" using the native sheet; desktop shows only WhatsApp and copy.

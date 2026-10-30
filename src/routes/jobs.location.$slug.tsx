@@ -40,7 +40,7 @@ function MarketJobs() {
         {q.isLoading ? (
           <div className="grid gap-4 md:grid-cols-2">{[0, 1, 2, 3].map((i) => <JobCardSkeleton key={i} />)}</div>
         ) : list.length ? (
-          <div className="grid gap-4 md:grid-cols-2">{list.map((j) => <PublicJobCard key={j.id} job={j} />)}</div>
+          <div className="grid gap-4 md:grid-cols-2">{list.map((j, i) => <PublicJobCard key={j.id} job={j} index={i} />)}</div>
         ) : (
           <EmptyState title="No jobs here yet" description="New jobs in this community will show up here. Try a nearby location." />
         )}

@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { PageTransition } from "@/components/motion/Motion";
 import { ArrowUpRight, Menu, MessageCircle, X } from "lucide-react";
 import { useState, type ReactNode } from "react";
@@ -41,6 +42,7 @@ function Logo({ inverted = false }: { inverted?: boolean }) {
 
 function Navbar() {
   const [open, setOpen] = useState(false);
+  const reduce = useReducedMotion();
   const { data: session } = useSessionInfo();
 
   return (
@@ -77,14 +79,17 @@ function Navbar() {
           type="button"
           onClick={() => setOpen((v) => !v)}
           aria-label={open ? "Close menu" : "Open menu"}
-          className="flex size-10 items-center justify-center rounded-lg text-ink md:hidden"
+          className="flex size-11 items-center justify-center rounded-lg text-ink md:hidden"
         >
           {open ? <X className="size-5" /> : <Menu className="size-5" />}
         </button>
       </div>
 
+      <AnimatePresence>
       {open ? (
-        <div className="mx-auto mt-2 max-w-7xl rounded-2xl border border-border bg-surface p-3 md:hidden">
+        <motion.div key="mobile-menu" initial={{ opacity: 0, x: reduce ? 0 : 24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: reduce ? 0 : 24 }}
+          transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+          className="mx-auto mt-2 max-w-7xl rounded-2xl border border-border bg-surface p-3 md:hidden">
           <nav className="flex flex-col">
             {[...navLinks, { to: (session ? homeFor(session.roles) : "/login") as "/login", label: session ? "My account" : "Sign in" }].map((link) => (
               <Link
@@ -102,8 +107,9 @@ function Navbar() {
               Post your job free
             </Link>
           </Button>
-        </div>
+        </motion.div>
       ) : null}
+      </AnimatePresence>
     </header>
   );
 }

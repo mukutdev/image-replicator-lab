@@ -204,8 +204,8 @@ function JobsPage() {
             <p role="alert" className="mt-5 rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">{friendlyError(results.error)}</p>
           ) : visible.length ? (
             <div className={cn("mt-5 grid gap-3 xl:grid-cols-2", results.isFetching && "opacity-70")}>
-              {visible.map((job) => (
-                <PublicJobCard key={job.id} job={job} />
+              {visible.map((job, i) => (
+                <PublicJobCard key={job.id} job={job} index={i} />
               ))}
             </div>
           ) : (

@@ -169,6 +169,7 @@ function Home() {
             <PublicJobCard
               key={job.id}
               job={job}
+              index={i}
               note={area && nationwide ? "Featured nationwide" : undefined}
               className={i >= FEATURED_MAX_MOBILE ? "hidden md:flex" : undefined}
             />

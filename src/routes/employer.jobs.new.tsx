@@ -100,6 +100,7 @@ function NewJob() {
     try {
       if (postType !== "free") {
         await createJob(values);
+        toast.success("Saved as draft");
         return { title: "Saved as draft", text: PAID_DRAFT };
       }
       if (freeBlocked) {
@@ -114,6 +115,7 @@ function NewJob() {
         await createJob(values, { asDraft: true });
         return { title: "Saved as draft", text: `${blockedMsg} Your post was saved as a draft.` };
       }
+      toast.success(SUBMITTED_FOR_REVIEW);
       return { title: SUBMITTED_FOR_REVIEW, text: "We'll check your post and put it live soon. It stays up for 30 days once approved." };
     } catch (err) {
       toast.error(friendlyError(err));

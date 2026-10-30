@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Toaster as Sonner } from "sonner";
+import { AnimatedCheck } from "@/components/motion/Framer";
 
 type ToasterProps = React.ComponentProps<typeof Sonner>;
 
@@ -19,6 +20,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
       position={mobile ? "bottom-center" : "top-right"}
       duration={3500}
       richColors={false}
+      icons={{ success: <AnimatedCheck className="text-emerald" /> }}
       toastOptions={{
         classNames: {
           toast:

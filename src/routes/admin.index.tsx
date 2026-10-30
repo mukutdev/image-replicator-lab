@@ -1,3 +1,4 @@
+import { MotionCard } from "@/components/motion/Framer";
 import { useEffect, useRef, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -68,17 +69,17 @@ function useCountUp(target: number) {
   return v;
 }
 
-function Stat({ label, value, hint, icon: Icon, warn }: { label: string; value: number; hint?: string; icon: LucideIcon; warn?: boolean }) {
+function Stat({ label, value, hint, icon: Icon, warn, index = 0 }: { label: string; value: number; hint?: string; icon: LucideIcon; warn?: boolean; index?: number }) {
   const v = useCountUp(value);
   return (
-    <div className={cn("h-full rounded-xl border bg-surface p-4 transition-colors", warn ? "border-warning bg-warning/10" : "border-border")}>
+    <MotionCard index={index} className={cn("h-full rounded-xl border bg-surface p-4 transition-[colors,box-shadow] duration-200 hover:shadow-card-hover", warn ? "border-warning bg-warning/10" : "border-border")}>
       <div className="flex items-center justify-between">
         <p className="text-xs font-medium text-muted-foreground">{label}</p>
         <Icon className={cn("size-4", warn ? "text-warning" : "text-primary")} />
       </div>
       <p className="mt-2 text-2xl font-bold text-ink tabular-nums">{n(v)}</p>
       {hint && <p className="mt-0.5 text-xs text-muted-foreground">{hint}</p>}
-    </div>
+    </MotionCard>
   );
 }
 
@@ -128,10 +129,10 @@ function Overview() {
           <>
             <Stat label="Live jobs" value={d.totals.jobs_live} hint={`+${n(d.totals.jobs_posted_7d)} posted this week`} icon={Briefcase} />
             <Link to="/admin/jobs" search={{ status: "pending" }} className="block rounded-xl focus-visible:outline-2 focus-visible:outline-primary">
-              <Stat label="Waiting for approval" value={d.totals.jobs_pending} hint={d.totals.jobs_pending > 0 ? "Review now →" : "Nothing waiting"} icon={Clock} warn={d.totals.jobs_pending > 0} />
+              <Stat index={1} label="Waiting for approval" value={d.totals.jobs_pending} hint={d.totals.jobs_pending > 0 ? "Review now →" : "Nothing waiting"} icon={Clock} warn={d.totals.jobs_pending > 0} />
             </Link>
-            <Stat label="Applications" value={d.totals.applications} hint={`+${n(d.totals.applications_7d)} this week`} icon={FileText} />
-            <Stat label="Members" value={d.totals.employers + d.totals.candidates} hint={`+${n(d.totals.signups_7d)} this week`} icon={Users} />
+            <Stat index={2} label="Applications" value={d.totals.applications} hint={`+${n(d.totals.applications_7d)} this week`} icon={FileText} />
+            <Stat index={3} label="Members" value={d.totals.employers + d.totals.candidates} hint={`+${n(d.totals.signups_7d)} this week`} icon={Users} />
           </>
         )}
       </div>
