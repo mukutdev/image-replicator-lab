@@ -23,6 +23,7 @@ import { DbFriendlyError, friendlyError } from "@/lib/db/errors";
 import type { PostType } from "@/lib/db/types";
 import { ARRANGEMENT, composeDescription, EMPLOYMENT, locationFields, PAID_DRAFT, SUBMITTED_FOR_REVIEW, validateJobForm, type JobFormErrors } from "@/lib/employer-jobs";
 import { LocationField } from "@/components/employer/LocationField";
+import { AI_GENERIC_ERROR, AiWriterMessage, generateJobPost, toFormFields, validPair, type SalaryPeriod } from "@/lib/ai-job-writer";
 
 export const Route = createFileRoute("/employer/jobs/new")({
   head: () => pageHead("Post a new job", "Describe the role in your own words and let AI write the job post."),
@@ -60,6 +61,8 @@ function NewJob() {
   const [aiPick, setAiPick] = useState<CategoryValue | undefined>();
   const [otherDesc, setOtherDesc] = useState("");
   const [rawTitle, setRawTitle] = useState("");
+  const [period, setPeriod] = useState<SalaryPeriod>("year");
+  const [genError, setGenError] = useState("");
   const navigate = useNavigate();
   const account = useAccount();
   const { company } = Route.useRouteContext();
@@ -84,7 +87,7 @@ function NewJob() {
       category_slug: cat!.category, subcategory_slug: cat!.sub ?? null,
       employment_type: EMPLOYMENT[d.job_type]!, work_arrangement: ARRANGEMENT[d.work_mode] ?? "on_site",
       ...locationFields(d.location),
-      salary_min: d.min ? +d.min : null, salary_max: d.max ? +d.max : null, salary_period: d.min || d.max ? ("year" as const) : null,
+      salary_min: d.min ? +d.min : null, salary_max: d.max ? +d.max : null, salary_period: d.min || d.max ? period : null,
       hide_salary: hideSalary, post_type: postType,
     };
     const blockedMsg = "You already have an open free post. Close it or choose Standard.";
@@ -117,10 +120,32 @@ function NewJob() {
   const [confidential, setConfidential] = useState(false);
   const clientName = account.type === "agency" ? (confidential ? "Confidential client" : account.clients.find((c) => c.id === hiringFor)?.name ?? currentEmployer.company_name) : currentEmployer.company_name;
 
-  const generate = () => {
-    setLoading(true);
-    setTimeout(() => {
-      // Mock AI: keyword match on title + description. The real AI replaces this later.
+  const generate = async () => {
+    if (loading) return;
+    setLoading(true); setGenError("");
+    try {
+      const res = await generateJobPost(prompt.trim());
+      const f = toFormFields(res);
+      setRawTitle("");
+      setD({ ...sample, title: f.title, description: f.description, job_type: f.job_type, work_mode: f.work_mode, location: f.location, min: f.min, max: f.max, responsibilities: "", requirements: "", benefits: "" });
+      setPeriod(f.period);
+      const top = validPair(res);
+      const seen = new Set([`${top?.category}|${top?.sub}`]);
+      const altList = (res.alternatives ?? []).map(validPair).filter((a): a is NonNullable<typeof a> => {
+        if (!a) return false; const k = `${a.category}|${a.sub}`; if (seen.has(k)) return false; seen.add(k); return true;
+      }).slice(0, 2);
+      setCat(top); setAiPick(top); setAlts(altList); setErrs({});
+      setStep(1);
+    } catch (err) {
+      if (err instanceof AiWriterMessage) { setGenError(err.message); toast.error(err.message); }
+      else { toast.error(AI_GENERIC_ERROR); fallbackGenerate(); }
+    } finally {
+      setLoading(false);
+    }
+  };
+  /** Fallback only when the AI writer can't be reached: simple keyword matching. */
+  const fallbackGenerate = () => {
+    {
       const firstLine = prompt.split(/[.,\n]/)[0] ?? "";
       const titleGuess = /sales ?(lady|girl|man|woman|person)|salesperson|showroom/i.test(prompt) ? "Showroom Sales Associate" : professionalTitle(firstLine.replace(/^(need|looking for|hiring)\s+(a|an)?\s*/i, "").slice(0, 60));
       setRawTitle(firstLine);
@@ -129,8 +154,8 @@ function NewJob() {
       const top = hits[0] ? toV(hits[0]) : undefined;
       setD((x) => ({ ...x, title: titleGuess || x.title }));
       setCat(top); setAiPick(top); setAlts(hits.slice(1, 3).map(toV));
-      setLoading(false); setStep(1);
-    }, 1800);
+      setStep(1);
+    }
   };
   const set = (k: keyof Draft) => (v: string) => setD({ ...d, [k]: v });
 
@@ -153,7 +178,7 @@ function NewJob() {
 
       {step === 0 ? (
         <section className="rounded-xl border border-border bg-surface p-5 sm:p-6">
-          {loading ? (
+          {false ? (
             <div className="flex flex-col items-center py-16 text-center" aria-live="polite">
               <div className="relative flex size-16 items-center justify-center rounded-full bg-primary/10">
                 <Sparkles className="size-7 animate-pulse text-primary" />
@@ -169,11 +194,19 @@ function NewJob() {
             <>
               <Label htmlFor="describe" className="text-base font-semibold text-ink">Describe the job in your own words</Label>
               <p className="mt-1 text-sm text-muted-foreground">What will they do, where, what hours, and roughly what it pays. Messy notes are fine.</p>
-              <Textarea id="describe" rows={8} maxLength={3000} value={prompt} onChange={(e) => setPrompt(e.target.value)} className="mt-4 text-base"
+              <div className="relative mt-4">
+              <Textarea id="describe" rows={8} maxLength={3000} value={prompt} disabled={loading} onChange={(e) => { setPrompt(e.target.value); setGenError(""); }} className="text-base"
                 placeholder="e.g. Need a friendly salesperson for our Lakewood furniture showroom, full time, Sundays required, around $50–60k plus commission…" />
+              {loading ? (
+                <div className="absolute inset-0 space-y-3 rounded-md bg-surface/90 p-4" aria-live="polite" aria-label="Writing your job post">
+                  {[60, 100, 90, 75, 85, 50].map((w, i) => <div key={i} className="h-3 animate-pulse rounded bg-muted" style={{ width: `${w}%` }} />)}
+                </div>
+              ) : null}
+              </div>
+              {genError ? <p className="mt-2 text-sm text-destructive" role="alert">{genError}</p> : null}
               <div className="mt-4 flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <button type="button" className="text-sm text-primary hover:underline" onClick={() => setPrompt("Need a friendly salesperson for our Lakewood furniture showroom, full time, Sundays required, around $50-60k plus commission. Closed Shabbos.")}>Use an example</button>
-                <Button size="lg" onClick={generate} disabled={prompt.trim().length < 10}><Sparkles className="size-4" />Generate with AI</Button>
+                <button type="button" disabled={loading} className="text-sm text-primary hover:underline disabled:opacity-50" onClick={() => setPrompt("Need a friendly salesperson for our Lakewood furniture showroom, full time, Sundays required, around $50-60k plus commission. Closed Shabbos.")}>Use an example</button>
+                <Button size="lg" onClick={() => void generate()} loading={loading} loadingText="Writing your job post…" disabled={prompt.trim().length < 10}><Sparkles className="size-4" />Generate from description</Button>
               </div>
             </>
           )}
@@ -223,8 +256,9 @@ function NewJob() {
               <Field label="Describe the job type" className="sm:col-span-2"><Input value={otherDesc} maxLength={80} placeholder="e.g. Sukkah builder" onChange={(e) => setOtherDesc(e.target.value)} /></Field>
             ) : null}
             <div><LocationField value={d.location} onChange={set("location")} />{errs.location ? <Err>{errs.location}</Err> : null}</div>
-            <Field label="Salary min ($/yr)"><Input inputMode="numeric" className="nums" value={d.min} onChange={(e) => set("min")(e.target.value.replace(/\D/g, ""))} /></Field>
-            <Field label="Salary max ($/yr)"><Input inputMode="numeric" className="nums" value={d.max} onChange={(e) => set("max")(e.target.value.replace(/\D/g, ""))} />{errs.max ? <Err>{errs.max}</Err> : null}</Field>
+            <Field label="Salary period"><Select value={period} onValueChange={(v) => setPeriod(v as SalaryPeriod)}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{(["hour", "day", "week", "month", "year"] as const).map((p) => <SelectItem key={p} value={p}>Per {p}</SelectItem>)}</SelectContent></Select></Field>
+            <Field label="Salary min ($)"><Input inputMode="numeric" className="nums" value={d.min} onChange={(e) => set("min")(e.target.value.replace(/\D/g, ""))} /></Field>
+            <Field label="Salary max ($)"><Input inputMode="numeric" className="nums" value={d.max} onChange={(e) => set("max")(e.target.value.replace(/\D/g, ""))} />{errs.max ? <Err>{errs.max}</Err> : null}</Field>
             <Field label="Employment type"><Pick value={d.job_type} options={["Full-time", "Part-time", "Temporary", "Contract", "Internship"]} onChange={set("job_type")} /></Field>
             <Field label="Work arrangement"><Pick value={d.work_mode} options={["On-site", "Hybrid", "Remote"]} onChange={set("work_mode")} /></Field>
           </div>
