@@ -1,5 +1,5 @@
 ID,Area,Feature,Route,Status,Last updated,Notes
-P-001,Public site,Home page,/,Static UI,2026-10-15,"Trust line, location bar, match demo, compact cards"
+P-001,Public site,Home page,/,Static UI,2026-10-30,"Trust line, location bar, match demo, compact cards; hero uses the supplied WhatsApp graphic"
 P-002,Public site,Job search,/jobs,Functional,2026-10-11,"Client-side search, filters, sort,Search"," filters; nationwide title and description"""
 P-003,Public site,Job detail,/jobs/$slug,Static UI,2026-10-11,"One-tap apply modal, Applied state, sign-in prompt"
 P-004,Public site,Jobs by location,/jobs/location/$slug,Static UI,2026-10-11,Jobs filtered by market

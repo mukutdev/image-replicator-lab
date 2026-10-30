@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-10-30 (Hero graphic)
+- Home page hero now shows the supplied graphic (man with laptop, WhatsApp alert cards) on the right
+- Removed the old stock photo, its arch backdrop and the extra "Strong Match" card — the new graphic carries its own cards
+
 ## 2026-10-15 (Shared alert preferences)
 - WhatsApp alerts preferences now ask "Which jobs should we send you?" with category and location pickers
 - Job alerts and WhatsApp alerts share the same categories and locations — changing one updates the other
