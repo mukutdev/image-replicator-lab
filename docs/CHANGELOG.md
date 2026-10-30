@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2026-10-30 (motion polish)
+- Fixed a blank preview after adding the animation library (it now loads together with React).
 - Pages fade in with an 8px rise; job and stat cards stagger in 40ms apart and lift 2px on hover.
 - Buttons press to 0.98; badges change color smoothly; skeletons shimmer; dialogs scale from 0.98.
 - Success toasts show an animated check (post job, apply, applicant status).
