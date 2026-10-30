@@ -15,6 +15,8 @@ import { fmtDate } from "@/config/plans";
 import { AccountSummary } from "@/components/employer/AccountSummary";
 import { JobApplicantsSheet } from "@/components/employer/JobApplicantsSheet";
 import { EditJobDialog } from "@/components/employer/EditJobDialog";
+import { WhatsAppIcon } from "@/components/jobsanytime/WhatsAppIcon";
+import { shareJobOnWhatsApp } from "@/lib/share";
 import { AlertTriangle } from "lucide-react";
 import { deleteJob, listCompanyJobs, setJobStatus, submitFreeJob, type EmployerStatusMove } from "@/lib/db/jobs";
 import { DbFriendlyError, friendlyError, JOB_HAS_APPLICANTS } from "@/lib/db/errors";
@@ -105,6 +107,7 @@ function EmployerJobs() {
         {j.status === "draft" && j.post_type === "free" ? <DropdownMenuItem onClick={() => move.mutate({ j, to: "submit" })}><Send className="size-4" />Submit for review</DropdownMenuItem> : null}
         {j.status === "pending_approval" || j.status === "rejected" ? <DropdownMenuItem onClick={() => move.mutate({ j, to: "draft" })}><Pencil className="size-4" />Move to drafts</DropdownMenuItem> : null}
         <DropdownMenuItem asChild><Link to="/employer/recruit"><Sparkles className="size-4" />Find candidates with AI Recruit</Link></DropdownMenuItem>
+        {j.status === "active" ? <DropdownMenuItem onSelect={() => shareJobOnWhatsApp(j, company.name)}><WhatsAppIcon className="text-wa-green" />Share on WhatsApp</DropdownMenuItem> : null}
         <DropdownMenuSeparator />
         <DropdownMenuItem disabled={j.status === "closed" || j.status === "expired"} className="text-destructive focus:text-destructive" onClick={() => move.mutate({ j, to: "closed" })}><XCircle className="size-4" />Close</DropdownMenuItem>
         <DropdownMenuItem className="text-destructive focus:text-destructive" onClick={() => { setDelBlocked(appCount(j) > 0); setDel(j); }}><Trash2 className="size-4" />Delete</DropdownMenuItem>
