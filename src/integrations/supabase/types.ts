@@ -14,6 +14,27 @@ export type Database = {
   }
   public: {
     Tables: {
+      ai_usage: {
+        Row: {
+          created_at: string
+          id: string
+          kind: string
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          kind: string
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          kind?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       applications: {
         Row: {
           candidate_id: string
@@ -304,6 +325,39 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      notification_queue: {
+        Row: {
+          attempts: number
+          created_at: string
+          data: Json
+          error: string | null
+          id: string
+          kind: string
+          ref_id: string | null
+          sent_at: string | null
+        }
+        Insert: {
+          attempts?: number
+          created_at?: string
+          data?: Json
+          error?: string | null
+          id?: string
+          kind: string
+          ref_id?: string | null
+          sent_at?: string | null
+        }
+        Update: {
+          attempts?: number
+          created_at?: string
+          data?: Json
+          error?: string | null
+          id?: string
+          kind?: string
+          ref_id?: string | null
+          sent_at?: string | null
+        }
+        Relationships: []
       }
       profiles: {
         Row: {
