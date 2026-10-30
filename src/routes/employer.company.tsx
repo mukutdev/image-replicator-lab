@@ -31,7 +31,7 @@ function CompanyPage() {
     <div className="mx-auto max-w-6xl space-y-6">
       <PageHeader title="Company profile" description="This is what candidates see on your public company page." />
       <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
-        <form className="space-y-5 rounded-xl border border-border bg-surface p-5 sm:p-6" onSubmit={(e) => { e.preventDefault(); toast.success("Company profile saved"); }}>
+        <form className="space-y-5 rounded-xl border border-border bg-surface p-5 sm:p-6" onSubmit={(e) => { e.preventDefault(); setSaving(true); window.setTimeout(() => { setSaving(false); toast.success("Company profile saved"); }, 450); }}>
           <div className="flex items-center gap-4">
             <div className="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-primary">{logoEl}</div>
             <div>
@@ -52,7 +52,7 @@ function CompanyPage() {
             <F label="Website"><Input value={c.website} maxLength={120} onChange={set("website")} /></F>
           </div>
           <F label="About"><Textarea rows={6} maxLength={2000} value={c.about} onChange={set("about")} /></F>
-          <div className="flex justify-end"><Button type="submit">Save changes</Button></div>
+          <div className="flex justify-end"><Button type="submit" loading={saving} loadingText="Saving…">Save changes</Button></div>
         </form>
 
         <aside className="h-fit overflow-hidden rounded-xl border border-border bg-surface lg:sticky lg:top-24">

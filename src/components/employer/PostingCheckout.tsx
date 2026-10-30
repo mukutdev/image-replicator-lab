@@ -35,7 +35,12 @@ export function PostingCheckout({ hasSalary, onDone, onBack }: { hasSalary: bool
   const ready = price != null && !(method === "free" && (freeBlocked || freeNoSalary));
   const renews = addDays(new Date(), PERIOD_DAYS);
 
+  const [paying, setPaying] = useState(false);
   const pay = () => {
+    setPaying(true);
+    window.setTimeout(() => { setPaying(false); payNow(); }, 450);
+  };
+  const payNow = () => {
     if (method === "free") { if (!takeFreePost()) return; setDone("Free job published"); return; }
     if (method === "credit") { if (a.credits === 0 || buyNewPack) buyPack(); takePost(); setDone(`Job published with 1 pack credit`); return; }
     if (method === "plan" && plan) { if (!usingExistingPlan) startPlan(plan); takePost(); setDone(`Job published on ${findPlan(plan).name}`); return; }
@@ -135,7 +140,7 @@ export function PostingCheckout({ hasSalary, onDone, onBack }: { hasSalary: bool
             <Checkbox id="agree" checked={agree} onCheckedChange={(v) => setAgree(v === true)} className="mt-0.5" />
             I agree to the terms and renewal conditions
           </label>
-          <Button size="lg" className="mt-4 w-full" disabled={!agree} onClick={pay}>
+          <Button size="lg" className="mt-4 w-full" disabled={!agree} loading={paying} loadingText={price! > 0 ? "Processing payment…" : "Publishing…"} onClick={pay}>
             {price! > 0 ? <><CreditCard className="size-4" />Pay {money(price!)} and publish</> : "Publish job"}
           </Button>
         </div>
