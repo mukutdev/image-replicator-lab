@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { ArrowUpRight, Menu, MessageCircle, X } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
+import { homeFor, useSessionInfo } from "@/lib/auth";
 
 const navLinks = [
   { to: "/jobs", label: "Find Jobs" },
@@ -60,10 +61,10 @@ function Navbar() {
 
         <div className="hidden items-center gap-1 md:flex">
           <Link
-            to="/login"
+            to={(session ? homeFor(session.roles) : "/login") as "/login"}
             className="rounded-lg px-3 py-2 text-sm font-medium text-ink hover:bg-background"
           >
-            Sign in
+            {session ? "My account" : "Sign in"}
           </Link>
           <Button asChild className="rounded-xl bg-primary text-primary-foreground hover:bg-primary-hover">
             <Link to="/employer/jobs/new">Post your job free</Link>
@@ -83,7 +84,7 @@ function Navbar() {
       {open ? (
         <div className="mx-auto mt-2 max-w-7xl rounded-2xl border border-border bg-surface p-3 md:hidden">
           <nav className="flex flex-col">
-            {[...navLinks, { to: "/login", label: "Sign in" } as const].map((link) => (
+            {[...navLinks, { to: (session ? homeFor(session.roles) : "/login") as "/login", label: session ? "My account" : "Sign in" }].map((link) => (
               <Link
                 key={link.to}
                 to={link.to}
