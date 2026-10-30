@@ -46,7 +46,7 @@ function SignupPage() {
   return (
     <AuthLayout step={sent ? 2 : 1}>
       {sent ? (
-        <div className="text-center">
+        <div className="animate-step-in text-center">
           <EnvelopeIcon />
           <h1 className="mt-5 text-2xl font-bold text-ink">Check your email</h1>
           <p className="mt-2 text-muted-foreground">
