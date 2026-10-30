@@ -131,6 +131,7 @@ export type Database = {
           city: string | null
           created_at: string
           id: string
+          is_demo: boolean
           logo_url: string | null
           name: string
           owner_id: string
@@ -145,6 +146,7 @@ export type Database = {
           city?: string | null
           created_at?: string
           id?: string
+          is_demo?: boolean
           logo_url?: string | null
           name: string
           owner_id: string
@@ -159,6 +161,7 @@ export type Database = {
           city?: string | null
           created_at?: string
           id?: string
+          is_demo?: boolean
           logo_url?: string | null
           name?: string
           owner_id?: string
@@ -212,6 +215,7 @@ export type Database = {
           expires_at: string | null
           hide_salary: boolean
           id: string
+          is_demo: boolean
           market_slug: string | null
           post_type: Database["public"]["Enums"]["post_type"]
           published_at: string | null
@@ -242,6 +246,7 @@ export type Database = {
           expires_at?: string | null
           hide_salary?: boolean
           id?: string
+          is_demo?: boolean
           market_slug?: string | null
           post_type?: Database["public"]["Enums"]["post_type"]
           published_at?: string | null
@@ -272,6 +277,7 @@ export type Database = {
           expires_at?: string | null
           hide_salary?: boolean
           id?: string
+          is_demo?: boolean
           market_slug?: string | null
           post_type?: Database["public"]["Enums"]["post_type"]
           published_at?: string | null
@@ -360,6 +366,8 @@ export type Database = {
         Args: { _job_id: string; _reason?: string }
         Returns: undefined
       }
+      admin_delete_demo_data: { Args: never; Returns: Json }
+      admin_demo_data_counts: { Args: never; Returns: Json }
       admin_reject_job: {
         Args: { _job_id: string; _reason: string }
         Returns: undefined
