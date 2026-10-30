@@ -176,3 +176,20 @@ export async function listAuditLogWithActors(f: { action?: string; page?: number
   const byId = new Map(profs.map((p) => [p.id, p.full_name || p.email]));
   return { total: res.count ?? 0, rows: rows.map((r) => ({ ...r, actor: r.actor_id ? byId.get(r.actor_id) ?? "Unknown" : "System" })) };
 }
+
+export type DashboardStats = {
+  totals: { jobs_live: number; jobs_pending: number; jobs_paused: number; jobs_drafts: number; jobs_posted_7d: number; applications: number; applications_7d: number; employers: number; candidates: number; signups_7d: number; companies: number; sample_jobs: number };
+  applications_by_status: { applied: number; viewed: number; interview: number; hired: number; not_a_fit: number };
+  daily: { date: string; jobs: number; applications: number; signups: number }[];
+  top_categories: { category_slug: string; jobs: number }[];
+  pending_jobs: { id: string; title: string; company: string | null; post_type: string; submitted_at: string }[];
+  recent_applications: { id: string; job_title: string; company: string | null; candidate: string | null; status: string; created_at: string }[];
+};
+export async function dashboardStats(includeDemo: boolean, days = 30): Promise<DashboardStats> {
+  const r = unwrap(await supabase.rpc("admin_dashboard_stats", { _days: days, _include_demo: includeDemo })) as unknown as Partial<DashboardStats> | null;
+  return {
+    totals: { jobs_live: 0, jobs_pending: 0, jobs_paused: 0, jobs_drafts: 0, jobs_posted_7d: 0, applications: 0, applications_7d: 0, employers: 0, candidates: 0, signups_7d: 0, companies: 0, sample_jobs: 0, ...(r?.totals ?? {}) },
+    applications_by_status: { applied: 0, viewed: 0, interview: 0, hired: 0, not_a_fit: 0, ...(r?.applications_by_status ?? {}) },
+    daily: r?.daily ?? [], top_categories: r?.top_categories ?? [], pending_jobs: r?.pending_jobs ?? [], recent_applications: r?.recent_applications ?? [],
+  };
+}
