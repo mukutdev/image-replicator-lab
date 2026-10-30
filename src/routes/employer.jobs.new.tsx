@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, Briefcase, Check, Clock, DollarSign, MapPin, Rocket, Sparkles, Star } from "lucide-react";
 import { toast } from "sonner";
@@ -73,6 +73,8 @@ function NewJob() {
   const qc = useQueryClient();
   const [errs, setErrs] = useState<JobFormErrors>({});
   const [freeBlocked, setFreeBlocked] = useState(false);
+  const warmed = useRef(false);
+  useEffect(() => { if (warmed.current) return; warmed.current = true; warmUpJobWriter(); }, []);
   useEffect(() => { if (step === 3) void hasOpenFreePost(company.id).then(setFreeBlocked).catch(() => {}); }, [step, company.id]);
   const form = () => ({ title: d.title, description: d.description, category: cat?.category ?? "", employment: d.job_type, location: d.location, min: d.min, max: d.max });
   const toPreview = () => {
