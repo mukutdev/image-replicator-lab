@@ -46,14 +46,14 @@ function BillingPage() {
       ) : null}
       <PageHeader
         title="Billing"
-        description="Job pack credits, your monthly plan and invoices."
+        description="Pack credits, your monthly plan and invoices."
         action={<Button variant="outline" onClick={() => toast("Billing portal opens here once payments are connected")}><CreditCard className="size-4" />Manage billing</Button>}
       />
       <AccountSummary compact />
       {a.plan ? <Button variant="outline" onClick={() => { cancelPlan(); toast.success("Monthly plan cancelled"); }}>Cancel monthly plan</Button> : null}
 
       <section className="space-y-4">
-        <h2 className="text-lg font-semibold text-ink">Job pack</h2>
+        <h2 className="text-lg font-semibold text-ink">3-post pack</h2>
         <div className="max-w-sm"><PackCard action={<Button variant="outline" className="w-full" onClick={() => { buyPack(); toast.success(`${PRICING.pack.posts} credits added (demo, no charge)`); }}>Buy for {money(PRICING.pack.price)}</Button>} /></div>
       </section>
       <section className="space-y-4">
