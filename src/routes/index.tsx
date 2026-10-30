@@ -10,7 +10,6 @@ import {
   Search,
   Send,
   Sparkles,
-  Star,
   Check,
   LocateFixed,
 } from "lucide-react";
@@ -51,14 +50,6 @@ const popular = ["Sales", "Office Admin", "Driver", "Bookkeeper", "Warehouse", "
 
 
 
-const testimonials = [
-  { name: "Dina Weiss", role: "HR Manager, Bergen Care Group", quote: "We filled two nursing roles in under a week. The shortlist was spot on and every pick came with a clear reason." },
-  { name: "Yossi Klein", role: "Owner, Monsey Provisions", quote: "I posted a warehouse job at night and had five strong candidates by the morning. No more sorting through piles of resumes." },
-  { name: "Rachel Stern", role: "Principal, Lakewood Learning Academy", quote: "The candidates actually lived nearby and matched our schedule. That alone saved us hours of calls." },
-  { name: "Michael Chen", role: "CTO, Northline Software", quote: "The match reasons are honest. We interviewed fewer people and hired faster than with any job board we used before." },
-  { name: "Leah Goldberg", role: "Operations Lead, Williamsburg Works", quote: "Contacting the top matches directly made all the difference. Our project manager started within ten days." },
-  { name: "David Rosen", role: "Partner, Havenbridge Capital", quote: "Clean, simple and local. JobsAnytime understands Jewish communities better than the big national sites." },
-];
 
 const countBy = (key: "category" | "city", value: string) =>
   jobs.filter((j) => j[key] === value).length;
@@ -75,16 +66,14 @@ function Home() {
           <div className="pb-4 lg:pb-20">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-4 py-1.5 text-xs font-semibold tracking-[0.2em] text-ink">
               <Sparkles className="size-3.5 text-primary" aria-hidden />
-              SMARTER JOB SEARCH · NATIONWIDE
+              SERVING JEWISH COMMUNITIES ACROSS AMERICA, AND GROWING
             </span>
             <h1 className="mt-6 text-[2.25rem] font-bold leading-[1.1] text-ink sm:text-5xl lg:text-[3.5rem]">
-              Find work that <span className="text-gradient">fits you.</span>
-              <br />
-              Hire people who <span className="text-gradient">fit your team.</span>
+              Hiring Just Got <span className="text-gradient">Easier.</span>
             </h1>
             <p className="mt-6 max-w-xl text-base text-muted-foreground sm:text-lg">
-              AI matches you with the right jobs and the right people, then sends every new match
-              straight to your WhatsApp.
+              AI matches you with the right jobs and the right people. Turn on alerts and get matching
+              jobs by email or WhatsApp.
             </p>
 
             <form
@@ -128,8 +117,8 @@ function Home() {
               ))}
             </div>
             <p className="mt-5 text-sm text-muted-foreground">
-              Trusted by <span className="nums font-semibold text-ink">{TRUST_STATS.jobSeekers}</span> job seekers across{" "}
-              <span className="nums font-semibold text-ink">{TRUST_STATS.communities}</span> communities
+              <span className="nums font-semibold text-ink">{TRUST_STATS.jobSeekers}</span> job seekers just in our WhatsApp groups.
+              <span className="block">Active in NY &amp; NJ communities now, expanding.</span>
             </p>
           </div>
 
@@ -193,7 +182,8 @@ function Home() {
             </p>
           </div>
 
-          <Reveal className="mt-6 md:mt-12">
+          <p className="mt-6 inline-flex rounded-full border border-ink-foreground/20 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-ink-foreground/80 md:mt-10">Example match · sample names</p>
+          <Reveal className="mt-3">
             <div className="grid items-center gap-4 lg:grid-cols-[1fr_auto_1fr]">
               <div className="rounded-2xl bg-surface p-5 text-foreground">
                 <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Candidate</p>
@@ -240,7 +230,7 @@ function Home() {
 
           <div className="mt-4 grid gap-4 md:mt-6 lg:grid-cols-[1.3fr_1fr]">
             <Reveal className="rounded-2xl border border-ink-foreground/10 bg-ink-foreground/[0.04] p-5">
-              <p className="font-semibold">Top candidates for Showroom Sales Associate</p>
+              <p className="font-semibold">Example: top candidates for Showroom Sales Associate</p>
               <ul className="mt-3 divide-y divide-ink-foreground/10">
                 {([
                   { i: "CR", n: "Chana R.", t: "strong", w: "Five years selling furniture in a Lakewood showroom." },
@@ -279,7 +269,7 @@ function Home() {
       </section>
 
       {/* Browse */}
-      <section className="bg-surface px-4 py-8 sm:px-6 md:py-28">
+      <section className="bg-surface px-4 py-8 sm:px-6 md:py-20">
         <div className="mx-auto max-w-7xl">
           <div className="text-center">
             <h2 className="text-2xl font-bold leading-tight text-ink sm:text-[2.5rem]">
@@ -287,19 +277,21 @@ function Home() {
             </h2>
             <p className="mt-2 text-muted-foreground">Pick a field and see every open role in it.</p>
           </div>
-          <div className="mt-5 grid grid-cols-2 gap-3 md:mt-10 md:grid-cols-4 md:gap-4">
+          <div className="mt-5 grid grid-cols-2 gap-2 md:mt-8 md:grid-cols-4 md:gap-3">
             {popularCategories().map((c) => (
               <Link
                 key={c.slug}
                 to="/jobs/category/$slug"
                 params={{ slug: c.slug }}
-                className="group flex flex-col items-center rounded-2xl border border-border bg-background p-6 text-center transition-all hover:-translate-y-1 hover:border-primary/30 hover:bg-surface hover:shadow-card-hover"
+                className="group flex items-center gap-3 rounded-xl border border-border bg-background p-3 transition-colors hover:border-primary/30 hover:bg-surface"
               >
-                <span className="flex size-14 items-center justify-center rounded-2xl bg-surface text-primary shadow-sm transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
-                  <c.icon className="size-6" aria-hidden />
+                <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-surface text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
+                  <c.icon className="size-4" aria-hidden />
                 </span>
-                <p className="mt-4 font-semibold text-ink">{c.name}</p>
-                <p className="nums mt-1 text-sm text-muted-foreground">{countBy("category", c.slug)} open jobs</p>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-sm font-semibold text-ink">{c.name}</span>
+                  <span className="nums block text-xs text-muted-foreground">{countBy("category", c.slug)} jobs</span>
+                </span>
               </Link>
             ))}
           </div>
@@ -307,15 +299,15 @@ function Home() {
             <Link to="/categories" className="inline-flex items-center gap-1 text-sm font-semibold text-primary hover:text-primary-hover">View all categories<ArrowRight className="size-4" aria-hidden /></Link>
           </div>
 
-          <div className="mt-10 text-center md:mt-24">
+          <div className="mt-10 text-center md:mt-16">
             <h2 className="text-2xl font-bold leading-tight text-ink sm:text-[2.5rem]">
               Browse by location
             </h2>
             <p className="mt-1 text-sm text-muted-foreground sm:mt-2 sm:text-base">Popular areas, close to home.</p>
           </div>
-          <div className="mx-auto mt-5 grid max-w-3xl grid-cols-2 gap-3 md:mt-8 md:grid-cols-4">
+          <div className="mx-auto mt-4 grid max-w-3xl grid-cols-2 gap-2 md:mt-6 md:grid-cols-4">
             {POPULAR_AREAS.map((p) => (
-              <Link key={p.slug} to="/jobs/location/$slug" params={{ slug: p.slug }} className="flex items-center gap-2 rounded-xl border border-border bg-background px-4 py-3 transition-colors hover:border-primary hover:bg-surface">
+              <Link key={p.slug} to="/jobs/location/$slug" params={{ slug: p.slug }} className="flex items-center gap-1.5 rounded-full border border-border bg-background px-3 py-1.5 text-sm transition-colors hover:border-primary hover:bg-surface">
                 <MapPin className="size-4 shrink-0 text-primary" aria-hidden />
                 <span className="min-w-0 flex-1 truncate font-semibold text-ink">{p.label}</span>
                 <span className="nums text-xs text-muted-foreground">{jobsInMarket(p.slug).length} jobs</span>
@@ -324,37 +316,6 @@ function Home() {
           </div>
           <div className="mt-5 text-center">
             <Link to="/locations" className="text-sm font-semibold text-primary hover:text-primary-hover">View all locations →</Link>
-          </div>
-        </div>
-      </section>
-
-      {/* Testimonials */}
-      <section className="overflow-hidden py-8 md:py-28">
-        <div className="mx-auto max-w-7xl px-4 text-center sm:px-6">
-          <h2 className="text-2xl font-bold leading-tight text-ink sm:text-[2.5rem]">What Employers Say</h2>
-          <p className="mt-2 text-muted-foreground">Hiring teams across Jewish communities nationwide, in their own words.</p>
-        </div>
-        <div className="group relative mt-6 md:mt-12 [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]">
-          <div className="flex w-max animate-marquee gap-5 group-hover:[animation-play-state:paused]">
-            {[...testimonials, ...testimonials].map((t, i) => (
-              <figure key={i} className="flex w-[340px] shrink-0 flex-col rounded-2xl border border-border bg-surface p-6">
-                <div className="flex gap-0.5">
-                  {Array.from({ length: 5 }).map((_, k) => (
-                    <Star key={k} className="size-4 fill-featured text-featured" aria-hidden />
-                  ))}
-                </div>
-                <blockquote className="mt-4 flex-1 text-[15px] leading-relaxed text-foreground">"{t.quote}"</blockquote>
-                <figcaption className="mt-6 flex items-center gap-3 border-t border-border pt-4">
-                  <span className="flex size-10 items-center justify-center rounded-full bg-ink text-xs font-semibold text-ink-foreground">
-                    {t.name.split(" ").map((w) => w[0]).join("")}
-                  </span>
-                  <div className="text-left">
-                    <p className="text-sm font-semibold text-ink">{t.name}</p>
-                    <p className="text-xs text-muted-foreground">{t.role}</p>
-                  </div>
-                </figcaption>
-              </figure>
-            ))}
           </div>
         </div>
       </section>
@@ -368,8 +329,8 @@ function Home() {
               New matches, right where you already chat
             </h2>
             <p className="mt-4 text-base text-muted-foreground">
-              Get an instant message the moment a job that fits you is posted. No app to check, no
-              inbox to dig through.
+              Turn on WhatsApp alerts and we'll message you when a matching job is posted. Prefer
+              email? You can choose that instead.
             </p>
             <Button
               asChild
@@ -384,7 +345,7 @@ function Home() {
             </Button>
           </div>
 
-          <div className="mx-auto w-full max-w-[340px] overflow-hidden rounded-[2.75rem] border-[10px] border-ink bg-wa-bg shadow-card-hover">
+          <div className="mx-auto w-full max-w-[250px] overflow-hidden rounded-[2rem] border-[7px] border-ink bg-wa-bg shadow-card-hover">
             <div className="flex items-center justify-between bg-wa-header px-5 pt-2 text-[11px] font-semibold text-wa-text">
               <span className="nums">9:41</span>
               <span>●●● 5G</span>
@@ -400,12 +361,12 @@ function Home() {
               </div>
               <Search className="size-4 text-wa-muted" aria-hidden />
             </div>
-            <div className="min-h-[420px] space-y-3 px-3 py-4 text-wa-text">
+            <div className="min-h-[260px] space-y-2 px-2.5 py-3 text-wa-text">
               <p className="mx-auto w-fit rounded-md bg-wa-bubble px-3 py-1 text-[11px] text-wa-muted">
                 Today
               </p>
               <div className="max-w-[88%] rounded-lg rounded-tl-none bg-wa-bubble p-2.5 text-[13px] leading-snug">
-                <p>Hi Sarah 👋 We found 3 new jobs this week.</p>
+                <p>Example alert 👋 A new job matches your alert.</p>
                 <p className="mt-1 text-right text-[10px] text-wa-muted">9:12 AM</p>
               </div>
               <div className="max-w-[92%] overflow-hidden rounded-lg rounded-tl-none bg-wa-bubble text-[13px] leading-snug">
@@ -453,12 +414,12 @@ function Home() {
                 behind each pick.
               </p>
               <Button asChild size="lg" className="mt-8 h-12 rounded-xl bg-primary px-8 text-primary-foreground hover:bg-primary-hover">
-                <Link to="/employer/jobs/new">Post a Job</Link>
+                <Link to="/employer/jobs/new">Post your job free</Link>
               </Button>
             </div>
             <div className="rounded-2xl border border-ink-foreground/10 bg-ink-foreground/[0.04] p-4 backdrop-blur">
               <div className="flex items-center justify-between px-2 pb-3 font-mono text-[11px] text-ink-foreground/55">
-                <span>shortlist · Showroom Salesperson</span>
+                <span>example shortlist · Showroom Salesperson</span>
                 <span className="inline-flex items-center gap-1.5">
                   <span className="size-1.5 animate-pulse-dot rounded-full bg-wa-green" /> ranking
                 </span>
