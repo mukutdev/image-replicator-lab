@@ -6,7 +6,6 @@ import { Button } from "@/components/ui/button";
 const navLinks = [
   { to: "/jobs", label: "Find Jobs" },
   { to: "/employers", label: "For Employers" },
-  { to: "/pricing", label: "Pricing" },
   { to: "/signup", label: "Job Alerts" },
 ] as const;
 
@@ -67,7 +66,7 @@ function Navbar() {
             Sign in
           </Link>
           <Button asChild className="rounded-xl bg-primary text-primary-foreground hover:bg-primary-hover">
-            <Link to="/employer/jobs/new">Post a Job</Link>
+            <Link to="/employer/jobs/new">Post your job free</Link>
           </Button>
         </div>
 
@@ -97,7 +96,7 @@ function Navbar() {
           </nav>
           <Button asChild className="mt-2 w-full bg-primary text-primary-foreground hover:bg-primary-hover">
             <Link to="/employer/jobs/new" onClick={() => setOpen(false)}>
-              Post a Job
+              Post your job free
             </Link>
           </Button>
         </div>
@@ -120,7 +119,6 @@ const footerCols = [
     links: [
       { to: "/employer/jobs/new", label: "Post a job" },
       { to: "/employer/candidates", label: "AI shortlists" },
-      { to: "/pricing", label: "Pricing" },
     ],
   },
   {
@@ -142,8 +140,8 @@ function Footer() {
           <div>
             <Logo inverted />
             <p className="mt-4 max-w-sm text-sm text-ink-foreground/65">
-              The AI recruiting marketplace for Jewish communities nationwide. Every match comes with the
-              reasons behind it.
+              Serving Jewish communities across America, and growing. Active in NY &amp; NJ communities
+              now, expanding. Every match comes with the reasons behind it.
             </p>
             <Link
               to="/signup"
@@ -178,7 +176,7 @@ function Footer() {
         </div>
 
         <p
-          className="mt-16 select-none text-center text-[18vw] font-extrabold leading-none tracking-tighter text-gradient opacity-90 lg:text-[12rem]"
+          className="mt-10 select-none text-center text-[9vw] font-extrabold leading-none tracking-tighter text-gradient opacity-90 lg:text-[4.5rem]"
           aria-hidden
         >
           JobsAnytime

@@ -67,7 +67,6 @@ function BillingPage() {
             {a.plan?.id === id && a.plan.billing === billing ? "Your plan" : `Start ${findPlan(id).name}`}
           </Button>
         )} />
-        <p className="text-sm text-muted-foreground">Compare everything on the <Link to="/pricing" className="text-primary hover:underline">pricing page</Link>.</p>
       </section>
 
       <section className="rounded-xl border border-border bg-surface">

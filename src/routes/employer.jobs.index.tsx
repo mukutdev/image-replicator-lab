@@ -163,7 +163,7 @@ function EmployerJobs() {
               <p className="rounded-lg border border-featured bg-featured/10 p-4 text-sm text-ink">You have no credits or plan posts left. Buy a job pack or start a monthly plan to renew.</p>
               <DialogFooter>
                 <Button variant="outline" onClick={() => setRenew(null)}>Cancel</Button>
-                <Button asChild><Link to="/pricing">See packs and plans</Link></Button>
+                <Button asChild><Link to="/employer/billing">See packs and plans</Link></Button>
               </DialogFooter>
             </>
           )}

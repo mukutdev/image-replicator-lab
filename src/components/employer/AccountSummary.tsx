@@ -26,7 +26,7 @@ export function AccountSummary({ className, compact }: { className?: string; com
       {!plan ? (
         <div className="mt-4 rounded-lg bg-primary/5 p-3 text-sm text-ink">
           Monthly plans add daily posts plus candidate search and contacting.
-          <Button asChild variant="outline" size="sm" className="mt-3 w-full sm:w-auto"><Link to="/pricing">See plans</Link></Button>
+          <Button asChild variant="outline" size="sm" className="mt-3 w-full sm:w-auto"><Link to="/employer/billing">See plans</Link></Button>
         </div>
       ) : null}
     </section>

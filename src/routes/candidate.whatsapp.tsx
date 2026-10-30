@@ -53,7 +53,7 @@ function WhatsAppPage() {
         {step === 0 ? (
           <div className="space-y-4">
             <p className="font-semibold text-ink">{stage === "stopped" ? "WhatsApp alerts are off" : "Turn on WhatsApp alerts"}</p>
-            <p className="text-sm text-muted-foreground">Tap the button. WhatsApp opens with the message <b className="nums text-ink">JOIN {code}</b> ready — just press send. Free, usually 2–4 messages a week.</p>
+            <p className="text-sm text-muted-foreground">Tap the button. WhatsApp opens with the message <b className="nums text-ink">JOIN {code}</b> ready — just press send. Free.</p>
             <Button asChild size="lg" className="w-full">
               <a href={waLink(code)} target="_blank" rel="noreferrer" onClick={() => setStage("waiting")}><MessageCircle className="size-4" />Activate WhatsApp alerts</a>
             </Button>

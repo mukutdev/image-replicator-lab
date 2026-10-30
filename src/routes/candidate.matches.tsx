@@ -19,7 +19,8 @@ const tabs: { value: MatchTier | "all"; label: string }[] = [
 
 function MatchesPage() {
   const [tier, setTier] = useState<MatchTier | "all">("strong");
-  const list = candidateMatches.filter((m) => tier === "all" || m.tier === tier);
+  const rank = { strong: 0, good: 1, potential: 2 } as const;
+  const list = candidateMatches.filter((m) => tier === "all" || m.tier === tier).sort((a, b) => rank[a.tier] - rank[b.tier]);
 
   return (
     <div className="mx-auto max-w-5xl space-y-6">
