@@ -76,3 +76,12 @@ export function friendlyAuthError(err: { message?: string | undefined; code?: st
 }
 
 export const PAUSED_MESSAGE = "Your account is paused, please contact support";
+
+/** Remembers the job page a signed-out visitor wanted to apply to (survives the email-confirm tab). */
+const RETURN_KEY = "ja:return-to";
+export function rememberReturnTo(path: string) {
+  try { if (safeRedirect(path)) localStorage.setItem(RETURN_KEY, path); } catch { /* storage unavailable */ }
+}
+export function takeReturnTo(): string | undefined {
+  try { const p = localStorage.getItem(RETURN_KEY); localStorage.removeItem(RETURN_KEY); return safeRedirect(p); } catch { return undefined; }
+}
