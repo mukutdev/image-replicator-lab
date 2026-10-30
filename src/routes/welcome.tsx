@@ -76,8 +76,8 @@ function WelcomePage() {
           );
         })}
       </div>
-      <Button size="lg" className="mt-6 h-11 w-full" disabled={!role || busy} onClick={finish}>
-        {busy ? "Saving…" : "Continue"}
+      <Button size="lg" className="mt-6 h-11 w-full" disabled={!role} loading={busy} loadingText="Saving…" onClick={finish}>
+        Continue
       </Button>
       <Link to="/" className="mt-4 block text-center text-sm font-medium text-muted-foreground hover:text-primary">
         Skip for now

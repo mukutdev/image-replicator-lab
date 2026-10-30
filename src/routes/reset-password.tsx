@@ -75,7 +75,7 @@ function ResetPage() {
             {formErr ? <p role="alert" className="rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive">{formErr}</p> : null}
             <AuthField id="password" label="New password" type="password" autoComplete="new-password" placeholder="At least 8 characters" value={pw} onChange={setPw} error={err.pw} />
             <AuthField id="password2" label="Confirm new password" type="password" autoComplete="new-password" placeholder="Type it again" value={pw2} onChange={setPw2} error={err.pw2} />
-            <Button type="submit" size="lg" className="h-11 w-full" disabled={busy || !ready}>{busy ? "Saving…" : "Save new password"}</Button>
+            <Button type="submit" size="lg" className="h-11 w-full" disabled={!ready} loading={busy} loadingText="Saving…">Save new password</Button>
           </form>
         </>
       )}

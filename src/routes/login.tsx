@@ -55,7 +55,7 @@ function LoginPage() {
         <AuthField id="email" label="Email" type="email" autoComplete="email" placeholder="you@example.com" value={email} onChange={setEmail} error={err.email} />
         <AuthField id="password" label="Password" type="password" autoComplete="current-password" placeholder="Your password" value={pw} onChange={setPw} error={err.pw}
           extra={<Link to="/forgot-password" className="text-xs font-medium text-primary hover:text-primary-hover">Forgot password?</Link>} />
-        <Button type="submit" size="lg" className="h-11 w-full" disabled={busy}>{busy ? "Signing in…" : "Sign in"}</Button>
+        <Button type="submit" size="lg" className="h-11 w-full" loading={busy} loadingText="Signing in…">Sign in</Button>
       </form>
       <p className="mt-6 text-center text-sm text-muted-foreground">
         New to JobsAnytime? <Link to="/signup" className="font-medium text-primary hover:text-primary-hover">Create an account</Link>

@@ -74,8 +74,8 @@ function SetupCompany() {
           <AuthField id="state" label="State" placeholder="NJ" value={f.state}
             onChange={(v) => setF({ ...f, state: v.slice(0, 40) })} error={err.state} />
         </div>
-        <Button type="submit" size="lg" className="h-11 w-full" disabled={busy || session.suspended}>
-          {busy ? "Saving…" : "Continue"}
+        <Button type="submit" size="lg" className="h-11 w-full" disabled={session.suspended} loading={busy} loadingText="Saving…">
+          Continue
         </Button>
       </form>
     </AuthLayout>

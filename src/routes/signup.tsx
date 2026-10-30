@@ -64,8 +64,8 @@ function SignupPage() {
               value={f.email} onChange={(v) => setF({ ...f, email: v })} error={err.email} />
             <AuthField id="password" label="Password" type="password" autoComplete="new-password" placeholder="At least 8 characters"
               value={f.pw} onChange={(v) => setF({ ...f, pw: v })} error={err.pw} />
-            <Button type="submit" size="lg" className="h-11 w-full" disabled={busy}>
-              {busy ? "Creating account…" : "Create account"}
+            <Button type="submit" size="lg" className="h-11 w-full" loading={busy} loadingText="Creating your account…">
+              Create account
             </Button>
             <p className="text-center text-xs text-muted-foreground">
               By continuing you agree to our Terms and Privacy Policy.
