@@ -1,5 +1,5 @@
 import { Link, type LinkProps } from "@tanstack/react-router";
-import { Bell, Plus } from "lucide-react";
+import { Bell, LogOut, Plus } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -17,6 +17,8 @@ interface DashboardLayoutProps {
   userName: string;
   userRole: string;
   primaryAction?: { to: NonNullable<LinkProps["to"]>; label: string } | undefined;
+  notice?: ReactNode;
+  onSignOut?: (() => void) | undefined;
   children: ReactNode;
 }
 
@@ -34,6 +36,8 @@ export function DashboardLayout({
   userName,
   userRole,
   primaryAction,
+  notice,
+  onSignOut,
   children,
 }: DashboardLayoutProps) {
   return (
@@ -106,8 +110,15 @@ export function DashboardLayout({
                 <p className="text-xs text-muted-foreground">{userRole}</p>
               </div>
             </div>
+            {onSignOut ? (
+              <button type="button" onClick={onSignOut} aria-label="Sign out"
+                className="rounded-lg p-2 text-muted-foreground hover:bg-muted hover:text-ink">
+                <LogOut className="size-5" aria-hidden />
+              </button>
+            ) : null}
           </div>
         </header>
+        {notice}
 
         <main className="flex-1 px-4 py-6 pb-24 sm:px-6 lg:pb-10">{children}</main>
       </div>

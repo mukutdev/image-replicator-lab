@@ -4,6 +4,8 @@ import { ArrowLeft, MailCheck } from "lucide-react";
 import { AuthField, AuthLayout, emailOk } from "@/components/layout/AuthLayout";
 import { Button } from "@/components/ui/button";
 import { pageHead } from "@/lib/seo";
+import { supabase } from "@/integrations/supabase/client";
+import { friendlyAuthError } from "@/lib/auth";
 
 export const Route = createFileRoute("/forgot-password")({
   head: () => pageHead("Reset your password", "Get a link to reset your JobsAnytime password."),
@@ -14,6 +16,7 @@ function ForgotPage() {
   const [email, setEmail] = useState("");
   const [err, setErr] = useState<string | undefined>();
   const [sent, setSent] = useState(false);
+  const [busy, setBusy] = useState(false);
 
   return (
     <AuthLayout>
@@ -32,14 +35,19 @@ function ForgotPage() {
           <Link to="/login" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-primary"><ArrowLeft className="size-4" />Back to sign in</Link>
           <h1 className="mt-6 text-2xl font-bold text-ink">Forgot your password?</h1>
           <p className="mt-1 text-muted-foreground">Enter your email and we'll send you a reset link.</p>
-          <form noValidate className="mt-8 space-y-4" onSubmit={(e) => {
+          <form noValidate className="mt-8 space-y-4" onSubmit={async (e) => {
             e.preventDefault();
             const m = !email.trim() ? "Enter your email" : !emailOk(email) ? "That doesn't look like a valid email" : undefined;
             setErr(m);
-            if (!m) setSent(true);
+            if (m) return;
+            setBusy(true);
+            const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: `${window.location.origin}/reset-password` });
+            setBusy(false);
+            if (error) setErr(friendlyAuthError(error));
+            else setSent(true);
           }}>
             <AuthField id="email" label="Email" type="email" autoComplete="email" placeholder="you@example.com" value={email} onChange={setEmail} error={err} />
-            <Button type="submit" size="lg" className="h-11 w-full">Send reset link</Button>
+            <Button type="submit" size="lg" className="h-11 w-full" disabled={busy}>{busy ? "Sending…" : "Send reset link"}</Button>
           </form>
         </>
       )}

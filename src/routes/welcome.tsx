@@ -1,0 +1,87 @@
+import { useState } from "react";
+import { createFileRoute, Link, redirect, useNavigate } from "@tanstack/react-router";
+import { useQueryClient } from "@tanstack/react-query";
+import { Briefcase, Building2, Check } from "lucide-react";
+import { AuthLayout } from "@/components/layout/AuthLayout";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+import { pageHead } from "@/lib/seo";
+import { homeFor, requireSignedIn, sessionQueryKey } from "@/lib/auth";
+import { setMyRole } from "@/lib/db/profiles";
+import { friendlyError } from "@/lib/db/errors";
+
+export const Route = createFileRoute("/welcome")({
+  ssr: false,
+  head: () => pageHead("What brings you here?", "Tell JobsAnytime whether you're looking for work or hiring."),
+  beforeLoad: async ({ location }) => {
+    const ctx = await requireSignedIn(location.href);
+    if (ctx.session.roles.length) throw redirect({ to: homeFor(ctx.session.roles) } as never);
+    return ctx;
+  },
+  component: WelcomePage,
+});
+
+type Role = "candidate" | "employer";
+const roles = [
+  { id: "candidate" as const, icon: Briefcase, title: "Looking for work", text: "Get matched with jobs that fit you, with alerts by email or WhatsApp." },
+  { id: "employer" as const, icon: Building2, title: "Hiring", text: "Post a job and let AI find the right candidates for you." },
+];
+
+function WelcomePage() {
+  const navigate = useNavigate();
+  const qc = useQueryClient();
+  const [role, setRole] = useState<Role | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+
+  const finish = async () => {
+    if (!role) return;
+    setBusy(true);
+    setErr(null);
+    try {
+      await setMyRole(role);
+      await qc.invalidateQueries({ queryKey: sessionQueryKey });
+      await navigate({ to: role === "employer" ? "/setup-company" : "/candidate" });
+    } catch (e) {
+      setErr(friendlyError(e));
+      setBusy(false);
+    }
+  };
+
+  return (
+    <AuthLayout active={role === "candidate" ? "seeker" : role ?? undefined}>
+      <h1 className="text-2xl font-bold text-ink">What brings you here?</h1>
+      <p className="mt-1 text-muted-foreground">Your email is confirmed. Pick one to get started.</p>
+      {err ? <p role="alert" className="mt-4 rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive">{err}</p> : null}
+      <div role="radiogroup" className="mt-8 grid gap-3">
+        {roles.map((r) => {
+          const on = role === r.id;
+          return (
+            <button key={r.id} type="button" role="radio" aria-checked={on} onClick={() => setRole(r.id)}
+              className={cn("flex items-start gap-4 rounded-xl border-2 p-5 text-left transition-colors",
+                on ? "border-primary bg-primary/5" : "border-border hover:border-primary/40")}>
+              <span className={cn("flex size-12 shrink-0 items-center justify-center rounded-lg",
+                on ? "bg-primary text-primary-foreground" : "bg-muted text-ink")}>
+                <r.icon className="size-6" />
+              </span>
+              <span className="flex-1">
+                <span className="block font-semibold text-ink">{r.title}</span>
+                <span className="mt-0.5 block text-sm text-muted-foreground">{r.text}</span>
+              </span>
+              <span className={cn("mt-1 flex size-5 shrink-0 items-center justify-center rounded-full border",
+                on ? "border-primary bg-primary text-primary-foreground" : "border-border")}>
+                {on ? <Check className="size-3" /> : null}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+      <Button size="lg" className="mt-6 h-11 w-full" disabled={!role || busy} onClick={finish}>
+        {busy ? "Saving…" : "Continue"}
+      </Button>
+      <Link to="/" className="mt-4 block text-center text-sm font-medium text-muted-foreground hover:text-primary">
+        Skip for now
+      </Link>
+    </AuthLayout>
+  );
+}

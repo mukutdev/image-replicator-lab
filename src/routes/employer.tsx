@@ -1,6 +1,9 @@
 import { Contact, UsersRound } from "lucide-react";
 import { useAccount } from "@/lib/employer-account";
-import { createFileRoute, Outlet } from "@tanstack/react-router";
+import { createFileRoute, Outlet, redirect, useLocation } from "@tanstack/react-router";
+import { PausedBlock, PausedNotice, useSignOut } from "@/components/layout/AccountChrome";
+import { requireRole } from "@/lib/auth";
+import { getMyCompany } from "@/lib/db/companies";
 import {
   Briefcase,
   Building2,
@@ -26,21 +29,34 @@ const navItems: DashboardNavItem[] = [
 ];
 
 export const Route = createFileRoute("/employer")({
+  ssr: false,
+  beforeLoad: async ({ location }) => {
+    const ctx = await requireRole("employer", location.href);
+    const company = await getMyCompany();
+    if (!company) throw redirect({ to: "/setup-company" });
+    return { ...ctx, company };
+  },
   component: EmployerShell,
 });
 
 function EmployerShell() {
   const { type } = useAccount();
+  const { session, company } = Route.useRouteContext();
+  const signOut = useSignOut();
+  const { pathname } = useLocation();
+  const blocked = session.suspended && pathname.startsWith("/employer/jobs/new");
   const items = type === "agency" ? navItems : navItems.filter((n) => n.to !== "/employer/clients");
   return (
     <DashboardLayout
       title="Employer workspace"
       navItems={items}
-      userName="Yosef Adler"
-      userRole="Lakewood Home Furnishings"
-      primaryAction={{ to: "/employer/jobs/new", label: "Post new job" }}
+      userName={session.fullName || session.email}
+      userRole={company.name}
+      primaryAction={session.suspended ? undefined : { to: "/employer/jobs/new", label: "Post new job" }}
+      onSignOut={signOut}
+      notice={session.suspended ? <PausedNotice /> : null}
     >
-      <Outlet />
+      {blocked ? <PausedBlock what="post jobs" /> : <Outlet />}
     </DashboardLayout>
   );
 }

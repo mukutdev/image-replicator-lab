@@ -1,0 +1,83 @@
+import { useState } from "react";
+import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
+import { AuthField, AuthLayout } from "@/components/layout/AuthLayout";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+import { pageHead } from "@/lib/seo";
+import { requireRole, PAUSED_MESSAGE } from "@/lib/auth";
+import { createMyCompany, getMyCompany } from "@/lib/db/companies";
+import { friendlyError } from "@/lib/db/errors";
+import { setEmployerType, type EmployerType } from "@/lib/employer-account";
+
+export const Route = createFileRoute("/setup-company")({
+  ssr: false,
+  head: () => pageHead("Set up your company", "Add your company details to start hiring on JobsAnytime."),
+  beforeLoad: async ({ location }) => {
+    const ctx = await requireRole("employer", location.href);
+    if (await getMyCompany()) throw redirect({ to: "/employer" });
+    return ctx;
+  },
+  component: SetupCompany,
+});
+
+function SetupCompany() {
+  const { session } = Route.useRouteContext();
+  const navigate = useNavigate();
+  const [f, setF] = useState({ name: "", city: "", state: "" });
+  const [type, setType] = useState<EmployerType>("company");
+  const [err, setErr] = useState<Partial<Record<keyof typeof f, string>>>({});
+  const [formErr, setFormErr] = useState<string | null>(session.suspended ? PAUSED_MESSAGE : null);
+  const [busy, setBusy] = useState(false);
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (session.suspended) return;
+    const n: typeof err = {};
+    if (f.name.trim().length < 2) n.name = "Enter your company name";
+    if (!f.city.trim()) n.city = "Enter a city";
+    if (f.state.trim().length < 2) n.state = "Enter a state";
+    setErr(n);
+    if (Object.keys(n).length) return;
+    setBusy(true);
+    setFormErr(null);
+    try {
+      await createMyCompany({ name: f.name, account_type: type, city: f.city, state: f.state.toUpperCase() });
+      setEmployerType(type);
+      await navigate({ to: "/employer" });
+    } catch (e2) {
+      setFormErr(friendlyError(e2));
+      setBusy(false);
+    }
+  };
+
+  return (
+    <AuthLayout active="employer">
+      <h1 className="text-2xl font-bold text-ink">Set up your company</h1>
+      <p className="mt-1 text-muted-foreground">Just the basics. You can add a logo and more later.</p>
+      <form onSubmit={submit} noValidate className="mt-8 space-y-4">
+        {formErr ? <p role="alert" className="rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive">{formErr}</p> : null}
+        <AuthField id="name" label="Company name" placeholder="e.g. Lakewood Home Furnishings" value={f.name}
+          onChange={(v) => setF({ ...f, name: v.slice(0, 120) })} error={err.name} />
+        <fieldset className="space-y-2">
+          <legend className="text-sm font-medium text-ink">Who are you hiring for?</legend>
+          <div role="radiogroup" className="grid gap-2 sm:grid-cols-2">
+            {([["company", "My own company"], ["agency", "Clients (recruiting agency)"]] as const).map(([v, l]) => (
+              <button key={v} type="button" role="radio" aria-checked={type === v} onClick={() => setType(v)}
+                className={cn("rounded-lg border px-3 py-2.5 text-left text-sm font-medium",
+                  type === v ? "border-primary bg-primary/5 text-ink" : "border-border text-muted-foreground")}>{l}</button>
+            ))}
+          </div>
+        </fieldset>
+        <div className="grid grid-cols-[1fr_7rem] gap-3">
+          <AuthField id="city" label="City" placeholder="Lakewood" value={f.city}
+            onChange={(v) => setF({ ...f, city: v.slice(0, 80) })} error={err.city} />
+          <AuthField id="state" label="State" placeholder="NJ" value={f.state}
+            onChange={(v) => setF({ ...f, state: v.slice(0, 40) })} error={err.state} />
+        </div>
+        <Button type="submit" size="lg" className="h-11 w-full" disabled={busy || session.suspended}>
+          {busy ? "Saving…" : "Continue"}
+        </Button>
+      </form>
+    </AuthLayout>
+  );
+}

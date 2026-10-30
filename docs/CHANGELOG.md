@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-10-30 (Real sign-in)
+- Real sign up (email confirmation), sign in, sign out, forgot and reset password
+- New "What brings you here?" and "Set up your company" steps
+- Candidate, employer and admin areas need the matching role from the database
+- Paused accounts see a notice and can't post or apply
+- Pages inside still use sample data
+
 ## 2026-10-30 (Data layer)
 - Added typed data layer in src/lib/db (profiles, companies, jobs, applications, admin, storage)
 - Added friendly database error messages and a reusable Sample tag

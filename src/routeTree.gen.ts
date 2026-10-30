@@ -20,7 +20,10 @@ import { Route as JobsRouteImport } from './routes/jobs'
 import { Route as LocationsRouteImport } from './routes/locations'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as PricingRouteImport } from './routes/pricing'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as SetupCompanyRouteImport } from './routes/setup-company'
 import { Route as SignupRouteImport } from './routes/signup'
+import { Route as WelcomeRouteImport } from './routes/welcome'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminAiContentRouteImport } from './routes/admin.ai-content'
 import { Route as AdminAlertsRouteImport } from './routes/admin.alerts'
@@ -126,9 +129,24 @@ const PricingRoute = PricingRouteImport.update({
   path: '/pricing',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SetupCompanyRoute = SetupCompanyRouteImport.update({
+  id: '/setup-company',
+  path: '/setup-company',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SignupRoute = SignupRouteImport.update({
   id: '/signup',
   path: '/signup',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WelcomeRoute = WelcomeRouteImport.update({
+  id: '/welcome',
+  path: '/welcome',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminIndexRoute = AdminIndexRouteImport.update({
@@ -391,7 +409,10 @@ export interface FileRoutesByFullPath {
   '/locations': typeof LocationsRoute
   '/login': typeof LoginRoute
   '/pricing': typeof PricingRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/setup-company': typeof SetupCompanyRoute
   '/signup': typeof SignupRoute
+  '/welcome': typeof WelcomeRoute
   '/admin/ai-content': typeof AdminAiContentRoute
   '/admin/alerts': typeof AdminAlertsRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
@@ -450,7 +471,10 @@ export interface FileRoutesByTo {
   '/locations': typeof LocationsRoute
   '/login': typeof LoginRoute
   '/pricing': typeof PricingRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/setup-company': typeof SetupCompanyRoute
   '/signup': typeof SignupRoute
+  '/welcome': typeof WelcomeRoute
   '/admin/ai-content': typeof AdminAiContentRoute
   '/admin/alerts': typeof AdminAlertsRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
@@ -514,7 +538,10 @@ export interface FileRoutesById {
   '/locations': typeof LocationsRoute
   '/login': typeof LoginRoute
   '/pricing': typeof PricingRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/setup-company': typeof SetupCompanyRoute
   '/signup': typeof SignupRoute
+  '/welcome': typeof WelcomeRoute
   '/admin/ai-content': typeof AdminAiContentRoute
   '/admin/alerts': typeof AdminAlertsRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
@@ -579,7 +606,10 @@ export interface FileRouteTypes {
     | '/locations'
     | '/login'
     | '/pricing'
+    | '/reset-password'
+    | '/setup-company'
     | '/signup'
+    | '/welcome'
     | '/admin/ai-content'
     | '/admin/alerts'
     | '/admin/analytics'
@@ -638,7 +668,10 @@ export interface FileRouteTypes {
     | '/locations'
     | '/login'
     | '/pricing'
+    | '/reset-password'
+    | '/setup-company'
     | '/signup'
+    | '/welcome'
     | '/admin/ai-content'
     | '/admin/alerts'
     | '/admin/analytics'
@@ -701,7 +734,10 @@ export interface FileRouteTypes {
     | '/locations'
     | '/login'
     | '/pricing'
+    | '/reset-password'
+    | '/setup-company'
     | '/signup'
+    | '/welcome'
     | '/admin/ai-content'
     | '/admin/alerts'
     | '/admin/analytics'
@@ -765,7 +801,10 @@ export interface RootRouteChildren {
   LocationsRoute: typeof LocationsRoute
   LoginRoute: typeof LoginRoute
   PricingRoute: typeof PricingRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
+  SetupCompanyRoute: typeof SetupCompanyRoute
   SignupRoute: typeof SignupRoute
+  WelcomeRoute: typeof WelcomeRoute
   CompaniesSlugRoute: typeof CompaniesSlugRoute
 }
 
@@ -848,11 +887,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PricingRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/setup-company': {
+      id: '/setup-company'
+      path: '/setup-company'
+      fullPath: '/setup-company'
+      preLoaderRoute: typeof SetupCompanyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/signup': {
       id: '/signup'
       path: '/signup'
       fullPath: '/signup'
       preLoaderRoute: typeof SignupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/welcome': {
+      id: '/welcome'
+      path: '/welcome'
+      fullPath: '/welcome'
+      preLoaderRoute: typeof WelcomeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin/': {
@@ -1345,7 +1405,10 @@ const rootRouteChildren: RootRouteChildren = {
   LocationsRoute: LocationsRoute,
   LoginRoute: LoginRoute,
   PricingRoute: PricingRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
+  SetupCompanyRoute: SetupCompanyRoute,
   SignupRoute: SignupRoute,
+  WelcomeRoute: WelcomeRoute,
   CompaniesSlugRoute: CompaniesSlugRoute,
 }
 export const routeTree = rootRouteImport

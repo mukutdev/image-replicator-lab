@@ -1,0 +1,78 @@
+import { redirect } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import type { AppRole } from "@/lib/db/types";
+
+export type SessionInfo = {
+  userId: string;
+  email: string;
+  fullName: string | null;
+  roles: AppRole[];
+  suspended: boolean;
+} | null;
+
+/** Signed-in user, their roles (from user_roles) and suspended flag — always from the database. */
+export async function getSessionInfo(): Promise<SessionInfo> {
+  const { data } = await supabase.auth.getUser();
+  const user = data.user;
+  if (!user) return null;
+  const [roles, profile] = await Promise.all([
+    supabase.from("user_roles").select("role").eq("user_id", user.id),
+    supabase.from("profiles").select("full_name, suspended").eq("id", user.id).maybeSingle(),
+  ]);
+  return {
+    userId: user.id,
+    email: user.email ?? "",
+    fullName: profile.data?.full_name ?? null,
+    roles: (roles.data ?? []).map((r) => r.role),
+    suspended: !!profile.data?.suspended,
+  };
+}
+
+export const sessionQueryKey = ["session-info"] as const;
+export function useSessionInfo() {
+  return useQuery({ queryKey: sessionQueryKey, queryFn: getSessionInfo, staleTime: 30_000 });
+}
+
+/** Same-origin path only. */
+export function safeRedirect(path: unknown): string | undefined {
+  return typeof path === "string" && path.startsWith("/") && !path.startsWith("//") ? path : undefined;
+}
+
+export function homeFor(roles: AppRole[]): string {
+  if (roles.includes("admin")) return "/admin";
+  if (roles.includes("employer")) return "/employer";
+  if (roles.includes("candidate")) return "/candidate";
+  return "/welcome";
+}
+
+/** For a layout route's client-only beforeLoad. */
+export async function requireRole(role: AppRole, href: string) {
+  const info = await getSessionInfo();
+  if (!info) throw redirect({ to: "/login", search: { redirect: href } });
+  if (!info.roles.includes(role)) {
+    throw redirect({ to: info.roles.length ? homeFor(info.roles) : "/welcome" } as never);
+  }
+  return { session: info };
+}
+
+export async function requireSignedIn(href: string) {
+  const info = await getSessionInfo();
+  if (!info) throw redirect({ to: "/login", search: { redirect: href } });
+  return { session: info };
+}
+
+/** Friendly messages for sign-in / sign-up errors. */
+export function friendlyAuthError(err: { message?: string | undefined; code?: string | undefined } | null | undefined): string {
+  const m = `${err?.code ?? ""} ${err?.message ?? ""}`;
+  if (/invalid_credentials|Invalid login credentials/i.test(m)) return "Wrong email or password.";
+  if (/email_not_confirmed|Email not confirmed/i.test(m)) return "Please confirm your email first. Check your inbox for the link.";
+  if (/user_already_exists|already registered|already been registered/i.test(m)) return "That email is already registered. Sign in instead.";
+  if (/weak_password|Password should/i.test(m)) return "Please choose a stronger password (at least 8 characters).";
+  if (/rate limit|over_email_send_rate_limit|429/i.test(m)) return "Too many tries. Please wait a few minutes and try again.";
+  if (/same_password|different from the old/i.test(m)) return "Your new password must be different from the old one.";
+  if (/expired|invalid.*(token|link)|otp_expired/i.test(m)) return "This link has expired. Please ask for a new one.";
+  return "Something went wrong. Please try again.";
+}
+
+export const PAUSED_MESSAGE = "Your account is paused, please contact support";

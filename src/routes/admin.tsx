@@ -1,6 +1,8 @@
 import { Mic, Tags } from "lucide-react";
 import { createFileRoute, Outlet } from "@tanstack/react-router";
 import { Eye, Map, DollarSign, BarChart3, Bell, Flag, MessageSquareWarning, ShieldAlert, ScrollText, Briefcase, Building2, CreditCard, FileText, LayoutDashboard, Sparkles, Star, Users } from "lucide-react";
+import { PausedNotice, useSignOut } from "@/components/layout/AccountChrome";
+import { requireRole } from "@/lib/auth";
 import { DashboardLayout, type DashboardNavItem } from "@/components/layout/DashboardLayout";
 
 const navItems: DashboardNavItem[] = [
@@ -25,9 +27,18 @@ const navItems: DashboardNavItem[] = [
 ];
 
 export const Route = createFileRoute("/admin")({
-  component: () => (
-    <DashboardLayout title="Admin console" navItems={navItems} userName="Avi Stern" userRole="Platform admin">
+  ssr: false,
+  beforeLoad: ({ location }) => requireRole("admin", location.href),
+  component: AdminShell,
+});
+
+function AdminShell() {
+  const { session } = Route.useRouteContext();
+  const signOut = useSignOut();
+  return (
+    <DashboardLayout title="Admin console" navItems={navItems} userName={session.fullName || session.email}
+      userRole="Platform admin" onSignOut={signOut} notice={session.suspended ? <PausedNotice /> : null}>
       <Outlet />
     </DashboardLayout>
-  ),
-});
+  );
+}

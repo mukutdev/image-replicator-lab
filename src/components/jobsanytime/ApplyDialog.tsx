@@ -7,9 +7,8 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import { currentCandidate } from "@/mocks";
+import { PAUSED_MESSAGE, useSessionInfo } from "@/lib/auth";
 
-/** Mock session: set to false to preview the signed-out prompt. */
-export const mockSignedIn = true;
 
 const resumes = ["Mukut_Resume_2026.pdf", "Mukut_Resume_Sales.pdf"];
 
@@ -20,18 +19,25 @@ export function ApplyDialog({ open, onOpenChange, jobTitle, company, onApplied }
   const [picking, setPicking] = useState(false);
   const [note, setNote] = useState("");
   const [sent, setSent] = useState(false);
+  const { data: session } = useSessionInfo();
+  const signedIn = !!session;
 
   return (
     <Dialog open={open} onOpenChange={(v) => { onOpenChange(v); if (!v) setPicking(false); }}>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
-        {!mockSignedIn ? (
+        {signedIn && session.suspended ? (
+          <DialogHeader>
+            <DialogTitle>{PAUSED_MESSAGE}</DialogTitle>
+            <DialogDescription>While your account is paused you can't apply to jobs.</DialogDescription>
+          </DialogHeader>
+        ) : !signedIn ? (
           <>
             <DialogHeader>
               <DialogTitle>Sign in to apply</DialogTitle>
               <DialogDescription>Create a free account or sign in to apply to {jobTitle} in one tap.</DialogDescription>
             </DialogHeader>
             <DialogFooter className="gap-2 sm:gap-0">
-              <Button asChild variant="outline"><Link to="/login">Sign in</Link></Button>
+              <Button asChild variant="outline"><Link to="/login" search={{ redirect: typeof window !== "undefined" ? window.location.pathname : undefined }}>Sign in</Link></Button>
               <Button asChild><Link to="/signup">Sign up free</Link></Button>
             </DialogFooter>
           </>
