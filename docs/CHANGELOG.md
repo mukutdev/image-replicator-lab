@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-10-30 (Sample data file)
+- Added seed/demo-data.json: the 6 sample companies and 20 sample jobs from the public site
+- No site or database changes
+
 ## 2026-10-30 (Backend rules recorded)
 - Saved the client's backend security rules and database contract as standing project rules
 - Sample-data rules noted: is_demo is read-only; sample jobs can't receive applications; admin count/delete functions
