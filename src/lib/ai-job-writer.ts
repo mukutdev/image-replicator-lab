@@ -61,3 +61,21 @@ export function toFormFields(r: AiJobResult) {
     period: (r.salary_period ?? "year") as SalaryPeriod,
   };
 }
+
+export type RewriteMode = "shorten" | "elaborate" | "polish" | "bullets";
+
+/** Rewrites the editor HTML; throws AiWriterMessage with the writer's own message. */
+export async function rewriteDescription(mode: RewriteMode, html: string): Promise<string> {
+  const { data, error } = await supabase.functions.invoke("ai-job-writer", { body: { action: "rewrite", mode, html } });
+  if (error) {
+    let msg: string | undefined;
+    const ctx = (error as { context?: unknown }).context;
+    if (ctx instanceof Response) {
+      try { const j = await ctx.clone().json(); msg = j?.error ?? j?.message; } catch { /* not json */ }
+    }
+    throw new AiWriterMessage(msg ?? "We couldn't rewrite this right now. Please try again.");
+  }
+  if (data?.error) throw new AiWriterMessage(String(data.error));
+  if (typeof data?.html !== "string" || !data.html.trim()) throw new AiWriterMessage("We couldn't rewrite this right now. Please try again.");
+  return data.html;
+}

@@ -1,3 +1,5 @@
+import { RichDescription } from "@/components/jobsanytime/RichDescription";
+import { snippet } from "@/lib/rich-text";
 import type { ReactNode } from "react";
 import { useState } from "react";
 import { categoryLabel, categoryName } from "@/config/categories";
@@ -19,7 +21,7 @@ export const Route = createFileRoute("/jobs/$slug")({
   loader: async ({ params, context }) => {
     const job = await context.queryClient.ensureQueryData(jobQuery(params.slug));
     if (!job) throw notFound();
-    return { title: job.title, city: job.city, state: job.state, description: job.description.slice(0, 160) };
+    return { title: job.title, city: job.city, state: job.state, description: snippet(job.description) };
   },
   head: ({ loaderData }) => {
     if (!loaderData) return { meta: [{ title: "Job unavailable — JobsAnytime" }, { name: "robots", content: "noindex" }] };
@@ -141,7 +143,7 @@ function JobDetail() {
       <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_340px] lg:gap-8">
         <article className="space-y-8 rounded-2xl border border-border bg-surface p-6 sm:p-8">
           <Section title="About the role">
-            <p className="whitespace-pre-line leading-relaxed text-foreground">{job.description}</p>
+            <RichDescription value={job.description} />
           </Section>
         </article>
 

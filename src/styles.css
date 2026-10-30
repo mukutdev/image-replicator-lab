@@ -261,3 +261,19 @@
   .animate-page-in, .animate-step-in, .animate-pop { animation: ja-fade-in 200ms ease-out both; }
   .animate-float-soft { animation: none; }
 }
+
+/* Job description rich text (editor + display) */
+.rich-text { line-height: 1.65; }
+.rich-text p { margin: 0 0 0.75em; }
+.rich-text p:last-child { margin-bottom: 0; }
+.rich-text ul, .rich-text ol { margin: 0 0 0.75em; padding-left: 1.5em; }
+.rich-text ul { list-style: disc; }
+.rich-text ol { list-style: decimal; }
+.rich-text li { margin: 0.25em 0; }
+.rich-text li p { margin: 0; }
+.rich-text strong { font-weight: 600; }
+.rich-text .ProseMirror { outline: none; min-height: 10rem; }
+.rich-text .ProseMirror p.is-editor-empty:first-child::before { content: attr(data-placeholder); color: var(--muted-foreground); float: left; height: 0; pointer-events: none; }
+@keyframes rt-shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+.rt-shimmer { background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--primary) 10%, transparent), transparent); background-size: 200% 100%; animation: rt-shimmer 1.2s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .rt-shimmer { animation: none; background: color-mix(in oklab, var(--primary) 6%, transparent); } }

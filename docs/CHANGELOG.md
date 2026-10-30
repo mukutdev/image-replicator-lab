@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-10-30 (rich description)
+- Job description in Post a job and Edit job is now a rich text editor (bold, italic, numbered and bullet lists); pasted styles are stripped.
+- "AI rewrite" pills (Shorten, Elaborate, Polish, Bullet Points) with spinner, shimmer, toast on error and a 10-second Undo.
+- Old plain-text descriptions convert to lists/bold on load and on display; display is sanitized to safe tags only.
+- Page descriptions and snippets use plain text, about 160 characters.
+
 ## 2026-10-30
 - One shared salary format by period ("$20 – $24 / hour", "$48K – $60K / year", "From …", "Salary not disclosed").
 - Empty Responsibilities/Requirements/Benefits are hidden on Preview.

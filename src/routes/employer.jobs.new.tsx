@@ -18,6 +18,9 @@ import { reportOtherDescription } from "@/lib/category-admin";
 import { useAccount } from "@/lib/employer-account";
 import { PostingCheckout, type CheckoutResult } from "@/components/employer/PostingCheckout";
 import { useQueryClient } from "@tanstack/react-query";
+import { RichTextEditor } from "@/components/jobsanytime/RichTextEditor";
+import { RichDescription } from "@/components/jobsanytime/RichDescription";
+import { htmlToText } from "@/lib/rich-text";
 import { createJob, hasOpenFreePost } from "@/lib/db/jobs";
 import { DbFriendlyError, friendlyError } from "@/lib/db/errors";
 import type { PostType } from "@/lib/db/types";
@@ -250,7 +253,7 @@ function NewJob() {
             <Field label="Employment type"><Pick value={d.job_type} options={["Full-time", "Part-time", "Temporary", "Contract", "Internship"]} onChange={set("job_type")} /></Field>
             <Field label="Work arrangement"><Pick value={d.work_mode} options={["On-site", "Hybrid", "Remote"]} onChange={set("work_mode")} /></Field>
           </div>
-          <Field label="Description"><Textarea rows={4} maxLength={3000} value={d.description} onChange={(e) => set("description")(e.target.value)} />{errs.description ? <Err>{errs.description}</Err> : null}</Field>
+          <Field label="Description" className="sm:col-span-2"><RichTextEditor value={d.description} onChange={set("description")} invalid={!!errs.description} />{errs.description ? <Err>{errs.description}</Err> : null}</Field>
           <Field label="Responsibilities (optional, one per line)"><Textarea rows={4} value={d.responsibilities} onChange={(e) => set("responsibilities")(e.target.value)} /></Field>
           <Field label="Requirements (optional, one per line)"><Textarea rows={4} value={d.requirements} onChange={(e) => set("requirements")(e.target.value)} /></Field>
           <Field label="Benefits (optional, one per line)"><Textarea rows={4} value={d.benefits} onChange={(e) => set("benefits")(e.target.value)} /></Field>
@@ -277,7 +280,7 @@ function NewJob() {
               <span className="flex items-center gap-1"><Clock className="size-4" />Just now</span>
             </dl>
             <div className="mt-6 space-y-6 border-t border-border pt-6">
-              {d.description.trim() ? <Block title="About the role"><p className="whitespace-pre-line text-sm text-foreground">{d.description}</p></Block> : null}
+              {htmlToText(d.description) ? <Block title="About the role"><RichDescription value={d.description} className="text-sm" /></Block> : null}
               {d.responsibilities.trim() ? <Block title="Responsibilities"><Bullets text={d.responsibilities} /></Block> : null}
               {d.requirements.trim() ? <Block title="Requirements"><Bullets text={d.requirements} /></Block> : null}
               {d.benefits.trim() ? <Block title="Benefits"><Bullets text={d.benefits} /></Block> : null}

@@ -1,3 +1,4 @@
+import { DESCRIPTION_MAX, DESCRIPTION_MIN_TEXT, htmlToText, toEditorHtml } from "@/lib/rich-text";
 import { z } from "zod";
 import type { ApplicationStatus, EmploymentType, JobStatus, PostType, WorkArrangement } from "@/lib/db/types";
 import { findMarket } from "@/mocks/markets";
@@ -39,7 +40,7 @@ export const PAID_DRAFT = "Paid posts go live after payment (coming soon)";
 export const jobFormSchema = z
   .object({
     title: z.string().trim().min(3, "Enter a job title (at least 3 characters)").max(120),
-    description: z.string().trim().min(30, "Description must be at least 30 characters").max(3000),
+    description: z.string().refine((v) => htmlToText(v).length >= DESCRIPTION_MIN_TEXT, "Description must be at least 30 characters").refine((v) => v.length <= DESCRIPTION_MAX, "Description is too long (max 10,000 characters)"),
     category: z.string().min(1, "Choose a category"),
     employment: z.string().refine((v) => v in EMPLOYMENT, "Choose an employment type"),
     location: z.string().refine((v) => !!parseLocation(v), "Pick a location like “Lakewood, NJ” from the list"),
@@ -59,13 +60,14 @@ export function validateJobForm(v: z.input<typeof jobFormSchema>, postType?: Pos
   return errs;
 }
 
-/** Joins the extra sections into one plain-text description. */
+/** Joins the extra sections into one HTML description. */
 export function composeDescription(d: { description: string; responsibilities: string; requirements: string; benefits: string }) {
+  const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   const block = (t: string, body: string) => {
-    const lines = body.split("\n").map((l) => l.trim()).filter(Boolean);
-    return lines.length ? `\n\n${t}\n${lines.map((l) => `- ${l}`).join("\n")}` : "";
+    const lines = body.split("\n").map((l) => l.trim().replace(/^-\s*/, "")).filter(Boolean);
+    return lines.length ? `<p><strong>${t}</strong></p><ul>${lines.map((l) => `<li><p>${esc(l)}</p></li>`).join("")}</ul>` : "";
   };
-  return (d.description.trim() + block("Responsibilities", d.responsibilities) + block("Requirements", d.requirements) + block("Benefits", d.benefits)).slice(0, 10000);
+  return toEditorHtml(d.description.trim()) + block("Responsibilities", d.responsibilities) + block("Requirements", d.requirements) + block("Benefits", d.benefits);
 }
 
 export function locationFields(text: string) {
