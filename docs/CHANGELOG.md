@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-10-30 (Smooth motion)
+- Submit buttons show a spinner and loading text, and are disabled while working
+- Pages fade in with a slight rise; sign-up steps slide forward with a 1-2-3 indicator
+- Animated envelope on "Check your email"; short success check after role and company setup
+- Sign out shows "Signing you out…", lands on home with a toast
+- Skeleton placeholders while pages load; one toast style (bottom center on phones, top right on desktop)
+
 ## 2026-10-30 (Signup subtitle)
 - Signup subtitle now reads "Create your account in seconds."
 

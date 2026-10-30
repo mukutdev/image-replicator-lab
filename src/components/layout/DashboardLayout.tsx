@@ -1,5 +1,6 @@
 import { Link, type LinkProps } from "@tanstack/react-router";
-import { Bell, LogOut, Plus } from "lucide-react";
+import { Bell, Loader2, LogOut, Plus } from "lucide-react";
+import { PageTransition } from "@/components/motion/Motion";
 import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -19,6 +20,7 @@ interface DashboardLayoutProps {
   primaryAction?: { to: NonNullable<LinkProps["to"]>; label: string } | undefined;
   notice?: ReactNode;
   onSignOut?: (() => void) | undefined;
+  signingOut?: boolean | undefined;
   children: ReactNode;
 }
 
@@ -38,6 +40,7 @@ export function DashboardLayout({
   primaryAction,
   notice,
   onSignOut,
+  signingOut,
   children,
 }: DashboardLayoutProps) {
   return (
@@ -111,16 +114,16 @@ export function DashboardLayout({
               </div>
             </div>
             {onSignOut ? (
-              <button type="button" onClick={onSignOut} aria-label="Sign out"
-                className="rounded-lg p-2 text-muted-foreground hover:bg-muted hover:text-ink">
-                <LogOut className="size-5" aria-hidden />
+              <button type="button" onClick={onSignOut} disabled={signingOut} aria-label={signingOut ? "Signing you out" : "Sign out"}
+                className="flex items-center gap-2 rounded-lg p-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-ink disabled:cursor-wait">
+                {signingOut ? <><Loader2 className="size-5 animate-spin" aria-hidden /><span className="hidden sm:inline">Signing you out…</span></> : <LogOut className="size-5" aria-hidden />}
               </button>
             ) : null}
           </div>
         </header>
         {notice}
 
-        <main className="flex-1 px-4 py-6 pb-24 sm:px-6 lg:pb-10">{children}</main>
+        <main className="flex-1 px-4 py-6 pb-24 sm:px-6 lg:pb-10"><PageTransition>{children}</PageTransition></main>
       </div>
 
       {primaryAction ? (

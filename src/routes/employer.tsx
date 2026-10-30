@@ -42,7 +42,7 @@ export const Route = createFileRoute("/employer")({
 function EmployerShell() {
   const { type } = useAccount();
   const { session, company } = Route.useRouteContext();
-  const signOut = useSignOut();
+  const { signOut, signingOut } = useSignOut();
   const { pathname } = useLocation();
   const blocked = session.suspended && pathname.startsWith("/employer/jobs/new");
   const items = type === "agency" ? navItems : navItems.filter((n) => n.to !== "/employer/clients");
@@ -53,7 +53,7 @@ function EmployerShell() {
       userName={session.fullName || session.email}
       userRole={company.name}
       primaryAction={session.suspended ? undefined : { to: "/employer/jobs/new", label: "Post new job" }}
-      onSignOut={signOut}
+      onSignOut={signOut} signingOut={signingOut}
       notice={session.suspended ? <PausedNotice /> : null}
     >
       {blocked ? <PausedBlock what="post jobs" /> : <Outlet />}

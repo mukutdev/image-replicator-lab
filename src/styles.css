@@ -246,3 +246,18 @@
   .stack-table td.stack-primary { flex-basis: 100%; }
   .stack-table td:last-child { margin-left: auto; }
 }
+
+/* ---------- Motion (150–300ms, never blocks clicks) ---------- */
+@keyframes ja-page-in { from { opacity: 0; transform: translateY(6px) } to { opacity: 1; transform: none } }
+@keyframes ja-step-in { from { opacity: 0; transform: translateX(16px) } to { opacity: 1; transform: none } }
+@keyframes ja-fade-in { from { opacity: 0 } to { opacity: 1 } }
+@keyframes ja-pop { 0% { opacity: 0; transform: scale(.6) } 70% { opacity: 1; transform: scale(1.06) } 100% { transform: scale(1) } }
+@keyframes ja-float { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-3px) } }
+@utility animate-page-in { animation: ja-page-in 200ms ease-out both; }
+@utility animate-step-in { animation: ja-step-in 240ms ease-out both; }
+@utility animate-pop { animation: ja-pop 300ms ease-out both; }
+@utility animate-float-soft { animation: ja-float 2.4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .animate-page-in, .animate-step-in, .animate-pop { animation: ja-fade-in 200ms ease-out both; }
+  .animate-float-soft { animation: none; }
+}

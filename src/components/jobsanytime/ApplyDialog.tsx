@@ -19,6 +19,7 @@ export function ApplyDialog({ open, onOpenChange, jobTitle, company, onApplied }
   const [picking, setPicking] = useState(false);
   const [note, setNote] = useState("");
   const [sent, setSent] = useState(false);
+  const [sending, setSending] = useState(false);
   const { data: session } = useSessionInfo();
   const signedIn = !!session;
 
@@ -89,7 +90,8 @@ export function ApplyDialog({ open, onOpenChange, jobTitle, company, onApplied }
               </div>
             </div>
             <DialogFooter>
-              <Button size="lg" className="w-full" onClick={() => { setSent(true); onApplied(); }}>Apply</Button>
+              <Button size="lg" className="w-full" loading={sending} loadingText="Sending application…"
+                onClick={() => { setSending(true); window.setTimeout(() => { setSending(false); setSent(true); onApplied(); }, 450); }}>Apply</Button>
             </DialogFooter>
           </>
         )}

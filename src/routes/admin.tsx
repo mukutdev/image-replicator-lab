@@ -34,10 +34,10 @@ export const Route = createFileRoute("/admin")({
 
 function AdminShell() {
   const { session } = Route.useRouteContext();
-  const signOut = useSignOut();
+  const { signOut, signingOut } = useSignOut();
   return (
     <DashboardLayout title="Admin console" navItems={navItems} userName={session.fullName || session.email}
-      userRole="Platform admin" onSignOut={signOut} notice={session.suspended ? <PausedNotice /> : null}>
+      userRole="Platform admin" onSignOut={signOut} signingOut={signingOut} notice={session.suspended ? <PausedNotice /> : null}>
       <Outlet />
     </DashboardLayout>
   );

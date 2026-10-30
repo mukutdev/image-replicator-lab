@@ -1,19 +1,32 @@
 import { useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
 import { PauseCircle } from "lucide-react";
+import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { PAUSED_MESSAGE } from "@/lib/auth";
 
-/** Sign out: stop queries, clear cache, end session, replace history. */
+/** Sign out: stop queries, clear cache, end session, land on home with a toast. */
 export function useSignOut() {
   const qc = useQueryClient();
   const navigate = useNavigate();
-  return async () => {
-    await qc.cancelQueries();
-    qc.clear();
-    await supabase.auth.signOut();
-    await navigate({ to: "/login", replace: true });
+  const [signingOut, setSigningOut] = useState(false);
+  const signOut = async () => {
+    if (signingOut) return;
+    setSigningOut(true);
+    try {
+      await qc.cancelQueries();
+      const { error } = await supabase.auth.signOut();
+      if (error) throw error;
+      qc.clear();
+      await navigate({ to: "/", replace: true });
+      toast.success("You're signed out. See you soon.");
+    } catch {
+      setSigningOut(false);
+      toast.error("We couldn't sign you out. Please try again.");
+    }
   };
+  return { signOut, signingOut };
 }
 
 export function PausedNotice() {

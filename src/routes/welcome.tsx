@@ -5,6 +5,7 @@ import { Briefcase, Building2, Check } from "lucide-react";
 import { AuthLayout } from "@/components/layout/AuthLayout";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { SuccessOverlay, SUCCESS_MS, wait } from "@/components/motion/Motion";
 import { pageHead } from "@/lib/seo";
 import { homeFor, requireSignedIn, sessionQueryKey } from "@/lib/auth";
 import { setMyRole } from "@/lib/db/profiles";
@@ -33,6 +34,7 @@ function WelcomePage() {
   const [role, setRole] = useState<Role | null>(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  const [ok, setOk] = useState(false);
 
   const finish = async () => {
     if (!role) return;
@@ -41,6 +43,8 @@ function WelcomePage() {
     try {
       await setMyRole(role);
       await qc.invalidateQueries({ queryKey: sessionQueryKey });
+      setOk(true);
+      await wait(SUCCESS_MS);
       await navigate({ to: role === "employer" ? "/setup-company" : "/candidate" });
     } catch (e) {
       setErr(friendlyError(e));
@@ -49,7 +53,8 @@ function WelcomePage() {
   };
 
   return (
-    <AuthLayout active={role === "candidate" ? "seeker" : role ?? undefined}>
+    <AuthLayout step={3} active={role === "candidate" ? "seeker" : role ?? undefined}>
+      <SuccessOverlay show={ok} label={role === "employer" ? "You're set up to hire" : "You're all set"} />
       <h1 className="text-2xl font-bold text-ink">What brings you here?</h1>
       <p className="mt-1 text-muted-foreground">Your email is confirmed. Pick one to get started.</p>
       {err ? <p role="alert" className="mt-4 rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive">{err}</p> : null}
@@ -76,8 +81,8 @@ function WelcomePage() {
           );
         })}
       </div>
-      <Button size="lg" className="mt-6 h-11 w-full" disabled={!role || busy} onClick={finish}>
-        {busy ? "Saving…" : "Continue"}
+      <Button size="lg" className="mt-6 h-11 w-full" disabled={!role} loading={busy} loadingText="Saving…" onClick={finish}>
+        Continue
       </Button>
       <Link to="/" className="mt-4 block text-center text-sm font-medium text-muted-foreground hover:text-primary">
         Skip for now
