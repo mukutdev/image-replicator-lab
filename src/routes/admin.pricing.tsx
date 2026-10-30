@@ -1,43 +1,58 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Info } from "lucide-react";
+import type { ReactNode } from "react";
 import { PageHeader } from "@/components/jobsanytime";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { pageHead } from "@/lib/seo";
-import { FEATURED_BOOST, JOB_PACKS, MONTHLY_PLANS, money, perPost } from "@/config/plans";
+import { updatePricing, usePricing, type Pricing } from "@/config/plans";
 
 export const Route = createFileRoute("/admin/pricing")({
-  head: () => pageHead("Admin · Pricing", "Job packs, monthly plans and add-on prices."),
+  head: () => pageHead("Admin · Pricing", "Per-post prices, the 3-post pack, monthly plans, add-ons and interview allowances."),
   component: AdminPricing,
 });
 
+function Num({ id, label, value, onChange, step = 1 }: { id: string; label: string; value: number; onChange: (n: number) => void; step?: number }) {
+  return (
+    <div className="space-y-1.5">
+      <Label htmlFor={id} className="text-sm">{label}</Label>
+      <Input id={id} type="number" min={0} step={step} className="nums" value={value} onChange={(e) => onChange(Math.max(0, Number(e.target.value) || 0))} />
+    </div>
+  );
+}
+function Card({ title, children }: { title: string; children: ReactNode }) {
+  return <section className="rounded-xl border border-border bg-surface p-5 sm:p-6"><h2 className="font-semibold text-ink">{title}</h2><div className="mt-4 grid gap-4 sm:grid-cols-2">{children}</div></section>;
+}
+
 function AdminPricing() {
+  const p = usePricing();
+  const up = (fn: (x: Pricing) => void) => updatePricing(fn);
   return (
     <div className="mx-auto max-w-3xl space-y-6">
-      <PageHeader title="Pricing" description="Job packs, monthly plans and add-ons. Same prices for companies and agencies." />
-      <section className="rounded-xl border border-border bg-surface p-5 sm:p-6">
-        <h2 className="font-semibold text-ink">Job packs (one-time)</h2>
-        <ul className="nums mt-3 divide-y divide-border text-sm">
-          {JOB_PACKS.map((p) => (
-            <li key={p.id} className="flex justify-between gap-3 py-2"><span className="text-foreground">{p.posts} post{p.posts > 1 ? "s" : ""}</span><span className="text-ink"><b>{money(p.price)}</b> <span className="text-muted-foreground">· {money(perPost(p))}/post</span></span></li>
-          ))}
-        </ul>
-      </section>
-      <section className="rounded-xl border border-border bg-surface p-5 sm:p-6">
-        <h2 className="font-semibold text-ink">Monthly plans</h2>
-        <ul className="nums mt-3 divide-y divide-border text-sm">
-          {MONTHLY_PLANS.map((p) => (
-            <li key={p.id} className="flex flex-col gap-1 py-2 sm:flex-row sm:justify-between">
-              <span className="text-foreground">{p.name} · {p.postsPerDay} post{p.postsPerDay > 1 ? "s" : ""}/day</span>
-              <span className="text-ink">Flexible <b>{money(p.prices.flexible)}</b> · Auto-renew <b>{money(p.prices.auto)}</b> / month</span>
-            </li>
-          ))}
-        </ul>
-        <p className="mt-3 text-xs text-muted-foreground">Monthly plans unlock candidate search and contacting. Packs don't.</p>
-      </section>
-      <section className="rounded-xl border border-border bg-surface p-5 sm:p-6">
-        <h2 className="font-semibold text-ink">Add-ons</h2>
-        <p className="nums mt-3 text-sm text-foreground">{FEATURED_BOOST.label}: <b className="text-ink">{money(FEATURED_BOOST.price)}</b> / {FEATURED_BOOST.days} days</p>
-      </section>
-      <p className="flex gap-2 rounded-lg border border-border bg-background p-4 text-sm text-muted-foreground"><Info className="mt-0.5 size-4 shrink-0" />All prices come from one shared plans list. Price changes apply to new purchases; existing subscribers keep their current price unless you migrate them.</p>
+      <PageHeader title="Pricing" description="Every price and limit on the site comes from here. Same prices for companies and agencies." />
+      <Card title="Per post">
+        <Num id="std" label="Standard post ($)" value={p.posts.standard.price} onChange={(n) => up((x) => { x.posts.standard.price = n; })} />
+        <Num id="feat" label="Featured post ($)" value={p.posts.featured.price} onChange={(n) => up((x) => { x.posts.featured.price = n; })} />
+        <Num id="int" label="Interviews included per paid post" value={p.posts.standard.interviews} onChange={(n) => up((x) => { x.posts.standard.interviews = n; x.posts.featured.interviews = n; })} />
+        <Num id="free-res" label="Free post: matched resumes unlocked" value={p.freeUnlockedResumes} onChange={(n) => up((x) => { x.freeUnlockedResumes = n; })} />
+        <Num id="pack" label={`${p.pack.name} ($)`} value={p.pack.price} onChange={(n) => up((x) => { x.pack.price = n; })} />
+      </Card>
+      <Card title="Monthly plans">
+        {p.monthly.map((m, i) => (
+          <div key={m.id} className="space-y-3 rounded-lg border border-border p-3 sm:col-span-2 sm:grid sm:grid-cols-2 sm:gap-3 sm:space-y-0">
+            <p className="font-medium text-ink sm:col-span-2">{m.name}</p>
+            <Num id={`${m.id}-p`} label="Price ($/month)" value={m.price} onChange={(n) => up((x) => { x.monthly[i]!.price = n; })} />
+            <Num id={`${m.id}-i`} label="Interviews / month" value={m.interviews} onChange={(n) => up((x) => { x.monthly[i]!.interviews = n; })} />
+          </div>
+        ))}
+      </Card>
+      <Card title="Add-ons and overflow">
+        <Num id="fu" label="Featured upgrade on a live post ($)" value={p.addOns.featuredUpgrade} onChange={(n) => up((x) => { x.addOns.featuredUpgrade = n; })} />
+        <Num id="wa" label="Extra WhatsApp round ($)" value={p.addOns.extraWhatsAppRound} onChange={(n) => up((x) => { x.addOns.extraWhatsAppRound = n; })} />
+        <Num id="ov" label="Overflow voice interview ($)" step={0.1} value={p.overflow.voice} onChange={(n) => up((x) => { x.overflow.voice = n; })} />
+        <Num id="ovv" label="Overflow video interview ($)" step={0.1} value={p.overflow.video} onChange={(n) => up((x) => { x.overflow.video = n; })} />
+      </Card>
+      <p className="flex gap-2 rounded-lg border border-border bg-background p-4 text-sm text-muted-foreground"><Info className="mt-0.5 size-4 shrink-0" />Changes show across the site right away (preview only — they reset on reload). Candidate search and contacting stay limited to Recruiter Agency.</p>
     </div>
   );
 }

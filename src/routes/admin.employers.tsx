@@ -4,15 +4,15 @@ import { AdminStatus, AdminTable } from "@/components/jobsanytime/AdminTable";
 import { useMemberActions } from "@/components/jobsanytime/useModeration";
 import { pageHead } from "@/lib/seo";
 import { adminEmployers } from "@/mocks";
-import { SEATS } from "@/config/plans";
+import { findPlan, PRICING } from "@/config/plans";
 
 /** Mock usage this month, deterministic per row. */
 function usage(r: { plan: string }, i: number) {
-  const daily = r.plan === "Recruiter plan" ? 2 : r.plan === "Single Job Daily" ? 1 : 0;
-  const seats = daily === 2 ? SEATS.recruiter : daily === 1 ? SEATS.single_daily : SEATS.pack;
+  const plan = PRICING.monthly.find((p) => p.name === r.plan);
   const f = (n: number, k: number) => Math.min(n, Math.round((n * ((i * k) % 11)) / 10));
-  const posts = daily ? daily * 30 : 5;
-  return [[daily ? "Posts" : "Credits used", f(posts, 3), posts], ["Contacts", daily ? f(200, 5) : 0, daily ? 200 : 0]] as const;
+  const posts = plan?.maxActivePosts ?? (plan ? 20 : PRICING.pack.posts);
+  const ivs = plan ? findPlan(plan.id).interviews : PRICING.posts.standard.interviews;
+  return [[plan ? "Active posts" : "Credits used", f(posts, 3), posts], ["Interviews", f(ivs, 5), ivs]] as const;
 }
 function Usage({ u }: { u: ReturnType<typeof usage> }) {
   return <div className="grid min-w-[180px] grid-cols-2 gap-x-3 gap-y-0.5 text-xs">{u.map(([k, a, b]) => <span key={k} className={b > 0 && a >= b ? "font-semibold text-destructive" : "text-muted-foreground"}>{k} <span className="nums">{a}/{b}</span></span>)}</div>;
@@ -41,7 +41,7 @@ function Page() {
         title={(r) => r.name}
         subtitle={(r) => `Contact: ${r.contact}`}
         filters={[
-          { key: "plan", label: "Plan", options: ["Job packs", "Single Job Daily", "Recruiter plan"], get: (r) => r.plan },
+          { key: "plan", label: "Plan", options: ["Pay per post", "Employer Monthly", "Recruiter Pro", "Recruiter Agency"], get: (r) => r.plan },
           { key: "type", label: "Type", options: ["Company", "Agency"], get: (r) => (r.agency ? "Agency" : "Company") },
           { key: "loc", label: "Location", options: uniq(adminEmployers.map((r) => r.location)), get: (r) => r.location },
           { key: "st", label: "Status", options: statuses, get: (r) => label(r.status) },

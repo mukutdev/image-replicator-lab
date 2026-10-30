@@ -1,39 +1,45 @@
 import { useState } from "react";
-import { CheckCircle2, CreditCard, Package, Repeat, Ticket } from "lucide-react";
+import { CheckCircle2, CreditCard, FileText, Package, Repeat, Star, Ticket } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { cn } from "@/lib/utils";
-import { BillingToggle, MonthlyCards, PackCards } from "@/components/pricing/PricingCards";
-import { addDays, BILLING_LABEL, FEATURED_BOOST, findPack, findPlan, money, PERIOD_DAYS, renewalTerms, type Billing, type MonthlyPlanId } from "@/config/plans";
-import { buyPack, canPost, postsLeftToday, startPlan, useAccount, takePost } from "@/lib/employer-account";
+import { MonthlyCards, PackCard } from "@/components/pricing/PricingCards";
+import { addDays, canHideSalary, findPlan, money, PERIOD_DAYS, renewalTerms, usePricing, type MonthlyPlanId, type PostTier } from "@/config/plans";
+import { buyPack, canUseFree, planPostsLeft, startPlan, takeFreePost, takePost, useAccount } from "@/lib/employer-account";
 
-type Method = "credit" | "pack" | "plan";
+type Method = "free" | "standard" | "featured" | "credit" | "plan";
 
-export function PostingCheckout({ boost, onDone, onBack }: { boost: boolean; onDone: (msg: string) => void; onBack: () => void }) {
+/** Post-a-job checkout: Free / Standard / Featured / pack credit / monthly plan → summary → success. */
+export function PostingCheckout({ hasSalary, onDone, onBack }: { hasSalary: boolean; onDone: (msg: string) => void; onBack: () => void }) {
   const a = useAccount();
-  const hasPost = canPost(a);
-  const [method, setMethod] = useState<Method>(hasPost ? "credit" : "pack");
-  const [pack, setPack] = useState<string | null>(null);
-  const [plan, setPlan] = useState<MonthlyPlanId | null>(null);
-  const [billing, setBilling] = useState<Billing>("auto");
-  const [feature, setFeature] = useState(boost);
+  const pr = usePricing();
+  const planLeft = planPostsLeft(a);
+  const [method, setMethod] = useState<Method>(planLeft > 0 ? "plan" : a.credits > 0 ? "credit" : "standard");
+  const [buyNewPack, setBuyNewPack] = useState(false);
+  const [plan, setPlan] = useState<MonthlyPlanId | null>(a.plan?.id ?? null);
+  const [hideSalary, setHideSalary] = useState(false);
   const [agree, setAgree] = useState(false);
   const [done, setDone] = useState<string | null>(null);
 
-  const p = pack ? findPack(pack) : null;
+  const tier: PostTier = method === "free" ? "free" : method === "featured" ? "featured" : "standard";
+  const freeBlocked = !canUseFree(a);
+  const freeNoSalary = method === "free" && !hasSalary;
+  const usingExistingPlan = method === "plan" && !!a.plan && planLeft > 0 && plan === a.plan.id;
   const mp = plan ? findPlan(plan) : null;
-  const base = method === "pack" ? p?.price ?? null : method === "plan" ? (mp ? mp.prices[billing] : null) : 0;
-  const ready = base != null;
-  const total = (base ?? 0) + (feature ? FEATURED_BOOST.price : 0);
+  const price =
+    method === "free" ? 0
+    : method === "standard" ? pr.posts.standard.price
+    : method === "featured" ? pr.posts.featured.price
+    : method === "credit" ? (a.credits > 0 && !buyNewPack ? 0 : pr.pack.price)
+    : usingExistingPlan ? 0 : mp?.price ?? null;
+  const ready = price != null && !(method === "free" && (freeBlocked || freeNoSalary));
   const renews = addDays(new Date(), PERIOD_DAYS);
-  const left = postsLeftToday(a);
 
   const pay = () => {
-    if (method === "pack" && pack) buyPack(pack);
-    if (method === "plan" && plan) startPlan(plan, billing);
-    takePost();
-    const msg = method === "plan" ? `Job published on ${mp!.name}` : method === "pack" ? `Pack bought and job published` : "Job published with 1 credit";
-    setDone(msg);
+    if (method === "free") { if (!takeFreePost()) return; setDone("Free job published"); return; }
+    if (method === "credit") { if (a.credits === 0 || buyNewPack) buyPack(); takePost(); setDone(`Job published with 1 pack credit`); return; }
+    if (method === "plan" && plan) { if (!usingExistingPlan) startPlan(plan); takePost(); setDone(`Job published on ${findPlan(plan).name}`); return; }
+    setDone(`${pr.posts[tier].name} published`);
   };
 
   if (done) {
@@ -44,17 +50,19 @@ export function PostingCheckout({ boost, onDone, onBack }: { boost: boolean; onD
         <p className="mt-1 text-sm text-muted-foreground">{done}. It stays up for 30 days.</p>
         <div className="mt-5 rounded-lg bg-background p-3 text-left text-sm">
           <p className="font-semibold text-ink">Add prescreening?</p>
-          <p className="text-muted-foreground">Written questions (free) or a short AI interview, set up from Your jobs → Prescreening.</p>
+          <p className="text-muted-foreground">{tier === "free" ? "Free posts can use written questions." : "Written questions or a short AI interview, included in your post."} Set it up from Your jobs → Prescreening.</p>
         </div>
         <Button className="mt-4 w-full" onClick={() => onDone(done)}>Go to your jobs</Button>
       </section>
     );
   }
 
-  const opts: { id: Method; icon: typeof Ticket; title: string; text: string; disabled?: boolean }[] = [
-    { id: "credit", icon: Ticket, title: "Use a credit", text: a.plan ? `${left} plan post${left === 1 ? "" : "s"} left today · ${a.credits} credits` : `${a.credits} credit${a.credits === 1 ? "" : "s"} left`, disabled: !hasPost },
-    { id: "pack", icon: Package, title: "Buy a pack", text: "1, 2 or 5 posts, one-time" },
-    { id: "plan", icon: Repeat, title: "Monthly plan", text: "Daily posts + candidate search" },
+  const opts: { id: Method; icon: typeof Ticket; title: string; text: string }[] = [
+    { id: "free", icon: FileText, title: pr.posts.free.name, text: "Website only · Free" },
+    { id: "standard", icon: Ticket, title: pr.posts.standard.name, text: money(pr.posts.standard.price) },
+    { id: "featured", icon: Star, title: pr.posts.featured.name, text: money(pr.posts.featured.price) },
+    { id: "credit", icon: Package, title: "Use pack credit", text: a.credits ? `${a.credits} credit${a.credits === 1 ? "" : "s"} left` : `${pr.pack.name} ${money(pr.pack.price)}` },
+    { id: "plan", icon: Repeat, title: "Monthly plan", text: a.plan ? `${findPlan(a.plan.id).name}${planLeft === Infinity ? "" : ` · ${planLeft} left`}` : `From ${money(Math.min(...pr.monthly.map((m) => m.price)))}/mo` },
   ];
 
   return (
@@ -63,53 +71,72 @@ export function PostingCheckout({ boost, onDone, onBack }: { boost: boolean; onD
         <h2 className="text-xl font-bold text-ink">Choose how to post</h2>
         <p className="mt-1 text-sm text-muted-foreground">Every job post stays live for 30 days.</p>
       </div>
-      <div role="radiogroup" className="grid gap-3 sm:grid-cols-3">
+      <div role="radiogroup" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
         {opts.map((o) => (
-          <button key={o.id} type="button" role="radio" aria-checked={method === o.id} disabled={o.disabled} onClick={() => { setMethod(o.id); setAgree(false); }}
-            className={cn("flex items-start gap-3 rounded-xl border bg-surface p-4 text-left disabled:opacity-50", method === o.id ? "border-primary ring-2 ring-primary/30" : "border-border")}>
+          <button key={o.id} type="button" role="radio" aria-checked={method === o.id} onClick={() => { setMethod(o.id); setAgree(false); if (o.id === "free") setHideSalary(false); }}
+            className={cn("flex items-start gap-3 rounded-xl border bg-surface p-4 text-left", method === o.id ? "border-primary ring-2 ring-primary/30" : "border-border")}>
             <o.icon className="mt-0.5 size-5 shrink-0 text-primary" />
             <span><span className="block font-semibold text-ink">{o.title}</span><span className="nums block text-sm text-muted-foreground">{o.text}</span></span>
           </button>
         ))}
       </div>
 
-      {method === "pack" ? <PackCards selected={pack} action={(id) => <Button variant={pack === id ? "default" : "outline"} className="w-full" onClick={() => setPack(id)}>{pack === id ? "Selected" : "Choose"}</Button>} /> : null}
-      {method === "plan" ? (
-        <div className="space-y-4">
-          <BillingToggle value={billing} onChange={setBilling} />
-          <MonthlyCards billing={billing} selected={plan} action={(id) => <Button variant={plan === id ? "default" : "outline"} className="w-full" onClick={() => setPlan(id)}>{plan === id ? "Selected" : "Choose"}</Button>} />
+      {method === "free" || method === "standard" || method === "featured" ? (
+        <div className="rounded-xl border border-border bg-surface p-4 text-sm">
+          <p className="font-semibold text-ink">{pr.posts[tier].name} includes</p>
+          <ul className="mt-2 grid gap-1 text-foreground sm:grid-cols-2">
+            {pr.posts[tier].includes.map((f) => <li key={f}>✓ {f}</li>)}
+            {tier === "free" ? <li>✓ First <span className="nums">{pr.freeUnlockedResumes}</span> matched resumes unlocked</li> : null}
+          </ul>
         </div>
       ) : null}
 
-      <label htmlFor="addon-feature" className={cn("flex cursor-pointer items-start gap-3 rounded-xl border bg-surface p-4", feature ? "border-featured bg-featured/10" : "border-border")}>
-        <Checkbox id="addon-feature" checked={feature} onCheckedChange={(v) => setFeature(v === true)} className="mt-0.5" />
-        <span className="min-w-0 flex-1">
-          <span className="block text-sm font-semibold text-ink">{FEATURED_BOOST.label} <span className="font-normal text-muted-foreground">(optional)</span></span>
-          <span className="block text-sm text-muted-foreground">Pin your job to the top of search and the home page for {FEATURED_BOOST.days} days.</span>
-        </span>
-        <span className="nums text-sm font-bold text-ink">{money(FEATURED_BOOST.price)}</span>
-      </label>
+      {method === "free" && freeBlocked ? (
+        <div role="alert" className="rounded-xl border border-featured bg-featured/10 p-4 text-sm text-ink">
+          You already have an active free post. Only one free post can be live at a time.
+          <Button size="sm" className="mt-3 block" onClick={() => setMethod("standard")}>Post as Standard ({money(pr.posts.standard.price)})</Button>
+        </div>
+      ) : null}
+      {method === "free" && !freeBlocked && freeNoSalary ? (
+        <p role="alert" className="rounded-xl border border-destructive/40 bg-destructive/10 p-4 text-sm text-ink">Free posts need a salary range. Go back and add a minimum and maximum salary.</p>
+      ) : null}
+
+      {method === "credit" ? (
+        <div className="max-w-sm space-y-3">
+          {a.credits > 0 ? (
+            <label className="flex items-center gap-2 text-sm text-ink"><Checkbox checked={buyNewPack} onCheckedChange={(v) => setBuyNewPack(v === true)} />Buy another {pr.pack.name} too</label>
+          ) : <p className="text-sm text-muted-foreground">You have no pack credits. Buy a pack to post as Standard.</p>}
+          {a.credits === 0 || buyNewPack ? <PackCard selected action={null} /> : null}
+        </div>
+      ) : null}
+      {method === "plan" ? (
+        <MonthlyCards selected={plan} action={(id) => <Button variant={plan === id ? "default" : "outline"} className="w-full" onClick={() => setPlan(id)}>{a.plan?.id === id ? "Your plan" : plan === id ? "Selected" : "Choose"}</Button>} />
+      ) : null}
 
       {ready ? (
         <div className="mx-auto max-w-md rounded-xl border border-border bg-surface p-5">
           <h3 className="font-semibold text-ink">Order summary</h3>
           <dl className="nums mt-4 space-y-2 text-sm">
-            {method === "credit" ? <Row k="You get" v={a.plan && left > 0 ? "1 post from your plan" : "1 job post (1 credit)"} /> : null}
-            {method === "pack" && p ? <Row k="You get" v={`${p.posts} post credit${p.posts > 1 ? "s" : ""} (1 used now)`} /> : null}
-            {method === "plan" && mp ? <Row k="You get" v={`${mp.name} · ${mp.postsPerDay} post${mp.postsPerDay > 1 ? "s" : ""} per day + candidate search`} /> : null}
-            <Row k="Price" v={method === "credit" ? "Included" : method === "plan" && mp ? `${money(base!)} / month (${BILLING_LABEL[billing]})` : money(base!)} />
-            {feature ? <Row k={`${FEATURED_BOOST.label} (${FEATURED_BOOST.days} days)`} v={money(FEATURED_BOOST.price)} /> : null}
-            <div className="border-t border-border pt-2"><Row k="Total today" v={money(total)} bold /></div>
+            <Row k="You get" v={
+              method === "credit" ? `1 ${pr.posts.standard.name} (1 pack credit)${a.credits === 0 || buyNewPack ? ` + ${pr.pack.posts - 1} credits left` : ""}`
+              : method === "plan" && mp ? `${mp.name}${usingExistingPlan ? " · 1 active post" : ""}`
+              : `${pr.posts[tier].name} · 30 days`} />
+            <Row k="Price" v={method === "plan" && mp && !usingExistingPlan ? `${money(price!)} / month` : price ? money(price) : "Included"} />
+            <div className="border-t border-border pt-2"><Row k="Total today" v={money(price!)} bold /></div>
           </dl>
+          <label htmlFor="hide-salary" className={cn("mt-3 flex items-start gap-2 text-sm", canHideSalary(tier) ? "text-ink" : "text-muted-foreground")}>
+            <Checkbox id="hide-salary" checked={hideSalary} disabled={!canHideSalary(tier)} onCheckedChange={(v) => setHideSalary(v === true)} className="mt-0.5" />
+            <span>Hide salary on the listing{canHideSalary(tier) ? "" : " (not available on free posts)"}</span>
+          </label>
           <p className="mt-2 text-xs text-muted-foreground">
-            {method === "plan" ? renewalTerms(billing, base!, renews) : method === "pack" ? "One-time payment. No renewal. Unused credits stay on your account." : "No charge for the post. Your job stays live for 30 days."}
+            {method === "plan" && !usingExistingPlan ? renewalTerms(price!, renews) : method === "credit" && (a.credits === 0 || buyNewPack) ? "One-time payment. Pack credits never expire." : "One-time. No renewal."}
           </p>
           <label htmlFor="agree" className="mt-4 flex items-start gap-2 text-sm text-ink">
             <Checkbox id="agree" checked={agree} onCheckedChange={(v) => setAgree(v === true)} className="mt-0.5" />
             I agree to the terms and renewal conditions
           </label>
           <Button size="lg" className="mt-4 w-full" disabled={!agree} onClick={pay}>
-            {total > 0 ? <><CreditCard className="size-4" />Pay {money(total)} and publish</> : "Publish job"}
+            {price! > 0 ? <><CreditCard className="size-4" />Pay {money(price!)} and publish</> : "Publish job"}
           </Button>
         </div>
       ) : null}

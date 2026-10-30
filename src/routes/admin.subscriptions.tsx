@@ -21,9 +21,9 @@ function Page() {
         rows={adminSubscriptions}
         searchText={(r) => r.employer}
         title={(r) => r.employer}
-        subtitle={(r) => `${r.plan} · ${r.interval}`}
+        subtitle={(r) => r.plan}
         filters={[
-          { key: "plan", label: "Plan", options: ["Single Job Daily", "Recruiter plan"], get: (r) => r.plan },
+          { key: "plan", label: "Plan", options: ["Employer Monthly", "Recruiter Pro", "Recruiter Agency"], get: (r) => r.plan },
           { key: "int", label: "Billing", options: ["Flexible", "Auto-renew"], get: (r) => r.interval },
           { key: "st", label: "Status", options: statuses, get: (r) => r.status },
         ]}
@@ -35,7 +35,7 @@ function Page() {
           { key: "r", label: "Renews / ends", className: "nums", render: (r) => r.renews },
           { key: "s", label: "Status", render: (r) => <AdminStatus s={r.status} /> },
         ]}
-        detail={(r) => [["Plan", r.plan], ["Amount", `$${r.amount} / month (${r.interval})`], ["Renews", r.renews]]}
+        detail={(r) => [["Plan", r.plan], ["Amount", `$${r.amount} / month`], ["Renews", r.renews]]}
       />
     </div>
   );
