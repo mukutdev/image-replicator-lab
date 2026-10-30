@@ -1,8 +1,8 @@
 import { Skeleton } from "@/components/ui/skeleton";
 
-export function JobCardSkeleton() {
+export function JobCardSkeleton({ className }: { className?: string | undefined } = {}) {
   return (
-    <div className="rounded-xl border border-border bg-surface p-4" aria-hidden>
+    <div className={`rounded-xl border border-border bg-surface p-4 ${className ?? ""}`} aria-hidden>
       <Skeleton className="h-4 w-2/3" />
       <Skeleton className="mt-2 h-3 w-1/2" />
       <Skeleton className="mt-3 h-3 w-1/3" />

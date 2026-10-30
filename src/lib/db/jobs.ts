@@ -171,3 +171,16 @@ export async function deleteJob(id: string) {
   unwrap(res);
   if (!res.data?.length) throw new DbFriendlyError(JOB_HAS_APPLICANTS);
 }
+
+/** Home page: live jobs (real and sample), featured first, then newest. Public columns only. */
+export async function listHomeJobs(limit = 100) {
+  const res = await supabase
+    .from("jobs")
+    .select(LIST_COLS)
+    .eq("status", "active")
+    .gt("expires_at", new Date().toISOString())
+    .order("published_at", { ascending: false })
+    .limit(limit);
+  const rows = unwrap(res) ?? [];
+  return [...rows].sort((a, b) => Number(b.post_type === "featured") - Number(a.post_type === "featured"));
+}
