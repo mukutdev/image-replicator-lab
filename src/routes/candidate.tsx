@@ -12,6 +12,8 @@ import {
   User,
 } from "lucide-react";
 import { OnboardingModal } from "@/components/jobsanytime/OnboardingModal";
+import { PausedNotice, useSignOut } from "@/components/layout/AccountChrome";
+import { requireRole } from "@/lib/auth";
 import { DashboardLayout, type DashboardNavItem } from "@/components/layout/DashboardLayout";
 
 const navItems: DashboardNavItem[] = [
@@ -27,10 +29,19 @@ const navItems: DashboardNavItem[] = [
 ];
 
 export const Route = createFileRoute("/candidate")({
-  component: () => (
-    <DashboardLayout title="Candidate workspace" navItems={navItems} userName="Mukut" userRole="Candidate">
+  ssr: false,
+  beforeLoad: ({ location }) => requireRole("candidate", location.href),
+  component: CandidateShell,
+});
+
+function CandidateShell() {
+  const { session } = Route.useRouteContext();
+  const signOut = useSignOut();
+  return (
+    <DashboardLayout title="Candidate workspace" navItems={navItems} userName={session.fullName || session.email}
+      userRole="Candidate" onSignOut={signOut} notice={session.suspended ? <PausedNotice /> : null}>
       <Outlet />
       <OnboardingModal />
     </DashboardLayout>
-  ),
-});
+  );
+}
