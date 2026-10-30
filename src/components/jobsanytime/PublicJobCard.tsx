@@ -1,9 +1,11 @@
 import { Link } from "@tanstack/react-router";
-import { Star } from "lucide-react";
+import { MoreHorizontal, Star } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { PublicJob } from "@/lib/db/jobs";
+import { currentOrigin, sharePayload } from "@/lib/share";
 import { ARRANGEMENT_LABEL, EMPLOYMENT_LABEL, formatSalary, postedAgo } from "@/lib/public-jobs";
 import { SampleTag } from "./SampleTag";
+import { ShareMenu } from "./ShareMenu";
 
 export function DbCompanyLogo({ name, url, size = "xs", className }: { name: string; url: string | null | undefined; size?: "xs" | "md" | "lg" | "xl"; className?: string }) {
   const s = { xs: "size-10 text-xs", md: "size-12 text-sm", lg: "size-16 text-lg", xl: "size-20 text-xl" }[size];
