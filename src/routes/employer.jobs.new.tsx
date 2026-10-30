@@ -178,19 +178,6 @@ function NewJob() {
 
       {step === 0 ? (
         <section className="rounded-xl border border-border bg-surface p-5 sm:p-6">
-          {false ? (
-            <div className="flex flex-col items-center py-16 text-center" aria-live="polite">
-              <div className="relative flex size-16 items-center justify-center rounded-full bg-primary/10">
-                <Sparkles className="size-7 animate-pulse text-primary" />
-                <Loader2 className="absolute size-16 animate-spin text-primary/30" />
-              </div>
-              <p className="mt-5 font-semibold text-ink">Writing your job post…</p>
-              <p className="mt-1 text-sm text-muted-foreground">Picking a title, salary range and the skills candidates need.</p>
-              <div className="mt-6 w-full max-w-sm space-y-2">
-                {[80, 100, 65].map((w) => <div key={w} className="h-3 animate-pulse rounded bg-muted" style={{ width: `${w}%` }} />)}
-              </div>
-            </div>
-          ) : (
             <>
               <Label htmlFor="describe" className="text-base font-semibold text-ink">Describe the job in your own words</Label>
               <p className="mt-1 text-sm text-muted-foreground">What will they do, where, what hours, and roughly what it pays. Messy notes are fine.</p>
@@ -209,7 +196,6 @@ function NewJob() {
                 <Button size="lg" onClick={() => void generate()} loading={loading} loadingText="Writing your job post…" disabled={prompt.trim().length < 10}><Sparkles className="size-4" />Generate from description</Button>
               </div>
             </>
-          )}
         </section>
       ) : null}
 
