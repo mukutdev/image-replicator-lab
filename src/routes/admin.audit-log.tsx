@@ -1,68 +1,45 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { Lock } from "lucide-react";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { PageHeader } from "@/components/jobsanytime";
-import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { useAuditLog } from "@/lib/audit-log";
+import { DataList, FilterSelect, fmtDateTime, Pager } from "@/components/admin/AdminKit";
+import { listAuditLogWithActors } from "@/lib/db/admin";
 import { pageHead } from "@/lib/seo";
-import { adminNames } from "@/mocks";
 
 export const Route = createFileRoute("/admin/audit-log")({
-  head: () => pageHead("Admin · Audit log", "A read-only record of every admin action."),
-  component: AuditLogPage,
+  head: () => pageHead("Admin · Audit log", "Read-only record of every admin action."),
+  component: Page,
 });
 
-function AuditLogPage() {
-  const log = useAuditLog();
-  const [admin, setAdmin] = useState("all");
-  const [action, setAction] = useState("all");
-  const [from, setFrom] = useState("");
-  const [to, setTo] = useState("");
-  const actions = useMemo(() => Array.from(new Set(log.map((e) => e.action))).sort(), [log]);
-  const rows = log.filter((e) => {
-    const day = e.at.slice(0, 10);
-    return (admin === "all" || e.admin === admin) && (action === "all" || e.action === action) && (!from || day >= from) && (!to || day <= to);
-  });
+const ACTIONS: [string, string][] = [["job.", "Jobs"], ["user.", "Users"], ["demo_data.", "Sample data"]];
+const LABEL: Record<string, string> = {
+  "job.approved": "Approved job", "job.rejected": "Rejected job", "job.closed_by_admin": "Closed job",
+  "user.suspended": "Suspended user", "user.unsuspended": "Unsuspended user", "demo_data.deleted": "Deleted sample data",
+};
+function detailText(d: unknown) {
+  if (!d || typeof d !== "object") return "";
+  return Object.entries(d as Record<string, unknown>).filter(([, v]) => v !== null && v !== "").map(([k, v]) => `${k}: ${String(v)}`).join(" · ");
+}
 
+function Page() {
+  const [action, setAction] = useState("");
+  const [page, setPage] = useState(1);
+  const list = useQuery({ queryKey: ["admin", "audit", action, page], queryFn: () => listAuditLogWithActors({ action, page }), placeholderData: keepPreviousData });
   return (
     <div className="space-y-4">
-      <PageHeader title="Audit log" description="Every admin action, newest first. Entries can't be edited or deleted." />
-      <div className="rounded-xl border border-border bg-surface">
-        <div className="flex flex-wrap items-end gap-2 border-b border-border p-3">
-          <Select value={admin} onValueChange={setAdmin}>
-            <SelectTrigger className="h-9 w-[170px] text-sm" aria-label="Admin"><SelectValue>{admin === "all" ? "Admin: All" : admin}</SelectValue></SelectTrigger>
-            <SelectContent><SelectItem value="all">All</SelectItem>{adminNames.map((a) => <SelectItem key={a} value={a}>{a}</SelectItem>)}</SelectContent>
-          </Select>
-          <Select value={action} onValueChange={setAction}>
-            <SelectTrigger className="h-9 w-[170px] text-sm" aria-label="Action type"><SelectValue>{action === "all" ? "Action: All" : action}</SelectValue></SelectTrigger>
-            <SelectContent><SelectItem value="all">All</SelectItem>{actions.map((a) => <SelectItem key={a} value={a}>{a}</SelectItem>)}</SelectContent>
-          </Select>
-          <label className="flex items-center gap-1.5 text-xs text-muted-foreground">From<Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className="h-9 w-[150px] text-sm" /></label>
-          <label className="flex items-center gap-1.5 text-xs text-muted-foreground">To<Input type="date" value={to} onChange={(e) => setTo(e.target.value)} className="h-9 w-[150px] text-sm" /></label>
-          <span className="ml-auto flex items-center gap-1 text-xs text-muted-foreground"><Lock className="size-3.5" />Read-only</span>
-        </div>
-        <div className="overflow-x-auto">
-          <table className="stack-table w-full min-w-[760px] text-left text-sm">
-            <thead className="bg-background text-[11px] uppercase tracking-wide text-muted-foreground">
-              <tr><th className="px-3 py-2">Date / time</th><th className="px-3 py-2">Admin</th><th className="px-3 py-2">Action</th><th className="px-3 py-2">Target</th><th className="px-3 py-2">Reason</th></tr>
-            </thead>
-            <tbody className="divide-y divide-border">
-              {rows.map((e) => (
-                <tr key={e.id}>
-                  <td className="stack-primary nums whitespace-nowrap px-3 py-2 font-mono text-xs text-muted-foreground">{e.at}</td>
-                  <td className="px-3 py-2 text-ink">{e.admin}</td>
-                  <td className="px-3 py-2"><span className="rounded-full bg-muted px-2 py-0.5 text-xs font-semibold text-ink">{e.action}</span></td>
-                  <td className="px-3 py-2"><p className="text-ink">{e.target}</p><p className="text-xs text-muted-foreground">{e.target_type}</p></td>
-                  <td className="px-3 py-2 text-muted-foreground">{e.reason || "—"}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          {!rows.length ? <p className="p-6 text-center text-sm text-muted-foreground">No actions match these filters.</p> : null}
-        </div>
-        <p className="nums border-t border-border px-3 py-2 text-xs text-muted-foreground">{rows.length} of {log.length} entries</p>
-      </div>
+      <PageHeader title="Audit log" description="Read-only. Every admin action, newest first." />
+      <FilterSelect label="Action" value={action} onChange={(v) => { setAction(v); setPage(1); }} options={ACTIONS} />
+      <DataList
+        rows={list.data?.rows ?? []} rowKey={(r) => r.id} loading={list.isLoading} error={list.error} empty="No admin actions recorded yet."
+        cols={[
+          { label: "When", className: "nums whitespace-nowrap", render: (r) => fmtDateTime(r.created_at) },
+          { label: "Who", render: (r) => r.actor },
+          { label: "Action", render: (r) => <span className="font-medium text-ink">{LABEL[r.action] ?? r.action}</span> },
+          { label: "Target", render: (r) => <span className="text-xs text-muted-foreground break-all">{r.target_type}{r.target_id ? ` · ${r.target_id.slice(0, 8)}` : ""}</span> },
+          { label: "Details", render: (r) => <span className="text-xs text-muted-foreground">{detailText(r.details) || "—"}</span> },
+        ]}
+      />
+      <Pager page={page} total={list.data?.total ?? 0} onPage={setPage} />
     </div>
   );
 }

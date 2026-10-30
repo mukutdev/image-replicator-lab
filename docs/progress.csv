@@ -115,3 +115,8 @@ P-113,Auth,Password rule on sign up and reset,/signup + /reset-password,Function
 P-114,Employer,Edit job dialog,/employer/jobs,Functional,2026-10-30,Title/description change on a live job → Changes sent for review
 P-115,Public site,Category & location job pages on database,/jobs/category/$slug + /jobs/location/$slug,Functional,2026-10-30,Live jobs
 P-116,Candidate,Real one-tap Apply,/jobs/$slug,Functional,2026-10-30,Saved profile + resume; upload inside dialog; Applied state; signed-out → login and back
+P-117,Admin,Jobs approval queue + all jobs on database,/admin/jobs,Functional,2026-10-30,Approve / Reject with reason / Close / Delete; search; status + sample filters
+P-118,Admin,Candidates & Employers on database,/admin/candidates + /admin/employers,Functional,2026-10-30,Search; details drawer; Suspend / Unsuspend
+P-119,Admin,Applications on database,/admin/applications,Functional,2026-10-30,Job / company / candidate / status
+P-120,Admin,Audit log on database,/admin/audit-log,Functional,2026-10-30,Read-only; filter by action type
+P-121,Admin,Sample data card + real Needs attention,/admin,Functional,2026-10-30,Type DELETE to remove all sample data; mock tiles and charts below unchanged

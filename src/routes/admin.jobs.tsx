@@ -1,46 +1,126 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
 import { PageHeader } from "@/components/jobsanytime";
-import { AdminStatus, AdminTable } from "@/components/jobsanytime/AdminTable";
-import { useJobActions } from "@/components/jobsanytime/useModeration";
+import { SampleTag } from "@/components/jobsanytime/SampleTag";
+import { Button } from "@/components/ui/button";
+import { ConfirmDialog, DataList, FilterSelect, fmtDate, Pager, SearchBox } from "@/components/admin/AdminKit";
+import { approveJob, closeJob, deleteJobAsAdmin, rejectJob, searchJobsForAdmin } from "@/lib/db/admin";
+import type { JobStatus } from "@/lib/db/types";
+import { JOB_STATUS_LABEL } from "@/lib/employer-jobs";
 import { pageHead } from "@/lib/seo";
-import { adminJobs } from "@/mocks";
 
 export const Route = createFileRoute("/admin/jobs")({
   head: () => pageHead("Admin · Jobs", "Every job post across Jewish communities nationwide."),
   component: Page,
 });
 
-const statuses = ["active", "pending", "flagged", "removed"];
-const uniq = (a: string[]) => Array.from(new Set(a)).sort();
+type Job = Awaited<ReturnType<typeof searchJobsForAdmin>>["rows"][number];
+type Act = { kind: "reject" | "close" | "delete"; job: Job } | null;
+const err = (e: unknown) => toast.error(e instanceof Error ? e.message : "Something went wrong.");
+const appCount = (j: Job) => (j.applications as unknown as { count: number }[] | null)?.[0]?.count ?? 0;
+
+function JobCell({ j }: { j: Job }) {
+  return (
+    <div>
+      <p className="font-medium text-ink">
+        {j.status === "active" ? <Link to="/jobs/$slug" params={{ slug: j.slug }} className="hover:text-primary">{j.title}</Link> : j.title}
+        <SampleTag isDemo={j.is_demo} className="ml-1.5 align-middle" />
+      </p>
+      <p className="text-xs text-muted-foreground">{j.company?.name ?? "—"} · {j.city}, {j.state}</p>
+    </div>
+  );
+}
 
 function Page() {
-  const { actions, dialog } = useJobActions<(typeof adminJobs)[number]>();
+  const qc = useQueryClient();
+  const [q, setQ] = useState("");
+  const [status, setStatus] = useState("");
+  const [sample, setSample] = useState("");
+  const [page, setPage] = useState(1);
+  const [act, setAct] = useState<Act>(null);
+  const [approving, setApproving] = useState<string | null>(null);
+  const refresh = () => qc.invalidateQueries({ queryKey: ["admin"] });
+
+  const queue = useQuery({ queryKey: ["admin", "jobs", "queue"], queryFn: () => searchJobsForAdmin({ status: "pending_approval" }) });
+  const all = useQuery({
+    queryKey: ["admin", "jobs", q, status, sample, page],
+    queryFn: () => searchJobsForAdmin({ q, status: status as JobStatus | "", sample: sample as "" | "sample" | "real", page }),
+    placeholderData: keepPreviousData,
+  });
+
+  const approve = async (j: Job) => {
+    setApproving(j.id);
+    try { await approveJob(j.id); toast.success(`“${j.title}” is now live.`); await refresh(); } catch (e) { err(e); } finally { setApproving(null); }
+  };
+  const statusOpts = (Object.keys(JOB_STATUS_LABEL) as JobStatus[]).map((s) => [s, JOB_STATUS_LABEL[s]] as [string, string]);
+
   return (
-    <div className="space-y-4">
-      {dialog}
-      <PageHeader title="Jobs" description={`${adminJobs.length} total · Every job post across Jewish communities nationwide.`} />
-      <AdminTable
-        noun="job"
-        actions={actions}
-        rows={adminJobs}
-        searchText={(r) => `${r.title} ${r.company}`}
-        title={(r) => r.title}
-        subtitle={(r) => r.company}
-        filters={[
-          { key: "cat", label: "Category", options: uniq(adminJobs.map((r) => r.category)), get: (r) => r.category },
-          { key: "loc", label: "Location", options: uniq(adminJobs.map((r) => r.location)), get: (r) => r.location },
-          { key: "pa", label: "Approval", options: ["Pending approval"], get: (r) => (r.status === "pending" ? "Pending approval" : "") },
-          { key: "st", label: "Status", options: statuses, get: (r) => r.status },
-        ]}
-        columns={[
-          { key: "t", label: "Job", render: (r) => <div><p className="font-medium text-ink">{r.title}{r.featured ? <span className="ml-1.5 rounded-full bg-featured/20 px-1.5 text-[10px] font-semibold text-ink">Featured</span> : null}</p><p className="text-xs text-muted-foreground">{r.company}</p></div> },
-          { key: "l", label: "Location", render: (r) => r.location },
-          { key: "c", label: "Category", render: (r) => r.category },
-          { key: "a", label: "Apps", className: "nums text-right", render: (r) => r.applications },
-          { key: "p", label: "Posted", className: "nums", render: (r) => r.posted },
-          { key: "s", label: "Status", render: (r) => <AdminStatus s={r.status} /> },
-        ]}
-        detail={(r) => [["Company", r.company], ["Location", r.location], ["Category", r.category], ["Applications", r.applications], ["Featured", r.featured ? "Yes" : "No"], ["Posted", r.posted]]}
+    <div className="space-y-6">
+      <PageHeader title="Jobs" description={`${all.data?.total ?? 0} total · Every job post across Jewish communities nationwide.`} />
+
+      <section className="space-y-2">
+        <h2 className="flex items-center gap-2 text-sm font-semibold text-ink">Waiting for approval <span className="nums rounded-full bg-featured/20 px-2 text-xs">{queue.data?.total ?? 0}</span></h2>
+        <DataList
+          rows={queue.data?.rows ?? []} rowKey={(j) => j.id} loading={queue.isLoading} error={queue.error} empty="Nothing waiting for approval."
+          cols={[
+            { label: "Job", render: (j) => <JobCell j={j} /> },
+            { label: "Post", render: (j) => j.post_type },
+            { label: "Submitted", className: "nums", render: (j) => fmtDate(j.created_at) },
+          ]}
+          actions={(j) => (
+            <>
+              <Button size="sm" className="h-7" loading={approving === j.id} loadingText="Approving…" onClick={() => approve(j)}>Approve</Button>
+              <Button size="sm" variant="outline" className="h-7" onClick={() => setAct({ kind: "reject", job: j })}>Reject</Button>
+            </>
+          )}
+        />
+      </section>
+
+      <section className="space-y-2">
+        <h2 className="text-sm font-semibold text-ink">All jobs</h2>
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <SearchBox value={q} onChange={(v) => { setQ(v); setPage(1); }} placeholder="Search job title" />
+          <FilterSelect label="Status" value={status} onChange={(v) => { setStatus(v); setPage(1); }} options={statusOpts} />
+          <FilterSelect label="Type" value={sample} onChange={(v) => { setSample(v); setPage(1); }} options={[["real", "Real jobs"], ["sample", "Sample jobs"]]} />
+        </div>
+        <DataList
+          rows={all.data?.rows ?? []} rowKey={(j) => j.id} loading={all.isLoading} error={all.error} empty="No jobs match."
+          cols={[
+            { label: "Job", render: (j) => <JobCell j={j} /> },
+            { label: "Status", render: (j) => <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-ink">{JOB_STATUS_LABEL[j.status]}</span> },
+            { label: "Apps", className: "nums", render: (j) => appCount(j) },
+            { label: "Posted", className: "nums", render: (j) => fmtDate(j.created_at) },
+            { label: "Expires", className: "nums", render: (j) => fmtDate(j.expires_at) },
+          ]}
+          actions={(j) => (
+            <>
+              {!["closed", "expired"].includes(j.status) ? <Button size="sm" variant="outline" className="h-7" onClick={() => setAct({ kind: "close", job: j })}>Close</Button> : null}
+              <Button size="sm" variant="ghost" className="h-7 text-destructive" onClick={() => setAct({ kind: "delete", job: j })}>Delete</Button>
+            </>
+          )}
+        />
+        <Pager page={page} total={all.data?.total ?? 0} onPage={setPage} />
+      </section>
+
+      <ConfirmDialog
+        open={act?.kind === "reject"} onOpenChange={(o) => !o && setAct(null)}
+        title={`Reject “${act?.job.title}”?`} description="The employer sees this reason and can edit and resubmit."
+        reason="Reason for the employer" reasonRequired confirmLabel="Reject" loadingText="Rejecting…" destructive
+        onConfirm={async (r) => { try { await rejectJob(act!.job.id, r); toast.success("Job rejected. The employer can see your reason."); await refresh(); } catch (e) { err(e); throw e; } }}
+      />
+      <ConfirmDialog
+        open={act?.kind === "close"} onOpenChange={(o) => !o && setAct(null)}
+        title={`Close “${act?.job.title}”?`} description="It stops showing on the site. Applicants can still see their application."
+        reason="Reason (optional)" confirmLabel="Close job" loadingText="Closing…"
+        onConfirm={async (r) => { try { await closeJob(act!.job.id, r); toast.success("Job closed."); await refresh(); } catch (e) { err(e); throw e; } }}
+      />
+      <ConfirmDialog
+        open={act?.kind === "delete"} onOpenChange={(o) => !o && setAct(null)}
+        title="Delete this job? This can't be undone." description={act && appCount(act.job) > 0 ? "This job has applications. Closing it is usually better." : "Applicants will no longer see it."}
+        confirmLabel="Delete" loadingText="Deleting…" destructive
+        onConfirm={async () => { try { await deleteJobAsAdmin(act!.job.id); toast.success("Job deleted."); await refresh(); } catch (e) { err(e); throw e; } }}
       />
     </div>
   );
