@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-10-30
+- Fixed build: added missing database library package.
+
 ## 2026-10-30 (Resume size limit)
 - Resume uploads in the data layer now allow 5 MB, matching storage
 - Logos stay at 2 MB; no other changes
