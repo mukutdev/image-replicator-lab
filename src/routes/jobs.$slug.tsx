@@ -180,7 +180,7 @@ function JobDetail() {
             <h2 className="text-2xl font-bold text-ink">Similar jobs</h2>
             <Link to="/jobs" search={{ category: job.category_slug }} className="inline-flex items-center gap-1 text-sm font-semibold text-primary hover:text-primary-hover">View all <ArrowRight className="size-4" aria-hidden /></Link>
           </div>
-          <div className="mt-6 space-y-3">{similar.data.rows.map((j) => <PublicJobCard key={j.id} job={j} />)}</div>
+          <div className="mt-6 space-y-3">{similar.data.rows.map((j, i) => <PublicJobCard key={j.id} job={j} index={i} />)}</div>
         </section>
       ) : null}
     </div>

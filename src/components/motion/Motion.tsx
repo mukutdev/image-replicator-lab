@@ -2,6 +2,7 @@ import { type ReactNode } from "react";
 import { useLocation } from "@tanstack/react-router";
 import { Check, Mail } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { FadeUp } from "./Framer";
 
 /** Re-runs a 200ms fade + slight rise whenever the path changes. */
 export function PageTransition({ children, className, variant = "page" }: {
@@ -9,9 +10,9 @@ export function PageTransition({ children, className, variant = "page" }: {
 }) {
   const path = useLocation({ select: (l) => l.pathname });
   return (
-    <div key={path} className={cn(variant === "step" ? "animate-step-in" : "animate-page-in", className)}>
-      {children}
-    </div>
+    variant === "step"
+      ? <div key={path} className={cn("animate-step-in", className)}>{children}</div>
+      : <FadeUp key={path} className={className}>{children}</FadeUp>
   );
 }
 

@@ -99,7 +99,7 @@ function CompanyDetail() {
             {jobs.isLoading ? (
               <div className="mt-4 space-y-3">{[0, 1].map((i) => <JobCardSkeleton key={i} />)}</div>
             ) : list.length ? (
-              <div className="mt-4 space-y-3">{list.map((job) => <PublicJobCard key={job.id} job={job} />)}</div>
+              <div className="mt-4 space-y-3">{list.map((job, i) => <PublicJobCard key={job.id} job={job} index={i} />)}</div>
             ) : (
               <EmptyState className="mt-4" title="No open jobs right now" description="Check back soon for new positions." />
             )}
