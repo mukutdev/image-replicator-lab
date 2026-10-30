@@ -420,6 +420,10 @@ export type Database = {
         Args: { _job_id: string; _reason?: string }
         Returns: undefined
       }
+      admin_dashboard_stats: {
+        Args: { _days?: number; _include_demo?: boolean }
+        Returns: Json
+      }
       admin_delete_demo_data: { Args: never; Returns: Json }
       admin_demo_data_counts: { Args: never; Returns: Json }
       admin_reject_job: {
