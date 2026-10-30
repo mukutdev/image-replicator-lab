@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-10-30 (Candidate side + public jobs on real data)
+- Jobs list, job page, category, location and company pages read live jobs from the database (20 per page, search, filters).
+- Sample jobs show the Sample tag and "Sample listing, applications closed".
+- Candidate profile saves for real; resume uploads (PDF/Word, 5 MB).
+- One-tap Apply with saved profile and resume; "Applied" when already applied; signed-out visitors go to sign-in and come back.
+- My applications shows real applications with live status.
+
 ## 2026-10-30 (Employer side on real data)
 - Company profile saves to the database; logo uploads to the logos bucket.
 - Post a job saves a real job: free → "Submitted for review", paid → draft (payment coming soon); open free post → saved as draft.

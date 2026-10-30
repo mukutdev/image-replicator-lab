@@ -1,23 +1,23 @@
 ID,Area,Feature,Route,Status,Last updated,Notes
 P-001,Public site,Home page,/,Static UI,2026-10-30,"Oct 24 review: new headline, honest numbers, testimonials removed, tighter sections; hero now a transparent cutout graphic"
-P-002,Public site,Job search,/jobs,Functional,2026-10-30,"Location dropdown at top; sidebar shows areas with jobs, top 6 + Show more"," filters; nationwide title and description"""
-P-003,Public site,Job detail,/jobs/$slug,Static UI,2026-10-11,"One-tap apply modal, Applied state, sign-in prompt"
+P-002,Public site,Job search,/jobs,Functional,2026-10-30,"Live jobs from database, 20/page, search + filters"," filters; nationwide title and description"""
+P-003,Public site,Job detail,/jobs/$slug,Functional,2026-10-30,Live job from database; sample jobs: applications closed
 P-004,Public site,Jobs by location,/jobs/location/$slug,Static UI,2026-10-11,Jobs filtered by market
 P-005,Public site,All locations,/locations,Static UI,2026-10-11,80 markets grouped by state
-P-006,Public site,Company profile,/companies/$slug,Static UI,2026-10-11,Company info and open jobs
+P-006,Public site,Company profile,/companies/$slug,Functional,2026-10-30,Company and its live jobs from database
 P-007,Public site,For employers,/employers,Static UI,2026-10-30,No prices; Post your job free
 P-008,Auth,Signup with role choice,/signup,Static UI,2026-10-30,"Email + password only, then What brings you here? with Skip"," then form; nationwide wording"""
 P-009,Auth,Login,/login,Static UI,2026-10-11,Validation only; not connected
 P-010,Auth,Forgot password,/forgot-password,Static UI,2026-10-11,Confirmation screen; no email sent
 P-011,Candidate,Dashboard,/candidate,Static UI,2026-10-11,"Your Matches tabs, onboarding modal"
 P-012,Candidate,Your Matches,/candidate/matches,Static UI,2026-10-11,Strong/Good/Potential tiers with reasons
-P-013,Candidate,Applications,/candidate/applications,Static UI,2026-10-11,Mock application statuses
+P-013,Candidate,Applications,/candidate/applications,Functional,2026-10-30,"Real list, status refreshes every 30s"
 P-014,Candidate,Saved jobs,/candidate/saved,Static UI,2026-10-11,Mock saved list
 P-015,Candidate,Resume and visibility,/candidate/resume,Static UI,2026-10-11,"Upload, AI extract,Upload", AI extract," visibility; nationwide wording"""
 P-016,Candidate,Job alerts,/candidate/alerts,Static UI,2026-10-11,"Alert settings, not saved"
 P-017,Candidate,WhatsApp verification,/candidate/whatsapp,Static UI,2026-10-11,Demo verification flow
 P-018,Candidate,Messages,/candidate/messages,Static UI,2026-10-11,Mock threads
-P-019,Candidate,Profile,/candidate/profile,Static UI,2026-10-11,Editable mock profile
+P-019,Candidate,Profile,/candidate/profile,Functional,2026-10-30,"Saves name, phone, headline, city, categories, privacy; resume upload"
 P-020,Employer,Dashboard,/employer,Functional,2026-10-30,Stats and recent applications from the database; AI matches still sample
 P-021,Employer,Your jobs,/employer/jobs,Functional,2026-10-30,"Real list: statuses, edit, pause/resume, close, delete (Close offered if applicants), applicant count"
 P-022,Employer,AI job creator,/employer/jobs/new,Functional,2026-10-30,"Saves a real job; zod checks; free → pending approval, paid → draft"
@@ -113,3 +113,5 @@ P-111,Shared components,Success moments and sign-out toast,—,Functional,2026-1
 P-112,Shared components,Loading skeletons and toast style,—,Functional,2026-10-30,Toasts bottom center on phones; top right on desktop
 P-113,Auth,Password rule on sign up and reset,/signup + /reset-password,Functional,2026-10-30,"Rule shown under the field; zod check; ""Use at least 8 characters with letters and numbers."""
 P-114,Employer,Edit job dialog,/employer/jobs,Functional,2026-10-30,Title/description change on a live job → Changes sent for review
+P-115,Public site,Category & location job pages on database,/jobs/category/$slug + /jobs/location/$slug,Functional,2026-10-30,Live jobs
+P-116,Candidate,Real one-tap Apply,/jobs/$slug,Functional,2026-10-30,Saved profile + resume; upload inside dialog; Applied state; signed-out → login and back
