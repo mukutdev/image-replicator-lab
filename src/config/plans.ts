@@ -1,51 +1,94 @@
 /**
- * The ONLY source of JobsAnytime prices (mock — no real payments).
+ * The ONLY source of JobsAnytime prices and limits (mock — no real payments).
+ * Admin → Pricing edits these values in memory; components read them through usePricing().
  * Same prices for companies and recruiting agencies.
  */
+import { useSyncExternalStore } from "react";
 
 export const PERIOD_DAYS = 30;
 
-/** One-time job packs. Each purchase adds post credits (1 credit = one 30-day job post). */
-export interface JobPack { id: string; posts: number; price: number }
-export const JOB_PACKS: JobPack[] = [
-  { id: "pack_1", posts: 1, price: 75 },
-  { id: "pack_2", posts: 2, price: 125 },
-  { id: "pack_5", posts: 5, price: 225 },
-];
+export type PostTier = "free" | "standard" | "featured";
+export interface PostProduct {
+  id: PostTier; name: string; price: number; days: number;
+  /** Included voice/video prescreening interviews (0 = written questions only). */
+  interviews: number;
+  whatsappRounds: number;
+  includes: string[];
+}
+export type MonthlyPlanId = "employer_monthly" | "recruiter_pro" | "recruiter_agency";
+export interface MonthlyPlan {
+  id: MonthlyPlanId; name: string; price: number;
+  /** null = unlimited active posts */
+  maxActivePosts: number | null;
+  /** WhatsApp distribution, jobs per day (null = on every post). */
+  whatsappJobsPerDay: number | null;
+  /** Interviews included per month, pooled across jobs. */
+  interviews: number;
+  includes: string[];
+}
 
-/** Flexible = month to month, no auto-renew. Auto = renews every month automatically. */
-export type Billing = "flexible" | "auto";
-export const BILLING_LABEL: Record<Billing, string> = { flexible: "Flexible", auto: "Auto-renew" };
+export const PRICING = {
+  posts: {
+    free: {
+      id: "free", name: "Free post", price: 0, days: 30, interviews: 0, whatsappRounds: 0,
+      includes: ["30 days on the website", "Salary range required and shown", "Written screening questions", "Full resumes from applicants", "Matched candidates with reasons"],
+    },
+    standard: {
+      id: "standard", name: "Standard post", price: 89, days: 30, interviews: 30, whatsappRounds: 1,
+      includes: ["30 days on the website", "Daily digest", "1 WhatsApp distribution round", "Weekly email distribution", "30 voice/video interviews"],
+    },
+    featured: {
+      id: "featured", name: "Featured post", price: 149, days: 30, interviews: 30, whatsappRounds: 2,
+      includes: ["Everything in Standard", "Featured at the top of category and location", "2nd WhatsApp round", "Reposted on day 10", "Prominent spot in the weekly email"],
+    },
+  } as Record<PostTier, PostProduct>,
+  /** Matched resumes unlocked free on a free post. */
+  freeUnlockedResumes: 5,
+  /** One active free post per employer. */
+  maxActiveFreePosts: 1,
+  pack: { id: "pack_3", name: "3-post pack", posts: 3, price: 225, usableOn: "standard" as PostTier },
+  monthly: [
+    {
+      id: "employer_monthly", name: "Employer Monthly", price: 199, maxActivePosts: 5, whatsappJobsPerDay: null, interviews: 100,
+      includes: ["Up to 5 active posts", "Full distribution on each post", "100 interviews a month, pooled"],
+    },
+    {
+      id: "recruiter_pro", name: "Recruiter Pro", price: 399, maxActivePosts: null, whatsappJobsPerDay: 2, interviews: 50,
+      includes: ["Unlimited jobs", "WhatsApp distribution for up to 2 jobs a day", "50 video interviews a month (voice free)", "Resumes emailed as they arrive + dashboard", "Team pages", "ATS connect", "Alert distribution"],
+    },
+    {
+      id: "recruiter_agency", name: "Recruiter Agency", price: 799, maxActivePosts: null, whatsappJobsPerDay: 5, interviews: 200,
+      includes: ["Everything in Recruiter Pro", "WhatsApp for up to 5 jobs a day", "200 video interviews a month", "Unlimited team seats with sharing", "Priority placement", "Candidate search + contact unlocks", "Full ATS/API integrations", "Dedicated support"],
+    },
+  ] as MonthlyPlan[],
+  /** Recruiter Pro: extra video interviews. */
+  extraVideo: { price: 5, per: 5 },
+  addOns: { featuredUpgrade: 60, extraWhatsAppRound: 35 },
+  overflow: { voice: 0.5, video: 1 },
+};
+export type Pricing = typeof PRICING;
 
-export type MonthlyPlanId = "single_daily" | "recruiter";
-export interface MonthlyPlan { id: MonthlyPlanId; name: string; postsPerDay: number; prices: Record<Billing, number> }
-export const MONTHLY_PLANS: MonthlyPlan[] = [
-  { id: "single_daily", name: "Single Job Daily", postsPerDay: 1, prices: { flexible: 325, auto: 299 } },
-  { id: "recruiter", name: "Recruiter plan", postsPerDay: 2, prices: { flexible: 475, auto: 425 } },
-];
+/* ---- live edits from Admin → Pricing ---- */
+let version = 0;
+const subs = new Set<() => void>();
+export function updatePricing(fn: (p: Pricing) => void) { fn(PRICING); version++; subs.forEach((f) => f()); }
+export function usePricing() {
+  useSyncExternalStore((f) => { subs.add(f); return () => subs.delete(f); }, () => version, () => version);
+  return PRICING;
+}
 
-/** What a product includes. Monthly plans unlock candidate search + contacting; packs don't. */
-export const PACK_INCLUDES = ["30-day job posts", "AI-ranked applicants", "Credits never expire"];
-export const MONTHLY_INCLUDES = ["New job posts every day", "AI-ranked applicants", "Search candidates", "Contact candidates directly"];
-
-/** Optional add-on, never discounted. Placeholder price. */
-export const FEATURED_BOOST = { label: "Feature this job", price: 29, days: 14 } as const;
-
-/** Team seats per product (placeholder). */
-export const SEATS = { pack: 2, single_daily: 3, recruiter: 10 } as const;
-
-export const findPlan = (id: MonthlyPlanId) => MONTHLY_PLANS.find((p) => p.id === id)!;
-export const findPack = (id: string) => JOB_PACKS.find((p) => p.id === id);
-export const planPrice = (id: MonthlyPlanId, b: Billing) => findPlan(id).prices[b];
-export const perPost = (p: JobPack) => Math.round((p.price / p.posts) * 100) / 100;
-export const unlocksCandidateSearch = (product: "pack" | MonthlyPlanId) => product !== "pack";
+export const postProduct = (t: PostTier) => PRICING.posts[t];
+export const findPlan = (id: MonthlyPlanId) => PRICING.monthly.find((p) => p.id === id)!;
+export const planPrice = (id: MonthlyPlanId) => findPlan(id).price;
+export const packPerPost = () => Math.round((PRICING.pack.price / PRICING.pack.posts) * 100) / 100;
+/** Candidate search + contacting is unlocked ONLY on Recruiter Agency. */
+export const unlocksCandidateSearch = (product: "none" | MonthlyPlanId) => product === "recruiter_agency";
+/** Paid posts may hide the salary; free posts must show it. */
+export const canHideSalary = (t: PostTier) => t !== "free";
+/** Free posts: written questions only. */
+export const allowsAiInterviews = (t: PostTier) => postProduct(t).interviews > 0;
 
 export const money = (n: number) => `$${Number.isInteger(n) ? n : n.toFixed(2)}`;
 export function addDays(d: Date, days: number) { const x = new Date(d); x.setDate(x.getDate() + days); return x; }
 export const fmtDate = (d: Date) => d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
-
-export function renewalTerms(b: Billing, price: number, renews: Date) {
-  return b === "auto"
-    ? `Renews automatically at ${money(price)} on ${fmtDate(renews)}. Cancel anytime before then.`
-    : `Ends on ${fmtDate(renews)}. No auto-renew — renew yourself if you want another month.`;
-}
+export const renewalTerms = (price: number, renews: Date) => `Renews at ${money(price)} on ${fmtDate(renews)}. Cancel anytime before then.`;
