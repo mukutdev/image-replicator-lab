@@ -133,7 +133,7 @@ function Home() {
             </p>
           </div>
 
-          <div className="relative mx-auto w-full self-end">
+          <div className="relative mx-auto w-full">
             <img
               src={heroHome.url}
               alt="Job seeker with a laptop and a thumbs up, beside WhatsApp job alert cards"
