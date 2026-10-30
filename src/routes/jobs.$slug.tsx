@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { getPublicJobBySlug, listPublicJobs } from "@/lib/db/jobs";
 import { hasApplied } from "@/lib/db/applications";
 import { rememberReturnTo, useSessionInfo } from "@/lib/auth";
-import { ARRANGEMENT_LABEL, EMPLOYMENT_LABEL, formatDbSalary, postedAgo, SAMPLE_CLOSED } from "@/lib/public-jobs";
+import { ARRANGEMENT_LABEL, EMPLOYMENT_LABEL, formatSalary, postedAgo, SAMPLE_CLOSED } from "@/lib/public-jobs";
 
 const jobQuery = (slug: string) => queryOptions({ queryKey: ["public-job", slug], queryFn: () => getPublicJobBySlug(slug) });
 
@@ -76,7 +76,7 @@ function JobDetail() {
   });
   if (!job) return <JobNotFound />;
   const company = job.company;
-  const salary = formatDbSalary(job);
+  const salary = formatSalary(job);
   const isApplied = justApplied || !!applied.data;
 
   const share = async () => {

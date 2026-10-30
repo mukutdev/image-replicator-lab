@@ -1,6 +1,10 @@
 # Changelog
 
 ## 2026-10-30
+- One shared salary format by period ("$20 – $24 / hour", "$48K – $60K / year", "From …", "Salary not disclosed").
+- Empty Responsibilities/Requirements/Benefits are hidden on Preview.
+
+## 2026-10-30
 - Post a job: "Generate from description" now calls the AI job writer and prefills the form; keyword matching kept only as a fallback.
 
 ## 2026-10-30

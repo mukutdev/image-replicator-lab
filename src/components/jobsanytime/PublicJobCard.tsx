@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { Star } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { PublicJob } from "@/lib/db/jobs";
-import { ARRANGEMENT_LABEL, EMPLOYMENT_LABEL, formatDbSalary, postedAgo } from "@/lib/public-jobs";
+import { ARRANGEMENT_LABEL, EMPLOYMENT_LABEL, formatSalary, postedAgo } from "@/lib/public-jobs";
 import { SampleTag } from "./SampleTag";
 
 export function DbCompanyLogo({ name, url, size = "xs", className }: { name: string; url: string | null | undefined; size?: "xs" | "md" | "lg" | "xl"; className?: string }) {
@@ -16,7 +16,7 @@ export function DbCompanyLogo({ name, url, size = "xs", className }: { name: str
 
 /** Compact three-line card for a job from the database. */
 export function PublicJobCard({ job, className, note }: { job: PublicJob; className?: string | undefined; note?: string | undefined }) {
-  const salary = formatDbSalary(job);
+  const salary = formatSalary(job);
   return (
     <article className={cn("group relative flex min-w-0 gap-3 rounded-xl border border-border bg-surface p-3.5 transition-all hover:border-primary/30 hover:shadow-card-hover", className)}>
       <DbCompanyLogo name={job.company?.name ?? "?"} url={job.company?.logo_url} />

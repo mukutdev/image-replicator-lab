@@ -14,17 +14,23 @@ export function salaryVisible(j: SalaryJob) {
   return !(j.hide_salary && j.post_type !== "free") && (j.salary_min != null || j.salary_max != null);
 }
 
-const PER: Record<SalaryPeriod, string> = { hour: "/hr", day: "/day", week: "/wk", month: "/mo", year: "/yr" };
+export const SALARY_HIDDEN = "Salary not disclosed";
 const money = (n: number, period: SalaryPeriod | null) =>
   period === "year" && n >= 1000 ? `$${Math.round(n / 1000)}K` : `$${n.toLocaleString("en-US", { maximumFractionDigits: 2 })}`;
 
-export function formatDbSalary(j: SalaryJob): string | null {
-  if (!salaryVisible(j)) return null;
-  const per = j.salary_period ? (j.salary_period === "year" ? "" : PER[j.salary_period]) : "";
+/** One shared salary formatter: "$20 – $24 / hour", "$48K – $60K / year", "From $20 / hour", "Salary not disclosed". Null when no salary. */
+export function formatSalary(j: SalaryJob): string | null {
+  if (j.hide_salary && j.post_type !== "free") return SALARY_HIDDEN;
   const { salary_min: lo, salary_max: hi } = j;
-  if (lo != null && hi != null) return lo === hi ? `${money(lo, j.salary_period)}${per}` : `${money(lo, j.salary_period)} – ${money(hi, j.salary_period)}${per}`;
-  return `${lo != null ? "From " + money(lo, j.salary_period) : "Up to " + money(hi!, j.salary_period)}${per}`;
+  if (lo == null && hi == null) return null;
+  const p = j.salary_period ?? "year";
+  const per = ` / ${p}`;
+  const m = (n: number) => money(n, p);
+  if (lo != null && hi != null) return lo === hi ? `${m(lo)}${per}` : `${m(lo)} – ${m(hi)}${per}`;
+  return lo != null ? `From ${m(lo)}${per}` : `Up to ${m(hi!)}${per}`;
 }
+/** @deprecated use formatSalary */
+export const formatDbSalary = formatSalary;
 
 export function postedAgo(iso: string | null, now = Date.now()) {
   if (!iso) return "";
