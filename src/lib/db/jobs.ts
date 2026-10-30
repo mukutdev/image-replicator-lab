@@ -1,40 +1,66 @@
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import { DbFriendlyError, JOB_HAS_APPLICANTS, unwrap } from "./errors";
-import { compact, pageRange, type Insert, type JobStatus } from "./types";
+import { compact, PAGE_SIZE, pageRange, type Insert, type JobStatus } from "./types";
 
 const LIST_COLS =
   "id, slug, title, category_slug, subcategory_slug, employment_type, work_arrangement, city, state, market_slug, salary_min, salary_max, salary_period, hide_salary, post_type, status, published_at, expires_at, is_demo, company:companies(id, name, slug, logo_url, is_demo)";
 const DETAIL_COLS = `${LIST_COLS}, description, address, zip, company_id`;
 
 export type PublicJobFilters = {
-  q?: string;
-  category?: string;
-  subcategory?: string;
-  market?: string;
-  employmentType?: string;
-  workArrangement?: string;
-  page?: number;
+  q?: string | undefined;
+  category?: string | undefined;
+  subcategories?: string[] | undefined;
+  markets?: string[] | undefined;
+  employmentTypes?: string[] | undefined;
+  workArrangements?: string[] | undefined;
+  postedWithinDays?: number | undefined;
+  companyId?: string | undefined;
+  excludeId?: string | undefined;
+  page?: number | undefined;
+  pageSize?: number | undefined;
 };
 
-/** Live jobs only: status active and not expired. 20 per page. */
+/** Live jobs only (real and sample): status active and not expired, newest first, 20 per page. */
 export async function listPublicJobs(f: PublicJobFilters = {}) {
-  const { from, to } = pageRange(f.page ?? 1);
+  const size = f.pageSize ?? PAGE_SIZE;
+  const p = Math.max(1, Math.floor(f.page ?? 1));
   let q = supabase
     .from("jobs")
     .select(LIST_COLS, { count: "exact" })
     .eq("status", "active")
     .gt("expires_at", new Date().toISOString())
     .order("published_at", { ascending: false })
-    .range(from, to);
+    .range((p - 1) * size, p * size - 1);
   if (f.q?.trim()) q = q.textSearch("search", f.q.trim().slice(0, 200), { type: "websearch" });
   if (f.category) q = q.eq("category_slug", f.category);
-  if (f.subcategory) q = q.eq("subcategory_slug", f.subcategory);
-  if (f.market) q = q.eq("market_slug", f.market);
-  if (f.employmentType) q = q.eq("employment_type", f.employmentType as never);
-  if (f.workArrangement) q = q.eq("work_arrangement", f.workArrangement as never);
+  if (f.subcategories?.length) q = q.in("subcategory_slug", f.subcategories);
+  if (f.markets?.length) q = q.in("market_slug", f.markets);
+  if (f.employmentTypes?.length) q = q.in("employment_type", f.employmentTypes as never);
+  if (f.workArrangements?.length) q = q.in("work_arrangement", f.workArrangements as never);
+  if (f.postedWithinDays) q = q.gte("published_at", new Date(Date.now() - f.postedWithinDays * 86_400_000).toISOString());
+  if (f.companyId) q = q.eq("company_id", f.companyId);
+  if (f.excludeId) q = q.neq("id", f.excludeId);
   const res = await q;
   return { rows: unwrap(res) ?? [], total: res.count ?? 0 };
+}
+export type PublicJob = Awaited<ReturnType<typeof listPublicJobs>>["rows"][number];
+
+/** Category / subcategory / market counts across live jobs (for filter counts). */
+export async function listLiveFacets() {
+  const rows = unwrap(
+    await supabase.from("jobs").select("category_slug, subcategory_slug, market_slug")
+      .eq("status", "active").gt("expires_at", new Date().toISOString()).limit(1000),
+  ) ?? [];
+  const inc = (m: Record<string, number>, k: string | null) => { if (k) m[k] = (m[k] ?? 0) + 1; };
+  const categories: Record<string, number> = {}, subs: Record<string, number> = {}, markets: Record<string, number> = {};
+  for (const r of rows) { inc(categories, r.category_slug); inc(subs, r.subcategory_slug && `${r.category_slug}/${r.subcategory_slug}`); inc(markets, r.market_slug); }
+  return { categories, subs, markets };
+}
+
+/** Public detail: only live jobs (RLS also hides others from the public). */
+export async function getPublicJobBySlug(slug: string) {
+  return unwrap(await supabase.from("jobs").select(DETAIL_COLS).eq("slug", slug).eq("status", "active").gt("expires_at", new Date().toISOString()).maybeSingle());
 }
 
 export async function getJobBySlug(slug: string) {
