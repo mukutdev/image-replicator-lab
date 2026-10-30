@@ -57,7 +57,7 @@ function SignupPage() {
       ) : (
         <>
           <h1 className="text-2xl font-bold text-ink">Welcome to JobsAnytime</h1>
-          <p className="mt-1 text-muted-foreground">Create your account. It only takes your email.</p>
+          <p className="mt-1 text-muted-foreground">Create your account in seconds.</p>
           <form onSubmit={submit} noValidate className="mt-8 space-y-4">
             {formErr ? <p role="alert" className="rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive">{formErr}</p> : null}
             <AuthField id="email" label="Email" type="email" autoComplete="email" placeholder="you@example.com"

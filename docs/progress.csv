@@ -100,7 +100,7 @@ P-098,Shared components,"Testimonials (hidden, kept for later)",—,Static UI,20
 P-099,Shared components,Database data layer (profiles/companies/jobs/applications/admin/storage),src/lib/db,Not started,2026-10-30,"Code ready; no page uses it yet; resumes 5 MB, logos 2 MB"
 P-100,Shared components,Friendly database error messages,src/lib/db/errors.ts,Not started,2026-10-30,Code ready; no page uses it yet
 P-101,Shared components,"Sample" tag for is_demo content,—,Static UI,2026-10-30,Not placed on any page yet
-P-102,Auth,Real sign up with email confirmation,/signup,Functional,2026-10-30,Saved to database; email + password only
+P-102,Auth,Real sign up with email confirmation,/signup,Functional,2026-10-30,"Saved to database; email + password only; subtitle ""Create your account in seconds."""
 P-103,Auth,"What brings you here? (sets role)",/welcome,Functional,2026-10-30,Calls set_my_role; Skip goes home
 P-104,Auth,Real sign in with redirect back,/login,Functional,2026-10-30,Friendly errors for wrong password / unconfirmed email
 P-105,Auth,Forgot + reset password,/forgot-password + /reset-password,Functional,2026-10-30,Real reset email and new password
