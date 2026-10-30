@@ -18,6 +18,7 @@ export const Route = createFileRoute("/employer/company")({
 function CompanyPage() {
   const [c, setC] = useState(employerCompany);
   const [logo, setLogo] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
   const set = (k: keyof typeof c) => (e: { target: { value: string } }) => setC({ ...c, [k]: e.target.value });
   const openJobs = employerJobs.filter((j) => j.status === "active");
 
