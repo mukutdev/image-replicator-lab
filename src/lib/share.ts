@@ -63,6 +63,11 @@ export function sharePayload(job: ShareableJob, company: string, origin: string)
   };
 }
 
+/** The site's own origin, or "" while rendering on the server. */
+export function currentOrigin() {
+  return typeof window === "undefined" ? "" : window.location.origin;
+}
+
 /** Copy text, falling back for browsers without the async clipboard (http, older Safari). */
 export async function copyText(text: string): Promise<boolean> {
   try {
@@ -97,7 +102,7 @@ export function openWhatsApp(text: string) {
 
 /** One-liner for list rows: builds the message from the row and opens WhatsApp. */
 export function shareJobOnWhatsApp(job: ShareableJob, company: string) {
-  openWhatsApp(jobShareText(sharePayload(job, company, window.location.origin)));
+  openWhatsApp(jobShareText(sharePayload(job, company, currentOrigin())));
 }
 
 export function canNativeShare() {
