@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-10-30 (Resume size limit)
+- Resume uploads in the data layer now allow 5 MB, matching storage
+- Logos stay at 2 MB; no other changes
+
 ## 2026-10-30 (Real sign-in)
 - Real sign up (email confirmation), sign in, sign out, forgot and reset password
 - New "What brings you here?" and "Set up your company" steps
