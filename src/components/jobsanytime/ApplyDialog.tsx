@@ -1,3 +1,5 @@
+import { AnimatedCheck } from "@/components/motion/Framer";
+import { toast } from "sonner";
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -51,7 +53,7 @@ export function ApplyDialog({ open, onOpenChange, jobId, jobTitle, company, onAp
 
   const apply = useMutation({
     mutationFn: () => applyToJob(jobId, note),
-    onSuccess: () => { setSent(true); onApplied(); void qc.invalidateQueries({ queryKey: ["candidate"] }); },
+    onSuccess: () => { setSent(true); toast.success(`Application sent to ${company}`); onApplied(); void qc.invalidateQueries({ queryKey: ["candidate"] }); },
     onError: (e) => {
       const msg = e instanceof DbFriendlyError ? e.message : friendlyError(e);
       setErr(msg);
@@ -77,7 +79,7 @@ export function ApplyDialog({ open, onOpenChange, jobId, jobTitle, company, onAp
           </DialogHeader>
         ) : sent ? (
           <div className="py-4 text-center">
-            <CheckCircle2 className="mx-auto size-12 text-primary" />
+            <AnimatedCheck size={56} className="mx-auto text-primary" />
             <DialogTitle className="mt-4 text-xl">Application sent to {company}</DialogTitle>
             <DialogDescription className="mt-1">You can follow its status in My applications.</DialogDescription>
             <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:justify-center">
