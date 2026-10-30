@@ -1,27 +1,24 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { milesBetween } from "@/lib/area";
 import { categoryName, subBySlug } from "@/config/categories";
-import { jobMarket, markets, marketsWithJobs } from "@/mocks/markets";
+import { markets } from "@/mocks/markets";
 import { ChevronLeft, ChevronRight, MapPin, Search, SearchX, X } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useArea } from "@/lib/area";
 import {
   EmptyState,
   emptyFilters,
   FilterPanel,
-  JobCard,
   type JobFilters,
 } from "@/components/jobsanytime";
 import { Button } from "@/components/ui/button";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { cn } from "@/lib/utils";
-import { companyById, jobs, type Job } from "@/mocks";
+import { useQuery, keepPreviousData } from "@tanstack/react-query";
+import { listLiveFacets, listPublicJobs } from "@/lib/db/jobs";
+import { friendlyError } from "@/lib/db/errors";
+import { toDbArrangement } from "@/lib/public-jobs";
+import { PublicJobCard } from "@/components/jobsanytime/PublicJobCard";
+import { JobCardSkeleton } from "@/components/motion/Skeletons";
 
 export const Route = createFileRoute("/jobs/")({
   head: () => ({
@@ -30,7 +27,7 @@ export const Route = createFileRoute("/jobs/")({
       {
         name: "description",
         content:
-          "Search and filter open roles in Brooklyn, Lakewood, Monsey, Monroe, Passaic, Manhattan and Williamsburg.",
+          "Search and filter open roles in Jewish communities nationwide.",
       },
       { property: "og:title", content: "Browse jobs in Jewish communities nationwide — JobsAnytime" },
       { property: "og:description", content: "Filter roles nationwide by category, pay, location and job type." },
@@ -61,46 +58,19 @@ const toSearch = (f: JobFilters): JobsSearch => ({
   mode: f.workModes.join(",") || undefined, loc: f.locations.join(",") || undefined, miles: f.distance || undefined,
 });
 
-const PAGE_SIZE = 6;
-const sortLabels: Record<string, string> = { relevant: "Most relevant", newest: "Newest", salary: "Highest salary" };
-const TODAY = new Date("2026-09-26").getTime();
+const DB_PAGE = 20;
 
-const annual = (j: Job) => (j.salary_period === "hour" ? j.salary_max * 2080 : j.salary_max);
-const daysAgo = (j: Job) => (TODAY - new Date(j.posted_at).getTime()) / 86400000;
-
-function applyFilters(list: Job[], q: string, loc: string, f: JobFilters) {
-  const kw = q.trim().toLowerCase();
-  const where = loc.trim().toLowerCase();
-  return list.filter((j) => {
-    const company = companyById(j.company_id)?.name ?? "";
-    if (kw && !`${j.title} ${categoryName(j.category)} ${company} ${j.description}`.toLowerCase().includes(kw)) return false;
-    if (where && !`${j.city} ${j.state}`.toLowerCase().includes(where)) return false;
-    if (f.category && j.category !== f.category) return false;
-    if (f.subs.length && !f.subs.includes(j.subcategory ?? "")) return false;
-    if (f.locations.length) {
-      const m = jobMarket(j);
-      const ok = m && f.locations.some((slug) => {
-        if (slug === m.slug) return true;
-        const sel = markets.find((x) => x.slug === slug);
-        return !!sel && f.distance > 0 && milesBetween(sel, m) <= f.distance;
-      });
-      if (!ok) return false;
-    }
-    if (f.jobTypes.length && !f.jobTypes.includes(j.job_type)) return false;
-    if (f.workModes.length && !f.workModes.includes(j.work_mode)) return false;
-    if (f.minSalary && annual(j) < f.minSalary) return false;
-    if (f.posted !== "any" && daysAgo(j) > Number(f.posted)) return false;
-    if (f.experience === "entry" && j.experience_years > 1) return false;
-    if (f.experience === "mid" && (j.experience_years < 2 || j.experience_years > 4)) return false;
-    if (f.experience === "senior" && j.experience_years < 5) return false;
-    return true;
-  });
+/** Selected markets, widened to nearby ones when a distance is chosen. */
+function marketSlugs(f: JobFilters) {
+  if (!f.locations.length) return undefined;
+  const picked = markets.filter((m) => f.locations.includes(m.slug));
+  if (!f.distance) return picked.map((m) => m.slug);
+  return markets.filter((m) => picked.some((p) => p.slug === m.slug || milesBetween(p, m) <= f.distance)).map((m) => m.slug);
 }
 
 function JobsPage() {
   const [q, setQ] = useState("");
-  const [loc, setLoc] = useState("");
-  const [query, setQuery] = useState({ q: "", loc: "" });
+  const [query, setQuery] = useState({ q: "" });
   const search = Route.useSearch();
   const navigate = useNavigate({ from: "/jobs/" });
   const [filters, setFiltersState] = useState<JobFilters>(() => fromSearch(search));
@@ -111,7 +81,6 @@ function JobsPage() {
       return next;
     });
   useEffect(() => { setFiltersState(fromSearch(search)); }, [search.category, search.sub]); // eslint-disable-line react-hooks/exhaustive-deps
-  const [sort, setSort] = useState("relevant");
   const [page, setPage] = useState(1);
   const [area] = useArea();
   // Start with the visitor's remembered area from the home page.
@@ -119,16 +88,18 @@ function JobsPage() {
     if (area) setFilters((f) => (f.locations.length ? f : { ...f, locations: [area.slug] }));
   }, [area]);
 
-  const results = useMemo(() => {
-    const list = applyFilters(jobs, query.q, query.loc, filters);
-    if (sort === "newest") return [...list].sort((a, b) => daysAgo(a) - daysAgo(b));
-    if (sort === "salary") return [...list].sort((a, b) => annual(b) - annual(a));
-    return [...list].sort((a, b) => Number(b.featured) - Number(a.featured));
-  }, [query, filters, sort]);
-
-  const pages = Math.max(1, Math.ceil(results.length / PAGE_SIZE));
+  const dbFilters = {
+    q: query.q || undefined, category: filters.category || undefined, subcategories: filters.subs,
+    markets: marketSlugs(filters), employmentTypes: filters.jobTypes, workArrangements: filters.workModes.map(toDbArrangement),
+    postedWithinDays: filters.posted !== "any" ? Number(filters.posted) : undefined, page, pageSize: DB_PAGE,
+  };
+  const results = useQuery({ queryKey: ["public-jobs", dbFilters], queryFn: () => listPublicJobs(dbFilters), placeholderData: keepPreviousData });
+  const facets = useQuery({ queryKey: ["public-facets"], queryFn: listLiveFacets, staleTime: 60_000 });
+  const total = results.data?.total ?? 0;
+  const pages = Math.max(1, Math.ceil(total / DB_PAGE));
   const current = Math.min(page, pages);
-  const visible = results.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE);
+  const visible = results.data?.rows ?? [];
+  const marketOptions = markets.map((m) => ({ m, count: facets.data?.markets[m.slug] ?? 0 })).filter((x) => x.count > 0).sort((x, y) => y.count - x.count);
 
   const updateFilters = (next: JobFilters) => {
     setFilters(next);
@@ -136,8 +107,7 @@ function JobsPage() {
   };
   const resetAll = () => {
     setQ("");
-    setLoc("");
-    setQuery({ q: "", loc: "" });
+    setQuery({ q: "" });
     updateFilters(emptyFilters);
   };
 
@@ -155,7 +125,7 @@ function JobsPage() {
           <form
             onSubmit={(e) => {
               e.preventDefault();
-              setQuery({ q, loc });
+              setQuery({ q: q.trim().slice(0, 200) });
               setPage(1);
             }}
             className="mt-6 flex max-w-3xl flex-col gap-2 rounded-xl border border-border bg-surface p-2 shadow-card-hover sm:flex-row sm:items-center"
@@ -180,7 +150,7 @@ function JobsPage() {
                 className="h-8 w-full bg-transparent text-base text-ink outline-none"
               >
                 <option value="">All locations</option>
-                {marketsWithJobs().map((m) => <option key={m.market.slug} value={m.market.slug}>{m.market.name} ({m.count})</option>)}
+                {marketOptions.map(({ m, count }) => <option key={m.slug} value={m.slug}>{m.name} ({count})</option>)}
               </select>
             </label>
             <Button type="submit" size="lg" className="h-11 bg-primary px-8 text-primary-foreground hover:bg-primary-hover">
@@ -195,28 +165,16 @@ function JobsPage() {
           className="h-fit lg:sticky lg:top-24"
           value={filters}
           onChange={updateFilters}
-          resultCount={results.length}
+          resultCount={total}
+          facets={facets.data ?? { categories: {}, subs: {}, markets: {} }}
         />
 
         <div className="min-w-0">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="text-sm text-muted-foreground">
-              <span className="nums font-semibold text-ink">{results.length}</span>{" "}
-              {results.length === 1 ? "job" : "jobs"} found
+              <span className="nums font-semibold text-ink">{total}</span>{" "}
+              {total === 1 ? "job" : "jobs"} found · newest first
             </p>
-            <div className="flex items-center gap-2">
-              <span className="hidden text-sm text-muted-foreground sm:inline">Sort by</span>
-              <Select value={sort} onValueChange={setSort}>
-                <SelectTrigger className="w-44 bg-surface" aria-label="Sort results">
-                  <SelectValue>{sortLabels[sort]}</SelectValue>
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="relevant">Most relevant</SelectItem>
-                  <SelectItem value="newest">Newest</SelectItem>
-                  <SelectItem value="salary">Highest salary</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
           </div>
 
           {filters.category ? (
@@ -240,10 +198,14 @@ function JobsPage() {
             </div>
           ) : null}
 
-          {visible.length ? (
-            <div className="mt-5 grid gap-3 xl:grid-cols-2">
+          {results.isLoading ? (
+            <div className="mt-5 grid gap-3 xl:grid-cols-2">{[0, 1, 2, 3].map((i) => <JobCardSkeleton key={i} />)}</div>
+          ) : results.isError ? (
+            <p role="alert" className="mt-5 rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">{friendlyError(results.error)}</p>
+          ) : visible.length ? (
+            <div className={cn("mt-5 grid gap-3 xl:grid-cols-2", results.isFetching && "opacity-70")}>
               {visible.map((job) => (
-                <JobCard key={job.id} job={job} />
+                <PublicJobCard key={job.id} job={job} />
               ))}
             </div>
           ) : (

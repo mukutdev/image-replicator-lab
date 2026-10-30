@@ -16,7 +16,7 @@ import {
 } from "@/components/ui/drawer";
 import { cn } from "@/lib/utils";
 import { jobs } from "@/mocks";
-import { marketsWithJobs } from "@/mocks/markets";
+import { markets, marketsWithJobs } from "@/mocks/markets";
 import { activeCategories, categoryBySlug } from "@/config/categories";
 
 export interface JobFilters {
@@ -71,7 +71,11 @@ export const experienceOptions = [
   { value: "senior", label: "Senior (5+ yrs)" },
 ];
 
+/** Live counts from the database; when given, mock counts are not used and unsupported filters are hidden. */
+export interface FilterFacets { categories: Record<string, number>; subs: Record<string, number>; markets: Record<string, number> }
+
 interface FilterPanelProps {
+  facets?: FilterFacets | undefined;
   value: JobFilters;
   onChange: (next: JobFilters) => void;
   resultCount?: number;
@@ -90,7 +94,7 @@ function Group({ title, children, first }: { title: string; children: ReactNode;
   );
 }
 
-function FilterBody({ value, onChange }: Pick<FilterPanelProps, "value" | "onChange">) {
+function FilterBody({ value, onChange, facets }: Pick<FilterPanelProps, "value" | "onChange" | "facets">) {
   const toggle = (key: ListKey, v: string) => {
     const list = value[key];
     onChange({ ...value, [key]: list.includes(v) ? list.filter((x) => x !== v) : [...list, v] });
@@ -141,17 +145,17 @@ function FilterBody({ value, onChange }: Pick<FilterPanelProps, "value" | "onCha
         >
           <option value="">All categories</option>
           {activeCategories().map((c) => (
-            <option key={c.slug} value={c.slug}>{c.name} ({jobs.filter((j) => j.category === c.slug).length})</option>
+            <option key={c.slug} value={c.slug}>{c.name} ({facets ? facets.categories[c.slug] ?? 0 : jobs.filter((j) => j.category === c.slug).length})</option>
           ))}
         </select>
       </Group>
       {cat ? (
         <Group title="Subcategory">
-          {checks("subs", cat.subcategories.map((s) => ({ value: s.slug, label: s.name, count: jobs.filter((j) => j.category === cat.slug && j.subcategory === s.slug).length })))}
+          {checks("subs", cat.subcategories.map((s) => ({ value: s.slug, label: s.name, count: facets ? facets.subs[`${cat.slug}/${s.slug}`] ?? 0 : jobs.filter((j) => j.category === cat.slug && j.subcategory === s.slug).length })))}
         </Group>
       ) : null}
       <Group title="Location">
-        <LocationChecks render={checks} selected={value.locations} />
+        <LocationChecks render={checks} selected={value.locations} facets={facets} />
         {value.locations.length ? (
           <select
             aria-label="Distance"
@@ -163,7 +167,7 @@ function FilterBody({ value, onChange }: Pick<FilterPanelProps, "value" | "onCha
           </select>
         ) : null}
       </Group>
-      <Group title="Minimum salary">
+      {facets ? null : <Group title="Minimum salary">
         <div className="flex items-center justify-between text-sm">
           <span className="text-muted-foreground">Per year</span>
           <span className="nums font-semibold text-ink">
@@ -183,16 +187,16 @@ function FilterBody({ value, onChange }: Pick<FilterPanelProps, "value" | "onCha
           <span>$0</span>
           <span>$150k</span>
         </div>
-      </Group>
+      </Group>}
       <Group title="Employment type">{checks("jobTypes", jobTypeOptions)}</Group>
       <Group title="Work arrangement">{checks("workModes", workModeOptions)}</Group>
       <Group title="Date posted">{radios("posted", postedOptions)}</Group>
-      <Group title="Experience level">{radios("experience", experienceOptions)}</Group>
+      {facets ? null : <Group title="Experience level">{radios("experience", experienceOptions)}</Group>}
     </div>
   );
 }
 
-export function FilterPanel({ value, onChange, resultCount, className }: FilterPanelProps) {
+export function FilterPanel({ value, onChange, resultCount, className, facets }: FilterPanelProps) {
   const clear = () => onChange(emptyFilters);
 
   return (
@@ -205,7 +209,7 @@ export function FilterPanel({ value, onChange, resultCount, className }: FilterP
           </button>
         </div>
         <div className="mt-5">
-          <FilterBody value={value} onChange={onChange} />
+          <FilterBody value={value} onChange={onChange} facets={facets} />
         </div>
       </aside>
 
@@ -225,7 +229,7 @@ export function FilterPanel({ value, onChange, resultCount, className }: FilterP
               </button>
             </DrawerHeader>
             <div className="overflow-y-auto px-4 pb-4">
-              <FilterBody value={value} onChange={onChange} />
+              <FilterBody value={value} onChange={onChange} facets={facets} />
             </div>
             <div className="border-t border-border p-4">
               <DrawerClose asChild>
@@ -242,9 +246,11 @@ export function FilterPanel({ value, onChange, resultCount, className }: FilterP
 }
 
 /** Only areas with open jobs; top 6 first, the rest behind "Show more". */
-function LocationChecks({ render, selected }: { render: (key: ListKey, o: { value: string; label: string; count?: number }[]) => ReactNode; selected: string[] }) {
+function LocationChecks({ render, selected, facets }: { render: (key: ListKey, o: { value: string; label: string; count?: number }[]) => ReactNode; selected: string[]; facets?: FilterFacets | undefined }) {
   const [all, setAll] = useState(false);
-  const list = marketsWithJobs();
+  const list = facets
+    ? markets.map((market) => ({ market, count: facets.markets[market.slug] ?? 0 })).filter((m) => m.count > 0).sort((a, b) => b.count - a.count)
+    : marketsWithJobs();
   const top = list.slice(0, 6);
   const shown = all ? list : [...top, ...list.slice(6).filter((m) => selected.includes(m.market.slug))];
   return (

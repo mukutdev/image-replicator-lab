@@ -1,47 +1,65 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { BadgeCheck, Briefcase, Calendar, ChevronRight, Globe, MapPin, Users } from "lucide-react";
+import { queryOptions, useQuery, useSuspenseQuery } from "@tanstack/react-query";
+import { Building2, ChevronRight, Globe, MapPin } from "lucide-react";
 import { PublicLayout } from "@/components/layout/PublicLayout";
-import { CompanyLogo, EmptyState, JobCard } from "@/components/jobsanytime";
+import { EmptyState } from "@/components/jobsanytime";
+import { DbCompanyLogo, PublicJobCard } from "@/components/jobsanytime/PublicJobCard";
+import { SampleTag } from "@/components/jobsanytime/SampleTag";
+import { JobCardSkeleton } from "@/components/motion/Skeletons";
 import { Button } from "@/components/ui/button";
-import { companyBySlug, jobsByCompany } from "@/mocks";
+import { getCompanyBySlug } from "@/lib/db/companies";
+import { listPublicJobs } from "@/lib/db/jobs";
+
+const companyQuery = (slug: string) => queryOptions({ queryKey: ["public-company", slug], queryFn: () => getCompanyBySlug(slug) });
 
 export const Route = createFileRoute("/companies/$slug")({
-  loader: ({ params }) => {
-    const company = companyBySlug(params.slug);
-    if (!company) throw notFound();
-    return { company, jobs: jobsByCompany(company.id) };
+  loader: async ({ params, context }) => {
+    const c = await context.queryClient.ensureQueryData(companyQuery(params.slug));
+    if (!c) throw notFound();
+    return { name: c.name, about: (c.about ?? `Open jobs at ${c.name} on JobsAnytime.`).slice(0, 160) };
   },
   head: ({ loaderData }) => {
-    if (!loaderData) {
-      return {
-        meta: [{ title: "Company unavailable — JobsAnytime" }, { name: "robots", content: "noindex" }],
-      };
-    }
-    const { company } = loaderData;
-    const title = `${company.name} careers — JobsAnytime`;
+    if (!loaderData) return { meta: [{ title: "Company unavailable — JobsAnytime" }, { name: "robots", content: "noindex" }] };
+    const title = `${loaderData.name} careers — JobsAnytime`;
     return {
       meta: [
         { title },
-        { name: "description", content: company.tagline },
+        { name: "description", content: loaderData.about },
         { property: "og:title", content: title },
-        { property: "og:description", content: company.about },
+        { property: "og:description", content: loaderData.about },
         { property: "og:type", content: "profile" },
         { name: "twitter:card", content: "summary_large_image" },
       ],
     };
   },
+  notFoundComponent: CompanyNotFound,
+  errorComponent: CompanyNotFound,
   component: CompanyDetail,
 });
 
-function CompanyDetail() {
-  const { company, jobs } = Route.useLoaderData();
+function CompanyNotFound() {
+  return (
+    <PublicLayout>
+      <div className="mx-auto max-w-xl px-4 py-24 text-center">
+        <h1 className="text-2xl font-bold text-ink">We couldn't find that company</h1>
+        <Button asChild className="mt-6"><Link to="/jobs">Browse open jobs</Link></Button>
+      </div>
+    </PublicLayout>
+  );
+}
 
+function CompanyDetail() {
+  const { slug } = Route.useParams();
+  const { data: company } = useSuspenseQuery(companyQuery(slug));
+  const jobs = useQuery({ queryKey: ["public-jobs", "company", company?.id], queryFn: () => listPublicJobs({ companyId: company!.id }), enabled: !!company });
+  if (!company) return <CompanyNotFound />;
+  const list = jobs.data?.rows ?? [];
+  const total = jobs.data?.total ?? 0;
+  const place = [company.city, company.state].filter(Boolean).join(", ");
   const facts = [
-    { icon: Briefcase, label: "Industry", value: company.industry },
-    { icon: Users, label: "Company size", value: `${company.size} employees` },
-    { icon: MapPin, label: "Headquarters", value: company.location },
-    { icon: Calendar, label: "Founded", value: String(company.founded_year) },
-    { icon: Globe, label: "Website", value: company.website },
+    { icon: Building2, label: "Type", value: company.account_type === "agency" ? "Recruiting agency" : "Company" },
+    ...(place ? [{ icon: MapPin, label: "Location", value: place }] : []),
+    ...(company.website ? [{ icon: Globe, label: "Website", value: company.website }] : []),
   ];
 
   return (
@@ -49,27 +67,20 @@ function CompanyDetail() {
       <section className="relative overflow-hidden border-b border-border bg-hero">
         <div className="mx-auto max-w-7xl px-4 pb-10 pt-8 sm:px-6">
           <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-sm text-muted-foreground">
-            <Link to="/jobs" className="hover:text-primary">
-              Jobs
-            </Link>
+            <Link to="/jobs" className="hover:text-primary">Jobs</Link>
             <ChevronRight className="size-4" aria-hidden />
             <span className="font-medium text-ink">{company.name}</span>
           </nav>
           <div className="mt-8 flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
             <div className="flex items-center gap-5">
-              <CompanyLogo id={company.id} size="xl" className="shadow-card-hover" />
-              <div>
-                <div className="flex items-center gap-2">
-                  <h1 className="text-[2rem] font-bold leading-tight text-ink">{company.name}</h1>
-                  {company.verified ? <BadgeCheck className="size-6 text-primary" aria-label="Verified employer" /> : null}
-                </div>
-                <p className="mt-1 text-muted-foreground">{company.tagline}</p>
+              <DbCompanyLogo name={company.name} url={company.logo_url} size="xl" className="shadow-card-hover" />
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="text-[2rem] font-bold leading-tight text-ink">{company.name}</h1>
+                {company.is_demo ? <SampleTag /> : null}
               </div>
             </div>
             <Button asChild size="lg" className="bg-primary text-primary-foreground hover:bg-primary-hover">
-              <a href="#open-jobs">
-                <span className="nums">{`See ${jobs.length} open ${jobs.length === 1 ? "job" : "jobs"}`}</span>
-              </a>
+              <a href="#open-jobs"><span className="nums">{`See ${total} open ${total === 1 ? "job" : "jobs"}`}</span></a>
             </Button>
           </div>
         </div>
@@ -77,27 +88,20 @@ function CompanyDetail() {
 
       <div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:px-6 lg:grid-cols-[1fr_320px]">
         <div className="space-y-10">
-          <section className="rounded-2xl border border-border bg-surface p-6 sm:p-8">
-            <h2 className="text-xl font-semibold text-ink">About {company.name}</h2>
-            <p className="mt-4 leading-relaxed text-foreground">{company.about}</p>
-          </section>
-
+          {company.about ? (
+            <section className="rounded-2xl border border-border bg-surface p-6 sm:p-8">
+              <h2 className="text-xl font-semibold text-ink">About {company.name}</h2>
+              <p className="mt-4 whitespace-pre-line leading-relaxed text-foreground">{company.about}</p>
+            </section>
+          ) : null}
           <section id="open-jobs" className="scroll-mt-24">
-            <h2 className="text-xl font-semibold text-ink">
-              Open jobs <span className="nums text-muted-foreground">({jobs.length})</span>
-            </h2>
-            {jobs.length ? (
-              <div className="mt-4 space-y-3">
-                {jobs.map((job) => (
-                  <JobCard key={job.id} job={job} />
-                ))}
-              </div>
+            <h2 className="text-xl font-semibold text-ink">Open jobs <span className="nums text-muted-foreground">({total})</span></h2>
+            {jobs.isLoading ? (
+              <div className="mt-4 space-y-3">{[0, 1].map((i) => <JobCardSkeleton key={i} />)}</div>
+            ) : list.length ? (
+              <div className="mt-4 space-y-3">{list.map((job) => <PublicJobCard key={job.id} job={job} />)}</div>
             ) : (
-              <EmptyState
-                className="mt-4"
-                title="No open jobs right now"
-                description="Check back soon — this employer posts new positions regularly."
-              />
+              <EmptyState className="mt-4" title="No open jobs right now" description="Check back soon for new positions." />
             )}
           </section>
         </div>
@@ -107,9 +111,7 @@ function CompanyDetail() {
           <dl className="mt-4 space-y-4">
             {facts.map((f) => (
               <div key={f.label} className="flex gap-3">
-                <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-background text-primary">
-                  <f.icon className="size-4" aria-hidden />
-                </span>
+                <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-background text-primary"><f.icon className="size-4" aria-hidden /></span>
                 <div className="min-w-0">
                   <dt className="text-xs text-muted-foreground">{f.label}</dt>
                   <dd className="truncate text-sm font-medium text-ink">{f.value}</dd>

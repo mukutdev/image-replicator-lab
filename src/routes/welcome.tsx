@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { takeReturnTo } from "@/lib/auth";
 import { createFileRoute, Link, redirect, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { Briefcase, Building2, Check } from "lucide-react";
@@ -45,7 +46,9 @@ function WelcomePage() {
       await qc.invalidateQueries({ queryKey: sessionQueryKey });
       setOk(true);
       await wait(SUCCESS_MS);
-      await navigate({ to: role === "employer" ? "/setup-company" : "/candidate" });
+      const back = role === "candidate" ? takeReturnTo() : undefined;
+      if (back) await navigate({ to: back } as never);
+      else await navigate({ to: role === "employer" ? "/setup-company" : "/candidate" });
     } catch (e) {
       setErr(friendlyError(e));
       setBusy(false);
