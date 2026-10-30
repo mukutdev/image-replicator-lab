@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-10-30
+- Home page featured jobs now read live jobs from the database (featured first, then newest; Sample tag; location filter kept).
+
 ## 2026-10-30 (Security follow-ups)
 - Public job and company pages request only the approved columns (never owner_id or created_by).
 - Resume links now last 60 seconds, made fresh on each "Open resume".

@@ -20,7 +20,7 @@ import {
 import { popularCategories } from "@/config/categories";
 import { PublicLayout } from "@/components/layout/PublicLayout";
 import { Button } from "@/components/ui/button";
-import { CompanyLogo, JobCard, MatchBadge } from "@/components/jobsanytime";
+import { CompanyLogo, MatchBadge } from "@/components/jobsanytime";
 import { jobs } from "@/mocks";
 import heroHome from "@/assets/hero-home.png.asset.json";
 
@@ -162,7 +162,7 @@ function Home() {
         </div>
         <div className="mt-5 grid gap-3 md:mt-8 md:grid-cols-2 lg:grid-cols-3">
           {homeJobs.isPending && Array.from({ length: FEATURED_MAX }, (_, i) => (
-            <JobCardSkeleton key={i} className={i >= FEATURED_MAX_MOBILE ? "hidden md:flex" : undefined} />
+            <JobCardSkeleton key={i} className={i >= FEATURED_MAX_MOBILE ? "hidden md:block" : undefined} />
           ))}
           {homeJobs.isError && <p className="text-sm text-muted-foreground">Couldn't load jobs right now. <Link to="/jobs" className="text-primary underline">See all jobs</Link></p>}
           {featured.map(({ job, nationwide }, i) => (
