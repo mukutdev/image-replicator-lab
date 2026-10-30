@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, Briefcase, Check, Clock, DollarSign, Loader2, MapPin, Rocket, Sparkles, Star } from "lucide-react";
 import { toast } from "sonner";
@@ -16,7 +16,12 @@ import { CategoryPicker, type CategoryValue } from "@/components/jobsanytime";
 import { categoryLabel, OTHER_SLUG, professionalTitle, suggestCategories } from "@/config/categories";
 import { reportOtherDescription } from "@/lib/category-admin";
 import { useAccount } from "@/lib/employer-account";
-import { PostingCheckout } from "@/components/employer/PostingCheckout";
+import { PostingCheckout, type CheckoutResult } from "@/components/employer/PostingCheckout";
+import { useQueryClient } from "@tanstack/react-query";
+import { createJob, hasOpenFreePost } from "@/lib/db/jobs";
+import { DbFriendlyError, friendlyError } from "@/lib/db/errors";
+import type { PostType } from "@/lib/db/types";
+import { ARRANGEMENT, composeDescription, EMPLOYMENT, locationFields, PAID_DRAFT, SUBMITTED_FOR_REVIEW, validateJobForm, type JobFormErrors } from "@/lib/employer-jobs";
 import { LocationField } from "@/components/employer/LocationField";
 
 export const Route = createFileRoute("/employer/jobs/new")({
@@ -57,6 +62,57 @@ function NewJob() {
   const [rawTitle, setRawTitle] = useState("");
   const navigate = useNavigate();
   const account = useAccount();
+  const { company } = Route.useRouteContext();
+  const qc = useQueryClient();
+  const [errs, setErrs] = useState<JobFormErrors>({});
+  const [freeBlocked, setFreeBlocked] = useState(false);
+  useEffect(() => { if (step === 3) void hasOpenFreePost(company.id).then(setFreeBlocked).catch(() => {}); }, [step, company.id]);
+  const form = () => ({ title: d.title, description: d.description, category: cat?.category ?? "", employment: d.job_type, location: d.location, min: d.min, max: d.max });
+  const toPreview = () => {
+    const e = validateJobForm(form());
+    if (cat?.category === OTHER_SLUG && !otherDesc.trim()) e.category = "Describe the job type";
+    setErrs(e);
+    if (Object.keys(e).length) { toast.error(Object.values(e)[0]!); return; }
+    if (cat?.category === OTHER_SLUG) reportOtherDescription(otherDesc);
+    setStep(2);
+  };
+  const submit = async ({ postType, hideSalary }: { postType: PostType; hideSalary: boolean }): Promise<CheckoutResult | null> => {
+    const e = validateJobForm(form(), postType);
+    if (Object.keys(e).length) { toast.error(Object.values(e)[0]!); return null; }
+    const values = {
+      company_id: company.id, title: d.title, description: composeDescription(d),
+      category_slug: cat!.category, subcategory_slug: cat!.sub ?? null,
+      employment_type: EMPLOYMENT[d.job_type]!, work_arrangement: ARRANGEMENT[d.work_mode] ?? "on_site",
+      ...locationFields(d.location),
+      salary_min: d.min ? +d.min : null, salary_max: d.max ? +d.max : null, salary_period: d.min || d.max ? ("year" as const) : null,
+      hide_salary: hideSalary, post_type: postType,
+    };
+    const blockedMsg = "You already have an open free post. Close it or choose Standard.";
+    try {
+      if (postType !== "free") {
+        await createJob(values);
+        return { title: "Saved as draft", text: PAID_DRAFT };
+      }
+      if (freeBlocked) {
+        await createJob(values, { asDraft: true });
+        toast.message(blockedMsg);
+        return { title: "Saved as draft", text: `${blockedMsg} Your post was saved as a draft.` };
+      }
+      try {
+        await createJob(values);
+      } catch (err) {
+        if (!(err instanceof DbFriendlyError) || err.message !== blockedMsg) throw err;
+        await createJob(values, { asDraft: true });
+        return { title: "Saved as draft", text: `${blockedMsg} Your post was saved as a draft.` };
+      }
+      return { title: SUBMITTED_FOR_REVIEW, text: "We'll check your post and put it live soon. It stays up for 30 days once approved." };
+    } catch (err) {
+      toast.error(friendlyError(err));
+      return null;
+    } finally {
+      void qc.invalidateQueries({ queryKey: ["employer"] });
+    }
+  };
   const [hiringFor, setHiringFor] = useState("");
   const [confidential, setConfidential] = useState(false);
   const clientName = account.type === "agency" ? (confidential ? "Confidential client" : account.clients.find((c) => c.id === hiringFor)?.name ?? currentEmployer.company_name) : currentEmployer.company_name;
@@ -129,7 +185,7 @@ function NewJob() {
           <p className="flex items-center gap-2 rounded-lg bg-primary/5 px-3 py-2 text-sm text-ink"><Sparkles className="size-4 text-primary" />Generated from your description. Edit anything below.</p>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Job title" className="sm:col-span-2">
-              <Input value={d.title} maxLength={120} onChange={(e) => set("title")(e.target.value)} />
+              <Input value={d.title} maxLength={120} onChange={(e) => set("title")(e.target.value)} />{errs.title ? <Err>{errs.title}</Err> : null}
               {rawTitle && rawTitle.trim().toLowerCase() !== d.title.toLowerCase() ? <span className="text-xs text-muted-foreground">AI suggested a professional, gender-neutral title. You can edit it.</span> : null}
             </Field>
             {account.type === "agency" ? (
@@ -166,19 +222,19 @@ function NewJob() {
             {cat?.category === OTHER_SLUG ? (
               <Field label="Describe the job type" className="sm:col-span-2"><Input value={otherDesc} maxLength={80} placeholder="e.g. Sukkah builder" onChange={(e) => setOtherDesc(e.target.value)} /></Field>
             ) : null}
-            <LocationField value={d.location} onChange={set("location")} />
+            <div><LocationField value={d.location} onChange={set("location")} />{errs.location ? <Err>{errs.location}</Err> : null}</div>
             <Field label="Salary min ($/yr)"><Input inputMode="numeric" className="nums" value={d.min} onChange={(e) => set("min")(e.target.value.replace(/\D/g, ""))} /></Field>
-            <Field label="Salary max ($/yr)"><Input inputMode="numeric" className="nums" value={d.max} onChange={(e) => set("max")(e.target.value.replace(/\D/g, ""))} /></Field>
+            <Field label="Salary max ($/yr)"><Input inputMode="numeric" className="nums" value={d.max} onChange={(e) => set("max")(e.target.value.replace(/\D/g, ""))} />{errs.max ? <Err>{errs.max}</Err> : null}</Field>
             <Field label="Employment type"><Pick value={d.job_type} options={["Full-time", "Part-time", "Temporary", "Contract", "Internship"]} onChange={set("job_type")} /></Field>
             <Field label="Work arrangement"><Pick value={d.work_mode} options={["On-site", "Hybrid", "Remote"]} onChange={set("work_mode")} /></Field>
           </div>
-          <Field label="Description"><Textarea rows={4} maxLength={3000} value={d.description} onChange={(e) => set("description")(e.target.value)} /></Field>
+          <Field label="Description"><Textarea rows={4} maxLength={3000} value={d.description} onChange={(e) => set("description")(e.target.value)} />{errs.description ? <Err>{errs.description}</Err> : null}</Field>
           <Field label="Responsibilities (one per line)"><Textarea rows={4} value={d.responsibilities} onChange={(e) => set("responsibilities")(e.target.value)} /></Field>
           <Field label="Requirements (one per line)"><Textarea rows={4} value={d.requirements} onChange={(e) => set("requirements")(e.target.value)} /></Field>
           <Field label="Benefits (one per line)"><Textarea rows={4} value={d.benefits} onChange={(e) => set("benefits")(e.target.value)} /></Field>
           <div className="flex justify-between">
             <Button variant="outline" onClick={() => setStep(0)}>Back</Button>
-            <Button disabled={!cat || (cat.category === OTHER_SLUG && !otherDesc.trim())} onClick={() => { if (cat?.category === OTHER_SLUG) reportOtherDescription(otherDesc); setStep(2); }}>Preview job</Button>
+            <Button disabled={!cat} onClick={toPreview}>Preview job</Button>
           </div>
         </section>
       ) : null}
@@ -215,14 +271,19 @@ function NewJob() {
       {step === 3 ? (
         <PostingCheckout
           hasSalary={!!d.min && !!d.max}
+          freeBlocked={freeBlocked}
+          onSubmit={submit}
           onBack={() => setStep(2)}
-          onDone={(msg) => { toast.success(msg); void navigate({ to: "/employer/jobs" }); }}
+          onDone={() => void navigate({ to: "/employer/jobs" })}
         />
       ) : null}
     </div>
   );
 }
 
+function Err({ children }: { children: ReactNode }) {
+  return <span role="alert" className="block text-xs text-destructive">{children}</span>;
+}
 function Field({ label, children, className }: { label: string; children: ReactNode; className?: string | undefined }) {
   return <div className={cn("space-y-1.5", className)}><Label className="text-sm font-medium text-ink">{label}</Label>{children}</div>;
 }
