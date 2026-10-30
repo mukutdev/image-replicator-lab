@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-10-30 (Security follow-ups)
+- Public job and company pages request only the approved columns (never owner_id or created_by).
+- Resume links now last 60 seconds, made fresh on each "Open resume".
+- Admin user lists: Active/Suspended filter and search cover every page; no 500 cap.
+- Filter counts and employer dashboard numbers no longer stop at 1,000 jobs.
+
 ## 2026-10-30 (Admin on real data)
 - Admin Jobs: real approval queue (Approve, Reject with reason), search/filter all jobs, Sample tag, Close, Delete.
 - Admin Candidates and Employers: real lists, search, details, Suspend / Unsuspend.
