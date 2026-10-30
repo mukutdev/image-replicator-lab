@@ -2,21 +2,23 @@ import { Link } from "@tanstack/react-router";
 import { Check, Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { money, planPrice } from "@/config/plans";
+import { findPlan, money, usePricing } from "@/config/plans";
 
 export function UpgradeDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (v: boolean) => void }) {
+  usePricing();
+  const agency = findPlan("recruiter_agency");
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <span className="mb-2 flex size-10 items-center justify-center rounded-full bg-featured/15 text-ink"><Lock className="size-5" /></span>
-          <DialogTitle>Start a monthly plan to contact</DialogTitle>
+          <DialogTitle>Upgrade to {agency.name} to contact</DialogTitle>
           <DialogDescription>
-            Job packs don't include contacting candidates. Single Job Daily (from {money(planPrice("single_daily", "auto"))}/month) and the Recruiter plan (from {money(planPrice("recruiter", "auto"))}/month) do.
+            Searching and contacting candidates is included only with {agency.name} ({money(agency.price)}/month).
           </DialogDescription>
         </DialogHeader>
         <ul className="space-y-2 text-sm text-foreground">
-          {["Search candidates", "Contact candidates directly", "New job posts every day"].map((f) => (
+          {["Search candidates", "Contact candidates directly", "Priority placement"].map((f) => (
             <li key={f} className="flex items-center gap-2"><Check className="size-4 text-primary" />{f}</li>
           ))}
         </ul>

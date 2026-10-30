@@ -1,13 +1,16 @@
 import { useSyncExternalStore } from "react";
-import { addDays, findPack, findPlan, PERIOD_DAYS, type Billing, type MonthlyPlanId } from "@/config/plans";
+import { addDays, findPlan, PERIOD_DAYS, PRICING, type MonthlyPlanId, type PostTier } from "@/config/plans";
 
 /** Mock employer account (in memory; employer type is remembered in the browser). */
 export type EmployerType = "company" | "agency";
 export interface Client { id: string; name: string; logo: string; location: string }
 export interface Account {
   type: EmployerType;
+  /** 3-post pack credits (usable on Standard posts). */
   credits: number;
-  plan: { id: MonthlyPlanId; billing: Billing; renews: Date; postsToday: number } | null;
+  /** Active free posts (max 1). */
+  freeActive: number;
+  plan: { id: MonthlyPlanId; renews: Date; activePosts: number; interviewsUsed: number } | null;
   clients: Client[];
 }
 
@@ -15,6 +18,7 @@ const TYPE_KEY = "ja_employer_type";
 const initial: Account = {
   type: "company",
   credits: 2,
+  freeActive: 0,
   plan: null,
   clients: [
     { id: "cl1", name: "Monsey Kosher Market", logo: "", location: "Monsey, NY" },
@@ -45,22 +49,35 @@ export function setEmployerType(type: EmployerType) {
   if (typeof window !== "undefined") window.localStorage.setItem(TYPE_KEY, type);
   set({ type });
 }
-export function buyPack(id: string) { const p = findPack(id); if (p) set({ credits: state.credits + p.posts }); }
-export function startPlan(id: MonthlyPlanId, billing: Billing) {
-  set({ plan: { id, billing, renews: addDays(new Date(), PERIOD_DAYS), postsToday: 0 } });
+export function buyPack() { set({ credits: state.credits + PRICING.pack.posts }); }
+export function startPlan(id: MonthlyPlanId) {
+  set({ plan: { id, renews: addDays(new Date(), PERIOD_DAYS), activePosts: 0, interviewsUsed: 12 } });
 }
 export function cancelPlan() { set({ plan: null }); }
 
-/** Posts left right now: plan posts today first, then pack credits. */
-export function postsLeftToday(a: Account) { return a.plan ? Math.max(0, findPlan(a.plan.id).postsPerDay - a.plan.postsToday) : 0; }
-export function canPost(a: Account) { return postsLeftToday(a) > 0 || a.credits > 0; }
+/** Active posts left on the monthly plan (Infinity = unlimited, 0 = no plan). */
+export function planPostsLeft(a: Account) {
+  if (!a.plan) return 0;
+  const max = findPlan(a.plan.id).maxActivePosts;
+  return max == null ? Infinity : Math.max(0, max - a.plan.activePosts);
+}
+export function canUseFree(a: Account) { return a.freeActive < PRICING.maxActiveFreePosts; }
+/** Can post without paying now: a plan slot or a pack credit. */
+export function canPost(a: Account) { return planPostsLeft(a) > 0 || a.credits > 0; }
 
-/** Uses one plan post (if any left today) or one pack credit. Returns what was used. */
+/** Uses a plan slot (if any) or one pack credit. Returns what was used. */
 export function takePost(): "plan" | "credit" | null {
-  if (state.plan && postsLeftToday(state) > 0) { set({ plan: { ...state.plan, postsToday: state.plan.postsToday + 1 } }); return "plan"; }
+  if (state.plan && planPostsLeft(state) > 0) { set({ plan: { ...state.plan, activePosts: state.plan.activePosts + 1 } }); return "plan"; }
   if (state.credits > 0) { set({ credits: state.credits - 1 }); return "credit"; }
   return null;
 }
+/** Publishes a free post. Returns false when the one-active-free-post rule blocks it. */
+export function takeFreePost(): boolean {
+  if (!canUseFree(state)) return false;
+  set({ freeActive: state.freeActive + 1 });
+  return true;
+}
+export const tierPaid = (t: PostTier) => t !== "free";
 
 export function addClient(c: Omit<Client, "id">) { set({ clients: [...state.clients, { ...c, id: `cl${Date.now()}` }] }); }
 export function removeClient(id: string) { set({ clients: state.clients.filter((c) => c.id !== id) }); }

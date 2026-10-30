@@ -8,19 +8,19 @@ import { cn } from "@/lib/utils";
 import { pageHead } from "@/lib/seo";
 import { invoices } from "@/mocks";
 import { AccountSummary } from "@/components/employer/AccountSummary";
-import { BillingToggle, MonthlyCards, PackCards } from "@/components/pricing/PricingCards";
-import { findPack, findPlan, money, type Billing } from "@/config/plans";
+import { MonthlyCards, PackCard } from "@/components/pricing/PricingCards";
+import { findPlan, money, PRICING, usePricing } from "@/config/plans";
 import { buyPack, cancelPlan, startPlan, useAccount } from "@/lib/employer-account";
 
 export const Route = createFileRoute("/employer/billing")({
-  head: () => pageHead("Billing", "Your job pack credits, monthly plan and invoices."),
+  head: () => pageHead("Billing", "Pack credits, your monthly plan and invoices."),
   component: BillingPage,
 });
 
 function BillingPage() {
   const [state, setState] = useState<"normal" | "failed" | "paused">("normal");
-  const [billing, setBilling] = useState<Billing>("auto");
   const a = useAccount();
+  usePricing();
   return (
     <div className="mx-auto max-w-6xl space-y-8">
       <div className="flex flex-wrap items-center gap-2 rounded-lg border border-dashed border-border p-2 text-xs">
@@ -46,25 +46,22 @@ function BillingPage() {
       ) : null}
       <PageHeader
         title="Billing"
-        description="Job pack credits, your monthly plan and invoices."
+        description="Pack credits, your monthly plan and invoices."
         action={<Button variant="outline" onClick={() => toast("Billing portal opens here once payments are connected")}><CreditCard className="size-4" />Manage billing</Button>}
       />
       <AccountSummary compact />
       {a.plan ? <Button variant="outline" onClick={() => { cancelPlan(); toast.success("Monthly plan cancelled"); }}>Cancel monthly plan</Button> : null}
 
       <section className="space-y-4">
-        <h2 className="text-lg font-semibold text-ink">Job packs</h2>
-        <PackCards action={(id) => <Button variant="outline" className="w-full" onClick={() => { buyPack(id); toast.success(`${findPack(id)!.posts} credit(s) added (demo, no charge)`); }}>Buy for {money(findPack(id)!.price)}</Button>} />
+        <h2 className="text-lg font-semibold text-ink">3-post pack</h2>
+        <div className="max-w-sm"><PackCard action={<Button variant="outline" className="w-full" onClick={() => { buyPack(); toast.success(`${PRICING.pack.posts} credits added (demo, no charge)`); }}>Buy for {money(PRICING.pack.price)}</Button>} /></div>
       </section>
       <section className="space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-lg font-semibold text-ink">Monthly plans</h2>
-          <BillingToggle value={billing} onChange={setBilling} />
-        </div>
-        <MonthlyCards billing={billing} selected={a.plan?.id ?? null} action={(id) => (
-          <Button className="w-full" variant={a.plan?.id === id ? "outline" : "default"} disabled={a.plan?.id === id && a.plan.billing === billing}
-            onClick={() => { startPlan(id, billing); toast.success(`${findPlan(id).name} started (demo, no charge)`); }}>
-            {a.plan?.id === id && a.plan.billing === billing ? "Your plan" : `Start ${findPlan(id).name}`}
+        <h2 className="text-lg font-semibold text-ink">Monthly plans</h2>
+        <MonthlyCards selected={a.plan?.id ?? null} action={(id) => (
+          <Button className="w-full" variant={a.plan?.id === id ? "outline" : "default"} disabled={a.plan?.id === id}
+            onClick={() => { startPlan(id); toast.success(`${findPlan(id).name} started (demo, no charge)`); }}>
+            {a.plan?.id === id ? "Your plan" : `Start ${findPlan(id).name}`}
           </Button>
         )} />
       </section>

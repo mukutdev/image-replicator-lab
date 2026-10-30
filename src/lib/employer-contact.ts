@@ -1,8 +1,8 @@
 import { unlocksCandidateSearch } from "@/config/plans";
 import { currentEmployer, type MatchTier, type MatchedCandidate } from "@/mocks";
 
-/** Contact details (last name, phone, email, resume) are hidden unless on a monthly plan. The demo employer uses job packs. */
-export const detailsLocked = !unlocksCandidateSearch("pack");
+/** Contact details (last name, phone, email, resume) are hidden unless on Recruiter Agency. The demo employer has no plan. */
+export const detailsLocked = !unlocksCandidateSearch("none");
 /** Starting a new conversation is blocked once the plan's contact limit is used. */
 export const contactLocked = currentEmployer.contacts_used >= currentEmployer.contacts_limit;
 

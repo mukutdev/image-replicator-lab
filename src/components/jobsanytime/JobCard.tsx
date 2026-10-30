@@ -32,7 +32,7 @@ export function JobCard({ job, match, className, note, hideSave }: JobCardProps)
   return (
     <article
       className={cn(
-        "group relative flex gap-3 rounded-xl border border-border bg-surface p-3.5 transition-all hover:border-primary/30 hover:shadow-card-hover",
+        "group relative flex min-w-0 gap-3 rounded-xl border border-border bg-surface p-3.5 transition-all hover:border-primary/30 hover:shadow-card-hover",
         className,
       )}
     >
@@ -67,7 +67,7 @@ export function JobCard({ job, match, className, note, hideSave }: JobCardProps)
           {" · "}{job.city}, {job.state}
         </p>
         <div className="mt-0.5 flex items-center justify-between gap-2 text-xs text-muted-foreground">
-          <p className="truncate">
+          <p className="min-w-0 truncate">
             {jobTypeLabels[job.job_type]} · {workModeLabels[job.work_mode]} · <span className="nums font-semibold text-ink">{formatSalary(job)}</span>
           </p>
           <span className="shrink-0">{posted}</span>

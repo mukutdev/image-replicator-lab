@@ -211,10 +211,10 @@ export const campaignCandidates: { name: string; title: string; score: number; s
 
 /* ---------- Billing ---------- */
 export const invoices = [
-  { id: "INV-2026-009", date: "Sep 18, 2026", amount: 125, status: "Paid", plan: "Job pack · 2 posts", period: "One-time", regular: 125, saving: 0, card: "4242" },
-  { id: "INV-2026-008", date: "Aug 2, 2026", amount: 75, status: "Paid", plan: "Job pack · 1 post", period: "One-time", regular: 75, saving: 0, card: "4242" },
-  { id: "INV-2026-007", date: "Jul 1, 2026", amount: 299, status: "Paid", plan: "Single Job Daily · Auto-renew", period: "Jul 1 – Jul 30, 2026", regular: 299, saving: 0, card: "4242" },
-  { id: "INV-2026-006", date: "Jun 12, 2026", amount: 225, status: "Paid", plan: "Job pack · 5 posts", period: "One-time", regular: 225, saving: 0, card: "4242" },
+  { id: "INV-2026-009", date: "Sep 18, 2026", amount: 149, status: "Paid", plan: "Featured post", period: "One-time", regular: 149, saving: 0, card: "4242" },
+  { id: "INV-2026-008", date: "Aug 2, 2026", amount: 89, status: "Paid", plan: "Standard post", period: "One-time", regular: 89, saving: 0, card: "4242" },
+  { id: "INV-2026-007", date: "Jul 1, 2026", amount: 199, status: "Paid", plan: "Employer Monthly", period: "Jul 1 – Jul 30, 2026", regular: 199, saving: 0, card: "4242" },
+  { id: "INV-2026-006", date: "Jun 12, 2026", amount: 225, status: "Paid", plan: "3-post pack", period: "One-time", regular: 225, saving: 0, card: "4242" },
 ];
 
 /* ---------- Company profile ---------- */

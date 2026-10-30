@@ -1,14 +1,13 @@
-/** AI prescreening settings — the single source for prices and limits (admin edits a copy in memory). */
+import { PRICING, postProduct, type PostTier } from "@/config/plans";
+
+/** AI prescreening settings (admin edits a copy in memory). Prices and allowances live in config/plans.ts. */
 export const PRESCREEN = {
-  voicePrice: 0.5, // $ per voice interview (per 10 min)
-  videoPrice: 1, // $ per video interview (per 10 min)
   maxQuestions: 5,
   answerSeconds: 120,
   totalMinutes: 10,
   followUps: true,
   followUpsPerQuestion: 1,
   retakes: 1,
-  topUps: [10, 25, 50],
   retentionDays: 90,
 };
 export type PrescreenConfig = typeof PRESCREEN;
@@ -16,16 +15,14 @@ export type PrescreenConfig = typeof PRESCREEN;
 export type PrescreenMode = "off" | "written" | "ai";
 export type MediaMode = "voice" | "video" | "choose";
 
-/** Cost of one interview in dollars, billed per started 10-minute block. */
-export function interviewCost(media: "voice" | "video", minutes: number, cfg: PrescreenConfig = PRESCREEN) {
-  const blocks = Math.max(1, Math.ceil(minutes / 10));
-  return blocks * (media === "voice" ? cfg.voicePrice : cfg.videoPrice);
-}
+/** Interviews included with a post (0 on free posts = written questions only). */
+export const postAllowance = (t: PostTier) => postProduct(t).interviews;
+/** Price of one interview past the allowance. */
+export const overflowPrice = (media: "voice" | "video") => PRICING.overflow[media];
 
-/** New interviews pause when credits can't cover one, or the job's spending limit would be passed. */
-export function canStartInterview(balance: number, spentOnJob: number, limit: number | null, media: "voice" | "video", cfg: PrescreenConfig = PRESCREEN) {
-  const cost = interviewCost(media, cfg.totalMinutes, cfg);
-  if (balance < cost) return false;
-  if (limit != null && spentOnJob + cost > limit) return false;
-  return true;
+/** Inside the allowance: always. Past it: only while the job's spending limit covers one more overflow interview. */
+export function canStartInterview(used: number, allowance: number, overflowSpent: number, limit: number | null, media: "voice" | "video") {
+  if (used < allowance) return true;
+  if (allowance === 0) return false;
+  return limit == null || overflowSpent + overflowPrice(media) <= limit;
 }

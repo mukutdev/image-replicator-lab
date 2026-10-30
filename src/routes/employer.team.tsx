@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { pageHead } from "@/lib/seo";
-import { findPlan, SEATS } from "@/config/plans";
+import { findPlan } from "@/config/plans";
 import { useAccount } from "@/lib/employer-account";
 
 export const Route = createFileRoute("/employer/team")({
@@ -27,8 +27,8 @@ const initial: Member[] = [
 
 function TeamPage() {
   const account = useAccount();
-  const limit = account.plan ? SEATS[account.plan.id] : SEATS.pack;
-  const planName = account.plan ? findPlan(account.plan.id).name : "Job packs";
+  const limit = account.plan?.id === "recruiter_agency" ? 99 : account.plan ? 5 : 2;
+  const planName = account.plan ? findPlan(account.plan.id).name : "Pay per post";
   const [members, setMembers] = useState(initial);
   const [email, setEmail] = useState("");
   const [err, setErr] = useState("");

@@ -15,7 +15,6 @@ import { currentEmployer } from "@/mocks";
 import { CategoryPicker, type CategoryValue } from "@/components/jobsanytime";
 import { categoryLabel, OTHER_SLUG, professionalTitle, suggestCategories } from "@/config/categories";
 import { reportOtherDescription } from "@/lib/category-admin";
-import { FEATURED_BOOST } from "@/config/plans";
 import { useAccount } from "@/lib/employer-account";
 import { PostingCheckout } from "@/components/employer/PostingCheckout";
 import { LocationField } from "@/components/employer/LocationField";
@@ -207,13 +206,6 @@ function NewJob() {
             </div>
           </article>
           <aside className="space-y-4">
-            <div className={cn("rounded-xl border p-5", boost ? "border-featured bg-featured/10" : "border-border bg-surface")}>
-              <Rocket className="size-6 text-featured" />
-              <h3 className="mt-3 font-semibold text-ink">Boost this job</h3>
-              <p className="mt-1 text-sm text-muted-foreground">Featured at the top of search and sent to Strong matches on WhatsApp. Up to 3× more applicants.</p>
-              <p className="nums mt-3 text-lg font-bold text-ink">${FEATURED_BOOST.price} <span className="text-sm font-normal text-muted-foreground">/ {FEATURED_BOOST.days} days</span></p>
-              <Button variant="outline" className="mt-3 w-full" onClick={() => setBoost(!boost)}>{boost ? <><Check className="size-4" />Boost added</> : "Add boost"}</Button>
-            </div>
             <Button size="lg" className="w-full" onClick={() => setStep(3)}>Continue to publish</Button>
             <Button variant="ghost" className="w-full" onClick={() => setStep(1)}>Back to edit</Button>
           </aside>
@@ -222,7 +214,7 @@ function NewJob() {
 
       {step === 3 ? (
         <PostingCheckout
-          boost={boost}
+          hasSalary={!!d.min && !!d.max}
           onBack={() => setStep(2)}
           onDone={(msg) => { toast.success(msg); void navigate({ to: "/employer/jobs" }); }}
         />
