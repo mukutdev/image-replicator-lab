@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-10-30 (Data layer)
+- Added typed data layer in src/lib/db (profiles, companies, jobs, applications, admin, storage)
+- Added friendly database error messages and a reusable Sample tag
+- No page or database changes
+
 ## 2026-10-30 (Sample-data owner rule noted)
 - Sample companies have owner_id = null; a missing owner is normal for is_demo companies
 - Confirmed read-only: 6 sample companies and 20 sample jobs are in the database with is_demo = true
