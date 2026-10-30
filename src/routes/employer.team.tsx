@@ -56,7 +56,7 @@ function TeamPage() {
         {full ? (
           <div className="mt-4 flex flex-col gap-3 rounded-lg border border-primary/40 bg-primary/5 p-4 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-sm text-ink">All seats are used. Start or upgrade a monthly plan to add more team members.</p>
-            <Button asChild size="sm"><Link to="/pricing">See plans</Link></Button>
+            <Button asChild size="sm"><Link to="/employer/billing">See plans</Link></Button>
           </div>
         ) : (
           <div className="mt-4">

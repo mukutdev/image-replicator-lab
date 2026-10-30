@@ -1,7 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { milesBetween } from "@/lib/area";
 import { categoryName, subBySlug } from "@/config/categories";
-import { jobMarket, markets } from "@/mocks/markets";
+import { jobMarket, markets, marketsWithJobs } from "@/mocks/markets";
 import { ChevronLeft, ChevronRight, MapPin, Search, SearchX, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useArea } from "@/lib/area";
@@ -173,13 +173,15 @@ function JobsPage() {
             <div className="hidden h-8 w-px bg-border sm:block" />
             <label className="flex flex-1 items-center gap-2 border-t border-border px-3 py-2.5 sm:border-t-0">
               <MapPin className="size-5 text-muted-foreground" aria-hidden />
-              <input
-                value={loc}
-                onChange={(e) => setLoc(e.target.value)}
-                placeholder="City or state"
+              <select
+                value={filters.locations[0] ?? ""}
+                onChange={(e) => updateFilters({ ...filters, locations: e.target.value ? [e.target.value] : [] })}
                 aria-label="Location"
-                className="w-full bg-transparent text-base text-ink outline-none placeholder:text-muted-foreground"
-              />
+                className="h-8 w-full bg-transparent text-base text-ink outline-none"
+              >
+                <option value="">All locations</option>
+                {marketsWithJobs().map((m) => <option key={m.market.slug} value={m.market.slug}>{m.market.name} ({m.count})</option>)}
+              </select>
             </label>
             <Button type="submit" size="lg" className="h-11 bg-primary px-8 text-primary-foreground hover:bg-primary-hover">
               Search

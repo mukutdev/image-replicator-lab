@@ -20,7 +20,7 @@ export function UpgradeDialog({ open, onOpenChange }: { open: boolean; onOpenCha
             <li key={f} className="flex items-center gap-2"><Check className="size-4 text-primary" />{f}</li>
           ))}
         </ul>
-        <Button asChild className="mt-2 w-full"><Link to="/pricing">See plans</Link></Button>
+        <Button asChild className="mt-2 w-full"><Link to="/employer/billing">See plans</Link></Button>
       </DialogContent>
     </Dialog>
   );

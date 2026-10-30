@@ -1,8 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { Check } from "lucide-react";
 import { PublicLayout } from "@/components/layout/PublicLayout";
-import { PageHeader, StatTile } from "@/components/jobsanytime";
+import { PageHeader } from "@/components/jobsanytime";
 import { Button } from "@/components/ui/button";
-import { PricingSections } from "@/components/pricing/PricingSections";
 
 export const Route = createFileRoute("/employers")({
   head: () => ({
@@ -10,17 +10,25 @@ export const Route = createFileRoute("/employers")({
       { title: "For employers — JobsAnytime" },
       {
         name: "description",
-        content: "Post a role and get ranked candidate matches with the reasoning behind every tier.",
+        content: "Post your job free and get ranked candidate matches with the reasoning behind every tier.",
       },
       { property: "og:title", content: "For employers — JobsAnytime" },
       {
         property: "og:description",
-        content: "Hire faster across Jewish communities nationwide with explained candidate matches.",
+        content: "Hire in Jewish communities with explained candidate matches. Post your job free.",
       },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: EmployersPage,
 });
+
+const points = [
+  "Every candidate arrives with a Strong, Good or Potential match and the reasons why.",
+  "Reach job seekers in our WhatsApp groups and on the site.",
+  "Active in NY & NJ communities now, expanding.",
+];
 
 function EmployersPage() {
   return (
@@ -28,26 +36,31 @@ function EmployersPage() {
       <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
         <PageHeader
           eyebrow="For employers"
-          title="Hire across Jewish communities nationwide with explained matches"
-          description="Every candidate arrives with a match tier and the reasons behind it, so your team spends time on the right conversations."
+          title="Hire across Jewish communities with explained matches"
+          description="Serving Jewish communities across America, and growing. Your team spends time on the right conversations."
           action={
             <Button asChild className="bg-primary text-primary-foreground hover:bg-primary-hover">
-              <Link to="/employer/jobs/new">Post a Job</Link>
+              <Link to="/employer/jobs/new">Post your job free</Link>
             </Button>
           }
         />
 
-        <div className="mt-8 grid gap-4 sm:grid-cols-3">
-          <StatTile label="Average time to first match" value="4 hrs" />
-          <StatTile label="Active candidates" value="2,400" hint="NY and NJ" />
-          <StatTile label="Employers hiring" value="380" />
-        </div>
+        <ul className="mt-8 grid gap-3 sm:grid-cols-3">
+          {points.map((p) => (
+            <li key={p} className="flex gap-2 rounded-xl border border-border bg-surface p-4 text-sm text-foreground">
+              <Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
+              {p}
+            </li>
+          ))}
+        </ul>
 
-        <div className="mt-12 flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="text-xl font-bold text-ink">Pricing</h2>
-          <Link to="/pricing" className="text-sm font-semibold text-primary hover:underline">Full pricing and FAQ</Link>
+        <div className="mt-10 rounded-xl border border-border bg-surface p-6 text-center">
+          <h2 className="text-xl font-bold text-ink">Ready to hire?</h2>
+          <p className="mt-1 text-sm text-muted-foreground">Create your job post in a few minutes.</p>
+          <Button asChild size="lg" className="mt-4">
+            <Link to="/employer/jobs/new">Post your job free</Link>
+          </Button>
         </div>
-        <div className="mt-4"><PricingSections /></div>
       </div>
     </PublicLayout>
   );

@@ -7,7 +7,7 @@ import { initialsOf } from "@/components/jobsanytime/PoolCandidateCard";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { detailsLocked, displayName } from "@/lib/employer-contact";
+import { byTier, detailsLocked, displayName } from "@/lib/employer-contact";
 import { candidatePool, type EmployerJob, type PoolCandidate } from "@/mocks";
 
 export const applicantStatuses = ["New", "Reviewed", "Shortlisted", "Interview", "Hired", "Not a fit"] as const;
@@ -16,7 +16,7 @@ type AppStatus = (typeof applicantStatuses)[number];
 function applicantsFor(job: EmployerJob): PoolCandidate[] {
   const own = candidatePool.filter((c) => c.job_id === job.id);
   const list = own.length ? own : candidatePool;
-  return list.slice(0, Math.min(job.applications, 12));
+  return list.slice(0, Math.min(job.applications, 12)).sort(byTier);
 }
 
 export function ApplicantsSheet({ job, onClose }: { job: EmployerJob | null; onClose: () => void }) {
@@ -45,6 +45,7 @@ export function ApplicantsSheet({ job, onClose }: { job: EmployerJob | null; onC
                       <span className="min-w-0">
                         <span className="block truncate font-semibold text-ink hover:text-primary">{displayName(c.name, detailsLocked)}</span>
                         <span className="block truncate text-xs text-muted-foreground">{c.current_title}</span>
+                        {c.reasons[0] ? <span className="block truncate text-xs text-foreground">{c.reasons[0]}</span> : null}
                         <span className="mt-1 flex flex-wrap items-center gap-2"><MatchBadge tier={c.tier} className="whitespace-nowrap" /><span className="nums text-xs text-muted-foreground">Applied Sep {24 - (i % 10)}</span></span>
                       </span>
                     </button>
