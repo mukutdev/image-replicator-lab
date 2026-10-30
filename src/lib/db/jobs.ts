@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import { DbFriendlyError, JOB_HAS_APPLICANTS, unwrap } from "./errors";
-import { pageRange, type JobStatus } from "./types";
+import { compact, pageRange, type Insert, type JobStatus } from "./types";
 
 const LIST_COLS =
   "id, slug, title, category_slug, subcategory_slug, employment_type, work_arrangement, city, state, market_slug, salary_min, salary_max, salary_period, hide_salary, post_type, status, published_at, expires_at, is_demo, company:companies(id, name, slug, logo_url, is_demo)";
@@ -80,7 +80,7 @@ export const jobSchema = jobBase.refine((v) => v.salary_min == null || v.salary_
 export async function createJob(input: z.input<typeof jobSchema>) {
   const v = jobSchema.parse(input);
   const status: JobStatus = v.post_type === "free" ? "pending_approval" : "draft";
-  return unwrap(await supabase.from("jobs").insert({ ...v, status }).select("id, slug, status").single());
+  return unwrap(await supabase.from("jobs").insert({ ...compact(v), status } as Insert<"jobs">).select("id, slug, status").single());
 }
 
 export type JobEdit = Partial<Omit<z.input<typeof jobSchema>, "company_id">>;
@@ -89,8 +89,8 @@ export type JobEdit = Partial<Omit<z.input<typeof jobSchema>, "company_id">>;
 export async function updateJob(id: string, input: JobEdit) {
   const v = jobBase.omit({ company_id: true }).partial().parse(input);
   const before = unwrap(await supabase.from("jobs").select("status").eq("id", id).single());
-  const after = unwrap(await supabase.from("jobs").update(v).eq("id", id).select("id, status").single());
-  return { ...after, requeued: before.status !== "pending_approval" && after.status === "pending_approval" };
+  const after = unwrap(await supabase.from("jobs").update(compact(v)).eq("id", id).select("id, status").single());
+  return { ...after!, requeued: before?.status !== "pending_approval" && after?.status === "pending_approval" };
 }
 
 /** Allowed employer moves: active→paused, paused→active, any→closed, pending_approval→draft. */

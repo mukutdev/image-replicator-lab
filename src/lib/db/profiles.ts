@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import { unwrap } from "./errors";
-import type { AppRole } from "./types";
+import { compact, type AppRole } from "./types";
 
 export async function getMyProfile() {
   const { data: u } = await supabase.auth.getUser();
@@ -21,7 +21,7 @@ export async function updateMyProfile(input: z.infer<typeof profileUpdateSchema>
   const values = profileUpdateSchema.parse(input);
   const { data: u } = await supabase.auth.getUser();
   if (!u.user) throw new Error("Please sign in to continue.");
-  return unwrap(await supabase.from("profiles").update(values).eq("id", u.user.id).select("id").single());
+  return unwrap(await supabase.from("profiles").update(compact(values)).eq("id", u.user.id).select("id").single());
 }
 
 /** Roles always come from the database, never local state. */
@@ -66,6 +66,6 @@ export async function upsertMyCandidateProfile(input: z.infer<typeof candidatePr
   const { data: u } = await supabase.auth.getUser();
   if (!u.user) throw new Error("Please sign in to continue.");
   return unwrap(
-    await supabase.from("candidate_profiles").upsert({ ...values, user_id: u.user.id }).select("user_id").single(),
+    await supabase.from("candidate_profiles").upsert({ ...compact(values), user_id: u.user.id }).select("user_id").single(),
   );
 }

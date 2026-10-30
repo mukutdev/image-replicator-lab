@@ -16,6 +16,11 @@ export type SalaryPeriod = E["salary_period"];
 export type PostType = E["post_type"];
 export type AccountType = E["account_type"];
 
+/** Drops undefined keys (exactOptionalPropertyTypes-safe). */
+export function compact<T extends Record<string, unknown>>(o: T): { [K in keyof T]?: Exclude<T[K], undefined> } {
+  return Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined)) as never;
+}
+
 export const PAGE_SIZE = 20;
 export function pageRange(page: number) {
   const p = Math.max(1, Math.floor(page || 1));

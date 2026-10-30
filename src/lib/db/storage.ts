@@ -22,7 +22,7 @@ export async function uploadResume(file: File): Promise<string> {
 
 /** 10-minute link for employers to view a resume. */
 export async function resumeSignedUrl(path: string): Promise<string> {
-  return unwrap(await supabase.storage.from("resumes").createSignedUrl(path, 600)).signedUrl;
+  return unwrap(await supabase.storage.from("resumes").createSignedUrl(path, 600))!.signedUrl;
 }
 
 /** Uploads to public `logos` at `${companyId}/${file}` and returns the public URL for companies.logo_url. */

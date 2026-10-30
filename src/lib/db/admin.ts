@@ -13,7 +13,7 @@ export async function rejectJob(jobId: string, why: string) {
   unwrap(await supabase.rpc("admin_reject_job", { _job_id: uuid.parse(jobId), _reason: reason.parse(why) }));
 }
 export async function closeJob(jobId: string, why?: string) {
-  unwrap(await supabase.rpc("admin_close_job", { _job_id: uuid.parse(jobId), _reason: why?.trim().slice(0, 500) || undefined }));
+  unwrap(await supabase.rpc("admin_close_job", { _job_id: uuid.parse(jobId), ...(why?.trim() ? { _reason: why.trim().slice(0, 500) } : {}) }));
 }
 export async function setSuspended(userId: string, suspended: boolean) {
   unwrap(await supabase.rpc("admin_set_suspended", { _user_id: uuid.parse(userId), _suspended: suspended }));

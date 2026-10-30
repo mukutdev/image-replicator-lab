@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import { unwrap } from "./errors";
+import { compact, type Insert } from "./types";
 
 const PUBLIC_COLS = "id, name, slug, account_type, logo_url, about, website, city, state, is_demo";
 
@@ -35,13 +36,13 @@ export async function createMyCompany(input: z.input<typeof companySchema>) {
   const { data: u } = await supabase.auth.getUser();
   if (!u.user) throw new Error("Please sign in to continue.");
   return unwrap(
-    await supabase.from("companies").insert({ ...values, website: values.website || null, owner_id: u.user.id }).select(PUBLIC_COLS).single(),
+    await supabase.from("companies").insert({ ...compact(values), website: values.website || null, owner_id: u.user.id } as Insert<"companies">).select(PUBLIC_COLS).single(),
   );
 }
 
 export async function updateCompany(id: string, input: Partial<z.input<typeof companySchema>>) {
   const values = companySchema.partial().parse(input);
   return unwrap(
-    await supabase.from("companies").update({ ...values, website: values.website || null }).eq("id", id).select(PUBLIC_COLS).single(),
+    await supabase.from("companies").update(compact({ ...values, website: values.website === undefined ? undefined : values.website || null })).eq("id", id).select(PUBLIC_COLS).single(),
   );
 }

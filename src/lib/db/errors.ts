@@ -33,7 +33,7 @@ export const CHANGES_SENT_FOR_REVIEW = "Changes sent for review.";
 export const SAMPLE_JOB_NO_APPLY = "This is a sample job and can't receive applications.";
 
 export class DbFriendlyError extends Error {
-  constructor(message: string, public readonly cause?: unknown) {
+  constructor(message: string, public override readonly cause?: unknown) {
     super(message);
     this.name = "DbFriendlyError";
   }
