@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-10-30 (Hero image swap)
+- Home hero now uses the transparent cutout graphic (man, laptop, WhatsApp cards) over the page background
+- Old framed photo removed from the hero; blends cleanly on desktop and phone
+
 ## 2026-10-30 (Oct 24 price ladder)
 - New prices: Free post, Standard $89, Featured $149, 3-post pack $225; Employer Monthly $199, Recruiter Pro $399, Recruiter Agency $799
 - Old packs, Single Job Daily, Recruiter plan and interview top-ups removed; add-ons $60 / $35

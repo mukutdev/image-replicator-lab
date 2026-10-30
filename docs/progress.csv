@@ -1,5 +1,5 @@
 ID,Area,Feature,Route,Status,Last updated,Notes
-P-001,Public site,Home page,/,Static UI,2026-10-30,"Oct 24 review: new headline, honest numbers, testimonials removed, tighter sections"
+P-001,Public site,Home page,/,Static UI,2026-10-30,"Oct 24 review: new headline, honest numbers, testimonials removed, tighter sections; hero now a transparent cutout graphic"
 P-002,Public site,Job search,/jobs,Functional,2026-10-30,"Location dropdown at top; sidebar shows areas with jobs, top 6 + Show more"," filters; nationwide title and description"""
 P-003,Public site,Job detail,/jobs/$slug,Static UI,2026-10-11,"One-tap apply modal, Applied state, sign-in prompt"
 P-004,Public site,Jobs by location,/jobs/location/$slug,Static UI,2026-10-11,Jobs filtered by market

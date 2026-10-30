@@ -18,7 +18,7 @@ import { PublicLayout } from "@/components/layout/PublicLayout";
 import { Button } from "@/components/ui/button";
 import { CompanyLogo, JobCard, MatchBadge } from "@/components/jobsanytime";
 import { jobs } from "@/mocks";
-import heroHome from "@/assets/hero-home.jpg.asset.json";
+import heroHome from "@/assets/hero-home.png.asset.json";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -122,13 +122,13 @@ function Home() {
             </p>
           </div>
 
-          <div className="relative mx-auto w-full">
+          <div className="relative mx-auto w-full max-w-xl">
             <img
               src={heroHome.url}
               alt="Job seeker with a laptop and a thumbs up, beside WhatsApp job alert cards"
-              width={1600}
-              height={1066}
-              className="relative w-full rounded-2xl object-cover shadow-card-hover"
+              width={612}
+              height={408}
+              className="relative w-full object-contain drop-shadow-2xl"
             />
           </div>
         </div>
