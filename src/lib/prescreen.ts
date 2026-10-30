@@ -1,12 +1,15 @@
 import { useSyncExternalStore } from "react";
 import { PRESCREEN, type MediaMode, type PrescreenMode } from "@/config/prescreen";
+import type { PostTier } from "@/config/plans";
 
 export type Level = "Strong" | "Good" | "Potential";
 export type Evidence = "Strong" | "Partial" | "Not shown";
 export interface Question { id: string; text: string; dealbreaker?: boolean }
 export interface JobPrescreen {
   mode: PrescreenMode; media: MediaMode; required: boolean; followUps: boolean;
-  questions: Question[]; spendLimit: number | null; spent: number;
+  questions: Question[]; spendLimit: number | null;
+  /** Interviews used so far on this post, and overflow $ spent past the allowance. */
+  used: number; spent: number;
 }
 export interface InterviewAnswer { question: string; answer: string; followUp: string; followUpAnswer: string }
 export interface Interview {
@@ -50,18 +53,18 @@ let interviews: Interview[] = [
   mk("iv4", "Yael C.", "Potential", "voice", ["Not shown", "Partial", "Partial", "Not shown"], "Interested and available, but little direct sales experience."),
 ];
 let jobs: Record<string, JobPrescreen> = {};
-let balance = 18.5;
 export const defaultPrescreen = (title = "Showroom Salesperson"): JobPrescreen => ({
-  mode: "ai", media: "choose", required: false, followUps: PRESCREEN.followUps, questions: suggestQuestions(title).slice(0, 3), spendLimit: 25, spent: 4.5,
+  mode: "ai", media: "choose", required: false, followUps: PRESCREEN.followUps, questions: suggestQuestions(title).slice(0, 3), spendLimit: 25, used: 12, spent: 0,
 });
 const subs = new Set<() => void>();
-const emit = () => { snap = { interviews, jobs, balance }; subs.forEach((f) => f()); };
-let snap = { interviews, jobs, balance };
+const emit = () => { snap = { interviews, jobs }; subs.forEach((f) => f()); };
+let snap = { interviews, jobs };
 const sub = (f: () => void) => { subs.add(f); return () => subs.delete(f); };
 export const usePrescreen = () => useSyncExternalStore(sub, () => snap, () => snap);
 export const getJobPrescreen = (id: string, title?: string) => jobs[id] ?? defaultPrescreen(title);
 export function saveJobPrescreen(id: string, p: JobPrescreen) { jobs = { ...jobs, [id]: p }; emit(); }
-export function topUp(amount: number) { balance += amount; emit(); }
+/** Mock: which post type each sample job was published as. */
+export const jobTier = (id: string): PostTier => (id === "ej_03" ? "free" : id === "ej_02" ? "featured" : "standard");
 export function addInterview(iv: Interview) { interviews = [iv, ...interviews]; emit(); }
 
 export const levelClass: Record<Level, string> = {

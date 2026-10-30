@@ -12,8 +12,9 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
 import { pageHead } from "@/lib/seo";
 import { employerJobs } from "@/mocks";
-import { PRESCREEN, canStartInterview, type MediaMode, type PrescreenMode } from "@/config/prescreen";
-import { getJobPrescreen, saveJobPrescreen, suggestQuestions, topUp, usePrescreen, levelClass, type Evidence, type Interview, type JobPrescreen } from "@/lib/prescreen";
+import { PRESCREEN, canStartInterview, overflowPrice, postAllowance, type MediaMode, type PrescreenMode } from "@/config/prescreen";
+import { money, usePricing } from "@/config/plans";
+import { getJobPrescreen, jobTier, saveJobPrescreen, suggestQuestions, usePrescreen, levelClass, type Evidence, type Interview, type JobPrescreen } from "@/lib/prescreen";
 
 export const Route = createFileRoute("/employer/prescreening/$jobId")({
   validateSearch: (s: { tab?: unknown; candidate?: unknown }): { tab?: string; candidate?: string } => ({
@@ -44,10 +45,14 @@ function PrescreeningPage() {
 }
 
 function Setup({ jobId, title }: { jobId: string; title: string }) {
-  const { balance } = usePrescreen();
-  const [p, setP] = useState<JobPrescreen>(() => getJobPrescreen(jobId, title));
+  usePricing();
+  const tier = jobTier(jobId);
+  const allowance = postAllowance(tier);
+  const free = allowance === 0;
+  const [p, setP] = useState<JobPrescreen>(() => { const x = getJobPrescreen(jobId, title); return free && x.mode === "ai" ? { ...x, mode: "written" } : x; });
   const set = (patch: Partial<JobPrescreen>) => setP({ ...p, ...patch });
-  const paused = p.mode === "ai" && !canStartInterview(balance, p.spent, p.spendLimit, p.media === "voice" ? "voice" : "video");
+  const over = p.used >= allowance;
+  const paused = p.mode === "ai" && !canStartInterview(p.used, allowance, p.spent, p.spendLimit, p.media === "voice" ? "voice" : "video");
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
       <section className="min-w-0 space-y-6 rounded-xl border border-border bg-surface p-5 sm:p-6">
@@ -55,9 +60,15 @@ function Setup({ jobId, title }: { jobId: string; title: string }) {
           <Label>Prescreening</Label>
           <div className="grid gap-2 sm:grid-cols-3">
             {([["off", "Off", "No questions"], ["written", "Written questions", "Free"], ["ai", "AI interview", "Voice or video"]] as [PrescreenMode, string, string][]).map(([v, l, d]) => (
-              <button key={v} type="button" aria-pressed={p.mode === v} className={opt(p.mode === v)} onClick={() => set({ mode: v })}><span className="block font-semibold">{l}</span><span className="text-xs text-muted-foreground">{d}</span></button>
+              <button key={v} type="button" aria-pressed={p.mode === v} disabled={free && v === "ai"} className={cn(opt(p.mode === v), "disabled:opacity-50")} onClick={() => set({ mode: v })}><span className="block font-semibold">{l}</span><span className="text-xs text-muted-foreground">{d}</span></button>
             ))}
           </div>
+          {free ? (
+            <div className="rounded-lg border border-featured bg-featured/10 p-3 text-sm text-ink">
+              Free posts include written questions only. Upgrade to a Standard post to add voice or video interviews.
+              <Button asChild size="sm" variant="outline" className="mt-2 block w-fit"><Link to="/employer/billing">Upgrade</Link></Button>
+            </div>
+          ) : null}
         </div>
 
         {p.mode !== "off" ? (
@@ -116,16 +127,17 @@ function Setup({ jobId, title }: { jobId: string; title: string }) {
 
       {p.mode === "ai" ? (
         <aside className="space-y-4 rounded-xl border border-border bg-surface p-5">
-          <div className="flex items-center gap-2"><Wallet className="size-5 text-primary" /><h2 className="font-semibold text-ink">Interview credits</h2></div>
-          <p className="nums text-2xl font-bold text-ink">${balance.toFixed(2)}</p>
-          <p className="text-xs text-muted-foreground"><Mic className="inline size-3.5" /> Voice ${PRESCREEN.voicePrice.toFixed(2)} · <Video className="inline size-3.5" /> Video ${PRESCREEN.videoPrice.toFixed(2)} per interview (per 10 min)</p>
-          <div className="grid grid-cols-3 gap-2">{PRESCREEN.topUps.map((a) => <Button key={a} variant="outline" size="sm" onClick={() => { topUp(a); toast.success(`Added $${a} (demo)`); }}>+${a}</Button>)}</div>
+          <div className="flex items-center gap-2"><Wallet className="size-5 text-primary" /><h2 className="font-semibold text-ink">Interviews included</h2></div>
+          <p className="nums text-2xl font-bold text-ink">{p.used} of {allowance} used</p>
+          <div className="h-2 overflow-hidden rounded-full bg-muted"><div className="h-full bg-primary" style={{ width: `${Math.min(100, (p.used / Math.max(1, allowance)) * 100)}%` }} /></div>
+          <p className="text-xs text-muted-foreground">Past the allowance: <Mic className="inline size-3.5" /> Voice {money(overflowPrice("voice"))} · <Video className="inline size-3.5" /> Video {money(overflowPrice("video"))} per interview</p>
           <div className="space-y-1.5">
-            <Label htmlFor="limit">Spending limit for this job ($)</Label>
+            <Label htmlFor="limit">Spending limit past the allowance ($)</Label>
             <Input id="limit" inputMode="decimal" value={p.spendLimit ?? ""} placeholder="No limit" onChange={(e) => { const v = e.target.value.replace(/[^\d.]/g, ""); set({ spendLimit: v ? Number(v) : null }); }} />
-            <p className="nums text-xs text-muted-foreground">${p.spent.toFixed(2)} spent on this job</p>
+            <p className="nums text-xs text-muted-foreground">{money(p.spent)} spent past the allowance</p>
           </div>
-          {paused ? <p className="rounded-lg bg-destructive/10 p-3 text-xs text-destructive">New interviews are paused: not enough credits or the spending limit is reached.</p> : <p className="text-xs text-muted-foreground">When credits run out, new interviews pause.</p>}
+          <Button variant="outline" size="sm" onClick={() => set({ used: allowance })}>Demo: use up the allowance</Button>
+          {paused ? <p className="rounded-lg bg-destructive/10 p-3 text-xs text-destructive">New interviews are paused: the spending limit is reached.</p> : over ? <p className="text-xs text-ink">Allowance used. New interviews are charged at the overflow price until your spending limit.</p> : <p className="text-xs text-muted-foreground">After the allowance, interviews are charged at the overflow price.</p>}
         </aside>
       ) : null}
     </div>
