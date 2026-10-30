@@ -1,89 +1,127 @@
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Trash2, Copy, MoreHorizontal, Pause, Pencil, Play, Plus, Mic, Rocket, Sparkles, Star, XCircle } from "lucide-react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { MoreHorizontal, Pause, Pencil, Play, Plus, Send, Sparkles, Star, Trash2, XCircle } from "lucide-react";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/jobsanytime";
+import { SampleTag } from "@/components/jobsanytime/SampleTag";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
+import { TableSkeleton } from "@/components/motion/Skeletons";
 import { cn } from "@/lib/utils";
 import { pageHead } from "@/lib/seo";
-import { employerJobs, type EmployerJob, type EmployerJobStatus } from "@/mocks";
-import { addDays, fmtDate, PERIOD_DAYS } from "@/config/plans";
-import { canPost, planPostsLeft, takePost, useAccount } from "@/lib/employer-account";
+import { fmtDate } from "@/config/plans";
 import { AccountSummary } from "@/components/employer/AccountSummary";
-import { AlertTriangle, RefreshCw } from "lucide-react";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { ApplicantsSheet } from "@/components/employer/ApplicantsSheet";
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
+import { JobApplicantsSheet } from "@/components/employer/JobApplicantsSheet";
+import { EditJobDialog } from "@/components/employer/EditJobDialog";
+import { AlertTriangle } from "lucide-react";
+import { deleteJob, listCompanyJobs, setJobStatus, submitFreeJob, type EmployerStatusMove } from "@/lib/db/jobs";
+import { DbFriendlyError, friendlyError, JOB_HAS_APPLICANTS } from "@/lib/db/errors";
+import { PAGE_SIZE, type JobStatus } from "@/lib/db/types";
+import { EMPLOYMENT, JOB_STATUS_LABEL, labelOf } from "@/lib/employer-jobs";
 
 export const Route = createFileRoute("/employer/jobs/")({
-  head: () => pageHead("Your jobs", "Manage your job posts, applications and AI matches."),
+  head: () => pageHead("Your jobs", "Manage your job posts and applicants."),
   component: EmployerJobs,
 });
 
-const statusStyle: Record<EmployerJobStatus, { label: string; className: string }> = {
-  pending: { label: "Pending approval", className: "bg-primary/10 text-primary" },
-  expired: { label: "Expired", className: "bg-destructive/10 text-destructive" },
-  active: { label: "Active", className: "bg-match-strong text-match-strong-foreground" },
-  paused: { label: "Paused", className: "bg-featured/15 text-ink" },
-  closed: { label: "Closed", className: "bg-muted text-muted-foreground" },
-  draft: { label: "Draft", className: "border border-dashed border-border text-muted-foreground" },
+const statusClass: Record<JobStatus, string> = {
+  pending_approval: "bg-primary/10 text-primary",
+  expired: "bg-destructive/10 text-destructive",
+  rejected: "bg-destructive/10 text-destructive",
+  active: "bg-match-strong text-match-strong-foreground",
+  paused: "bg-featured/15 text-ink",
+  closed: "bg-muted text-muted-foreground",
+  draft: "border border-dashed border-border text-muted-foreground",
 };
 
-function StatusTag({ s }: { s: EmployerJobStatus }) {
-  return <span className={cn("inline-flex whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold", statusStyle[s].className)}>{statusStyle[s].label}</span>;
+function StatusTag({ s }: { s: JobStatus }) {
+  return <span className={cn("inline-flex whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold", statusClass[s])}>{JOB_STATUS_LABEL[s]}</span>;
 }
 
+type Job = Awaited<ReturnType<typeof listCompanyJobs>>["rows"][number];
+const appCount = (j: Job) => (j.applications as unknown as { count: number }[] | null)?.[0]?.count ?? 0;
+const DAY = 86_400_000;
+
 function EmployerJobs() {
-  const [jobs, setJobs] = useState(employerJobs);
-  const [del, setDel] = useState<EmployerJob | null>(null);
-  const [apps, setApps] = useState<EmployerJob | null>(null);
-  const appsBtn = (j: EmployerJob) => <button type="button" disabled={!j.applications} onClick={() => setApps(j)} className="nums font-semibold text-ink underline-offset-2 hover:text-primary hover:underline disabled:no-underline disabled:opacity-60">{j.applications}</button>;
-  const [renew, setRenew] = useState<EmployerJob | null>(null);
-  const account = useAccount();
-  const planLeft = planPostsLeft(account);
-  const expiry = (j: EmployerJob) => {
-    if (j.status === "expired") return <Button size="sm" variant="outline" className="mt-2" onClick={() => setRenew(j)}><RefreshCw className="size-4" />Renew</Button>;
-    if (j.status !== "active" || j.expires_in == null) return null;
+  const { company } = Route.useRouteContext();
+  const qc = useQueryClient();
+  const [page, setPage] = useState(1);
+  const q = useQuery({ queryKey: ["employer", "jobs", company.id, page], queryFn: () => listCompanyJobs(company.id, page) });
+  const [del, setDel] = useState<Job | null>(null);
+  const [delBlocked, setDelBlocked] = useState(false);
+  const [apps, setApps] = useState<Job | null>(null);
+  const [edit, setEdit] = useState<Job | null>(null);
+  const refresh = () => qc.invalidateQueries({ queryKey: ["employer"] });
+
+  const move = useMutation({
+    mutationFn: ({ j, to }: { j: Job; to: EmployerStatusMove | "submit" }) => (to === "submit" ? submitFreeJob(j.id) : setJobStatus(j.id, to)),
+    onSuccess: (_d, { j, to }) => {
+      toast.success(to === "paused" ? `${j.title} paused` : to === "active" ? `${j.title} is live again` : to === "closed" ? `${j.title} closed` : to === "submit" ? "Submitted for review" : `${j.title} moved to drafts`);
+      void refresh();
+    },
+    onError: (e) => toast.error(friendlyError(e)),
+  });
+  const remove = useMutation({
+    mutationFn: (j: Job) => deleteJob(j.id),
+    onSuccess: (_d, j) => { toast.success(`${j.title} deleted`); setDel(null); void refresh(); },
+    onError: (e) => {
+      if (e instanceof DbFriendlyError && e.message === JOB_HAS_APPLICANTS) setDelBlocked(true);
+      else toast.error(friendlyError(e));
+    },
+  });
+
+  const rows = q.data?.rows ?? [];
+  const total = q.data?.total ?? 0;
+  const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const editable = (j: Job) => j.status !== "closed" && j.status !== "expired" && !j.is_demo;
+
+  const appsBtn = (j: Job) => {
+    const n = appCount(j);
+    return <button type="button" disabled={!n} onClick={() => setApps(j)} className="nums font-semibold text-ink underline-offset-2 hover:text-primary hover:underline disabled:no-underline disabled:opacity-60">{n}</button>;
+  };
+
+  const expiry = (j: Job) => {
+    if (j.status !== "active" || !j.expires_at) return null;
+    const left = Math.ceil((new Date(j.expires_at).getTime() - Date.now()) / DAY);
     return (
       <p className="mt-1 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-        Expires on {fmtDate(addDays(new Date(), j.expires_in))}
-        {j.expires_in <= 3 ? <span className="inline-flex items-center gap-1 rounded-full bg-featured/15 px-2 py-0.5 font-semibold text-ink"><AlertTriangle className="size-3" />Expires in {j.expires_in} day{j.expires_in === 1 ? "" : "s"}</span> : null}
+        Expires on {fmtDate(new Date(j.expires_at))}
+        {left <= 3 ? <span className="inline-flex items-center gap-1 rounded-full bg-featured/15 px-2 py-0.5 font-semibold text-ink"><AlertTriangle className="size-3" />Expires in {left} day{left === 1 ? "" : "s"}</span> : null}
       </p>
     );
   };
-  const update = (id: string, patch: Partial<EmployerJob>) => setJobs((js) => js.map((j) => (j.id === id ? { ...j, ...patch } : j)));
 
-  const actions = (j: EmployerJob) => (
+  const actions = (j: Job) => (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" size="icon" aria-label={`Actions for ${j.title}`}><MoreHorizontal className="size-4" /></Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
-        <DropdownMenuItem asChild><Link to="/employer/jobs/new"><Pencil className="size-4" />Edit</Link></DropdownMenuItem>
-        {j.status === "active" ? (
-          <DropdownMenuItem onClick={() => update(j.id, { status: "paused" })}><Pause className="size-4" />Pause</DropdownMenuItem>
-        ) : j.status === "paused" ? (
-          <DropdownMenuItem onClick={() => update(j.id, { status: "active" })}><Play className="size-4" />Resume</DropdownMenuItem>
-        ) : null}
-        <DropdownMenuItem asChild><Link to="/employer/prescreening/$jobId" params={{ jobId: j.id }}><Mic className="size-4" />Prescreening</Link></DropdownMenuItem>
-        <DropdownMenuItem asChild><Link to="/employer/recruit" search={{ job: j.id }}><Sparkles className="size-4" />Find candidates with AI Recruit</Link></DropdownMenuItem>
-        <DropdownMenuItem disabled={j.boosted || j.status !== "active"} onClick={() => { update(j.id, { boosted: true }); toast.success(`${j.title} is now featured`); }}><Rocket className="size-4" />Boost</DropdownMenuItem>
-        <DropdownMenuItem onClick={() => { setJobs((js) => [{ ...j, id: j.id + "-copy" + js.length, title: `${j.title} (copy)`, status: "draft", applications: 0, matches: 0, views: 0, boosted: false, posted: "—" }, ...js]); toast.success("Draft copy created"); }}><Copy className="size-4" />Duplicate</DropdownMenuItem>
+        <DropdownMenuItem disabled={!editable(j)} onClick={() => setEdit(j)}><Pencil className="size-4" />Edit</DropdownMenuItem>
+        {j.status === "active" ? <DropdownMenuItem onClick={() => move.mutate({ j, to: "paused" })}><Pause className="size-4" />Pause</DropdownMenuItem> : null}
+        {j.status === "paused" ? <DropdownMenuItem onClick={() => move.mutate({ j, to: "active" })}><Play className="size-4" />Resume</DropdownMenuItem> : null}
+        {j.status === "draft" && j.post_type === "free" ? <DropdownMenuItem onClick={() => move.mutate({ j, to: "submit" })}><Send className="size-4" />Submit for review</DropdownMenuItem> : null}
+        {j.status === "pending_approval" || j.status === "rejected" ? <DropdownMenuItem onClick={() => move.mutate({ j, to: "draft" })}><Pencil className="size-4" />Move to drafts</DropdownMenuItem> : null}
+        <DropdownMenuItem asChild><Link to="/employer/recruit"><Sparkles className="size-4" />Find candidates with AI Recruit</Link></DropdownMenuItem>
         <DropdownMenuSeparator />
-        <DropdownMenuItem disabled={j.status === "closed"} className="text-destructive focus:text-destructive" onClick={() => update(j.id, { status: "closed", boosted: false })}><XCircle className="size-4" />Close</DropdownMenuItem>
-        <DropdownMenuItem className="text-destructive focus:text-destructive" onClick={() => setDel(j)}><Trash2 className="size-4" />Delete</DropdownMenuItem>
+        <DropdownMenuItem disabled={j.status === "closed" || j.status === "expired"} className="text-destructive focus:text-destructive" onClick={() => move.mutate({ j, to: "closed" })}><XCircle className="size-4" />Close</DropdownMenuItem>
+        <DropdownMenuItem className="text-destructive focus:text-destructive" onClick={() => { setDelBlocked(appCount(j) > 0); setDel(j); }}><Trash2 className="size-4" />Delete</DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   );
 
-  const title = (j: EmployerJob) => (
+  const title = (j: Job) => (
     <div className="min-w-0">
       <p className="flex flex-wrap items-center gap-2 font-semibold text-ink">
         {j.title}
-        {j.boosted ? <span className="inline-flex items-center gap-1 rounded-full bg-featured/15 px-2 py-0.5 text-[11px] font-semibold text-ink"><Star className="size-3 fill-featured text-featured" />Featured</span> : null}
+        {j.post_type === "featured" ? <span className="inline-flex items-center gap-1 rounded-full bg-featured/15 px-2 py-0.5 text-[11px] font-semibold text-ink"><Star className="size-3 fill-featured text-featured" />Featured</span> : null}
+        {j.is_demo ? <SampleTag /> : null}
       </p>
-      <p className="text-xs text-muted-foreground">{j.location} · {j.job_type} · Posted {j.posted}</p>
+      <p className="text-xs text-muted-foreground">{j.city}, {j.state} · {labelOf(EMPLOYMENT, j.employment_type)} · Created {fmtDate(new Date(j.created_at))}</p>
+      {j.status === "rejected" && j.rejection_reason ? <p className="mt-1 text-xs text-destructive">Reason: {j.rejection_reason}</p> : null}
+      {j.status === "draft" && j.post_type !== "free" ? <p className="mt-1 text-xs text-muted-foreground">Paid posts go live after payment (coming soon)</p> : null}
       {expiry(j)}
     </div>
   );
@@ -92,93 +130,88 @@ function EmployerJobs() {
     <div className="mx-auto max-w-6xl space-y-6">
       <PageHeader
         title="Your jobs"
-        description={`${jobs.filter((j) => j.status === "active").length} active · ${jobs.length} total`}
+        description={q.data ? `${rows.filter((j) => j.status === "active").length} active · ${total} total` : "Loading your jobs…"}
         action={<Button asChild variant="outline"><Link to="/employer/jobs/new"><Plus className="size-4" />New job</Link></Button>}
       />
       <AccountSummary compact />
 
-      <div className="hidden overflow-hidden rounded-xl border border-border bg-surface md:block">
-        <table className="w-full text-left text-sm">
-          <thead className="border-b border-border bg-background text-xs uppercase tracking-wide text-muted-foreground">
-            <tr>
-              <th className="px-5 py-3 font-semibold">Job</th>
-              <th className="px-3 py-3 font-semibold">Status</th>
-              <th className="px-3 py-3 text-right font-semibold">Applications</th>
-              <th className="px-3 py-3 text-right font-semibold">AI matches</th>
-              <th className="px-3 py-3 text-right font-semibold">Views</th>
-              <th className="px-3 py-3"><span className="sr-only">Actions</span></th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-border">
-            {jobs.map((j) => (
-              <tr key={j.id} className={cn(j.status === "closed" && "opacity-60")}>
-                <td className="px-5 py-4">{title(j)}</td>
-                <td className="px-3 py-4"><StatusTag s={j.status} /></td>
-                <td className="px-3 py-4 text-right">{appsBtn(j)}</td>
-                <td className="nums px-3 py-4 text-right text-ink">{j.matches}</td>
-                <td className="nums px-3 py-4 text-right text-muted-foreground">{j.views}</td>
-                <td className="px-3 py-4 text-right">{actions(j)}</td>
-              </tr>
+      {q.isLoading ? <TableSkeleton rows={4} /> : q.isError ? (
+        <div role="alert" className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">
+          {friendlyError(q.error)} <Button size="sm" variant="outline" className="ml-2" onClick={() => void q.refetch()}>Try again</Button>
+        </div>
+      ) : !rows.length ? (
+        <div className="rounded-xl border border-dashed border-border bg-surface p-8 text-center">
+          <p className="font-semibold text-ink">No jobs yet</p>
+          <p className="mt-1 text-sm text-muted-foreground">Post your first job and it will show up here.</p>
+          <Button asChild className="mt-4"><Link to="/employer/jobs/new">Post your job free</Link></Button>
+        </div>
+      ) : (
+        <>
+          <div className="hidden overflow-hidden rounded-xl border border-border bg-surface md:block">
+            <table className="w-full text-left text-sm">
+              <thead className="border-b border-border bg-background text-xs uppercase tracking-wide text-muted-foreground">
+                <tr>
+                  <th className="px-5 py-3 font-semibold">Job</th>
+                  <th className="px-3 py-3 font-semibold">Status</th>
+                  <th className="px-3 py-3 text-right font-semibold">Applicants</th>
+                  <th className="px-3 py-3"><span className="sr-only">Actions</span></th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {rows.map((j) => (
+                  <tr key={j.id} className={cn(j.status === "closed" && "opacity-60")}>
+                    <td className="px-5 py-4">{title(j)}</td>
+                    <td className="px-3 py-4"><StatusTag s={j.status} /></td>
+                    <td className="px-3 py-4 text-right">{appsBtn(j)}</td>
+                    <td className="px-3 py-4 text-right">{actions(j)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <ul className="space-y-3 md:hidden">
+            {rows.map((j) => (
+              <li key={j.id} className={cn("rounded-xl border border-border bg-surface p-4", j.status === "closed" && "opacity-60")}>
+                <div className="flex items-start justify-between gap-2">{title(j)}{actions(j)}</div>
+                <div className="mt-3 flex items-center justify-between">
+                  <StatusTag s={j.status} />
+                  <p className="nums text-xs text-muted-foreground">{appsBtn(j)} applicants</p>
+                </div>
+              </li>
             ))}
-          </tbody>
-        </table>
-      </div>
-
-      <ul className="space-y-3 md:hidden">
-        {jobs.map((j) => (
-          <li key={j.id} className={cn("rounded-xl border border-border bg-surface p-4", j.status === "closed" && "opacity-60")}>
-            <div className="flex items-start justify-between gap-2">{title(j)}{actions(j)}</div>
-            <div className="mt-3 flex items-center justify-between">
-              <StatusTag s={j.status} />
-              <p className="nums text-xs text-muted-foreground">{appsBtn(j)} apps · <b className="text-ink">{j.matches}</b> matches · {j.views} views</p>
+          </ul>
+          {pages > 1 ? (
+            <div className="flex items-center justify-between text-sm">
+              <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage(page - 1)}>Previous</Button>
+              <span className="nums text-muted-foreground">Page {page} of {pages}</span>
+              <Button variant="outline" size="sm" disabled={page >= pages} onClick={() => setPage(page + 1)}>Next</Button>
             </div>
-          </li>
-        ))}
-      </ul>
+          ) : null}
+        </>
+      )}
 
-      <Dialog open={!!renew} onOpenChange={(v) => !v && setRenew(null)}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>Renew “{renew?.title}”</DialogTitle>
-            <DialogDescription>Your job goes live again for another 30 days.</DialogDescription>
-          </DialogHeader>
-          {canPost(account) ? (
-            <>
-              <p className="nums rounded-lg border border-border p-4 text-sm text-ink">
-                {planLeft > 0 ? <>Uses 1 active post from your plan{planLeft === Infinity ? "" : ` (${planLeft} left)`}.</> : <>Uses 1 pack credit ({account.credits} left).</>}
-              </p>
-              <DialogFooter>
-                <Button variant="outline" onClick={() => setRenew(null)}>Cancel</Button>
-                <Button onClick={() => {
-                  if (!renew) return;
-                  const used = takePost();
-                  update(renew.id, { status: "active", expires_in: PERIOD_DAYS });
-                  toast.success(`${renew.title} renewed with ${used === "plan" ? "a plan post" : "1 credit"}`);
-                  setRenew(null);
-                }}>{planLeft > 0 ? "Use plan post" : "Use 1 credit"}</Button>
-              </DialogFooter>
-            </>
-          ) : (
-            <>
-              <p className="rounded-lg border border-featured bg-featured/10 p-4 text-sm text-ink">You have no pack credits or plan posts left. Buy the 3-post pack or start a monthly plan to renew.</p>
-              <DialogFooter>
-                <Button variant="outline" onClick={() => setRenew(null)}>Cancel</Button>
-                <Button asChild><Link to="/employer/billing">See pack and plans</Link></Button>
-              </DialogFooter>
-            </>
-          )}
-        </DialogContent>
-      </Dialog>
-      <ApplicantsSheet job={apps} onClose={() => setApps(null)} />
-      <AlertDialog open={!!del} onOpenChange={(v) => !v && setDel(null)}>
+      <JobApplicantsSheet job={apps} onClose={() => setApps(null)} />
+      <EditJobDialog job={edit} onClose={() => setEdit(null)} />
+      <AlertDialog open={!!del} onOpenChange={(v) => { if (!v) { setDel(null); setDelBlocked(false); } }}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete this job?</AlertDialogTitle>
-            <AlertDialogDescription>This can't be undone. Applicants will no longer see it.</AlertDialogDescription>
+            <AlertDialogTitle>{delBlocked ? "This job has applicants" : "Delete this job?"}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {delBlocked ? "It can't be deleted, so applicants keep their history. You can close it instead — it stops taking applications." : "This can't be undone. Applicants will no longer see it."}
+            </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction className="bg-destructive text-destructive-foreground hover:bg-destructive/90" onClick={() => { if (del) { setJobs((js) => js.filter((x) => x.id !== del.id)); toast.success(`${del.title} deleted`); } setDel(null); }}>Delete job</AlertDialogAction>
+            {delBlocked ? (
+              <Button variant="destructive" disabled={del?.status === "closed"} onClick={() => { if (del) move.mutate({ j: del, to: "closed" }); setDel(null); setDelBlocked(false); }}>
+                {del?.status === "closed" ? "Already closed" : "Close job"}
+              </Button>
+            ) : (
+              <AlertDialogAction className="bg-destructive text-destructive-foreground hover:bg-destructive/90" disabled={remove.isPending}
+                onClick={(e) => { e.preventDefault(); if (del) remove.mutate(del); }}>
+                {remove.isPending ? "Deleting…" : "Delete job"}
+              </AlertDialogAction>
+            )}
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
