@@ -5,14 +5,14 @@ const RESUME_TYPES: Record<string, "pdf" | "docx"> = {
   "application/pdf": "pdf",
   "application/vnd.openxmlformats-officedocument.wordprocessingml.document": "docx",
 };
-const MAX_RESUME = 10 * 1024 * 1024;
+const MAX_RESUME = 5 * 1024 * 1024;
 const MAX_LOGO = 2 * 1024 * 1024;
 
 /** Uploads to private `resumes` at `${userId}/${uuid}.pdf|.docx` and returns the path for candidate_profiles.resume_path. */
 export async function uploadResume(file: File): Promise<string> {
   const ext = RESUME_TYPES[file.type];
   if (!ext) throw new DbFriendlyError("Please upload a PDF or Word (.docx) file.");
-  if (file.size > MAX_RESUME) throw new DbFriendlyError("Resume must be under 10 MB.");
+  if (file.size > MAX_RESUME) throw new DbFriendlyError("Resume must be under 5 MB.");
   const { data: u } = await supabase.auth.getUser();
   if (!u.user) throw new DbFriendlyError("Please sign in to continue.");
   const path = `${u.user.id}/${crypto.randomUUID()}.${ext}`;
