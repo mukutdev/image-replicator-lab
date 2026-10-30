@@ -22,7 +22,7 @@ export function useCardMotion(index = 0): HTMLMotionProps<"article"> {
   return {
     initial: { opacity: 0, y: reduce ? 0 : 8 },
     animate: { opacity: 1, y: 0 },
-    whileHover: reduce ? undefined : { y: -2 },
+    whileHover: { y: reduce ? 0 : -2 },
     transition: { duration: 0.22, ease: EASE, delay: Math.min(index, 12) * STAGGER_S },
   };
 }
