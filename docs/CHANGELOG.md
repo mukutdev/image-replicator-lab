@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-10-30 (admin dashboard)
+- Admin home now uses real stats: stat cards, 30-day activity chart, approval queue, recent applications, top categories.
+- "Include sample jobs" toggle; auto-refresh every 60s and after approve/reject.
+- /admin/jobs?status=pending opens the approval filter.
+
 ## 2026-10-30 (writer warm-up)
 - Opening Post a job now quietly pings the AI writer once, so the first "Generate" answers faster.
 - The ping's result and any error are ignored; the form is untouched.
