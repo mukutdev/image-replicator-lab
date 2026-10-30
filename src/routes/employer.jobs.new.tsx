@@ -22,6 +22,7 @@ import { createJob, hasOpenFreePost } from "@/lib/db/jobs";
 import { DbFriendlyError, friendlyError } from "@/lib/db/errors";
 import type { PostType } from "@/lib/db/types";
 import { ARRANGEMENT, composeDescription, EMPLOYMENT, locationFields, PAID_DRAFT, SUBMITTED_FOR_REVIEW, validateJobForm, type JobFormErrors } from "@/lib/employer-jobs";
+import { formatSalary } from "@/lib/public-jobs";
 import { LocationField } from "@/components/employer/LocationField";
 import { AI_GENERIC_ERROR, AiWriterMessage, generateJobPost, toFormFields, validPair, type SalaryPeriod } from "@/lib/ai-job-writer";
 
@@ -157,6 +158,7 @@ function NewJob() {
       setStep(1);
     }
   };
+  const previewSalary = formatSalary({ salary_min: d.min ? +d.min : null, salary_max: d.max ? +d.max : null, salary_period: period, hide_salary: false, post_type: "free" });
   const set = (k: keyof Draft) => (v: string) => setD({ ...d, [k]: v });
 
   return (
@@ -249,9 +251,9 @@ function NewJob() {
             <Field label="Work arrangement"><Pick value={d.work_mode} options={["On-site", "Hybrid", "Remote"]} onChange={set("work_mode")} /></Field>
           </div>
           <Field label="Description"><Textarea rows={4} maxLength={3000} value={d.description} onChange={(e) => set("description")(e.target.value)} />{errs.description ? <Err>{errs.description}</Err> : null}</Field>
-          <Field label="Responsibilities (one per line)"><Textarea rows={4} value={d.responsibilities} onChange={(e) => set("responsibilities")(e.target.value)} /></Field>
-          <Field label="Requirements (one per line)"><Textarea rows={4} value={d.requirements} onChange={(e) => set("requirements")(e.target.value)} /></Field>
-          <Field label="Benefits (one per line)"><Textarea rows={4} value={d.benefits} onChange={(e) => set("benefits")(e.target.value)} /></Field>
+          <Field label="Responsibilities (optional, one per line)"><Textarea rows={4} value={d.responsibilities} onChange={(e) => set("responsibilities")(e.target.value)} /></Field>
+          <Field label="Requirements (optional, one per line)"><Textarea rows={4} value={d.requirements} onChange={(e) => set("requirements")(e.target.value)} /></Field>
+          <Field label="Benefits (optional, one per line)"><Textarea rows={4} value={d.benefits} onChange={(e) => set("benefits")(e.target.value)} /></Field>
           <div className="flex justify-between">
             <Button variant="outline" onClick={() => setStep(0)}>Back</Button>
             <Button disabled={!cat} onClick={toPreview}>Preview job</Button>
@@ -270,15 +272,15 @@ function NewJob() {
             </h2>
             <dl className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground">
               <span className="flex items-center gap-1"><MapPin className="size-4" />{d.location}</span>
-              <span className="nums flex items-center gap-1"><DollarSign className="size-4" />${Math.round(+d.min / 1000)}K – ${Math.round(+d.max / 1000)}K</span>
+              {previewSalary ? <span className="nums flex items-center gap-1"><DollarSign className="size-4" />{previewSalary}</span> : null}
               <span className="flex items-center gap-1"><Briefcase className="size-4" />{d.job_type} · {d.work_mode}</span>
               <span className="flex items-center gap-1"><Clock className="size-4" />Just now</span>
             </dl>
             <div className="mt-6 space-y-6 border-t border-border pt-6">
-              <Block title="About the role"><p className="text-sm text-foreground">{d.description}</p></Block>
-              <Block title="Responsibilities"><Bullets text={d.responsibilities} /></Block>
-              <Block title="Requirements"><Bullets text={d.requirements} /></Block>
-              <Block title="Benefits"><Bullets text={d.benefits} /></Block>
+              {d.description.trim() ? <Block title="About the role"><p className="whitespace-pre-line text-sm text-foreground">{d.description}</p></Block> : null}
+              {d.responsibilities.trim() ? <Block title="Responsibilities"><Bullets text={d.responsibilities} /></Block> : null}
+              {d.requirements.trim() ? <Block title="Requirements"><Bullets text={d.requirements} /></Block> : null}
+              {d.benefits.trim() ? <Block title="Benefits"><Bullets text={d.benefits} /></Block> : null}
             </div>
           </article>
           <aside className="space-y-4">
