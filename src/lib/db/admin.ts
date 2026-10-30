@@ -95,26 +95,33 @@ export async function deleteJobAsAdmin(jobId: string) {
   if (!res.data?.length) throw new Error("This job couldn't be deleted. It may have applications — close it instead.");
 }
 
-/** Users with a given role, newest first; search by name or email. */
-export async function listUsersByRole(role: "candidate" | "employer", search = "", page = 1) {
+/** Users with a given role, newest first; search by name or email and filter by status, across all pages. */
+export async function listUsersByRole(role: "candidate" | "employer", search = "", page = 1, status: "" | "active" | "suspended" = "") {
   const { from, to } = pageRange(page);
-  let ids: string[] | null = null;
-  if (search.trim()) {
-    const m = unwrap(await supabase.from("profiles").select("id").or(`email.ilike.${like(search)},full_name.ilike.${like(search)}`).limit(500)) ?? [];
-    ids = m.map((x) => x.id);
-    if (!ids.length) return { rows: [], total: 0 };
+  // Embed the role through a filter on profiles ids: fetch matching role ids in batches (no cap).
+  const roleIds: string[] = [];
+  for (let off = 0; off < 100_000; off += 1000) {
+    const b = unwrap(await supabase.from("user_roles").select("user_id").eq("role", role).order("user_id").range(off, off + 999)) ?? [];
+    roleIds.push(...b.map((r) => r.user_id));
+    if (b.length < 1000) break;
   }
-  let rq = supabase.from("user_roles").select("user_id, created_at", { count: "exact" }).eq("role", role).order("created_at", { ascending: false }).range(from, to);
-  if (ids) rq = rq.in("user_id", ids);
-  const roles = await rq;
-  const list = unwrap(roles) ?? [];
-  if (!list.length) return { rows: [], total: roles.count ?? 0 };
-  const profs = unwrap(await supabase.from("profiles").select("id, email, full_name, phone, suspended, created_at").in("id", list.map((r) => r.user_id))) ?? [];
-  const byId = new Map(profs.map((p) => [p.id, p]));
-  return {
-    total: roles.count ?? 0,
-    rows: list.map((r) => byId.get(r.user_id)).filter((p): p is NonNullable<typeof p> => !!p),
-  };
+  if (!roleIds.length) return { rows: [], total: 0 };
+  const rows: { id: string; email: string; full_name: string | null; phone: string | null; suspended: boolean; created_at: string }[] = [];
+  let total = 0;
+  // Query profiles in id chunks so the URL stays short; filter + search run in the database.
+  const chunks: string[][] = [];
+  for (let i = 0; i < roleIds.length; i += 200) chunks.push(roleIds.slice(i, i + 200));
+  const all: typeof rows = [];
+  for (const ids of chunks) {
+    let q = supabase.from("profiles").select("id, email, full_name, phone, suspended, created_at").in("id", ids);
+    if (search.trim()) q = q.or(`email.ilike.${like(search)},full_name.ilike.${like(search)}`);
+    if (status) q = q.eq("suspended", status === "suspended");
+    all.push(...(unwrap(await q) ?? []));
+  }
+  all.sort((a, b) => b.created_at.localeCompare(a.created_at));
+  total = all.length;
+  rows.push(...all.slice(from, to + 1));
+  return { rows, total };
 }
 export type AdminUser = Awaited<ReturnType<typeof listUsersByRole>>["rows"][number];
 
