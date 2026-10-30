@@ -5,12 +5,21 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { cn } from "@/lib/utils";
 import { MonthlyCards, PackCard } from "@/components/pricing/PricingCards";
 import { addDays, canHideSalary, findPlan, money, PERIOD_DAYS, renewalTerms, usePricing, type MonthlyPlanId, type PostTier } from "@/config/plans";
-import { buyPack, canUseFree, planPostsLeft, startPlan, takeFreePost, takePost, useAccount } from "@/lib/employer-account";
+import { planPostsLeft, useAccount } from "@/lib/employer-account";
+import type { PostType } from "@/lib/db/types";
 
 type Method = "free" | "standard" | "featured" | "credit" | "plan";
+export type CheckoutResult = { title: string; text: string };
+export const postTypeFor = (m: Method): PostType => (m === "free" ? "free" : m === "featured" ? "featured" : m === "plan" ? "plan" : "standard");
 
-/** Post-a-job checkout: Free / Standard / Featured / pack credit / monthly plan → summary → success. */
-export function PostingCheckout({ hasSalary, onDone, onBack }: { hasSalary: boolean; onDone: (msg: string) => void; onBack: () => void }) {
+/** Post-a-job checkout: Free / Standard / Featured / pack credit / monthly plan → summary → saves the job via onSubmit. */
+export function PostingCheckout({ hasSalary, freeBlocked, onSubmit, onDone, onBack }: {
+  hasSalary: boolean;
+  freeBlocked: boolean;
+  onSubmit: (o: { postType: PostType; hideSalary: boolean }) => Promise<CheckoutResult | null>;
+  onDone: () => void;
+  onBack: () => void;
+}) {
   const a = useAccount();
   const pr = usePricing();
   const planLeft = planPostsLeft(a);
@@ -19,10 +28,9 @@ export function PostingCheckout({ hasSalary, onDone, onBack }: { hasSalary: bool
   const [plan, setPlan] = useState<MonthlyPlanId | null>(a.plan?.id ?? null);
   const [hideSalary, setHideSalary] = useState(false);
   const [agree, setAgree] = useState(false);
-  const [done, setDone] = useState<string | null>(null);
+  const [done, setDone] = useState<CheckoutResult | null>(null);
 
   const tier: PostTier = method === "free" ? "free" : method === "featured" ? "featured" : "standard";
-  const freeBlocked = !canUseFree(a);
   const freeNoSalary = method === "free" && !hasSalary;
   const usingExistingPlan = method === "plan" && !!a.plan && planLeft > 0 && plan === a.plan.id;
   const mp = plan ? findPlan(plan) : null;
@@ -32,32 +40,31 @@ export function PostingCheckout({ hasSalary, onDone, onBack }: { hasSalary: bool
     : method === "featured" ? pr.posts.featured.price
     : method === "credit" ? (a.credits > 0 && !buyNewPack ? 0 : pr.pack.price)
     : usingExistingPlan ? 0 : mp?.price ?? null;
-  const ready = price != null && !(method === "free" && (freeBlocked || freeNoSalary));
+  const ready = price != null && !(method === "free" && freeNoSalary);
   const renews = addDays(new Date(), PERIOD_DAYS);
 
   const [paying, setPaying] = useState(false);
-  const pay = () => {
+  const pay = async () => {
     setPaying(true);
-    window.setTimeout(() => { setPaying(false); payNow(); }, 450);
-  };
-  const payNow = () => {
-    if (method === "free") { if (!takeFreePost()) return; setDone("Free job published"); return; }
-    if (method === "credit") { if (a.credits === 0 || buyNewPack) buyPack(); takePost(); setDone(`Job published with 1 pack credit`); return; }
-    if (method === "plan" && plan) { if (!usingExistingPlan) startPlan(plan); takePost(); setDone(`Job published on ${findPlan(plan).name}`); return; }
-    setDone(`${pr.posts[tier].name} published`);
+    try {
+      const r = await onSubmit({ postType: postTypeFor(method), hideSalary: canHideSalary(tier) && hideSalary });
+      if (r) setDone(r);
+    } finally {
+      setPaying(false);
+    }
   };
 
   if (done) {
     return (
       <section className="mx-auto max-w-md rounded-xl border border-border bg-surface p-6 text-center">
         <CheckCircle2 className="mx-auto size-10 text-match-strong-foreground" />
-        <h2 className="mt-3 text-xl font-bold text-ink">Your job is live</h2>
-        <p className="mt-1 text-sm text-muted-foreground">{done}. It stays up for 30 days.</p>
+        <h2 className="mt-3 text-xl font-bold text-ink">{done.title}</h2>
+        <p className="mt-1 text-sm text-muted-foreground">{done.text}</p>
         <div className="mt-5 rounded-lg bg-background p-3 text-left text-sm">
           <p className="font-semibold text-ink">Add prescreening?</p>
           <p className="text-muted-foreground">{tier === "free" ? "Free posts can use written questions." : "Written questions or a short AI interview, included in your post."} Set it up from Your jobs → Prescreening.</p>
         </div>
-        <Button className="mt-4 w-full" onClick={() => onDone(done)}>Go to your jobs</Button>
+        <Button className="mt-4 w-full" onClick={onDone}>Go to your jobs</Button>
       </section>
     );
   }
@@ -98,7 +105,7 @@ export function PostingCheckout({ hasSalary, onDone, onBack }: { hasSalary: bool
 
       {method === "free" && freeBlocked ? (
         <div role="alert" className="rounded-xl border border-featured bg-featured/10 p-4 text-sm text-ink">
-          You already have an active free post. Only one free post can be live at a time.
+          You already have an open free post. Close it or choose Standard. If you continue, this job is saved as a draft.
           <Button size="sm" className="mt-3 block" onClick={() => setMethod("standard")}>Post as Standard ({money(pr.posts.standard.price)})</Button>
         </div>
       ) : null}
@@ -140,9 +147,10 @@ export function PostingCheckout({ hasSalary, onDone, onBack }: { hasSalary: bool
             <Checkbox id="agree" checked={agree} onCheckedChange={(v) => setAgree(v === true)} className="mt-0.5" />
             I agree to the terms and renewal conditions
           </label>
-          <Button size="lg" className="mt-4 w-full" disabled={!agree} loading={paying} loadingText={price! > 0 ? "Processing payment…" : "Publishing…"} onClick={pay}>
-            {price! > 0 ? <><CreditCard className="size-4" />Pay {money(price!)} and publish</> : "Publish job"}
+          <Button size="lg" className="mt-4 w-full" disabled={!agree} loading={paying} loadingText="Saving…" onClick={() => void pay()}>
+            {method === "free" && !freeBlocked ? "Submit for review" : <><CreditCard className="size-4" />Save as draft</>}
           </Button>
+          {method !== "free" ? <p className="mt-2 text-center text-xs text-muted-foreground">Paid posts go live after payment (coming soon). No card is charged.</p> : null}
         </div>
       ) : null}
       <Button variant="ghost" onClick={onBack}>Back to preview</Button>

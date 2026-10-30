@@ -1,0 +1,22 @@
+import { describe, expect, it } from "vitest";
+import { parseLocation, validateJobForm } from "./employer-jobs";
+
+const ok = { title: "Bookkeeper", description: "Keep our books in order for a busy office.", category: "finance", employment: "Full-time", location: "Lakewood, NJ 08701", min: "40000", max: "50000" };
+
+describe("job form rules", () => {
+  it("requires a description of at least 30 characters", () => {
+    expect(validateJobForm({ ...ok, description: "Too short" }).description).toBe("Description must be at least 30 characters");
+  });
+  it("free posts need a salary range", () => {
+    expect(validateJobForm({ ...ok, min: "", max: "" }, "free").salary).toBe("Free posts need a salary range, shown on the listing.");
+  });
+  it("paid posts may skip salary", () => {
+    expect(validateJobForm({ ...ok, min: "", max: "" }, "standard")).toEqual({});
+  });
+  it("needs a category", () => {
+    expect(validateJobForm({ ...ok, category: "" }).category).toBe("Choose a category");
+  });
+  it("parses city and state from an address", () => {
+    expect(parseLocation("120 Main St, Lakewood, NJ 08701")).toEqual({ address: "120 Main St", city: "Lakewood", state: "NJ", zip: "08701" });
+  });
+});

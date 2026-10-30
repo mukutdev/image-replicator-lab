@@ -60,3 +60,57 @@ export async function setApplicationStatus(id: string, status: ApplicationStatus
 export async function withdrawApplication(id: string) {
   unwrap(await supabase.from("applications").delete().eq("id", id));
 }
+
+/** Applicants for one job, newest first, with the candidate details employers may see. */
+export async function listJobApplicantsDetailed(jobId: string, page = 1) {
+  const { rows, total } = await listJobApplicants(jobId, page);
+  const ids = rows.map((r) => r.candidate_id);
+  if (!ids.length) return { rows: [], total };
+  const [profiles, cps] = await Promise.all([
+    supabase.from("profiles").select("id, full_name, email, phone").in("id", ids),
+    supabase.from("candidate_profiles").select("user_id, headline, city, state, resume_path, share_contact").in("user_id", ids),
+  ]);
+  const p = new Map((unwrap(profiles) ?? []).map((x) => [x.id, x]));
+  const c = new Map((unwrap(cps) ?? []).map((x) => [x.user_id, x]));
+  return {
+    total,
+    rows: rows.map((r) => {
+      const pr = p.get(r.candidate_id);
+      const cp = c.get(r.candidate_id);
+      const share = !!cp?.share_contact;
+      return {
+        ...r,
+        name: pr?.full_name?.trim() || "Candidate",
+        headline: cp?.headline ?? null,
+        location: [cp?.city, cp?.state].filter(Boolean).join(", ") || null,
+        resume_path: cp?.resume_path ?? null,
+        email: share ? pr?.email ?? null : null,
+        phone: share ? pr?.phone ?? null : null,
+      };
+    }),
+  };
+}
+export type JobApplicant = Awaited<ReturnType<typeof listJobApplicantsDetailed>>["rows"][number];
+
+/** Application totals and the newest few across a company's jobs. */
+export async function companyApplicationsOverview(companyId: string, recent = 5) {
+  const base = () => supabase.from("applications").select("id, jobs!inner(company_id)", { count: "exact", head: true }).eq("jobs.company_id", companyId);
+  const [all, fresh, latest] = await Promise.all([
+    base(),
+    base().eq("status", "applied"),
+    supabase.from("applications")
+      .select("id, status, created_at, candidate_id, job:jobs!inner(id, title, company_id)")
+      .eq("job.company_id", companyId)
+      .order("created_at", { ascending: false })
+      .limit(recent),
+  ]);
+  unwrap(all); unwrap(fresh);
+  const rows = unwrap(latest) ?? [];
+  const ids = rows.map((r) => r.candidate_id);
+  const names = ids.length ? new Map((unwrap(await supabase.from("profiles").select("id, full_name").in("id", ids)) ?? []).map((x) => [x.id, x.full_name])) : new Map();
+  return {
+    total: all.count ?? 0,
+    newCount: fresh.count ?? 0,
+    recent: rows.map((r) => ({ id: r.id, status: r.status, created_at: r.created_at, job: r.job?.title ?? "", name: names.get(r.candidate_id)?.trim() || "Candidate" })),
+  };
+}

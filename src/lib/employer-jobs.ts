@@ -1,0 +1,74 @@
+import { z } from "zod";
+import type { ApplicationStatus, EmploymentType, JobStatus, PostType, WorkArrangement } from "@/lib/db/types";
+import { findMarket } from "@/mocks/markets";
+
+export const JOB_STATUS_LABEL: Record<JobStatus, string> = {
+  draft: "Draft",
+  pending_approval: "Pending approval",
+  active: "Active",
+  paused: "Paused",
+  closed: "Closed",
+  expired: "Expired",
+  rejected: "Not approved",
+};
+
+export const APPLICATION_STATUS_LABEL: Record<ApplicationStatus, string> = {
+  applied: "New",
+  reviewed: "Reviewed",
+  interview: "Interview",
+  hired: "Hired",
+  not_a_fit: "Not a fit",
+};
+
+export const EMPLOYMENT: Record<string, EmploymentType> = {
+  "Full-time": "full_time", "Part-time": "part_time", Temporary: "temporary", Contract: "contract", Internship: "internship",
+};
+export const ARRANGEMENT: Record<string, WorkArrangement> = { "On-site": "on_site", Hybrid: "hybrid", Remote: "remote" };
+export const labelOf = <V extends string>(map: Record<string, V>, v: V) => Object.keys(map).find((k) => map[k] === v) ?? v;
+
+/** "120 Main St, Lakewood, NJ 08701" or "Lakewood, NJ" → parts. */
+export function parseLocation(text: string): { address: string | null; city: string; state: string; zip: string | null } | null {
+  const m = text.trim().match(/^(?:(.+?),\s*)?([^,]+?),\s*([A-Za-z]{2})(?:\s+(\d{5}))?$/);
+  if (!m) return null;
+  return { address: m[1]?.trim() || null, city: m[2]!.trim(), state: m[3]!.toUpperCase(), zip: m[4] ?? null };
+}
+
+export const SUBMITTED_FOR_REVIEW = "Submitted for review";
+export const PAID_DRAFT = "Paid posts go live after payment (coming soon)";
+
+export const jobFormSchema = z
+  .object({
+    title: z.string().trim().min(3, "Enter a job title (at least 3 characters)").max(120),
+    description: z.string().trim().min(30, "Description must be at least 30 characters").max(3000),
+    category: z.string().min(1, "Choose a category"),
+    employment: z.string().refine((v) => v in EMPLOYMENT, "Choose an employment type"),
+    location: z.string().refine((v) => !!parseLocation(v), "Pick a location like “Lakewood, NJ” from the list"),
+    min: z.string(),
+    max: z.string(),
+  })
+  .refine((v) => !v.min || !v.max || +v.max >= +v.min, { message: "Maximum salary must be at least the minimum", path: ["max"] });
+
+export type JobFormErrors = Partial<Record<"title" | "description" | "category" | "employment" | "location" | "max" | "salary", string>>;
+
+/** Validates the form; free posts also need both salary numbers. */
+export function validateJobForm(v: z.input<typeof jobFormSchema>, postType?: PostType): JobFormErrors {
+  const r = jobFormSchema.safeParse(v);
+  const errs: JobFormErrors = {};
+  if (!r.success) for (const i of r.error.issues) errs[i.path[0] as keyof JobFormErrors] ??= i.message;
+  if (postType === "free" && (!v.min || !v.max)) errs.salary = "Free posts need a salary range, shown on the listing.";
+  return errs;
+}
+
+/** Joins the extra sections into one plain-text description. */
+export function composeDescription(d: { description: string; responsibilities: string; requirements: string; benefits: string }) {
+  const block = (t: string, body: string) => {
+    const lines = body.split("\n").map((l) => l.trim()).filter(Boolean);
+    return lines.length ? `\n\n${t}\n${lines.map((l) => `- ${l}`).join("\n")}` : "";
+  };
+  return (d.description.trim() + block("Responsibilities", d.responsibilities) + block("Requirements", d.requirements) + block("Benefits", d.benefits)).slice(0, 10000);
+}
+
+export function locationFields(text: string) {
+  const loc = parseLocation(text)!;
+  return { ...loc, market_slug: findMarket(text)?.slug ?? null };
+}
