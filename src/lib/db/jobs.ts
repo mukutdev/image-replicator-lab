@@ -45,7 +45,7 @@ export async function listCompanyJobs(companyId: string, page = 1) {
   const { from, to } = pageRange(page);
   const res = await supabase
     .from("jobs")
-    .select(`${LIST_COLS}, rejection_reason, created_at`, { count: "exact" })
+    .select(`${LIST_COLS}, rejection_reason, created_at, applications(count)`, { count: "exact" })
     .eq("company_id", companyId)
     .order("created_at", { ascending: false })
     .range(from, to);
@@ -76,10 +76,29 @@ export const jobSchema = jobBase.refine((v) => v.salary_min == null || v.salary_
     path: ["salary_max"],
   });
 
-/** Free → pending_approval; paid → draft. Slug, created_by, dates and is_demo are set by the database. */
-export async function createJob(input: z.input<typeof jobSchema>) {
+/** Full job (any status the caller may see) for editing. */
+export async function getJobById(id: string) {
+  return unwrap(await supabase.from("jobs").select(`${DETAIL_COLS}, rejection_reason`).eq("id", id).maybeSingle());
+}
+
+/** Lightweight status list for dashboard counts. */
+export async function listCompanyJobStatuses(companyId: string) {
+  return unwrap(await supabase.from("jobs").select("id, status, post_type").eq("company_id", companyId).limit(1000)) ?? [];
+}
+
+/** Statuses that count as an "open" free post. */
+export const OPEN_STATUSES: JobStatus[] = ["pending_approval", "active", "paused"];
+export async function hasOpenFreePost(companyId: string) {
+  const res = await supabase.from("jobs").select("id", { count: "exact", head: true })
+    .eq("company_id", companyId).eq("post_type", "free").in("status", OPEN_STATUSES);
+  unwrap(res);
+  return (res.count ?? 0) > 0;
+}
+
+/** Free → pending_approval; paid → draft (or draft when asDraft). Slug, created_by, dates and is_demo are set by the database. */
+export async function createJob(input: z.input<typeof jobSchema>, opts: { asDraft?: boolean } = {}) {
   const v = jobSchema.parse(input);
-  const status: JobStatus = v.post_type === "free" ? "pending_approval" : "draft";
+  const status: JobStatus = v.post_type === "free" && !opts.asDraft ? "pending_approval" : "draft";
   return unwrap(await supabase.from("jobs").insert({ ...compact(v), status } as Insert<"jobs">).select("id, slug, status").single());
 }
 
