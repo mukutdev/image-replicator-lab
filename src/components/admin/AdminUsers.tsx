@@ -17,8 +17,8 @@ export function AdminUsers({ role }: { role: Role }) {
   const [page, setPage] = useState(1);
   const [view, setView] = useState<AdminUser | null>(null);
   const [toggle, setToggle] = useState<AdminUser | null>(null);
-  const list = useQuery({ queryKey: ["admin", "users", role, q, page], queryFn: () => listUsersByRole(role, q, page), placeholderData: keepPreviousData });
-  const rows = (list.data?.rows ?? []).filter((u) => (status === "suspended" ? u.suspended : status === "active" ? !u.suspended : true));
+  const list = useQuery({ queryKey: ["admin", "users", role, q, status, page], queryFn: () => listUsersByRole(role, q, page, status as "" | "active" | "suspended"), placeholderData: keepPreviousData });
+  const rows = list.data?.rows ?? [];
   const details = useQuery({ queryKey: ["admin", "user", view?.id, role], queryFn: () => userDetails(view!.id, role), enabled: !!view });
   const title = role === "candidate" ? "Candidates" : "Employers";
 
@@ -27,7 +27,7 @@ export function AdminUsers({ role }: { role: Role }) {
       <PageHeader title={title} description={`${list.data?.total ?? 0} ${role === "candidate" ? "job seekers" : "hiring accounts"}`} />
       <div className="flex flex-col gap-2 sm:flex-row">
         <SearchBox value={q} onChange={(v) => { setQ(v); setPage(1); }} placeholder="Search name or email" />
-        <FilterSelect label="Status" value={status} onChange={setStatus} options={[["active", "Active"], ["suspended", "Suspended"]]} />
+        <FilterSelect label="Status" value={status} onChange={(v) => { setStatus(v); setPage(1); }} options={[["active", "Active"], ["suspended", "Suspended"]]} />
       </div>
       <DataList
         rows={rows} rowKey={(u) => u.id} loading={list.isLoading} error={list.error} empty="No accounts match."

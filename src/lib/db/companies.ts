@@ -3,7 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { unwrap } from "./errors";
 import { compact, type Insert } from "./types";
 
-const PUBLIC_COLS = "id, name, slug, account_type, logo_url, about, website, city, state, is_demo";
+import { PUBLIC_COMPANY_COLS as PUBLIC_COLS } from "./jobs";
 
 export async function getCompanyBySlug(slug: string) {
   return unwrap(await supabase.from("companies").select(PUBLIC_COLS).eq("slug", slug).maybeSingle());

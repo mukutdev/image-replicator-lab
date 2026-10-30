@@ -3,9 +3,12 @@ import { supabase } from "@/integrations/supabase/client";
 import { DbFriendlyError, JOB_HAS_APPLICANTS, unwrap } from "./errors";
 import { compact, PAGE_SIZE, pageRange, type Insert, type JobStatus } from "./types";
 
-const LIST_COLS =
-  "id, slug, title, category_slug, subcategory_slug, employment_type, work_arrangement, city, state, market_slug, salary_min, salary_max, salary_period, hide_salary, post_type, status, published_at, expires_at, is_demo, company:companies(id, name, slug, logo_url, is_demo)";
-const DETAIL_COLS = `${LIST_COLS}, description, address, zip, company_id`;
+/** Public-safe columns only. Never add companies.owner_id or jobs.created_by here. */
+export const PUBLIC_COMPANY_COLS = "id, name, slug, account_type, logo_url, about, website, city, state, is_demo, created_at";
+export const PUBLIC_JOB_COLS =
+  "id, company_id, title, slug, description, category_slug, subcategory_slug, employment_type, work_arrangement, address, city, state, zip, market_slug, salary_min, salary_max, salary_period, hide_salary, post_type, status, published_at, expires_at, is_demo, created_at";
+const LIST_COLS = `${PUBLIC_JOB_COLS}, company:companies(${PUBLIC_COMPANY_COLS})`;
+const DETAIL_COLS = LIST_COLS;
 
 export type PublicJobFilters = {
   q?: string | undefined;
@@ -48,10 +51,17 @@ export type PublicJob = Awaited<ReturnType<typeof listPublicJobs>>["rows"][numbe
 
 /** Category / subcategory / market counts across live jobs (for filter counts). */
 export async function listLiveFacets() {
-  const rows = unwrap(
-    await supabase.from("jobs").select("category_slug, subcategory_slug, market_slug")
-      .eq("status", "active").gt("expires_at", new Date().toISOString()).limit(1000),
-  ) ?? [];
+  const now = new Date().toISOString();
+  const rows: { category_slug: string; subcategory_slug: string | null; market_slug: string | null }[] = [];
+  // Read in batches of 1000 until done, so counts cover every live job.
+  for (let from = 0; from < 50_000; from += 1000) {
+    const batch = unwrap(
+      await supabase.from("jobs").select("category_slug, subcategory_slug, market_slug")
+        .eq("status", "active").gt("expires_at", now).order("id").range(from, from + 999),
+    ) ?? [];
+    rows.push(...batch);
+    if (batch.length < 1000) break;
+  }
   const inc = (m: Record<string, number>, k: string | null) => { if (k) m[k] = (m[k] ?? 0) + 1; };
   const categories: Record<string, number> = {}, subs: Record<string, number> = {}, markets: Record<string, number> = {};
   for (const r of rows) { inc(categories, r.category_slug); inc(subs, r.subcategory_slug && `${r.category_slug}/${r.subcategory_slug}`); inc(markets, r.market_slug); }
@@ -107,9 +117,15 @@ export async function getJobById(id: string) {
   return unwrap(await supabase.from("jobs").select(`${DETAIL_COLS}, rejection_reason`).eq("id", id).maybeSingle());
 }
 
-/** Lightweight status list for dashboard counts. */
-export async function listCompanyJobStatuses(companyId: string) {
-  return unwrap(await supabase.from("jobs").select("id, status, post_type").eq("company_id", companyId).limit(1000)) ?? [];
+/** Dashboard counts, counted by the database (no row cap). */
+export async function companyJobCounts(companyId: string) {
+  const count = async (status?: JobStatus) => {
+    let q = supabase.from("jobs").select("id", { count: "exact", head: true }).eq("company_id", companyId);
+    if (status) q = q.eq("status", status);
+    const res = await q; unwrap(res); return res.count ?? 0;
+  };
+  const [total, active, pending] = await Promise.all([count(), count("active"), count("pending_approval")]);
+  return { total, active, pending };
 }
 
 /** Statuses that count as an "open" free post. */

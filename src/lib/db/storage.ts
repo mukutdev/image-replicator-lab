@@ -20,9 +20,10 @@ export async function uploadResume(file: File): Promise<string> {
   return path;
 }
 
-/** 10-minute link for employers to view a resume. */
+/** 60-second link; request a fresh one on every "Open resume" click. */
+export const RESUME_LINK_SECONDS = 60;
 export async function resumeSignedUrl(path: string): Promise<string> {
-  return unwrap(await supabase.storage.from("resumes").createSignedUrl(path, 600))!.signedUrl;
+  return unwrap(await supabase.storage.from("resumes").createSignedUrl(path, RESUME_LINK_SECONDS))!.signedUrl;
 }
 
 /** Uploads to public `logos` at `${companyId}/${file}` and returns the public URL for companies.logo_url. */

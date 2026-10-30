@@ -21,7 +21,7 @@ import { contactLocked, detailsLocked, displayName } from "@/lib/employer-contac
 import { MatchBadge } from "@/components/jobsanytime";
 import { useQuery } from "@tanstack/react-query";
 import { StatCardSkeleton, TableSkeleton } from "@/components/motion/Skeletons";
-import { listCompanyJobStatuses } from "@/lib/db/jobs";
+import { companyJobCounts } from "@/lib/db/jobs";
 import { companyApplicationsOverview } from "@/lib/db/applications";
 import { friendlyError } from "@/lib/db/errors";
 import { APPLICATION_STATUS_LABEL } from "@/lib/employer-jobs";
@@ -154,7 +154,7 @@ function MatchCandidate({ c, shortlisted, onShortlist, onContact }: { c: Matched
 
 function useOverview() {
   const { company } = Route.useRouteContext();
-  const jobs = useQuery({ queryKey: ["employer", "job-statuses", company.id], queryFn: () => listCompanyJobStatuses(company.id) });
+  const jobs = useQuery({ queryKey: ["employer", "job-counts", company.id], queryFn: () => companyJobCounts(company.id) });
   const apps = useQuery({ queryKey: ["employer", "apps-overview", company.id], queryFn: () => companyApplicationsOverview(company.id) });
   return { jobs, apps };
 }
@@ -163,10 +163,10 @@ function DashboardStats() {
   const { jobs, apps } = useOverview();
   if (jobs.isLoading || apps.isLoading) return <section className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">{[0, 1, 2, 3].map((i) => <StatCardSkeleton key={i} />)}</section>;
   if (jobs.isError || apps.isError) return <p role="alert" className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">{friendlyError(jobs.error ?? apps.error)}</p>;
-  const js = jobs.data ?? [];
+  const js = jobs.data ?? { total: 0, active: 0, pending: 0 };
   const stats: { label: string; value: number; hint: string; icon: LucideIcon }[] = [
-    { label: "Active jobs", value: js.filter((j) => j.status === "active").length, hint: `${js.length} total`, icon: Briefcase },
-    { label: "Pending approval", value: js.filter((j) => j.status === "pending_approval").length, hint: "Waiting for review", icon: Clock },
+    { label: "Active jobs", value: js.active, hint: `${js.total} total`, icon: Briefcase },
+    { label: "Pending approval", value: js.pending, hint: "Waiting for review", icon: Clock },
     { label: "Applications", value: apps.data?.total ?? 0, hint: "All jobs", icon: FileText },
     { label: "New applicants", value: apps.data?.newCount ?? 0, hint: "Not reviewed yet", icon: Eye },
   ];

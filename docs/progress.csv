@@ -120,3 +120,5 @@ P-118,Admin,Candidates & Employers on database,/admin/candidates + /admin/employ
 P-119,Admin,Applications on database,/admin/applications,Functional,2026-10-30,Job / company / candidate / status
 P-120,Admin,Audit log on database,/admin/audit-log,Functional,2026-10-30,Read-only; filter by action type
 P-121,Admin,Sample data card + real Needs attention,/admin,Functional,2026-10-30,Type DELETE to remove all sample data; mock tiles and charts below unchanged
+P-122,Shared components,Public pages request approved columns only,/jobs + /companies/$slug,Functional,2026-10-30,No owner_id / created_by / *
+P-123,Employer,60-second resume links,/employer/jobs,Functional,2026-10-30,Fresh link on every Open resume
