@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, Briefcase, Check, Clock, DollarSign, Loader2, MapPin, Rocket, Sparkles, Star } from "lucide-react";
+import { ArrowLeft, Briefcase, Check, Clock, DollarSign, MapPin, Rocket, Sparkles, Star } from "lucide-react";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/jobsanytime";
 import { Button } from "@/components/ui/button";

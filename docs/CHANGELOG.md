@@ -1,6 +1,9 @@
 # Changelog
 
 ## 2026-10-30
+- Post a job: "Generate from description" now calls the AI job writer and prefills the form; keyword matching kept only as a fallback.
+
+## 2026-10-30
 - Home page featured jobs now read live jobs from the database (featured first, then newest; Sample tag; location filter kept).
 
 ## 2026-10-30 (Security follow-ups)
