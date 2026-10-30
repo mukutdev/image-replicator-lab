@@ -1,5 +1,7 @@
-import { describe, expect, it } from "vitest";
-import { toFormFields, validPair } from "./ai-job-writer";
+import { describe, expect, it, vi } from "vitest";
+const { invoke } = vi.hoisted(() => ({ invoke: vi.fn(async () => ({ data: null, error: null })) }));
+vi.mock("@/integrations/supabase/client", () => ({ supabase: { functions: { invoke } } }));
+import { toFormFields, validPair, warmUpJobWriter } from "./ai-job-writer";
 const base = { title: null, description: null, category_slug: null, subcategory_slug: null, alternatives: null, employment_type: null, work_arrangement: null, city: null, state: null, salary_min: null, salary_max: null, salary_period: null };
 describe("ai job writer mapping", () => {
   it("leaves null fields empty", () => {
@@ -12,5 +14,12 @@ describe("ai job writer mapping", () => {
   });
   it("drops unknown categories", () => {
     expect(validPair({ category_slug: "not-real", subcategory_slug: null })).toBeUndefined();
+  });
+  it("pings the writer once to warm it up", async () => {
+    invoke.mockClear();
+    warmUpJobWriter();
+    await Promise.resolve();
+    expect(invoke).toHaveBeenCalledTimes(1);
+    expect(invoke).toHaveBeenCalledWith("ai-job-writer", { body: { action: "ping" } });
   });
 });

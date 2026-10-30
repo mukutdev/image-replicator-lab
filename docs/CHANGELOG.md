@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-10-30 (writer warm-up)
+- Opening Post a job now quietly pings the AI writer once, so the first "Generate" answers faster.
+- The ping's result and any error are ignored; the form is untouched.
+
 ## 2026-10-30 (rich description)
 - Job description in Post a job and Edit job is now a rich text editor (bold, italic, numbered and bullet lists); pasted styles are stripped.
 - "AI rewrite" pills (Shorten, Elaborate, Polish, Bullet Points) with spinner, shimmer, toast on error and a 10-second Undo.
