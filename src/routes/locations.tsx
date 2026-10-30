@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { MapPin } from "lucide-react";
 import { PublicLayout } from "@/components/layout/PublicLayout";
 import { pageHead } from "@/lib/seo";
-import { markets, marketsByState, jobsInMarket } from "@/mocks/markets";
+import { marketsByState, jobsInMarket } from "@/mocks/markets";
 
 export const Route = createFileRoute("/locations")({
   head: () => pageHead("Job locations", "Browse JobsAnytime communities by state and find local jobs near you."),
