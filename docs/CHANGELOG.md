@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-10-30 (Employer side on real data)
+- Company profile saves to the database; logo uploads to the logos bucket.
+- Post a job saves a real job: free → "Submitted for review", paid → draft (payment coming soon); open free post → saved as draft.
+- Your jobs: real list with statuses, edit, pause/resume, close, delete (Close offered when there are applicants).
+- Applicants per job: real, newest first, status saved, resume opens with a 10-minute link.
+- Dashboard numbers come from real data; AI matches, billing and plan box still sample.
+
 ## 2026-10-30 (Password rule)
 - Sign up and reset-password show "At least 8 characters, with letters and numbers" under the password field
 - Both forms check the rule with zod before sending; a weak password shows "Use at least 8 characters with letters and numbers."

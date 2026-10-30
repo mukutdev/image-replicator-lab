@@ -18,15 +18,15 @@ P-016,Candidate,Job alerts,/candidate/alerts,Static UI,2026-10-11,"Alert setting
 P-017,Candidate,WhatsApp verification,/candidate/whatsapp,Static UI,2026-10-11,Demo verification flow
 P-018,Candidate,Messages,/candidate/messages,Static UI,2026-10-11,Mock threads
 P-019,Candidate,Profile,/candidate/profile,Static UI,2026-10-11,Editable mock profile
-P-020,Employer,Dashboard,/employer,Static UI,2026-10-11,"Matches first, then stats"
-P-021,Employer,Your jobs,/employer/jobs,Static UI,2026-10-30,Renew uses pack credit or plan post
-P-022,Employer,AI job creator,/employer/jobs/new,Static UI,2026-10-15,Uses new packs and monthly plans
-P-023,Employer,Posting checkout,/employer/jobs/new,Functional,2026-10-15,Uses new packs and monthly plans
+P-020,Employer,Dashboard,/employer,Functional,2026-10-30,Stats and recent applications from the database; AI matches still sample
+P-021,Employer,Your jobs,/employer/jobs,Functional,2026-10-30,"Real list: statuses, edit, pause/resume, close, delete (Close offered if applicants), applicant count"
+P-022,Employer,AI job creator,/employer/jobs/new,Functional,2026-10-30,"Saves a real job; zod checks; free → pending approval, paid → draft"
+P-023,Employer,Posting checkout,/employer/jobs/new,Functional,2026-10-30,Order summary kept; saves the job; no payment taken
 P-024,Employer,AI matches,/employer/matches,Static UI,2026-10-11,Tier badges and reasons
 P-025,Employer,AI candidate search,/employer/candidates,Static UI,2026-10-11,"Keyword-based criteria chips, locked profiles"
 P-026,Employer,Messages,/employer/messages,Static UI,2026-10-11,"Prefilled drafts, candidate status dropdown"
 P-027,Employer,Recruit campaigns,/employer/recruit,Static UI,2026-10-11,Natural-language campaign prompt
-P-028,Employer,Company profile,/employer/company,Static UI,2026-10-11,"Profile editor, not saved"
+P-028,Employer,Company profile,/employer/company,Functional,2026-10-30,Real edit + logo upload to logos/{companyId}/
 P-029,Employer,Billing,/employer/billing,Static UI,2026-10-30,Oct 24 price ladder: 3-post pack + 3 monthly plans
 P-030,Admin,Overview,/admin,Static UI,2026-10-11,"Grouped Needs attention, stats"
 P-031,Admin,Candidates,/admin/candidates,Static UI,2026-10-11,"Suspend/reactivate/delete, in-memory; cards on phone"
@@ -58,10 +58,10 @@ P-056,Mock data,Portal and moderation data,—,Static UI,2026-10-11,"Candidate, 
 P-057,Mock data,Markets list,—,Functional,2026-10-11,"80 markets with address matching, tested"
 P-058,Mock data,Pricing rules,—,Functional,2026-10-30,Oct 24 price ladder in config/plans.ts; tests updated
 P-059,Candidate,One-tap apply flow,/jobs/$slug,Static UI,2026-10-11,"Profile, resume, note, success screen"
-P-060,Employer,Applicants list per job,/employer/jobs,Static UI,2026-10-30,Sorted Strong → Good → Potential with one-line reason
+P-060,Employer,Applicants list per job,/employer/jobs,Functional,2026-10-30,Real applicants newest first; status saved; resume via 10-minute link
 P-061,Shared components,Phone layout pass (375px),—,Static UI,2026-10-11,"Tables stack as cards, dialogs fit"
 P-062,Design system,"JobsAnytime branding, icons, share image",—,Static UI,2026-10-11,"JA favicon set, manifest, share image, meta tags"
-P-063,Employer,"Job statuses, expiry and Renew",/employer/jobs,Static UI,2026-10-11,"5 statuses, expiry warning, renew $69 or plan"
+P-063,Employer,"Job statuses, expiry and Renew",/employer/jobs,Functional,2026-10-30,Real statuses incl. Not approved with reason; Renew removed until payments
 P-064,Employer,Team page,/employer/team,Static UI,2026-10-15,Removed (postponed for launch; code kept)
 P-065,Employer,Billing states and demo toggle,/employer/billing,Static UI,2026-10-30,Demo label kept
 P-066,Employer,Invoice receipt page,/employer/receipt/$invoiceId,Static UI,2026-10-11,"Plan, period, saving, card, PDF placeholder"
@@ -99,9 +99,9 @@ P-097,Employer,Post a job: Free / Standard / Featured / pack credit / monthly pl
 P-098,Shared components,"Testimonials (hidden, kept for later)",—,Static UI,2026-10-30,Removed from home page; clipping fixed
 P-099,Shared components,Database data layer (profiles/companies/jobs/applications/admin/storage),src/lib/db,Not started,2026-10-30,"Code ready; no page uses it yet; resumes 5 MB, logos 2 MB"
 P-100,Shared components,Friendly database error messages,src/lib/db/errors.ts,Not started,2026-10-30,Code ready; no page uses it yet
-P-101,Shared components,"Sample" tag for is_demo content,—,Static UI,2026-10-30,Not placed on any page yet
+P-101,Shared components,Sample tag for is_demo content,—,Static UI,2026-10-30,Not placed on any page yet
 P-102,Auth,Real sign up with email confirmation,/signup,Functional,2026-10-30,"Saved to database; email + password only; subtitle ""Create your account in seconds."""
-P-103,Auth,"What brings you here? (sets role)",/welcome,Functional,2026-10-30,Calls set_my_role; Skip goes home
+P-103,Auth,What brings you here? (sets role),/welcome,Functional,2026-10-30,Calls set_my_role; Skip goes home
 P-104,Auth,Real sign in with redirect back,/login,Functional,2026-10-30,Friendly errors for wrong password / unconfirmed email
 P-105,Auth,Forgot + reset password,/forgot-password + /reset-password,Functional,2026-10-30,Real reset email and new password
 P-106,Auth,Role guards for candidate / employer / admin areas,/candidate /employer /admin,Functional,2026-10-30,Roles read from database; pages inside still sample data
@@ -112,3 +112,4 @@ P-110,Design system,Page transitions + sign-up step indicator,—,Functional,202
 P-111,Shared components,Success moments and sign-out toast,—,Functional,2026-10-30,Envelope icon; 600ms check; lands on home
 P-112,Shared components,Loading skeletons and toast style,—,Functional,2026-10-30,Toasts bottom center on phones; top right on desktop
 P-113,Auth,Password rule on sign up and reset,/signup + /reset-password,Functional,2026-10-30,"Rule shown under the field; zod check; ""Use at least 8 characters with letters and numbers."""
+P-114,Employer,Edit job dialog,/employer/jobs,Functional,2026-10-30,Title/description change on a live job → Changes sent for review
