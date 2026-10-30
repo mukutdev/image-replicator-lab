@@ -45,7 +45,7 @@ export function SuccessOverlay({ show, label }: { show: boolean; label: string }
   if (!show) return null;
   return (
     <div role="status" className="animate-page-in absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 rounded-xl bg-surface/95">
-      <span className="animate-pop flex size-14 items-center justify-center rounded-full bg-success text-success-foreground">
+      <span className="animate-pop flex size-14 items-center justify-center rounded-full bg-emerald text-emerald-foreground">
         <Check className="size-7" aria-hidden />
       </span>
       <p className="font-semibold text-ink">{label}</p>
@@ -57,7 +57,7 @@ export function EnvelopeIcon() {
   return (
     <div className="animate-pop relative mx-auto flex size-16 items-center justify-center rounded-full bg-primary/10">
       <Mail className="animate-float-soft size-8 text-primary" aria-hidden />
-      <span className="absolute -bottom-0.5 -right-0.5 flex size-6 items-center justify-center rounded-full bg-success text-success-foreground ring-2 ring-surface">
+      <span className="absolute -bottom-0.5 -right-0.5 flex size-6 items-center justify-center rounded-full bg-emerald text-emerald-foreground ring-2 ring-surface">
         <Check className="size-3.5" aria-hidden />
       </span>
     </div>

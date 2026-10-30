@@ -3,6 +3,7 @@ import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
 import { AuthField, AuthLayout } from "@/components/layout/AuthLayout";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { SuccessOverlay, SUCCESS_MS, wait } from "@/components/motion/Motion";
 import { pageHead } from "@/lib/seo";
 import { requireRole, PAUSED_MESSAGE } from "@/lib/auth";
 import { createMyCompany, getMyCompany } from "@/lib/db/companies";
@@ -28,6 +29,7 @@ function SetupCompany() {
   const [err, setErr] = useState<Partial<Record<keyof typeof f, string>>>({});
   const [formErr, setFormErr] = useState<string | null>(session.suspended ? PAUSED_MESSAGE : null);
   const [busy, setBusy] = useState(false);
+  const [ok, setOk] = useState(false);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -43,6 +45,8 @@ function SetupCompany() {
     try {
       await createMyCompany({ name: f.name, account_type: type, city: f.city, state: f.state.toUpperCase() });
       setEmployerType(type);
+      setOk(true);
+      await wait(SUCCESS_MS);
       await navigate({ to: "/employer" });
     } catch (e2) {
       setFormErr(friendlyError(e2));
@@ -51,7 +55,8 @@ function SetupCompany() {
   };
 
   return (
-    <AuthLayout active="employer">
+    <AuthLayout step={3} active="employer">
+      <SuccessOverlay show={ok} label="Company saved" />
       <h1 className="text-2xl font-bold text-ink">Set up your company</h1>
       <p className="mt-1 text-muted-foreground">Just the basics. You can add a logo and more later.</p>
       <form onSubmit={submit} noValidate className="mt-8 space-y-4">

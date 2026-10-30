@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { PageTransition } from "@/components/motion/Motion";
 import { ArrowUpRight, Menu, MessageCircle, X } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
@@ -200,7 +201,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-screen flex-col bg-background">
       <Navbar />
-      <main className="flex-1">{children}</main>
+      <main className="flex-1"><PageTransition>{children}</PageTransition></main>
       <Footer />
     </div>
   );

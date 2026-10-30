@@ -36,10 +36,10 @@ export const Route = createFileRoute("/candidate")({
 
 function CandidateShell() {
   const { session } = Route.useRouteContext();
-  const signOut = useSignOut();
+  const { signOut, signingOut } = useSignOut();
   return (
     <DashboardLayout title="Candidate workspace" navItems={navItems} userName={session.fullName || session.email}
-      userRole="Candidate" onSignOut={signOut} notice={session.suspended ? <PausedNotice /> : null}>
+      userRole="Candidate" onSignOut={signOut} signingOut={signingOut} notice={session.suspended ? <PausedNotice /> : null}>
       <Outlet />
       <OnboardingModal />
     </DashboardLayout>

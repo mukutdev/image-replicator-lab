@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { MailCheck } from "lucide-react";
+import { EnvelopeIcon } from "@/components/motion/Motion";
 import { AuthField, AuthLayout, emailOk } from "@/components/layout/AuthLayout";
 import { Button } from "@/components/ui/button";
 import { pageHead } from "@/lib/seo";
@@ -44,10 +44,10 @@ function SignupPage() {
   };
 
   return (
-    <AuthLayout>
+    <AuthLayout step={sent ? 2 : 1}>
       {sent ? (
         <div className="text-center">
-          <div className="mx-auto flex size-14 items-center justify-center rounded-full bg-primary/10"><MailCheck className="size-7 text-primary" /></div>
+          <EnvelopeIcon />
           <h1 className="mt-5 text-2xl font-bold text-ink">Check your email</h1>
           <p className="mt-2 text-muted-foreground">
             We sent a confirmation link to <span className="font-medium text-ink">{f.email.trim()}</span>. Click it to finish creating your account.

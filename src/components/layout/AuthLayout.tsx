@@ -5,14 +5,18 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
+import { PageTransition, StepIndicator } from "@/components/motion/Motion";
 
 /** Split auth layout: form left, navy value panel right (desktop only). */
 export function AuthLayout({
   children,
   active,
+  step,
 }: {
   children: ReactNode;
   active?: "seeker" | "employer" | undefined;
+  /** Sign-up flow step (1 account, 2 confirm email, 3 get started). */
+  step?: 1 | 2 | 3 | undefined;
 }) {
   return (
     <div className="grid min-h-dvh bg-surface lg:grid-cols-2">
@@ -20,7 +24,10 @@ export function AuthLayout({
         <Link to="/" className="text-xl font-bold tracking-tight text-ink">
           Jobs<span className="text-gradient">Anytime</span>
         </Link>
-        <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-10">{children}</main>
+        <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-10">
+          {step ? <StepIndicator step={step} /> : null}
+          <PageTransition variant={step ? "step" : "page"} className="relative">{children}</PageTransition>
+        </main>
         <p className="text-xs text-muted-foreground">© 2026 JobsAnytime</p>
       </div>
       <aside className="relative hidden overflow-hidden bg-ink p-12 text-ink-foreground lg:flex lg:flex-col lg:justify-center">
