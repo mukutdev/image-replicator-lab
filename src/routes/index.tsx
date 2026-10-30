@@ -5,7 +5,6 @@ import { featuredNear, nearestMarket, useArea } from "@/lib/area";
 import { FEATURED_MAX, FEATURED_MAX_MOBILE, NEARBY_RADIUS_MILES, POPULAR_AREAS, TRUST_STATS } from "@/lib/home-config";
 import {
   ArrowRight,
-  BadgeCheck,
   MapPin,
   MessageCircle,
   Search,
@@ -20,7 +19,7 @@ import { PublicLayout } from "@/components/layout/PublicLayout";
 import { Button } from "@/components/ui/button";
 import { CompanyLogo, JobCard, MatchBadge } from "@/components/jobsanytime";
 import { jobs } from "@/mocks";
-import heroPerson from "@/assets/hero-person.png";
+import heroHome from "@/assets/hero-home.jpg.asset.json";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -134,24 +133,14 @@ function Home() {
             </p>
           </div>
 
-          <div className="relative mx-auto w-full max-w-md self-end lg:max-w-none">
-            <div className="absolute inset-x-6 bottom-0 top-16 rounded-t-[10rem] bg-primary/10" />
+          <div className="relative mx-auto w-full self-end">
             <img
-              src={heroPerson}
-              alt="Job seeker smiling while browsing jobs on a laptop"
-              width={1024}
-              height={1152}
-              className="relative mx-auto w-full max-w-md"
+              src={heroHome.url}
+              alt="Job seeker with a laptop and a thumbs up, beside WhatsApp job alert cards"
+              width={1600}
+              height={1066}
+              className="relative w-full rounded-2xl object-cover shadow-card-hover"
             />
-            <div className="absolute right-0 top-20 flex items-center gap-2 rounded-xl border border-border bg-surface px-3 py-2 shadow-card-hover">
-              <span className="flex size-8 items-center justify-center rounded-full bg-match-strong text-match-strong-foreground">
-                <BadgeCheck className="size-4" aria-hidden />
-              </span>
-              <div>
-                <p className="text-xs font-semibold text-ink">Strong Match</p>
-                <p className="nums text-xs text-muted-foreground">5 yrs sales · Lakewood</p>
-              </div>
-            </div>
           </div>
         </div>
       </section>
