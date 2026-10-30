@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-10-30 (Backend rules recorded)
+- Saved the client's backend security rules and database contract as standing project rules
+- Sample-data rules noted: is_demo is read-only; sample jobs can't receive applications; admin count/delete functions
+- No site changes
+
+
 ## 2026-10-30 (Hero image swap)
 - Home hero now uses the transparent cutout graphic (man, laptop, WhatsApp cards) over the page background
 - Old framed photo removed from the hero; blends cleanly on desktop and phone
