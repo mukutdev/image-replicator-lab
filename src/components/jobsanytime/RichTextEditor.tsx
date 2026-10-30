@@ -19,6 +19,8 @@ export function RichTextEditor({ value, onChange, id, ai = true, invalid }: { va
   const [undoUntil, setUndoUntil] = useState(0);
   const [textLen, setTextLen] = useState(0);
   const lastEmitted = useRef<string>("");
+  const onChangeRef = useRef(onChange);
+  onChangeRef.current = onChange;
 
   const editor = useEditor({
     immediatelyRender: false,
@@ -36,7 +38,7 @@ export function RichTextEditor({ value, onChange, id, ai = true, invalid }: { va
       const html = e.isEmpty ? "" : e.getHTML();
       lastEmitted.current = html;
       setTextLen(e.getText().trim().length);
-      onChange(html);
+      onChangeRef.current(html);
     },
     onCreate: ({ editor: e }) => setTextLen(e.getText().trim().length),
   });
