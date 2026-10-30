@@ -1,0 +1,563 @@
+export type Json =
+  | string
+  | number
+  | boolean
+  | null
+  | { [key: string]: Json | undefined }
+  | Json[]
+
+export type Database = {
+  // Allows to automatically instantiate createClient with right options
+  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
+  __InternalSupabase: {
+    PostgrestVersion: "14.18"
+  }
+  public: {
+    Tables: {
+      applications: {
+        Row: {
+          candidate_id: string
+          created_at: string
+          id: string
+          job_id: string
+          note: string | null
+          status: Database["public"]["Enums"]["application_status"]
+          updated_at: string
+        }
+        Insert: {
+          candidate_id: string
+          created_at?: string
+          id?: string
+          job_id: string
+          note?: string | null
+          status?: Database["public"]["Enums"]["application_status"]
+          updated_at?: string
+        }
+        Update: {
+          candidate_id?: string
+          created_at?: string
+          id?: string
+          job_id?: string
+          note?: string | null
+          status?: Database["public"]["Enums"]["application_status"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "applications_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      audit_log: {
+        Row: {
+          action: string
+          actor_id: string | null
+          created_at: string
+          details: Json
+          id: string
+          target_id: string | null
+          target_type: string
+        }
+        Insert: {
+          action: string
+          actor_id?: string | null
+          created_at?: string
+          details?: Json
+          id?: string
+          target_id?: string | null
+          target_type: string
+        }
+        Update: {
+          action?: string
+          actor_id?: string | null
+          created_at?: string
+          details?: Json
+          id?: string
+          target_id?: string | null
+          target_type?: string
+        }
+        Relationships: []
+      }
+      candidate_profiles: {
+        Row: {
+          city: string | null
+          created_at: string
+          headline: string | null
+          market_slug: string | null
+          preferred_categories: string[]
+          resume_path: string | null
+          share_contact: boolean
+          state: string | null
+          updated_at: string
+          user_id: string
+          visible_to_employers: boolean
+        }
+        Insert: {
+          city?: string | null
+          created_at?: string
+          headline?: string | null
+          market_slug?: string | null
+          preferred_categories?: string[]
+          resume_path?: string | null
+          share_contact?: boolean
+          state?: string | null
+          updated_at?: string
+          user_id: string
+          visible_to_employers?: boolean
+        }
+        Update: {
+          city?: string | null
+          created_at?: string
+          headline?: string | null
+          market_slug?: string | null
+          preferred_categories?: string[]
+          resume_path?: string | null
+          share_contact?: boolean
+          state?: string | null
+          updated_at?: string
+          user_id?: string
+          visible_to_employers?: boolean
+        }
+        Relationships: []
+      }
+      companies: {
+        Row: {
+          about: string | null
+          account_type: Database["public"]["Enums"]["account_type"]
+          city: string | null
+          created_at: string
+          id: string
+          logo_url: string | null
+          name: string
+          owner_id: string
+          slug: string
+          state: string | null
+          updated_at: string
+          website: string | null
+        }
+        Insert: {
+          about?: string | null
+          account_type?: Database["public"]["Enums"]["account_type"]
+          city?: string | null
+          created_at?: string
+          id?: string
+          logo_url?: string | null
+          name: string
+          owner_id: string
+          slug: string
+          state?: string | null
+          updated_at?: string
+          website?: string | null
+        }
+        Update: {
+          about?: string | null
+          account_type?: Database["public"]["Enums"]["account_type"]
+          city?: string | null
+          created_at?: string
+          id?: string
+          logo_url?: string | null
+          name?: string
+          owner_id?: string
+          slug?: string
+          state?: string | null
+          updated_at?: string
+          website?: string | null
+        }
+        Relationships: []
+      }
+      company_members: {
+        Row: {
+          company_id: string
+          created_at: string
+          member_role: Database["public"]["Enums"]["member_role"]
+          user_id: string
+        }
+        Insert: {
+          company_id: string
+          created_at?: string
+          member_role?: Database["public"]["Enums"]["member_role"]
+          user_id: string
+        }
+        Update: {
+          company_id?: string
+          created_at?: string
+          member_role?: Database["public"]["Enums"]["member_role"]
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "company_members_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      jobs: {
+        Row: {
+          address: string | null
+          approved_at: string | null
+          category_slug: string
+          city: string
+          company_id: string
+          created_at: string
+          created_by: string | null
+          description: string
+          employment_type: Database["public"]["Enums"]["employment_type"]
+          expires_at: string | null
+          hide_salary: boolean
+          id: string
+          market_slug: string | null
+          post_type: Database["public"]["Enums"]["post_type"]
+          published_at: string | null
+          rejection_reason: string | null
+          salary_max: number | null
+          salary_min: number | null
+          salary_period: Database["public"]["Enums"]["salary_period"] | null
+          search: unknown
+          slug: string
+          state: string
+          status: Database["public"]["Enums"]["job_status"]
+          subcategory_slug: string | null
+          title: string
+          updated_at: string
+          work_arrangement: Database["public"]["Enums"]["work_arrangement"]
+          zip: string | null
+        }
+        Insert: {
+          address?: string | null
+          approved_at?: string | null
+          category_slug: string
+          city: string
+          company_id: string
+          created_at?: string
+          created_by?: string | null
+          description: string
+          employment_type: Database["public"]["Enums"]["employment_type"]
+          expires_at?: string | null
+          hide_salary?: boolean
+          id?: string
+          market_slug?: string | null
+          post_type?: Database["public"]["Enums"]["post_type"]
+          published_at?: string | null
+          rejection_reason?: string | null
+          salary_max?: number | null
+          salary_min?: number | null
+          salary_period?: Database["public"]["Enums"]["salary_period"] | null
+          search?: unknown
+          slug: string
+          state: string
+          status?: Database["public"]["Enums"]["job_status"]
+          subcategory_slug?: string | null
+          title: string
+          updated_at?: string
+          work_arrangement?: Database["public"]["Enums"]["work_arrangement"]
+          zip?: string | null
+        }
+        Update: {
+          address?: string | null
+          approved_at?: string | null
+          category_slug?: string
+          city?: string
+          company_id?: string
+          created_at?: string
+          created_by?: string | null
+          description?: string
+          employment_type?: Database["public"]["Enums"]["employment_type"]
+          expires_at?: string | null
+          hide_salary?: boolean
+          id?: string
+          market_slug?: string | null
+          post_type?: Database["public"]["Enums"]["post_type"]
+          published_at?: string | null
+          rejection_reason?: string | null
+          salary_max?: number | null
+          salary_min?: number | null
+          salary_period?: Database["public"]["Enums"]["salary_period"] | null
+          search?: unknown
+          slug?: string
+          state?: string
+          status?: Database["public"]["Enums"]["job_status"]
+          subcategory_slug?: string | null
+          title?: string
+          updated_at?: string
+          work_arrangement?: Database["public"]["Enums"]["work_arrangement"]
+          zip?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "jobs_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      profiles: {
+        Row: {
+          created_at: string
+          email: string
+          full_name: string | null
+          id: string
+          phone: string | null
+          suspended: boolean
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          email?: string
+          full_name?: string | null
+          id: string
+          phone?: string | null
+          suspended?: boolean
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          full_name?: string | null
+          id?: string
+          phone?: string | null
+          suspended?: boolean
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      user_roles: {
+        Row: {
+          created_at: string
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
+    }
+    Views: {
+      [_ in never]: never
+    }
+    Functions: {
+      admin_approve_job: { Args: { _job_id: string }; Returns: undefined }
+      admin_close_job: {
+        Args: { _job_id: string; _reason?: string }
+        Returns: undefined
+      }
+      admin_reject_job: {
+        Args: { _job_id: string; _reason: string }
+        Returns: undefined
+      }
+      admin_set_suspended: {
+        Args: { _suspended: boolean; _user_id: string }
+        Returns: undefined
+      }
+      expire_jobs: { Args: never; Returns: number }
+      set_my_role: {
+        Args: { _role: Database["public"]["Enums"]["app_role"] }
+        Returns: undefined
+      }
+      slugify: { Args: { _text: string }; Returns: string }
+    }
+    Enums: {
+      account_type: "company" | "agency"
+      app_role: "candidate" | "employer" | "admin"
+      application_status:
+        | "applied"
+        | "reviewed"
+        | "interview"
+        | "hired"
+        | "not_a_fit"
+      employment_type:
+        | "full_time"
+        | "part_time"
+        | "temporary"
+        | "contract"
+        | "internship"
+      job_status:
+        | "draft"
+        | "pending_approval"
+        | "active"
+        | "paused"
+        | "closed"
+        | "expired"
+        | "rejected"
+      member_role: "owner" | "member"
+      post_type: "free" | "standard" | "featured" | "plan"
+      salary_period: "hour" | "day" | "week" | "month" | "year"
+      work_arrangement: "on_site" | "hybrid" | "remote"
+    }
+    CompositeTypes: {
+      [_ in never]: never
+    }
+  }
+}
+
+type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])
+    ? (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+        Row: infer R
+      }
+      ? R
+      : never
+    : never
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Insert: infer I
+      }
+      ? I
+      : never
+    : never
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Update: infer U
+      }
+      ? U
+      : never
+    : never
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    | keyof DefaultSchema["Enums"]
+    | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never) = never,
+> = DefaultSchemaEnumNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+    ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+    : never
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    | keyof DefaultSchema["CompositeTypes"]
+    | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never) = never,
+> = PublicCompositeTypeNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+    ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+    : never
+
+export const Constants = {
+  public: {
+    Enums: {
+      account_type: ["company", "agency"],
+      app_role: ["candidate", "employer", "admin"],
+      application_status: [
+        "applied",
+        "reviewed",
+        "interview",
+        "hired",
+        "not_a_fit",
+      ],
+      employment_type: [
+        "full_time",
+        "part_time",
+        "temporary",
+        "contract",
+        "internship",
+      ],
+      job_status: [
+        "draft",
+        "pending_approval",
+        "active",
+        "paused",
+        "closed",
+        "expired",
+        "rejected",
+      ],
+      member_role: ["owner", "member"],
+      post_type: ["free", "standard", "featured", "plan"],
+      salary_period: ["hour", "day", "week", "month", "year"],
+      work_arrangement: ["on_site", "hybrid", "remote"],
+    },
+  },
+} as const
