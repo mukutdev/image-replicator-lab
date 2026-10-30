@@ -107,3 +107,7 @@ P-105,Auth,Forgot + reset password,/forgot-password + /reset-password,Functional
 P-106,Auth,Role guards for candidate / employer / admin areas,/candidate /employer /admin,Functional,2026-10-30,Roles read from database; pages inside still sample data
 P-107,Employer,Set up your company,/setup-company,Functional,2026-10-30,Required before employer area
 P-108,Shared components,Paused account notice and blocks,—,Functional,2026-10-30,Blocks posting and applying when suspended
+P-109,Shared components,Button loading states (spinner + loading text),—,Functional,2026-10-30,Sign up/in/reset/welcome/company/publish/apply/save
+P-110,Design system,Page transitions + sign-up step indicator,—,Functional,2026-10-30,200ms fade-rise; fades only with reduce motion
+P-111,Shared components,Success moments and sign-out toast,—,Functional,2026-10-30,Envelope icon; 600ms check; lands on home
+P-112,Shared components,Loading skeletons and toast style,—,Functional,2026-10-30,Toasts bottom center on phones; top right on desktop
