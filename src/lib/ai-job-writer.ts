@@ -1,0 +1,63 @@
+import { supabase } from "@/integrations/supabase/client";
+import { activeCategories, categoryBySlug, subBySlug } from "@/config/categories";
+import { ARRANGEMENT, EMPLOYMENT, labelOf } from "@/lib/employer-jobs";
+import type { EmploymentType, WorkArrangement } from "@/lib/db/types";
+
+export type SalaryPeriod = "hour" | "day" | "week" | "month" | "year";
+type Pair = { category_slug: string | null; subcategory_slug: string | null };
+
+export interface AiJobResult extends Pair {
+  title: string | null;
+  description: string | null;
+  alternatives: Pair[] | null;
+  employment_type: EmploymentType | null;
+  work_arrangement: WorkArrangement | null;
+  city: string | null;
+  state: string | null;
+  salary_min: number | null;
+  salary_max: number | null;
+  salary_period: SalaryPeriod | null;
+}
+
+export const AI_GENERIC_ERROR = "We couldn't write your job post right now. Please try again.";
+
+/** Thrown when the writer answers with its own message (e.g. description too short). */
+export class AiWriterMessage extends Error {}
+
+export const categoriesForAi = () =>
+  activeCategories().map((c) => ({ slug: c.slug, name: c.name, subcategories: c.subcategories.map((s) => ({ slug: s.slug, name: s.name })) }));
+
+export async function generateJobPost(description: string): Promise<AiJobResult> {
+  const { data, error } = await supabase.functions.invoke("ai-job-writer", { body: { description, categories: categoriesForAi() } });
+  if (error) {
+    let msg: string | undefined;
+    const ctx = (error as { context?: unknown }).context;
+    if (ctx instanceof Response) {
+      try { const j = await ctx.clone().json(); msg = j?.error ?? j?.message; } catch { /* not json */ }
+    }
+    if (msg) throw new AiWriterMessage(msg);
+    throw error;
+  }
+  if (data?.error) throw new AiWriterMessage(String(data.error));
+  return data as AiJobResult;
+}
+
+/** Only keep a category/subcategory pair that exists in the config. */
+export function validPair(p: Pair | null | undefined): { category: string; sub?: string | undefined } | undefined {
+  if (!p?.category_slug || !categoryBySlug(p.category_slug)) return undefined;
+  return { category: p.category_slug, sub: subBySlug(p.category_slug, p.subcategory_slug ?? undefined)?.slug };
+}
+
+/** Map the AI result to form strings; null → empty. */
+export function toFormFields(r: AiJobResult) {
+  return {
+    title: r.title ?? "",
+    description: r.description ?? "",
+    job_type: r.employment_type ? labelOf(EMPLOYMENT, r.employment_type) : "",
+    work_mode: r.work_arrangement ? labelOf(ARRANGEMENT, r.work_arrangement) : "",
+    location: r.city && r.state ? `${r.city}, ${r.state}` : "",
+    min: r.salary_min != null ? String(Math.round(r.salary_min)) : "",
+    max: r.salary_max != null ? String(Math.round(r.salary_max)) : "",
+    period: (r.salary_period ?? "year") as SalaryPeriod,
+  };
+}
