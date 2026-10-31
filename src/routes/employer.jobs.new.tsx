@@ -14,7 +14,7 @@ import { pageHead } from "@/lib/seo";
 import { CategoryPicker, type CategoryValue } from "@/components/jobsanytime";
 import { categoryLabel, OTHER_SLUG, professionalTitle, suggestCategories } from "@/config/categories";
 import { reportOtherDescription } from "@/lib/category-admin";
-import { PostingCheckout, type CheckoutResult } from "@/components/employer/PostingCheckout";
+import { PostingCheckout, type SubmitOutcome } from "@/components/employer/PostingCheckout";
 import { useQueryClient } from "@tanstack/react-query";
 import { RichTextEditor } from "@/components/jobsanytime/RichTextEditor";
 import { RichDescription } from "@/components/jobsanytime/RichDescription";
