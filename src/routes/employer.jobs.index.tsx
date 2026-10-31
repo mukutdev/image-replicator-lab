@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils";
 import { pageHead } from "@/lib/seo";
 import { fmtDate } from "@/config/plans";
 import { AccountSummary } from "@/components/employer/AccountSummary";
+import { SectionBoundary } from "@/components/ui/section-boundary";
 import { EditJobDialog } from "@/components/employer/EditJobDialog";
 import { WhatsAppIcon } from "@/components/jobsanytime/WhatsAppIcon";
 import { shareJobOnWhatsApp } from "@/lib/share";
@@ -212,7 +213,9 @@ function EmployerJobs() {
         </>
       )}
 
-      <EditJobDialog job={edit} onClose={() => setEdit(null)} />
+      <SectionBoundary label="edit job">
+        <EditJobDialog job={edit} onClose={() => setEdit(null)} />
+      </SectionBoundary>
       <AlertDialog open={!!del} onOpenChange={(v) => { if (!v) { setDel(null); setDelBlocked(false); } }}>
         <AlertDialogContent>
           <AlertDialogHeader>
