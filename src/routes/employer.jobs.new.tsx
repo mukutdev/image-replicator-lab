@@ -11,11 +11,9 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 import { pageHead } from "@/lib/seo";
-import { currentEmployer } from "@/mocks";
 import { CategoryPicker, type CategoryValue } from "@/components/jobsanytime";
 import { categoryLabel, OTHER_SLUG, professionalTitle, suggestCategories } from "@/config/categories";
 import { reportOtherDescription } from "@/lib/category-admin";
-import { useAccount } from "@/lib/employer-account";
 import { PostingCheckout, type CheckoutResult } from "@/components/employer/PostingCheckout";
 import { useQueryClient } from "@tanstack/react-query";
 import { RichTextEditor } from "@/components/jobsanytime/RichTextEditor";
@@ -70,7 +68,6 @@ function NewJob() {
   const [period, setPeriod] = useState<SalaryPeriod>("year");
   const [genError, setGenError] = useState("");
   const navigate = useNavigate();
-  const account = useAccount();
   const { company } = Route.useRouteContext();
   const qc = useQueryClient();
   const [errs, setErrs] = useState<JobFormErrors>({});
@@ -126,9 +123,7 @@ function NewJob() {
       void qc.invalidateQueries({ queryKey: ["employer"] });
     }
   };
-  const [hiringFor, setHiringFor] = useState("");
-  const [confidential, setConfidential] = useState(false);
-  const clientName = account.type === "agency" ? (confidential ? "Confidential client" : account.clients.find((c) => c.id === hiringFor)?.name ?? currentEmployer.company_name) : currentEmployer.company_name;
+  const clientName = company.name;
 
   const generate = async () => {
     if (loading) return;
@@ -220,16 +215,6 @@ function NewJob() {
               <Input value={d.title} maxLength={120} onChange={(e) => set("title")(e.target.value)} />{errs.title ? <Err>{errs.title}</Err> : null}
               {rawTitle && rawTitle.trim().toLowerCase() !== d.title.toLowerCase() ? <span className="text-xs text-muted-foreground">AI suggested a professional, gender-neutral title. You can edit it.</span> : null}
             </Field>
-            {account.type === "agency" ? (
-              <Field label="Hiring for" className="sm:col-span-2">
-                <Select value={hiringFor} onValueChange={setHiringFor}>
-                  <SelectTrigger><SelectValue placeholder={account.clients.length ? "Choose a client" : "Add clients on the Clients page"} /></SelectTrigger>
-                  <SelectContent>{account.clients.map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}</SelectContent>
-                </Select>
-                <label className="mt-2 flex items-center gap-2 text-sm text-ink"><Checkbox checked={confidential} onCheckedChange={(v) => setConfidential(v === true)} />Keep client confidential</label>
-                {confidential ? <span className="text-xs text-muted-foreground">The job will show "Confidential client" instead of the name.</span> : null}
-              </Field>
-            ) : null}
             {aiPick ? (
               <div className="rounded-lg border border-primary/30 bg-primary/5 p-3 text-sm sm:col-span-2">
                 <p className="flex flex-wrap items-center gap-1.5 text-ink">
