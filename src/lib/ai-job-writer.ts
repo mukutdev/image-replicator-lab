@@ -7,6 +7,7 @@ export type SalaryPeriod = "hour" | "day" | "week" | "month" | "year";
 type Pair = { category_slug: string | null; subcategory_slug: string | null };
 
 export interface AiJobResult extends Pair {
+  notices?: string[] | null;
   title: string | null;
   description: string | null;
   alternatives: Pair[] | null;
@@ -67,6 +68,7 @@ export function toFormFields(r: AiJobResult) {
     min: r.salary_min != null ? String(Math.round(r.salary_min)) : "",
     max: r.salary_max != null ? String(Math.round(r.salary_max)) : "",
     period: (r.salary_period ?? "year") as SalaryPeriod,
+    notices: (r.notices ?? []).filter((notice): notice is string => typeof notice === "string" && !!notice.trim()),
   };
 }
 

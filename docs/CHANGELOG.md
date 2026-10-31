@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-10-31 (AI writer review polish)
+- Returned adjustment notices appear under the generated banner and stay in saved drafts.
+- AI city/state now stay selected in Job location; typed changes also autosave.
+- Optional Responsibilities/Requirements/Benefits collapse behind one link. No database changes.
+
 ## 2026-10-31 (payment results and job changes)
 - New success/canceled pages; receipt, six confirmation attempts, retry and support contact; legacy Stripe returns redirect.
 - Printable receipt includes actual payment totals and test-mode notice; cancellation keeps the draft and restarts its saved plan.

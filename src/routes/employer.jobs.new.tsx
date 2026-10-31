@@ -54,7 +54,7 @@ const sample: Draft = {
 };
 
 const steps = ["Describe", "Review details", "Preview", "Choose plan"];
-type SavedJobForm = { step: number; prompt: string; d: Draft; boost: boolean; cat?: CategoryValue | undefined; alts: CategoryValue[]; aiPick?: CategoryValue | undefined; otherDesc: string; rawTitle: string; period: SalaryPeriod; checkout: CheckoutDraft };
+type SavedJobForm = { step: number; prompt: string; d: Draft; boost: boolean; cat?: CategoryValue | undefined; alts: CategoryValue[]; aiPick?: CategoryValue | undefined; otherDesc: string; rawTitle: string; period: SalaryPeriod; checkout: CheckoutDraft; notices?: string[]; separateLists?: boolean };
 const defaultCheckout: CheckoutDraft = { method: "free", plan: null, hideSalary: false, agree: false };
 
 function NewJob() {
@@ -71,16 +71,19 @@ function NewJob() {
   const [rawTitle, setRawTitle] = useState("");
   const [period, setPeriod] = useState<SalaryPeriod>("year");
   const [genError, setGenError] = useState("");
+  const [notices, setNotices] = useState<string[]>([]);
+  const [separateLists, setSeparateLists] = useState(false);
   const navigate = useNavigate();
   const { company, session } = Route.useRouteContext();
   const [checkout, setCheckout] = useState<CheckoutDraft>(defaultCheckout);
-  const snapshot: SavedJobForm = { step, prompt, d, boost, cat, alts, aiPick, otherDesc, rawTitle, period, checkout };
+  const snapshot: SavedJobForm = { step, prompt, d, boost, cat, alts, aiPick, otherDesc, rawTitle, period, checkout, notices, separateLists };
   const restore = (s: SavedJobForm) => {
     setStep(Math.max(0, Math.min(3, s.step))); setPrompt(s.prompt); setD(s.d); setBoost(s.boost);
     setCat(s.cat); setAlts(s.alts); setAiPick(s.aiPick); setOtherDesc(s.otherDesc); setRawTitle(s.rawTitle); setPeriod(s.period); setCheckout(s.checkout ?? defaultCheckout);
+    setNotices(s.notices ?? []); setSeparateLists(s.separateLists ?? !!(s.d.responsibilities.trim() || s.d.requirements.trim() || s.d.benefits.trim()));
   };
   const autosave = useFormDraft({ storageKey: `ja:draft:post-job:${session.userId}`, value: snapshot, onRestore: restore,
-    onReset: () => { restore({ step: 0, prompt: "", d: sample, boost: false, alts: [], otherDesc: "", rawTitle: "", period: "year", checkout: defaultCheckout }); setErrs({}); setGenError(""); },
+    onReset: () => { restore({ step: 0, prompt: "", d: sample, boost: false, alts: [], otherDesc: "", rawTitle: "", period: "year", checkout: defaultCheckout, notices: [], separateLists: false }); setErrs({}); setGenError(""); },
   });
   const qc = useQueryClient();
   const [errs, setErrs] = useState<JobFormErrors>({});
@@ -161,6 +164,7 @@ function NewJob() {
       setRawTitle("");
       const generated = { ...sample, title: f.title, description: f.description, job_type: f.job_type, work_mode: f.work_mode, location: f.location, min: f.min, max: f.max, responsibilities: "", requirements: "", benefits: "" };
       setD(generated);
+      setNotices(f.notices); setSeparateLists(false);
       setPeriod(f.period);
       const top = validPair(res);
       const seen = new Set([`${top?.category}|${top?.sub}`]);
@@ -169,7 +173,7 @@ function NewJob() {
       }).slice(0, 2);
       setCat(top); setAiPick(top); setAlts(altList); setErrs({});
       setStep(1);
-      autosave.saveNow({ ...snapshot, d: generated, period: f.period, cat: top, aiPick: top, alts: altList, rawTitle: "", step: 1 }, d.description);
+      autosave.saveNow({ ...snapshot, d: generated, period: f.period, cat: top, aiPick: top, alts: altList, rawTitle: "", step: 1, notices: f.notices, separateLists: false }, d.description);
       setFlash(true);
       setTimeout(() => setFlash(false), 1600);
     } catch (err) {
@@ -191,7 +195,8 @@ function NewJob() {
       setD((x) => ({ ...x, title: titleGuess || x.title }));
       setCat(top); setAiPick(top); setAlts(hits.slice(1, 3).map(toV));
       setStep(1);
-      autosave.saveNow({ ...snapshot, d: { ...d, title: titleGuess || d.title }, cat: top, aiPick: top, alts: hits.slice(1, 3).map(toV), rawTitle: firstLine, step: 1 }, d.description);
+      setNotices([]);
+      autosave.saveNow({ ...snapshot, d: { ...d, title: titleGuess || d.title }, cat: top, aiPick: top, alts: hits.slice(1, 3).map(toV), rawTitle: firstLine, step: 1, notices: [] }, d.description);
     }
   };
   const previewSalary = formatSalary({ salary_min: d.min ? +d.min : null, salary_max: d.max ? +d.max : null, salary_period: period, hide_salary: false, post_type: "free" });
@@ -241,6 +246,10 @@ function NewJob() {
       {step === 1 ? (
         <section className={cn("space-y-5 rounded-xl border border-border bg-surface p-5 sm:p-6", flash && "animate-pop ring-2 ring-primary/40")}>
           <p className="flex items-center gap-2 rounded-lg bg-primary/5 px-3 py-2 text-sm text-ink"><Sparkles className="size-4 text-primary" />Generated from your description. Edit anything below.</p>
+          {notices.length ? <section className="space-y-2 rounded-lg border border-primary/15 bg-primary/5 px-3 py-3" aria-labelledby="ai-adjustments">
+            <h2 id="ai-adjustments" className="text-sm font-semibold text-ink">What we adjusted</h2>
+            <ul className="space-y-1.5">{notices.map((notice, i) => <li key={i} className="flex items-start gap-2 text-sm text-foreground"><Check className="mt-0.5 size-3.5 shrink-0 text-primary" /><span className="min-w-0 break-words">{notice}</span></li>)}</ul>
+          </section> : null}
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Job title" className="sm:col-span-2">
               <Input value={d.title} maxLength={120} onChange={(e) => set("title")(e.target.value)} />{errs.title ? <Err>{errs.title}</Err> : null}
@@ -281,9 +290,12 @@ function NewJob() {
             onAiComplete={(html, previous) => { const next = { ...snapshot, d: { ...d, description: html } }; setD(next.d); autosave.saveNow(next, previous); }}
             hasRecoveredUndo={autosave.hasUndo} onRecoveredUndo={() => { const previous = autosave.undo(); if (previous !== undefined) { const next = { ...snapshot, d: { ...d, description: previous } }; setD(next.d); autosave.saveNow(next); } return previous; }}
           />{errs.description ? <Err>{errs.description}</Err> : null}</Field>
-          <Field label="Responsibilities (optional, one per line)"><Textarea rows={4} value={d.responsibilities} onChange={(e) => set("responsibilities")(e.target.value)} /></Field>
-          <Field label="Requirements (optional, one per line)"><Textarea rows={4} value={d.requirements} onChange={(e) => set("requirements")(e.target.value)} /></Field>
-          <Field label="Benefits (optional, one per line)"><Textarea rows={4} value={d.benefits} onChange={(e) => set("benefits")(e.target.value)} /></Field>
+          <Button type="button" variant="link" className="h-auto justify-start px-0 text-sm" aria-expanded={separateLists} aria-controls="separate-job-lists" onClick={() => setSeparateLists((v) => !v)}>{separateLists ? "− Hide separate lists (optional)" : "+ Add separate lists (optional)"}</Button>
+          {separateLists ? <div id="separate-job-lists" className="space-y-5">
+            <Field label="Responsibilities (optional, one per line)"><Textarea rows={4} value={d.responsibilities} onChange={(e) => set("responsibilities")(e.target.value)} /></Field>
+            <Field label="Requirements (optional, one per line)"><Textarea rows={4} value={d.requirements} onChange={(e) => set("requirements")(e.target.value)} /></Field>
+            <Field label="Benefits (optional, one per line)"><Textarea rows={4} value={d.benefits} onChange={(e) => set("benefits")(e.target.value)} /></Field>
+          </div> : null}
           <div className="flex justify-between">
             <Button variant="outline" onClick={() => setStep(0)}>Back</Button>
             <Button disabled={!cat} onClick={toPreview}>Preview job</Button>

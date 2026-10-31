@@ -4,6 +4,9 @@ vi.mock("@/integrations/supabase/client", () => ({ supabase: { functions: { invo
 import { toFormFields, validPair, warmUpJobWriter } from "./ai-job-writer";
 const base = { title: null, description: null, category_slug: null, subcategory_slug: null, alternatives: null, employment_type: null, work_arrangement: null, city: null, state: null, salary_min: null, salary_max: null, salary_period: null };
 describe("ai job writer mapping", () => {
+  it("prefills Brooklyn and NY as a complete location", () => { expect(toFormFields({ ...base, city: "Brooklyn", state: "NY" }).location).toBe("Brooklyn, NY"); });
+  it("keeps returned adjustment notices", () => { expect(toFormFields({ ...base, notices: ["Clarified the job title", "Removed duplicate sections"] }).notices).toEqual(["Clarified the job title", "Removed duplicate sections"]); });
+  it("has no notices when none are returned", () => { expect(toFormFields(base).notices).toEqual([]); });
   it("leaves null fields empty", () => {
     const f = toFormFields(base);
     expect([f.title, f.description, f.job_type, f.work_mode, f.location, f.min, f.max]).toEqual(["", "", "", "", "", "", ""]);
