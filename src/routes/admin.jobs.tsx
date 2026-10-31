@@ -82,7 +82,7 @@ function Page() {
           rows={queue.data?.rows ?? []} rowKey={(j) => j.id} loading={queue.isLoading} error={queue.error} empty="Nothing waiting for approval."
           cols={[
             { label: "Job", render: (j) => <JobCell j={j} /> },
-            { label: "Post", render: (j) => j.post_type },
+            { label: "Post", render: (j) => <PostBadge j={j} /> },
             { label: "Submitted", className: "nums", render: (j) => fmtDate(j.created_at) },
           ]}
           actions={(j) => (

@@ -41,7 +41,7 @@ export function PublicJobCard({ job, className, note, index = 0 }: { job: Public
             <Link to="/jobs/$slug" params={{ slug: job.slug }} className="after:absolute after:inset-0 group-hover:text-primary">{job.title}</Link>
           </h3>
           {job.is_demo ? <SampleTag /> : null}
-          {job.post_type === "featured" ? <Star className="size-4 shrink-0 fill-featured text-featured" aria-label="Featured" /> : null}
+          {job.post_type === "featured" ? <FeaturedBadge /> : null}
           <ShareMenu share={share}>
             <button
               type="button"
