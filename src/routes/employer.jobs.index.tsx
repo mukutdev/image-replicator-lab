@@ -1,7 +1,7 @@
-import { useState } from "react";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { useEffect, useRef, useState } from "react";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { MoreHorizontal, Pause, Pencil, Play, Plus, Send, Sparkles, Star, Trash2, XCircle } from "lucide-react";
+import { CreditCard, MoreHorizontal, Pause, Pencil, Play, Plus, Send, Sparkles, Star, Trash2, XCircle } from "lucide-react";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/jobsanytime";
 import { SampleTag } from "@/components/jobsanytime/SampleTag";
