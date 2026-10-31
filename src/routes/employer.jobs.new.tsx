@@ -100,6 +100,7 @@ function NewJob() {
       if (postType === "standard" || postType === "featured") {
         // Saved as a draft; the checkout step redirects to Stripe with this job id.
         const created = await createJob(values);
+        if (!created) throw new Error("The job couldn't be saved. Please try again.");
         return { jobId: created.id };
       }
       if (postType !== "free") {
