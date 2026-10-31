@@ -191,6 +191,7 @@ function NewJob() {
       setD((x) => ({ ...x, title: titleGuess || x.title }));
       setCat(top); setAiPick(top); setAlts(hits.slice(1, 3).map(toV));
       setStep(1);
+      autosave.saveNow({ ...snapshot, d: { ...d, title: titleGuess || d.title }, cat: top, aiPick: top, alts: hits.slice(1, 3).map(toV), rawTitle: firstLine, step: 1 }, d.description);
     }
   };
   const previewSalary = formatSalary({ salary_min: d.min ? +d.min : null, salary_max: d.max ? +d.max : null, salary_period: period, hide_salary: false, post_type: "free" });

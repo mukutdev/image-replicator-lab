@@ -28,6 +28,9 @@ describe("startCheckout", () => {
 });
 
 describe("confirmPayment", () => {
+  it("does not treat an unknown response as confirmed payment", async () => {
+    await expect(confirmPayment("cs_1", { invoke: () => ok({ status: "unknown" }) })).rejects.toThrow(/still confirming/i);
+  });
   it("resolves on a complete response", async () => {
     await confirmPayment("cs_1", { invoke: () => ok({ ok: true }), delay: () => Promise.resolve() });
   });

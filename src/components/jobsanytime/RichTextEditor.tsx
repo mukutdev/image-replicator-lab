@@ -23,6 +23,8 @@ export function RichTextEditor({ value, onChange, id, ai = true, invalid, onAiCo
   const lastEmitted = useRef<string>("");
   const onChangeRef = useRef(onChange);
   onChangeRef.current = onChange;
+  const aiCompleteRef = useRef(onAiComplete);
+  aiCompleteRef.current = onAiComplete;
 
   const editor = useEditor({
     immediatelyRender: false,
@@ -73,7 +75,7 @@ export function RichTextEditor({ value, onChange, id, ai = true, invalid, onAiCo
       const html = sanitizeDescription(await rewriteDescription(mode, previous));
       // one undoable transaction
       editor.chain().focus().selectAll().insertContent(html).run();
-      onAiComplete?.(editor.getHTML(), previous);
+      aiCompleteRef.current?.(editor.getHTML(), previous);
       setUndoUntil(Date.now() + 10000);
       setDone(true);
       setTimeout(() => setDone(false), 2000);
@@ -85,7 +87,7 @@ export function RichTextEditor({ value, onChange, id, ai = true, invalid, onAiCo
   const restoreUndo = () => {
     const previous = onRecoveredUndo?.();
     if (previous === undefined || !editor) return;
-    editor.commands.setContent(toEditorHtml(previous));
+    editor.chain().setMeta("addToHistory", false).setContent(toEditorHtml(previous)).run();
     setUndoUntil(0);
   };
 
