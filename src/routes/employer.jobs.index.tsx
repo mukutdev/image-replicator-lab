@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { CreditCard, MoreHorizontal, Pause, Pencil, Play, Plus, Send, Sparkles, Star, Trash2, XCircle } from "lucide-react";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/jobsanytime";
@@ -18,17 +18,21 @@ import { EditJobDialog } from "@/components/employer/EditJobDialog";
 import { WhatsAppIcon } from "@/components/jobsanytime/WhatsAppIcon";
 import { shareJobOnWhatsApp } from "@/lib/share";
 import { AlertTriangle } from "lucide-react";
-import { deleteJob, getJobById, listCompanyJobs, setJobStatus, submitFreeJob, type EmployerStatusMove } from "@/lib/db/jobs";
+import { companyJobTabCounts, deleteJob, getJobById, listCompanyJobs, setJobStatus, submitFreeJob, type EmployerStatusMove } from "@/lib/db/jobs";
 import { listEmployerApplicants } from "@/lib/db/applications";
 import { DbFriendlyError, friendlyError, JOB_HAS_APPLICANTS } from "@/lib/db/errors";
 import { PAGE_SIZE, type JobStatus } from "@/lib/db/types";
 import { EMPLOYMENT, JOB_STATUS_LABEL, labelOf } from "@/lib/employer-jobs";
 import { startCheckout, type PaidProduct } from "@/lib/payments";
-import { RejectionNotice } from "@/components/employer/RejectionNotice";
+import { JobStatusTracker } from "@/components/employer/JobStatusTracker";
+import { JobPreviewDialog } from "@/components/employer/JobPreviewDialog";
+import { JOB_TABS, type JobTab } from "@/lib/job-progress";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 export const Route = createFileRoute("/employer/jobs/")({
   head: () => pageHead("Your jobs", "Manage your job posts and applicants."),
-  validateSearch: (s: Record<string, unknown>): { payment?: string; session_id?: string; job?: string } => ({
+  validateSearch: (s: Record<string, unknown>): { payment?: string; session_id?: string; job?: string; highlight?: string } => ({
+    ...(typeof s["highlight"] === "string" ? { highlight: s["highlight"] } : {}),
     ...(typeof s["payment"] === "string" ? { payment: s["payment"] } : {}),
     ...(typeof s["session_id"] === "string" ? { session_id: s["session_id"] } : {}),
     ...(typeof s["job"] === "string" ? { job: s["job"] } : {}),
@@ -60,7 +64,13 @@ function EmployerJobs() {
   const navigate = useNavigate();
   const search = Route.useSearch();
   const [page, setPage] = useState(1);
-  const q = useQuery({ queryKey: ["employer", "jobs", company.id, page], queryFn: () => listCompanyJobs(company.id, page) });
+  const [tab, setTab] = useState<JobTab>(search.highlight ? "In review" : "Live");
+  const [highlight, setHighlight] = useState(search.highlight);
+  const [preview, setPreview] = useState<string | null>(null);
+  const tabCounts = useQuery({ queryKey: ["employer", "job-tab-counts", company.id], queryFn: () => companyJobTabCounts(company.id) });
+  const q = useQuery({ queryKey: ["employer", "jobs", company.id, page, tab], queryFn: () => listCompanyJobs(company.id, page, tab), placeholderData: keepPreviousData });
+  useEffect(() => { if (!highlight) return; const timer = setTimeout(() => setHighlight(undefined), 3000); return () => clearTimeout(timer); }, [highlight]);
+  useEffect(() => { if (highlight) document.getElementById(`job-${highlight}`)?.scrollIntoView({ block: "center", behavior: "instant" }); }, [q.data, highlight]);
   const applicants = useQuery({ queryKey: ["employer", "applicants", "all"], queryFn: () => listEmployerApplicants() });
   const [del, setDel] = useState<Job | null>(null);
   const [delBlocked, setDelBlocked] = useState(false);
@@ -161,6 +171,7 @@ function EmployerJobs() {
         <Button variant="ghost" size="icon" aria-label={`Actions for ${j.title}`}><MoreHorizontal className="size-4" /></Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
+        {j.status === "pending_approval" ? <DropdownMenuItem onClick={() => setPreview(j.id)}>Preview</DropdownMenuItem> : null}
         <DropdownMenuItem disabled={!editable(j)} onClick={() => setEdit(j)}><Pencil className="size-4" />Edit</DropdownMenuItem>
         {j.status === "active" ? <DropdownMenuItem onClick={() => move.mutate({ j, to: "paused" })}><Pause className="size-4" />Pause</DropdownMenuItem> : null}
         {j.status === "paused" ? <DropdownMenuItem onClick={() => move.mutate({ j, to: "active" })}><Play className="size-4" />Resume</DropdownMenuItem> : null}
@@ -190,7 +201,8 @@ function EmployerJobs() {
         {j.is_demo ? <SampleTag /> : null}
       </p>
       <p className="text-xs text-muted-foreground">{j.city}, {j.state} · {labelOf(EMPLOYMENT, j.employment_type)} · Created {fmtDate(new Date(j.created_at))}</p>
-      {j.status === "rejected" ? <div className="mt-2"><RejectionNotice reason={j.rejection_reason} paid={!!j.paid_at} onEdit={() => setEdit(j)} /></div> : null}
+      <div className="mt-2"><JobStatusTracker compact job={j} applicants={counts.get(j.id)?.total ?? appCount(j)} onEdit={() => setEdit(j)} /></div>
+      {j.status === "pending_approval" ? <Button variant="link" size="sm" className="px-0" onClick={() => setPreview(j.id)}>Preview</Button> : null}
       {unpaidPaidDraft(j) ? (
         <p className="mt-2 flex flex-wrap items-center gap-2">
           <Button size="sm" loading={payingId === j.id} loadingText="Opening secure checkout…" onClick={() => void payForJob(j.id)}>
@@ -207,10 +219,11 @@ function EmployerJobs() {
     <div className="mx-auto max-w-6xl space-y-6">
       <PageHeader
         title="Your jobs"
-        description={q.data ? `${rows.filter((j) => j.status === "active").length} active · ${total} total` : "Loading your jobs…"}
+        description={tabCounts.data ? `${tabCounts.data.Live} live or paused · ${Object.values(tabCounts.data).reduce((a, b) => a + b, 0)} total` : "Loading your jobs…"}
         action={<Button asChild variant="outline"><Link to="/employer/jobs/new"><Plus className="size-4" />New job</Link></Button>}
       />
       <AccountSummary compact />
+      <Tabs value={tab} onValueChange={(v) => { if (JOB_TABS.includes(v as JobTab)) { setTab(v as JobTab); setPage(1); } }}><TabsList className="flex h-auto w-full flex-wrap justify-start gap-1">{JOB_TABS.map((t) => <TabsTrigger key={t} value={t}>{t} <span className="nums ml-1 text-xs">{tabCounts.data?.[t] ?? "—"}</span></TabsTrigger>)}</TabsList></Tabs>
 
       {q.isLoading ? <TableSkeleton rows={4} /> : q.isError ? (
         <div role="alert" className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">
@@ -218,8 +231,7 @@ function EmployerJobs() {
         </div>
       ) : !rows.length ? (
         <div className="rounded-xl border border-dashed border-border bg-surface p-8 text-center">
-          <p className="font-semibold text-ink">No jobs yet</p>
-          <p className="mt-1 text-sm text-muted-foreground">Post your first job and it will show up here.</p>
+          <p className="font-semibold text-ink">No jobs in {tab.toLowerCase()}</p>
           <Button asChild className="mt-4"><Link to="/employer/jobs/new">Post your job free</Link></Button>
         </div>
       ) : (
@@ -236,7 +248,7 @@ function EmployerJobs() {
               </thead>
               <tbody className="divide-y divide-border">
                 {rows.map((j) => (
-                  <tr key={j.id} className={cn(j.status === "closed" && "opacity-60")}>
+                  <tr id={`job-${j.id}`} key={j.id} className={cn(j.status === "closed" && "opacity-60", highlight === j.id && "bg-primary/5 ring-2 ring-primary/20")}>
                     <td className="px-5 py-4">{title(j)}</td>
                     <td className="px-3 py-4"><StatusTag s={j.status} /></td>
                     <td className="px-3 py-4 text-right">{appsBtn(j)}</td>
@@ -248,7 +260,7 @@ function EmployerJobs() {
           </div>
           <ul className="space-y-3 md:hidden">
             {rows.map((j) => (
-              <li key={j.id} className={cn("rounded-xl border border-border bg-surface p-4", j.status === "closed" && "opacity-60")}>
+              <li key={j.id} className={cn("rounded-xl border border-border bg-surface p-4", j.status === "closed" && "opacity-60", highlight === j.id && "bg-primary/5 ring-2 ring-primary/20")}>
                 <div className="flex items-start justify-between gap-2">{title(j)}{actions(j)}</div>
                 <div className="mt-3 flex items-center justify-between">
                   <StatusTag s={j.status} />
@@ -268,6 +280,7 @@ function EmployerJobs() {
       )}
 
       <SectionBoundary label="edit job">
+        <JobPreviewDialog jobId={preview} onClose={() => setPreview(null)} />
         <EditJobDialog job={edit} onClose={() => setEdit(null)} />
       </SectionBoundary>
       <AlertDialog open={!!del} onOpenChange={(v) => { if (!v) { setDel(null); setDelBlocked(false); } }}>
