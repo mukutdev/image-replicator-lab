@@ -7,6 +7,7 @@ import {
   HeadContent,
   Scripts,
   type ErrorRouteComponent,
+  useHydrated,
 } from "@tanstack/react-router";
 import { Suspense, useEffect, type ReactNode } from "react";
 import { PageSkeleton } from "@/components/motion/Skeletons";
@@ -141,7 +142,14 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const router = useRouter();
-  useEffect(() => startPublicPersistence(queryClient), [queryClient]);
+  const hydrated = useHydrated();
+  useEffect(() => {
+    if (!hydrated) return;
+    // Let selectively hydrated route subtrees finish before restoring cached records.
+    let stop: (() => void) | undefined;
+    const timer = setTimeout(() => { stop = startPublicPersistence(queryClient); }, 250);
+    return () => { clearTimeout(timer); stop?.(); };
+  }, [queryClient, hydrated]);
   useEffect(() => {
     let currentUser: string | undefined;
     const { data } = supabase.auth.onAuthStateChange((event, session) => {

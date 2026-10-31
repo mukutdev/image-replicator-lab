@@ -31,7 +31,7 @@ export function NavigationFeedback() {
     const stopBefore = router.subscribe("onBeforeNavigate", start);
     const stopResolved = router.subscribe("onResolved", () => { setTimeout(finish, 0); });
     const stopCache = client.getQueryCache().subscribe(() => { setTimeout(finish, 0); });
-    const interval = setInterval(() => { if (navigation.current) setProgress((p) => Math.min(90, p + (90 - p) * 0.12)); }, 250);
+    const interval = setInterval(() => { if (navigation.current) { setProgress((p) => Math.min(90, p + (90 - p) * 0.12)); finish(); } }, 250);
     return () => { document.removeEventListener("click", click, true); stopBefore(); stopResolved(); stopCache(); clearInterval(interval); if (finishTimer) clearTimeout(finishTimer); };
   }, [router, client]);
 

@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { createFileRoute, useRouter } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Globe, MapPin, Upload } from "lucide-react";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/jobsanytime";
@@ -27,6 +27,7 @@ type Form = { name: string; account_type: "company" | "agency"; city: string; st
 function CompanyPage() {
   const { company } = Route.useRouteContext();
   const router = useRouter();
+  const qc = useQueryClient();
   const [c, setC] = useState<Form>({
     name: company.name, account_type: company.account_type, city: company.city ?? "", state: company.state ?? "",
     website: company.website ?? "", about: company.about ?? "",
@@ -47,6 +48,7 @@ function CompanyPage() {
       await updateCompany(company.id, { logo_url: url });
       setLogo(url);
       toast.success("Logo updated");
+      await qc.invalidateQueries({ queryKey: ["employer"] });
       void router.invalidate();
     } catch (e) {
       toast.error(e instanceof Error && e.name === "DbFriendlyError" ? e.message : friendlyError(e));
@@ -71,6 +73,7 @@ function CompanyPage() {
       await updateCompany(company.id, { ...values, about: values.about || null, city: values.city || null, state: values.state || null });
       setEmployerType(values.account_type);
       toast.success("Company profile saved");
+      await qc.invalidateQueries({ queryKey: ["employer"] });
       void router.invalidate();
     } catch (e2) {
       toast.error(friendlyError(e2));
