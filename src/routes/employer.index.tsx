@@ -21,10 +21,12 @@ import { contactLocked, detailsLocked, displayName } from "@/lib/employer-contac
 import { MatchBadge } from "@/components/jobsanytime";
 import { useQuery } from "@tanstack/react-query";
 import { StatCardSkeleton, TableSkeleton } from "@/components/motion/Skeletons";
+import { SectionBoundary } from "@/components/ui/section-boundary";
 import { companyJobCounts } from "@/lib/db/jobs";
-import { companyApplicationsOverview } from "@/lib/db/applications";
+import { companyApplicationsOverview, listEmployerApplicants } from "@/lib/db/applications";
 import { friendlyError } from "@/lib/db/errors";
-import { APPLICATION_STATUS_LABEL } from "@/lib/employer-jobs";
+import { APPLICATION_STATUS_CLASS, APPLICATION_STATUS_LABEL } from "@/lib/employer-jobs";
+import { timeAgo } from "@/lib/time";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -240,7 +242,7 @@ function RecentApplications() {
     <section className="min-w-0 rounded-xl border border-border bg-surface">
       <div className="flex items-center justify-between border-b border-border px-5 py-4">
         <h2 className="text-base font-semibold text-ink">Recent applications</h2>
-        <Link to="/employer/jobs" className="text-sm font-semibold text-primary hover:text-primary-hover">View all</Link>
+        <Link to="/employer/applicants" className="text-sm font-semibold text-primary hover:text-primary-hover">View all</Link>
       </div>
       {apps.isLoading ? <div className="p-3"><TableSkeleton rows={3} /></div> : !rows.length ? (
         <p className="px-5 py-6 text-sm text-muted-foreground">No applications yet. They'll show up here as candidates apply.</p>
