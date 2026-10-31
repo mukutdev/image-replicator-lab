@@ -21,10 +21,12 @@ import { contactLocked, detailsLocked, displayName } from "@/lib/employer-contac
 import { MatchBadge } from "@/components/jobsanytime";
 import { useQuery } from "@tanstack/react-query";
 import { StatCardSkeleton, TableSkeleton } from "@/components/motion/Skeletons";
+import { SectionBoundary } from "@/components/ui/section-boundary";
 import { companyJobCounts } from "@/lib/db/jobs";
-import { companyApplicationsOverview } from "@/lib/db/applications";
+import { companyApplicationsOverview, listEmployerApplicants } from "@/lib/db/applications";
 import { friendlyError } from "@/lib/db/errors";
-import { APPLICATION_STATUS_LABEL } from "@/lib/employer-jobs";
+import { APPLICATION_STATUS_CLASS, APPLICATION_STATUS_LABEL } from "@/lib/employer-jobs";
+import { timeAgo } from "@/lib/time";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -113,15 +115,62 @@ function EmployerDashboard() {
       </section>
 
       {/* Stats (real) */}
-      <DashboardStats />
+      <SectionBoundary label="stats">
+        <DashboardStats />
+      </SectionBoundary>
 
       <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
-        <RecentApplications />
+        <div className="min-w-0 space-y-6">
+          <SectionBoundary label="new applicants">
+            <NewApplicants />
+          </SectionBoundary>
+          <SectionBoundary label="recent applications">
+            <RecentApplications />
+          </SectionBoundary>
+        </div>
 
         {/* Plan */}
         <AccountSummary className="h-fit" />
       </div>
     </div>
+  );
+}
+
+/** Latest 5 new applications; each opens the applicant panel on the Applicants page. */
+function NewApplicants() {
+  const q = useQuery({ queryKey: ["employer", "applicants", "new"], queryFn: () => listEmployerApplicants(undefined, "applied") });
+  const rows = (q.data ?? []).slice(0, 5);
+  return (
+    <section className="min-w-0 rounded-xl border border-border bg-surface">
+      <div className="flex items-center justify-between border-b border-border px-5 py-4">
+        <h2 className="text-base font-semibold text-ink">New applicants</h2>
+        <Link to="/employer/applicants" search={{ status: "applied" }} className="text-sm font-semibold text-primary hover:text-primary-hover">View all</Link>
+      </div>
+      {q.isLoading ? <div className="p-3"><TableSkeleton rows={3} /></div> : q.isError ? (
+        <p role="alert" className="px-5 py-4 text-sm text-destructive">{friendlyError(q.error)}</p>
+      ) : !rows.length ? (
+        <p className="px-5 py-6 text-sm text-muted-foreground">No new applicants right now. You're all caught up.</p>
+      ) : (
+        <ul className="divide-y divide-border">
+          {rows.map((a) => (
+            <li key={a.application_id}>
+              <Link
+                to="/employer/applicants"
+                search={{ app: a.application_id }}
+                className="flex items-center gap-3 px-5 py-3 transition-colors hover:bg-background"
+              >
+                <Avatar className="size-9"><AvatarFallback className="bg-muted text-xs font-semibold text-ink">{initials(a.candidate_name)}</AvatarFallback></Avatar>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-semibold text-ink">{a.candidate_name}</p>
+                  <p className="truncate text-xs text-muted-foreground">{a.job_title} · {timeAgo(a.applied_at)}</p>
+                </div>
+                <span className={cn("whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold", APPLICATION_STATUS_CLASS[a.status])}>{APPLICATION_STATUS_LABEL[a.status]}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }
 
@@ -193,7 +242,7 @@ function RecentApplications() {
     <section className="min-w-0 rounded-xl border border-border bg-surface">
       <div className="flex items-center justify-between border-b border-border px-5 py-4">
         <h2 className="text-base font-semibold text-ink">Recent applications</h2>
-        <Link to="/employer/jobs" className="text-sm font-semibold text-primary hover:text-primary-hover">View all</Link>
+        <Link to="/employer/applicants" className="text-sm font-semibold text-primary hover:text-primary-hover">View all</Link>
       </div>
       {apps.isLoading ? <div className="p-3"><TableSkeleton rows={3} /></div> : !rows.length ? (
         <p className="px-5 py-6 text-sm text-muted-foreground">No applications yet. They'll show up here as candidates apply.</p>

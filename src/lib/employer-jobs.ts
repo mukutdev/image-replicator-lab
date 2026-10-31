@@ -21,6 +21,16 @@ export const APPLICATION_STATUS_LABEL: Record<ApplicationStatus, string> = {
   not_a_fit: "Not a fit",
 };
 
+export const APPLICATION_STATUS_CLASS: Record<ApplicationStatus, string> = {
+  applied: "bg-primary/10 text-primary",
+  reviewed: "bg-muted text-muted-foreground",
+  interview: "bg-featured/15 text-ink",
+  hired: "bg-match-strong text-match-strong-foreground",
+  not_a_fit: "bg-destructive/10 text-destructive",
+};
+
+export const APPLICATION_STATUSES = Object.keys(APPLICATION_STATUS_LABEL) as ApplicationStatus[];
+
 export const EMPLOYMENT: Record<string, EmploymentType> = {
   "Full-time": "full_time", "Part-time": "part_time", Temporary: "temporary", Contract: "contract", Internship: "internship",
 };

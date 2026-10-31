@@ -10,6 +10,8 @@ export interface DashboardNavItem {
   to: NonNullable<LinkProps["to"]>;
   label: string;
   icon: LucideIcon;
+  /** Small count pill next to the label (hidden when 0/undefined). */
+  badge?: number;
 }
 
 interface DashboardLayoutProps {
@@ -74,7 +76,10 @@ export function DashboardLayout({
               activeOptions={{ exact: String(item.to).split("/").length <= 2 }}
             >
               <item.icon className="size-5" aria-hidden />
-              {item.label}
+              <span className="flex-1 truncate">{item.label}</span>
+              {item.badge ? (
+                <span className="nums rounded-full bg-primary px-1.5 py-0.5 text-[10px] font-semibold text-primary-foreground">{item.badge}</span>
+              ) : null}
             </Link>
           ))}
         </nav>
@@ -142,11 +147,16 @@ export function DashboardLayout({
           <Link
             key={item.to}
             to={item.to}
-            className="flex flex-1 flex-col items-center gap-1 py-2 text-[11px] font-medium text-muted-foreground"
+            className="relative flex flex-1 flex-col items-center gap-1 py-2 text-[11px] font-medium text-muted-foreground"
             activeProps={{ className: "text-primary" }}
             activeOptions={{ exact: String(item.to).split("/").length <= 2 }}
           >
-            <item.icon className="size-5" aria-hidden />
+            <span className="relative">
+              <item.icon className="size-5" aria-hidden />
+              {item.badge ? (
+                <span className="nums absolute -right-2 -top-1 flex size-4 items-center justify-center rounded-full bg-primary text-[10px] font-semibold text-primary-foreground">{item.badge}</span>
+              ) : null}
+            </span>
             {item.label}
           </Link>
         ))}

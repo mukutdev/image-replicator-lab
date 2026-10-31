@@ -18,8 +18,8 @@ P-016,Candidate,Job alerts,/candidate/alerts,Static UI,2026-10-11,"Alert setting
 P-017,Candidate,WhatsApp verification,/candidate/whatsapp,Static UI,2026-10-11,Demo verification flow
 P-018,Candidate,Messages,/candidate/messages,Static UI,2026-10-11,Mock threads
 P-019,Candidate,Profile,/candidate/profile,Functional,2026-10-30,"Saves name, phone, headline, city, categories, privacy; resume upload"
-P-020,Employer,Dashboard,/employer,Functional,2026-10-30,Stats and recent applications from the database; AI matches still sample
-P-021,Employer,Your jobs,/employer/jobs,Functional,2026-10-30,"Real list: statuses, edit, pause/resume, close, delete (Close offered if applicants), applicant count"
+P-020,Employer,Dashboard,/employer,Functional,2026-10-31,"Stats + New applicants card (latest 5, opens panel) from employer_applicants; AI matches still sample"
+P-021,Employer,Your jobs,/employer/jobs,Functional,2026-10-31,"Real list: statuses, edit, pause/resume, close, delete (Close offered if applicants), applicant count"
 P-022,Employer,AI job creator,/employer/jobs/new,Functional,2026-10-30,"Saves a real job; zod checks; free → pending approval, paid → draft"
 P-023,Employer,Posting checkout,/employer/jobs/new,Functional,2026-10-30,Order summary kept; saves the job; no payment taken
 P-024,Employer,AI matches,/employer/matches,Static UI,2026-10-11,Tier badges and reasons
@@ -58,7 +58,7 @@ P-056,Mock data,Portal and moderation data,—,Static UI,2026-10-11,"Candidate, 
 P-057,Mock data,Markets list,—,Functional,2026-10-11,"80 markets with address matching, tested"
 P-058,Mock data,Pricing rules,—,Functional,2026-10-30,Oct 24 price ladder in config/plans.ts; tests updated
 P-059,Candidate,One-tap apply flow,/jobs/$slug,Static UI,2026-10-11,"Profile, resume, note, success screen"
-P-060,Employer,Applicants list per job,/employer/jobs,Functional,2026-10-30,Real applicants newest first; status saved; resume via 10-minute link
+P-060,Employer,Applicants per job,/employer/jobs,Functional,2026-10-31,"""N applicants · M new"" badge opens Applicants filtered to the job; old side panel removed"
 P-061,Shared components,Phone layout pass (375px),—,Static UI,2026-10-11,"Tables stack as cards, dialogs fit"
 P-062,Design system,"JobsAnytime branding, icons, share image",—,Static UI,2026-10-11,"JA favicon set, manifest, share image, meta tags"
 P-063,Employer,"Job statuses, expiry and Renew",/employer/jobs,Functional,2026-10-30,Real statuses incl. Not approved with reason; Renew removed until payments
@@ -127,9 +127,10 @@ P-AI-WRITER,Employer,AI job writer on Post a job,/employer/jobs/new,Functional,2
 P-SALARY-FMT,Shared components,Salary format by period,/jobs,Functional,2026-10-30,formatSalary helper
 P-RICH-DESC,Employer,Rich text job description + AI rewrite pills,/employer/jobs/new,Functional,2026-10-30,TipTap editor in Post/Edit job; safe display on job page
 P-ADMIN-DASH,Admin,Admin dashboard home (real stats),/admin,Functional,2026-10-30,admin_dashboard_stats RPC
-P-SHARE,Public site,Share a job (WhatsApp, copy link, phone sheet),/jobs + /jobs/$slug,Functional,2026-10-30,wa.me text with title/company/city/salary; "More…" only when the phone can share
+P-SHARE,Public site,Share a job (WhatsApp, copy link, phone sheet),/jobs + /jobs/$slug,Functional,2026-10-30,"wa.me text with title/company/city/salary; ""More…"" only when the phone can share"
 P-SHARE-EMP,Employer,Share own active job to WhatsApp,/employer/jobs,Functional,2026-10-30,Shown for active jobs only
 P-MOTION,Design system,Site-wide motion (page fade-up, card stagger + lift, button press, shimmer skeletons, animated success check, dialog scale, sliding phone menu, sticky phone Apply bar),All pages,Functional,2026-10-30,framer-motion; respects reduce motion
-P-NAV-CACHE,Shared components,Instant navigation and safe caching,All pages,Functional,2026-10-31,"3px green progress; idle/intent code warm-up; 60s fresh/10m cache; public-only 30m persistence; related mutation refresh"
+P-NAV-CACHE,Shared components,Instant navigation and safe caching,All pages,Functional,2026-10-31,3px green progress; idle/intent code warm-up; 60s fresh/10m cache; public-only 30m persistence; related mutation refresh
 P-FONT-PERF,Design system,Font and image loading,All pages,Functional,2026-10-31,Self-hosted Figtree preload with swap; below-fold logos lazy with dimensions
 P-SAMPLE-ORDER,Public site,Sample badges and real-first ordering,/ + /jobs + job detail,Functional,2026-10-31,Real jobs first before pagination; location top-ups preserved; disabled sample application button
+P-124,Employer,Applicants,/employer/applicants,Functional,2026-10-31,"Status tabs + counts, job filter, search; wide panel with inline resume (PDF/DOCX), prev/next, auto-Reviewed, confirm before emailing candidate; sidebar New badge"

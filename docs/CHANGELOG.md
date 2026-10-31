@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-10-31 (employer applicants)
+- New Applicants page (/employer/applicants) on the employer_applicants RPC: status tabs with counts, job filter, name/email search.
+- Wide applicant panel: details, status buttons (confirm before Interview/Hired/Not a fit emails), inline resume (PDF viewer, DOCX via mammoth + DOMPurify), Prev/Next with arrow keys; opening a New application marks it Reviewed.
+- Your jobs shows "N applicants · M new" badges; dashboard gets a New applicants card; sidebar Applicants item with New count.
+- Panels/widgets wrapped in error boundaries; sheet focus-restore crash guarded; global cursor:pointer/not-allowed and focus-visible outlines. No database changes.
+
 ## 2026-10-31 (sample listings)
 - Real jobs precede samples in public lists and Home, including location top-ups.
 - Small grey Sample badges; disabled "Sample listing – applications closed" button on sample details.

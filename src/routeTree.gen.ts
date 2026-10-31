@@ -55,6 +55,7 @@ import { Route as CandidateSavedRouteImport } from './routes/candidate.saved'
 import { Route as CandidateWhatsappRouteImport } from './routes/candidate.whatsapp'
 import { Route as CompaniesSlugRouteImport } from './routes/companies.$slug'
 import { Route as EmployerIndexRouteImport } from './routes/employer.index'
+import { Route as EmployerApplicantsRouteImport } from './routes/employer.applicants'
 import { Route as EmployerBillingRouteImport } from './routes/employer.billing'
 import { Route as EmployerCandidatesRouteImport } from './routes/employer.candidates'
 import { Route as EmployerClientsRouteImport } from './routes/employer.clients'
@@ -304,6 +305,11 @@ const EmployerIndexRoute = EmployerIndexRouteImport.update({
   path: '/',
   getParentRoute: () => EmployerRoute,
 } as any)
+const EmployerApplicantsRoute = EmployerApplicantsRouteImport.update({
+  id: '/applicants',
+  path: '/applicants',
+  getParentRoute: () => EmployerRoute,
+} as any)
 const EmployerBillingRoute = EmployerBillingRouteImport.update({
   id: '/billing',
   path: '/billing',
@@ -441,6 +447,7 @@ export interface FileRoutesByFullPath {
   '/candidate/saved': typeof CandidateSavedRoute
   '/candidate/whatsapp': typeof CandidateWhatsappRoute
   '/companies/$slug': typeof CompaniesSlugRoute
+  '/employer/applicants': typeof EmployerApplicantsRoute
   '/employer/billing': typeof EmployerBillingRoute
   '/employer/candidates': typeof EmployerCandidatesRoute
   '/employer/clients': typeof EmployerClientsRoute
@@ -503,6 +510,7 @@ export interface FileRoutesByTo {
   '/candidate/saved': typeof CandidateSavedRoute
   '/candidate/whatsapp': typeof CandidateWhatsappRoute
   '/companies/$slug': typeof CompaniesSlugRoute
+  '/employer/applicants': typeof EmployerApplicantsRoute
   '/employer/billing': typeof EmployerBillingRoute
   '/employer/candidates': typeof EmployerCandidatesRoute
   '/employer/clients': typeof EmployerClientsRoute
@@ -570,6 +578,7 @@ export interface FileRoutesById {
   '/candidate/saved': typeof CandidateSavedRoute
   '/candidate/whatsapp': typeof CandidateWhatsappRoute
   '/companies/$slug': typeof CompaniesSlugRoute
+  '/employer/applicants': typeof EmployerApplicantsRoute
   '/employer/billing': typeof EmployerBillingRoute
   '/employer/candidates': typeof EmployerCandidatesRoute
   '/employer/clients': typeof EmployerClientsRoute
@@ -638,6 +647,7 @@ export interface FileRouteTypes {
     | '/candidate/saved'
     | '/candidate/whatsapp'
     | '/companies/$slug'
+    | '/employer/applicants'
     | '/employer/billing'
     | '/employer/candidates'
     | '/employer/clients'
@@ -700,6 +710,7 @@ export interface FileRouteTypes {
     | '/candidate/saved'
     | '/candidate/whatsapp'
     | '/companies/$slug'
+    | '/employer/applicants'
     | '/employer/billing'
     | '/employer/candidates'
     | '/employer/clients'
@@ -766,6 +777,7 @@ export interface FileRouteTypes {
     | '/candidate/saved'
     | '/candidate/whatsapp'
     | '/companies/$slug'
+    | '/employer/applicants'
     | '/employer/billing'
     | '/employer/candidates'
     | '/employer/clients'
@@ -1132,6 +1144,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EmployerIndexRouteImport
       parentRoute: typeof EmployerRoute
     }
+    '/employer/applicants': {
+      id: '/employer/applicants'
+      path: '/applicants'
+      fullPath: '/employer/applicants'
+      preLoaderRoute: typeof EmployerApplicantsRouteImport
+      parentRoute: typeof EmployerRoute
+    }
     '/employer/billing': {
       id: '/employer/billing'
       path: '/billing'
@@ -1340,6 +1359,7 @@ const CandidateRouteWithChildren = CandidateRoute._addFileChildren(
 )
 
 interface EmployerRouteChildren {
+  EmployerApplicantsRoute: typeof EmployerApplicantsRoute
   EmployerBillingRoute: typeof EmployerBillingRoute
   EmployerCandidatesRoute: typeof EmployerCandidatesRoute
   EmployerClientsRoute: typeof EmployerClientsRoute
@@ -1356,6 +1376,7 @@ interface EmployerRouteChildren {
 }
 
 const EmployerRouteChildren: EmployerRouteChildren = {
+  EmployerApplicantsRoute: EmployerApplicantsRoute,
   EmployerBillingRoute: EmployerBillingRoute,
   EmployerCandidatesRoute: EmployerCandidatesRoute,
   EmployerClientsRoute: EmployerClientsRoute,

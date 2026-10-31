@@ -1,0 +1,164 @@
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { Search, UsersRound } from "lucide-react";
+import { PageHeader } from "@/components/jobsanytime";
+import { initialsOf } from "@/components/jobsanytime/PoolCandidateCard";
+import { ApplicantPanel } from "@/components/employer/ApplicantPanel";
+import { TableSkeleton } from "@/components/motion/Skeletons";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { SectionBoundary } from "@/components/ui/section-boundary";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { listEmployerApplicants } from "@/lib/db/applications";
+import { friendlyError } from "@/lib/db/errors";
+import type { ApplicationStatus } from "@/lib/db/types";
+import { APPLICATION_STATUS_CLASS, APPLICATION_STATUS_LABEL, APPLICATION_STATUSES } from "@/lib/employer-jobs";
+import { pageHead } from "@/lib/seo";
+import { timeAgo } from "@/lib/time";
+import { cn } from "@/lib/utils";
+
+interface ApplicantsSearch {
+  status?: string | undefined;
+  job?: string | undefined;
+  q?: string | undefined;
+  app?: string | undefined;
+}
+
+export const Route = createFileRoute("/employer/applicants")({
+  head: () => pageHead("Applicants", "Review everyone who applied to your jobs."),
+  validateSearch: (s: Record<string, unknown>): ApplicantsSearch => ({
+    ...(typeof s["status"] === "string" ? { status: s["status"] } : {}),
+    ...(typeof s["job"] === "string" ? { job: s["job"] } : {}),
+    ...(typeof s["q"] === "string" ? { q: s["q"] } : {}),
+    ...(typeof s["app"] === "string" ? { app: s["app"] } : {}),
+  }),
+  component: EmployerApplicants,
+});
+
+const TAB_LABEL: Record<string, string> = { all: "All", ...APPLICATION_STATUS_LABEL };
+
+function EmployerApplicants() {
+  const search = Route.useSearch();
+  const navigate = useNavigate({ from: Route.fullPath });
+  const q = useQuery({ queryKey: ["employer", "applicants", "all"], queryFn: () => listEmployerApplicants() });
+
+  const all = q.data ?? [];
+  const tab = search.status && search.status in APPLICATION_STATUS_LABEL ? (search.status as ApplicationStatus) : "all";
+  const jobs = [...new Map(all.map((a) => [a.job_id, a.job_title])).entries()];
+  const needle = (search.q ?? "").trim().toLowerCase();
+
+  const filtered = all.filter((a) => {
+    if (tab !== "all" && a.status !== tab) return false;
+    if (search.job && a.job_id !== search.job) return false;
+    if (needle && !`${a.candidate_name} ${a.candidate_email ?? ""}`.toLowerCase().includes(needle)) return false;
+    return true;
+  });
+
+  const countFor = (s: string) => (s === "all" ? all.length : all.filter((a) => a.status === s).length);
+  const setSearch = (patch: Partial<ApplicantsSearch>) =>
+    void navigate({ search: (prev: ApplicantsSearch) => ({ ...prev, ...patch }), replace: true });
+
+  return (
+    <div className="mx-auto max-w-6xl space-y-5">
+      <PageHeader title="Applicants" description="Everyone who applied to your jobs, newest first." />
+
+      {/* Status tabs */}
+      <div className="flex flex-wrap gap-2" role="tablist" aria-label="Filter by status">
+        {["all", ...APPLICATION_STATUSES].map((s) => (
+          <button
+            key={s}
+            type="button"
+            role="tab"
+            aria-selected={tab === s}
+            onClick={() => setSearch({ status: s === "all" ? undefined : s, app: undefined })}
+            className={cn(
+              "pill inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm font-medium",
+              tab === s ? "border-primary bg-primary/10 text-primary" : "border-border bg-surface text-muted-foreground hover:text-ink",
+            )}
+          >
+            {TAB_LABEL[s]}
+            <span className="nums rounded-full bg-background px-1.5 text-xs">{countFor(s)}</span>
+          </button>
+        ))}
+      </div>
+
+      {/* Filters */}
+      <div className="flex flex-col gap-2 sm:flex-row">
+        <div className="relative flex-1">
+          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+          <Input
+            value={search.q ?? ""}
+            onChange={(e) => setSearch({ q: e.target.value || undefined, app: undefined })}
+            placeholder="Search by name or email"
+            className="pl-9"
+            aria-label="Search applicants"
+          />
+        </div>
+        <Select value={search.job ?? "all"} onValueChange={(v) => setSearch({ job: v === "all" ? undefined : v, app: undefined })}>
+          <SelectTrigger className="sm:w-64" aria-label="Filter by job"><SelectValue placeholder="All jobs" /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All jobs</SelectItem>
+            {jobs.map(([id, title]) => <SelectItem key={id} value={id}>{title}</SelectItem>)}
+          </SelectContent>
+        </Select>
+      </div>
+
+      <SectionBoundary label="applicants list">
+        {q.isLoading ? <TableSkeleton rows={5} /> : q.isError ? (
+          <div role="alert" className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">
+            {friendlyError(q.error)} <Button size="sm" variant="outline" className="ml-2" onClick={() => void q.refetch()}>Try again</Button>
+          </div>
+        ) : !filtered.length ? (
+          <div className="rounded-xl border border-dashed border-border bg-surface p-8 text-center">
+            <UsersRound className="mx-auto size-8 text-muted-foreground" aria-hidden />
+            <p className="mt-2 font-semibold text-ink">No applicants here</p>
+            <p className="mt-1 text-sm text-muted-foreground">{all.length ? "Try a different filter or search." : "Applicants will show up here as candidates apply."}</p>
+          </div>
+        ) : (
+          <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-surface">
+            {filtered.map((a) => (
+              <li key={a.application_id}>
+                <button
+                  type="button"
+                  onClick={() => setSearch({ app: a.application_id })}
+                  className="grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-background sm:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_auto_auto] sm:px-5"
+                >
+                  <span className="flex min-w-0 items-center gap-3">
+                    <Avatar className="size-10 shrink-0"><AvatarFallback className="bg-ink text-xs font-semibold text-ink-foreground">{initialsOf(a.candidate_name)}</AvatarFallback></Avatar>
+                    <span className="min-w-0">
+                      <span className="block truncate font-semibold text-ink">{a.candidate_name}</span>
+                      {a.headline ? <span className="block truncate text-xs text-muted-foreground">{a.headline}</span> : null}
+                    </span>
+                  </span>
+                  <span className="hidden min-w-0 sm:block">
+                    <span className="block truncate text-sm text-foreground">{a.job_title}</span>
+                    <span className="block truncate text-xs text-muted-foreground">{[a.city, a.state].filter(Boolean).join(", ") || "—"}</span>
+                  </span>
+                  <span className="nums hidden whitespace-nowrap text-xs text-muted-foreground sm:block">{timeAgo(a.applied_at)}</span>
+                  <span className="flex items-center gap-2">
+                    <span className={cn("whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold", APPLICATION_STATUS_CLASS[a.status])}>{APPLICATION_STATUS_LABEL[a.status]}</span>
+                    <span className="hidden text-sm font-medium text-primary sm:inline">View</span>
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </SectionBoundary>
+
+      <SectionBoundary label="applicant details">
+        <ApplicantPanel
+          applicants={filtered}
+          currentId={search.app ?? null}
+          onSelect={(id) => setSearch({ app: id })}
+          onClose={() => setSearch({ app: undefined })}
+        />
+      </SectionBoundary>
+
+      <p className="text-xs text-muted-foreground">
+        Looking for one job? Filter from <Link to="/employer/jobs" className="font-medium text-primary hover:underline">Your jobs</Link>.
+      </p>
+    </div>
+  );
+}
