@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-10-31 (demo-safe employer cleanup)
+- Paid posting options show Coming soon; no invented credits; paid jobs save as drafts until payments launch.
+- Free post benefits list only current features; removed prescreening prompt.
+- Six employer destinations show Soon pages instead of demo data; removed dashboard mock matches and balances.
+- Bell count uses only real new applicants; zero shows no badge. No database changes.
+
 ## 2026-10-31 (upload & AI feedback)
 - Uploads (resume, logo) use XHR with real progress %, file name, cancel, and Processing → Uploaded states; resume box supports drag-and-drop; type/size validated before upload.
 - AI actions (Generate, rewrite pills) show a branded loader easing to 90% with rotating step messages; filled fields flash on success.

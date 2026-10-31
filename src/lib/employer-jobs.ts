@@ -45,7 +45,7 @@ export function parseLocation(text: string): { address: string | null; city: str
 }
 
 export const SUBMITTED_FOR_REVIEW = "Submitted for review";
-export const PAID_DRAFT = "Paid posts go live after payment (coming soon)";
+export const PAID_DRAFT = "Paid posts go live once payments launch";
 
 export const jobFormSchema = z
   .object({

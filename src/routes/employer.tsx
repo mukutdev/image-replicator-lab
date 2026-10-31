@@ -1,6 +1,6 @@
 import { Contact, UsersRound } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
-import { useAccount } from "@/lib/employer-account";
+import { employerSoon, newApplicantCount } from "@/lib/employer-launch";
 import { createFileRoute, Outlet, redirect, useLocation } from "@tanstack/react-router";
 import { PausedBlock, PausedNotice, useSignOut } from "@/components/layout/AccountChrome";
 import { requireRole } from "@/lib/auth";
@@ -43,23 +43,24 @@ export const Route = createFileRoute("/employer")({
 });
 
 function EmployerShell() {
-  const { type } = useAccount();
   const { session, company } = Route.useRouteContext();
   const { signOut, signingOut } = useSignOut();
   const { pathname } = useLocation();
   const blocked = session.suspended && pathname.startsWith("/employer/jobs/new");
   const newApplicants = useQuery({
     queryKey: ["employer", "applicants", "new-count"],
-    queryFn: async () => (await listEmployerApplicants(undefined, "applied")).length,
+    queryFn: async () => newApplicantCount(await listEmployerApplicants(undefined, "applied")),
+    refetchInterval: 60_000,
   });
-  const items = (type === "agency" ? navItems : navItems.filter((n) => n.to !== "/employer/clients"))
-    .map((n) => (n.to === "/employer/applicants" ? { ...n, badge: newApplicants.data ?? 0 } : n));
+  const items = navItems.map((n) => ({ ...n, soon: !!employerSoon(String(n.to)), ...(n.to === "/employer/applicants" ? { badge: newApplicants.data ?? 0 } : {}) }));
   return (
     <DashboardLayout
       title="Employer workspace"
       navItems={items}
       userName={session.fullName || session.email}
       userRole={company.name}
+      notificationCount={newApplicants.data ?? 0}
+      notificationTo="/employer/applicants"
       primaryAction={session.suspended ? undefined : { to: "/employer/jobs/new", label: "Post new job" }}
       onSignOut={signOut} signingOut={signingOut}
       notice={session.suspended ? <PausedNotice /> : null}

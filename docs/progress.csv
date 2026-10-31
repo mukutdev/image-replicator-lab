@@ -18,16 +18,16 @@ P-016,Candidate,Job alerts,/candidate/alerts,Static UI,2026-10-11,"Alert setting
 P-017,Candidate,WhatsApp verification,/candidate/whatsapp,Static UI,2026-10-11,Demo verification flow
 P-018,Candidate,Messages,/candidate/messages,Static UI,2026-10-11,Mock threads
 P-019,Candidate,Profile,/candidate/profile,Functional,2026-10-30,"Saves name, phone, headline, city, categories, privacy; resume upload"
-P-020,Employer,Dashboard,/employer,Functional,2026-10-31,"Stats + New applicants card (latest 5, opens panel) from employer_applicants; AI matches still sample"
-P-021,Employer,Your jobs,/employer/jobs,Functional,2026-10-31,"Real list: statuses, edit, pause/resume, close, delete (Close offered if applicants), applicant count"
-P-022,Employer,AI job creator,/employer/jobs/new,Functional,2026-10-30,"Saves a real job; zod checks; free → pending approval, paid → draft"
-P-023,Employer,Posting checkout,/employer/jobs/new,Functional,2026-10-30,Order summary kept; saves the job; no payment taken
-P-024,Employer,AI matches,/employer/matches,Static UI,2026-10-11,Tier badges and reasons
-P-025,Employer,AI candidate search,/employer/candidates,Static UI,2026-10-11,"Keyword-based criteria chips, locked profiles"
-P-026,Employer,Messages,/employer/messages,Static UI,2026-10-11,"Prefilled drafts, candidate status dropdown"
-P-027,Employer,Recruit campaigns,/employer/recruit,Static UI,2026-10-11,Natural-language campaign prompt
+P-020,Employer,Dashboard,/employer,Functional,2026-10-31,Real stats and applicants only; removed mock AI matches and account balances
+P-021,Employer,Your jobs,/employer/jobs,Functional,2026-10-31,Real job list; no invented account balances
+P-022,Employer,AI job creator,/employer/jobs/new,Functional,2026-10-31,Real company preview; paid posts draft only; client demos removed
+P-023,Employer,Posting checkout,/employer/jobs/new,Functional,2026-10-31,Free defaults; paid options Coming soon; no credit balances; paid jobs draft only
+P-024,Employer,AI matches,/employer/matches,Not started,2026-10-31,Coming in the next update; no demo data
+P-025,Employer,AI candidate search,/employer/candidates,Not started,2026-10-31,Coming in the next update; no demo data
+P-026,Employer,Messages,/employer/messages,Not started,2026-10-31,Coming in the next update; no demo data
+P-027,Employer,Recruit campaigns,/employer/recruit,Not started,2026-10-31,Coming in the next update; no demo data
 P-028,Employer,Company profile,/employer/company,Functional,2026-10-30,Real edit + logo upload to logos/{companyId}/
-P-029,Employer,Billing,/employer/billing,Static UI,2026-10-30,Oct 24 price ladder: 3-post pack + 3 monthly plans
+P-029,Employer,Billing,/employer/billing,Not started,2026-10-31,Coming in the next update; no demo balances or invoices
 P-030,Admin,Overview,/admin,Static UI,2026-10-11,"Grouped Needs attention, stats"
 P-031,Admin,Candidates,/admin/candidates,Static UI,2026-10-11,"Suspend/reactivate/delete, in-memory; cards on phone"
 P-032,Admin,Employers,/admin/employers,Static UI,2026-10-30,Plan filter uses new plan names
@@ -45,7 +45,7 @@ P-043,Admin,Pricing,/admin/pricing,Functional,2026-10-30,Every price and limit e
 P-044,Admin,Markets,/admin/markets,Static UI,2026-10-11,"ZIPs, WhatsApp groups, unmapped jobs; cards on phone"
 P-045,Admin,Analytics,/admin/analytics,Static UI,2026-10-11,Charts and placeholder downloads
 P-046,Shared components,Public layout header/footer,—,Static UI,2026-10-11,Shared public navigation
-P-047,Shared components,Dashboard layout and sidebars,—,Static UI,2026-10-11,"Candidate, employer, admin sidebars"
+P-047,Shared components,Dashboard layout and sidebars,—,Functional,2026-10-31,Employer Soon links; real applicant notification count only
 P-048,Shared components,Auth split layout,—,Static UI,2026-10-11,Navy panel with role cards
 P-049,Shared components,"Job, candidate, match cards",—,Static UI,2026-10-11,Reusable cards and tier badges
 P-050,Shared components,Filter panel,—,Functional,2026-10-11,Markets grouped by state
@@ -63,8 +63,8 @@ P-061,Shared components,Phone layout pass (375px),—,Static UI,2026-10-11,"Tabl
 P-062,Design system,"JobsAnytime branding, icons, share image",—,Static UI,2026-10-11,"JA favicon set, manifest, share image, meta tags"
 P-063,Employer,"Job statuses, expiry and Renew",/employer/jobs,Functional,2026-10-30,Real statuses incl. Not approved with reason; Renew removed until payments
 P-064,Employer,Team page,/employer/team,Static UI,2026-10-15,Removed (postponed for launch; code kept)
-P-065,Employer,Billing states and demo toggle,/employer/billing,Static UI,2026-10-30,Demo label kept
-P-066,Employer,Invoice receipt page,/employer/receipt/$invoiceId,Static UI,2026-10-11,"Plan, period, saving, card, PDF placeholder"
+P-065,Employer,Billing states and demo toggle,/employer/billing,Not started,2026-10-31,Removed
+P-066,Employer,Invoice receipt page,/employer/receipt/$invoiceId,Not started,2026-10-31,Coming in the next update; no demo receipts
 P-067,Employer,Feature this job add-on,/employer/jobs/new,Functional,2026-10-11,Price from central plans config
 P-068,Candidate,Phone and email privacy switch,/candidate/resume,Static UI,2026-10-11,Cards show messages-only contact
 P-069,Candidate,Companies that contacted me,/candidate/contacts,Static UI,2026-10-15,Removed (postponed for launch; code kept)
@@ -82,20 +82,20 @@ P-080,Public site,Category landing pages,/jobs/category/$slug/$sub,Static UI,202
 P-081,Admin,Categories manager,/admin/categories,Functional,2026-10-15,"Add, rename, reorder, hide, popular, keywords, promote Other"
 P-082,Candidate,Preferred categories,/candidate/profile,Functional,2026-10-15,Same picker; used as a match reason
 P-083,Public site,Pricing page,/pricing,Not started,2026-10-30,Removed — redirects to /employers (no public prices)
-P-084,Employer,Clients page (agencies),/employer/clients,Functional,2026-10-15,Add/remove clients; menu shows for agencies only
-P-085,Employer,Post credits and daily-post counters,/employer,Functional,2026-10-15,Credits or posts today; resets on reload
+P-084,Employer,Clients page (agencies),/employer/clients,Not started,2026-10-31,Coming in the next update; Soon link visible to employers
+P-085,Employer,Post credits and daily-post counters,/employer,Not started,2026-10-31,Removed
 P-086,Mock data,Central plans config,—,Functional,2026-10-15,Only source of prices; tested
 P-087,Candidate,WhatsApp message-us-first activation + preferences,/candidate/whatsapp,Functional,2026-10-15,JOIN code; mock reply; resets on reload
 P-088,Candidate,Alert channels (Email/WhatsApp/SMS soon),/candidate/profile,Functional,2026-10-15,SMS disabled
 P-089,Admin,WhatsApp status columns + filters,/admin/alerts,Functional,2026-10-15,Mock data
-P-090,Employer,AI Recruit: criteria chips + found summary + review/select + outreach,/employer/recruit,Functional,2026-10-15,Mock pool of 24; keyword parsing
-P-091,Employer,Recruit replies in Messages with pipeline stages,/employer/messages,Functional,2026-10-15,Resets on reload
+P-090,Employer,AI Recruit: criteria chips + found summary + review/select + outreach,/employer/recruit,Not started,2026-10-31,Coming in the next update; no mock candidates or campaigns
+P-091,Employer,Recruit replies in Messages with pipeline stages,/employer/messages,Not started,2026-10-31,Coming in the next update; no mock messages
 P-092,Employer,Find candidates with AI Recruit from a job,/employer/jobs,Functional,2026-10-15,Job menu + applicants panel
 P-093,Employer,Prescreening setup + credits + review + compare,/employer/prescreening/$jobId,Functional,2026-10-30,Interview allowances replace credits/top-ups; free posts written only
 P-094,Candidate,Step-by-step AI interview (voice/video),/candidate/interview/$jobId,Functional,2026-10-15,Real camera/mic preview; mock transcripts
 P-095,Admin,Prescreening settings + usage + interviews,/admin/prescreening,Functional,2026-10-30,Allowances and overflow prices; top-ups removed
 P-096,Candidate,Shared alert preferences (categories + locations),/candidate/whatsapp + /candidate/alerts,Functional,2026-10-15,One shared store; resets on reload
-P-097,Employer,Post a job: Free / Standard / Featured / pack credit / monthly plan,/employer/jobs/new,Functional,2026-10-30,Free post needs salary; one active free post; hide salary on paid posts only
+P-097,Employer,Post a job: Free / Standard / Featured / pack credit / monthly plan,/employer/jobs/new,Functional,2026-10-31,Paid options Coming soon and draft only; free benefits limited to current features
 P-098,Shared components,"Testimonials (hidden, kept for later)",—,Static UI,2026-10-30,Removed from home page; clipping fixed
 P-099,Shared components,Database data layer (profiles/companies/jobs/applications/admin/storage),src/lib/db,Not started,2026-10-30,"Code ready; no page uses it yet; resumes 5 MB, logos 2 MB"
 P-100,Shared components,Friendly database error messages,src/lib/db/errors.ts,Not started,2026-10-30,Code ready; no page uses it yet
@@ -135,3 +135,4 @@ P-FONT-PERF,Design system,Font and image loading,All pages,Functional,2026-10-31
 P-SAMPLE-ORDER,Public site,Sample badges and real-first ordering,/ + /jobs + job detail,Functional,2026-10-31,Real jobs first before pagination; location top-ups preserved; disabled sample application button
 P-124,Employer,Applicants,/employer/applicants,Functional,2026-10-31,"Status tabs + counts, job filter, search; wide panel with inline resume (PDF/DOCX), prev/next, auto-Reviewed, confirm before emailing candidate; sidebar New badge"
 P-125,Shared components,Upload & AI feedback,site-wide,Functional,2026-10-31,"XHR uploads with real %, cancel, drag-and-drop resume box; AI loader with easing bar + rotating steps; toasts 4s dismissible; hoverable relative times"
+P-126,Shared components,Real employer notification count,/employer,Functional,2026-10-31,employer_applicants applied only; zero has no badge

@@ -12,3 +12,4 @@
 - Create QueryClient per router with shared cache defaults; persist only allow-listed public job/facet keys, never session or dashboard records, to keep accounts isolated.
 - Background warming loads route code only; protected loaders still validate database roles on navigation, never during idle preloading.
 - Navigation feedback observes router and active query loading; route entrances are nonblocking fades and pending views use path-shaped skeletons.
+- Unreleased employer destinations render the shared ComingSoon view from employer-launch; retain unique route metadata and exclude demo reads so previews cannot imply working features.
