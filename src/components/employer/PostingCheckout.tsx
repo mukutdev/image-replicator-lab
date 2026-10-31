@@ -4,20 +4,24 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { cn } from "@/lib/utils";
 import { MonthlyCards, PackCard } from "@/components/pricing/PricingCards";
+import { toast } from "sonner";
 import { postTypeFor, type PostingMethod } from "@/lib/employer-launch";
 import { PAID_DRAFT } from "@/lib/employer-jobs";
 export { postTypeFor } from "@/lib/employer-launch";
 import { canHideSalary, findPlan, money, usePricing, type MonthlyPlanId, type PostTier } from "@/config/plans";
 import type { PostType } from "@/lib/db/types";
+import { PAYMENTS_TEST_MODE, startCheckout, TEST_MODE_NOTICE, type PaidProduct } from "@/lib/payments";
 
 type Method = PostingMethod;
 export type CheckoutResult = { title: string; text: string };
+/** `done` shows the success panel (free / coming-soon methods); `jobId` continues to Stripe checkout. */
+export type SubmitOutcome = { done?: CheckoutResult; jobId?: string };
 
 /** Post-a-job checkout: Free / Standard / Featured / pack credit / monthly plan → summary → saves the job via onSubmit. */
 export function PostingCheckout({ hasSalary, freeBlocked, onSubmit, onDone, onBack }: {
   hasSalary: boolean;
   freeBlocked: boolean;
-  onSubmit: (o: { postType: PostType; hideSalary: boolean }) => Promise<CheckoutResult | null>;
+  onSubmit: (o: { postType: PostType; hideSalary: boolean }) => Promise<SubmitOutcome | null>;
   onDone: () => void;
   onBack: () => void;
 }) {
