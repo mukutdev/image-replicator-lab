@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-10-31 (payment results and job changes)
+- New success/canceled pages; receipt, six confirmation attempts, retry and support contact; legacy Stripe returns redirect.
+- Printable receipt includes actual payment totals and test-mode notice; cancellation keeps the draft and restarts its saved plan.
+- Rejected posts show Needs changes and the reason; edit and resubmit keeps paid jobs paid.
+- Admin rejection reason chips and confirmed Close permanently action. No database changes.
+
 ## 2026-10-31 (unsaved form recovery)
 - Post/Edit job autosave all text and selections after 500ms; restore steps and offer Discard; drafts expire after 7 days.
 - AI output saves immediately with five undo versions; saving hints and pending-change exit warnings.

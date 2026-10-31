@@ -136,10 +136,12 @@ P-SAMPLE-ORDER,Public site,Sample badges and real-first ordering,/ + /jobs + job
 P-124,Employer,Applicants,/employer/applicants,Functional,2026-10-31,"Status tabs + counts, job filter, search; wide panel with inline resume (PDF/DOCX), prev/next, auto-Reviewed, confirm before emailing candidate; sidebar New badge"
 P-125,Shared components,Upload & AI feedback,site-wide,Functional,2026-10-31,"XHR uploads with real %, cancel, drag-and-drop resume box; AI loader with easing bar + rotating steps; toasts 4s dismissible; hoverable relative times"
 P-126,Shared components,Real employer notification count,/employer,Functional,2026-10-31,employer_applicants applied only; zero has no badge
-P-127,Employer,Paid job posts via Stripe checkout (test mode),/employer/jobs/new + /employer/jobs,Functional,2026-10-31,"Standard $89 / Featured $149 live; pack & monthly stay Coming soon; draft then secure checkout; confirm retries 5x every 2s; canceled return offers Pay now"
-P-128,Employer,Pay & submit and Paid badges,/employer/jobs,Functional,2026-10-31,Unpaid standard/featured drafts get Pay & submit; paid jobs show Paid badge; rejected paid jobs resubmit without paying again
+P-127,Employer,Paid job posts via Stripe checkout (test mode),/employer/jobs/new + /employer/jobs,Functional,2026-10-31,Legacy return URLs redirect to result pages; six attempts every 2s; canceled draft keeps saved plan
+P-128,Employer,Pay & submit and Paid badges,/employer/jobs,Functional,2026-10-31,Needs changes reason banner; Edit & resubmit; paid jobs keep payment
 P-129,Employer,Billing payments list,/employer/billing,Functional,2026-10-31,Real payments with job title amount and Paid/Pending/Expired/Failed pill; no Demo label
-P-130,Admin,Paid badges in job review,/admin/jobs,Functional,2026-10-31,Paid Featured $149 / Paid Standard $89 / Free on pending jobs
+P-130,Admin,Paid badges in job review,/admin/jobs,Functional,2026-10-31,Paid plan badges; editable rejection reason chips max 500; confirmed Close permanently
 P-131,Public site,Featured badge and featured-first ordering,/jobs + job page + home,Functional,2026-10-31,Featured badge on cards and job page; featured sorts above standard/free in lists and home
 P-132,Employer,Hidden salary in edit form,/employer/jobs,Functional,2026-10-31,job_hidden_salary prefills paid hidden-salary jobs; public pages show Salary not disclosed
 P-133,Shared components,Unsaved form recovery,/employer/jobs/new + /employer/jobs + /jobs/$slug,Functional,2026-10-31,500ms text-only autosave; 7-day expiry; restore/discard; five AI undo versions; pending-save warnings; storage failures handled
+P-134,Employer,Payment success receipt,/employer/payment/success,Functional,2026-10-31,Confirm retries six times; returned receipt and print view; support email; test notice
+P-135,Employer,Payment canceled,/employer/payment/canceled,Functional,2026-10-31,Neutral no-charge state; restart checkout using saved job plan

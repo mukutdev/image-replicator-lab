@@ -14,3 +14,4 @@
 - Navigation feedback observes router and active query loading; route entrances are nonblocking fades and pending views use path-shaped skeletons.
 - Unreleased employer destinations render the shared ComingSoon view from employer-launch; retain unique route metadata and exclude demo reads so previews cannot imply working features.
 - Form recovery uses the shared text-only draft store/hook, independent of Query persistence; scope drafts to user/form, and retain checkout-linked drafts until payment confirmation to avoid lost work or cross-account data.
+- Authenticated payment result routes own confirmation and receipt display; legacy checkout URLs redirect there, and receipt values come only from the payment response so current pricing cannot alter receipts.
