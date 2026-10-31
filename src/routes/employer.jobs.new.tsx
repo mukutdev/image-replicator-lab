@@ -84,7 +84,7 @@ function NewJob() {
     if (cat?.category === OTHER_SLUG) reportOtherDescription(otherDesc);
     setStep(2);
   };
-  const submit = async ({ postType, hideSalary }: { postType: PostType; hideSalary: boolean }): Promise<CheckoutResult | null> => {
+  const submit = async ({ postType, hideSalary }: { postType: PostType; hideSalary: boolean }): Promise<SubmitOutcome | null> => {
     const e = validateJobForm(form(), postType);
     if (Object.keys(e).length) { toast.error(Object.values(e)[0]!); return null; }
     const values = {
@@ -97,25 +97,30 @@ function NewJob() {
     };
     const blockedMsg = "You already have an open free post. Close it or choose Standard.";
     try {
+      if (postType === "standard" || postType === "featured") {
+        // Saved as a draft; the checkout step redirects to Stripe with this job id.
+        const created = await createJob(values);
+        return { jobId: created.id };
+      }
       if (postType !== "free") {
         await createJob(values);
         toast.success("Saved as draft");
-        return { title: "Saved as draft", text: PAID_DRAFT };
+        return { done: { title: "Saved as draft", text: PAID_DRAFT } };
       }
       if (freeBlocked) {
         await createJob(values, { asDraft: true });
         toast.message(blockedMsg);
-        return { title: "Saved as draft", text: `${blockedMsg} Your post was saved as a draft.` };
+        return { done: { title: "Saved as draft", text: `${blockedMsg} Your post was saved as a draft.` } };
       }
       try {
         await createJob(values);
       } catch (err) {
         if (!(err instanceof DbFriendlyError) || err.message !== blockedMsg) throw err;
         await createJob(values, { asDraft: true });
-        return { title: "Saved as draft", text: `${blockedMsg} Your post was saved as a draft.` };
+        return { done: { title: "Saved as draft", text: `${blockedMsg} Your post was saved as a draft.` } };
       }
       toast.success(SUBMITTED_FOR_REVIEW);
-      return { title: SUBMITTED_FOR_REVIEW, text: "We'll check your post and put it live soon. It stays up for 30 days once approved." };
+      return { done: { title: SUBMITTED_FOR_REVIEW, text: "We'll check your post and put it live soon. It stays up for 30 days once approved." } };
     } catch (err) {
       toast.error(friendlyError(err));
       return null;
