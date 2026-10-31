@@ -123,7 +123,7 @@ function JobDetail() {
 
           <div className="flex gap-2 lg:shrink-0">
             {job.is_demo ? (
-              <p className="flex h-12 flex-1 items-center justify-center gap-2 rounded-md border border-dashed border-border px-5 text-sm font-medium text-muted-foreground lg:flex-none"><Lock className="size-4" aria-hidden />{SAMPLE_CLOSED}</p>
+              <Button disabled variant="outline" className="min-h-12 h-auto flex-1 whitespace-normal px-3 py-2 text-sm text-muted-foreground lg:flex-none"><Lock className="size-4 shrink-0" aria-hidden />{SAMPLE_CLOSED}</Button>
             ) : (
               <Button size="lg" disabled={isApplied} onClick={onApply} className="h-12 flex-1 bg-primary px-8 text-primary-foreground hover:bg-primary-hover lg:flex-none">
                 {isApplied ? <><Check className="size-4" aria-hidden />Applied</> : "Apply now"}

@@ -2,6 +2,7 @@ import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import { DbFriendlyError, JOB_HAS_APPLICANTS, unwrap } from "./errors";
 import { compact, PAGE_SIZE, pageRange, type Insert, type JobStatus } from "./types";
+import { homeJobOrder } from "@/lib/public-jobs";
 
 /** Public-safe columns only. Never add companies.owner_id or jobs.created_by here. */
 export const PUBLIC_COMPANY_COLS = "id, name, slug, account_type, logo_url, about, website, city, state, is_demo, created_at";
@@ -24,7 +25,7 @@ export type PublicJobFilters = {
   pageSize?: number | undefined;
 };
 
-/** Live jobs only (real and sample): status active and not expired, newest first, 20 per page. */
+/** Live jobs only: real before sample, newest within each group, 20 per page. */
 export async function listPublicJobs(f: PublicJobFilters = {}) {
   const size = f.pageSize ?? PAGE_SIZE;
   const p = Math.max(1, Math.floor(f.page ?? 1));
@@ -33,6 +34,7 @@ export async function listPublicJobs(f: PublicJobFilters = {}) {
     .select(LIST_COLS, { count: "exact" })
     .eq("status", "active")
     .gt("expires_at", new Date().toISOString())
+    .order("is_demo", { ascending: true })
     .order("published_at", { ascending: false })
     .range((p - 1) * size, p * size - 1);
   if (f.q?.trim()) q = q.textSearch("search", f.q.trim().slice(0, 200), { type: "websearch" });
@@ -172,15 +174,16 @@ export async function deleteJob(id: string) {
   if (!res.data?.length) throw new DbFriendlyError(JOB_HAS_APPLICANTS);
 }
 
-/** Home page: live jobs (real and sample), featured first, then newest. Public columns only. */
+/** Home: real before sample, then featured and newest. Public columns only. */
 export async function listHomeJobs(limit = 100) {
   const res = await supabase
     .from("jobs")
     .select(LIST_COLS)
     .eq("status", "active")
     .gt("expires_at", new Date().toISOString())
+    .order("is_demo", { ascending: true })
     .order("published_at", { ascending: false })
     .limit(limit);
   const rows = unwrap(res) ?? [];
-  return [...rows].sort((a, b) => Number(b.post_type === "featured") - Number(a.post_type === "featured"));
+  return [...rows].sort(homeJobOrder);
 }

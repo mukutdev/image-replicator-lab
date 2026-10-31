@@ -39,4 +39,13 @@ export function postedAgo(iso: string | null, now = Date.now()) {
   return d < 7 ? `Posted ${d}d ago` : `Posted ${Math.round(d / 7)}w ago`;
 }
 
-export const SAMPLE_CLOSED = "Sample listing, applications closed";
+export const SAMPLE_CLOSED = "Sample listing – applications closed";
+
+/** Real listings always precede sample listings, regardless of featured status. */
+export function realJobsFirst(a: { is_demo?: boolean | null }, b: { is_demo?: boolean | null }) {
+  return Number(a.is_demo === true) - Number(b.is_demo === true);
+}
+
+export function homeJobOrder(a: { is_demo: boolean; post_type: string }, b: { is_demo: boolean; post_type: string }) {
+  return realJobsFirst(a, b) || Number(b.post_type === "featured") - Number(a.post_type === "featured");
+}
