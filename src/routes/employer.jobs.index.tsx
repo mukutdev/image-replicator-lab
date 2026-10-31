@@ -197,7 +197,7 @@ function EmployerJobs() {
                 <div className="flex items-start justify-between gap-2">{title(j)}{actions(j)}</div>
                 <div className="mt-3 flex items-center justify-between">
                   <StatusTag s={j.status} />
-                  <p className="nums text-xs text-muted-foreground">{appsBtn(j)} applicants</p>
+                  {appsBtn(j)}
                 </div>
               </li>
             ))}
