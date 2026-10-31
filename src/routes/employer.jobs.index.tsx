@@ -18,14 +18,20 @@ import { EditJobDialog } from "@/components/employer/EditJobDialog";
 import { WhatsAppIcon } from "@/components/jobsanytime/WhatsAppIcon";
 import { shareJobOnWhatsApp } from "@/lib/share";
 import { AlertTriangle } from "lucide-react";
-import { deleteJob, listCompanyJobs, setJobStatus, submitFreeJob, type EmployerStatusMove } from "@/lib/db/jobs";
+import { deleteJob, getJobById, listCompanyJobs, setJobStatus, submitFreeJob, type EmployerStatusMove } from "@/lib/db/jobs";
 import { listEmployerApplicants } from "@/lib/db/applications";
 import { DbFriendlyError, friendlyError, JOB_HAS_APPLICANTS } from "@/lib/db/errors";
 import { PAGE_SIZE, type JobStatus } from "@/lib/db/types";
 import { EMPLOYMENT, JOB_STATUS_LABEL, labelOf } from "@/lib/employer-jobs";
+import { confirmPayment, PAYMENT_CANCELED, PAYMENT_SUCCESS, startCheckout, type PaidProduct } from "@/lib/payments";
 
 export const Route = createFileRoute("/employer/jobs/")({
   head: () => pageHead("Your jobs", "Manage your job posts and applicants."),
+  validateSearch: (s: Record<string, unknown>): { payment?: string; session_id?: string; job?: string } => ({
+    ...(typeof s["payment"] === "string" ? { payment: s["payment"] } : {}),
+    ...(typeof s["session_id"] === "string" ? { session_id: s["session_id"] } : {}),
+    ...(typeof s["job"] === "string" ? { job: s["job"] } : {}),
+  }),
   component: EmployerJobs,
 });
 
