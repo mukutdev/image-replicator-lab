@@ -180,16 +180,28 @@ function EmployerJobs() {
     </DropdownMenu>
   );
 
+  const unpaidPaidDraft = (j: Job) => j.status === "draft" && (j.post_type === "standard" || j.post_type === "featured") && !j.paid_at;
+
   const title = (j: Job) => (
     <div className="min-w-0">
       <p className="flex flex-wrap items-center gap-2 font-semibold text-ink">
         {j.title}
         {j.post_type === "featured" ? <span className="inline-flex items-center gap-1 rounded-full bg-featured/15 px-2 py-0.5 text-[11px] font-semibold text-ink"><Star className="size-3 fill-featured text-featured" />Featured</span> : null}
+        {j.paid_at && (j.post_type === "standard" || j.post_type === "featured") ? (
+          <span className="inline-flex items-center gap-1 rounded-full bg-match-strong px-2 py-0.5 text-[11px] font-semibold text-match-strong-foreground">Paid · {j.post_type === "featured" ? "Featured" : "Standard"}</span>
+        ) : null}
         {j.is_demo ? <SampleTag /> : null}
       </p>
       <p className="text-xs text-muted-foreground">{j.city}, {j.state} · {labelOf(EMPLOYMENT, j.employment_type)} · Created {fmtDate(new Date(j.created_at))}</p>
       {j.status === "rejected" && j.rejection_reason ? <p className="mt-1 text-xs text-destructive">Reason: {j.rejection_reason}</p> : null}
-      {j.status === "draft" && j.post_type !== "free" ? <p className="mt-1 text-xs text-muted-foreground">Paid posts go live after payment (coming soon)</p> : null}
+      {unpaidPaidDraft(j) ? (
+        <p className="mt-2 flex flex-wrap items-center gap-2">
+          <Button size="sm" loading={payingId === j.id} loadingText="Opening secure checkout…" onClick={() => void payForJob(j.id)}>
+            <CreditCard className="size-4" />Pay & submit
+          </Button>
+          <span className="text-xs text-muted-foreground">Goes live after payment and review.</span>
+        </p>
+      ) : null}
       {expiry(j)}
     </div>
   );
