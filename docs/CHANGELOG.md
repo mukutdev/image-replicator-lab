@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-10-31 (Stripe checkout for paid posts, test mode)
+- Standard ($89) and Featured ($149) are live: "Continue to secure payment" saves the draft and opens Stripe checkout; test-card notice shown while in test mode. Pack credit and Monthly plan stay Coming soon.
+- Return handling on Your jobs: success confirms the payment (retries every 2s, up to 5 times) and shows "Payment received. Your job is now waiting for approval."; canceled shows a toast with a Pay now button.
+- Unpaid paid drafts get a Pay & submit button; paid jobs show a Paid · Featured/Standard badge; rejected paid jobs resubmit for review without paying again.
+- Billing page lists real payments (job, amount, Paid/Pending/Expired/Failed); admin review shows Paid · Featured $149 / Free badges.
+- Featured badge on job cards and the job page; featured jobs sort above standard/free in lists and Home. Edit form loads hidden salaries via job_hidden_salary. No database changes.
+
 ## 2026-10-31 (demo-safe employer cleanup)
 - Paid posting options show Coming soon; no invented credits; paid jobs save as drafts until payments launch.
 - Free post benefits list only current features; removed prescreening prompt.
