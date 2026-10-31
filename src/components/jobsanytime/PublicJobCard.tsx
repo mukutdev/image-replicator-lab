@@ -18,6 +18,15 @@ export function DbCompanyLogo({ name, url, size = "xs", className }: { name: str
   );
 }
 
+/** "Featured" badge for paid featured jobs (cards, job page, lists). */
+export function FeaturedBadge({ className }: { className?: string | undefined }) {
+  return (
+    <span className={cn("inline-flex shrink-0 items-center gap-1 rounded-full bg-featured/15 px-2 py-0.5 text-[11px] font-semibold text-ink", className)}>
+      <Star className="size-3 fill-featured text-featured" aria-hidden />Featured
+    </span>
+  );
+}
+
 /** Compact three-line card for a job from the database. */
 export function PublicJobCard({ job, className, note, index = 0 }: { job: PublicJob; className?: string | undefined; note?: string | undefined; index?: number }) {
   const salary = formatSalary(job);
