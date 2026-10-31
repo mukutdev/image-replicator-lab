@@ -10,6 +10,7 @@ import {
   startCheckout,
   parsePaymentReceipt,
   receiptPlan,
+  confirmPaymentReceipt,
 } from "./payments";
 
 const ok = (data: unknown) => Promise.resolve({ data, error: null });
@@ -30,8 +31,10 @@ describe("startCheckout", () => {
 });
 
 describe("confirmPayment", () => {
-  it("does not treat an unknown response as confirmed payment", async () => {
-    await expect(confirmPayment("cs_1", { invoke: () => ok({ status: "unknown" }) })).rejects.toThrow(/still confirming/i);
+  it("fails only after six explicit unsuccessful responses", async () => {
+    let calls = 0;
+    await expect(confirmPayment("cs_1", { invoke: () => { calls++; return ok({ ok: false }); }, delay: async () => {} })).rejects.toThrow(/still confirming/i);
+    expect(calls).toBe(6);
   });
   it("resolves on a complete response", async () => {
     await confirmPayment("cs_1", { invoke: () => ok({ ok: true }), delay: () => Promise.resolve() });
@@ -40,7 +43,7 @@ describe("confirmPayment", () => {
     let calls = 0;
     const waits: number[] = [];
     await confirmPayment("cs_1", {
-      invoke: () => { calls++; return ok(calls < 3 ? { status: "pending" } : { status: "paid" }); },
+      invoke: async () => { calls++; return { data: { ok: calls >= 3 }, error: null, response: new Response("", { status: calls < 3 ? 202 : 200 }) }; },
       delay: (ms) => { waits.push(ms); return Promise.resolve(); },
     });
     expect(calls).toBe(3);
@@ -49,7 +52,7 @@ describe("confirmPayment", () => {
   it("gives up with a friendly error after 6 pending attempts", async () => {
     let calls = 0;
     await expect(
-      confirmPayment("cs_1", { invoke: () => { calls++; return ok({ status: "pending" }); }, delay: () => Promise.resolve() }),
+      confirmPayment("cs_1", { invoke: () => { calls++; return ok({ ok: false }); }, delay: () => Promise.resolve() }),
     ).rejects.toThrow(/still confirming/i);
     expect(calls).toBe(6);
   });
@@ -62,6 +65,25 @@ describe("confirmPayment", () => {
 });
 
 describe("receipt", () => {
+  const payload = { product: "featured", amount_cents: 14900, currency: "usd", status: "paid", paid_at: "2026-10-31T07:00:00Z", test_mode: true, reference: "JA-123", job: { id: "job-1", title: "Bookkeeper", slug: "bookkeeper", status: "pending_approval" } };
+  it("renders ok plus already_paid from the actual response without requiring email", async () => {
+    const receipt = await confirmPaymentReceipt("cs", { invoke: () => ok({ ok: true, already_paid: true, job_id: "job-1", receipt: payload }) });
+    expect(receipt.job_id).toBe("job-1"); expect(receipt.job_title).toBe("Bookkeeper"); expect(receipt.job?.status).toBe("pending_approval"); expect(receipt.email).toBeUndefined();
+  });
+  it("renders a newly confirmed ok response", async () => { expect((await confirmPaymentReceipt("cs", { invoke: () => ok({ ok: true, receipt: payload }) })).reference).toBe("JA-123"); });
+  it("retries 202 then renders ok", async () => {
+    let calls = 0;
+    const receipt = await confirmPaymentReceipt("cs", { invoke: async () => ({ data: ++calls === 1 ? { ok: false } : { ok: true, receipt: payload }, error: null, response: new Response("", { status: calls === 1 ? 202 : 200 }) }), delay: async () => {} });
+    expect(calls).toBe(2); expect(receipt.amount_cents).toBe(14900);
+  });
+  it("reads a 500 error body and does not show success without a paid fallback", async () => {
+    await expect(confirmPaymentReceipt("cs", { invoke: async () => ({ data: null, error: { context: new Response(JSON.stringify({ error: "Stripe unavailable" }), { status: 500 }) } }), fallback: async () => null })).rejects.toThrow("Stripe unavailable");
+  });
+  it("shows success on confirmation failure when the session payment is already paid", async () => {
+    const receipt = parsePaymentReceipt(payload);
+    const result = await confirmPaymentReceipt("cs", { invoke: async () => ({ data: null, error: { message: "Network failed" } }), fallback: async (id) => id === "cs" ? receipt : null });
+    expect(result.amount_cents).toBe(14900);
+  });
   it("uses returned receipt values rather than current plan prices", () => {
     const receipt = parsePaymentReceipt({ job_title: "Bookkeeper", product: "featured", date: "2026-10-31", reference: "JA-123", amount_cents: 14900, email: "payer@example.test", test_mode: true });
     expect(formatCents(receipt.amount_cents)).toBe("$149.00"); expect(receipt.currency).toBe("USD"); expect(receipt.test_mode).toBe(true); expect(receipt.reference).toBe("JA-123");

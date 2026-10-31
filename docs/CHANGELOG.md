@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-10-31 (payment confirmation fix and job progress)
+- Receipt matches the nested job/paid_at response; already-paid confirmations succeed without an email field.
+- Pending confirmations retry; paid session rows provide a fallback after confirmation errors.
+- Shared Draft/Paid/In review/Live tracker on receipts, jobs and editing; clear special states and live links.
+- Your jobs has counted status tabs, review previews and a three-second just-paid highlight. No database changes.
+
 ## 2026-10-31 (AI writer review polish)
 - Returned adjustment notices appear under the generated banner and stay in saved drafts.
 - AI city/state now stay selected in Job location; typed changes also autosave.
