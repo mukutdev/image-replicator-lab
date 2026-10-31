@@ -36,25 +36,32 @@ export function ApplyDialog({ open, onOpenChange, jobId, jobTitle, company, onAp
   const [note, setNote] = useState("");
   const [err, setErr] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
-  const [uploading, setUploading] = useState(false);
+  const [name, setName] = useState<string | null>(null); // null = not initialized from profile yet
+  const [phone, setPhone] = useState<string | null>(null);
+  const [share, setShare] = useState<boolean | null>(null);
   const resume = prof.data?.c?.resume_path ?? null;
 
-  const onFile = async (f: File | undefined) => {
-    if (!f) return;
-    setUploading(true); setErr(null);
-    try {
-      const path = await uploadResume(f);
-      await upsertMyCandidateProfile({ resume_path: path });
-      await qc.invalidateQueries({ queryKey: ["candidate"] });
-    } catch (e) {
-      setErr(e instanceof DbFriendlyError ? e.message : friendlyError(e));
-    } finally {
-      setUploading(false);
-    }
+  const onUploaded = async (path: string) => {
+    await upsertMyCandidateProfile({ resume_path: path });
+    toast.success("Resume uploaded");
+    await qc.invalidateQueries({ queryKey: ["candidate"] });
   };
 
   const apply = useMutation({
-    mutationFn: () => applyToJob(jobId, note),
+    mutationFn: async () => {
+      const p = prof.data?.p;
+      const finalName = (name ?? p?.full_name ?? "").trim();
+      if (!finalName) throw new DbFriendlyError("Enter your full name so the employer knows who you are.");
+      const finalPhone = (phone ?? p?.phone ?? "").trim();
+      const finalShare = share ?? !!prof.data?.c?.share_contact;
+      if (finalName !== (p?.full_name ?? "") || finalPhone !== (p?.phone ?? "")) {
+        await updateMyProfile({ full_name: finalName, phone: finalPhone || null });
+      }
+      if (finalShare !== !!prof.data?.c?.share_contact) {
+        await upsertMyCandidateProfile({ share_contact: finalShare });
+      }
+      return applyToJob(jobId, note);
+    },
     onSuccess: () => { setSent(true); toast.success(`Application sent to ${company}`); onApplied(); void qc.invalidateQueries({ queryKey: ["candidate"] }); },
     onError: (e) => {
       const msg = e instanceof DbFriendlyError ? e.message : friendlyError(e);
@@ -63,7 +70,10 @@ export function ApplyDialog({ open, onOpenChange, jobId, jobTitle, company, onAp
     },
   });
 
-  const name = prof.data?.p?.full_name?.trim();
+  const savedName = prof.data?.p?.full_name?.trim();
+  const nameValue = name ?? savedName ?? "";
+  const phoneValue = phone ?? prof.data?.p?.phone ?? "";
+  const shareValue = share ?? !!prof.data?.c?.share_contact;
   const c = prof.data?.c;
 
   return (
@@ -105,20 +115,33 @@ export function ApplyDialog({ open, onOpenChange, jobId, jobTitle, company, onAp
                     <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Your profile</p>
                     <Link to="/candidate/profile" className="text-xs font-medium text-primary">Edit</Link>
                   </div>
-                  <p className="mt-2 font-semibold text-ink">{name || session?.email}</p>
-                  {c?.headline ? <p className="text-sm text-foreground">{c.headline}</p> : null}
+                  {savedName ? <p className="mt-2 font-semibold text-ink">{savedName}</p> : (
+                    <div className="mt-2 space-y-1.5">
+                      <Label htmlFor="apply-name">Full name <span className="text-destructive">*</span></Label>
+                      <Input id="apply-name" autoComplete="name" maxLength={120} value={nameValue} onChange={(e) => setName(e.target.value)} placeholder="Your full name" />
+                    </div>
+                  )}
+                  {c?.headline ? <p className="mt-1 text-sm text-foreground">{c.headline}</p> : null}
                   {c?.city || c?.state ? <p className="mt-1 flex items-center gap-1 text-xs text-muted-foreground"><MapPin className="size-3.5" />{[c.city, c.state].filter(Boolean).join(", ")}</p> : null}
+                  <div className="mt-3 space-y-1.5">
+                    <Label htmlFor="apply-phone">Phone <span className="font-normal text-muted-foreground">(optional)</span></Label>
+                    <Input id="apply-phone" type="tel" autoComplete="tel" maxLength={30} value={phoneValue} onChange={(e) => setPhone(e.target.value)} placeholder="732 555 0100" />
+                    <label className="flex items-center gap-2 pt-1 text-xs text-ink">
+                      <Checkbox checked={shareValue} onCheckedChange={(v) => setShare(v === true)} />
+                      Share my phone number with employers I apply to
+                    </label>
+                  </div>
                 </div>
                 <div className="rounded-lg border border-border bg-background p-4">
                   {resume ? (
-                    <div className="flex items-center justify-between gap-3">
+                    <div className="space-y-3">
                       <p className="flex min-w-0 items-center gap-2 text-sm text-ink"><FileText className="size-4 shrink-0 text-primary" /><span className="truncate">{fileName(resume)}</span></p>
-                      <ResumeInput label="Replace" busy={uploading} onFile={onFile} />
+                      <ResumeUploadBox label="Replace" compact onUploaded={onUploaded} />
                     </div>
                   ) : (
-                    <div>
-                      <p className="text-sm text-ink">Add your resume to apply. PDF or Word (.docx), up to 5 MB.</p>
-                      <div className="mt-3"><ResumeInput label="Upload resume" busy={uploading} onFile={onFile} primary /></div>
+                    <div className="space-y-3">
+                      <p className="text-sm text-ink">Add your resume to apply.</p>
+                      <ResumeUploadBox onUploaded={onUploaded} />
                     </div>
                   )}
                 </div>
