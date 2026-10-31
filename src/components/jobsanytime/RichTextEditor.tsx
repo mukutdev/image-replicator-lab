@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
-import { AlignLeft, Bold, Italic, List, ListOrdered, Loader2, Minimize2, Sparkles, Wand2 } from "lucide-react";
+import { AlignLeft, Bold, Check, Italic, List, ListOrdered, Loader2, Minimize2, Sparkles, Wand2 } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { sanitizeDescription, toEditorHtml } from "@/lib/rich-text";
+import { AiProgress, AI_REWRITE_STEPS } from "@/components/jobsanytime/AiProgress";
 import { AiWriterMessage, rewriteDescription, type RewriteMode } from "@/lib/ai-job-writer";
 
 const PILLS: { mode: RewriteMode; label: string; icon: typeof Bold }[] = [
@@ -16,6 +17,7 @@ const PILLS: { mode: RewriteMode; label: string; icon: typeof Bold }[] = [
 
 export function RichTextEditor({ value, onChange, id, ai = true, invalid }: { value: string; onChange: (html: string) => void; id?: string; ai?: boolean; invalid?: boolean }) {
   const [busy, setBusy] = useState<RewriteMode | null>(null);
+  const [done, setDone] = useState(false);
   const [undoUntil, setUndoUntil] = useState(0);
   const [textLen, setTextLen] = useState(0);
   const lastEmitted = useRef<string>("");
@@ -65,6 +67,8 @@ export function RichTextEditor({ value, onChange, id, ai = true, invalid }: { va
       // one undoable transaction
       editor.chain().focus().selectAll().insertContent(html).run();
       setUndoUntil(Date.now() + 10000);
+      setDone(true);
+      setTimeout(() => setDone(false), 2000);
     } catch (err) {
       toast.error(err instanceof AiWriterMessage ? err.message : "We couldn't rewrite this right now. Please try again.");
     } finally { setBusy(null); }
@@ -92,15 +96,19 @@ export function RichTextEditor({ value, onChange, id, ai = true, invalid }: { va
         </div>
       </div>
       {ai && textLen >= 20 ? (
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="flex items-center gap-1 text-xs font-medium text-muted-foreground"><Sparkles className="size-3.5 text-primary" />AI rewrite:</span>
-          {PILLS.map(({ mode, label, icon: Icon }) => (
-            <button key={mode} type="button" disabled={!!busy} onClick={() => void rewrite(mode)}
-              className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-1 text-xs font-medium text-ink transition-colors hover:border-primary/40 hover:bg-primary/5 disabled:opacity-50">
-              {busy === mode ? <Loader2 className="size-3.5 animate-spin motion-reduce:animate-none" /> : <Icon className="size-3.5" />}{label}
-            </button>
-          ))}
-          {undoUntil ? <button type="button" className="text-xs font-medium text-primary underline-offset-2 hover:underline" onClick={() => { editor?.chain().focus().undo().run(); setUndoUntil(0); }}>Undo</button> : null}
+        <div className="space-y-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="flex items-center gap-1 text-xs font-medium text-muted-foreground"><Sparkles className="size-3.5 text-primary" />AI rewrite:</span>
+            {PILLS.map(({ mode, label, icon: Icon }) => (
+              <button key={mode} type="button" disabled={!!busy} onClick={() => void rewrite(mode)}
+                className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-1 text-xs font-medium text-ink transition-colors hover:border-primary/40 hover:bg-primary/5 disabled:opacity-50">
+                {busy === mode ? <Loader2 className="size-3.5 animate-spin motion-reduce:animate-none" /> : <Icon className="size-3.5" />}{label}
+              </button>
+            ))}
+            {done ? <span className="animate-pop inline-flex items-center gap-1 text-xs font-semibold text-match-strong-foreground"><Check className="size-3.5" />Done</span> : null}
+            {undoUntil ? <button type="button" className="text-xs font-medium text-primary underline-offset-2 hover:underline" onClick={() => { editor?.chain().focus().undo().run(); setUndoUntil(0); }}>Undo</button> : null}
+          </div>
+          <AiProgress active={!!busy} steps={AI_REWRITE_STEPS} />
         </div>
       ) : null}
     </div>
