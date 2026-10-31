@@ -8,3 +8,7 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+- Create QueryClient per router with shared cache defaults; persist only allow-listed public job/facet keys, never session or dashboard records, to keep accounts isolated.
+- Background warming loads route code only; protected loaders still validate database roles on navigation, never during idle preloading.
+- Navigation feedback observes router and active query loading; route entrances are nonblocking fades and pending views use path-shaped skeletons.

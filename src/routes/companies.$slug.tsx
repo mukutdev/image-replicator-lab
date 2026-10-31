@@ -14,7 +14,7 @@ const companyQuery = (slug: string) => queryOptions({ queryKey: ["public-company
 
 export const Route = createFileRoute("/companies/$slug")({
   loader: async ({ params, context }) => {
-    const c = await context.queryClient.ensureQueryData(companyQuery(params.slug));
+    const c = await context.queryClient.ensureQueryData({ ...companyQuery(params.slug), revalidateIfStale: true });
     if (!c) throw notFound();
     return { name: c.name, about: (c.about ?? `Open jobs at ${c.name} on JobsAnytime.`).slice(0, 160) };
   },

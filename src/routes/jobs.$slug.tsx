@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { useState } from "react";
 import { categoryLabel, categoryName } from "@/config/categories";
 import { createFileRoute, Link, notFound, useLocation, useNavigate } from "@tanstack/react-router";
-import { queryOptions, useQuery, useSuspenseQuery } from "@tanstack/react-query";
+import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { ArrowRight, Bell, Briefcase, Check, ChevronRight, Clock, Lock, MapPin, Share2 } from "lucide-react";
 import { ApplyDialog } from "@/components/jobsanytime/ApplyDialog";
 import { DbCompanyLogo, PublicJobCard } from "@/components/jobsanytime/PublicJobCard";
@@ -17,11 +17,11 @@ import { ARRANGEMENT_LABEL, EMPLOYMENT_LABEL, formatSalary, postedAgo, SAMPLE_CL
 import { ShareMenu } from "@/components/jobsanytime/ShareMenu";
 import { currentOrigin, sharePayload } from "@/lib/share";
 
-const jobQuery = (slug: string) => queryOptions({ queryKey: ["public-job", slug], queryFn: () => getPublicJobBySlug(slug) });
+import { publicJobQuery as jobQuery } from "@/lib/public-queries";
 
 export const Route = createFileRoute("/jobs/$slug")({
   loader: async ({ params, context }) => {
-    const job = await context.queryClient.ensureQueryData(jobQuery(params.slug));
+    const job = await context.queryClient.ensureQueryData({ ...jobQuery(params.slug), revalidateIfStale: true });
     if (!job) throw notFound();
     return { title: job.title, city: job.city, state: job.state, description: snippet(job.description) };
   },
