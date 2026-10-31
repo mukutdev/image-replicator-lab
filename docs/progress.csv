@@ -20,8 +20,8 @@ P-018,Candidate,Messages,/candidate/messages,Static UI,2026-10-11,Mock threads
 P-019,Candidate,Profile,/candidate/profile,Functional,2026-10-30,"Saves name, phone, headline, city, categories, privacy; resume upload"
 P-020,Employer,Dashboard,/employer,Functional,2026-10-31,Real stats and applicants only; removed mock AI matches and account balances
 P-021,Employer,Your jobs,/employer/jobs,Functional,2026-10-31,Real job list; no invented account balances
-P-022,Employer,AI job creator,/employer/jobs/new,Functional,2026-10-31,Real company preview; paid posts draft only; client demos removed
-P-023,Employer,Posting checkout,/employer/jobs/new,Functional,2026-10-31,Free defaults; paid options Coming soon; no credit balances; paid jobs draft only
+P-022,Employer,AI job creator,/employer/jobs/new,Functional,2026-10-31,Real AI writer; autosave restores all fields and step; AI versions saved immediately
+P-023,Employer,Posting checkout,/employer/jobs/new,Functional,2026-10-31,Plan selections autosaved; local draft retained through Stripe until confirmed payment
 P-024,Employer,AI matches,/employer/matches,Not started,2026-10-31,Coming in the next update; no demo data
 P-025,Employer,AI candidate search,/employer/candidates,Not started,2026-10-31,Coming in the next update; no demo data
 P-026,Employer,Messages,/employer/messages,Not started,2026-10-31,Coming in the next update; no demo data
@@ -112,9 +112,9 @@ P-110,Design system,Page transitions + sign-up step indicator,—,Functional,202
 P-111,Shared components,Success moments and sign-out toast,—,Functional,2026-10-30,Envelope icon; 600ms check; lands on home
 P-112,Shared components,Loading skeletons and toast style,—,Functional,2026-10-31,Route-shaped synchronous skeletons including initial private routes; responsive toasts retained
 P-113,Auth,Password rule on sign up and reset,/signup + /reset-password,Functional,2026-10-30,"Rule shown under the field; zod check; ""Use at least 8 characters with letters and numbers."""
-P-114,Employer,Edit job dialog,/employer/jobs,Functional,2026-10-30,Title/description change on a live job → Changes sent for review
+P-114,Employer,Edit job dialog,/employer/jobs,Functional,2026-10-31,Autosave recovery and AI undo; successful database save clears local draft
 P-115,Public site,Category & location job pages on database,/jobs/category/$slug + /jobs/location/$slug,Functional,2026-10-30,Live jobs
-P-116,Candidate,Real one-tap Apply,/jobs/$slug,Functional,2026-10-30,Saved profile + resume; upload inside dialog; Applied state; signed-out → login and back
+P-116,Candidate,Real one-tap Apply,/jobs/$slug,Functional,2026-10-31,Saved profile + resume; note autosaved per user/job and cleared after applying
 P-117,Admin,Jobs approval queue + all jobs on database,/admin/jobs,Functional,2026-10-30,Approve / Reject with reason / Close / Delete; search; status + sample filters
 P-118,Admin,Candidates & Employers on database,/admin/candidates + /admin/employers,Functional,2026-10-30,Search; details drawer; Suspend / Unsuspend
 P-119,Admin,Applications on database,/admin/applications,Functional,2026-10-30,Job / company / candidate / status
@@ -142,3 +142,4 @@ P-129,Employer,Billing payments list,/employer/billing,Functional,2026-10-31,Rea
 P-130,Admin,Paid badges in job review,/admin/jobs,Functional,2026-10-31,Paid Featured $149 / Paid Standard $89 / Free on pending jobs
 P-131,Public site,Featured badge and featured-first ordering,/jobs + job page + home,Functional,2026-10-31,Featured badge on cards and job page; featured sorts above standard/free in lists and home
 P-132,Employer,Hidden salary in edit form,/employer/jobs,Functional,2026-10-31,job_hidden_salary prefills paid hidden-salary jobs; public pages show Salary not disclosed
+P-133,Shared components,Unsaved form recovery,/employer/jobs/new + /employer/jobs + /jobs/$slug,Functional,2026-10-31,500ms text-only autosave; 7-day expiry; restore/discard; five AI undo versions; pending-save warnings; storage failures handled

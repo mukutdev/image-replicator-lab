@@ -13,3 +13,4 @@
 - Background warming loads route code only; protected loaders still validate database roles on navigation, never during idle preloading.
 - Navigation feedback observes router and active query loading; route entrances are nonblocking fades and pending views use path-shaped skeletons.
 - Unreleased employer destinations render the shared ComingSoon view from employer-launch; retain unique route metadata and exclude demo reads so previews cannot imply working features.
+- Form recovery uses the shared text-only draft store/hook, independent of Query persistence; scope drafts to user/form, and retain checkout-linked drafts until payment confirmation to avoid lost work or cross-account data.

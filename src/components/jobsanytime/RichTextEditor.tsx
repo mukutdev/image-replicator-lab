@@ -55,7 +55,7 @@ export function RichTextEditor({ value, onChange, id, ai = true, invalid, onAiCo
   useEffect(() => {
     if (!editor || value === lastEmitted.current) return;
     lastEmitted.current = value;
-    editor.commands.setContent(toEditorHtml(value), { emitUpdate: false });
+    editor.chain().setMeta("addToHistory", false).setContent(toEditorHtml(value), { emitUpdate: false }).run();
     setTextLen(editor.getText().trim().length);
   }, [value, editor]);
 

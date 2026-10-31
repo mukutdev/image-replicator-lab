@@ -24,7 +24,7 @@ import { DbFriendlyError, friendlyError, JOB_HAS_APPLICANTS } from "@/lib/db/err
 import { PAGE_SIZE, type JobStatus } from "@/lib/db/types";
 import { EMPLOYMENT, JOB_STATUS_LABEL, labelOf } from "@/lib/employer-jobs";
 import { confirmPayment, PAYMENT_CANCELED, PAYMENT_SUCCESS, startCheckout, type PaidProduct } from "@/lib/payments";
-import { clearPaidPostDraft } from "@/lib/form-drafts";
+import { clearPaidPostDraft, readDraft } from "@/lib/form-drafts";
 
 export const Route = createFileRoute("/employer/jobs/")({
   head: () => pageHead("Your jobs", "Manage your job posts and applicants."),
@@ -91,7 +91,16 @@ function EmployerJobs() {
     const clear = () => void navigate({ to: "/employer/jobs", search: {}, replace: true });
     if (search.payment === "success" && search.session_id) {
       confirmPayment(search.session_id)
-        .then(() => { clearPaidPostDraft(session.userId, search.job); toast.success(PAYMENT_SUCCESS); void refresh(); })
+        .then(async () => {
+          const draft = readDraft(`ja:draft:post-job:${session.userId}`);
+          const draftJobId = draft?.checkoutJobId;
+          if (search.job) clearPaidPostDraft(session.userId, search.job);
+          else if (draftJobId) {
+            const paidJob = await getJobById(draftJobId).catch(() => null);
+            if (paidJob?.paid_at) clearPaidPostDraft(session.userId, draftJobId);
+          }
+          toast.success(PAYMENT_SUCCESS); void refresh();
+        })
         .catch((e) => toast.message(e instanceof Error ? e.message : "We're still confirming your payment."))
         .finally(clear);
     } else if (search.payment === "canceled") {

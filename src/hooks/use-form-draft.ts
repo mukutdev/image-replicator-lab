@@ -11,6 +11,7 @@ export function useFormDraft<T>({ storageKey, value, onRestore, onReset, enabled
   const baseline = useRef(JSON.stringify(value));
   const activeKey = useRef<string | null>(null);
   const cleared = useRef(false);
+  const resetting = useRef(false);
   const versions = useRef<string[]>([]);
   const checkoutJobId = useRef<string | undefined>(undefined);
   const [restoredAt, setRestoredAt] = useState<number | null>(null);
@@ -18,7 +19,7 @@ export function useFormDraft<T>({ storageKey, value, onRestore, onReset, enabled
   const [status, setStatus] = useState("All changes saved");
   const serialized = JSON.stringify(value);
   const dirty = useRef(false);
-  dirty.current = enabled && !!storageKey && activeKey.current === storageKey && !cleared.current && serialized !== baseline.current;
+  dirty.current = enabled && !!storageKey && activeKey.current === storageKey && !cleared.current && !resetting.current && serialized !== baseline.current;
   const saveNow = (next = latest.current, previousHtml?: string, paidJobId?: string) => {
     if (!storageKey || !enabled) return false;
     cleared.current = false;
@@ -44,6 +45,7 @@ export function useFormDraft<T>({ storageKey, value, onRestore, onReset, enabled
     setRevision((r) => r + 1);
   }, [storageKey, enabled]);
   useEffect(() => {
+    if (resetting.current) { baseline.current = serialized; cleared.current = false; resetting.current = false; return; }
     if (!enabled || !storageKey || cleared.current || serialized === baseline.current) return;
     setStatus("Saving…");
     const timer = setTimeout(() => saveNow(), DRAFT_DEBOUNCE);
@@ -66,7 +68,7 @@ export function useFormDraft<T>({ storageKey, value, onRestore, onReset, enabled
   return {
     restoredAt, status, saveNow, clear, hasUndo: versions.current.length > 0,
     undo: () => { const previous = versions.current.pop(); setRevision((r) => r + 1); return previous; },
-    discard: () => { clear(); callbacks.current.onReset(); },
+    discard: () => { clear(); resetting.current = true; callbacks.current.onReset(); },
     confirmClose: () => !dirty.current || window.confirm("Your latest changes haven't been saved yet. Close anyway?"),
     markChanged: () => { cleared.current = false; },
   };

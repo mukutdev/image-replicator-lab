@@ -54,7 +54,7 @@ const sample: Draft = {
 };
 
 const steps = ["Describe", "Review details", "Preview", "Choose plan"];
-type SavedJobForm = { step: number; prompt: string; d: Draft; boost: boolean; cat?: CategoryValue; alts: CategoryValue[]; aiPick?: CategoryValue; otherDesc: string; rawTitle: string; period: SalaryPeriod; checkout: CheckoutDraft };
+type SavedJobForm = { step: number; prompt: string; d: Draft; boost: boolean; cat?: CategoryValue | undefined; alts: CategoryValue[]; aiPick?: CategoryValue | undefined; otherDesc: string; rawTitle: string; period: SalaryPeriod; checkout: CheckoutDraft };
 const defaultCheckout: CheckoutDraft = { method: "free", plan: null, hideSalary: false, agree: false };
 
 function NewJob() {
@@ -93,17 +93,20 @@ function NewJob() {
     const e = validateJobForm(form());
     if (cat?.category === OTHER_SLUG && !otherDesc.trim()) e.category = "Describe the job type";
     setErrs(e);
-    if (Object.keys(e).length) { toast.error(Object.values(e)[0]!); return; }
+    if (Object.keys(e).length) { toast.error(Object.values(e)[0] ?? "Check the job details."); return; }
     if (cat?.category === OTHER_SLUG) reportOtherDescription(otherDesc);
     setStep(2);
   };
   const submit = async ({ postType, hideSalary }: { postType: PostType; hideSalary: boolean }): Promise<SubmitOutcome | null> => {
     const e = validateJobForm(form(), postType);
-    if (Object.keys(e).length) { toast.error(Object.values(e)[0]!); return null; }
+    if (Object.keys(e).length) { toast.error(Object.values(e)[0] ?? "Check the job details."); return null; }
+    const category = cat;
+    const employment = EMPLOYMENT[d.job_type];
+    if (!category || !employment) return null;
     const values = {
       company_id: company.id, title: d.title, description: composeDescription(d),
-      category_slug: cat!.category, subcategory_slug: cat!.sub ?? null,
-      employment_type: EMPLOYMENT[d.job_type]!, work_arrangement: ARRANGEMENT[d.work_mode] ?? "on_site",
+      category_slug: category.category, subcategory_slug: category.sub ?? null,
+      employment_type: employment, work_arrangement: ARRANGEMENT[d.work_mode] ?? "on_site",
       ...locationFields(d.location),
       salary_min: d.min ? +d.min : null, salary_max: d.max ? +d.max : null, salary_period: d.min || d.max ? period : null,
       hide_salary: hideSalary, post_type: postType,
