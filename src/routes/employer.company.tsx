@@ -14,6 +14,7 @@ import { companySchema, updateCompany } from "@/lib/db/companies";
 import { listCompanyJobs } from "@/lib/db/jobs";
 import { friendlyError } from "@/lib/db/errors";
 import { uploadLogo } from "@/lib/db/storage";
+import { UploadProgress, type UploadState } from "@/components/ui/upload-progress";
 import { setEmployerType } from "@/lib/employer-account";
 import { EMPLOYMENT, labelOf } from "@/lib/employer-jobs";
 
