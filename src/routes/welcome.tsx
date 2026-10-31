@@ -15,8 +15,8 @@ import { friendlyError } from "@/lib/db/errors";
 export const Route = createFileRoute("/welcome")({
   ssr: false,
   head: () => pageHead("What brings you here?", "Tell JobsAnytime whether you're looking for work or hiring."),
-  beforeLoad: async ({ location }) => {
-    const ctx = await requireSignedIn(location.href);
+  beforeLoad: async ({ location, context }) => {
+    const ctx = await requireSignedIn(location.href, context.queryClient);
     if (ctx.session.roles.length) throw redirect({ to: homeFor(ctx.session.roles) } as never);
     return ctx;
   },

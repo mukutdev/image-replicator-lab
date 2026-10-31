@@ -30,9 +30,9 @@ const navItems: DashboardNavItem[] = [
 
 export const Route = createFileRoute("/employer")({
   ssr: false,
-  beforeLoad: async ({ location }) => {
-    const ctx = await requireRole("employer", location.href);
-    const company = await getMyCompany();
+  beforeLoad: async ({ location, context }) => {
+    const ctx = await requireRole("employer", location.href, context.queryClient);
+    const company = await context.queryClient.fetchQuery({ queryKey: ["employer", "my-company", ctx.session.userId], queryFn: getMyCompany });
     if (!company) throw redirect({ to: "/setup-company" });
     return { ...ctx, company };
   },

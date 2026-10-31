@@ -28,7 +28,7 @@ const navItems: DashboardNavItem[] = [
 
 export const Route = createFileRoute("/admin")({
   ssr: false,
-  beforeLoad: ({ location }) => requireRole("admin", location.href),
+  beforeLoad: ({ location, context }) => requireRole("admin", location.href, context.queryClient),
   component: AdminShell,
 });
 

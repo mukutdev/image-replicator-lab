@@ -54,7 +54,7 @@ function ClientsPage() {
         {a.clients.length === 0 ? <li className="p-5 text-sm text-muted-foreground">No clients yet.</li> : null}
         {a.clients.map((c) => (
           <li key={c.id} className="flex items-center gap-3 p-4">
-            {c.logo ? <img src={c.logo} alt={`${c.name} logo`} className="size-10 rounded-lg object-cover" /> : <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted text-sm font-bold text-ink">{c.name.slice(0, 2).toUpperCase()}</span>}
+            {c.logo ? <img src={c.logo} alt={`${c.name} logo`} loading="lazy" decoding="async" width={40} height={40} className="size-10 rounded-lg object-cover" /> : <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted text-sm font-bold text-ink">{c.name.slice(0, 2).toUpperCase()}</span>}
             <div className="min-w-0 flex-1">
               <p className="truncate font-semibold text-ink">{c.name}</p>
               <p className="truncate text-xs text-muted-foreground">{c.location || "No location"}</p>

@@ -7,13 +7,18 @@ import {
   HeadContent,
   Scripts,
   type ErrorRouteComponent,
+  useHydrated,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { Suspense, useEffect, type ReactNode } from "react";
+import { PageSkeleton } from "@/components/motion/Skeletons";
 
 import { Toaster } from "@/components/ui/sonner";
 import appCss from "../styles.css?url";
 import { reportError } from "../lib/error-reporting";
 import { supabase } from "@/integrations/supabase/client";
+import { NavigationFeedback } from "@/components/navigation/NavigationFeedback";
+import { isPublicQuery, startPublicPersistence } from "@/lib/query-cache";
+import figtreeFont from "@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2?url";
 
 function NotFoundComponent() {
   return (
@@ -94,13 +99,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         content: "Find jobs matched to you and get alerts on WhatsApp. Employers post a job and JobsAnytime's AI finds the right candidates.",
       },
       { property: "og:type", content: "website" },
-      { property: "og:image", content: "https://jobsanytime.mukutdev.site/og-image.png" },
-      { property: "og:image:width", content: "1200" },
-      { property: "og:image:height", content: "630" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:image", content: "https://jobsanytime.mukutdev.site/og-image.png" },
     ],
     links: [
+      { rel: "preload", as: "font", href: figtreeFont, type: "font/woff2", crossOrigin: "anonymous" },
       {
         rel: "stylesheet",
         href: appCss,
@@ -109,7 +111,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap",
       },
       { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
       { rel: "icon", href: "/favicon.ico", sizes: "32x32" },
@@ -118,6 +120,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     ],
   }),
   shellComponent: RootShell,
+  wrapInSuspense: false,
   component: RootComponent,
   notFoundComponent: NotFoundComponent,
   errorComponent: ErrorComponent as unknown as ErrorRouteComponent,
@@ -140,9 +143,23 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const router = useRouter();
+  const hydrated = useHydrated();
   useEffect(() => {
-    const { data } = supabase.auth.onAuthStateChange((event) => {
+    if (!hydrated) return;
+    // Let selectively hydrated route subtrees finish before restoring cached records.
+    let stop: (() => void) | undefined;
+    const timer = setTimeout(() => { stop = startPublicPersistence(queryClient); }, 250);
+    return () => { clearTimeout(timer); stop?.(); };
+  }, [queryClient, hydrated]);
+  useEffect(() => {
+    let currentUser: string | undefined;
+    const { data } = supabase.auth.onAuthStateChange((event, session) => {
       if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
+      if (event === "SIGNED_OUT" || session?.user.id !== currentUser) {
+        void queryClient.cancelQueries({ predicate: (q) => !isPublicQuery(q.queryKey) });
+        queryClient.removeQueries({ predicate: (q) => !isPublicQuery(q.queryKey) });
+      }
+      currentUser = session?.user.id;
       void router.invalidate();
       if (event === "SIGNED_OUT") queryClient.removeQueries({ queryKey: ["session-info"] });
       else void queryClient.invalidateQueries();
@@ -152,8 +169,9 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
+      <NavigationFeedback />
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <Outlet />
+      <Suspense fallback={<PageSkeleton />}><Outlet /></Suspense>
       <Toaster />
     </QueryClientProvider>
   );

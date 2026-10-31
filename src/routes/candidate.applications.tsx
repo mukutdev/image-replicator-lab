@@ -38,7 +38,7 @@ function ApplicationsPage() {
     queryKey: ["candidate", "applications", page],
     queryFn: () => listMyApplications(page),
     refetchInterval: 30_000,
-    refetchOnWindowFocus: true,
+    refetchOnWindowFocus: false,
     placeholderData: keepPreviousData,
   });
   const rows = q.data?.rows ?? [];

@@ -1,5 +1,5 @@
 import { redirect } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, type QueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import type { AppRole } from "@/lib/db/types";
 
@@ -31,7 +31,7 @@ export async function getSessionInfo(): Promise<SessionInfo> {
 
 export const sessionQueryKey = ["session-info"] as const;
 export function useSessionInfo() {
-  return useQuery({ queryKey: sessionQueryKey, queryFn: getSessionInfo, staleTime: 30_000 });
+  return useQuery({ queryKey: sessionQueryKey, queryFn: getSessionInfo });
 }
 
 /** Same-origin path only. */
@@ -47,8 +47,9 @@ export function homeFor(roles: AppRole[]): string {
 }
 
 /** For a layout route's client-only beforeLoad. */
-export async function requireRole(role: AppRole, href: string) {
-  const info = await getSessionInfo();
+export async function requireRole(role: AppRole, href: string, client?: QueryClient) {
+  // Guards always refresh DB roles; only display reads use the normal stale time.
+  const info = client ? await client.fetchQuery({ queryKey: sessionQueryKey, queryFn: getSessionInfo, staleTime: 0 }) : await getSessionInfo();
   if (!info) throw redirect({ to: "/login", search: { redirect: href } });
   if (!info.roles.includes(role)) {
     throw redirect({ to: info.roles.length ? homeFor(info.roles) : "/welcome" } as never);
@@ -56,8 +57,8 @@ export async function requireRole(role: AppRole, href: string) {
   return { session: info };
 }
 
-export async function requireSignedIn(href: string) {
-  const info = await getSessionInfo();
+export async function requireSignedIn(href: string, client?: QueryClient) {
+  const info = client ? await client.fetchQuery({ queryKey: sessionQueryKey, queryFn: getSessionInfo, staleTime: 0 }) : await getSessionInfo();
   if (!info) throw redirect({ to: "/login", search: { redirect: href } });
   return { session: info };
 }

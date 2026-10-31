@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-10-31 (navigation speed)
+- Immediate 3px green progress bar; route-shaped skeletons; nonblocking 150ms page fade.
+- Idle and hover/touch code preloading; job-detail and Home jobs-list prefetch.
+- Shared 60s/10m caching; public-only 30m persistence; private cache cleared across accounts; related updates refresh.
+- Self-hosted Figtree preload with swap; fixed-size lazy logos.
+- 23 tests passed; slow-3G checks covered 16 signed-out destinations with visible content or skeletons; bundle and signed-in limitations documented in performance.md. No database changes.
+
 ## 2026-10-30 (motion polish)
 - Fixed a blank preview after adding the animation library (it now loads together with React).
 - Pages fade in with an 8px rise; job and stat cards stagger in 40ms apart and lift 2px on hover.

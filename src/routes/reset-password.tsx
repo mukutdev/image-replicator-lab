@@ -7,6 +7,8 @@ import { pageHead } from "@/lib/seo";
 import { supabase } from "@/integrations/supabase/client";
 import { friendlyAuthError, getSessionInfo, homeFor } from "@/lib/auth";
 import { PASSWORD_RULE, passwordError } from "@/lib/password";
+import { useQueryClient } from "@tanstack/react-query";
+import { sessionQueryKey } from "@/lib/auth";
 
 export const Route = createFileRoute("/reset-password")({
   ssr: false,
@@ -16,6 +18,7 @@ export const Route = createFileRoute("/reset-password")({
 
 function ResetPage() {
   const navigate = useNavigate();
+  const qc = useQueryClient();
   const [ready, setReady] = useState<boolean | null>(null);
   const [pw, setPw] = useState("");
   const [pw2, setPw2] = useState("");
@@ -58,7 +61,7 @@ function ResetPage() {
           <h1 className="mt-5 text-2xl font-bold text-ink">Password updated</h1>
           <p className="mt-2 text-muted-foreground">You're signed in with your new password.</p>
           <Button size="lg" className="mt-8 h-11 w-full" onClick={async () => {
-            const info = await getSessionInfo();
+            const info = await qc.fetchQuery({ queryKey: sessionQueryKey, queryFn: getSessionInfo, staleTime: 0 });
             await navigate({ to: homeFor(info?.roles ?? []) } as never);
           }}>Continue</Button>
         </div>

@@ -30,7 +30,7 @@ const navItems: DashboardNavItem[] = [
 
 export const Route = createFileRoute("/candidate")({
   ssr: false,
-  beforeLoad: ({ location }) => requireRole("candidate", location.href),
+  beforeLoad: ({ location, context }) => requireRole("candidate", location.href, context.queryClient),
   component: CandidateShell,
 });
 

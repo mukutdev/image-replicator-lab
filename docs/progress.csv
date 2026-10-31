@@ -108,9 +108,9 @@ P-106,Auth,Role guards for candidate / employer / admin areas,/candidate /employ
 P-107,Employer,Set up your company,/setup-company,Functional,2026-10-30,Required before employer area
 P-108,Shared components,Paused account notice and blocks,—,Functional,2026-10-30,Blocks posting and applying when suspended
 P-109,Shared components,Button loading states (spinner + loading text),—,Functional,2026-10-30,Sign up/in/reset/welcome/company/publish/apply/save
-P-110,Design system,Page transitions + sign-up step indicator,—,Functional,2026-10-30,200ms fade-rise; fades only with reduce motion
+P-110,Design system,Page transitions + sign-up step indicator,—,Functional,2026-10-31,Immediate 150ms route fade; no exit wait; auth steps retained
 P-111,Shared components,Success moments and sign-out toast,—,Functional,2026-10-30,Envelope icon; 600ms check; lands on home
-P-112,Shared components,Loading skeletons and toast style,—,Functional,2026-10-30,Toasts bottom center on phones; top right on desktop
+P-112,Shared components,Loading skeletons and toast style,—,Functional,2026-10-31,Route-shaped synchronous skeletons including initial private routes; responsive toasts retained
 P-113,Auth,Password rule on sign up and reset,/signup + /reset-password,Functional,2026-10-30,"Rule shown under the field; zod check; ""Use at least 8 characters with letters and numbers."""
 P-114,Employer,Edit job dialog,/employer/jobs,Functional,2026-10-30,Title/description change on a live job → Changes sent for review
 P-115,Public site,Category & location job pages on database,/jobs/category/$slug + /jobs/location/$slug,Functional,2026-10-30,Live jobs
@@ -130,3 +130,5 @@ P-ADMIN-DASH,Admin,Admin dashboard home (real stats),/admin,Functional,2026-10-3
 P-SHARE,Public site,Share a job (WhatsApp, copy link, phone sheet),/jobs + /jobs/$slug,Functional,2026-10-30,wa.me text with title/company/city/salary; "More…" only when the phone can share
 P-SHARE-EMP,Employer,Share own active job to WhatsApp,/employer/jobs,Functional,2026-10-30,Shown for active jobs only
 P-MOTION,Design system,Site-wide motion (page fade-up, card stagger + lift, button press, shimmer skeletons, animated success check, dialog scale, sliding phone menu, sticky phone Apply bar),All pages,Functional,2026-10-30,framer-motion; respects reduce motion
+P-NAV-CACHE,Shared components,Instant navigation and safe caching,All pages,Functional,2026-10-31,"3px green progress; idle/intent code warm-up; 60s fresh/10m cache; public-only 30m persistence; related mutation refresh"
+P-FONT-PERF,Design system,Font and image loading,All pages,Functional,2026-10-31,Self-hosted Figtree preload with swap; below-fold logos lazy with dimensions
