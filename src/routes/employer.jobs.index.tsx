@@ -23,7 +23,7 @@ import { listEmployerApplicants } from "@/lib/db/applications";
 import { DbFriendlyError, friendlyError, JOB_HAS_APPLICANTS } from "@/lib/db/errors";
 import { PAGE_SIZE, type JobStatus } from "@/lib/db/types";
 import { EMPLOYMENT, JOB_STATUS_LABEL, labelOf } from "@/lib/employer-jobs";
-import { confirmPayment, PAYMENT_CANCELED, PAYMENT_SUCCESS, startCheckout, type PaidProduct } from "@/lib/payments";
+import { confirmPayment, listPayments, PAYMENT_CANCELED, PAYMENT_SUCCESS, startCheckout, type PaidProduct } from "@/lib/payments";
 import { clearPaidPostDraft, readDraft } from "@/lib/form-drafts";
 
 export const Route = createFileRoute("/employer/jobs/")({
@@ -96,8 +96,8 @@ function EmployerJobs() {
           const draftJobId = draft?.checkoutJobId;
           if (search.job) clearPaidPostDraft(session.userId, search.job);
           else if (draftJobId) {
-            const paidJob = await getJobById(draftJobId).catch(() => null);
-            if (paidJob?.paid_at) clearPaidPostDraft(session.userId, draftJobId);
+            const payments = await listPayments().catch(() => []);
+            if (payments.some((p) => p.job_id === draftJobId && p.status === "paid")) clearPaidPostDraft(session.userId, draftJobId);
           }
           toast.success(PAYMENT_SUCCESS); void refresh();
         })
