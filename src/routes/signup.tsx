@@ -14,7 +14,7 @@ export const Route = createFileRoute("/signup")({
 });
 
 function SignupPage() {
-  const [f, setF] = useState({ email: "", pw: "" });
+  const [f, setF] = useState({ name: "", email: "", pw: "" });
   const [err, setErr] = useState<Partial<Record<keyof typeof f, string>>>({});
   const [formErr, setFormErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -23,6 +23,7 @@ function SignupPage() {
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     const n: typeof err = {};
+    if (!f.name.trim()) n.name = "Enter your full name";
     if (!f.email.trim()) n.email = "Enter your email";
     else if (!emailOk(f.email)) n.email = "That doesn't look like a valid email";
     const pwErr = passwordError(f.pw);
@@ -31,16 +32,19 @@ function SignupPage() {
     setFormErr(null);
     if (Object.keys(n).length) return;
     setBusy(true);
+    const name = f.name.trim();
     const { data, error } = await supabase.auth.signUp({
       email: f.email.trim(),
       password: f.pw,
-      options: { emailRedirectTo: `${window.location.origin}/welcome` },
+      options: { emailRedirectTo: `${window.location.origin}/welcome`, data: { full_name: name } },
     });
     setBusy(false);
     if (error) return setFormErr(friendlyAuthError(error));
     if (data.user && data.user.identities?.length === 0) {
       return setFormErr("That email is already registered. Sign in instead.");
     }
+    // Saved to profiles.full_name on the welcome step after email confirmation.
+    localStorage.setItem("ja:pending-name", name);
     setSent(true);
   };
 
@@ -61,6 +65,8 @@ function SignupPage() {
           <p className="mt-1 text-muted-foreground">Create your account in seconds.</p>
           <form onSubmit={submit} noValidate className="mt-8 space-y-4">
             {formErr ? <p role="alert" className="rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive">{formErr}</p> : null}
+            <AuthField id="name" label="Full name" type="text" autoComplete="name" placeholder="Your full name"
+              value={f.name} onChange={(v) => setF({ ...f, name: v })} error={err.name} />
             <AuthField id="email" label="Email" type="email" autoComplete="email" placeholder="you@example.com"
               value={f.email} onChange={(v) => setF({ ...f, email: v })} error={err.email} />
             <AuthField id="password" label="Password" type="password" autoComplete="new-password" placeholder="At least 8 characters"

@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 import { SuccessOverlay, SUCCESS_MS, wait } from "@/components/motion/Motion";
 import { pageHead } from "@/lib/seo";
 import { homeFor, requireSignedIn, sessionQueryKey } from "@/lib/auth";
-import { setMyRole } from "@/lib/db/profiles";
+import { setMyRole, updateMyProfile } from "@/lib/db/profiles";
 import { friendlyError } from "@/lib/db/errors";
 
 export const Route = createFileRoute("/welcome")({
@@ -42,6 +42,12 @@ function WelcomePage() {
     setBusy(true);
     setErr(null);
     try {
+      // Save the name collected at signup (email confirmation delayed it).
+      const pendingName = localStorage.getItem("ja:pending-name");
+      if (pendingName) {
+        localStorage.removeItem("ja:pending-name");
+        await updateMyProfile({ full_name: pendingName });
+      }
       await setMyRole(role);
       await qc.invalidateQueries({ queryKey: sessionQueryKey });
       setOk(true);
