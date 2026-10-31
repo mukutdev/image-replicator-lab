@@ -86,19 +86,21 @@ export function Pager({ page, total, onPage }: { page: number; total: number; on
 }
 
 /** Confirm dialog with optional reason field and optional typed confirmation word. */
-export function ConfirmDialog({ open, onOpenChange, title, description, confirmLabel, loadingText, destructive, reason, reasonRequired, typeWord, onConfirm }: {
+export function ConfirmDialog({ open, onOpenChange, title, description, confirmLabel, loadingText, destructive, reason, reasonRequired, reasonOptions, typeWord, onConfirm }: {
   open: boolean; onOpenChange: (o: boolean) => void; title: string; description?: ReactNode; confirmLabel: string; loadingText?: string;
   destructive?: boolean; reason?: string; reasonRequired?: boolean; typeWord?: string; onConfirm: (reason: string) => Promise<void>;
+  reasonOptions?: string[];
 }) {
   const [text, setText] = useState("");
   const [word, setWord] = useState("");
   const [busy, setBusy] = useState(false);
-  const blocked = (reasonRequired && !text.trim()) || (typeWord ? word !== typeWord : false);
+  const blocked = (reasonRequired && !text.trim()) || text.trim().length > 500 || (typeWord ? word !== typeWord : false);
   const close = (o: boolean) => { if (!busy) { onOpenChange(o); if (!o) { setText(""); setWord(""); } } };
   return (
     <Dialog open={open} onOpenChange={close}>
       <DialogContent>
         <DialogHeader><DialogTitle>{title}</DialogTitle>{description ? <DialogDescription>{description}</DialogDescription> : null}</DialogHeader>
+        {reasonOptions ? <div className="flex flex-wrap gap-2">{reasonOptions.map((option) => <Button key={option} type="button" variant="outline" size="sm" disabled={busy} onClick={() => setText(option)}>{option}</Button>)}</div> : null}
         {reason ? <Textarea value={text} onChange={(e) => setText(e.target.value)} maxLength={500} placeholder={reason} aria-label={reason} /> : null}
         {typeWord ? (
           <div className="space-y-1">

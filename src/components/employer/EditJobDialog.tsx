@@ -10,7 +10,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
-import { getJobById, updateJob } from "@/lib/db/jobs";
+import { getJobById, updateJob, submitFreeJob } from "@/lib/db/jobs";
+import { RejectionNotice } from "@/components/employer/RejectionNotice";
+import { canResubmitJob } from "@/lib/job-review";
 import { getHiddenSalary } from "@/lib/payments";
 import { CHANGES_SENT_FOR_REVIEW, friendlyError } from "@/lib/db/errors";
 import { RichTextEditor } from "@/components/jobsanytime/RichTextEditor";
@@ -65,7 +67,7 @@ function EditJobForm({ job, onClose }: { job: { id: string; title: string }; onC
       const employment = EMPLOYMENT[v.employment];
       if (!employment) throw new Error("Choose an employment type.");
       const textChanged = v.title.trim() !== j.title || v.description !== toEditorHtml(j.description);
-      return updateJob(j.id, {
+      const result = await updateJob(j.id, {
         ...(textChanged ? { title: v.title, description: v.description } : {}),
         employment_type: employment,
         ...locationFields(v.location),
@@ -73,6 +75,8 @@ function EditJobForm({ job, onClose }: { job: { id: string; title: string }; onC
         salary_period: v.min || v.max ? (j.salary_period ?? "year") : null,
         hide_salary: free ? false : v.hide,
       });
+      if (canResubmitJob(j)) { await submitFreeJob(j.id); return { ...result, requeued: true }; }
+      return result;
     },
     onSuccess: (r) => {
       autosave.clear();
@@ -100,6 +104,7 @@ function EditJobForm({ job, onClose }: { job: { id: string; title: string }; onC
           <DialogTitle>Edit job</DialogTitle>
           <DialogDescription>{live ? "Changing the title or description sends a live job back for review." : "Update the details of this post."}</DialogDescription>
         </DialogHeader>
+        {q.data?.status === "rejected" ? <RejectionNotice reason={q.data.rejection_reason} paid={!!q.data.paid_at} onEdit={() => document.getElementById("ej-title")?.focus()} /> : null}
         <DraftNotice timestamp={autosave.restoredAt} onDiscard={autosave.discard} />
         {!f ? (
           q.isError ? <p role="alert" className="text-sm text-destructive">{friendlyError(q.error)}</p> : <div className="space-y-3">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-10 w-full" />)}</div>
@@ -132,7 +137,7 @@ function EditJobForm({ job, onClose }: { job: { id: string; title: string }; onC
         <DialogFooter>
           <p className="text-xs text-muted-foreground" role="status">{autosave.status}</p>
           <Button variant="outline" onClick={close}>Cancel</Button>
-          <Button disabled={!f} loading={save.isPending} loadingText="Saving…" onClick={submit}>Save changes</Button>
+          <Button disabled={!f} loading={save.isPending} loadingText="Saving…" onClick={submit}>{q.data && canResubmitJob(q.data) ? "Save & resubmit" : "Save changes"}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

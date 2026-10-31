@@ -2,15 +2,15 @@ import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import { unwrap } from "./errors";
 import { pageRange, type JobStatus } from "./types";
+import { rejectionReasonSchema } from "@/lib/job-review";
 
 const uuid = z.string().uuid();
-const reason = z.string().trim().min(1, "Please give a reason.").max(500);
 
 export async function approveJob(jobId: string) {
   unwrap(await supabase.rpc("admin_approve_job", { _job_id: uuid.parse(jobId) }));
 }
 export async function rejectJob(jobId: string, why: string) {
-  unwrap(await supabase.rpc("admin_reject_job", { _job_id: uuid.parse(jobId), _reason: reason.parse(why) }));
+  unwrap(await supabase.rpc("admin_reject_job", { _job_id: uuid.parse(jobId), _reason: rejectionReasonSchema.parse(why) }));
 }
 export async function closeJob(jobId: string, why?: string) {
   unwrap(await supabase.rpc("admin_close_job", { _job_id: uuid.parse(jobId), ...(why?.trim() ? { _reason: why.trim().slice(0, 500) } : {}) }));

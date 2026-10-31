@@ -1,0 +1,41 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useEffect } from "react";
+import { Loader2, Mail } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { PaymentReceipt } from "@/components/employer/PaymentReceipt";
+import { confirmPaymentReceipt, listPayments, PAYMENT_SUPPORT_EMAIL } from "@/lib/payments";
+import { clearPaidPostDraft, readDraft } from "@/lib/form-drafts";
+import { pageHead } from "@/lib/seo";
+
+export const Route = createFileRoute("/employer/payment/success")({
+  head: () => pageHead("Payment receipt", "Your JobsAnytime job post payment confirmation and receipt."),
+  validateSearch: (s: Record<string, unknown>): { session_id?: string; job?: string } => ({
+    ...(typeof s["session_id"] === "string" ? { session_id: s["session_id"] } : {}),
+    ...(typeof s["job"] === "string" ? { job: s["job"] } : {}),
+  }), component: Success,
+});
+function Success() {
+  const { session } = Route.useRouteContext();
+  const { session_id, job } = Route.useSearch();
+  const qc = useQueryClient();
+  const q = useQuery({ queryKey: ["employer", "payment-receipt", session.userId, session_id],
+    queryFn: () => { if (!session_id) throw new Error("Payment reference missing. Please contact support."); return confirmPaymentReceipt(session_id); }, retry: false,
+  });
+  useEffect(() => {
+    if (!q.data) return;
+    const draft = readDraft(`ja:draft:post-job:${session.userId}`);
+    const id = q.data.job_id ?? job;
+    // Without a job id, don't discard a possibly unrelated local draft.
+    if (id && draft?.checkoutJobId === id) clearPaidPostDraft(session.userId, id);
+    else if (!id && draft?.checkoutJobId) {
+      const draftJobId = draft.checkoutJobId;
+      void listPayments().then((payments) => { if (payments.some((p) => p.job_id === draftJobId && p.status === "paid")) clearPaidPostDraft(session.userId, draftJobId); }).catch(() => {});
+    }
+    void qc.invalidateQueries({ queryKey: ["employer", "jobs"] });
+    void qc.invalidateQueries({ queryKey: ["employer", "billing"] });
+  }, [q.data, session.userId, job, qc]);
+  if (q.isPending) return <div className="mx-auto flex min-h-64 w-full max-w-xl flex-col items-center justify-center gap-4 rounded-lg border border-border bg-surface p-6 text-center" role="status"><Loader2 className="size-8 animate-spin text-emerald motion-reduce:animate-none" /><p>Confirming your payment with Stripe…</p></div>;
+  if (q.isError) return <div className="mx-auto max-w-xl space-y-4 rounded-lg border border-border bg-surface p-6 text-center"><h1 className="text-xl">We couldn't confirm your payment yet.</h1><p className="text-sm text-muted-foreground">If you were charged, it will appear in Billing within a few minutes.</p><div className="flex flex-wrap justify-center gap-2"><Button onClick={() => void q.refetch()} loading={q.isFetching} loadingText="Confirming…">Retry</Button><Button variant="outline" asChild><a href={`mailto:${PAYMENT_SUPPORT_EMAIL}`}><Mail className="size-4" />Contact support</a></Button></div></div>;
+  return <PaymentReceipt receipt={q.data} />;
+}

@@ -301,3 +301,10 @@ button, a, [role="button"], [role="tab"], [role="switch"], [role="checkbox"], [r
 button:disabled, [aria-disabled="true"], [data-disabled], select:disabled { cursor: not-allowed; }
 input, textarea, [contenteditable="true"] { cursor: text; }
 :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 4px; }
+
+@media print {
+  body:has(#payment-receipt) * { visibility: hidden; }
+  body:has(#payment-receipt) #payment-receipt, body:has(#payment-receipt) #payment-receipt * { visibility: visible; }
+  body:has(#payment-receipt) #payment-receipt { position: absolute; top: 0; left: 0; width: 100%; max-width: none; margin: 0; border: none; box-shadow: none; background: var(--surface); }
+  body:has(#payment-receipt) #payment-receipt .receipt-actions, body:has(#payment-receipt) #payment-receipt .receipt-actions * { display: none; }
+}

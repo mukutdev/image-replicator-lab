@@ -1,5 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
 import { unwrap } from "@/lib/db/errors";
+import { z } from "zod";
 
 export type PaidProduct = "standard" | "featured";
 
@@ -18,7 +19,23 @@ export class PaymentsError extends Error {
   }
 }
 
-type InvokeFn = (body: Record<string, unknown>) => Promise<{ data: unknown; error: unknown }>;
+type InvokeFn = (body: Record<string, unknown>) => Promise<{ data: unknown; error: unknown; response?: Response }>;
+export const PAYMENT_SUPPORT_EMAIL = "support@jobsanytime.ai";
+export const receiptSchema = z.object({
+  job_id: z.string().optional(), job_title: z.string(), product: z.enum(["standard", "featured"]),
+  date: z.string(), reference: z.string(), amount_cents: z.number().nonnegative(),
+  currency: z.string().default("USD"), email: z.string(), test_mode: z.boolean().default(false),
+});
+export type PaymentReceipt = z.infer<typeof receiptSchema>;
+export function parsePaymentReceipt(raw: unknown): PaymentReceipt {
+  const r = raw as Record<string, unknown> | null;
+  if (!r) throw new PaymentsError("Your payment is confirmed, but the receipt isn't ready yet. Please retry shortly.");
+  const parsed = receiptSchema.safeParse({ ...r, job_title: r["job_title"] ?? r["title"] ?? (r["job"] as { title?: string } | null)?.title,
+    product: r["product"] ?? r["plan"], date: r["date"] ?? r["paid_at"] ?? r["created_at"], email: r["email"] ?? r["customer_email"] });
+  if (!parsed.success) throw new PaymentsError("Your payment is confirmed, but the receipt isn't ready yet. Please retry shortly.");
+  return parsed.data;
+}
+export function receiptPlan(product: PaidProduct): string { return `${product === "featured" ? "Featured" : "Standard"} job post · 30 days`; }
 
 const defaultInvoke: InvokeFn = (body) => supabase.functions.invoke("payments", { body });
 
@@ -61,7 +78,7 @@ export function isConfirmPending(data: unknown): boolean {
   if (!d) return true;
   if (d["pending"] === true) return true;
   const s = String(d["status"] ?? "").toLowerCase();
-  return ["pending", "processing", "incomplete"].includes(s);
+  return d["status"] === 202 || ["pending", "processing", "incomplete"].includes(s);
 }
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -70,18 +87,23 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 export async function confirmPayment(
   sessionId: string,
   opts: { invoke?: InvokeFn; delay?: (ms: number) => Promise<void>; maxAttempts?: number } = {},
-): Promise<void> {
+): Promise<unknown> {
   const invoke = opts.invoke ?? defaultInvoke;
   const delay = opts.delay ?? sleep;
-  const maxAttempts = opts.maxAttempts ?? 5;
+  const maxAttempts = opts.maxAttempts ?? 6;
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
-    const { data, error } = await invoke({ action: "confirm", session_id: sessionId });
+    const { data, error, response } = await invoke({ action: "confirm", session_id: sessionId });
     if (error) throw new PaymentsError(await paymentErrorMessage(error));
-    if (isConfirmComplete(data)) return;
-    if (!isConfirmPending(data)) throw new PaymentsError(PAYMENT_PENDING); // never clear a draft on an unconfirmed response
+    if (response?.status !== 202 && isConfirmComplete(data)) return data;
+    if (response?.status !== 202 && !isConfirmPending(data)) throw new PaymentsError(PAYMENT_PENDING); // never clear a draft on an unconfirmed response
     if (attempt < maxAttempts) await delay(2000);
   }
   throw new PaymentsError(PAYMENT_PENDING);
+}
+
+export async function confirmPaymentReceipt(sessionId: string): Promise<PaymentReceipt> {
+  const data = await confirmPayment(sessionId);
+  return parsePaymentReceipt((data as { receipt?: unknown } | null)?.receipt);
 }
 
 /** Employer billing history (RLS: own company's payments only). */
