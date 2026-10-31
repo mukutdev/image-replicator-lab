@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getJobById, updateJob } from "@/lib/db/jobs";
+import { getHiddenSalary } from "@/lib/payments";
 import { CHANGES_SENT_FOR_REVIEW, friendlyError } from "@/lib/db/errors";
 import { RichTextEditor } from "@/components/jobsanytime/RichTextEditor";
 import { toEditorHtml } from "@/lib/rich-text";
@@ -24,14 +25,25 @@ export function EditJobDialog({ job, onClose }: { job: { id: string; title: stri
   useEffect(() => {
     const j = q.data;
     if (!j) { setF(null); return; }
+    let cancelled = false;
     setErrs({});
-    setF({
-      title: j.title, description: toEditorHtml(j.description),
-      location: [j.address, j.city, `${j.state}${j.zip ? ` ${j.zip}` : ""}`].filter(Boolean).join(", "),
-      employment: labelOf(EMPLOYMENT, j.employment_type),
-      min: j.salary_min != null ? String(j.salary_min) : "", max: j.salary_max != null ? String(j.salary_max) : "",
-      hide: j.hide_salary,
-    });
+    const fill = (min: number | null, max: number | null) => {
+      if (cancelled) return;
+      setF({
+        title: j.title, description: toEditorHtml(j.description),
+        location: [j.address, j.city, `${j.state}${j.zip ? ` ${j.zip}` : ""}`].filter(Boolean).join(", "),
+        employment: labelOf(EMPLOYMENT, j.employment_type),
+        min: min != null ? String(min) : "", max: max != null ? String(max) : "",
+        hide: j.hide_salary,
+      });
+    };
+    if (j.hide_salary && j.post_type !== "free" && j.salary_min == null && j.salary_max == null) {
+      // Paid post with hidden salary: the numbers live outside the jobs row.
+      getHiddenSalary(j.id).then((s) => fill(s?.salary_min ?? null, s?.salary_max ?? null)).catch(() => fill(null, null));
+    } else {
+      fill(j.salary_min, j.salary_max);
+    }
+    return () => { cancelled = true; };
   }, [q.data]);
   const free = q.data?.post_type === "free";
 

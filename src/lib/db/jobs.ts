@@ -35,6 +35,7 @@ export async function listPublicJobs(f: PublicJobFilters = {}) {
     .eq("status", "active")
     .gt("expires_at", new Date().toISOString())
     .order("is_demo", { ascending: true })
+    .order("post_type", { ascending: false }) // enum order: featured above standard/free
     .order("published_at", { ascending: false })
     .range((p - 1) * size, p * size - 1);
   if (f.q?.trim()) q = q.textSearch("search", f.q.trim().slice(0, 200), { type: "websearch" });
@@ -83,7 +84,7 @@ export async function listCompanyJobs(companyId: string, page = 1) {
   const { from, to } = pageRange(page);
   const res = await supabase
     .from("jobs")
-    .select(`${LIST_COLS}, rejection_reason, created_at, applications(count)`, { count: "exact" })
+    .select(`${LIST_COLS}, rejection_reason, created_at, paid_at, applications(count)`, { count: "exact" })
     .eq("company_id", companyId)
     .order("created_at", { ascending: false })
     .range(from, to);
@@ -182,6 +183,7 @@ export async function listHomeJobs(limit = 100) {
     .eq("status", "active")
     .gt("expires_at", new Date().toISOString())
     .order("is_demo", { ascending: true })
+    .order("post_type", { ascending: false }) // enum order: featured above standard/free
     .order("published_at", { ascending: false })
     .limit(limit);
   const rows = unwrap(res) ?? [];

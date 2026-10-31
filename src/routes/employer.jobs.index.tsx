@@ -1,7 +1,7 @@
-import { useState } from "react";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { useEffect, useRef, useState } from "react";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { MoreHorizontal, Pause, Pencil, Play, Plus, Send, Sparkles, Star, Trash2, XCircle } from "lucide-react";
+import { CreditCard, MoreHorizontal, Pause, Pencil, Play, Plus, Send, Sparkles, Star, Trash2, XCircle } from "lucide-react";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/jobsanytime";
 import { SampleTag } from "@/components/jobsanytime/SampleTag";
@@ -18,14 +18,20 @@ import { EditJobDialog } from "@/components/employer/EditJobDialog";
 import { WhatsAppIcon } from "@/components/jobsanytime/WhatsAppIcon";
 import { shareJobOnWhatsApp } from "@/lib/share";
 import { AlertTriangle } from "lucide-react";
-import { deleteJob, listCompanyJobs, setJobStatus, submitFreeJob, type EmployerStatusMove } from "@/lib/db/jobs";
+import { deleteJob, getJobById, listCompanyJobs, setJobStatus, submitFreeJob, type EmployerStatusMove } from "@/lib/db/jobs";
 import { listEmployerApplicants } from "@/lib/db/applications";
 import { DbFriendlyError, friendlyError, JOB_HAS_APPLICANTS } from "@/lib/db/errors";
 import { PAGE_SIZE, type JobStatus } from "@/lib/db/types";
 import { EMPLOYMENT, JOB_STATUS_LABEL, labelOf } from "@/lib/employer-jobs";
+import { confirmPayment, PAYMENT_CANCELED, PAYMENT_SUCCESS, startCheckout, type PaidProduct } from "@/lib/payments";
 
 export const Route = createFileRoute("/employer/jobs/")({
   head: () => pageHead("Your jobs", "Manage your job posts and applicants."),
+  validateSearch: (s: Record<string, unknown>): { payment?: string; session_id?: string; job?: string } => ({
+    ...(typeof s["payment"] === "string" ? { payment: s["payment"] } : {}),
+    ...(typeof s["session_id"] === "string" ? { session_id: s["session_id"] } : {}),
+    ...(typeof s["job"] === "string" ? { job: s["job"] } : {}),
+  }),
   component: EmployerJobs,
 });
 
@@ -50,13 +56,52 @@ const DAY = 86_400_000;
 function EmployerJobs() {
   const { company } = Route.useRouteContext();
   const qc = useQueryClient();
+  const navigate = useNavigate();
+  const search = Route.useSearch();
   const [page, setPage] = useState(1);
   const q = useQuery({ queryKey: ["employer", "jobs", company.id, page], queryFn: () => listCompanyJobs(company.id, page) });
   const applicants = useQuery({ queryKey: ["employer", "applicants", "all"], queryFn: () => listEmployerApplicants() });
   const [del, setDel] = useState<Job | null>(null);
   const [delBlocked, setDelBlocked] = useState(false);
   const [edit, setEdit] = useState<Job | null>(null);
+  const [payingId, setPayingId] = useState<string | null>(null);
   const refresh = () => qc.invalidateQueries({ queryKey: ["employer"] });
+
+  /** Start Stripe checkout for an unpaid standard/featured draft. */
+  const payForJob = async (jobId: string) => {
+    if (payingId) return;
+    setPayingId(jobId);
+    try {
+      const job = await getJobById(jobId);
+      const product = job?.post_type === "featured" ? "featured" : "standard";
+      const url = await startCheckout(jobId, product as PaidProduct, window.location.origin);
+      window.location.assign(url);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Payment couldn't be started. Please try again.");
+      setPayingId(null);
+    }
+  };
+
+  // Return from Stripe checkout: confirm the payment or offer to pay again.
+  const handledReturn = useRef(false);
+  useEffect(() => {
+    if (handledReturn.current || !search.payment) return;
+    handledReturn.current = true;
+    const clear = () => void navigate({ to: "/employer/jobs", search: {}, replace: true });
+    if (search.payment === "success" && search.session_id) {
+      confirmPayment(search.session_id)
+        .then(() => { toast.success(PAYMENT_SUCCESS); void refresh(); })
+        .catch((e) => toast.message(e instanceof Error ? e.message : "We're still confirming your payment."))
+        .finally(clear);
+    } else if (search.payment === "canceled") {
+      const jobId = search.job;
+      toast.message(PAYMENT_CANCELED, jobId ? { action: { label: "Pay now", onClick: () => void payForJob(jobId) } } : undefined);
+      clear();
+    } else {
+      clear();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [search.payment]);
 
   // Per-job applicant totals from the shared applicants query.
   const counts = new Map<string, { total: number; fresh: number }>();
@@ -125,6 +170,8 @@ function EmployerJobs() {
         {j.status === "active" ? <DropdownMenuItem onClick={() => move.mutate({ j, to: "paused" })}><Pause className="size-4" />Pause</DropdownMenuItem> : null}
         {j.status === "paused" ? <DropdownMenuItem onClick={() => move.mutate({ j, to: "active" })}><Play className="size-4" />Resume</DropdownMenuItem> : null}
         {j.status === "draft" && j.post_type === "free" ? <DropdownMenuItem onClick={() => move.mutate({ j, to: "submit" })}><Send className="size-4" />Submit for review</DropdownMenuItem> : null}
+        {unpaidPaidDraft(j) ? <DropdownMenuItem onClick={() => void payForJob(j.id)}><CreditCard className="size-4" />Pay & submit</DropdownMenuItem> : null}
+        {j.status === "rejected" && j.paid_at ? <DropdownMenuItem onClick={() => move.mutate({ j, to: "submit" })}><Send className="size-4" />Resubmit for review (already paid)</DropdownMenuItem> : null}
         {j.status === "pending_approval" || j.status === "rejected" ? <DropdownMenuItem onClick={() => move.mutate({ j, to: "draft" })}><Pencil className="size-4" />Move to drafts</DropdownMenuItem> : null}
         <DropdownMenuItem asChild><Link to="/employer/recruit"><Sparkles className="size-4" />Find candidates with AI Recruit</Link></DropdownMenuItem>
         {j.status === "active" ? <DropdownMenuItem onSelect={() => shareJobOnWhatsApp(j, company.name)}><WhatsAppIcon className="text-wa-green" />Share on WhatsApp</DropdownMenuItem> : null}
@@ -135,16 +182,28 @@ function EmployerJobs() {
     </DropdownMenu>
   );
 
+  const unpaidPaidDraft = (j: Job) => j.status === "draft" && (j.post_type === "standard" || j.post_type === "featured") && !j.paid_at;
+
   const title = (j: Job) => (
     <div className="min-w-0">
       <p className="flex flex-wrap items-center gap-2 font-semibold text-ink">
         {j.title}
         {j.post_type === "featured" ? <span className="inline-flex items-center gap-1 rounded-full bg-featured/15 px-2 py-0.5 text-[11px] font-semibold text-ink"><Star className="size-3 fill-featured text-featured" />Featured</span> : null}
+        {j.paid_at && (j.post_type === "standard" || j.post_type === "featured") ? (
+          <span className="inline-flex items-center gap-1 rounded-full bg-match-strong px-2 py-0.5 text-[11px] font-semibold text-match-strong-foreground">Paid · {j.post_type === "featured" ? "Featured" : "Standard"}</span>
+        ) : null}
         {j.is_demo ? <SampleTag /> : null}
       </p>
       <p className="text-xs text-muted-foreground">{j.city}, {j.state} · {labelOf(EMPLOYMENT, j.employment_type)} · Created {fmtDate(new Date(j.created_at))}</p>
       {j.status === "rejected" && j.rejection_reason ? <p className="mt-1 text-xs text-destructive">Reason: {j.rejection_reason}</p> : null}
-      {j.status === "draft" && j.post_type !== "free" ? <p className="mt-1 text-xs text-muted-foreground">Paid posts go live after payment (coming soon)</p> : null}
+      {unpaidPaidDraft(j) ? (
+        <p className="mt-2 flex flex-wrap items-center gap-2">
+          <Button size="sm" loading={payingId === j.id} loadingText="Opening secure checkout…" onClick={() => void payForJob(j.id)}>
+            <CreditCard className="size-4" />Pay & submit
+          </Button>
+          <span className="text-xs text-muted-foreground">Goes live after payment and review.</span>
+        </p>
+      ) : null}
       {expiry(j)}
     </div>
   );

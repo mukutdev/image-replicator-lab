@@ -9,7 +9,21 @@ import { ConfirmDialog, DataList, FilterSelect, fmtDate, Pager, SearchBox } from
 import { approveJob, closeJob, deleteJobAsAdmin, rejectJob, searchJobsForAdmin } from "@/lib/db/admin";
 import type { JobStatus } from "@/lib/db/types";
 import { JOB_STATUS_LABEL } from "@/lib/employer-jobs";
+import { money, postProduct } from "@/config/plans";
 import { pageHead } from "@/lib/seo";
+
+/** "Paid · Featured $149" / "Paid · Standard $89" / "Free" for the review queue. */
+function PostBadge({ j }: { j: { post_type: string; paid_at: string | null } }) {
+  if (j.post_type === "free") return <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">Free</span>;
+  const tier = j.post_type === "featured" ? "featured" : "standard";
+  const name = postProduct(tier).name;
+  const price = money(postProduct(tier).price);
+  return (
+    <span className="rounded-full bg-match-strong px-2 py-0.5 text-xs font-semibold text-match-strong-foreground">
+      {j.paid_at ? `Paid · ${name} ${price}` : `${name} ${price} · unpaid`}
+    </span>
+  );
+}
 
 export const Route = createFileRoute("/admin/jobs")({
   head: () => pageHead("Admin · Jobs", "Every job post across Jewish communities nationwide."),
@@ -68,7 +82,7 @@ function Page() {
           rows={queue.data?.rows ?? []} rowKey={(j) => j.id} loading={queue.isLoading} error={queue.error} empty="Nothing waiting for approval."
           cols={[
             { label: "Job", render: (j) => <JobCell j={j} /> },
-            { label: "Post", render: (j) => j.post_type },
+            { label: "Post", render: (j) => <PostBadge j={j} /> },
             { label: "Submitted", className: "nums", render: (j) => fmtDate(j.created_at) },
           ]}
           actions={(j) => (

@@ -238,6 +238,7 @@ export type Database = {
           id: string
           is_demo: boolean
           market_slug: string | null
+          paid_at: string | null
           post_type: Database["public"]["Enums"]["post_type"]
           published_at: string | null
           rejection_reason: string | null
@@ -269,6 +270,7 @@ export type Database = {
           id?: string
           is_demo?: boolean
           market_slug?: string | null
+          paid_at?: string | null
           post_type?: Database["public"]["Enums"]["post_type"]
           published_at?: string | null
           rejection_reason?: string | null
@@ -300,6 +302,7 @@ export type Database = {
           id?: string
           is_demo?: boolean
           market_slug?: string | null
+          paid_at?: string | null
           post_type?: Database["public"]["Enums"]["post_type"]
           published_at?: string | null
           rejection_reason?: string | null
@@ -358,6 +361,69 @@ export type Database = {
           sent_at?: string | null
         }
         Relationships: []
+      }
+      payments: {
+        Row: {
+          amount_cents: number
+          company_id: string
+          created_at: string
+          currency: string
+          id: string
+          job_id: string | null
+          livemode: boolean
+          paid_at: string | null
+          product: string
+          status: string
+          stripe_payment_intent: string | null
+          stripe_session_id: string | null
+          user_id: string | null
+        }
+        Insert: {
+          amount_cents: number
+          company_id: string
+          created_at?: string
+          currency?: string
+          id?: string
+          job_id?: string | null
+          livemode?: boolean
+          paid_at?: string | null
+          product: string
+          status?: string
+          stripe_payment_intent?: string | null
+          stripe_session_id?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          amount_cents?: number
+          company_id?: string
+          created_at?: string
+          currency?: string
+          id?: string
+          job_id?: string | null
+          livemode?: boolean
+          paid_at?: string | null
+          product?: string
+          status?: string
+          stripe_payment_intent?: string | null
+          stripe_session_id?: string | null
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payments_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payments_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       profiles: {
         Row: {
@@ -464,6 +530,22 @@ export type Database = {
         }[]
       }
       expire_jobs: { Args: never; Returns: number }
+      fulfill_job_payment: {
+        Args: {
+          _amount_cents: number
+          _livemode: boolean
+          _payment_intent: string
+          _session_id: string
+        }
+        Returns: Json
+      }
+      job_hidden_salary: {
+        Args: { _job_id: string }
+        Returns: {
+          salary_max: number
+          salary_min: number
+        }[]
+      }
       set_my_role: {
         Args: { _role: Database["public"]["Enums"]["app_role"] }
         Returns: undefined

@@ -4,20 +4,24 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { cn } from "@/lib/utils";
 import { MonthlyCards, PackCard } from "@/components/pricing/PricingCards";
+import { toast } from "sonner";
 import { postTypeFor, type PostingMethod } from "@/lib/employer-launch";
 import { PAID_DRAFT } from "@/lib/employer-jobs";
 export { postTypeFor } from "@/lib/employer-launch";
 import { canHideSalary, findPlan, money, usePricing, type MonthlyPlanId, type PostTier } from "@/config/plans";
 import type { PostType } from "@/lib/db/types";
+import { PAYMENTS_TEST_MODE, startCheckout, TEST_MODE_NOTICE, type PaidProduct } from "@/lib/payments";
 
 type Method = PostingMethod;
 export type CheckoutResult = { title: string; text: string };
+/** `done` shows the success panel (free / coming-soon methods); `jobId` continues to Stripe checkout. */
+export type SubmitOutcome = { done?: CheckoutResult; jobId?: string };
 
 /** Post-a-job checkout: Free / Standard / Featured / pack credit / monthly plan → summary → saves the job via onSubmit. */
 export function PostingCheckout({ hasSalary, freeBlocked, onSubmit, onDone, onBack }: {
   hasSalary: boolean;
   freeBlocked: boolean;
-  onSubmit: (o: { postType: PostType; hideSalary: boolean }) => Promise<CheckoutResult | null>;
+  onSubmit: (o: { postType: PostType; hideSalary: boolean }) => Promise<SubmitOutcome | null>;
   onDone: () => void;
   onBack: () => void;
 }) {
@@ -39,14 +43,23 @@ export function PostingCheckout({ hasSalary, freeBlocked, onSubmit, onDone, onBa
     : mp?.price ?? null;
   const ready = price != null && !(method === "free" && freeNoSalary);
 
+  const livePaid = method === "standard" || method === "featured";
   const [paying, setPaying] = useState(false);
   const pay = async () => {
     if (paying) return;
     setPaying(true);
     try {
       const r = await onSubmit({ postType: postTypeFor(method), hideSalary: canHideSalary(tier) && hideSalary });
-      if (r) setDone(r);
-    } finally {
+      if (!r) return;
+      if (r.jobId) {
+        // Paid post saved as draft → open Stripe checkout.
+        const url = await startCheckout(r.jobId, method as PaidProduct, window.location.origin);
+        window.location.assign(url);
+        return; // keep the spinner while the browser navigates away
+      }
+      if (r.done) setDone(r.done);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Payment couldn't be started. Please try again.");
       setPaying(false);
     }
   };
@@ -81,7 +94,7 @@ export function PostingCheckout({ hasSalary, freeBlocked, onSubmit, onDone, onBa
           <Button variant="outline" key={o.id} type="button" role="radio" aria-checked={method === o.id} onClick={() => { setMethod(o.id); setAgree(false); if (o.id === "free") setHideSalary(false); }}
             className={cn("h-auto items-start justify-start gap-3 whitespace-normal rounded-lg border bg-surface p-4 text-left", method === o.id ? "border-primary ring-2 ring-primary/30" : "border-border")}>
             <o.icon className="mt-0.5 size-5 shrink-0 text-primary" />
-            <span><span className="block font-semibold text-ink">{o.title}</span><span className="nums block text-sm text-muted-foreground">{o.text}</span>{o.id !== "free" ? <span className="mt-2 inline-block rounded bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">Coming soon</span> : null}</span>
+            <span><span className="block font-semibold text-ink">{o.title}</span><span className="nums block text-sm text-muted-foreground">{o.text}</span>{o.id === "credit" || o.id === "plan" ? <span className="mt-2 inline-block rounded bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">Coming soon</span> : null}</span>
           </Button>
         ))}
       </div>
@@ -119,7 +132,7 @@ export function PostingCheckout({ hasSalary, freeBlocked, onSubmit, onDone, onBa
               : method === "plan" && mp ? mp.name
               : `${pr.posts[tier].name} · 30 days`} />
             <Row k="Price" v={method === "plan" && mp ? `${money(price ?? 0)} / month` : price ? money(price) : "Included"} />
-            <div className="border-t border-border pt-2"><Row k="Total today" v={money(0)} bold /></div>
+            <div className="border-t border-border pt-2"><Row k="Total today" v={livePaid ? money(price ?? 0) : money(0)} bold /></div>
           </dl>
           <label htmlFor="hide-salary" className={cn("mt-3 flex items-start gap-2 text-sm", canHideSalary(tier) ? "text-ink" : "text-muted-foreground")}>
             <Checkbox id="hide-salary" checked={hideSalary} disabled={!canHideSalary(tier)} onCheckedChange={(v) => setHideSalary(v === true)} className="mt-0.5" />
@@ -129,10 +142,11 @@ export function PostingCheckout({ hasSalary, freeBlocked, onSubmit, onDone, onBa
             <Checkbox id="agree" checked={agree} onCheckedChange={(v) => setAgree(v === true)} className="mt-0.5" />
             I agree to the terms
           </label>
-          <Button size="lg" className="mt-4 w-full" disabled={!agree} loading={paying} loadingText="Saving…" onClick={() => void pay()}>
-            {method === "free" && !freeBlocked ? "Submit for review" : <><CreditCard className="size-4" />Save as draft</>}
+          <Button size="lg" className="mt-4 w-full" disabled={!agree} loading={paying} loadingText={livePaid ? "Opening secure checkout…" : "Saving…"} onClick={() => void pay()}>
+            {method === "free" && !freeBlocked ? "Submit for review" : livePaid ? <><CreditCard className="size-4" />Continue to secure payment</> : <><CreditCard className="size-4" />Save as draft</>}
           </Button>
-          {method !== "free" ? <p className="mt-2 text-center text-xs text-muted-foreground">{PAID_DRAFT}. No card is charged.</p> : null}
+          {livePaid && PAYMENTS_TEST_MODE ? <p className="mt-2 rounded-lg bg-muted px-3 py-2 text-center text-xs text-muted-foreground">{TEST_MODE_NOTICE}</p> : null}
+          {method === "credit" || method === "plan" ? <p className="mt-2 text-center text-xs text-muted-foreground">{PAID_DRAFT}. No card is charged.</p> : null}
         </div>
       ) : null}
       <Button variant="ghost" onClick={onBack}>Back to preview</Button>
