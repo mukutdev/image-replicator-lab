@@ -1,4 +1,6 @@
 # Navigation performance
+- [ ] Payment result pages, print receipt and legacy redirects; rejection/resubmit and admin reasons.
+- [ ] Payment/rejection tests and tracking updates.
 - [x] Autosave post/edit forms and application notes; recover steps and AI history, guard pending saves, clear on confirmed success.
 - [x] Autosave tests and tracking documentation; browser storage reload verified.
 - [ ] Signed-in autosave form/Apply/Stripe checks: external Supabase session unavailable.
