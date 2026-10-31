@@ -1,0 +1,209 @@
+import { useEffect, useState } from "react";
+import { Link } from "@tanstack/react-router";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { Check, ChevronLeft, ChevronRight, Copy, Mail, MapPin, Phone } from "lucide-react";
+import { toast } from "sonner";
+import { initialsOf } from "@/components/jobsanytime/PoolCandidateCard";
+import { ResumeViewer } from "@/components/employer/ResumeViewer";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { setApplicationStatus, type EmployerApplicant } from "@/lib/db/applications";
+import { friendlyError } from "@/lib/db/errors";
+import type { ApplicationStatus } from "@/lib/db/types";
+import { APPLICATION_STATUS_CLASS, APPLICATION_STATUS_LABEL, APPLICATION_STATUSES } from "@/lib/employer-jobs";
+import { timeAgo } from "@/lib/time";
+import { cn } from "@/lib/utils";
+
+/** Statuses that email the candidate, so they need a confirm step. */
+const NOTIFIES: Set<ApplicationStatus> = new Set(["interview", "hired", "not_a_fit"]);
+
+interface Props {
+  /** The visible (filtered) list, in display order — Prev/Next move through it. */
+  applicants: EmployerApplicant[];
+  currentId: string | null;
+  onSelect: (id: string) => void;
+  onClose: () => void;
+}
+
+export function ApplicantPanel({ applicants, currentId, onSelect, onClose }: Props) {
+  const qc = useQueryClient();
+  const index = currentId ? applicants.findIndex((a) => a.application_id === currentId) : -1;
+  const current = index >= 0 ? applicants[index]! : null;
+  const [confirm, setConfirm] = useState<ApplicationStatus | null>(null);
+
+  const m = useMutation({
+    mutationFn: ({ id, status }: { id: string; status: ApplicationStatus }) => setApplicationStatus(id, status),
+    onSuccess: (_d, { status }) => {
+      toast.success(`Marked as ${APPLICATION_STATUS_LABEL[status]}`);
+      void qc.invalidateQueries({ queryKey: ["employer"] });
+    },
+    onError: (e) => toast.error(friendlyError(e)),
+  });
+
+  // Opening a "New" application marks it Reviewed.
+  useEffect(() => {
+    if (current?.status === "applied") {
+      m.mutate({ id: current.application_id, status: "reviewed" });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only when the opened application changes
+  }, [current?.application_id]);
+
+  // ← → move through the list without closing the panel.
+  useEffect(() => {
+    if (!current) return;
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement | null;
+      if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
+      if (e.key === "ArrowLeft" && index > 0) onSelect(applicants[index - 1]!.application_id);
+      if (e.key === "ArrowRight" && index < applicants.length - 1) onSelect(applicants[index + 1]!.application_id);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [current, index, applicants, onSelect]);
+
+  const pick = (s: ApplicationStatus) => {
+    if (!current || s === current.status || m.isPending) return;
+    if (NOTIFIES.has(s)) setConfirm(s);
+    else m.mutate({ id: current.application_id, status: s });
+  };
+
+  const copyEmail = async (email: string) => {
+    try {
+      await navigator.clipboard.writeText(email);
+      toast.success("Email copied");
+    } catch {
+      toast.error("Couldn't copy the email.");
+    }
+  };
+
+  const shownStatus = m.isPending && m.variables?.id === current?.application_id ? m.variables.status : current?.status;
+
+  return (
+    <>
+      <Sheet open={!!current} onOpenChange={(v) => !v && onClose()}>
+        <SheetContent
+          className="w-full overflow-y-auto sm:max-w-3xl lg:max-w-4xl"
+          onCloseAutoFocus={(e) => e.preventDefault()}
+        >
+          {current ? (
+            <>
+              <SheetHeader className="text-left">
+                <div className="flex items-center justify-between gap-3 pr-8">
+                  <SheetTitle className="flex items-center gap-3">
+                    <Avatar className="size-10"><AvatarFallback className="bg-ink text-xs font-semibold text-ink-foreground">{initialsOf(current.candidate_name)}</AvatarFallback></Avatar>
+                    {current.candidate_name}
+                  </SheetTitle>
+                  <div className="flex items-center gap-1">
+                    <Button variant="outline" size="icon" aria-label="Previous applicant" disabled={index <= 0} onClick={() => onSelect(applicants[index - 1]!.application_id)}>
+                      <ChevronLeft className="size-4" />
+                    </Button>
+                    <span className="nums px-1 text-xs text-muted-foreground">{index + 1} of {applicants.length}</span>
+                    <Button variant="outline" size="icon" aria-label="Next applicant" disabled={index >= applicants.length - 1} onClick={() => onSelect(applicants[index + 1]!.application_id)}>
+                      <ChevronRight className="size-4" />
+                    </Button>
+                  </div>
+                </div>
+                <SheetDescription>
+                  Applied {timeAgo(current.applied_at)} to{" "}
+                  <Link to="/jobs/$slug" params={{ slug: current.job_slug }} className="font-medium text-primary hover:underline">{current.job_title}</Link>
+                </SheetDescription>
+              </SheetHeader>
+
+              <div className="grid gap-6 px-4 pb-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
+                {/* Left: details + status */}
+                <div className="min-w-0 space-y-4">
+                  {current.headline ? <p className="text-sm text-muted-foreground">{current.headline}</p> : null}
+                  <dl className="space-y-2 text-sm">
+                    {current.candidate_email ? (
+                      <div className="flex items-center gap-2">
+                        <Mail className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+                        <a href={`mailto:${current.candidate_email}`} className="truncate text-primary hover:underline">{current.candidate_email}</a>
+                        <Button variant="ghost" size="icon" className="size-7" aria-label="Copy email" onClick={() => void copyEmail(current.candidate_email!)}>
+                          <Copy className="size-3.5" />
+                        </Button>
+                      </div>
+                    ) : null}
+                    {current.candidate_phone ? (
+                      <div className="flex items-center gap-2">
+                        <Phone className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+                        <a href={`tel:${current.candidate_phone}`} className="text-primary hover:underline">{current.candidate_phone}</a>
+                      </div>
+                    ) : null}
+                    {!current.candidate_email && !current.candidate_phone ? (
+                      <p className="text-xs text-muted-foreground">This candidate hasn't shared their phone or email.</p>
+                    ) : null}
+                    {current.city || current.state ? (
+                      <div className="flex items-center gap-2 text-foreground">
+                        <MapPin className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+                        {[current.city, current.state].filter(Boolean).join(", ")}
+                      </div>
+                    ) : null}
+                  </dl>
+                  {current.note ? (
+                    <div className="rounded-lg bg-background p-3 text-sm">
+                      <p className="font-medium text-ink">Note from the candidate</p>
+                      <p className="mt-1 whitespace-pre-line text-foreground">{current.note}</p>
+                    </div>
+                  ) : null}
+
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Status</p>
+                    <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="Application status">
+                      {APPLICATION_STATUSES.map((s) => (
+                        <button
+                          key={s}
+                          type="button"
+                          disabled={m.isPending}
+                          aria-pressed={shownStatus === s}
+                          onClick={() => pick(s)}
+                          className={cn(
+                            "inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-semibold ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60",
+                            APPLICATION_STATUS_CLASS[s],
+                            shownStatus === s ? "ring-2 ring-ink/40" : "opacity-70 hover:opacity-100",
+                          )}
+                        >
+                          {shownStatus === s ? <Check className="size-3" aria-hidden /> : null}
+                          {APPLICATION_STATUS_LABEL[s]}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Right: resume, always open */}
+                <div className="min-w-0">
+                  <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Resume</p>
+                  <ResumeViewer path={current.resume_path} name={current.candidate_name} />
+                </div>
+              </div>
+            </>
+          ) : null}
+        </SheetContent>
+      </Sheet>
+
+      <AlertDialog open={!!confirm} onOpenChange={(v) => !v && setConfirm(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Mark as {confirm ? APPLICATION_STATUS_LABEL[confirm] : ""}?</AlertDialogTitle>
+            <AlertDialogDescription>The candidate will be emailed about this update.</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              disabled={m.isPending}
+              onClick={(e) => {
+                e.preventDefault();
+                if (current && confirm) m.mutate({ id: current.application_id, status: confirm });
+                setConfirm(null);
+              }}
+            >
+              {m.isPending ? "Saving…" : "Confirm"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </>
+  );
+}
