@@ -28,6 +28,7 @@ import { ARRANGEMENT, composeDescription, EMPLOYMENT, locationFields, PAID_DRAFT
 import { formatSalary } from "@/lib/public-jobs";
 import { LocationField } from "@/components/employer/LocationField";
 import { AI_GENERIC_ERROR, AiWriterMessage, generateJobPost, toFormFields, validPair, warmUpJobWriter, type SalaryPeriod } from "@/lib/ai-job-writer";
+import { AiProgress, AI_GENERATE_STEPS } from "@/components/jobsanytime/AiProgress";
 
 export const Route = createFileRoute("/employer/jobs/new")({
   head: () => pageHead("Post a new job", "Describe the role in your own words and let AI write the job post."),
@@ -58,6 +59,7 @@ function NewJob() {
   const [step, setStep] = useState(0);
   const [prompt, setPrompt] = useState("");
   const [loading, setLoading] = useState(false);
+  const [flash, setFlash] = useState(false); // brief highlight on AI-filled fields
   const [d, setD] = useState<Draft>(sample);
   const [boost, setBoost] = useState(false);
   const [cat, setCat] = useState<CategoryValue | undefined>();
@@ -144,6 +146,8 @@ function NewJob() {
       }).slice(0, 2);
       setCat(top); setAiPick(top); setAlts(altList); setErrs({});
       setStep(1);
+      setFlash(true);
+      setTimeout(() => setFlash(false), 1600);
     } catch (err) {
       if (err instanceof AiWriterMessage) { setGenError(err.message); toast.error(err.message); }
       else { toast.error(AI_GENERIC_ERROR); fallbackGenerate(); }
@@ -194,8 +198,8 @@ function NewJob() {
               <Textarea id="describe" rows={8} maxLength={3000} value={prompt} disabled={loading} onChange={(e) => { setPrompt(e.target.value); setGenError(""); }} className="text-base"
                 placeholder="e.g. Need a friendly salesperson for our Lakewood furniture showroom, full time, Sundays required, around $50–60k plus commission…" />
               {loading ? (
-                <div className="absolute inset-0 space-y-3 rounded-md bg-surface/90 p-4" aria-live="polite" aria-label="Writing your job post">
-                  {[60, 100, 90, 75, 85, 50].map((w, i) => <div key={i} className="h-3 animate-pulse rounded bg-muted" style={{ width: `${w}%` }} />)}
+                <div className="absolute inset-0 flex items-center justify-center rounded-md bg-surface/90 p-4">
+                  <AiProgress active={loading} steps={AI_GENERATE_STEPS} className="w-full max-w-md" />
                 </div>
               ) : null}
               </div>
@@ -209,7 +213,7 @@ function NewJob() {
       ) : null}
 
       {step === 1 ? (
-        <section className="space-y-5 rounded-xl border border-border bg-surface p-5 sm:p-6">
+        <section className={cn("space-y-5 rounded-xl border border-border bg-surface p-5 sm:p-6", flash && "animate-pop ring-2 ring-primary/40")}>
           <p className="flex items-center gap-2 rounded-lg bg-primary/5 px-3 py-2 text-sm text-ink"><Sparkles className="size-4 text-primary" />Generated from your description. Edit anything below.</p>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Job title" className="sm:col-span-2">

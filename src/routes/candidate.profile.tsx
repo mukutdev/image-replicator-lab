@@ -11,11 +11,11 @@ import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { pageHead } from "@/lib/seo";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { FileText, Upload } from "lucide-react";
+import { FileText } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
+import { ResumeUploadBox } from "@/components/jobsanytime/ResumeUploadBox";
 import { getMyCandidateProfile, getMyProfile, updateMyProfile, upsertMyCandidateProfile } from "@/lib/db/profiles";
-import { uploadResume } from "@/lib/db/storage";
-import { DbFriendlyError, friendlyError } from "@/lib/db/errors";
+import { friendlyError } from "@/lib/db/errors";
 import { findMarket } from "@/mocks/markets";
 import type { CategoryValue } from "@/components/jobsanytime/CategoryPicker";
 import { CategoryPicker } from "@/components/jobsanytime";
@@ -55,7 +55,6 @@ function ProfileForm({ data }: { data: { p: Awaited<ReturnType<typeof getMyProfi
     city: c?.city ? `${c.city}${c.state ? `, ${c.state}` : ""}` : "", headline: c?.headline ?? "",
   });
   const [resume, setResume] = useState<string | null>(c?.resume_path ?? null);
-  const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [share, setShare] = useState(!!c?.share_contact);
   // Seed the shared category picker from the saved profile once.
@@ -69,20 +68,11 @@ function ProfileForm({ data }: { data: { p: Awaited<ReturnType<typeof getMyProfi
   const [salMax, setSalMax] = useState("");
   const [visible, setVisible] = useState(!!c?.visible_to_employers);
 
-  const onResume = async (file: File | undefined) => {
-    if (!file) return;
-    setUploading(true);
-    try {
-      const path = await uploadResume(file);
-      await upsertMyCandidateProfile({ resume_path: path });
-      setResume(path);
-      toast.success("Resume uploaded");
-      void qc.invalidateQueries({ queryKey: ["candidate"] });
-    } catch (e) {
-      toast.error(e instanceof DbFriendlyError ? e.message : friendlyError(e));
-    } finally {
-      setUploading(false);
-    }
+  const onResume = async (path: string) => {
+    await upsertMyCandidateProfile({ resume_path: path });
+    setResume(path);
+    toast.success("Resume uploaded");
+    void qc.invalidateQueries({ queryKey: ["candidate"] });
   };
 
   const save = async () => {
@@ -139,14 +129,14 @@ function ProfileForm({ data }: { data: { p: Awaited<ReturnType<typeof getMyProfi
 
       <Card title="Resume">
         {resume ? (
-          <div className="flex items-center justify-between gap-3">
+          <div className="space-y-3">
             <p className="flex items-center gap-2 text-sm text-ink"><FileText className="size-4 text-primary" />{resumeName(resume)} on file</p>
-            <ResumeButton label="Replace" busy={uploading} onFile={onResume} />
+            <ResumeUploadBox label="Replace" compact onUploaded={onResume} />
           </div>
         ) : (
-          <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="space-y-3">
             <p className="text-sm text-muted-foreground">No resume yet. Add one so you can apply in one tap.</p>
-            <ResumeButton label="Upload resume" busy={uploading} onFile={onResume} />
+            <ResumeUploadBox onUploaded={onResume} />
           </div>
         )}
         <p className="mt-2 text-xs text-muted-foreground">PDF or Word (.docx), up to 5 MB. Only employers you apply to can open it.</p>
@@ -221,15 +211,6 @@ function ProfileForm({ data }: { data: { p: Awaited<ReturnType<typeof getMyProfi
   );
 }
 
-function ResumeButton({ label, busy, onFile }: { label: string; busy: boolean; onFile: (f: File | undefined) => void }) {
-  return (
-    <label className={`inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-border px-3 py-1.5 text-sm font-medium text-ink hover:bg-muted ${busy ? "pointer-events-none opacity-60" : ""}`}>
-      <Upload className="size-4" />{busy ? "Uploading…" : label}
-      <input type="file" className="sr-only" disabled={busy} accept="application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-        onChange={(e) => { onFile(e.target.files?.[0]); e.target.value = ""; }} />
-    </label>
-  );
-}
 
 function Card({ title, children }: { title: string; children: ReactNode }) {
   return (

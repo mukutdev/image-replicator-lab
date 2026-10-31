@@ -6,9 +6,9 @@ P-004,Public site,Jobs by location,/jobs/location/$slug,Static UI,2026-10-11,Job
 P-005,Public site,All locations,/locations,Static UI,2026-10-11,80 markets grouped by state
 P-006,Public site,Company profile,/companies/$slug,Functional,2026-10-30,Company and its live jobs from database
 P-007,Public site,For employers,/employers,Static UI,2026-10-30,No prices; Post your job free
-P-008,Auth,Signup with role choice,/signup,Static UI,2026-10-30,"Email + password only, then What brings you here? with Skip"," then form; nationwide wording"""
+P-008,Auth,Signup with role choice,/signup,Static UI,2026-10-31,"Email + password only, then What brings you here? with Skip; Full name required, saved to profile after email confirmation"," then form; nationwide wording"""
 P-009,Auth,Login,/login,Static UI,2026-10-11,Validation only; not connected
-P-010,Auth,Forgot password,/forgot-password,Static UI,2026-10-11,Confirmation screen; no email sent
+P-010,Auth,Forgot password,/forgot-password,Static UI,2026-10-31,"Confirmation screen; no email sent; Full name required, saved to profile after email confirmation"
 P-011,Candidate,Dashboard,/candidate,Static UI,2026-10-11,"Your Matches tabs, onboarding modal"
 P-012,Candidate,Your Matches,/candidate/matches,Static UI,2026-10-11,Strong/Good/Potential tiers with reasons
 P-013,Candidate,Applications,/candidate/applications,Functional,2026-10-30,"Real list, status refreshes every 30s"
@@ -134,3 +134,4 @@ P-NAV-CACHE,Shared components,Instant navigation and safe caching,All pages,Func
 P-FONT-PERF,Design system,Font and image loading,All pages,Functional,2026-10-31,Self-hosted Figtree preload with swap; below-fold logos lazy with dimensions
 P-SAMPLE-ORDER,Public site,Sample badges and real-first ordering,/ + /jobs + job detail,Functional,2026-10-31,Real jobs first before pagination; location top-ups preserved; disabled sample application button
 P-124,Employer,Applicants,/employer/applicants,Functional,2026-10-31,"Status tabs + counts, job filter, search; wide panel with inline resume (PDF/DOCX), prev/next, auto-Reviewed, confirm before emailing candidate; sidebar New badge"
+P-125,Shared components,Upload & AI feedback,site-wide,Functional,2026-10-31,"XHR uploads with real %, cancel, drag-and-drop resume box; AI loader with easing bar + rotating steps; toasts 4s dismissible; hoverable relative times"

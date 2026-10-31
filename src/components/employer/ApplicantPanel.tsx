@@ -13,7 +13,7 @@ import { setApplicationStatus, type EmployerApplicant } from "@/lib/db/applicati
 import { friendlyError } from "@/lib/db/errors";
 import type { ApplicationStatus } from "@/lib/db/types";
 import { APPLICATION_STATUS_CLASS, APPLICATION_STATUS_LABEL, APPLICATION_STATUSES } from "@/lib/employer-jobs";
-import { timeAgo } from "@/lib/time";
+import { TimeAgo } from "@/components/ui/time-ago";
 import { cn } from "@/lib/utils";
 
 /** Statuses that email the candidate, so they need a confirm step. */
@@ -106,7 +106,7 @@ export function ApplicantPanel({ applicants, currentId, onSelect, onClose }: Pro
                   </div>
                 </div>
                 <SheetDescription>
-                  Applied {timeAgo(current.applied_at)} to{" "}
+                  Applied <TimeAgo iso={current.applied_at} /> to{" "}
                   <Link to="/jobs/$slug" params={{ slug: current.job_slug }} className="font-medium text-primary hover:underline">{current.job_title}</Link>
                 </SheetDescription>
               </SheetHeader>

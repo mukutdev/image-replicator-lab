@@ -18,7 +18,8 @@ const Toaster = ({ ...props }: ToasterProps) => {
     <Sonner
       className="toaster group"
       position={mobile ? "bottom-center" : "top-right"}
-      duration={3500}
+      duration={4000}
+      closeButton
       richColors={false}
       icons={{ success: <AnimatedCheck className="text-emerald" /> }}
       toastOptions={{
