@@ -216,7 +216,7 @@ export function FilterPanel({ value, onChange, resultCount, className, facets }:
       <div className="lg:hidden">
         <Drawer>
           <DrawerTrigger asChild>
-            <Button variant="outline" className="gap-2">
+            <Button variant="outline" className="h-11 gap-2">
               <SlidersHorizontal className="size-4" aria-hidden />
               Filters
             </Button>

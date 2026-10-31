@@ -80,26 +80,38 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
   );
 }
 
+const SITE_URL = "https://jobsanytime.mukutdev.site";
+const OG_IMAGE = `${SITE_URL}/og-image.jpg`;
+
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: () => ({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "JobsAnytime | Jobs and Hiring in Jewish Communities Nationwide" },
+      { title: "JobsAnytime: Jobs across Jewish communities" },
       {
         name: "description",
-        content: "Find jobs matched to you and get alerts on WhatsApp. Employers post a job and JobsAnytime's AI finds the right candidates.",
+        content: "Find jobs or hire in Brooklyn, Lakewood, Monsey and beyond. Post a job free in minutes.",
       },
       { name: "author", content: "JobsAnytime" },
-      { name: "theme-color", content: "#0B1B3F" },
+      { name: "theme-color", content: "#2563EB" },
+      { name: "apple-mobile-web-app-capable", content: "yes" },
+      { name: "mobile-web-app-capable", content: "yes" },
+      { name: "apple-mobile-web-app-title", content: "JobsAnytime" },
       { property: "og:site_name", content: "JobsAnytime" },
-      { property: "og:title", content: "JobsAnytime | Jobs and Hiring in Jewish Communities Nationwide" },
+      { property: "og:title", content: "JobsAnytime: Jobs across Jewish communities" },
       {
         property: "og:description",
-        content: "Find jobs matched to you and get alerts on WhatsApp. Employers post a job and JobsAnytime's AI finds the right candidates.",
+        content: "Find jobs or hire in Brooklyn, Lakewood, Monsey and beyond. Post a job free in minutes.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: "JobsAnytime: Jobs across Jewish communities" },
+      { name: "twitter:description", content: "Find jobs or hire in Brooklyn, Lakewood, Monsey and beyond. Post a job free in minutes." },
+      { property: "og:image", content: OG_IMAGE },
+      { property: "og:image:width", content: "1200" },
+      { property: "og:image:height", content: "630" },
+      { name: "twitter:image", content: OG_IMAGE },
     ],
     links: [
       { rel: "preload", as: "font", href: figtreeFont, type: "font/woff2", crossOrigin: "anonymous" },
@@ -114,8 +126,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         href: "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap",
       },
       { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
-      { rel: "icon", href: "/favicon.ico", sizes: "32x32" },
-      { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
+      { rel: "icon", type: "image/png", sizes: "32x32", href: "/favicon-32x32.png" },
+      { rel: "icon", type: "image/png", sizes: "16x16", href: "/favicon-16x16.png" },
+      { rel: "apple-touch-icon", sizes: "180x180", href: "/apple-touch-icon.png" },
       { rel: "manifest", href: "/site.webmanifest" },
     ],
   }),

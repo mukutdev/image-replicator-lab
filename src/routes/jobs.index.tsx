@@ -147,7 +147,7 @@ function JobsPage() {
                 value={filters.locations[0] ?? ""}
                 onChange={(e) => updateFilters({ ...filters, locations: e.target.value ? [e.target.value] : [] })}
                 aria-label="Location"
-                className="h-8 w-full bg-transparent text-base text-ink outline-none"
+                className="h-11 w-full bg-transparent text-base text-ink outline-none"
               >
                 <option value="">All locations</option>
                 {marketOptions.map(({ m, count }) => <option key={m.slug} value={m.slug}>{m.name} ({count})</option>)}
@@ -228,7 +228,7 @@ function JobsPage() {
                 type="button"
                 disabled={current === 1}
                 onClick={() => setPage(current - 1)}
-                className="flex size-10 items-center justify-center rounded-lg border border-border bg-surface text-ink disabled:opacity-40"
+                className="flex size-11 items-center justify-center rounded-lg border border-border bg-surface text-ink disabled:opacity-40"
                 aria-label="Previous page"
               >
                 <ChevronLeft className="size-4" />
@@ -240,7 +240,7 @@ function JobsPage() {
                   onClick={() => setPage(n)}
                   aria-current={n === current ? "page" : undefined}
                   className={cn(
-                    "nums size-10 rounded-lg text-sm font-semibold",
+                    "nums size-11 rounded-lg text-sm font-semibold",
                     n === current ? "bg-ink text-ink-foreground" : "text-ink hover:bg-surface",
                   )}
                 >
@@ -251,7 +251,7 @@ function JobsPage() {
                 type="button"
                 disabled={current === pages}
                 onClick={() => setPage(current + 1)}
-                className="flex size-10 items-center justify-center rounded-lg border border-border bg-surface text-ink disabled:opacity-40"
+                className="flex size-11 items-center justify-center rounded-lg border border-border bg-surface text-ink disabled:opacity-40"
                 aria-label="Next page"
               >
                 <ChevronRight className="size-4" />

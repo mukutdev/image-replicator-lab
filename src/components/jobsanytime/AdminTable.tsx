@@ -145,9 +145,9 @@ export function AdminTable<T extends { id: string; status: RowStatus }>({
       <div className="flex items-center justify-between border-t border-border px-3 py-2 text-xs text-muted-foreground">
         <span className="nums">{filtered.length ? `${cur * PAGE + 1}–${Math.min(filtered.length, cur * PAGE + PAGE)} of ${filtered.length}` : "0 results"}</span>
         <div className="flex items-center gap-1">
-          <Button variant="ghost" size="icon" className="size-7" disabled={cur === 0} onClick={() => setPage(cur - 1)} aria-label="Previous page"><ChevronLeft className="size-4" /></Button>
+          <Button variant="ghost" size="icon" className="size-11" disabled={cur === 0} onClick={() => setPage(cur - 1)} aria-label="Previous page"><ChevronLeft className="size-4" /></Button>
           <span className="nums px-1">{cur + 1} / {pages}</span>
-          <Button variant="ghost" size="icon" className="size-7" disabled={cur >= pages - 1} onClick={() => setPage(cur + 1)} aria-label="Next page"><ChevronRight className="size-4" /></Button>
+          <Button variant="ghost" size="icon" className="size-11" disabled={cur >= pages - 1} onClick={() => setPage(cur + 1)} aria-label="Next page"><ChevronRight className="size-4" /></Button>
         </div>
       </div>
 

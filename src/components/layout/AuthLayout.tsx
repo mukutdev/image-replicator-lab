@@ -188,7 +188,7 @@ export function AuthField({
             type="button"
             onClick={() => setShow(!show)}
             aria-label={show ? "Hide password" : "Show password"}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-ink"
+            className="absolute right-0 top-1/2 grid size-11 -translate-y-1/2 place-items-center text-muted-foreground hover:text-ink"
           >
             {show ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
           </button>

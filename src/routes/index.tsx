@@ -27,28 +27,20 @@ import heroHome from "@/assets/hero-home.png.asset.json";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "JobsAnytime | Jobs and Hiring in Jewish Communities Nationwide" },
-      {
-        name: "description",
-        content:
-          "AI-matched jobs and candidates across Jewish communities nationwide, with instant WhatsApp job alerts.",
-      },
-      {
-        property: "og:title",
-        content: "JobsAnytime | Jobs and Hiring in Jewish Communities Nationwide",
-      },
-      {
-        property: "og:description",
-        content:
-          "AI-matched jobs and candidates across Jewish communities nationwide, with instant WhatsApp job alerts.",
-      },
+      { title: "JobsAnytime: Jobs across Jewish communities" },
+      { name: "description", content: "Find jobs or hire in Brooklyn, Lakewood, Monsey and beyond. Post a job free in minutes." },
+      { property: "og:title", content: "JobsAnytime: Jobs across Jewish communities" },
+      { property: "og:description", content: "Find jobs or hire in Brooklyn, Lakewood, Monsey and beyond. Post a job free in minutes." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { property: "og:url", content: "https://jobsanytime.mukutdev.site/" },
-      { property: "og:image", content: heroHome.url },
-      { name: "twitter:image", content: heroHome.url },
+      { property: "og:image", content: "https://jobsanytime.mukutdev.site/og-image.jpg" },
+      { name: "twitter:image", content: "https://jobsanytime.mukutdev.site/og-image.jpg" },
     ],
-    links: [{ rel: "preload", as: "image", href: heroHome.url, fetchPriority: "high" }],
+    links: [
+      { rel: "preload", as: "image", href: heroHome.url, fetchPriority: "high" },
+      { rel: "canonical", href: "https://jobsanytime.mukutdev.site/" },
+    ],
   }),
   component: Home,
 });
@@ -529,7 +521,7 @@ function LocationBar({ area, onChange }: { area: Market | undefined; onChange: (
                   role="combobox" aria-expanded={open && list.length > 0} aria-controls="area-list"
                   onChange={(e) => { setQ(e.target.value); setOpen(true); }}
                   onFocus={() => setOpen(true)} onBlur={() => setTimeout(() => setOpen(false), 150)}
-                  className="h-10 w-full bg-transparent text-base text-ink outline-none placeholder:text-muted-foreground"
+                  className="h-11 w-full bg-transparent text-base text-ink outline-none placeholder:text-muted-foreground"
                 />
               </label>
               {open && list.length ? (
@@ -541,13 +533,13 @@ function LocationBar({ area, onChange }: { area: Market | undefined; onChange: (
                   ))}
                 </ul>
               ) : null}
-              <Button type="button" variant="outline" onClick={useMyLocation} className="h-10">
+              <Button type="button" variant="outline" onClick={useMyLocation} className="h-11">
                 <LocateFixed className="size-4" aria-hidden />Use my location
               </Button>
             </form>
             <div className="flex flex-wrap gap-2">
               {POPULAR_AREAS.map((p) => (
-                <button key={p.slug} type="button" onClick={() => pick(p.slug)} className="rounded-full border border-border bg-background px-3 py-1 text-sm text-foreground hover:border-primary hover:text-primary">
+                <button key={p.slug} type="button" onClick={() => pick(p.slug)} className="min-h-11 rounded-full border border-border bg-background px-4 py-1 text-sm text-foreground hover:border-primary hover:text-primary">
                   {p.label}
                 </button>
               ))}

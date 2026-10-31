@@ -46,7 +46,7 @@ export function PublicJobCard({ job, className, note, index = 0 }: { job: Public
             <button
               type="button"
               aria-label={`Share ${job.title}`}
-              className="relative z-10 flex size-7 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-ink"
+              className="relative z-10 -m-2 flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-ink"
             >
               <MoreHorizontal className="size-4" aria-hidden />
             </button>

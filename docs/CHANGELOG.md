@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-10-31 — Sharing & mobile polish
+- New link preview image and titles/descriptions site-wide; job pages share "Title · Company" and "City, ST · salary/type".
+- New app icon set (16/32/180/192/512) and home-screen manifest in brand blue.
+- Phone check at 375px: no sideways scroll; small buttons (share, password eye, area chips, filters, paging) now 44px.
+
 ## 2026-10-31 (payment confirmation fix and job progress)
 - Receipt matches the nested job/paid_at response; already-paid confirmations succeed without an email field.
 - Pending confirmations retry; paid session rows provide a fallback after confirmation errors.
