@@ -73,7 +73,7 @@ function EmployerJobs() {
   useEffect(() => { if (!highlightedVisible) return; const timer = setTimeout(() => setHighlight(undefined), 3000); return () => clearTimeout(timer); }, [highlightedVisible]);
   useEffect(() => {
     if (!highlightedVisible) return;
-    const row = Array.from(document.querySelectorAll<HTMLElement>("[data-paid-job]")).find((el) => el.dataset.paidJob === highlight && el.getClientRects().length > 0);
+    const row = Array.from(document.querySelectorAll<HTMLElement>("[data-paid-job]")).find((el) => el.dataset["paidJob"] === highlight && el.getClientRects().length > 0);
     row?.scrollIntoView({ block: "center", behavior: "instant" });
   }, [highlightedVisible, highlight]);
   const applicants = useQuery({ queryKey: ["employer", "applicants", "all"], queryFn: () => listEmployerApplicants() });
