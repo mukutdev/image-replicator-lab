@@ -13,12 +13,12 @@ import { cn } from "@/lib/utils";
 import { pageHead } from "@/lib/seo";
 import { fmtDate } from "@/config/plans";
 import { AccountSummary } from "@/components/employer/AccountSummary";
-import { JobApplicantsSheet } from "@/components/employer/JobApplicantsSheet";
 import { EditJobDialog } from "@/components/employer/EditJobDialog";
 import { WhatsAppIcon } from "@/components/jobsanytime/WhatsAppIcon";
 import { shareJobOnWhatsApp } from "@/lib/share";
 import { AlertTriangle } from "lucide-react";
 import { deleteJob, listCompanyJobs, setJobStatus, submitFreeJob, type EmployerStatusMove } from "@/lib/db/jobs";
+import { listEmployerApplicants } from "@/lib/db/applications";
 import { DbFriendlyError, friendlyError, JOB_HAS_APPLICANTS } from "@/lib/db/errors";
 import { PAGE_SIZE, type JobStatus } from "@/lib/db/types";
 import { EMPLOYMENT, JOB_STATUS_LABEL, labelOf } from "@/lib/employer-jobs";
@@ -51,11 +51,20 @@ function EmployerJobs() {
   const qc = useQueryClient();
   const [page, setPage] = useState(1);
   const q = useQuery({ queryKey: ["employer", "jobs", company.id, page], queryFn: () => listCompanyJobs(company.id, page) });
+  const applicants = useQuery({ queryKey: ["employer", "applicants", "all"], queryFn: () => listEmployerApplicants() });
   const [del, setDel] = useState<Job | null>(null);
   const [delBlocked, setDelBlocked] = useState(false);
-  const [apps, setApps] = useState<Job | null>(null);
   const [edit, setEdit] = useState<Job | null>(null);
   const refresh = () => qc.invalidateQueries({ queryKey: ["employer"] });
+
+  // Per-job applicant totals from the shared applicants query.
+  const counts = new Map<string, { total: number; fresh: number }>();
+  for (const a of applicants.data ?? []) {
+    const c = counts.get(a.job_id) ?? { total: 0, fresh: 0 };
+    c.total += 1;
+    if (a.status === "applied") c.fresh += 1;
+    counts.set(a.job_id, c);
+  }
 
   const move = useMutation({
     mutationFn: ({ j, to }: { j: Job; to: EmployerStatusMove | "submit" }) => (to === "submit" ? submitFreeJob(j.id) : setJobStatus(j.id, to)),
@@ -80,8 +89,18 @@ function EmployerJobs() {
   const editable = (j: Job) => j.status !== "closed" && j.status !== "expired" && !j.is_demo;
 
   const appsBtn = (j: Job) => {
-    const n = appCount(j);
-    return <button type="button" disabled={!n} onClick={() => setApps(j)} className="nums font-semibold text-ink underline-offset-2 hover:text-primary hover:underline disabled:no-underline disabled:opacity-60">{n}</button>;
+    const c = counts.get(j.id) ?? { total: appCount(j), fresh: 0 };
+    if (!c.total) return <span className="nums font-semibold text-muted-foreground">0</span>;
+    return (
+      <Link
+        to="/employer/applicants"
+        search={{ job: j.id }}
+        className="nums inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary transition-colors hover:bg-primary/20"
+        aria-label={`${c.total} applicants, ${c.fresh} new, for ${j.title}`}
+      >
+        {c.total} applicant{c.total === 1 ? "" : "s"}{c.fresh ? ` · ${c.fresh} new` : ""}
+      </Link>
+    );
   };
 
   const expiry = (j: Job) => {
@@ -193,7 +212,6 @@ function EmployerJobs() {
         </>
       )}
 
-      <JobApplicantsSheet job={apps} onClose={() => setApps(null)} />
       <EditJobDialog job={edit} onClose={() => setEdit(null)} />
       <AlertDialog open={!!del} onOpenChange={(v) => { if (!v) { setDel(null); setDelBlocked(false); } }}>
         <AlertDialogContent>
