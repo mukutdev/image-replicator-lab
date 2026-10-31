@@ -15,7 +15,7 @@ import { friendlyError } from "@/lib/db/errors";
 import type { ApplicationStatus } from "@/lib/db/types";
 import { APPLICATION_STATUS_CLASS, APPLICATION_STATUS_LABEL, APPLICATION_STATUSES } from "@/lib/employer-jobs";
 import { pageHead } from "@/lib/seo";
-import { timeAgo } from "@/lib/time";
+import { TimeAgo } from "@/components/ui/time-ago";
 import { cn } from "@/lib/utils";
 
 interface ApplicantsSearch {
@@ -135,7 +135,7 @@ function EmployerApplicants() {
                     <span className="block truncate text-sm text-foreground">{a.job_title}</span>
                     <span className="block truncate text-xs text-muted-foreground">{[a.city, a.state].filter(Boolean).join(", ") || "—"}</span>
                   </span>
-                  <span className="nums hidden whitespace-nowrap text-xs text-muted-foreground sm:block">{timeAgo(a.applied_at)}</span>
+                  <TimeAgo iso={a.applied_at} className="nums hidden whitespace-nowrap text-xs text-muted-foreground sm:block" />
                   <span className="flex items-center gap-2">
                     <span className={cn("whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold", APPLICATION_STATUS_CLASS[a.status])}>{APPLICATION_STATUS_LABEL[a.status]}</span>
                     <span className="hidden text-sm font-medium text-primary sm:inline">View</span>

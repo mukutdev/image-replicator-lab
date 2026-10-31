@@ -26,7 +26,7 @@ import { companyJobCounts } from "@/lib/db/jobs";
 import { companyApplicationsOverview, listEmployerApplicants } from "@/lib/db/applications";
 import { friendlyError } from "@/lib/db/errors";
 import { APPLICATION_STATUS_CLASS, APPLICATION_STATUS_LABEL } from "@/lib/employer-jobs";
-import { timeAgo } from "@/lib/time";
+import { TimeAgo } from "@/components/ui/time-ago";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -162,7 +162,7 @@ function NewApplicants() {
                 <Avatar className="size-9"><AvatarFallback className="bg-muted text-xs font-semibold text-ink">{initials(a.candidate_name)}</AvatarFallback></Avatar>
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-semibold text-ink">{a.candidate_name}</p>
-                  <p className="truncate text-xs text-muted-foreground">{a.job_title} · {timeAgo(a.applied_at)}</p>
+                  <p className="truncate text-xs text-muted-foreground">{a.job_title} · <TimeAgo iso={a.applied_at} /></p>
                 </div>
                 <span className={cn("whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold", APPLICATION_STATUS_CLASS[a.status])}>{APPLICATION_STATUS_LABEL[a.status]}</span>
               </Link>
