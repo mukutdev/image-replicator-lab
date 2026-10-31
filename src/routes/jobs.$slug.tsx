@@ -17,26 +17,35 @@ import { ARRANGEMENT_LABEL, EMPLOYMENT_LABEL, formatSalary, postedAgo, SAMPLE_CL
 import { ShareMenu } from "@/components/jobsanytime/ShareMenu";
 import { currentOrigin, sharePayload } from "@/lib/share";
 
+const OG_IMAGE = "https://jobsanytime.mukutdev.site/og-image.jpg";
 import { publicJobQuery as jobQuery } from "@/lib/public-queries";
 
 export const Route = createFileRoute("/jobs/$slug")({
   loader: async ({ params, context }) => {
     const job = await context.queryClient.ensureQueryData({ ...jobQuery(params.slug), revalidateIfStale: true });
     if (!job) throw notFound();
-    return { title: job.title, city: job.city, state: job.state, description: snippet(job.description) };
+    return { title: job.title, slug: job.slug, company: job.company?.name ?? null, city: job.city, state: job.state, share: `${job.city}, ${job.state} · ${formatSalary(job) ?? EMPLOYMENT_LABEL[job.employment_type]}`, description: snippet(job.description) };
   },
   head: ({ loaderData }) => {
     if (!loaderData) return { meta: [{ title: "Job unavailable — JobsAnytime" }, { name: "robots", content: "noindex" }] };
     const title = `${loaderData.title} in ${loaderData.city}, ${loaderData.state} — JobsAnytime`;
+    const shareTitle = loaderData.company ? `${loaderData.title} · ${loaderData.company}` : loaderData.title;
+    const url = `https://jobsanytime.mukutdev.site/jobs/${loaderData.slug}`;
     return {
       meta: [
         { title },
         { name: "description", content: loaderData.description },
-        { property: "og:title", content: title },
-        { property: "og:description", content: loaderData.description },
+        { property: "og:title", content: shareTitle },
+        { property: "og:description", content: loaderData.share },
         { property: "og:type", content: "article" },
+        { property: "og:url", content: url },
+        { property: "og:image", content: OG_IMAGE },
         { name: "twitter:card", content: "summary_large_image" },
+        { name: "twitter:title", content: shareTitle },
+        { name: "twitter:description", content: loaderData.share },
+        { name: "twitter:image", content: OG_IMAGE },
       ],
+      links: [{ rel: "canonical", href: url }],
     };
   },
   notFoundComponent: JobNotFound,
