@@ -71,7 +71,11 @@ function EmployerJobs() {
   const q = useQuery({ queryKey: ["employer", "jobs", company.id, page, tab], queryFn: () => listCompanyJobs(company.id, page, tab), placeholderData: keepPreviousData });
   const highlightedVisible = !!highlight && !!q.data?.rows.some((j) => j.id === highlight);
   useEffect(() => { if (!highlightedVisible) return; const timer = setTimeout(() => setHighlight(undefined), 3000); return () => clearTimeout(timer); }, [highlightedVisible]);
-  useEffect(() => { if (highlightedVisible) document.querySelector(`[data-paid-job="${highlight}"]`)?.scrollIntoView({ block: "center", behavior: "instant" }); }, [highlightedVisible, highlight]);
+  useEffect(() => {
+    if (!highlightedVisible) return;
+    const row = Array.from(document.querySelectorAll<HTMLElement>("[data-paid-job]")).find((el) => el.dataset.paidJob === highlight && el.getClientRects().length > 0);
+    row?.scrollIntoView({ block: "center", behavior: "instant" });
+  }, [highlightedVisible, highlight]);
   const applicants = useQuery({ queryKey: ["employer", "applicants", "all"], queryFn: () => listEmployerApplicants() });
   const [del, setDel] = useState<Job | null>(null);
   const [delBlocked, setDelBlocked] = useState(false);

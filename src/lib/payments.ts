@@ -68,6 +68,7 @@ export async function startCheckout(jobId: string, product: PaidProduct, origin:
 export function isConfirmComplete(data: unknown): boolean {
   const d = data as Record<string, unknown> | null;
   if (!d) return false;
+  if (d["ok"] === false) return false;
   if (d["ok"] === true || d["paid"] === true) return true;
   const s = String(d["status"] ?? "").toLowerCase();
   return ["complete", "completed", "paid", "succeeded", "success"].includes(s);
@@ -96,6 +97,7 @@ export async function confirmPayment(
     const { data, error, response } = await invoke({ action: "confirm", session_id: sessionId });
     const errorResponse = (error as { context?: Response } | null)?.context;
     const status = response?.status ?? errorResponse?.status;
+    if (status && (status < 200 || status >= 300)) throw new PaymentsError(error ? await paymentErrorMessage(error) : "We couldn't confirm your payment. Please try again.");
     if (error && status !== 202) throw new PaymentsError(await paymentErrorMessage(error));
     if (status !== 202 && isConfirmComplete(data)) return data;
     if (status !== 202 && (data as { ok?: boolean } | null)?.ok !== false) return data;
