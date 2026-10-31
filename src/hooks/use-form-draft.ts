@@ -12,6 +12,7 @@ export function useFormDraft<T>({ storageKey, value, onRestore, onReset, enabled
   const activeKey = useRef<string | null>(null);
   const cleared = useRef(false);
   const resetting = useRef(false);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const versions = useRef<string[]>([]);
   const checkoutJobId = useRef<string | undefined>(undefined);
   const [restoredAt, setRestoredAt] = useState<number | null>(null);
@@ -21,6 +22,7 @@ export function useFormDraft<T>({ storageKey, value, onRestore, onReset, enabled
   const dirty = useRef(false);
   dirty.current = enabled && !!storageKey && activeKey.current === storageKey && !cleared.current && !resetting.current && serialized !== baseline.current;
   const saveNow = (next = latest.current, previousHtml?: string, paidJobId?: string) => {
+    if (timerRef.current) { clearTimeout(timerRef.current); timerRef.current = null; }
     if (!storageKey || !enabled) return false;
     cleared.current = false;
     if (previousHtml !== undefined) versions.current = rememberVersion(versions.current, previousHtml);
@@ -49,6 +51,7 @@ export function useFormDraft<T>({ storageKey, value, onRestore, onReset, enabled
     if (!enabled || !storageKey || cleared.current || serialized === baseline.current) return;
     setStatus("Saving…");
     const timer = setTimeout(() => saveNow(), DRAFT_DEBOUNCE);
+    timerRef.current = timer;
     return () => clearTimeout(timer);
     // saveNow always reads the latest snapshot, not a stale debounce closure.
   }, [serialized, storageKey, enabled, revision]);
@@ -61,6 +64,7 @@ export function useFormDraft<T>({ storageKey, value, onRestore, onReset, enabled
     if (activeKey.current && dirty.current && !cleared.current) writeDraft(activeKey.current, { timestamp: Date.now(), value: latest.current, versions: versions.current, checkoutJobId: checkoutJobId.current });
   }, []);
   const clear = () => {
+    if (timerRef.current) { clearTimeout(timerRef.current); timerRef.current = null; }
     if (storageKey) removeDraft(storageKey);
     cleared.current = true; dirty.current = false; versions.current = []; checkoutJobId.current = undefined;
     baseline.current = JSON.stringify(latest.current); setRestoredAt(null); setStatus("All changes saved");
