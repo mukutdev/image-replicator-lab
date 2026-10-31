@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-10-31 (upload & AI feedback)
+- Uploads (resume, logo) use XHR with real progress %, file name, cancel, and Processing → Uploaded states; resume box supports drag-and-drop; type/size validated before upload.
+- AI actions (Generate, rewrite pills) show a branded loader easing to 90% with rotating step messages; filled fields flash on success.
+- Signup requires Full name (saved to the profile after email confirmation); Apply dialog asks for a missing name and offers phone + "Share my phone number".
+- Toasts stay 4s and are dismissible; relative times show the full date on hover. No database changes.
+
 ## 2026-10-31 (employer applicants)
 - New Applicants page (/employer/applicants) on the employer_applicants RPC: status tabs with counts, job filter, name/email search.
 - Wide applicant panel: details, status buttons (confirm before Interview/Hired/Not a fit emails), inline resume (PDF viewer, DOCX via mammoth + DOMPurify), Prev/Next with arrow keys; opening a New application marks it Reviewed.
