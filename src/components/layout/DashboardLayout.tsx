@@ -4,7 +4,7 @@ import { PageTransition } from "@/components/motion/Motion";
 import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { unreadNotificationCount } from "@/mocks";
+import { Button } from "@/components/ui/button";
 
 export interface DashboardNavItem {
   to: NonNullable<LinkProps["to"]>;
@@ -12,6 +12,7 @@ export interface DashboardNavItem {
   icon: LucideIcon;
   /** Small count pill next to the label (hidden when 0/undefined). */
   badge?: number;
+  soon?: boolean;
 }
 
 interface DashboardLayoutProps {
@@ -23,6 +24,8 @@ interface DashboardLayoutProps {
   notice?: ReactNode;
   onSignOut?: (() => void) | undefined;
   signingOut?: boolean | undefined;
+  notificationCount?: number;
+  notificationTo?: NonNullable<LinkProps["to"]>;
   children: ReactNode;
 }
 
@@ -43,6 +46,8 @@ export function DashboardLayout({
   notice,
   onSignOut,
   signingOut,
+  notificationCount = 0,
+  notificationTo,
   children,
 }: DashboardLayoutProps) {
   return (
@@ -69,7 +74,7 @@ export function DashboardLayout({
             <Link
               key={item.to}
               to={item.to}
-              className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-sidebar-foreground/75 transition-colors hover:bg-sidebar-foreground/10 hover:text-sidebar-foreground"
+              className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors hover:bg-sidebar-foreground/10 ${item.soon ? "text-sidebar-foreground/45" : "text-sidebar-foreground/75 hover:text-sidebar-foreground"}`}
               activeProps={{
                 className: "bg-sidebar-foreground/10 text-sidebar-foreground font-semibold",
               }}
@@ -77,6 +82,7 @@ export function DashboardLayout({
             >
               <item.icon className="size-5" aria-hidden />
               <span className="flex-1 truncate">{item.label}</span>
+              {item.soon ? <span className="rounded bg-sidebar-foreground/10 px-1.5 py-0.5 text-[10px]">Soon</span> : null}
               {item.badge ? (
                 <span className="nums rounded-full bg-primary px-1.5 py-0.5 text-[10px] font-semibold text-primary-foreground">{item.badge}</span>
               ) : null}
@@ -95,18 +101,20 @@ export function DashboardLayout({
             <p className="hidden truncate text-sm text-muted-foreground lg:block">{title}</p>
           </div>
           <div className="flex items-center gap-3">
-            <button
-              type="button"
+            <Button
+              variant="ghost" size="icon" asChild={!!notificationTo}
               aria-label="Notifications"
               className="relative rounded-lg p-2 text-muted-foreground hover:bg-muted hover:text-ink"
             >
+              {notificationTo ? <Link to={notificationTo} aria-label="Notifications"><Bell className="size-5" aria-hidden />{notificationCount > 0 ? <span className="nums absolute -right-0.5 -top-0.5 flex size-4 items-center justify-center rounded-full bg-primary text-[10px] font-semibold text-primary-foreground">{notificationCount}</span> : null}</Link> : <>
               <Bell className="size-5" aria-hidden />
-              {unreadNotificationCount > 0 ? (
+              {notificationCount > 0 ? (
                 <span className="nums absolute -right-0.5 -top-0.5 flex size-4 items-center justify-center rounded-full bg-primary text-[10px] font-semibold text-primary-foreground">
-                  {unreadNotificationCount}
+                  {notificationCount}
                 </span>
               ) : null}
-            </button>
+              </>}
+            </Button>
             <div className="flex items-center gap-2">
               <Avatar className="size-9">
                 <AvatarFallback className="bg-ink text-xs font-semibold text-ink-foreground">
@@ -158,6 +166,7 @@ export function DashboardLayout({
               ) : null}
             </span>
             {item.label}
+            {item.soon ? <span className="text-[10px] text-muted-foreground">Soon</span> : null}
           </Link>
         ))}
       </nav>
