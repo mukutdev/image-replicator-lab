@@ -43,14 +43,23 @@ export function PostingCheckout({ hasSalary, freeBlocked, onSubmit, onDone, onBa
     : mp?.price ?? null;
   const ready = price != null && !(method === "free" && freeNoSalary);
 
+  const livePaid = method === "standard" || method === "featured";
   const [paying, setPaying] = useState(false);
   const pay = async () => {
     if (paying) return;
     setPaying(true);
     try {
       const r = await onSubmit({ postType: postTypeFor(method), hideSalary: canHideSalary(tier) && hideSalary });
-      if (r) setDone(r);
-    } finally {
+      if (!r) return;
+      if (r.jobId) {
+        // Paid post saved as draft → open Stripe checkout.
+        const url = await startCheckout(r.jobId, method as PaidProduct, window.location.origin);
+        window.location.assign(url);
+        return; // keep the spinner while the browser navigates away
+      }
+      if (r.done) setDone(r.done);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Payment couldn't be started. Please try again.");
       setPaying(false);
     }
   };
