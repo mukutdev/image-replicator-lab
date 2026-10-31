@@ -57,8 +57,8 @@ export async function requireRole(role: AppRole, href: string, client?: QueryCli
   return { session: info };
 }
 
-export async function requireSignedIn(href: string) {
-  const info = await getSessionInfo();
+export async function requireSignedIn(href: string, client?: QueryClient) {
+  const info = client ? await client.fetchQuery({ queryKey: sessionQueryKey, queryFn: getSessionInfo, staleTime: 0 }) : await getSessionInfo();
   if (!info) throw redirect({ to: "/login", search: { redirect: href } });
   return { session: info };
 }

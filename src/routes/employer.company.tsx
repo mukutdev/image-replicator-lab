@@ -83,7 +83,7 @@ function CompanyPage() {
   };
 
   const logoEl = logo ? (
-    <img src={logo} alt="Company logo" className="size-full object-cover" />
+    <img src={logo} alt="Company logo" loading="lazy" decoding="async" width={80} height={80} className="size-full object-cover" />
   ) : (
     <span className="text-lg font-bold text-primary-foreground">{c.name.split(" ").map((w) => w[0]).slice(0, 2).join("")}</span>
   );
