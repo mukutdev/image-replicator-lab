@@ -438,6 +438,31 @@ export type Database = {
         Args: { _key: string; _purpose: string }
         Returns: boolean
       }
+      employer_applicants: {
+        Args: {
+          _job_id?: string
+          _status?: Database["public"]["Enums"]["application_status"]
+        }
+        Returns: {
+          application_id: string
+          applied_at: string
+          candidate_email: string
+          candidate_id: string
+          candidate_name: string
+          candidate_phone: string
+          city: string
+          headline: string
+          job_id: string
+          job_slug: string
+          job_status: Database["public"]["Enums"]["job_status"]
+          job_title: string
+          note: string
+          resume_path: string
+          state: string
+          status: Database["public"]["Enums"]["application_status"]
+          updated_at: string
+        }[]
+      }
       expire_jobs: { Args: never; Returns: number }
       set_my_role: {
         Args: { _role: Database["public"]["Enums"]["app_role"] }
