@@ -11,6 +11,7 @@ import type { JobStatus } from "@/lib/db/types";
 import { JOB_STATUS_LABEL } from "@/lib/employer-jobs";
 import { money, postProduct } from "@/config/plans";
 import { pageHead } from "@/lib/seo";
+import { REJECTION_REASONS } from "@/lib/job-review";
 
 /** "Paid · Featured $149" / "Paid · Standard $89" / "Free" for the review queue. */
 function PostBadge({ j }: { j: { post_type: string; paid_at: string | null } }) {
@@ -89,6 +90,7 @@ function Page() {
             <>
               <Button size="sm" className="h-7" loading={approving === j.id} loadingText="Approving…" onClick={() => approve(j)}>Approve</Button>
               <Button size="sm" variant="outline" className="h-7" onClick={() => setAct({ kind: "reject", job: j })}>Reject</Button>
+              <Button size="sm" variant="ghost" className="h-7 text-destructive" onClick={() => setAct({ kind: "close", job: j })}>Close permanently</Button>
             </>
           )}
         />
@@ -123,20 +125,20 @@ function Page() {
       <ConfirmDialog
         open={act?.kind === "reject"} onOpenChange={(o) => !o && setAct(null)}
         title={`Reject “${act?.job.title}”?`} description="The employer sees this reason and can edit and resubmit."
-        reason="Reason for the employer" reasonRequired confirmLabel="Reject" loadingText="Rejecting…" destructive
-        onConfirm={async (r) => { try { await rejectJob(act!.job.id, r); toast.success("Job rejected. The employer can see your reason."); await refresh(); } catch (e) { err(e); throw e; } }}
+        reason="Reason for the employer" reasonRequired reasonOptions={REJECTION_REASONS} confirmLabel="Reject" loadingText="Rejecting…" destructive
+        onConfirm={async (r) => { if (!act) return; try { await rejectJob(act.job.id, r); toast.success("Job rejected. The employer can see your reason."); await refresh(); } catch (e) { err(e); throw e; } }}
       />
       <ConfirmDialog
         open={act?.kind === "close"} onOpenChange={(o) => !o && setAct(null)}
-        title={`Close “${act?.job.title}”?`} description="It stops showing on the site. Applicants can still see their application."
-        reason="Reason (optional)" confirmLabel="Close job" loadingText="Closing…"
-        onConfirm={async (r) => { try { await closeJob(act!.job.id, r); toast.success("Job closed."); await refresh(); } catch (e) { err(e); throw e; } }}
+        title={`Close “${act?.job.title}” permanently?`} description="This removes the listing from the site. Applicants keep their application history."
+        reason="Reason (optional)" confirmLabel="Close permanently" loadingText="Closing…" destructive
+        onConfirm={async (r) => { if (!act) return; try { await closeJob(act.job.id, r); toast.success("Job closed."); await refresh(); } catch (e) { err(e); throw e; } }}
       />
       <ConfirmDialog
         open={act?.kind === "delete"} onOpenChange={(o) => !o && setAct(null)}
         title="Delete this job? This can't be undone." description={act && appCount(act.job) > 0 ? "This job has applications. Closing it is usually better." : "Applicants will no longer see it."}
         confirmLabel="Delete" loadingText="Deleting…" destructive
-        onConfirm={async () => { try { await deleteJobAsAdmin(act!.job.id); toast.success("Job deleted."); await refresh(); } catch (e) { err(e); throw e; } }}
+        onConfirm={async () => { if (!act) return; try { await deleteJobAsAdmin(act.job.id); toast.success("Job deleted."); await refresh(); } catch (e) { err(e); throw e; } }}
       />
     </div>
   );

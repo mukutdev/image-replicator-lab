@@ -117,7 +117,7 @@ export const jobSchema = jobBase.refine((v) => v.salary_min == null || v.salary_
 
 /** Full job (any status the caller may see) for editing. */
 export async function getJobById(id: string) {
-  return unwrap(await supabase.from("jobs").select(`${DETAIL_COLS}, rejection_reason`).eq("id", id).maybeSingle());
+  return unwrap(await supabase.from("jobs").select(`${DETAIL_COLS}, rejection_reason, paid_at`).eq("id", id).maybeSingle());
 }
 
 /** Dashboard counts, counted by the database (no row cap). */

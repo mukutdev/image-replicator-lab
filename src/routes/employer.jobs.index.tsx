@@ -23,8 +23,8 @@ import { listEmployerApplicants } from "@/lib/db/applications";
 import { DbFriendlyError, friendlyError, JOB_HAS_APPLICANTS } from "@/lib/db/errors";
 import { PAGE_SIZE, type JobStatus } from "@/lib/db/types";
 import { EMPLOYMENT, JOB_STATUS_LABEL, labelOf } from "@/lib/employer-jobs";
-import { confirmPayment, listPayments, PAYMENT_CANCELED, PAYMENT_SUCCESS, startCheckout, type PaidProduct } from "@/lib/payments";
-import { clearPaidPostDraft, readDraft } from "@/lib/form-drafts";
+import { startCheckout, type PaidProduct } from "@/lib/payments";
+import { RejectionNotice } from "@/components/employer/RejectionNotice";
 
 export const Route = createFileRoute("/employer/jobs/")({
   head: () => pageHead("Your jobs", "Manage your job posts and applicants."),
@@ -47,7 +47,7 @@ const statusClass: Record<JobStatus, string> = {
 };
 
 function StatusTag({ s }: { s: JobStatus }) {
-  return <span className={cn("inline-flex whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold", statusClass[s])}>{JOB_STATUS_LABEL[s]}</span>;
+  return <span className={cn("inline-flex whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold", statusClass[s])}>{s === "rejected" ? "Needs changes" : JOB_STATUS_LABEL[s]}</span>;
 }
 
 type Job = Awaited<ReturnType<typeof listCompanyJobs>>["rows"][number];
@@ -55,7 +55,7 @@ const appCount = (j: Job) => (j.applications as unknown as { count: number }[] |
 const DAY = 86_400_000;
 
 function EmployerJobs() {
-  const { company, session } = Route.useRouteContext();
+  const { company } = Route.useRouteContext();
   const qc = useQueryClient();
   const navigate = useNavigate();
   const search = Route.useSearch();
@@ -83,32 +83,17 @@ function EmployerJobs() {
     }
   };
 
-  // Return from Stripe checkout: confirm the payment or offer to pay again.
+  // Keep existing Stripe return URLs working; result pages own confirmation.
   const handledReturn = useRef(false);
   useEffect(() => {
     if (handledReturn.current || !search.payment) return;
     handledReturn.current = true;
-    const clear = () => void navigate({ to: "/employer/jobs", search: {}, replace: true });
-    if (search.payment === "success" && search.session_id) {
-      confirmPayment(search.session_id)
-        .then(async () => {
-          const draft = readDraft(`ja:draft:post-job:${session.userId}`);
-          const draftJobId = draft?.checkoutJobId;
-          if (search.job) clearPaidPostDraft(session.userId, search.job);
-          else if (draftJobId) {
-            const payments = await listPayments().catch(() => []);
-            if (payments.some((p) => p.job_id === draftJobId && p.status === "paid")) clearPaidPostDraft(session.userId, draftJobId);
-          }
-          toast.success(PAYMENT_SUCCESS); void refresh();
-        })
-        .catch((e) => toast.message(e instanceof Error ? e.message : "We're still confirming your payment."))
-        .finally(clear);
+    if (search.payment === "success") {
+      void navigate({ to: "/employer/payment/success", search: { ...(search.session_id ? { session_id: search.session_id } : {}), ...(search.job ? { job: search.job } : {}) }, replace: true });
     } else if (search.payment === "canceled") {
-      const jobId = search.job;
-      toast.message(PAYMENT_CANCELED, jobId ? { action: { label: "Pay now", onClick: () => void payForJob(jobId) } } : undefined);
-      clear();
+      void navigate({ to: "/employer/payment/canceled", search: search.job ? { job: search.job } : {}, replace: true });
     } else {
-      clear();
+      void navigate({ to: "/employer/jobs", search: {}, replace: true });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [search.payment]);
@@ -205,7 +190,7 @@ function EmployerJobs() {
         {j.is_demo ? <SampleTag /> : null}
       </p>
       <p className="text-xs text-muted-foreground">{j.city}, {j.state} · {labelOf(EMPLOYMENT, j.employment_type)} · Created {fmtDate(new Date(j.created_at))}</p>
-      {j.status === "rejected" && j.rejection_reason ? <p className="mt-1 text-xs text-destructive">Reason: {j.rejection_reason}</p> : null}
+      {j.status === "rejected" ? <div className="mt-2"><RejectionNotice reason={j.rejection_reason} paid={!!j.paid_at} onEdit={() => setEdit(j)} /></div> : null}
       {unpaidPaidDraft(j) ? (
         <p className="mt-2 flex flex-wrap items-center gap-2">
           <Button size="sm" loading={payingId === j.id} loadingText="Opening secure checkout…" onClick={() => void payForJob(j.id)}>

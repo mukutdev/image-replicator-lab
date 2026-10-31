@@ -69,6 +69,8 @@ import { Route as JobsSlugRouteImport } from './routes/jobs.$slug'
 import { Route as CandidateInterviewJobIdRouteImport } from './routes/candidate.interview.$jobId'
 import { Route as EmployerJobsIndexRouteImport } from './routes/employer.jobs.index'
 import { Route as EmployerJobsNewRouteImport } from './routes/employer.jobs.new'
+import { Route as EmployerPaymentCanceledRouteImport } from './routes/employer.payment.canceled'
+import { Route as EmployerPaymentSuccessRouteImport } from './routes/employer.payment.success'
 import { Route as EmployerPrescreeningJobIdRouteImport } from './routes/employer.prescreening.$jobId'
 import { Route as EmployerReceiptInvoiceIdRouteImport } from './routes/employer.receipt.$invoiceId'
 import { Route as JobsLocationSlugRouteImport } from './routes/jobs.location.$slug'
@@ -375,6 +377,16 @@ const EmployerJobsNewRoute = EmployerJobsNewRouteImport.update({
   path: '/jobs/new',
   getParentRoute: () => EmployerRoute,
 } as any)
+const EmployerPaymentCanceledRoute = EmployerPaymentCanceledRouteImport.update({
+  id: '/payment/canceled',
+  path: '/payment/canceled',
+  getParentRoute: () => EmployerRoute,
+} as any)
+const EmployerPaymentSuccessRoute = EmployerPaymentSuccessRouteImport.update({
+  id: '/payment/success',
+  path: '/payment/success',
+  getParentRoute: () => EmployerRoute,
+} as any)
 const EmployerPrescreeningJobIdRoute =
   EmployerPrescreeningJobIdRouteImport.update({
     id: '/prescreening/$jobId',
@@ -463,6 +475,8 @@ export interface FileRoutesByFullPath {
   '/jobs/': typeof JobsIndexRoute
   '/candidate/interview/$jobId': typeof CandidateInterviewJobIdRoute
   '/employer/jobs/new': typeof EmployerJobsNewRoute
+  '/employer/payment/canceled': typeof EmployerPaymentCanceledRoute
+  '/employer/payment/success': typeof EmployerPaymentSuccessRoute
   '/employer/prescreening/$jobId': typeof EmployerPrescreeningJobIdRoute
   '/employer/receipt/$invoiceId': typeof EmployerReceiptInvoiceIdRoute
   '/jobs/location/$slug': typeof JobsLocationSlugRoute
@@ -526,6 +540,8 @@ export interface FileRoutesByTo {
   '/jobs': typeof JobsIndexRoute
   '/candidate/interview/$jobId': typeof CandidateInterviewJobIdRoute
   '/employer/jobs/new': typeof EmployerJobsNewRoute
+  '/employer/payment/canceled': typeof EmployerPaymentCanceledRoute
+  '/employer/payment/success': typeof EmployerPaymentSuccessRoute
   '/employer/prescreening/$jobId': typeof EmployerPrescreeningJobIdRoute
   '/employer/receipt/$invoiceId': typeof EmployerReceiptInvoiceIdRoute
   '/jobs/location/$slug': typeof JobsLocationSlugRoute
@@ -594,6 +610,8 @@ export interface FileRoutesById {
   '/jobs/': typeof JobsIndexRoute
   '/candidate/interview/$jobId': typeof CandidateInterviewJobIdRoute
   '/employer/jobs/new': typeof EmployerJobsNewRoute
+  '/employer/payment/canceled': typeof EmployerPaymentCanceledRoute
+  '/employer/payment/success': typeof EmployerPaymentSuccessRoute
   '/employer/prescreening/$jobId': typeof EmployerPrescreeningJobIdRoute
   '/employer/receipt/$invoiceId': typeof EmployerReceiptInvoiceIdRoute
   '/jobs/location/$slug': typeof JobsLocationSlugRoute
@@ -663,6 +681,8 @@ export interface FileRouteTypes {
     | '/jobs/'
     | '/candidate/interview/$jobId'
     | '/employer/jobs/new'
+    | '/employer/payment/canceled'
+    | '/employer/payment/success'
     | '/employer/prescreening/$jobId'
     | '/employer/receipt/$invoiceId'
     | '/jobs/location/$slug'
@@ -726,6 +746,8 @@ export interface FileRouteTypes {
     | '/jobs'
     | '/candidate/interview/$jobId'
     | '/employer/jobs/new'
+    | '/employer/payment/canceled'
+    | '/employer/payment/success'
     | '/employer/prescreening/$jobId'
     | '/employer/receipt/$invoiceId'
     | '/jobs/location/$slug'
@@ -793,6 +815,8 @@ export interface FileRouteTypes {
     | '/jobs/'
     | '/candidate/interview/$jobId'
     | '/employer/jobs/new'
+    | '/employer/payment/canceled'
+    | '/employer/payment/success'
     | '/employer/prescreening/$jobId'
     | '/employer/receipt/$invoiceId'
     | '/jobs/location/$slug'
@@ -1242,6 +1266,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EmployerJobsNewRouteImport
       parentRoute: typeof EmployerRoute
     }
+    '/employer/payment/canceled': {
+      id: '/employer/payment/canceled'
+      path: '/payment/canceled'
+      fullPath: '/employer/payment/canceled'
+      preLoaderRoute: typeof EmployerPaymentCanceledRouteImport
+      parentRoute: typeof EmployerRoute
+    }
+    '/employer/payment/success': {
+      id: '/employer/payment/success'
+      path: '/payment/success'
+      fullPath: '/employer/payment/success'
+      preLoaderRoute: typeof EmployerPaymentSuccessRouteImport
+      parentRoute: typeof EmployerRoute
+    }
     '/employer/prescreening/$jobId': {
       id: '/employer/prescreening/$jobId'
       path: '/prescreening/$jobId'
@@ -1370,6 +1408,8 @@ interface EmployerRouteChildren {
   EmployerTeamRoute: typeof EmployerTeamRoute
   EmployerIndexRoute: typeof EmployerIndexRoute
   EmployerJobsNewRoute: typeof EmployerJobsNewRoute
+  EmployerPaymentCanceledRoute: typeof EmployerPaymentCanceledRoute
+  EmployerPaymentSuccessRoute: typeof EmployerPaymentSuccessRoute
   EmployerPrescreeningJobIdRoute: typeof EmployerPrescreeningJobIdRoute
   EmployerReceiptInvoiceIdRoute: typeof EmployerReceiptInvoiceIdRoute
   EmployerJobsIndexRoute: typeof EmployerJobsIndexRoute
@@ -1387,6 +1427,8 @@ const EmployerRouteChildren: EmployerRouteChildren = {
   EmployerTeamRoute: EmployerTeamRoute,
   EmployerIndexRoute: EmployerIndexRoute,
   EmployerJobsNewRoute: EmployerJobsNewRoute,
+  EmployerPaymentCanceledRoute: EmployerPaymentCanceledRoute,
+  EmployerPaymentSuccessRoute: EmployerPaymentSuccessRoute,
   EmployerPrescreeningJobIdRoute: EmployerPrescreeningJobIdRoute,
   EmployerReceiptInvoiceIdRoute: EmployerReceiptInvoiceIdRoute,
   EmployerJobsIndexRoute: EmployerJobsIndexRoute,

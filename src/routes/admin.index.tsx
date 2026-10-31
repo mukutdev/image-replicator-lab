@@ -16,6 +16,7 @@ import { useSessionInfo } from "@/lib/auth";
 import { categoryName } from "@/config/categories";
 import { pageHead } from "@/lib/seo";
 import { cn } from "@/lib/utils";
+import { REJECTION_REASONS } from "@/lib/job-review";
 
 export const Route = createFileRoute("/admin/")({
   head: () => pageHead("Admin overview", "Platform health for JobsAnytime: jobs, applications and members."),
@@ -239,8 +240,8 @@ function Overview() {
       <ConfirmDialog
         open={!!rejecting} onOpenChange={(o) => !o && setRejecting(null)}
         title={`Reject “${rejecting?.title}”?`} description="The employer sees this reason and can edit and resubmit."
-        reason="Reason for the employer" reasonRequired confirmLabel="Reject" loadingText="Rejecting…" destructive
-        onConfirm={async (r) => { try { await rejectJob(rejecting!.id, r); toast.success("Job rejected. The employer can see your reason."); await refresh(); } catch (e) { err(e); throw e; } }}
+        reason="Reason for the employer" reasonRequired reasonOptions={REJECTION_REASONS} confirmLabel="Reject" loadingText="Rejecting…" destructive
+        onConfirm={async (r) => { if (!rejecting) return; try { await rejectJob(rejecting.id, r); toast.success("Job rejected. The employer can see your reason."); await refresh(); } catch (e) { err(e); throw e; } }}
       />
     </div>
   );
