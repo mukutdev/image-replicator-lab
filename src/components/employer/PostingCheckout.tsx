@@ -132,7 +132,7 @@ export function PostingCheckout({ hasSalary, freeBlocked, onSubmit, onDone, onBa
               : method === "plan" && mp ? mp.name
               : `${pr.posts[tier].name} · 30 days`} />
             <Row k="Price" v={method === "plan" && mp ? `${money(price ?? 0)} / month` : price ? money(price) : "Included"} />
-            <div className="border-t border-border pt-2"><Row k="Total today" v={money(0)} bold /></div>
+            <div className="border-t border-border pt-2"><Row k="Total today" v={livePaid ? money(price ?? 0) : money(0)} bold /></div>
           </dl>
           <label htmlFor="hide-salary" className={cn("mt-3 flex items-start gap-2 text-sm", canHideSalary(tier) ? "text-ink" : "text-muted-foreground")}>
             <Checkbox id="hide-salary" checked={hideSalary} disabled={!canHideSalary(tier)} onCheckedChange={(v) => setHideSalary(v === true)} className="mt-0.5" />
@@ -142,10 +142,11 @@ export function PostingCheckout({ hasSalary, freeBlocked, onSubmit, onDone, onBa
             <Checkbox id="agree" checked={agree} onCheckedChange={(v) => setAgree(v === true)} className="mt-0.5" />
             I agree to the terms
           </label>
-          <Button size="lg" className="mt-4 w-full" disabled={!agree} loading={paying} loadingText="Saving…" onClick={() => void pay()}>
-            {method === "free" && !freeBlocked ? "Submit for review" : <><CreditCard className="size-4" />Save as draft</>}
+          <Button size="lg" className="mt-4 w-full" disabled={!agree} loading={paying} loadingText={livePaid ? "Opening secure checkout…" : "Saving…"} onClick={() => void pay()}>
+            {method === "free" && !freeBlocked ? "Submit for review" : livePaid ? <><CreditCard className="size-4" />Continue to secure payment</> : <><CreditCard className="size-4" />Save as draft</>}
           </Button>
-          {method !== "free" ? <p className="mt-2 text-center text-xs text-muted-foreground">{PAID_DRAFT}. No card is charged.</p> : null}
+          {livePaid && PAYMENTS_TEST_MODE ? <p className="mt-2 rounded-lg bg-muted px-3 py-2 text-center text-xs text-muted-foreground">{TEST_MODE_NOTICE}</p> : null}
+          {method === "credit" || method === "plan" ? <p className="mt-2 text-center text-xs text-muted-foreground">{PAID_DRAFT}. No card is charged.</p> : null}
         </div>
       ) : null}
       <Button variant="ghost" onClick={onBack}>Back to preview</Button>
