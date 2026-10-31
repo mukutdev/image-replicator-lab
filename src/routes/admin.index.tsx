@@ -11,7 +11,8 @@ import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/admin/AdminKit";
 import { SampleDataCard } from "@/components/admin/OverviewCards";
-import { approveJob, dashboardStats, rejectJob, type DashboardStats } from "@/lib/db/admin";
+import { approveJob, dashboardStats, rejectJob, searchJobsForAdmin, type DashboardStats } from "@/lib/db/admin";
+import { PostBadge } from "@/components/admin/PostBadge";
 import { useSessionInfo } from "@/lib/auth";
 import { categoryName } from "@/config/categories";
 import { pageHead } from "@/lib/seo";
@@ -85,6 +86,7 @@ function Stat({ label, value, hint, icon: Icon, warn, index = 0 }: { label: stri
 }
 
 function Overview() {
+  const reviewJobs = useQuery({ queryKey: ["admin", "jobs", "queue"], queryFn: () => searchJobsForAdmin({ status: "pending_approval" }) });
   const qc = useQueryClient();
   const session = useSessionInfo();
   const [includeSample, setIncludeSample] = useState(true);
@@ -175,7 +177,7 @@ function Overview() {
                 <li key={j.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5">
                   <div className="min-w-0">
                     <p className="truncate text-sm font-medium text-ink">{j.title}</p>
-                    <p className="text-xs text-muted-foreground">{j.company ?? "—"} · <span className="capitalize">{j.post_type}</span> · {timeAgo(j.submitted_at)}</p>
+                    <p className="text-xs text-muted-foreground">{j.company ?? "—"} · {(() => { const full = reviewJobs.data?.rows.find((row) => row.id === j.id); return full ? <PostBadge job={full} /> : <span className="capitalize">{j.post_type}</span>; })()} · {timeAgo(j.submitted_at)}</p>
                   </div>
                   <div className="flex gap-1.5">
                     <Button size="sm" className="h-7" disabled={approving === j.id} onClick={() => approve(j.id, j.title)}>{approving === j.id ? "Approving…" : "Approve"}</Button>
