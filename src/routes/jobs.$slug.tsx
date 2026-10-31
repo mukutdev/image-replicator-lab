@@ -7,7 +7,7 @@ import { createFileRoute, Link, notFound, useLocation, useNavigate } from "@tans
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { ArrowRight, Bell, Briefcase, Check, ChevronRight, Clock, Lock, MapPin, Share2 } from "lucide-react";
 import { ApplyDialog } from "@/components/jobsanytime/ApplyDialog";
-import { DbCompanyLogo, PublicJobCard } from "@/components/jobsanytime/PublicJobCard";
+import { DbCompanyLogo, FeaturedBadge, PublicJobCard } from "@/components/jobsanytime/PublicJobCard";
 import { SampleTag } from "@/components/jobsanytime/SampleTag";
 import { Button } from "@/components/ui/button";
 import { getPublicJobBySlug, listPublicJobs } from "@/lib/db/jobs";
@@ -109,6 +109,7 @@ function JobDetail() {
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 {company ? <Link to="/companies/$slug" params={{ slug: company.slug }} className="font-medium text-muted-foreground hover:text-primary">{company.name}</Link> : null}
+                {job.post_type === "featured" ? <FeaturedBadge /> : null}
                 {job.is_demo ? <SampleTag /> : null}
               </div>
               <h1 className="mt-1 text-2xl font-bold leading-tight text-ink sm:text-[2rem]">{job.title}</h1>
