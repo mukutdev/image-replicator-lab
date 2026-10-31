@@ -161,12 +161,3 @@ export function ApplyDialog({ open, onOpenChange, jobId, jobTitle, company, onAp
   );
 }
 
-function ResumeInput({ label, busy, onFile, primary }: { label: string; busy: boolean; onFile: (f: File | undefined) => void; primary?: boolean }) {
-  return (
-    <label className={`inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium ${primary ? "bg-primary text-primary-foreground" : "text-primary hover:bg-primary/5"} ${busy ? "pointer-events-none opacity-60" : ""}`}>
-      <Upload className="size-4" />{busy ? "Uploading…" : label}
-      <input type="file" className="sr-only" accept="application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" disabled={busy}
-        onChange={(e) => { onFile(e.target.files?.[0]); e.target.value = ""; }} />
-    </label>
-  );
-}

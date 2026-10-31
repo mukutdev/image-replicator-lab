@@ -194,8 +194,8 @@ function NewJob() {
               <Textarea id="describe" rows={8} maxLength={3000} value={prompt} disabled={loading} onChange={(e) => { setPrompt(e.target.value); setGenError(""); }} className="text-base"
                 placeholder="e.g. Need a friendly salesperson for our Lakewood furniture showroom, full time, Sundays required, around $50–60k plus commission…" />
               {loading ? (
-                <div className="absolute inset-0 space-y-3 rounded-md bg-surface/90 p-4" aria-live="polite" aria-label="Writing your job post">
-                  {[60, 100, 90, 75, 85, 50].map((w, i) => <div key={i} className="h-3 animate-pulse rounded bg-muted" style={{ width: `${w}%` }} />)}
+                <div className="absolute inset-0 flex items-center justify-center rounded-md bg-surface/90 p-4">
+                  <AiProgress active={loading} steps={AI_GENERATE_STEPS} className="w-full max-w-md" />
                 </div>
               ) : null}
               </div>
