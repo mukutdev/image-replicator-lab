@@ -132,3 +132,4 @@ P-SHARE-EMP,Employer,Share own active job to WhatsApp,/employer/jobs,Functional,
 P-MOTION,Design system,Site-wide motion (page fade-up, card stagger + lift, button press, shimmer skeletons, animated success check, dialog scale, sliding phone menu, sticky phone Apply bar),All pages,Functional,2026-10-30,framer-motion; respects reduce motion
 P-NAV-CACHE,Shared components,Instant navigation and safe caching,All pages,Functional,2026-10-31,"3px green progress; idle/intent code warm-up; 60s fresh/10m cache; public-only 30m persistence; related mutation refresh"
 P-FONT-PERF,Design system,Font and image loading,All pages,Functional,2026-10-31,Self-hosted Figtree preload with swap; below-fold logos lazy with dimensions
+P-SAMPLE-ORDER,Public site,Sample badges and real-first ordering,/ + /jobs + job detail,Functional,2026-10-31,Real jobs first before pagination; location top-ups preserved; disabled sample application button

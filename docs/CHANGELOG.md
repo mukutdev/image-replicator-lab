@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-10-31 (sample listings)
+- Real jobs precede samples in public lists and Home, including location top-ups.
+- Small grey Sample badges; disabled "Sample listing – applications closed" button on sample details.
+- Updated public cache version so old ordering is not restored. No database changes.
+
 ## 2026-10-31 (navigation speed)
 - Immediate 3px green progress bar; route-shaped skeletons; nonblocking 150ms page fade.
 - Idle and hover/touch code preloading; job-detail and Home jobs-list prefetch.

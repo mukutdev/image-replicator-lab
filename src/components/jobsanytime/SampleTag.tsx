@@ -7,7 +7,7 @@ export function SampleTag({ isDemo = true, className }: { isDemo?: boolean | nul
     <span
       title="Sample content from JobsAnytime"
       className={cn(
-        "inline-flex items-center rounded-full border border-border bg-muted px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground",
+        "inline-flex shrink-0 items-center rounded-full border border-border bg-muted px-2 py-0.5 text-[11px] font-semibold text-muted-foreground",
         className,
       )}
     >

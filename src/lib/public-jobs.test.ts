@@ -1,7 +1,21 @@
 import { describe, expect, it } from "vitest";
-import { formatSalary, salaryVisible } from "./public-jobs";
+import { formatSalary, salaryVisible, homeJobOrder, realJobsFirst } from "./public-jobs";
 
 const base = { salary_min: 48000, salary_max: 60000, salary_period: "year" as const, hide_salary: false, post_type: "standard" as const };
+
+describe("sample ordering", () => {
+  it("places real jobs before sample jobs in public lists", () => {
+    expect([{ id: "sample", is_demo: true }, { id: "real", is_demo: false }].sort(realJobsFirst).map(j => j.id)).toEqual(["real", "sample"]);
+  });
+  it("places real jobs before featured samples on Home, retaining featured priority within each group", () => {
+    const jobs = [
+      { id: "sample-featured", is_demo: true, post_type: "featured" },
+      { id: "real-standard", is_demo: false, post_type: "standard" },
+      { id: "real-featured", is_demo: false, post_type: "featured" },
+    ];
+    expect(jobs.sort(homeJobOrder).map(j => j.id)).toEqual(["real-featured", "real-standard", "sample-featured"]);
+  });
+});
 
 describe("salary visibility", () => {
   it("hides salary on a paid post that asked to hide it", () => {
