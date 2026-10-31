@@ -94,7 +94,7 @@ export function PostingCheckout({ hasSalary, freeBlocked, onSubmit, onDone, onBa
           <Button variant="outline" key={o.id} type="button" role="radio" aria-checked={method === o.id} onClick={() => { setMethod(o.id); setAgree(false); if (o.id === "free") setHideSalary(false); }}
             className={cn("h-auto items-start justify-start gap-3 whitespace-normal rounded-lg border bg-surface p-4 text-left", method === o.id ? "border-primary ring-2 ring-primary/30" : "border-border")}>
             <o.icon className="mt-0.5 size-5 shrink-0 text-primary" />
-            <span><span className="block font-semibold text-ink">{o.title}</span><span className="nums block text-sm text-muted-foreground">{o.text}</span>{o.id !== "free" ? <span className="mt-2 inline-block rounded bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">Coming soon</span> : null}</span>
+            <span><span className="block font-semibold text-ink">{o.title}</span><span className="nums block text-sm text-muted-foreground">{o.text}</span>{o.id === "credit" || o.id === "plan" ? <span className="mt-2 inline-block rounded bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">Coming soon</span> : null}</span>
           </Button>
         ))}
       </div>
