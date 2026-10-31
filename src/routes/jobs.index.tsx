@@ -228,7 +228,7 @@ function JobsPage() {
                 type="button"
                 disabled={current === 1}
                 onClick={() => setPage(current - 1)}
-                className="flex size-10 items-center justify-center rounded-lg border border-border bg-surface text-ink disabled:opacity-40"
+                className="flex size-11 items-center justify-center rounded-lg border border-border bg-surface text-ink disabled:opacity-40"
                 aria-label="Previous page"
               >
                 <ChevronLeft className="size-4" />
@@ -251,7 +251,7 @@ function JobsPage() {
                 type="button"
                 disabled={current === pages}
                 onClick={() => setPage(current + 1)}
-                className="flex size-10 items-center justify-center rounded-lg border border-border bg-surface text-ink disabled:opacity-40"
+                className="flex size-11 items-center justify-center rounded-lg border border-border bg-surface text-ink disabled:opacity-40"
                 aria-label="Next page"
               >
                 <ChevronRight className="size-4" />

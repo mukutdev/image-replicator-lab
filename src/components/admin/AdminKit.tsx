@@ -79,8 +79,8 @@ export function Pager({ page, total, onPage }: { page: number; total: number; on
   return (
     <div className="flex items-center justify-end gap-2 text-sm text-muted-foreground">
       <span className="nums">Page {page} of {pages}</span>
-      <Button size="icon" variant="outline" className="size-8" disabled={page <= 1} onClick={() => onPage(page - 1)} aria-label="Previous page"><ChevronLeft className="size-4" /></Button>
-      <Button size="icon" variant="outline" className="size-8" disabled={page >= pages} onClick={() => onPage(page + 1)} aria-label="Next page"><ChevronRight className="size-4" /></Button>
+      <Button size="icon" variant="outline" className="size-11" disabled={page <= 1} onClick={() => onPage(page - 1)} aria-label="Previous page"><ChevronLeft className="size-4" /></Button>
+      <Button size="icon" variant="outline" className="size-11" disabled={page >= pages} onClick={() => onPage(page + 1)} aria-label="Next page"><ChevronRight className="size-4" /></Button>
     </div>
   );
 }
