@@ -23,8 +23,8 @@ export async function storageUpload(
 ): Promise<void> {
   const { data: s } = await supabase.auth.getSession();
   const token = s.session?.access_token;
-  const anonKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string;
-  const base = import.meta.env.VITE_SUPABASE_URL as string;
+  const anonKey = import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"] as string;
+  const base = import.meta.env["VITE_SUPABASE_URL"] as string;
   if (!token) throw new DbFriendlyError("Please sign in to continue.");
 
   await new Promise<void>((resolve, reject) => {

@@ -9,7 +9,7 @@ export function UploadProgress({ fileName, pct, state, onCancel }: {
   fileName: string;
   pct: number;
   state: UploadState;
-  onCancel?: () => void;
+  onCancel?: (() => void) | undefined;
 }) {
   return (
     <div className="rounded-lg border border-border bg-background p-3" role="status" aria-live="polite">
