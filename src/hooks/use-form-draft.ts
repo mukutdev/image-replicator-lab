@@ -28,7 +28,7 @@ export function useFormDraft<T>({ storageKey, value, onRestore, onReset, enabled
     const ok = writeDraft(storageKey, { timestamp: Date.now(), value: next, versions: versions.current, checkoutJobId: checkoutJobId.current });
     if (ok) { baseline.current = JSON.stringify(next); dirty.current = false; }
     setStatus(ok ? "All changes saved" : "Changes not saved on this device");
-    setRevision((r) => r + 1);
+    if (ok) setRevision((r) => r + 1);
     return ok;
   };
   useEffect(() => {

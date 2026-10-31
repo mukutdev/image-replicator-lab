@@ -1,4 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useFormDraft } from "@/hooks/use-form-draft";
+import { DraftNotice } from "@/components/jobsanytime/DraftNotice";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -18,24 +20,33 @@ import { EMPLOYMENT, labelOf, locationFields, validateJobForm, type JobFormError
 type F = { title: string; description: string; location: string; employment: string; min: string; max: string; hide: boolean };
 
 export function EditJobDialog({ job, onClose }: { job: { id: string; title: string } | null; onClose: () => void }) {
+  return job ? <EditJobForm key={job.id} job={job} onClose={onClose} /> : null;
+}
+function EditJobForm({ job, onClose }: { job: { id: string; title: string }; onClose: () => void }) {
   const qc = useQueryClient();
-  const q = useQuery({ queryKey: ["employer", "job", job?.id], queryFn: () => getJobById(job!.id), enabled: !!job });
+  const q = useQuery({ queryKey: ["employer", "job", job.id], queryFn: () => getJobById(job.id) });
   const [f, setF] = useState<F | null>(null);
+  const initial = useRef<F | null>(null);
+  const autosave = useFormDraft({ storageKey: `ja:draft:edit-job:${job.id}`, value: f, enabled: !!f,
+    onRestore: setF, onReset: () => { setF(initial.current); setErrs({}); },
+  });
+  const close = () => { if (autosave.confirmClose()) { if (f) autosave.saveNow(f); onClose(); } };
   const [errs, setErrs] = useState<JobFormErrors>({});
   useEffect(() => {
     const j = q.data;
-    if (!j) { setF(null); return; }
+    if (!j || initial.current) return;
     let cancelled = false;
     setErrs({});
     const fill = (min: number | null, max: number | null) => {
       if (cancelled) return;
-      setF({
+      const loaded: F = {
         title: j.title, description: toEditorHtml(j.description),
         location: [j.address, j.city, `${j.state}${j.zip ? ` ${j.zip}` : ""}`].filter(Boolean).join(", "),
         employment: labelOf(EMPLOYMENT, j.employment_type),
         min: min != null ? String(min) : "", max: max != null ? String(max) : "",
         hide: j.hide_salary,
-      });
+      };
+      initial.current = loaded; setF(loaded);
     };
     if (j.hide_salary && j.post_type !== "free" && j.salary_min == null && j.salary_max == null) {
       // Paid post with hidden salary: the numbers live outside the jobs row.
@@ -49,11 +60,14 @@ export function EditJobDialog({ job, onClose }: { job: { id: string; title: stri
 
   const save = useMutation({
     mutationFn: async (v: F) => {
-      const j = q.data!;
+      const j = q.data;
+      if (!j) throw new Error("The job hasn't loaded yet.");
+      const employment = EMPLOYMENT[v.employment];
+      if (!employment) throw new Error("Choose an employment type.");
       const textChanged = v.title.trim() !== j.title || v.description !== toEditorHtml(j.description);
       return updateJob(j.id, {
         ...(textChanged ? { title: v.title, description: v.description } : {}),
-        employment_type: EMPLOYMENT[v.employment]!,
+        employment_type: employment,
         ...locationFields(v.location),
         salary_min: v.min ? +v.min : null, salary_max: v.max ? +v.max : null,
         salary_period: v.min || v.max ? (j.salary_period ?? "year") : null,
@@ -61,6 +75,7 @@ export function EditJobDialog({ job, onClose }: { job: { id: string; title: stri
       });
     },
     onSuccess: (r) => {
+      autosave.clear();
       toast.success(r.requeued ? CHANGES_SENT_FOR_REVIEW : "Job saved");
       void qc.invalidateQueries({ queryKey: ["employer"] });
       onClose();
@@ -74,23 +89,27 @@ export function EditJobDialog({ job, onClose }: { job: { id: string; title: stri
     setErrs(e);
     if (!Object.keys(e).length) save.mutate(f);
   };
-  const set = (k: keyof F) => (v: string) => f && setF({ ...f, [k]: v });
+  const set = (k: keyof F) => (v: string) => { if (f) { autosave.markChanged(); setF({ ...f, [k]: v }); } };
   const err = (k: keyof JobFormErrors) => (errs[k] ? <span role="alert" className="block text-xs text-destructive">{errs[k]}</span> : null);
   const live = q.data?.status === "active" || q.data?.status === "paused";
 
   return (
-    <Dialog open={!!job} onOpenChange={(v) => !v && onClose()}>
+    <Dialog open onOpenChange={(v) => !v && close()}>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>Edit job</DialogTitle>
           <DialogDescription>{live ? "Changing the title or description sends a live job back for review." : "Update the details of this post."}</DialogDescription>
         </DialogHeader>
+        <DraftNotice timestamp={autosave.restoredAt} onDiscard={autosave.discard} />
         {!f ? (
           q.isError ? <p role="alert" className="text-sm text-destructive">{friendlyError(q.error)}</p> : <div className="space-y-3">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-10 w-full" />)}</div>
         ) : (
           <div className="space-y-4">
             <div className="space-y-1.5"><Label htmlFor="ej-title">Job title</Label><Input id="ej-title" maxLength={120} value={f.title} onChange={(e) => set("title")(e.target.value)} />{err("title")}</div>
-            <div className="space-y-1.5"><Label htmlFor="ej-desc">Description</Label><RichTextEditor id="ej-desc" value={f.description} onChange={set("description")} invalid={!!errs.description} />{err("description")}</div>
+            <div className="space-y-1.5"><Label htmlFor="ej-desc">Description</Label><RichTextEditor id="ej-desc" value={f.description} onChange={set("description")} invalid={!!errs.description}
+              onAiComplete={(html, previous) => { const next = { ...f, description: html }; setF(next); autosave.saveNow(next, previous); }}
+              hasRecoveredUndo={autosave.hasUndo} onRecoveredUndo={() => { const previous = autosave.undo(); if (previous !== undefined) { const next = { ...f, description: previous }; setF(next); autosave.saveNow(next); } return previous; }}
+            />{err("description")}</div>
             <div className="space-y-1.5"><Label htmlFor="ej-loc">Location</Label><Input id="ej-loc" maxLength={120} placeholder="City, ST or street, City, ST ZIP" value={f.location} onChange={(e) => set("location")(e.target.value)} />{err("location")}</div>
             <div className="space-y-1.5">
               <Label>Employment type</Label>
@@ -111,7 +130,8 @@ export function EditJobDialog({ job, onClose }: { job: { id: string; title: stri
           </div>
         )}
         <DialogFooter>
-          <Button variant="outline" onClick={onClose}>Cancel</Button>
+          <p className="text-xs text-muted-foreground" role="status">{autosave.status}</p>
+          <Button variant="outline" onClick={close}>Cancel</Button>
           <Button disabled={!f} loading={save.isPending} loadingText="Saving…" onClick={submit}>Save changes</Button>
         </DialogFooter>
       </DialogContent>
