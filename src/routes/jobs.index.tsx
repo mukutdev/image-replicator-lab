@@ -147,7 +147,7 @@ function JobsPage() {
                 value={filters.locations[0] ?? ""}
                 onChange={(e) => updateFilters({ ...filters, locations: e.target.value ? [e.target.value] : [] })}
                 aria-label="Location"
-                className="h-8 w-full bg-transparent text-base text-ink outline-none"
+                className="h-11 w-full bg-transparent text-base text-ink outline-none"
               >
                 <option value="">All locations</option>
                 {marketOptions.map(({ m, count }) => <option key={m.slug} value={m.slug}>{m.name} ({count})</option>)}

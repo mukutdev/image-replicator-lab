@@ -521,7 +521,7 @@ function LocationBar({ area, onChange }: { area: Market | undefined; onChange: (
                   role="combobox" aria-expanded={open && list.length > 0} aria-controls="area-list"
                   onChange={(e) => { setQ(e.target.value); setOpen(true); }}
                   onFocus={() => setOpen(true)} onBlur={() => setTimeout(() => setOpen(false), 150)}
-                  className="h-10 w-full bg-transparent text-base text-ink outline-none placeholder:text-muted-foreground"
+                  className="h-11 w-full bg-transparent text-base text-ink outline-none placeholder:text-muted-foreground"
                 />
               </label>
               {open && list.length ? (
