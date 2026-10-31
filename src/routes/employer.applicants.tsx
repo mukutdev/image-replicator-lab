@@ -19,19 +19,19 @@ import { timeAgo } from "@/lib/time";
 import { cn } from "@/lib/utils";
 
 interface ApplicantsSearch {
-  status?: string;
-  job?: string;
-  q?: string;
-  app?: string;
+  status?: string | undefined;
+  job?: string | undefined;
+  q?: string | undefined;
+  app?: string | undefined;
 }
 
 export const Route = createFileRoute("/employer/applicants")({
   head: () => pageHead("Applicants", "Review everyone who applied to your jobs."),
   validateSearch: (s: Record<string, unknown>): ApplicantsSearch => ({
-    ...(typeof s.status === "string" ? { status: s.status } : {}),
-    ...(typeof s.job === "string" ? { job: s.job } : {}),
-    ...(typeof s.q === "string" ? { q: s.q } : {}),
-    ...(typeof s.app === "string" ? { app: s.app } : {}),
+    ...(typeof s["status"] === "string" ? { status: s["status"] } : {}),
+    ...(typeof s["job"] === "string" ? { job: s["job"] } : {}),
+    ...(typeof s["q"] === "string" ? { q: s["q"] } : {}),
+    ...(typeof s["app"] === "string" ? { app: s["app"] } : {}),
   }),
   component: EmployerApplicants,
 });
