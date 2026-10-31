@@ -1,4 +1,6 @@
 # Navigation performance
+- [ ] Autosave post/edit forms and application notes; recover steps and AI history, guard pending saves, clear on confirmed success.
+- [ ] Autosave tests and tracking documentation.
 - [x] Demo-safe employer plans, unfinished feature pages and real notification counts; no database changes.
 - [x] Immediate progress and route-specific skeletons; 150ms entrance.
 - [x] Idle/intent code preloading and public data prefetch.
