@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { CheckCircle2, CreditCard, FileText, Package, Repeat, Star, Ticket } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -13,23 +13,27 @@ import type { PostType } from "@/lib/db/types";
 import { PAYMENTS_TEST_MODE, startCheckout, TEST_MODE_NOTICE, type PaidProduct } from "@/lib/payments";
 
 type Method = PostingMethod;
+export type CheckoutDraft = { method: Method; plan: MonthlyPlanId | null; hideSalary: boolean; agree: boolean };
 export type CheckoutResult = { title: string; text: string };
 /** `done` shows the success panel (free / coming-soon methods); `jobId` continues to Stripe checkout. */
 export type SubmitOutcome = { done?: CheckoutResult; jobId?: string };
 
 /** Post-a-job checkout: Free / Standard / Featured / pack credit / monthly plan → summary → saves the job via onSubmit. */
-export function PostingCheckout({ hasSalary, freeBlocked, onSubmit, onDone, onBack }: {
+export function PostingCheckout({ hasSalary, freeBlocked, onSubmit, onDone, onBack, savedSelection, onSelectionChange }: {
   hasSalary: boolean;
   freeBlocked: boolean;
   onSubmit: (o: { postType: PostType; hideSalary: boolean }) => Promise<SubmitOutcome | null>;
   onDone: () => void;
   onBack: () => void;
+  savedSelection?: CheckoutDraft;
+  onSelectionChange?: (value: CheckoutDraft) => void;
 }) {
   const pr = usePricing();
-  const [method, setMethod] = useState<Method>("free");
-  const [plan, setPlan] = useState<MonthlyPlanId | null>(null);
-  const [hideSalary, setHideSalary] = useState(false);
-  const [agree, setAgree] = useState(false);
+  const [method, setMethod] = useState<Method>(savedSelection?.method ?? "free");
+  const [plan, setPlan] = useState<MonthlyPlanId | null>(savedSelection?.plan ?? null);
+  const [hideSalary, setHideSalary] = useState(savedSelection?.hideSalary ?? false);
+  const [agree, setAgree] = useState(savedSelection?.agree ?? false);
+  useEffect(() => { onSelectionChange?.({ method, plan, hideSalary, agree }); }, [method, plan, hideSalary, agree]);
   const [done, setDone] = useState<CheckoutResult | null>(null);
 
   const tier: PostTier = method === "free" ? "free" : method === "featured" ? "featured" : "standard";
@@ -50,7 +54,7 @@ export function PostingCheckout({ hasSalary, freeBlocked, onSubmit, onDone, onBa
     setPaying(true);
     try {
       const r = await onSubmit({ postType: postTypeFor(method), hideSalary: canHideSalary(tier) && hideSalary });
-      if (!r) return;
+      if (!r) { setPaying(false); return; }
       if (r.jobId) {
         // Paid post saved as draft → open Stripe checkout.
         const url = await startCheckout(r.jobId, method as PaidProduct, window.location.origin);
@@ -58,6 +62,7 @@ export function PostingCheckout({ hasSalary, freeBlocked, onSubmit, onDone, onBa
         return; // keep the spinner while the browser navigates away
       }
       if (r.done) setDone(r.done);
+      setPaying(false);
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Payment couldn't be started. Please try again.");
       setPaying(false);
