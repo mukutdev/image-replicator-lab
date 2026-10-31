@@ -1,7 +1,39 @@
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import { DbFriendlyError, SAMPLE_JOB_NO_APPLY, unwrap } from "./errors";
-import { pageRange, type ApplicationStatus } from "./types";
+import { pageRange, type ApplicationStatus, type JobStatus } from "./types";
+
+const appStatus = z.enum(["applied", "reviewed", "interview", "hired", "not_a_fit"]);
+
+/** One row of the employer_applicants RPC (candidate contact is null unless shared). */
+export interface EmployerApplicant {
+  application_id: string;
+  job_id: string;
+  job_title: string;
+  job_slug: string;
+  job_status: JobStatus;
+  candidate_id: string;
+  candidate_name: string;
+  candidate_email: string | null;
+  candidate_phone: string | null;
+  headline: string | null;
+  city: string | null;
+  state: string | null;
+  resume_path: string | null;
+  note: string | null;
+  status: ApplicationStatus;
+  applied_at: string;
+  updated_at: string;
+}
+
+/** Every applicant across the employer's jobs (or one job / one status), newest first. */
+export async function listEmployerApplicants(jobId?: string, status?: ApplicationStatus): Promise<EmployerApplicant[]> {
+  const args: { _job_id?: string; _status?: ApplicationStatus } = {};
+  if (jobId) args._job_id = z.string().uuid().parse(jobId);
+  if (status) args._status = appStatus.parse(status);
+  const rows = (unwrap(await supabase.rpc("employer_applicants", args)) ?? []) as unknown as EmployerApplicant[];
+  return rows;
+}
 
 export async function applyToJob(jobId: string, note?: string) {
   const id = z.string().uuid().parse(jobId);
