@@ -533,13 +533,13 @@ function LocationBar({ area, onChange }: { area: Market | undefined; onChange: (
                   ))}
                 </ul>
               ) : null}
-              <Button type="button" variant="outline" onClick={useMyLocation} className="h-10">
+              <Button type="button" variant="outline" onClick={useMyLocation} className="h-11">
                 <LocateFixed className="size-4" aria-hidden />Use my location
               </Button>
             </form>
             <div className="flex flex-wrap gap-2">
               {POPULAR_AREAS.map((p) => (
-                <button key={p.slug} type="button" onClick={() => pick(p.slug)} className="rounded-full border border-border bg-background px-3 py-1 text-sm text-foreground hover:border-primary hover:text-primary">
+                <button key={p.slug} type="button" onClick={() => pick(p.slug)} className="min-h-11 rounded-full border border-border bg-background px-4 py-1 text-sm text-foreground hover:border-primary hover:text-primary">
                   {p.label}
                 </button>
               ))}
