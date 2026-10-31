@@ -147,3 +147,5 @@ P-134,Employer,Payment success receipt,/employer/payment/success,Functional,2026
 P-135,Employer,Payment canceled,/employer/payment/canceled,Functional,2026-10-31,Neutral no-charge state; restart checkout using saved job plan
 P-136,Shared components,Job status tracker,/employer/jobs + /employer/payment/success,Functional,2026-10-31,Free omits Paid; reviewed/live links and rejection reasons; paused/closed/expired states
 P-137,Employer,Private review preview,/employer/jobs,Functional,2026-10-31,Read-only in-review preview with sanitized description and salary display
+Link previews & app icon,Sitewide,Done,2026-10-31,OG/Twitter tags + og-image.jpg; favicons + manifest
+Mobile 375px audit,Sitewide,Done,2026-10-31,Tap targets 44px; no horizontal scroll on public pages

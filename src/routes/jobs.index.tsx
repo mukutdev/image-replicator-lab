@@ -240,7 +240,7 @@ function JobsPage() {
                   onClick={() => setPage(n)}
                   aria-current={n === current ? "page" : undefined}
                   className={cn(
-                    "nums size-10 rounded-lg text-sm font-semibold",
+                    "nums size-11 rounded-lg text-sm font-semibold",
                     n === current ? "bg-ink text-ink-foreground" : "text-ink hover:bg-surface",
                   )}
                 >
