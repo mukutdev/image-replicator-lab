@@ -11,7 +11,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getJobById, updateJob, submitFreeJob } from "@/lib/db/jobs";
-import { RejectionNotice } from "@/components/employer/RejectionNotice";
+import { JobStatusTracker } from "@/components/employer/JobStatusTracker";
 import { canResubmitJob } from "@/lib/job-review";
 import { getHiddenSalary } from "@/lib/payments";
 import { CHANGES_SENT_FOR_REVIEW, friendlyError } from "@/lib/db/errors";
@@ -104,7 +104,7 @@ function EditJobForm({ job, onClose }: { job: { id: string; title: string }; onC
           <DialogTitle>Edit job</DialogTitle>
           <DialogDescription>{live ? "Changing the title or description sends a live job back for review." : "Update the details of this post."}</DialogDescription>
         </DialogHeader>
-        {q.data?.status === "rejected" ? <RejectionNotice reason={q.data.rejection_reason} paid={!!q.data.paid_at} onEdit={() => document.getElementById("ej-title")?.focus()} /> : null}
+        {q.data ? <JobStatusTracker job={q.data} onEdit={() => document.getElementById("ej-title")?.focus()} /> : null}
         <DraftNotice timestamp={autosave.restoredAt} onDiscard={autosave.discard} />
         {!f ? (
           q.isError ? <p role="alert" className="text-sm text-destructive">{friendlyError(q.error)}</p> : <div className="space-y-3">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-10 w-full" />)}</div>

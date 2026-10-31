@@ -3,6 +3,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { formatCents, receiptPlan, type PaymentReceipt as Receipt } from "@/lib/payments";
+import { JobStatusTracker } from "@/components/employer/JobStatusTracker";
 
 export function PaymentReceipt({ receipt }: { receipt: Receipt }) {
   const reduced = useReducedMotion();
@@ -23,16 +24,12 @@ export function PaymentReceipt({ receipt }: { receipt: Receipt }) {
     </dl>
     <section className="space-y-3">
       <h2 className="text-sm font-semibold">What happens next</h2>
-      <ol className="space-y-3 text-sm">
-        <li className="flex gap-3"><Check className="size-4 shrink-0 text-emerald" />Payment received</li>
-        <li className="flex gap-3"><Circle className="size-4 shrink-0 fill-primary text-primary" /><span>Our team reviews your post <span className="text-muted-foreground">(usually same day)</span></span></li>
-        <li className="flex gap-3 text-muted-foreground"><Circle className="size-4 shrink-0" />Your job goes live and we email you.</li>
-      </ol>
+      <JobStatusTracker job={{ status: receipt.job?.status ?? "pending_approval", post_type: receipt.product, paid_at: receipt.date, expires_at: receipt.job?.expires_at ?? null, slug: receipt.job?.slug }} />
     </section>
-    <p className="mt-6 flex items-start gap-2 text-xs text-muted-foreground"><LockKeyhole className="size-4 shrink-0" /><span className="break-words">Secure payment processed by Stripe. A receipt was sent to {receipt.email}.</span></p>
+    <p className="mt-6 flex items-start gap-2 text-xs text-muted-foreground"><LockKeyhole className="size-4 shrink-0" /><span className="break-words">Secure payment processed by Stripe.{receipt.email ? ` A receipt was sent to ${receipt.email}.` : ""}</span></p>
     {receipt.test_mode ? <p className="mt-3 text-xs text-muted-foreground">Test payment: no real money was charged.</p> : null}
     <div className="receipt-actions mt-6 grid gap-2 sm:grid-cols-2">
-      <Button asChild><Link to="/employer/jobs">View my jobs</Link></Button>
+      <Button asChild><Link to="/employer/jobs" search={receipt.job_id ? { highlight: receipt.job_id } : {}}>View my jobs</Link></Button>
       <Button variant="outline" asChild><Link to="/employer/jobs/new">Post another job</Link></Button>
       <Button variant="ghost" className="sm:col-span-2" onClick={() => window.print()}><Download className="size-4" />Download receipt</Button>
     </div>

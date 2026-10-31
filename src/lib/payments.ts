@@ -24,13 +24,14 @@ export const PAYMENT_SUPPORT_EMAIL = "support@jobsanytime.ai";
 export const receiptSchema = z.object({
   job_id: z.string().optional(), job_title: z.string(), product: z.enum(["standard", "featured"]),
   date: z.string(), reference: z.string(), amount_cents: z.number().nonnegative(),
-  currency: z.string().default("USD"), email: z.string(), test_mode: z.boolean().default(false),
+  currency: z.string().default("USD"), email: z.string().optional(), test_mode: z.boolean().default(false),
+  job: z.object({ id: z.string(), title: z.string(), slug: z.string(), status: z.string(), expires_at: z.string().nullable().optional() }).optional(),
 });
 export type PaymentReceipt = z.infer<typeof receiptSchema>;
 export function parsePaymentReceipt(raw: unknown): PaymentReceipt {
   const r = raw as Record<string, unknown> | null;
   if (!r) throw new PaymentsError("Your payment is confirmed, but the receipt isn't ready yet. Please retry shortly.");
-  const parsed = receiptSchema.safeParse({ ...r, job_title: r["job_title"] ?? r["title"] ?? (r["job"] as { title?: string } | null)?.title,
+  const parsed = receiptSchema.safeParse({ ...r, job_id: r["job_id"] ?? (r["job"] as { id?: string } | null)?.id, job_title: r["job_title"] ?? r["title"] ?? (r["job"] as { title?: string } | null)?.title,
     product: r["product"] ?? r["plan"], date: r["date"] ?? r["paid_at"] ?? r["created_at"], email: r["email"] ?? r["customer_email"] });
   if (!parsed.success) throw new PaymentsError("Your payment is confirmed, but the receipt isn't ready yet. Please retry shortly.");
   return parsed.data;
@@ -44,7 +45,7 @@ export async function paymentErrorMessage(error: unknown): Promise<string> {
   const ctx = (error as { context?: Response } | null)?.context;
   if (ctx) {
     try {
-      const body = (await ctx.json()) as { error?: string; message?: string };
+      const body = (await ctx.clone().json()) as { error?: string; message?: string };
       if (body.error || body.message) return body.error ?? body.message!;
     } catch {
       /* fall through */
@@ -67,6 +68,7 @@ export async function startCheckout(jobId: string, product: PaidProduct, origin:
 export function isConfirmComplete(data: unknown): boolean {
   const d = data as Record<string, unknown> | null;
   if (!d) return false;
+  if (d["ok"] === false) return false;
   if (d["ok"] === true || d["paid"] === true) return true;
   const s = String(d["status"] ?? "").toLowerCase();
   return ["complete", "completed", "paid", "succeeded", "success"].includes(s);
@@ -93,17 +95,35 @@ export async function confirmPayment(
   const maxAttempts = opts.maxAttempts ?? 6;
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
     const { data, error, response } = await invoke({ action: "confirm", session_id: sessionId });
-    if (error) throw new PaymentsError(await paymentErrorMessage(error));
-    if (response?.status !== 202 && isConfirmComplete(data)) return data;
-    if (response?.status !== 202 && !isConfirmPending(data)) throw new PaymentsError(PAYMENT_PENDING); // never clear a draft on an unconfirmed response
+    const errorResponse = (error as { context?: Response } | null)?.context;
+    const status = response?.status ?? errorResponse?.status;
+    if (status && (status < 200 || status >= 300)) throw new PaymentsError(error ? await paymentErrorMessage(error) : "We couldn't confirm your payment. Please try again.");
+    if (error && status !== 202) throw new PaymentsError(await paymentErrorMessage(error));
+    if (status !== 202 && isConfirmComplete(data)) return data;
+    if (status !== 202 && (data as { ok?: boolean } | null)?.ok !== false) return data;
     if (attempt < maxAttempts) await delay(2000);
   }
   throw new PaymentsError(PAYMENT_PENDING);
 }
 
-export async function confirmPaymentReceipt(sessionId: string): Promise<PaymentReceipt> {
-  const data = await confirmPayment(sessionId);
-  return parsePaymentReceipt((data as { receipt?: unknown } | null)?.receipt);
+export async function paidSessionReceipt(sessionId: string): Promise<PaymentReceipt | null> {
+  const state = unwrap(await supabase.from("payments").select("status").eq("stripe_session_id", sessionId).maybeSingle());
+  if (state?.status !== "paid") return null;
+  const payment = unwrap(await supabase.from("payments").select("job_id, product, amount_cents, currency, status, paid_at, created_at, livemode, stripe_session_id, job:jobs(id,title,slug,status,expires_at)").eq("stripe_session_id", sessionId).maybeSingle());
+  if (!payment) return null;
+  return parsePaymentReceipt({ ...payment, reference: payment.stripe_session_id, test_mode: !payment.livemode });
+}
+export async function confirmPaymentReceipt(sessionId: string, opts: { invoke?: InvokeFn; delay?: (ms: number) => Promise<void>; fallback?: (id: string) => Promise<PaymentReceipt | null> } = {}): Promise<PaymentReceipt> {
+  try {
+    const data = await confirmPayment(sessionId, opts);
+    const result = data as { receipt?: unknown; job_id?: string } | null;
+    const receipt = parsePaymentReceipt(result?.receipt);
+    return { ...receipt, ...(result?.job_id ? { job_id: result.job_id } : {}) };
+  } catch (error) {
+    const fallback = await (opts.fallback ?? paidSessionReceipt)(sessionId).catch(() => null);
+    if (fallback) return fallback;
+    throw error;
+  }
 }
 
 /** Employer billing history (RLS: own company's payments only). */

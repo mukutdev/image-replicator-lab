@@ -1,4 +1,6 @@
 # Navigation performance
+- [x] Correct confirmed-payment payload/fallback; shared job tracker, status tabs/counts, paid highlight and private preview.
+- [x] Payment/status tests and tracking updates; 46 tests passed; receipt fixture desktop/mobile/print checked.
 - [x] AI writer notices, selected location sync and collapsed separate lists; 20 tests passed; isolated location interaction verified.
 - [x] Payment result pages, print receipt and legacy redirects; rejection/resubmit and admin reasons.
 - [x] Payment/rejection tests and tracking updates; receipt fixture checked on desktop/mobile/print.

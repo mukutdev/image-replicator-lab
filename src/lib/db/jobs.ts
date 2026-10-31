@@ -3,6 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { DbFriendlyError, JOB_HAS_APPLICANTS, unwrap } from "./errors";
 import { compact, PAGE_SIZE, pageRange, type Insert, type JobStatus } from "./types";
 import { homeJobOrder } from "@/lib/public-jobs";
+import { JOB_TABS, TAB_STATUSES, type JobTab } from "@/lib/job-progress";
 
 /** Public-safe columns only. Never add companies.owner_id or jobs.created_by here. */
 export const PUBLIC_COMPANY_COLS = "id, name, slug, account_type, logo_url, about, website, city, state, is_demo, created_at";
@@ -80,15 +81,24 @@ export async function getJobBySlug(slug: string) {
   return unwrap(await supabase.from("jobs").select(DETAIL_COLS).eq("slug", slug).maybeSingle());
 }
 
-export async function listCompanyJobs(companyId: string, page = 1) {
+export async function listCompanyJobs(companyId: string, page = 1, tab?: JobTab) {
   const { from, to } = pageRange(page);
-  const res = await supabase
+  let query = supabase
     .from("jobs")
     .select(`${LIST_COLS}, rejection_reason, created_at, paid_at, applications(count)`, { count: "exact" })
     .eq("company_id", companyId)
     .order("created_at", { ascending: false })
     .range(from, to);
+  if (tab) query = query.in("status", TAB_STATUSES[tab]);
+  const res = await query;
   return { rows: unwrap(res) ?? [], total: res.count ?? 0 };
+}
+export async function companyJobTabCounts(companyId: string): Promise<Record<JobTab, number>> {
+  const counts = await Promise.all(JOB_TABS.map(async (tab) => {
+    const res = await supabase.from("jobs").select("id", { count: "exact", head: true }).eq("company_id", companyId).in("status", TAB_STATUSES[tab]);
+    unwrap(res); return [tab, res.count ?? 0] as const;
+  }));
+  return Object.fromEntries(counts) as Record<JobTab, number>;
 }
 
 const jobBase = z.object({
