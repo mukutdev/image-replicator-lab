@@ -152,7 +152,7 @@ export function ApplyDialog({ open, onOpenChange, jobId, jobTitle, company, onAp
               </div>
             )}
             <DialogFooter>
-              <Button size="lg" className="w-full" disabled={!resume || uploading || prof.isLoading} loading={apply.isPending} loadingText="Sending application…" onClick={() => { setErr(null); apply.mutate(); }}>Apply</Button>
+              <Button size="lg" className="w-full" disabled={!resume || prof.isLoading} loading={apply.isPending} loadingText="Sending application…" onClick={() => { setErr(null); apply.mutate(); }}>Apply</Button>
             </DialogFooter>
           </>
         )}
