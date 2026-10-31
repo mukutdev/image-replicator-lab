@@ -33,27 +33,35 @@ function CompanyPage() {
     website: company.website ?? "", about: company.about ?? "",
   });
   const [logo, setLogo] = useState<string | null>(company.logo_url);
-  const [uploading, setUploading] = useState(false);
+  const [logoUp, setLogoUp] = useState<{ name: string; pct: number; state: UploadState } | null>(null);
+  const logoAbort = useRef<AbortController | null>(null);
   const [saving, setSaving] = useState(false);
   const [errs, setErrs] = useState<Partial<Record<keyof Form, string>>>({});
   const set = (k: keyof Form) => (e: { target: { value: string } }) => setC({ ...c, [k]: e.target.value });
   const jobs = useQuery({ queryKey: ["employer", "jobs", company.id, 1], queryFn: () => listCompanyJobs(company.id, 1) });
   const openJobs = (jobs.data?.rows ?? []).filter((j) => j.status === "active");
+  const uploading = logoUp?.state === "uploading" || logoUp?.state === "processing";
 
   const onLogo = async (file: File | undefined) => {
-    if (!file) return;
-    setUploading(true);
+    if (!file || uploading) return;
+    const controller = new AbortController();
+    logoAbort.current = controller;
+    setLogoUp({ name: file.name, pct: 0, state: "uploading" });
     try {
-      const url = await uploadLogo(company.id, file);
+      const url = await uploadLogo(company.id, file, (pct) => setLogoUp((s) => (s ? { ...s, pct } : s)), controller.signal);
+      setLogoUp((s) => (s ? { ...s, state: "processing" } : s));
       await updateCompany(company.id, { logo_url: url });
       setLogo(url);
+      setLogoUp((s) => (s ? { ...s, state: "done" } : s));
       toast.success("Logo updated");
       await qc.invalidateQueries({ queryKey: ["employer"] });
       void router.invalidate();
     } catch (e) {
+      setLogoUp(null);
+      if (e instanceof Error && e.message === "Upload cancelled.") return;
       toast.error(e instanceof Error && e.name === "DbFriendlyError" ? e.message : friendlyError(e));
     } finally {
-      setUploading(false);
+      logoAbort.current = null;
     }
   };
 
@@ -97,13 +105,19 @@ function CompanyPage() {
         <form noValidate className="space-y-5 rounded-xl border border-border bg-surface p-5 sm:p-6" onSubmit={(e) => void save(e)}>
           <div className="flex items-center gap-4">
             <div className="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-primary">{logoEl}</div>
-            <div>
+            <div className="min-w-0 flex-1">
               <Label htmlFor="logo" className={cn("inline-flex cursor-pointer items-center gap-2 rounded-lg border border-border px-3 py-2 text-sm font-medium text-ink hover:bg-muted", uploading && "pointer-events-none opacity-60")}>
                 <Upload className="size-4" />{uploading ? "Uploading…" : "Upload logo"}
               </Label>
               <input id="logo" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" className="sr-only" disabled={uploading}
                 onChange={(e) => { void onLogo(e.target.files?.[0]); e.target.value = ""; }} />
               <p className="mt-1 text-xs text-muted-foreground">PNG, JPG, WebP or SVG, up to 2 MB</p>
+              {logoUp ? (
+                <div className="mt-2 max-w-xs">
+                  <UploadProgress fileName={logoUp.name} pct={logoUp.pct} state={logoUp.state}
+                    onCancel={logoUp.state === "uploading" ? () => logoAbort.current?.abort() : undefined} />
+                </div>
+              ) : null}
             </div>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
