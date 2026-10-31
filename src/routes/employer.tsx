@@ -1,9 +1,11 @@
 import { Contact, UsersRound } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
 import { useAccount } from "@/lib/employer-account";
 import { createFileRoute, Outlet, redirect, useLocation } from "@tanstack/react-router";
 import { PausedBlock, PausedNotice, useSignOut } from "@/components/layout/AccountChrome";
 import { requireRole } from "@/lib/auth";
 import { getMyCompany } from "@/lib/db/companies";
+import { listEmployerApplicants } from "@/lib/db/applications";
 import {
   Briefcase,
   Building2,
@@ -19,6 +21,7 @@ import { DashboardLayout, type DashboardNavItem } from "@/components/layout/Dash
 const navItems: DashboardNavItem[] = [
   { to: "/employer", label: "Dashboard", icon: LayoutDashboard },
   { to: "/employer/jobs", label: "Your jobs", icon: Briefcase },
+  { to: "/employer/applicants", label: "Applicants", icon: UsersRound },
   { to: "/employer/matches", label: "AI candidate matches", icon: Sparkles },
   { to: "/employer/candidates", label: "Search candidates", icon: Search },
   { to: "/employer/messages", label: "Messages", icon: MessageSquare },
@@ -45,7 +48,12 @@ function EmployerShell() {
   const { signOut, signingOut } = useSignOut();
   const { pathname } = useLocation();
   const blocked = session.suspended && pathname.startsWith("/employer/jobs/new");
-  const items = type === "agency" ? navItems : navItems.filter((n) => n.to !== "/employer/clients");
+  const newApplicants = useQuery({
+    queryKey: ["employer", "applicants", "new-count"],
+    queryFn: async () => (await listEmployerApplicants(undefined, "applied")).length,
+  });
+  const items = (type === "agency" ? navItems : navItems.filter((n) => n.to !== "/employer/clients"))
+    .map((n) => (n.to === "/employer/applicants" ? { ...n, badge: newApplicants.data ?? 0 } : n));
   return (
     <DashboardLayout
       title="Employer workspace"
