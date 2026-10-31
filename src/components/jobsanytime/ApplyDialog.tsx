@@ -3,17 +3,19 @@ import { toast } from "sonner";
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { FileText, MapPin, Upload } from "lucide-react";
+import { FileText, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Skeleton } from "@/components/ui/skeleton";
+import { ResumeUploadBox } from "@/components/jobsanytime/ResumeUploadBox";
 import { PAUSED_MESSAGE, useSessionInfo } from "@/lib/auth";
 import { applyToJob } from "@/lib/db/applications";
 import { DbFriendlyError, friendlyError } from "@/lib/db/errors";
-import { getMyCandidateProfile, getMyProfile, upsertMyCandidateProfile } from "@/lib/db/profiles";
-import { uploadResume } from "@/lib/db/storage";
+import { getMyCandidateProfile, getMyProfile, updateMyProfile, upsertMyCandidateProfile } from "@/lib/db/profiles";
 
 export const myApplyProfileKey = ["candidate", "apply-profile"] as const;
 
