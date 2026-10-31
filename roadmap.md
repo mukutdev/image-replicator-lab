@@ -1,5 +1,5 @@
 # Navigation performance
-- [ ] AI writer notices, selected location sync and collapsed separate lists; tests and tracking.
+- [x] AI writer notices, selected location sync and collapsed separate lists; 20 tests passed; isolated location interaction verified.
 - [x] Payment result pages, print receipt and legacy redirects; rejection/resubmit and admin reasons.
 - [x] Payment/rejection tests and tracking updates; receipt fixture checked on desktop/mobile/print.
 - [ ] Authenticated payment response/Stripe and rejection click-through: external Supabase session unavailable; actual receipt payload unverified.
