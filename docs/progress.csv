@@ -123,7 +123,7 @@ P-121,Admin,Sample data card + real Needs attention,/admin,Functional,2026-10-30
 P-122,Shared components,Public pages request approved columns only,/jobs + /companies/$slug,Functional,2026-10-30,No owner_id / created_by / *
 P-123,Employer,60-second resume links,/employer/jobs,Functional,2026-10-30,Fresh link on every Open resume
 P-HOME-JOBS,Public site,Home featured jobs from database,/,Functional,2026-10-30,Real jobs; featured first; 6 desktop / 4 mobile
-P-AI-WRITER,Employer,AI job writer on Post a job,/employer/jobs/new,Functional,2026-10-30,Calls ai-job-writer; never auto-submits; page open sends a silent warm-up ping
+P-AI-WRITER,Employer,AI job writer on Post a job,/employer/jobs/new,Functional,2026-10-31,Adjustment notices autosaved; city/state preselected; optional separate lists collapsed; warm-up preserved
 P-SALARY-FMT,Shared components,Salary format by period,/jobs,Functional,2026-10-30,formatSalary helper
 P-RICH-DESC,Employer,Rich text job description + AI rewrite pills,/employer/jobs/new,Functional,2026-10-30,TipTap editor in Post/Edit job; safe display on job page
 P-ADMIN-DASH,Admin,Admin dashboard home (real stats),/admin,Functional,2026-10-30,admin_dashboard_stats RPC

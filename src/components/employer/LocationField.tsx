@@ -1,13 +1,18 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { MapPin, Users } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { findMarket, suggestAddresses } from "@/mocks/markets";
 
 export function LocationField({ value, onChange }: { value: string; onChange: (v: string) => void }) {
-  const [q, setQ] = useState(value);
+  const q = value;
+  const lastInput = useRef(value);
   const [open, setOpen] = useState(false);
   const [picked, setPicked] = useState(value);
+  useEffect(() => {
+    if (value !== lastInput.current) { setPicked(value); setOpen(false); }
+    lastInput.current = value;
+  }, [value]);
   const list = suggestAddresses(q);
   const market = picked ? findMarket(picked) : undefined;
 
@@ -20,7 +25,7 @@ export function LocationField({ value, onChange }: { value: string; onChange: (v
           id="job-location" className="pl-9" autoComplete="off" maxLength={120}
           placeholder="Type an address, city or ZIP" value={q}
           role="combobox" aria-expanded={open && list.length > 0} aria-controls="job-location-list"
-          onChange={(e) => { setQ(e.target.value); setOpen(true); setPicked(""); }}
+          onChange={(e) => { lastInput.current = e.target.value; onChange(e.target.value); setOpen(true); setPicked(""); }}
           onFocus={() => setOpen(true)} onBlur={() => setTimeout(() => setOpen(false), 150)}
         />
       </div>
@@ -30,7 +35,7 @@ export function LocationField({ value, onChange }: { value: string; onChange: (v
             <li key={s} role="option" aria-selected={false}>
               <button type="button" className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-foreground hover:bg-background"
                 onMouseDown={(e) => e.preventDefault()}
-                onClick={() => { setQ(s); setPicked(s); setOpen(false); onChange(s); }}>
+                onClick={() => { lastInput.current = s; setPicked(s); setOpen(false); onChange(s); }}>
                 <MapPin className="size-4 shrink-0 text-muted-foreground" />{s}
               </button>
             </li>
