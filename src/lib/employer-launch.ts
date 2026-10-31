@@ -10,7 +10,6 @@ export const EMPLOYER_SOON = {
   "/employer/messages": { name: "Messages", description: "Keep your conversations with candidates together in one place." },
   "/employer/recruit": { name: "Recruit", description: "Describe who you need and reach out to suitable candidates." },
   "/employer/clients": { name: "Clients", description: "Organize your agency’s clients and the jobs you manage for them." },
-  "/employer/billing": { name: "Billing", description: "Manage paid job posts, plans and receipts once payments launch." },
 } as const;
 
 export function employerSoon(pathname: string) {
