@@ -56,13 +56,52 @@ const DAY = 86_400_000;
 function EmployerJobs() {
   const { company } = Route.useRouteContext();
   const qc = useQueryClient();
+  const navigate = useNavigate();
+  const search = Route.useSearch();
   const [page, setPage] = useState(1);
   const q = useQuery({ queryKey: ["employer", "jobs", company.id, page], queryFn: () => listCompanyJobs(company.id, page) });
   const applicants = useQuery({ queryKey: ["employer", "applicants", "all"], queryFn: () => listEmployerApplicants() });
   const [del, setDel] = useState<Job | null>(null);
   const [delBlocked, setDelBlocked] = useState(false);
   const [edit, setEdit] = useState<Job | null>(null);
+  const [payingId, setPayingId] = useState<string | null>(null);
   const refresh = () => qc.invalidateQueries({ queryKey: ["employer"] });
+
+  /** Start Stripe checkout for an unpaid standard/featured draft. */
+  const payForJob = async (jobId: string) => {
+    if (payingId) return;
+    setPayingId(jobId);
+    try {
+      const job = await getJobById(jobId);
+      const product = job?.post_type === "featured" ? "featured" : "standard";
+      const url = await startCheckout(jobId, product as PaidProduct, window.location.origin);
+      window.location.assign(url);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Payment couldn't be started. Please try again.");
+      setPayingId(null);
+    }
+  };
+
+  // Return from Stripe checkout: confirm the payment or offer to pay again.
+  const handledReturn = useRef(false);
+  useEffect(() => {
+    if (handledReturn.current || !search.payment) return;
+    handledReturn.current = true;
+    const clear = () => void navigate({ to: "/employer/jobs", search: {}, replace: true });
+    if (search.payment === "success" && search.session_id) {
+      confirmPayment(search.session_id)
+        .then(() => { toast.success(PAYMENT_SUCCESS); void refresh(); })
+        .catch((e) => toast.message(e instanceof Error ? e.message : "We're still confirming your payment."))
+        .finally(clear);
+    } else if (search.payment === "canceled") {
+      const jobId = search.job;
+      toast.message(PAYMENT_CANCELED, jobId ? { action: { label: "Pay now", onClick: () => void payForJob(jobId) } } : undefined);
+      clear();
+    } else {
+      clear();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [search.payment]);
 
   // Per-job applicant totals from the shared applicants query.
   const counts = new Map<string, { total: number; fresh: number }>();
