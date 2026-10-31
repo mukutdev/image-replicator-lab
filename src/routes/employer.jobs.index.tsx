@@ -69,8 +69,9 @@ function EmployerJobs() {
   const [preview, setPreview] = useState<string | null>(null);
   const tabCounts = useQuery({ queryKey: ["employer", "job-tab-counts", company.id], queryFn: () => companyJobTabCounts(company.id) });
   const q = useQuery({ queryKey: ["employer", "jobs", company.id, page, tab], queryFn: () => listCompanyJobs(company.id, page, tab), placeholderData: keepPreviousData });
-  useEffect(() => { if (!highlight) return; const timer = setTimeout(() => setHighlight(undefined), 3000); return () => clearTimeout(timer); }, [highlight]);
-  useEffect(() => { if (highlight) document.getElementById(`job-${highlight}`)?.scrollIntoView({ block: "center", behavior: "instant" }); }, [q.data, highlight]);
+  const highlightedVisible = !!highlight && !!q.data?.rows.some((j) => j.id === highlight);
+  useEffect(() => { if (!highlightedVisible) return; const timer = setTimeout(() => setHighlight(undefined), 3000); return () => clearTimeout(timer); }, [highlightedVisible]);
+  useEffect(() => { if (highlightedVisible) document.querySelector(`[data-paid-job="${highlight}"]`)?.scrollIntoView({ block: "center", behavior: "instant" }); }, [highlightedVisible, highlight]);
   const applicants = useQuery({ queryKey: ["employer", "applicants", "all"], queryFn: () => listEmployerApplicants() });
   const [del, setDel] = useState<Job | null>(null);
   const [delBlocked, setDelBlocked] = useState(false);
@@ -248,7 +249,7 @@ function EmployerJobs() {
               </thead>
               <tbody className="divide-y divide-border">
                 {rows.map((j) => (
-                  <tr id={`job-${j.id}`} key={j.id} className={cn(j.status === "closed" && "opacity-60", highlight === j.id && "bg-primary/5 ring-2 ring-primary/20")}>
+                  <tr data-paid-job={j.id} key={j.id} className={cn(j.status === "closed" && "opacity-60", highlight === j.id && "bg-primary/5 ring-2 ring-primary/20")}>
                     <td className="px-5 py-4">{title(j)}</td>
                     <td className="px-3 py-4"><StatusTag s={j.status} /></td>
                     <td className="px-3 py-4 text-right">{appsBtn(j)}</td>
@@ -260,7 +261,7 @@ function EmployerJobs() {
           </div>
           <ul className="space-y-3 md:hidden">
             {rows.map((j) => (
-              <li key={j.id} className={cn("rounded-xl border border-border bg-surface p-4", j.status === "closed" && "opacity-60", highlight === j.id && "bg-primary/5 ring-2 ring-primary/20")}>
+              <li data-paid-job={j.id} key={j.id} className={cn("rounded-xl border border-border bg-surface p-4", j.status === "closed" && "opacity-60", highlight === j.id && "bg-primary/5 ring-2 ring-primary/20")}>
                 <div className="flex items-start justify-between gap-2">{title(j)}{actions(j)}</div>
                 <div className="mt-3 flex items-center justify-between">
                   <StatusTag s={j.status} />
