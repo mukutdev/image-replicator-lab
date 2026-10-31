@@ -8,7 +8,8 @@ import {
   Scripts,
   type ErrorRouteComponent,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { Suspense, useEffect, type ReactNode } from "react";
+import { PageSkeleton } from "@/components/motion/Skeletons";
 
 import { Toaster } from "@/components/ui/sonner";
 import appCss from "../styles.css?url";
@@ -161,7 +162,7 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <NavigationFeedback />
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <Outlet />
+      <Suspense fallback={<PageSkeleton />}><Outlet /></Suspense>
       <Toaster />
     </QueryClientProvider>
   );

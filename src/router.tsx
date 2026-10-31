@@ -21,5 +21,12 @@ export const getRouter = () => {
     defaultPendingMinMs: 0,
   });
 
+  // Pending UI is synchronous shared code, not another chunk that can itself go blank.
+  for (const route of Object.values(router.routesById)) {
+    if (!route.options.pendingComponent) {
+      route.options.pendingComponent = () => <PageSkeleton path={route.fullPath} />;
+    }
+  }
+
   return router;
 };

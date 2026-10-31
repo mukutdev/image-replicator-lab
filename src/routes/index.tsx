@@ -45,7 +45,10 @@ export const Route = createFileRoute("/")({
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { property: "og:url", content: "https://jobsanytime.mukutdev.site/" },
+      { property: "og:image", content: heroHome.url },
+      { name: "twitter:image", content: heroHome.url },
     ],
+    links: [{ rel: "preload", as: "image", href: heroHome.url, fetchPriority: "high" }],
   }),
   component: Home,
 });
@@ -133,6 +136,8 @@ function Home() {
               alt="Job seeker with a laptop and a thumbs up, beside WhatsApp job alert cards"
               width={612}
               height={408}
+              fetchPriority="high"
+              decoding="async"
               className="relative w-full object-contain drop-shadow-2xl"
             />
           </div>

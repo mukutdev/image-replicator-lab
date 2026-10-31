@@ -13,9 +13,9 @@ import { setEmployerType, type EmployerType } from "@/lib/employer-account";
 export const Route = createFileRoute("/setup-company")({
   ssr: false,
   head: () => pageHead("Set up your company", "Add your company details to start hiring on JobsAnytime."),
-  beforeLoad: async ({ location }) => {
-    const ctx = await requireRole("employer", location.href);
-    if (await getMyCompany()) throw redirect({ to: "/employer" });
+  beforeLoad: async ({ location, context }) => {
+    const ctx = await requireRole("employer", location.href, context.queryClient);
+    if (await context.queryClient.fetchQuery({ queryKey: ["employer", "my-company", ctx.session.userId], queryFn: getMyCompany })) throw redirect({ to: "/employer" });
     return ctx;
   },
   component: SetupCompany,
@@ -24,6 +24,7 @@ export const Route = createFileRoute("/setup-company")({
 function SetupCompany() {
   const { session } = Route.useRouteContext();
   const navigate = useNavigate();
+  const { queryClient } = Route.useRouteContext();
   const [f, setF] = useState({ name: "", city: "", state: "" });
   const [type, setType] = useState<EmployerType>("company");
   const [err, setErr] = useState<Partial<Record<keyof typeof f, string>>>({});
@@ -44,6 +45,7 @@ function SetupCompany() {
     setFormErr(null);
     try {
       await createMyCompany({ name: f.name, account_type: type, city: f.city, state: f.state.toUpperCase() });
+      await queryClient.invalidateQueries({ queryKey: ["employer"] });
       setEmployerType(type);
       setOk(true);
       await wait(SUCCESS_MS);
