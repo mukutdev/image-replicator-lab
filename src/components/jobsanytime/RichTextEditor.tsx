@@ -15,7 +15,7 @@ const PILLS: { mode: RewriteMode; label: string; icon: typeof Bold }[] = [
   { mode: "bullets", label: "Bullet Points", icon: List },
 ];
 
-export function RichTextEditor({ value, onChange, id, ai = true, invalid }: { value: string; onChange: (html: string) => void; id?: string; ai?: boolean; invalid?: boolean }) {
+export function RichTextEditor({ value, onChange, id, ai = true, invalid, onAiComplete, onRecoveredUndo, hasRecoveredUndo }: { value: string; onChange: (html: string) => void; id?: string; ai?: boolean; invalid?: boolean; onAiComplete?: (html: string, previous: string) => void; onRecoveredUndo?: () => string | undefined; hasRecoveredUndo?: boolean }) {
   const [busy, setBusy] = useState<RewriteMode | null>(null);
   const [done, setDone] = useState(false);
   const [undoUntil, setUndoUntil] = useState(0);
@@ -23,6 +23,8 @@ export function RichTextEditor({ value, onChange, id, ai = true, invalid }: { va
   const lastEmitted = useRef<string>("");
   const onChangeRef = useRef(onChange);
   onChangeRef.current = onChange;
+  const aiCompleteRef = useRef(onAiComplete);
+  aiCompleteRef.current = onAiComplete;
 
   const editor = useEditor({
     immediatelyRender: false,
@@ -35,6 +37,12 @@ export function RichTextEditor({ value, onChange, id, ai = true, invalid }: { va
     editorProps: {
       attributes: { class: "ProseMirror px-3 py-2.5 text-sm", ...(id ? { id } : {}), "aria-label": "Job description" },
       transformPastedHTML: (html) => sanitizeDescription(html.replace(/<(h[1-6]|div|blockquote)\b[^>]*>/gi, "<p>").replace(/<\/(h[1-6]|div|blockquote)>/gi, "</p>")),
+      handleKeyDown: (_view, event) => {
+        if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "z" && !event.shiftKey && !editor?.can().undo() && hasRecoveredUndo) {
+          event.preventDefault(); restoreUndo(); return true;
+        }
+        return false;
+      },
     },
     onUpdate: ({ editor: e }) => {
       const html = e.isEmpty ? "" : e.getHTML();
@@ -49,7 +57,7 @@ export function RichTextEditor({ value, onChange, id, ai = true, invalid }: { va
   useEffect(() => {
     if (!editor || value === lastEmitted.current) return;
     lastEmitted.current = value;
-    editor.commands.setContent(toEditorHtml(value), { emitUpdate: false });
+    editor.chain().setMeta("addToHistory", false).setContent(toEditorHtml(value), { emitUpdate: false }).run();
     setTextLen(editor.getText().trim().length);
   }, [value, editor]);
 
@@ -63,15 +71,24 @@ export function RichTextEditor({ value, onChange, id, ai = true, invalid }: { va
     if (!editor || busy) return;
     setBusy(mode);
     try {
-      const html = sanitizeDescription(await rewriteDescription(mode, editor.getHTML()));
+      const previous = editor.getHTML();
+      const html = sanitizeDescription(await rewriteDescription(mode, previous));
       // one undoable transaction
       editor.chain().focus().selectAll().insertContent(html).run();
+      aiCompleteRef.current?.(editor.getHTML(), previous);
       setUndoUntil(Date.now() + 10000);
       setDone(true);
       setTimeout(() => setDone(false), 2000);
     } catch (err) {
       toast.error(err instanceof AiWriterMessage ? err.message : "We couldn't rewrite this right now. Please try again.");
     } finally { setBusy(null); }
+  };
+
+  const restoreUndo = () => {
+    const previous = onRecoveredUndo?.();
+    if (previous === undefined || !editor) return;
+    editor.chain().setMeta("addToHistory", false).setContent(toEditorHtml(previous)).run();
+    setUndoUntil(0);
   };
 
   const tool = (label: string, Icon: typeof Bold, active: boolean, run: () => void) => (
@@ -106,7 +123,7 @@ export function RichTextEditor({ value, onChange, id, ai = true, invalid }: { va
               </button>
             ))}
             {done ? <span className="animate-pop inline-flex items-center gap-1 text-xs font-semibold text-match-strong-foreground"><Check className="size-3.5" />Done</span> : null}
-            {undoUntil ? <button type="button" className="text-xs font-medium text-primary underline-offset-2 hover:underline" onClick={() => { editor?.chain().focus().undo().run(); setUndoUntil(0); }}>Undo</button> : null}
+            {undoUntil || hasRecoveredUndo ? <button type="button" className="text-xs font-medium text-primary underline-offset-2 hover:underline" onClick={() => { if (hasRecoveredUndo) restoreUndo(); else editor?.chain().focus().undo().run(); setUndoUntil(0); }}>Undo</button> : null}
           </div>
           <AiProgress active={!!busy} steps={AI_REWRITE_STEPS} />
         </div>

@@ -14,7 +14,9 @@ import { pageHead } from "@/lib/seo";
 import { CategoryPicker, type CategoryValue } from "@/components/jobsanytime";
 import { categoryLabel, OTHER_SLUG, professionalTitle, suggestCategories } from "@/config/categories";
 import { reportOtherDescription } from "@/lib/category-admin";
-import { PostingCheckout, type SubmitOutcome } from "@/components/employer/PostingCheckout";
+import { PostingCheckout, type SubmitOutcome, type CheckoutDraft } from "@/components/employer/PostingCheckout";
+import { useFormDraft } from "@/hooks/use-form-draft";
+import { DraftNotice } from "@/components/jobsanytime/DraftNotice";
 import { useQueryClient } from "@tanstack/react-query";
 import { RichTextEditor } from "@/components/jobsanytime/RichTextEditor";
 import { RichDescription } from "@/components/jobsanytime/RichDescription";
@@ -52,6 +54,8 @@ const sample: Draft = {
 };
 
 const steps = ["Describe", "Review details", "Preview", "Choose plan"];
+type SavedJobForm = { step: number; prompt: string; d: Draft; boost: boolean; cat?: CategoryValue | undefined; alts: CategoryValue[]; aiPick?: CategoryValue | undefined; otherDesc: string; rawTitle: string; period: SalaryPeriod; checkout: CheckoutDraft };
+const defaultCheckout: CheckoutDraft = { method: "free", plan: null, hideSalary: false, agree: false };
 
 function NewJob() {
   const [step, setStep] = useState(0);
@@ -68,7 +72,16 @@ function NewJob() {
   const [period, setPeriod] = useState<SalaryPeriod>("year");
   const [genError, setGenError] = useState("");
   const navigate = useNavigate();
-  const { company } = Route.useRouteContext();
+  const { company, session } = Route.useRouteContext();
+  const [checkout, setCheckout] = useState<CheckoutDraft>(defaultCheckout);
+  const snapshot: SavedJobForm = { step, prompt, d, boost, cat, alts, aiPick, otherDesc, rawTitle, period, checkout };
+  const restore = (s: SavedJobForm) => {
+    setStep(Math.max(0, Math.min(3, s.step))); setPrompt(s.prompt); setD(s.d); setBoost(s.boost);
+    setCat(s.cat); setAlts(s.alts); setAiPick(s.aiPick); setOtherDesc(s.otherDesc); setRawTitle(s.rawTitle); setPeriod(s.period); setCheckout(s.checkout ?? defaultCheckout);
+  };
+  const autosave = useFormDraft({ storageKey: `ja:draft:post-job:${session.userId}`, value: snapshot, onRestore: restore,
+    onReset: () => { restore({ step: 0, prompt: "", d: sample, boost: false, alts: [], otherDesc: "", rawTitle: "", period: "year", checkout: defaultCheckout }); setErrs({}); setGenError(""); },
+  });
   const qc = useQueryClient();
   const [errs, setErrs] = useState<JobFormErrors>({});
   const [freeBlocked, setFreeBlocked] = useState(false);
@@ -80,17 +93,20 @@ function NewJob() {
     const e = validateJobForm(form());
     if (cat?.category === OTHER_SLUG && !otherDesc.trim()) e.category = "Describe the job type";
     setErrs(e);
-    if (Object.keys(e).length) { toast.error(Object.values(e)[0]!); return; }
+    if (Object.keys(e).length) { toast.error(Object.values(e)[0] ?? "Check the job details."); return; }
     if (cat?.category === OTHER_SLUG) reportOtherDescription(otherDesc);
     setStep(2);
   };
   const submit = async ({ postType, hideSalary }: { postType: PostType; hideSalary: boolean }): Promise<SubmitOutcome | null> => {
     const e = validateJobForm(form(), postType);
-    if (Object.keys(e).length) { toast.error(Object.values(e)[0]!); return null; }
+    if (Object.keys(e).length) { toast.error(Object.values(e)[0] ?? "Check the job details."); return null; }
+    const category = cat;
+    const employment = EMPLOYMENT[d.job_type];
+    if (!category || !employment) return null;
     const values = {
       company_id: company.id, title: d.title, description: composeDescription(d),
-      category_slug: cat!.category, subcategory_slug: cat!.sub ?? null,
-      employment_type: EMPLOYMENT[d.job_type]!, work_arrangement: ARRANGEMENT[d.work_mode] ?? "on_site",
+      category_slug: category.category, subcategory_slug: category.sub ?? null,
+      employment_type: employment, work_arrangement: ARRANGEMENT[d.work_mode] ?? "on_site",
       ...locationFields(d.location),
       salary_min: d.min ? +d.min : null, salary_max: d.max ? +d.max : null, salary_period: d.min || d.max ? period : null,
       hide_salary: hideSalary, post_type: postType,
@@ -101,15 +117,18 @@ function NewJob() {
         // Saved as a draft; the checkout step redirects to Stripe with this job id.
         const created = await createJob(values);
         if (!created) throw new Error("The job couldn't be saved. Please try again.");
+        autosave.saveNow(snapshot, undefined, created.id);
         return { jobId: created.id };
       }
       if (postType !== "free") {
         await createJob(values);
+        autosave.clear();
         toast.success("Saved as draft");
         return { done: { title: "Saved as draft", text: PAID_DRAFT } };
       }
       if (freeBlocked) {
         await createJob(values, { asDraft: true });
+        autosave.clear();
         toast.message(blockedMsg);
         return { done: { title: "Saved as draft", text: `${blockedMsg} Your post was saved as a draft.` } };
       }
@@ -118,8 +137,10 @@ function NewJob() {
       } catch (err) {
         if (!(err instanceof DbFriendlyError) || err.message !== blockedMsg) throw err;
         await createJob(values, { asDraft: true });
+        autosave.clear();
         return { done: { title: "Saved as draft", text: `${blockedMsg} Your post was saved as a draft.` } };
       }
+      autosave.clear();
       toast.success(SUBMITTED_FOR_REVIEW);
       return { done: { title: SUBMITTED_FOR_REVIEW, text: "We'll check your post and put it live soon. It stays up for 30 days once approved." } };
     } catch (err) {
@@ -138,7 +159,8 @@ function NewJob() {
       const res = await generateJobPost(prompt.trim());
       const f = toFormFields(res);
       setRawTitle("");
-      setD({ ...sample, title: f.title, description: f.description, job_type: f.job_type, work_mode: f.work_mode, location: f.location, min: f.min, max: f.max, responsibilities: "", requirements: "", benefits: "" });
+      const generated = { ...sample, title: f.title, description: f.description, job_type: f.job_type, work_mode: f.work_mode, location: f.location, min: f.min, max: f.max, responsibilities: "", requirements: "", benefits: "" };
+      setD(generated);
       setPeriod(f.period);
       const top = validPair(res);
       const seen = new Set([`${top?.category}|${top?.sub}`]);
@@ -147,6 +169,7 @@ function NewJob() {
       }).slice(0, 2);
       setCat(top); setAiPick(top); setAlts(altList); setErrs({});
       setStep(1);
+      autosave.saveNow({ ...snapshot, d: generated, period: f.period, cat: top, aiPick: top, alts: altList, rawTitle: "", step: 1 }, d.description);
       setFlash(true);
       setTimeout(() => setFlash(false), 1600);
     } catch (err) {
@@ -168,15 +191,17 @@ function NewJob() {
       setD((x) => ({ ...x, title: titleGuess || x.title }));
       setCat(top); setAiPick(top); setAlts(hits.slice(1, 3).map(toV));
       setStep(1);
+      autosave.saveNow({ ...snapshot, d: { ...d, title: titleGuess || d.title }, cat: top, aiPick: top, alts: hits.slice(1, 3).map(toV), rawTitle: firstLine, step: 1 }, d.description);
     }
   };
   const previewSalary = formatSalary({ salary_min: d.min ? +d.min : null, salary_max: d.max ? +d.max : null, salary_period: period, hide_salary: false, post_type: "free" });
-  const set = (k: keyof Draft) => (v: string) => setD({ ...d, [k]: v });
+  const set = (k: keyof Draft) => (v: string) => { autosave.markChanged(); setD({ ...d, [k]: v }); };
 
   return (
     <div className="mx-auto max-w-4xl space-y-6">
       <Link to="/employer/jobs" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-primary"><ArrowLeft className="size-4" />Your jobs</Link>
       <PageHeader title="AI Job Post Creator" description="Tell us about the role. We'll turn it into a complete, polished job post." />
+      <DraftNotice timestamp={autosave.restoredAt} onDiscard={autosave.discard} />
 
       <ol className="flex items-center gap-2">
         {steps.map((s, i) => (
@@ -252,7 +277,10 @@ function NewJob() {
             <Field label="Employment type"><Pick value={d.job_type} options={["Full-time", "Part-time", "Temporary", "Contract", "Internship"]} onChange={set("job_type")} /></Field>
             <Field label="Work arrangement"><Pick value={d.work_mode} options={["On-site", "Hybrid", "Remote"]} onChange={set("work_mode")} /></Field>
           </div>
-          <Field label="Description" className="sm:col-span-2"><RichTextEditor value={d.description} onChange={set("description")} invalid={!!errs.description} />{errs.description ? <Err>{errs.description}</Err> : null}</Field>
+          <Field label="Description" className="sm:col-span-2"><RichTextEditor value={d.description} onChange={set("description")} invalid={!!errs.description}
+            onAiComplete={(html, previous) => { const next = { ...snapshot, d: { ...d, description: html } }; setD(next.d); autosave.saveNow(next, previous); }}
+            hasRecoveredUndo={autosave.hasUndo} onRecoveredUndo={() => { const previous = autosave.undo(); if (previous !== undefined) { const next = { ...snapshot, d: { ...d, description: previous } }; setD(next.d); autosave.saveNow(next); } return previous; }}
+          />{errs.description ? <Err>{errs.description}</Err> : null}</Field>
           <Field label="Responsibilities (optional, one per line)"><Textarea rows={4} value={d.responsibilities} onChange={(e) => set("responsibilities")(e.target.value)} /></Field>
           <Field label="Requirements (optional, one per line)"><Textarea rows={4} value={d.requirements} onChange={(e) => set("requirements")(e.target.value)} /></Field>
           <Field label="Benefits (optional, one per line)"><Textarea rows={4} value={d.benefits} onChange={(e) => set("benefits")(e.target.value)} /></Field>
@@ -294,6 +322,9 @@ function NewJob() {
 
       {step === 3 ? (
         <PostingCheckout
+          key={autosave.restoredAt ?? "new"}
+          savedSelection={checkout}
+          onSelectionChange={setCheckout}
           hasSalary={!!d.min && !!d.max}
           freeBlocked={freeBlocked}
           onSubmit={submit}
@@ -301,6 +332,7 @@ function NewJob() {
           onDone={() => void navigate({ to: "/employer/jobs" })}
         />
       ) : null}
+      <p className="text-xs text-muted-foreground" role="status" aria-live="polite">{autosave.status}</p>
     </div>
   );
 }

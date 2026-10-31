@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-10-31 (unsaved form recovery)
+- Post/Edit job autosave all text and selections after 500ms; restore steps and offer Discard; drafts expire after 7 days.
+- AI output saves immediately with five undo versions; saving hints and pending-change exit warnings.
+- Application notes recover per user/job; successful saves clear drafts; Stripe drafts remain until confirmed payment.
+- No files stored locally; blocked storage keeps forms usable. No database changes.
+
 ## 2026-10-31 (Stripe checkout for paid posts, test mode)
 - Standard ($89) and Featured ($149) are live: "Continue to secure payment" saves the draft and opens Stripe checkout; test-card notice shown while in test mode. Pack credit and Monthly plan stay Coming soon.
 - Return handling on Your jobs: success confirms the payment (retries every 2s, up to 5 times) and shows "Payment received. Your job is now waiting for approval."; canceled shows a toast with a Pay now button.

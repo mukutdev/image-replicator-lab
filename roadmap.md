@@ -1,4 +1,7 @@
 # Navigation performance
+- [x] Autosave post/edit forms and application notes; recover steps and AI history, guard pending saves, clear on confirmed success.
+- [x] Autosave tests and tracking documentation; browser storage reload verified.
+- [ ] Signed-in autosave form/Apply/Stripe checks: external Supabase session unavailable.
 - [x] Demo-safe employer plans, unfinished feature pages and real notification counts; no database changes.
 - [x] Immediate progress and route-specific skeletons; 150ms entrance.
 - [x] Idle/intent code preloading and public data prefetch.

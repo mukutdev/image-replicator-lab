@@ -16,6 +16,7 @@ import { PAUSED_MESSAGE, useSessionInfo } from "@/lib/auth";
 import { applyToJob } from "@/lib/db/applications";
 import { DbFriendlyError, friendlyError } from "@/lib/db/errors";
 import { getMyCandidateProfile, getMyProfile, updateMyProfile, upsertMyCandidateProfile } from "@/lib/db/profiles";
+import { useFormDraft } from "@/hooks/use-form-draft";
 
 export const myApplyProfileKey = ["candidate", "apply-profile"] as const;
 
@@ -34,6 +35,9 @@ export function ApplyDialog({ open, onOpenChange, jobId, jobTitle, company, onAp
     enabled: open && isCandidate,
   });
   const [note, setNote] = useState("");
+  const noteDraft = useFormDraft({ storageKey: session ? `ja:draft:apply:${session.userId}:${jobId}` : null,
+    value: { note }, enabled: open && !!session, onRestore: (v) => setNote(v.note), onReset: () => setNote(""),
+  });
   const [err, setErr] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
   const [name, setName] = useState<string | null>(null); // null = not initialized from profile yet
@@ -62,7 +66,7 @@ export function ApplyDialog({ open, onOpenChange, jobId, jobTitle, company, onAp
       }
       return applyToJob(jobId, note);
     },
-    onSuccess: () => { setSent(true); toast.success(`Application sent to ${company}`); onApplied(); void qc.invalidateQueries({ queryKey: ["candidate"] }); },
+    onSuccess: () => { noteDraft.clear(); setNote(""); setSent(true); toast.success(`Application sent to ${company}`); onApplied(); void qc.invalidateQueries({ queryKey: ["candidate"] }); },
     onError: (e) => {
       const msg = e instanceof DbFriendlyError ? e.message : friendlyError(e);
       setErr(msg);
@@ -77,7 +81,7 @@ export function ApplyDialog({ open, onOpenChange, jobId, jobTitle, company, onAp
   const c = prof.data?.c;
 
   return (
-    <Dialog open={open} onOpenChange={(v) => { onOpenChange(v); if (!v) setErr(null); }}>
+    <Dialog open={open} onOpenChange={(v) => { if (!v && !sent) { if (!noteDraft.confirmClose()) return; noteDraft.saveNow(); } onOpenChange(v); if (!v) setErr(null); }}>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
         {session?.suspended ? (
           <DialogHeader>
@@ -147,7 +151,8 @@ export function ApplyDialog({ open, onOpenChange, jobId, jobTitle, company, onAp
                 </div>
                 <div className="space-y-1.5">
                   <Label htmlFor="apply-note">Note to the employer <span className="font-normal text-muted-foreground">(optional)</span></Label>
-                  <Textarea id="apply-note" rows={3} maxLength={1000} value={note} onChange={(e) => setNote(e.target.value)} placeholder="A sentence about why you're a good fit" />
+                  <Textarea id="apply-note" rows={3} maxLength={1000} value={note} onChange={(e) => { noteDraft.markChanged(); setNote(e.target.value); }} placeholder="A sentence about why you're a good fit" />
+                  <p className="text-xs text-muted-foreground" role="status">{noteDraft.status}</p>
                 </div>
               </div>
             )}

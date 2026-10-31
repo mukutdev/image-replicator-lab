@@ -78,7 +78,7 @@ export async function confirmPayment(
     const { data, error } = await invoke({ action: "confirm", session_id: sessionId });
     if (error) throw new PaymentsError(await paymentErrorMessage(error));
     if (isConfirmComplete(data)) return;
-    if (!isConfirmPending(data)) return; // unknown but not pending — don't loop forever
+    if (!isConfirmPending(data)) throw new PaymentsError(PAYMENT_PENDING); // never clear a draft on an unconfirmed response
     if (attempt < maxAttempts) await delay(2000);
   }
   throw new PaymentsError(PAYMENT_PENDING);
