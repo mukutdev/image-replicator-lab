@@ -17,6 +17,7 @@ import { rememberReturnTo, useSessionInfo } from "@/lib/auth";
 import { ARRANGEMENT_LABEL, EMPLOYMENT_LABEL, formatSalary, postedAgo, SAMPLE_CLOSED } from "@/lib/public-jobs";
 import { ShareMenu } from "@/components/jobsanytime/ShareMenu";
 import { currentOrigin, sharePayload } from "@/lib/share";
+import { buildJobPostingJsonLd } from "@/lib/job-jsonld";
 
 const OG_IMAGE = "https://jobsanytime.mukutdev.site/og-image.jpg";
 import { publicJobQuery as jobQuery } from "@/lib/public-queries";
@@ -25,11 +26,16 @@ export const Route = createFileRoute("/jobs/$slug")({
   loader: async ({ params, context }) => {
     const job = await context.queryClient.ensureQueryData({ ...jobQuery(params.slug), revalidateIfStale: true });
     if (!job) throw notFound();
-    return { title: job.title, slug: job.slug, company: job.company?.name ?? null, city: job.city, state: job.state, share: `${job.city}, ${job.state} · ${formatSalary(job) ?? EMPLOYMENT_LABEL[job.employment_type]}`, description: snippet(job.description) };
+    return {
+      title: job.title, slug: job.slug, company: job.company?.name ?? null, city: job.city, state: job.state,
+      share: `${job.city}, ${job.state} · ${formatSalary(job) ?? EMPLOYMENT_LABEL[job.employment_type]}`,
+      description: snippet(job.description, 155),
+      jsonLd: buildJobPostingJsonLd(job),
+    };
   },
   head: ({ loaderData }) => {
     if (!loaderData) return { meta: [{ title: "Job unavailable — JobsAnytime" }, { name: "robots", content: "noindex" }] };
-    const title = `${loaderData.title} in ${loaderData.city}, ${loaderData.state} — JobsAnytime`;
+    const title = `${loaderData.title} – ${loaderData.company ?? "JobsAnytime employer"} – ${loaderData.city}, ${loaderData.state} | JobsAnytime`;
     const shareTitle = loaderData.company ? `${loaderData.title} · ${loaderData.company}` : loaderData.title;
     const url = `https://jobsanytime.mukutdev.site/jobs/${loaderData.slug}`;
     return {
@@ -47,6 +53,8 @@ export const Route = createFileRoute("/jobs/$slug")({
         { name: "twitter:image", content: OG_IMAGE },
       ],
       links: [{ rel: "canonical", href: url }],
+      // Google Jobs structured data; omitted for sample or non-live jobs.
+      scripts: loaderData.jsonLd ? [{ type: "application/ld+json", children: JSON.stringify(loaderData.jsonLd) }] : [],
     };
   },
   notFoundComponent: JobNotFound,
