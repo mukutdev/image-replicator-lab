@@ -60,13 +60,13 @@ describe("buildJobPostingJsonLd", () => {
 
   it("adds TELECOMMUTE and USA applicant location for remote jobs", () => {
     const j = buildJobPostingJsonLd({ ...base, work_arrangement: "remote" } as PublicJob)!;
-    expect(j.jobLocationType).toBe("TELECOMMUTE");
-    expect(j.applicantLocationRequirements).toEqual({ "@type": "Country", name: "USA" });
+    expect(j["jobLocationType"]).toBe("TELECOMMUTE");
+    expect(j["applicantLocationRequirements"]).toEqual({ "@type": "Country", name: "USA" });
   });
 
   it("omits baseSalary when the salary is hidden on a paid post", () => {
     const j = buildJobPostingJsonLd({ ...base, hide_salary: true, post_type: "standard" } as PublicJob)!;
-    expect(j.baseSalary).toBeUndefined();
+    expect(j["baseSalary"]).toBeUndefined();
   });
 
   it("returns null for sample jobs and non-live jobs", () => {
