@@ -46,7 +46,7 @@ describe("buildJobPostingJsonLd", () => {
     expect(org.logo).toBe("https://cdn.example.com/logo.png");
     const addr = (j.jobLocation as { address: Record<string, unknown> }).address;
     expect(addr).toMatchObject({ streetAddress: "12 Main St", addressLocality: "Monsey", addressRegion: "NY", postalCode: "10952", addressCountry: "US" });
-    const salary = j.baseSalary as { currency: string; value: Record<string, unknown> };
+    const salary = j["baseSalary"] as { currency: string; value: Record<string, unknown> };
     expect(salary.currency).toBe("USD");
     expect(salary.value).toMatchObject({ minValue: 20, maxValue: 24, unitText: "HOUR" });
   });
@@ -54,7 +54,7 @@ describe("buildJobPostingJsonLd", () => {
   it("maps every employment type", () => {
     const cases: [string, string][] = [["full_time", "FULL_TIME"], ["part_time", "PART_TIME"], ["contract", "CONTRACTOR"], ["temporary", "TEMPORARY"], ["internship", "INTERN"]];
     for (const [db, g] of cases) {
-      expect(buildJobPostingJsonLd({ ...base, employment_type: db } as PublicJob)!.employmentType).toBe(g);
+      expect(buildJobPostingJsonLd({ ...base, employment_type: db } as PublicJob)!["employmentType"]).toBe(g);
     }
   });
 
