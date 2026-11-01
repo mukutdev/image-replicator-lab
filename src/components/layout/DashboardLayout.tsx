@@ -54,8 +54,8 @@ export function DashboardLayout({
     <div className="min-h-screen bg-background lg:flex">
       {/* Desktop sidebar */}
       <aside className="hidden w-64 shrink-0 flex-col bg-sidebar px-4 py-6 lg:flex">
-        <Link to="/" className="px-2 text-lg font-bold text-sidebar-foreground">
-          Jobs<span className="text-primary">Anytime</span>
+        <Link to="/" className="px-2" aria-label="JobsAnytime home">
+          <BrandLogo variant="dark" className="h-8" />
         </Link>
         <p className="mt-1 px-2 text-xs uppercase tracking-wide text-sidebar-foreground/60">
           {title}

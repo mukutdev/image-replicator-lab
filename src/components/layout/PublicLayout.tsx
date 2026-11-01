@@ -4,6 +4,7 @@ import { PageTransition } from "@/components/motion/Motion";
 import { ArrowUpRight, Menu, MessageCircle, X } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
+import { BrandLogo } from "@/components/layout/BrandLogo";
 import { homeFor, useSessionInfo } from "@/lib/auth";
 
 const navLinks = [
@@ -12,30 +13,10 @@ const navLinks = [
   { to: "/signup", label: "Job Alerts" },
 ] as const;
 
-function LogoMark({ className = "size-8" }: { className?: string }) {
-  return (
-    <span
-      className={`relative flex items-center justify-center rounded-lg bg-ink text-ink-foreground ${className}`}
-      aria-hidden
-    >
-      <svg viewBox="0 0 24 24" className="size-[60%]" fill="none">
-        <path d="M5 12a7 7 0 0 1 7-7" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
-        <path d="M19 12a7 7 0 0 1-7 7" className="stroke-primary" strokeWidth="2.4" strokeLinecap="round" />
-        <circle cx="12" cy="12" r="2.4" className="fill-accent-cyan" />
-      </svg>
-    </span>
-  );
-}
-
 function Logo({ inverted = false }: { inverted?: boolean }) {
   return (
-    <Link to="/" className="flex items-center gap-2">
-      <LogoMark className={inverted ? "size-8 ring-1 ring-ink-foreground/20" : "size-8"} />
-      <span
-        className={`text-lg font-extrabold tracking-tight ${inverted ? "text-ink-foreground" : "text-ink"}`}
-      >
-        JobsAnytime
-      </span>
+    <Link to="/" className="flex items-center" aria-label="JobsAnytime home">
+      <BrandLogo variant={inverted ? "dark" : "light"} className="h-9" />
     </Link>
   );
 }
