@@ -2,7 +2,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { milesBetween } from "@/lib/area";
 import { categoryName, subBySlug } from "@/config/categories";
 import { markets } from "@/mocks/markets";
-import { ChevronLeft, ChevronRight, MapPin, Search, SearchX, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Mail, MapPin, Search, SearchX, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useArea } from "@/lib/area";
 import {
@@ -12,12 +12,14 @@ import {
   type JobFilters,
 } from "@/components/jobsanytime";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 import { useQuery, keepPreviousData } from "@tanstack/react-query";
 import { listLiveFacets, listPublicJobs } from "@/lib/db/jobs";
 import { friendlyError } from "@/lib/db/errors";
 import { toDbArrangement } from "@/lib/public-jobs";
 import { PublicJobCard } from "@/components/jobsanytime/PublicJobCard";
+import { JobAlertBox } from "@/components/jobsanytime/JobAlertBox";
 import { JobCardSkeleton } from "@/components/motion/Skeletons";
 
 export const Route = createFileRoute("/jobs/")({
@@ -82,8 +84,9 @@ function JobsPage() {
       void navigate({ search: toSearch(next), replace: true });
       return next;
     });
-  useEffect(() => { setFiltersState(fromSearch(search)); }, [search.category, search.sub]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { setFiltersState(fromSearch(search)); }, [search.category, search.sub, search.market]); // eslint-disable-line react-hooks/exhaustive-deps
   const [page, setPage] = useState(1);
+  const [alertOpen, setAlertOpen] = useState(false);
   const [area] = useArea();
   // Start with the visitor's remembered area from the home page.
   useEffect(() => {
