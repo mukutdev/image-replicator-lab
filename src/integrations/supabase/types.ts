@@ -222,6 +222,90 @@ export type Database = {
           },
         ]
       }
+      job_alert_deliveries: {
+        Row: {
+          alert_id: string
+          job_id: string
+          sent_at: string
+        }
+        Insert: {
+          alert_id: string
+          job_id: string
+          sent_at?: string
+        }
+        Update: {
+          alert_id?: string
+          job_id?: string
+          sent_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "job_alert_deliveries_alert_id_fkey"
+            columns: ["alert_id"]
+            isOneToOne: false
+            referencedRelation: "job_alerts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "job_alert_deliveries_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      job_alerts: {
+        Row: {
+          category_slug: string | null
+          confirm_token: string
+          confirmed_at: string | null
+          created_at: string
+          email: string
+          frequency: string
+          id: string
+          label: string | null
+          last_sent_at: string | null
+          market_slug: string | null
+          status: string
+          subcategory_slug: string | null
+          unsubscribe_token: string
+          user_id: string | null
+        }
+        Insert: {
+          category_slug?: string | null
+          confirm_token?: string
+          confirmed_at?: string | null
+          created_at?: string
+          email: string
+          frequency?: string
+          id?: string
+          label?: string | null
+          last_sent_at?: string | null
+          market_slug?: string | null
+          status?: string
+          subcategory_slug?: string | null
+          unsubscribe_token?: string
+          user_id?: string | null
+        }
+        Update: {
+          category_slug?: string | null
+          confirm_token?: string
+          confirmed_at?: string | null
+          created_at?: string
+          email?: string
+          frequency?: string
+          id?: string
+          label?: string | null
+          last_sent_at?: string | null
+          market_slug?: string | null
+          status?: string
+          subcategory_slug?: string | null
+          unsubscribe_token?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       jobs: {
         Row: {
           address: string | null
@@ -500,9 +584,21 @@ export type Database = {
         Args: { _suspended: boolean; _user_id: string }
         Returns: undefined
       }
+      confirm_job_alert: { Args: { _token: string }; Returns: Json }
       consume_ops_key: {
         Args: { _key: string; _purpose: string }
         Returns: boolean
+      }
+      create_job_alert: {
+        Args: {
+          _category_slug?: string
+          _email: string
+          _frequency?: string
+          _label?: string
+          _market_slug?: string
+          _subcategory_slug?: string
+        }
+        Returns: Json
       }
       employer_applicants: {
         Args: {
@@ -546,11 +642,31 @@ export type Database = {
           salary_min: number
         }[]
       }
+      my_job_alerts: {
+        Args: never
+        Returns: {
+          category_slug: string
+          created_at: string
+          frequency: string
+          id: string
+          label: string
+          last_sent_at: string
+          market_slug: string
+          status: string
+          subcategory_slug: string
+        }[]
+      }
+      send_daily_job_alerts: { Args: never; Returns: number }
       set_my_role: {
         Args: { _role: Database["public"]["Enums"]["app_role"] }
         Returns: undefined
       }
       slugify: { Args: { _text: string }; Returns: string }
+      unsubscribe_job_alert: { Args: { _token: string }; Returns: Json }
+      update_my_job_alert: {
+        Args: { _frequency?: string; _id: string; _unsubscribe?: boolean }
+        Returns: undefined
+      }
     }
     Enums: {
       account_type: "company" | "agency"
