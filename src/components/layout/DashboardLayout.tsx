@@ -5,6 +5,7 @@ import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
+import { BrandLogo } from "@/components/layout/BrandLogo";
 
 export interface DashboardNavItem {
   to: NonNullable<LinkProps["to"]>;
@@ -95,8 +96,8 @@ export function DashboardLayout({
         {/* Top bar */}
         <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-border bg-surface px-4 sm:px-6">
           <div className="min-w-0">
-            <p className="truncate text-sm font-semibold text-ink lg:hidden">
-              Jobs<span className="text-primary">Anytime</span>
+            <p className="lg:hidden">
+              <BrandLogo className="h-7" />
             </p>
             <p className="hidden truncate text-sm text-muted-foreground lg:block">{title}</p>
           </div>
