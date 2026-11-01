@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-11-01 — New hero image
+- Home hero right image replaced with the uploaded job-search artwork (12,000+ WhatsApp seekers, job alert card, 3x faster hiring); resized to 1224px and compressed.
+
 ## 2026-11-01 — Site palette matches logo
 - Buttons, links, highlights, focus rings, match pills, charts and sidebar accents now use the logo teal #3D9FBA family; hero photo backdrop recolored to match.
 
