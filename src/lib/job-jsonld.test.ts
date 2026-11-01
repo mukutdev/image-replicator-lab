@@ -34,12 +34,12 @@ describe("buildJobPostingJsonLd", () => {
   it("builds a complete JobPosting for a live job", () => {
     const j = buildJobPostingJsonLd(base)!;
     expect(j["@type"]).toBe("JobPosting");
-    expect(j.title).toBe("Warehouse Associate");
-    expect(j.datePosted).toBe("2026-10-01T12:00:00Z");
-    expect(j.validThrough).toBe("2026-11-01T00:00:00Z");
-    expect(j.employmentType).toBe("FULL_TIME");
-    expect(j.directApply).toBe(true);
-    expect(j.identifier).toEqual({ "@type": "PropertyValue", name: "JobsAnytime", value: "job-1" });
+    expect(j["title"]).toBe("Warehouse Associate");
+    expect(j["datePosted"]).toBe("2026-10-01T12:00:00Z");
+    expect(j["validThrough"]).toBe("2026-11-01T00:00:00Z");
+    expect(j["employmentType"]).toBe("FULL_TIME");
+    expect(j["directApply"]).toBe(true);
+    expect(j["identifier"]).toEqual({ "@type": "PropertyValue", name: "JobsAnytime", value: "job-1" });
     const org = j["hiringOrganization"] as Record<string, unknown>;
     expect(org["name"]).toBe("Monsey Provisions");
     expect(org["sameAs"]).toBe("https://monseyprovisions.example.com");
