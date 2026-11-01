@@ -22,7 +22,7 @@ import { PublicLayout } from "@/components/layout/PublicLayout";
 import { Button } from "@/components/ui/button";
 import { CompanyLogo, MatchBadge } from "@/components/jobsanytime";
 import { jobs } from "@/mocks";
-import heroHome from "@/assets/hero-home.png.asset.json";
+import heroHomeUrl from "@/assets/hero-home-teal.png";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -38,7 +38,7 @@ export const Route = createFileRoute("/")({
       { name: "twitter:image", content: "https://jobsanytime.mukutdev.site/og-image.jpg" },
     ],
     links: [
-      { rel: "preload", as: "image", href: heroHome.url, fetchPriority: "high" },
+      { rel: "preload", as: "image", href: heroHomeUrl, fetchPriority: "high" },
       { rel: "canonical", href: "https://jobsanytime.mukutdev.site/" },
     ],
   }),
@@ -124,7 +124,7 @@ function Home() {
 
           <div className="relative mx-auto w-full max-w-xl">
             <img
-              src={heroHome.url}
+              src={heroHomeUrl}
               alt="Job seeker with a laptop and a thumbs up, beside WhatsApp job alert cards"
               width={612}
               height={408}
