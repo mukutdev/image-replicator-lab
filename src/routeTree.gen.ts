@@ -43,6 +43,8 @@ import { Route as AdminPricingRouteImport } from './routes/admin.pricing'
 import { Route as AdminReportsRouteImport } from './routes/admin.reports'
 import { Route as AdminSensitiveRouteImport } from './routes/admin.sensitive'
 import { Route as AdminSubscriptionsRouteImport } from './routes/admin.subscriptions'
+import { Route as AlertsConfirmRouteImport } from './routes/alerts.confirm'
+import { Route as AlertsUnsubscribeRouteImport } from './routes/alerts.unsubscribe'
 import { Route as CandidateIndexRouteImport } from './routes/candidate.index'
 import { Route as CandidateAlertsRouteImport } from './routes/candidate.alerts'
 import { Route as CandidateApplicationsRouteImport } from './routes/candidate.applications'
@@ -247,6 +249,16 @@ const AdminSubscriptionsRoute = AdminSubscriptionsRouteImport.update({
   path: '/subscriptions',
   getParentRoute: () => AdminRoute,
 } as any)
+const AlertsConfirmRoute = AlertsConfirmRouteImport.update({
+  id: '/alerts/confirm',
+  path: '/alerts/confirm',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AlertsUnsubscribeRoute = AlertsUnsubscribeRouteImport.update({
+  id: '/alerts/unsubscribe',
+  path: '/alerts/unsubscribe',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CandidateIndexRoute = CandidateIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -449,6 +461,8 @@ export interface FileRoutesByFullPath {
   '/admin/reports': typeof AdminReportsRoute
   '/admin/sensitive': typeof AdminSensitiveRoute
   '/admin/subscriptions': typeof AdminSubscriptionsRoute
+  '/alerts/confirm': typeof AlertsConfirmRoute
+  '/alerts/unsubscribe': typeof AlertsUnsubscribeRoute
   '/candidate/alerts': typeof CandidateAlertsRoute
   '/candidate/applications': typeof CandidateApplicationsRoute
   '/candidate/contacts': typeof CandidateContactsRoute
@@ -514,6 +528,8 @@ export interface FileRoutesByTo {
   '/admin/reports': typeof AdminReportsRoute
   '/admin/sensitive': typeof AdminSensitiveRoute
   '/admin/subscriptions': typeof AdminSubscriptionsRoute
+  '/alerts/confirm': typeof AlertsConfirmRoute
+  '/alerts/unsubscribe': typeof AlertsUnsubscribeRoute
   '/candidate/alerts': typeof CandidateAlertsRoute
   '/candidate/applications': typeof CandidateApplicationsRoute
   '/candidate/contacts': typeof CandidateContactsRoute
@@ -584,6 +600,8 @@ export interface FileRoutesById {
   '/admin/reports': typeof AdminReportsRoute
   '/admin/sensitive': typeof AdminSensitiveRoute
   '/admin/subscriptions': typeof AdminSubscriptionsRoute
+  '/alerts/confirm': typeof AlertsConfirmRoute
+  '/alerts/unsubscribe': typeof AlertsUnsubscribeRoute
   '/candidate/alerts': typeof CandidateAlertsRoute
   '/candidate/applications': typeof CandidateApplicationsRoute
   '/candidate/contacts': typeof CandidateContactsRoute
@@ -655,6 +673,8 @@ export interface FileRouteTypes {
     | '/admin/reports'
     | '/admin/sensitive'
     | '/admin/subscriptions'
+    | '/alerts/confirm'
+    | '/alerts/unsubscribe'
     | '/candidate/alerts'
     | '/candidate/applications'
     | '/candidate/contacts'
@@ -720,6 +740,8 @@ export interface FileRouteTypes {
     | '/admin/reports'
     | '/admin/sensitive'
     | '/admin/subscriptions'
+    | '/alerts/confirm'
+    | '/alerts/unsubscribe'
     | '/candidate/alerts'
     | '/candidate/applications'
     | '/candidate/contacts'
@@ -789,6 +811,8 @@ export interface FileRouteTypes {
     | '/admin/reports'
     | '/admin/sensitive'
     | '/admin/subscriptions'
+    | '/alerts/confirm'
+    | '/alerts/unsubscribe'
     | '/candidate/alerts'
     | '/candidate/applications'
     | '/candidate/contacts'
@@ -841,6 +865,8 @@ export interface RootRouteChildren {
   SetupCompanyRoute: typeof SetupCompanyRoute
   SignupRoute: typeof SignupRoute
   WelcomeRoute: typeof WelcomeRoute
+  AlertsConfirmRoute: typeof AlertsConfirmRoute
+  AlertsUnsubscribeRoute: typeof AlertsUnsubscribeRoute
   CompaniesSlugRoute: typeof CompaniesSlugRoute
 }
 
@@ -1083,6 +1109,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/admin/subscriptions'
       preLoaderRoute: typeof AdminSubscriptionsRouteImport
       parentRoute: typeof AdminRoute
+    }
+    '/alerts/confirm': {
+      id: '/alerts/confirm'
+      path: '/alerts/confirm'
+      fullPath: '/alerts/confirm'
+      preLoaderRoute: typeof AlertsConfirmRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/alerts/unsubscribe': {
+      id: '/alerts/unsubscribe'
+      path: '/alerts/unsubscribe'
+      fullPath: '/alerts/unsubscribe'
+      preLoaderRoute: typeof AlertsUnsubscribeRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/candidate/': {
       id: '/candidate/'
@@ -1472,6 +1512,8 @@ const rootRouteChildren: RootRouteChildren = {
   SetupCompanyRoute: SetupCompanyRoute,
   SignupRoute: SignupRoute,
   WelcomeRoute: WelcomeRoute,
+  AlertsConfirmRoute: AlertsConfirmRoute,
+  AlertsUnsubscribeRoute: AlertsUnsubscribeRoute,
   CompaniesSlugRoute: CompaniesSlugRoute,
 }
 export const routeTree = rootRouteImport
