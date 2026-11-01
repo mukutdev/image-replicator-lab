@@ -150,3 +150,4 @@ P-137,Employer,Private review preview,/employer/jobs,Functional,2026-10-31,Read-
 S-901,Sitewide,Link previews & app icon,/,Done,2026-10-31,"Share image, titles, favicons, home-screen manifest"
 S-902,Sitewide,Mobile 375px audit,/,Done,2026-10-31,"No sideways scroll; 44px tap targets"
 S-903,Sitewide,Brand logo rollout,/,Done,2026-11-01,"Uploaded logo made transparent; blue variant on light surfaces, white on dark; header, footer, sign-in, dashboard sidebar; new app icon set + share image"
+S-904,Sitewide,Logo recolor #3D9FBA,/,Done,2026-11-01,"Logo, app icon, share image and manifest color switched to brand teal #3D9FBA"

@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-11-01 — Logo recolor
+- Logo, app icon, share preview and manifest color switched to brand teal #3D9FBA; white pin/wording kept for dark surfaces.
+
 ## 2026-11-01 — New brand logo
 - Uploaded JobsAnytime logo now used site-wide: transparent background, blue version on light surfaces, white version on dark (footer, dashboard sidebar).
 - New app icon (pin-and-tie mark on brand blue) for browser tab, home screen and manifest; share preview image rebuilt with the real logo.
