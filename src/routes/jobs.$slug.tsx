@@ -5,8 +5,9 @@ import { useState } from "react";
 import { categoryLabel, categoryName } from "@/config/categories";
 import { createFileRoute, Link, notFound, useLocation, useNavigate } from "@tanstack/react-router";
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
-import { ArrowRight, Bell, Briefcase, Check, ChevronRight, Clock, Lock, MapPin, Share2 } from "lucide-react";
+import { ArrowRight, Briefcase, Check, ChevronRight, Clock, Lock, MapPin, Share2 } from "lucide-react";
 import { ApplyDialog } from "@/components/jobsanytime/ApplyDialog";
+import { JobAlertBox } from "@/components/jobsanytime/JobAlertBox";
 import { DbCompanyLogo, FeaturedBadge, PublicJobCard } from "@/components/jobsanytime/PublicJobCard";
 import { SampleTag } from "@/components/jobsanytime/SampleTag";
 import { Button } from "@/components/ui/button";
@@ -181,16 +182,11 @@ function JobDetail() {
             </div>
           ) : null}
 
-          <form onSubmit={(e) => e.preventDefault()} className="relative overflow-hidden rounded-2xl bg-ink p-6 text-ink-foreground">
-            <div className="absolute inset-0 bg-grid" aria-hidden />
-            <div className="relative">
-              <span className="flex size-10 items-center justify-center rounded-xl bg-ink-foreground/10"><Bell className="size-5 text-accent-cyan" aria-hidden /></span>
-              <p className="mt-4 font-semibold">Get alerts for jobs like this</p>
-              <p className="mt-1 text-sm text-ink-foreground/65">New {categoryName(job.category_slug).toLowerCase()} roles near {job.city}, sent to WhatsApp or email.</p>
-              <input type="text" placeholder="Phone or email" aria-label="Phone or email" className="mt-4 h-11 w-full rounded-lg border border-ink-foreground/15 bg-ink-foreground/5 px-3 text-sm text-ink-foreground outline-none placeholder:text-ink-foreground/40 focus:border-accent-cyan" />
-              <Button type="submit" variant="outline" className="mt-3 h-11 w-full border-ink-foreground/20 bg-transparent text-ink-foreground hover:bg-ink-foreground/10 hover:text-ink-foreground">Create alert</Button>
-            </div>
-          </form>
+          <JobAlertBox
+            dark
+            target={{ categorySlug: job.category_slug, subcategorySlug: job.subcategory_slug ?? undefined, marketSlug: job.market_slug ?? undefined }}
+            subtext={`New ${categoryName(job.category_slug).toLowerCase()} roles near ${job.city}, sent to your email.`}
+          />
         </aside>
       </div>
 

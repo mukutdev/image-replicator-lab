@@ -635,6 +635,7 @@ export type Database = {
         }
         Returns: Json
       }
+      job_alert_label_for: { Args: { _id: string }; Returns: string }
       job_hidden_salary: {
         Args: { _job_id: string }
         Returns: {

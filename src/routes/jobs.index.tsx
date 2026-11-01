@@ -2,7 +2,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { milesBetween } from "@/lib/area";
 import { categoryName, subBySlug } from "@/config/categories";
 import { markets } from "@/mocks/markets";
-import { ChevronLeft, ChevronRight, MapPin, Search, SearchX, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Mail, MapPin, Search, SearchX, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useArea } from "@/lib/area";
 import {
@@ -12,12 +12,14 @@ import {
   type JobFilters,
 } from "@/components/jobsanytime";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 import { useQuery, keepPreviousData } from "@tanstack/react-query";
 import { listLiveFacets, listPublicJobs } from "@/lib/db/jobs";
 import { friendlyError } from "@/lib/db/errors";
 import { toDbArrangement } from "@/lib/public-jobs";
 import { PublicJobCard } from "@/components/jobsanytime/PublicJobCard";
+import { JobAlertBox } from "@/components/jobsanytime/JobAlertBox";
 import { JobCardSkeleton } from "@/components/motion/Skeletons";
 
 export const Route = createFileRoute("/jobs/")({
@@ -35,23 +37,25 @@ export const Route = createFileRoute("/jobs/")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  validateSearch: (s: { category?: unknown; sub?: unknown; type?: unknown; mode?: unknown; loc?: unknown; miles?: unknown }): JobsSearch => ({
+  validateSearch: (s: { category?: unknown; sub?: unknown; type?: unknown; mode?: unknown; loc?: unknown; market?: unknown; miles?: unknown }): JobsSearch => ({
     category: typeof s.category === "string" ? s.category : undefined,
     sub: typeof s.sub === "string" ? s.sub : undefined,
     type: typeof s.type === "string" ? s.type : undefined,
     mode: typeof s.mode === "string" ? s.mode : undefined,
     loc: typeof s.loc === "string" ? s.loc : undefined,
+    market: typeof s.market === "string" ? s.market : undefined,
     miles: typeof s.miles === "number" ? s.miles : undefined,
   }),
   component: JobsPage,
 });
 
-/** Filters live in the URL, e.g. /jobs?category=retail-showroom-sales&sub=showroom-sales */
-export interface JobsSearch { category?: string | undefined; sub?: string | undefined; type?: string | undefined; mode?: string | undefined; loc?: string | undefined; miles?: number | undefined }
+/** Filters live in the URL, e.g. /jobs?category=retail-showroom-sales&sub=showroom-sales.
+ *  `market` is the alias used by the daily email's "See all matching jobs" button. */
+export interface JobsSearch { category?: string | undefined; sub?: string | undefined; type?: string | undefined; mode?: string | undefined; loc?: string | undefined; market?: string | undefined; miles?: number | undefined }
 const list = (v?: string) => (v ? v.split(",").filter(Boolean) : []);
 const fromSearch = (s: JobsSearch): JobFilters => ({
   ...emptyFilters, category: s.category ?? "", subs: list(s.sub), jobTypes: list(s.type), workModes: list(s.mode),
-  locations: list(s.loc), distance: s.miles ?? 0,
+  locations: list(s.loc ?? s.market), distance: s.miles ?? 0,
 });
 const toSearch = (f: JobFilters): JobsSearch => ({
   category: f.category || undefined, sub: f.subs.join(",") || undefined, type: f.jobTypes.join(",") || undefined,
@@ -80,8 +84,9 @@ function JobsPage() {
       void navigate({ search: toSearch(next), replace: true });
       return next;
     });
-  useEffect(() => { setFiltersState(fromSearch(search)); }, [search.category, search.sub]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { setFiltersState(fromSearch(search)); }, [search.category, search.sub, search.market]); // eslint-disable-line react-hooks/exhaustive-deps
   const [page, setPage] = useState(1);
+  const [alertOpen, setAlertOpen] = useState(false);
   const [area] = useArea();
   // Start with the visitor's remembered area from the home page.
   useEffect(() => {
@@ -175,7 +180,27 @@ function JobsPage() {
               <span className="nums font-semibold text-ink">{total}</span>{" "}
               {total === 1 ? "job" : "jobs"} found · newest first
             </p>
+            <Button type="button" variant="outline" size="sm" className="h-11" onClick={() => setAlertOpen(true)}>
+              <Mail className="size-4" aria-hidden /> Get these jobs by email
+            </Button>
           </div>
+
+          <Dialog open={alertOpen} onOpenChange={setAlertOpen}>
+            <DialogContent className="max-w-md">
+              <DialogHeader>
+                <DialogTitle>Get these jobs by email</DialogTitle>
+              </DialogHeader>
+              <JobAlertBox
+                target={{
+                  categorySlug: filters.category || undefined,
+                  subcategorySlug: filters.subs[0],
+                  marketSlug: filters.locations[0],
+                }}
+                heading="New matches, straight to your inbox"
+                subtext="Based on your current category and location filters."
+              />
+            </DialogContent>
+          </Dialog>
 
           {filters.category ? (
             <button type="button" onClick={() => updateFilters({ ...filters, category: "", subs: [] })} className="mt-4 mr-2 inline-flex items-center gap-1 rounded-full border border-primary/40 bg-primary/5 px-3 py-1 text-xs font-medium text-ink hover:border-primary">
