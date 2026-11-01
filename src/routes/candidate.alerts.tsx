@@ -58,7 +58,7 @@ function AlertsPage() {
         <div className="space-y-3">{[0, 1].map((i) => <div key={i} className="h-24 animate-pulse rounded-xl border border-border bg-surface" />)}</div>
       ) : alerts.isError ? (
         <p role="alert" className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">{friendlyError(alerts.error)}</p>
-      ) : alerts.data.length ? (
+      ) : alerts.data?.length ? (
         <ul className="space-y-3">
           {alerts.data.map((a) => (
             <li key={a.id} className="rounded-xl border border-border bg-surface p-5">

@@ -89,7 +89,8 @@ export async function myJobAlerts(): Promise<JobAlertRow[]> {
 export async function updateMyJobAlert(id: string, update: { frequency?: AlertFrequency; unsubscribe?: boolean }) {
   const res = await supabase.rpc("update_my_job_alert", {
     _id: id,
-    _frequency: update.frequency,
+    // Generated types mark _frequency required; the function treats null as "keep current".
+    _frequency: update.frequency ?? (null as unknown as string),
     _unsubscribe: update.unsubscribe ?? false,
   });
   unwrap(res);
