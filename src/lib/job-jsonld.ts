@@ -54,16 +54,16 @@ export function buildJobPostingJsonLd(job: PublicJob): Record<string, unknown> |
     },
   };
 
-  if (job.expires_at) jsonld.validThrough = job.expires_at;
+  if (job.expires_at) jsonld["validThrough"] = job.expires_at;
 
   if (job.work_arrangement === "remote") {
-    jsonld.jobLocationType = "TELECOMMUTE";
-    jsonld.applicantLocationRequirements = { "@type": "Country", name: "USA" };
+    jsonld["jobLocationType"] = "TELECOMMUTE";
+    jsonld["applicantLocationRequirements"] = { "@type": "Country", name: "USA" };
   }
 
   // Salary only when it is shown on the page (never for hidden salaries).
   if (salaryVisible(job) && job.salary_min != null && job.salary_max != null && job.salary_period) {
-    jsonld.baseSalary = {
+    jsonld["baseSalary"] = {
       "@type": "MonetaryAmount",
       currency: "USD",
       value: {
