@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-11-01 — Hero image transparent background
+- Hero artwork background removed so it floats on the page gradient; teal arch, man and all three info cards kept intact.
+
 ## 2026-11-01 — New hero image
 - Home hero right image replaced with the uploaded job-search artwork (12,000+ WhatsApp seekers, job alert card, 3x faster hiring); resized to 1224px and compressed.
 
