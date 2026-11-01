@@ -4,7 +4,7 @@ import { useState } from "react";
 import { PauseCircle } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { PAUSED_MESSAGE } from "@/lib/auth";
+import { PAUSED_MESSAGE, clearUserLocalStorage } from "@/lib/auth";
 import { isPublicQuery } from "@/lib/query-cache";
 
 /** Sign out: stop queries, clear cache, end session, land on home with a toast. */
@@ -17,6 +17,7 @@ export function useSignOut() {
     setSigningOut(true);
     try {
       await qc.cancelQueries();
+      clearUserLocalStorage();
       const { error } = await supabase.auth.signOut();
       if (error) throw error;
       qc.removeQueries({ predicate: (q) => !isPublicQuery(q.queryKey) });

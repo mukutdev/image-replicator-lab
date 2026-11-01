@@ -1,0 +1,79 @@
+import type { PublicJob } from "@/lib/db/jobs";
+import { salaryVisible } from "@/lib/public-jobs";
+
+const EMPLOYMENT_TYPE: Record<string, string> = {
+  full_time: "FULL_TIME",
+  part_time: "PART_TIME",
+  contract: "CONTRACTOR",
+  temporary: "TEMPORARY",
+  internship: "INTERN",
+};
+
+const SALARY_UNIT: Record<string, string> = {
+  hour: "HOUR",
+  day: "DAY",
+  week: "WEEK",
+  month: "MONTH",
+  year: "YEAR",
+};
+
+/**
+ * Google Jobs structured data for a job page.
+ * Returns null for sample jobs and for jobs that are not live
+ * (closed / expired / paused) — those pages must not output JobPosting.
+ */
+export function buildJobPostingJsonLd(job: PublicJob): Record<string, unknown> | null {
+  if (job.is_demo || job.status !== "active") return null;
+
+  const company = job.company;
+  const jsonld: Record<string, unknown> = {
+    "@context": "https://schema.org",
+    "@type": "JobPosting",
+    title: job.title,
+    description: job.description, // already sanitized rich HTML
+    datePosted: job.published_at ?? job.created_at,
+    employmentType: EMPLOYMENT_TYPE[job.employment_type] ?? "FULL_TIME",
+    directApply: true,
+    identifier: { "@type": "PropertyValue", name: "JobsAnytime", value: job.id },
+    hiringOrganization: {
+      "@type": "Organization",
+      name: company?.name ?? "JobsAnytime employer",
+      ...(company?.website ? { sameAs: company.website } : {}),
+      ...(company?.logo_url ? { logo: company.logo_url } : {}),
+    },
+    jobLocation: {
+      "@type": "Place",
+      address: {
+        "@type": "PostalAddress",
+        ...(job.address ? { streetAddress: job.address } : {}),
+        addressLocality: job.city,
+        addressRegion: job.state,
+        ...(job.zip ? { postalCode: job.zip } : {}),
+        addressCountry: "US",
+      },
+    },
+  };
+
+  if (job.expires_at) jsonld["validThrough"] = job.expires_at;
+
+  if (job.work_arrangement === "remote") {
+    jsonld["jobLocationType"] = "TELECOMMUTE";
+    jsonld["applicantLocationRequirements"] = { "@type": "Country", name: "USA" };
+  }
+
+  // Salary only when it is shown on the page (never for hidden salaries).
+  if (salaryVisible(job) && job.salary_min != null && job.salary_max != null && job.salary_period) {
+    jsonld["baseSalary"] = {
+      "@type": "MonetaryAmount",
+      currency: "USD",
+      value: {
+        "@type": "QuantitativeValue",
+        minValue: job.salary_min,
+        maxValue: job.salary_max,
+        unitText: SALARY_UNIT[job.salary_period] ?? "YEAR",
+      },
+    };
+  }
+
+  return jsonld;
+}

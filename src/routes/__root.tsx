@@ -18,6 +18,8 @@ import { reportError } from "../lib/error-reporting";
 import { supabase } from "@/integrations/supabase/client";
 import { NavigationFeedback } from "@/components/navigation/NavigationFeedback";
 import { isPublicQuery, startPublicPersistence } from "@/lib/query-cache";
+import { clearUserLocalStorage } from "@/lib/auth";
+import { SEO_INDEXING } from "@/config/seo";
 import figtreeFont from "@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2?url";
 
 function NotFoundComponent() {
@@ -88,6 +90,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
+      // Staging: keep every page out of search indexes until launch (SEO_INDEXING in src/config/seo.ts).
+      ...(SEO_INDEXING ? [] : [{ name: "robots", content: "noindex, nofollow" }]),
       { title: "JobsAnytime: Jobs across Jewish communities" },
       {
         name: "description",
@@ -169,8 +173,11 @@ function RootComponent() {
     const { data } = supabase.auth.onAuthStateChange((event, session) => {
       if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
       if (event === "SIGNED_OUT" || session?.user.id !== currentUser) {
+        // Stop polling and in-flight requests, drop every non-public cached record,
+        // and remove user-specific localStorage so nothing from the previous user shows.
         void queryClient.cancelQueries({ predicate: (q) => !isPublicQuery(q.queryKey) });
         queryClient.removeQueries({ predicate: (q) => !isPublicQuery(q.queryKey) });
+        clearUserLocalStorage(currentUser);
       }
       currentUser = session?.user.id;
       void router.invalidate();

@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-11-01 — Google Jobs SEO + sign-out cleanup
+- Job pages now output JobPosting JSON-LD (title, description, dates, employment type, company, address, salary when shown, remote fields, directApply); sample and non-live jobs output none.
+- Job page titles are now "Title – Company – City, ST | JobsAnytime" with a 155-character description.
+- New SEO_INDEXING flag (off): every page is noindex/nofollow and robots.txt blocks all crawlers until launch; launch robots content ready in src/config/seo.ts.
+- Sign-out and account switch now cancel in-flight requests, clear private caches and user-specific localStorage; any 401/expired-JWT refreshes the session once and retries, then signs out cleanly with a "session expired" toast.
+
 ## 2026-11-01 — Job alerts connected to the backend
 - Job page "Get alerts for jobs like this" box now creates real email alerts (Daily/Instant, email only, WhatsApp coming soon note, account email prefilled when signed in).
 - Jobs search page: "Get these jobs by email" button creates an alert from the current category + location filters; /jobs now accepts ?market= (used by the daily email's "See all matching jobs" link).
