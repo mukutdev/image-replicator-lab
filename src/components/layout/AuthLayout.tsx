@@ -2,6 +2,7 @@ import { useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { AlertCircle, Check, Eye, EyeOff, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { BrandLogo } from "@/components/layout/BrandLogo";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
@@ -21,8 +22,8 @@ export function AuthLayout({
   return (
     <div className="grid min-h-dvh bg-surface lg:grid-cols-2">
       <div className="flex flex-col px-5 py-6 sm:px-10">
-        <Link to="/" className="text-xl font-bold tracking-tight text-ink">
-          Jobs<span className="text-gradient">Anytime</span>
+        <Link to="/" aria-label="JobsAnytime home" className="inline-flex">
+          <BrandLogo className="h-9" />
         </Link>
         <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-10">
           {step ? <StepIndicator step={step} /> : null}

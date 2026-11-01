@@ -5,6 +5,7 @@ import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
+import { BrandLogo } from "@/components/layout/BrandLogo";
 
 export interface DashboardNavItem {
   to: NonNullable<LinkProps["to"]>;
@@ -54,8 +55,8 @@ export function DashboardLayout({
     <div className="min-h-screen bg-background lg:flex">
       {/* Desktop sidebar */}
       <aside className="hidden w-64 shrink-0 flex-col bg-sidebar px-4 py-6 lg:flex">
-        <Link to="/" className="px-2 text-lg font-bold text-sidebar-foreground">
-          Jobs<span className="text-primary">Anytime</span>
+        <Link to="/" className="px-2" aria-label="JobsAnytime home">
+          <BrandLogo variant="dark" className="h-8" />
         </Link>
         <p className="mt-1 px-2 text-xs uppercase tracking-wide text-sidebar-foreground/60">
           {title}
@@ -95,8 +96,8 @@ export function DashboardLayout({
         {/* Top bar */}
         <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-border bg-surface px-4 sm:px-6">
           <div className="min-w-0">
-            <p className="truncate text-sm font-semibold text-ink lg:hidden">
-              Jobs<span className="text-primary">Anytime</span>
+            <p className="lg:hidden">
+              <BrandLogo className="h-7" />
             </p>
             <p className="hidden truncate text-sm text-muted-foreground lg:block">{title}</p>
           </div>
