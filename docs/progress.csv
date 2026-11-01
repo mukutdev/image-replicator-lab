@@ -156,3 +156,6 @@ S-906,Public,New hero image,/,Done,2026-11-01,"Home hero right image replaced wi
 S-907,Public,Hero image transparent bg,/,Done,2026-11-01,"Hero artwork background removed; arch, man and all 3 cards kept; floats on page gradient"
 S-908,Public,Job alerts backend,/jobs /jobs/$slug /alerts/confirm /alerts/unsubscribe,Done,2026-11-01,"Real create/confirm/unsubscribe RPCs; job page box, jobs page button + ?market= param"
 S-909,Candidate,Job alerts page,/candidate/alerts,Done,2026-11-01,"Real list from my_job_alerts: frequency switch, delete with confirm, last sent, create form, empty state"
+S-910,Public,Google Jobs JSON-LD,/jobs/$slug,Done,2026-11-01,"JobPosting structured data on live job pages; new title format; 155-char description"
+S-911,Sitewide,SEO staging switch,/,Done,2026-11-01,"SEO_INDEXING flag; noindex everywhere + robots.txt disallow-all while staging"
+S-912,Sitewide,Sign-out cleanup,/,Done,2026-11-01,"Cache + user localStorage cleared on sign-out/switch; 401 refresh-once then clean sign-out toast"
