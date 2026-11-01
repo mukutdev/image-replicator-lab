@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-01 — New brand logo
+- Uploaded JobsAnytime logo now used site-wide: transparent background, blue version on light surfaces, white version on dark (footer, dashboard sidebar).
+- New app icon (pin-and-tie mark on brand blue) for browser tab, home screen and manifest; share preview image rebuilt with the real logo.
+
 ## 2026-10-31 — Sharing & mobile polish
 - New link preview image and titles/descriptions site-wide; job pages share "Title · Company" and "City, ST · salary/type".
 - New app icon set (16/32/180/192/512) and home-screen manifest in brand blue.
