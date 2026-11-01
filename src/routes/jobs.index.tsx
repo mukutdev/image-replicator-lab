@@ -180,7 +180,27 @@ function JobsPage() {
               <span className="nums font-semibold text-ink">{total}</span>{" "}
               {total === 1 ? "job" : "jobs"} found · newest first
             </p>
+            <Button type="button" variant="outline" size="sm" className="h-11" onClick={() => setAlertOpen(true)}>
+              <Mail className="size-4" aria-hidden /> Get these jobs by email
+            </Button>
           </div>
+
+          <Dialog open={alertOpen} onOpenChange={setAlertOpen}>
+            <DialogContent className="max-w-md">
+              <DialogHeader>
+                <DialogTitle>Get these jobs by email</DialogTitle>
+              </DialogHeader>
+              <JobAlertBox
+                target={{
+                  categorySlug: filters.category || undefined,
+                  subcategorySlug: filters.subs[0],
+                  marketSlug: filters.locations[0],
+                }}
+                heading="New matches, straight to your inbox"
+                subtext="Based on your current category and location filters."
+              />
+            </DialogContent>
+          </Dialog>
 
           {filters.category ? (
             <button type="button" onClick={() => updateFilters({ ...filters, category: "", subs: [] })} className="mt-4 mr-2 inline-flex items-center gap-1 rounded-full border border-primary/40 bg-primary/5 px-3 py-1 text-xs font-medium text-ink hover:border-primary">
