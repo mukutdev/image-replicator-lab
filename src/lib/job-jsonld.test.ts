@@ -40,11 +40,11 @@ describe("buildJobPostingJsonLd", () => {
     expect(j.employmentType).toBe("FULL_TIME");
     expect(j.directApply).toBe(true);
     expect(j.identifier).toEqual({ "@type": "PropertyValue", name: "JobsAnytime", value: "job-1" });
-    const org = j.hiringOrganization as Record<string, unknown>;
-    expect(org.name).toBe("Monsey Provisions");
-    expect(org.sameAs).toBe("https://monseyprovisions.example.com");
-    expect(org.logo).toBe("https://cdn.example.com/logo.png");
-    const addr = (j.jobLocation as { address: Record<string, unknown> }).address;
+    const org = j["hiringOrganization"] as Record<string, unknown>;
+    expect(org["name"]).toBe("Monsey Provisions");
+    expect(org["sameAs"]).toBe("https://monseyprovisions.example.com");
+    expect(org["logo"]).toBe("https://cdn.example.com/logo.png");
+    const addr = (j["jobLocation"] as { address: Record<string, unknown> }).address;
     expect(addr).toMatchObject({ streetAddress: "12 Main St", addressLocality: "Monsey", addressRegion: "NY", postalCode: "10952", addressCountry: "US" });
     const salary = j["baseSalary"] as { currency: string; value: Record<string, unknown> };
     expect(salary.currency).toBe("USD");
