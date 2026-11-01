@@ -41,14 +41,16 @@ const createResultSchema = z.object({
 export type CreateAlertResult = z.infer<typeof createResultSchema>;
 
 export async function createJobAlert(email: string, frequency: AlertFrequency, target: AlertTarget): Promise<CreateAlertResult> {
-  const res = await supabase.rpc("create_job_alert", {
+  // exactOptionalPropertyTypes: only include optional args when they have a value.
+  const args: { _email: string; _frequency: string; _label: string; _category_slug?: string; _subcategory_slug?: string; _market_slug?: string } = {
     _email: email.trim(),
     _frequency: frequency,
-    _category_slug: target.categorySlug ?? undefined,
-    _subcategory_slug: target.subcategorySlug ?? undefined,
-    _market_slug: target.marketSlug ?? undefined,
     _label: buildAlertLabel(target),
-  });
+  };
+  if (target.categorySlug) args._category_slug = target.categorySlug;
+  if (target.subcategorySlug) args._subcategory_slug = target.subcategorySlug;
+  if (target.marketSlug) args._market_slug = target.marketSlug;
+  const res = await supabase.rpc("create_job_alert", args);
   return createResultSchema.parse(unwrap(res));
 }
 

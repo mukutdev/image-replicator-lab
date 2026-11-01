@@ -26,9 +26,10 @@ export function JobAlertBox({ target, dark = false, heading = "Get alerts for jo
   const [result, setResult] = useState<Result>(null);
 
   // One click for signed-in users: prefill their account email.
+  const accountEmail = session.data?.email ?? "";
   useEffect(() => {
-    if (session.data?.email) setEmail((e) => e || session.data.email);
-  }, [session.data?.email]);
+    if (accountEmail) setEmail((e) => e || accountEmail);
+  }, [accountEmail]);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
