@@ -17,6 +17,7 @@ export function useSignOut() {
     setSigningOut(true);
     try {
       await qc.cancelQueries();
+      clearUserLocalStorage();
       const { error } = await supabase.auth.signOut();
       if (error) throw error;
       qc.removeQueries({ predicate: (q) => !isPublicQuery(q.queryKey) });
