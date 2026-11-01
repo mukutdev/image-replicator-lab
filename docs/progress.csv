@@ -152,3 +152,4 @@ S-902,Sitewide,Mobile 375px audit,/,Done,2026-10-31,"No sideways scroll; 44px ta
 S-903,Sitewide,Brand logo rollout,/,Done,2026-11-01,"Uploaded logo made transparent; blue variant on light surfaces, white on dark; header, footer, sign-in, dashboard sidebar; new app icon set + share image"
 S-904,Sitewide,Logo recolor #3D9FBA,/,Done,2026-11-01,"Logo, app icon, share image and manifest color switched to brand teal #3D9FBA"
 S-905,Sitewide,Site palette = logo teal,/,Done,2026-11-01,"Buttons, accents, hero tint, match pills, charts, sidebar and hero photo backdrop all switched to logo teal #3D9FBA family"
+S-906,Public,New hero image,/,Done,2026-11-01,"Home hero right image replaced with uploaded WhatsApp job-search artwork; resized and compressed"
