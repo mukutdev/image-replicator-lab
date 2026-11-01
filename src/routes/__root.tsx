@@ -94,7 +94,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         content: "Find jobs or hire in Brooklyn, Lakewood, Monsey and beyond. Post a job free in minutes.",
       },
       { name: "author", content: "JobsAnytime" },
-      { name: "theme-color", content: "#2563EB" },
+      { name: "theme-color", content: "#3D9FBA" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-title", content: "JobsAnytime" },
