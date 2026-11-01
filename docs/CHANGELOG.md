@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-11-01 — Job alerts connected to the backend
+- Job page "Get alerts for jobs like this" box now creates real email alerts (Daily/Instant, email only, WhatsApp coming soon note, account email prefilled when signed in).
+- Jobs search page: "Get these jobs by email" button creates an alert from the current category + location filters; /jobs now accepts ?market= (used by the daily email's "See all matching jobs" link).
+- New public pages /alerts/confirm and /alerts/unsubscribe handle the email links, signed out.
+- Candidate Job alerts page lists real alerts with Daily/Instant switch, delete with confirmation, last-sent time, a create form and an empty state.
+
 ## 2026-11-01 — Hero image transparent background
 - Hero artwork background removed so it floats on the page gradient; teal arch, man and all three info cards kept intact.
 

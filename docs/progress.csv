@@ -154,3 +154,5 @@ S-904,Sitewide,Logo recolor #3D9FBA,/,Done,2026-11-01,"Logo, app icon, share ima
 S-905,Sitewide,Site palette = logo teal,/,Done,2026-11-01,"Buttons, accents, hero tint, match pills, charts, sidebar and hero photo backdrop all switched to logo teal #3D9FBA family"
 S-906,Public,New hero image,/,Done,2026-11-01,"Home hero right image replaced with uploaded WhatsApp job-search artwork; resized and compressed"
 S-907,Public,Hero image transparent bg,/,Done,2026-11-01,"Hero artwork background removed; arch, man and all 3 cards kept; floats on page gradient"
+S-908,Public,Job alerts backend,/jobs /jobs/$slug /alerts/confirm /alerts/unsubscribe,Done,2026-11-01,"Real create/confirm/unsubscribe RPCs; job page box, jobs page button + ?market= param"
+S-909,Candidate,Job alerts page,/candidate/alerts,Done,2026-11-01,"Real list from my_job_alerts: frequency switch, delete with confirm, last sent, create form, empty state"
