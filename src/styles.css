@@ -108,12 +108,12 @@
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.3729 0.0306 259.73);
 
-  --primary: oklch(0.55 0.23 262);
-  --primary-hover: oklch(0.48 0.22 263);
+  --primary: oklch(0.656 0.098 219.5);
+  --primary-hover: oklch(0.566 0.086 219.6);
   --primary-foreground: oklch(1 0 0);
   --warning: oklch(0.72 0.17 55);
-  --accent-cyan: oklch(0.68 0.15 230);
-  --hero-gradient: linear-gradient(135deg, oklch(0.97 0.015 260), oklch(0.985 0.005 250) 50%, oklch(0.94 0.04 215));
+  --accent-cyan: oklch(0.735 0.093 216.3);
+  --hero-gradient: linear-gradient(135deg, oklch(0.97 0.012 220), oklch(0.985 0.005 220) 50%, oklch(0.94 0.03 210));
   --text-gradient: linear-gradient(90deg, var(--primary), var(--accent-cyan));
   --wa-bg: oklch(0.2 0.01 200);
   --wa-header: oklch(0.26 0.012 210);
@@ -140,27 +140,27 @@
 
   --border: oklch(0.9276 0.0058 264.53);
   --input: oklch(0.9276 0.0058 264.53);
-  --ring: oklch(0.55 0.23 262);
+  --ring: oklch(0.656 0.098 219.5);
 
   --emerald: oklch(0.63 0.14 163);
   --emerald-hover: oklch(0.53 0.12 163);
   --emerald-foreground: oklch(1 0 0);
   --match-strong: oklch(0.9549 0.0299 167.46);
   --match-strong-foreground: oklch(0.4715 0.0971 165.6);
-  --match-good: oklch(0.9462 0.0252 249.95);
-  --match-good-foreground: oklch(0.414 0.1569 264.41);
+  --match-good: oklch(0.964 0.015 212);
+  --match-good-foreground: oklch(0.437 0.067 221.5);
   --match-potential: oklch(0.9472 0.0255 290.74);
   --match-potential-foreground: oklch(0.4246 0.2095 290.24);
 
   --chart-1: oklch(0.6222 0.1333 162.27);
-  --chart-2: oklch(0.414 0.1569 264.41);
+  --chart-2: oklch(0.493 0.075 220.4);
   --chart-3: oklch(0.7686 0.1647 70.08);
   --chart-4: oklch(0.4246 0.2095 290.24);
   --chart-5: oklch(0.2393 0.0581 256.66);
 
   --sidebar: oklch(0.2393 0.0581 256.66);
   --sidebar-foreground: oklch(1 0 0);
-  --sidebar-primary: oklch(0.55 0.23 262);
+  --sidebar-primary: oklch(0.656 0.098 219.5);
   --sidebar-primary-foreground: oklch(1 0 0);
   --sidebar-accent: oklch(0.2393 0.0581 256.66 / 60%);
   --sidebar-accent-foreground: oklch(1 0 0);

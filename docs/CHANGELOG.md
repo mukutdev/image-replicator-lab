@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-11-01 — Site palette matches logo
+- Buttons, links, highlights, focus rings, match pills, charts and sidebar accents now use the logo teal #3D9FBA family; hero photo backdrop recolored to match.
+
 ## 2026-11-01 — Logo recolor
 - Logo, app icon, share preview and manifest color switched to brand teal #3D9FBA; white pin/wording kept for dark surfaces.
 
