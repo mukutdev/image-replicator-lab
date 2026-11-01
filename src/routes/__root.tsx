@@ -18,6 +18,8 @@ import { reportError } from "../lib/error-reporting";
 import { supabase } from "@/integrations/supabase/client";
 import { NavigationFeedback } from "@/components/navigation/NavigationFeedback";
 import { isPublicQuery, startPublicPersistence } from "@/lib/query-cache";
+import { clearUserLocalStorage } from "@/lib/auth";
+import { SEO_INDEXING } from "@/config/seo";
 import figtreeFont from "@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2?url";
 
 function NotFoundComponent() {

@@ -86,3 +86,16 @@ export function rememberReturnTo(path: string) {
 export function takeReturnTo(): string | undefined {
   try { const p = localStorage.getItem(RETURN_KEY); localStorage.removeItem(RETURN_KEY); return safeRedirect(p); } catch { return undefined; }
 }
+
+/**
+ * Removes everything user-specific from localStorage on sign-out or account switch,
+ * so nothing from the previous user can show. Public caches (ja:public-query-cache)
+ * and drafts keyed to other users stay untouched.
+ */
+export function clearUserLocalStorage(userId?: string) {
+  try {
+    const keys = Object.keys(localStorage).filter((k) =>
+      k === RETURN_KEY || (k.startsWith("ja:draft:") && (!userId || k.includes(userId))));
+    for (const k of keys) localStorage.removeItem(k);
+  } catch { /* storage unavailable */ }
+}
