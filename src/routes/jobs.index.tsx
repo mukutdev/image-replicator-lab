@@ -14,8 +14,8 @@ import {
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
-import { useQuery } from "@tanstack/react-query";
-import { listPublicJobs } from "@/lib/db/jobs";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { listPublicJobs, type PublicJob } from "@/lib/db/jobs";
 import { publicCountsQuery } from "@/lib/public-queries";
 import { friendlyError } from "@/lib/db/errors";
 import { toDbArrangement, type PublicSort } from "@/lib/public-jobs";
@@ -105,7 +105,15 @@ function JobsPage() {
     markets: marketSlugs(filters), employmentTypes: filters.jobTypes, workArrangements: filters.workModes.map(toDbArrangement),
     sort, postedWithinDays: filters.posted !== "any" ? Number(filters.posted) : undefined, page, pageSize: DB_PAGE,
   };
-  const results = useQuery({ queryKey: ["public-jobs", "search", dbFilters], queryFn: () => listPublicJobs(dbFilters), placeholderData: sameListPlaceholder(["public-jobs", "search"]) });
+  const client = useQueryClient();
+  const unfiltered = !dbFilters.q && !dbFilters.category && !dbFilters.subcategories.length && !dbFilters.markets?.length && !dbFilters.employmentTypes.length && !dbFilters.workArrangements.length && !dbFilters.postedWithinDays && sort === "featured" && page === 1;
+  const homeState = client.getQueryState<PublicJob[]>(["home-jobs"]);
+  const countState = client.getQueryState<{ total: number }>(["public-facets"]);
+  const canReuseHome = unfiltered && homeState?.data && countState?.data && Date.now() - homeState.dataUpdatedAt < 60_000 && Date.now() - countState.dataUpdatedAt < 300_000;
+  const results = useQuery({ queryKey: ["public-jobs", "search", dbFilters], queryFn: () => listPublicJobs(dbFilters), placeholderData: sameListPlaceholder(["public-jobs", "search"]),
+    initialData: canReuseHome ? { rows: homeState.data.slice(0, DB_PAGE), total: countState.data.total } : undefined,
+    initialDataUpdatedAt: canReuseHome ? homeState.dataUpdatedAt : undefined,
+  });
   const facets = useQuery(publicCountsQuery());
   const activeData = currentQueryData(results);
   const total = activeData?.total ?? 0;
