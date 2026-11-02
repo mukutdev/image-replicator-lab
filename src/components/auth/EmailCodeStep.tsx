@@ -17,6 +17,7 @@ export function EmailCodeStep({ email, resendAt, onResend, onResent, onDifferent
   const input = useRef<HTMLInputElement>(null);
   const locked = useRef(false);
   const verifiedUser = useRef<User | null>(null);
+  useEffect(() => { if (!busy && error) input.current?.focus(); }, [busy, error]);
   useEffect(() => {
     const tick = () => setSeconds(resendSeconds(resendAt));
     tick(); const timer = window.setInterval(tick, 1000); return () => window.clearInterval(timer);
