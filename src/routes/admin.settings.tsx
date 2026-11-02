@@ -1,0 +1,10 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { OptionalPassword } from "@/components/auth/OptionalPassword";
+import { PageHeader } from "@/components/jobsanytime";
+import { pageHead } from "@/lib/seo";
+
+export const Route = createFileRoute("/admin/settings")({
+  head: () => pageHead("Admin account settings", "Manage optional password sign-in for your JobsAnytime admin account."),
+  component: AdminSettings,
+});
+function AdminSettings() { return <div className="mx-auto max-w-3xl space-y-6"><PageHeader title="Account settings" /><OptionalPassword /></div>; }

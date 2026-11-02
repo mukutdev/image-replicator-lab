@@ -30,3 +30,5 @@
 - Root Fast Refresh remounts the tree after auth hook changes to avoid retaining obsolete hook sequences; route hooks live in named React components.
 - Query placeholders are opt-in and list-scope checked; unknown/placeholder totals render skeletons, not previous-query numbers.
 - Dashboard summaries drive recommendation cards and employer badges; Your Jobs retains one paginated detail read because the dashboard payload lacks editable fields and caps job summaries.
+- Email-code login/signup share verification and input components; signup assigns a requested role only after a database role read and awaits assignment before navigating, so returning users retain their actual role.
+- Account settings reuse one optional-password form for all roles; existing-password changes collect current_password while email reauthentication supplies nonce, keeping recovery pages separate.

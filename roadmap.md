@@ -1,4 +1,6 @@
 # Navigation performance
+- [x] Email-code sign-in/signup and optional passwords in all three account settings; preserves role redirects and recovery; 22 tests and mocked public flow checked at desktop/375px.
+- [ ] Real email-code delivery, authenticated onboarding and optional-password sign-in readback: external unmanaged Supabase session unavailable.
 - [x] Final job-list pass: card-only reads, hourly-stable filters, shared five-minute counts, delayed serial detail prefetch; real signed-out browsing flow measured 8 API requests.
 - [x] Hook-order recovery: named job component and root refresh remount; zero hook lint violations; 11 tests and public navigation pass.
 - [x] Performance pass: central session/provider; shared RPC reads; scoped query keys/loading; public before/after measurements and 170 tests; report in docs/performance-pass.md.

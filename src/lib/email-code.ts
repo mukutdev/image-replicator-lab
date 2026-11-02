@@ -1,0 +1,29 @@
+import { z } from "zod";
+import type { AppRole } from "@/lib/db/types";
+import { homeFor, safeRedirect } from "@/lib/auth";
+
+export const CODE_RESEND_SECONDS = 60;
+export const codeSchema = z.string().regex(/^\d{6}$/);
+export const normalizeCode = (value: string) => value.replace(/\D/g, "").slice(0, 6);
+export const resendSeconds = (until: number, now = Date.now()) => Math.max(0, Math.ceil((until - now) / 1000));
+export const missingAccount = (error: { message?: string | undefined; code?: string | undefined }) => /signup.*(not allowed|disabled)|signups.*not allowed|user.*not found|user_not_found|signup_disabled/i.test(`${error.code ?? ""} ${error.message ?? ""}`);
+export const needsReauthentication = (error: { message?: string | undefined; code?: string | undefined }) => /reauthentication/i.test(`${error.code ?? ""} ${error.message ?? ""}`);
+export type SignupRole = "candidate" | "employer";
+const pendingSchema = z.object({ name: z.string().max(120), email: z.string().email(), role: z.enum(["candidate", "employer"]), sent: z.boolean(), resendAt: z.number() });
+export type PendingSignup = z.infer<typeof pendingSchema>;
+const PENDING_KEY = "ja:pending-code-signup";
+export function savePendingSignup(value: PendingSignup) { try { sessionStorage.setItem(PENDING_KEY, JSON.stringify(value)); } catch { /* storage unavailable */ } }
+export function readPendingSignup(): PendingSignup | undefined {
+  try { const raw = sessionStorage.getItem(PENDING_KEY); const result = pendingSchema.safeParse(raw ? JSON.parse(raw) : null); return result.success ? result.data : undefined; } catch { return undefined; }
+}
+export function clearPendingSignup() { try { sessionStorage.removeItem(PENDING_KEY); } catch { /* storage unavailable */ } }
+export function rememberSignupEmail(email: string) { try { sessionStorage.setItem("ja:signup-email", email); } catch { /* storage unavailable */ } }
+export function takeSignupEmail() { try { const email = sessionStorage.getItem("ja:signup-email") ?? ""; sessionStorage.removeItem("ja:signup-email"); return email; } catch { return ""; } }
+
+/** Stored choice is only a request to the existing RLS-protected RPC, never authorization. */
+export async function signupDestination(roles: AppRole[], chosenRole: SignupRole, assign: (role: SignupRole) => Promise<void>) {
+  if (roles.length) return { target: homeFor(roles), returning: true };
+  await assign(chosenRole);
+  return { target: chosenRole === "employer" ? "/setup-company" : "/candidate", returning: false };
+}
+export function loginDestination(roles: AppRole[], requested?: string) { return roles.length ? safeRedirect(requested) ?? homeFor(roles) : "/welcome"; }

@@ -1,12 +1,17 @@
-import { useState } from "react";
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { EnvelopeIcon } from "@/components/motion/Motion";
+import { useEffect, useState } from "react";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useQueryClient } from "@tanstack/react-query";
+import type { User } from "@supabase/supabase-js";
+import { Briefcase, Building2, Check } from "lucide-react";
+import { toast } from "sonner";
 import { AuthField, AuthLayout, emailOk } from "@/components/layout/AuthLayout";
 import { Button } from "@/components/ui/button";
 import { pageHead } from "@/lib/seo";
 import { supabase } from "@/integrations/supabase/client";
-import { friendlyAuthError } from "@/lib/auth";
-import { PASSWORD_RULE, passwordError } from "@/lib/password";
+import { sessionInfoQuery, sessionQueryKey, takeReturnTo } from "@/lib/auth";
+import { setMyRole, updateMyProfile } from "@/lib/db/profiles";
+import { EmailCodeStep } from "@/components/auth/EmailCodeStep";
+import { CODE_RESEND_SECONDS, clearPendingSignup, readPendingSignup, savePendingSignup, signupDestination, takeSignupEmail, type SignupRole } from "@/lib/email-code";
 
 export const Route = createFileRoute("/signup")({
   head: () => pageHead("Create your account", "Join JobsAnytime to find work or hire across Jewish communities nationwide."),
@@ -14,51 +19,67 @@ export const Route = createFileRoute("/signup")({
 });
 
 function SignupPage() {
-  const [f, setF] = useState({ name: "", email: "", pw: "" });
+  const navigate = useNavigate();
+  const qc = useQueryClient();
+  const [f, setF] = useState({ name: "", email: "" });
   const [err, setErr] = useState<Partial<Record<keyof typeof f, string>>>({});
   const [formErr, setFormErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
+  const [role, setRole] = useState<SignupRole>("candidate");
+  const [resendAt, setResendAt] = useState(0);
+  useEffect(() => {
+    const pending = readPendingSignup();
+    if (pending) { setF({ name: pending.name, email: pending.email }); setRole(pending.role); setSent(pending.sent); setResendAt(pending.resendAt); }
+    const prefill = takeSignupEmail();
+    if (prefill) { setF(previous => ({ ...previous, email: prefill })); setSent(false); }
+  }, []);
+  const persist = (nextSent: boolean, until: number) => savePendingSignup({ ...f, email: f.email.trim(), name: f.name.trim(), role, sent: nextSent, resendAt: until });
+  const sendCode = async () => {
+    const { error } = await supabase.auth.signInWithOtp({ email: f.email.trim(), options: { shouldCreateUser: true, data: { full_name: f.name.trim() } } });
+    if (error) throw error;
+  };
+  const finish = async (user: User) => {
+    const info = await qc.fetchQuery(sessionInfoQuery(user.id));
+    if (!info || info.userId !== user.id) throw new Error("Account details unavailable");
+    const result = await signupDestination(info.roles, role, async chosen => {
+      await updateMyProfile({ full_name: f.name.trim() });
+      await setMyRole(chosen);
+      await qc.invalidateQueries({ queryKey: sessionQueryKey });
+    });
+    clearPendingSignup();
+    if (result.returning) toast.success("Welcome back — you already have an account.");
+    const back = !result.returning && role === "candidate" ? takeReturnTo() : undefined;
+    await navigate({ to: back ?? result.target } as never);
+  };
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     const n: typeof err = {};
     if (!f.name.trim()) n.name = "Enter your full name";
+    else if (f.name.trim().length > 120) n.name = "Use a name under 120 characters";
     if (!f.email.trim()) n.email = "Enter your email";
     else if (!emailOk(f.email)) n.email = "That doesn't look like a valid email";
-    const pwErr = passwordError(f.pw);
-    if (pwErr) n.pw = pwErr;
     setErr(n);
     setFormErr(null);
     if (Object.keys(n).length) return;
     setBusy(true);
-    const name = f.name.trim();
-    const { data, error } = await supabase.auth.signUp({
-      email: f.email.trim(),
-      password: f.pw,
-      options: { emailRedirectTo: `${window.location.origin}/welcome`, data: { full_name: name } },
-    });
-    setBusy(false);
-    if (error) return setFormErr(friendlyAuthError(error));
-    if (data.user && data.user.identities?.length === 0) {
-      return setFormErr("That email is already registered. Sign in instead.");
+    try {
+      persist(false, 0);
+      await sendCode();
+      const until = Date.now() + CODE_RESEND_SECONDS * 1000;
+      setResendAt(until); persist(true, until); setSent(true);
+    } catch {
+      setFormErr("Couldn't send the code. Please try again in a minute.");
+    } finally {
+      setBusy(false);
     }
-    // Saved to profiles.full_name on the welcome step after email confirmation.
-    localStorage.setItem("ja:pending-name", name);
-    setSent(true);
   };
 
   return (
-    <AuthLayout step={sent ? 2 : 1}>
+    <AuthLayout step={sent ? 2 : 1} active={role === "candidate" ? "seeker" : "employer"}>
       {sent ? (
-        <div className="animate-step-in text-center">
-          <EnvelopeIcon />
-          <h1 className="mt-5 text-2xl font-bold text-ink">Check your email</h1>
-          <p className="mt-2 text-muted-foreground">
-            We sent a confirmation link to <span className="font-medium text-ink">{f.email.trim()}</span>. Click it to finish creating your account.
-          </p>
-          <Button asChild size="lg" variant="outline" className="mt-8 h-11 w-full"><Link to="/login">Back to sign in</Link></Button>
-        </div>
+        <EmailCodeStep email={f.email.trim()} resendAt={resendAt} onResend={sendCode} onResent={until => { setResendAt(until); persist(true, until); }} onDifferentEmail={() => { setSent(false); persist(false, resendAt); }} onVerified={finish} />
       ) : (
         <>
           <h1 className="text-2xl font-bold text-ink">Welcome to JobsAnytime</h1>
@@ -69,8 +90,9 @@ function SignupPage() {
               value={f.name} onChange={(v) => setF({ ...f, name: v })} error={err.name} />
             <AuthField id="email" label="Email" type="email" autoComplete="email" placeholder="Your email address"
               value={f.email} onChange={(v) => setF({ ...f, email: v })} error={err.email} />
-            <AuthField id="password" label="Password" type="password" autoComplete="new-password" placeholder="At least 8 characters"
-              value={f.pw} onChange={(v) => setF({ ...f, pw: v })} error={err.pw} hint={PASSWORD_RULE} />
+            <div role="radiogroup" aria-label="Account type" className="grid grid-cols-2 gap-3">
+              {([{ id: "candidate", label: "Job seeker", Icon: Briefcase }, { id: "employer", label: "Employer", Icon: Building2 }] as const).map(option => <Button key={option.id} role="radio" aria-checked={role === option.id} variant={role === option.id ? "secondary" : "outline"} className="h-14 gap-2" type="button" onClick={() => { setRole(option.id); savePendingSignup({ ...f, role: option.id, sent: false, resendAt }); }}><option.Icon className="size-4" />{option.label}{role === option.id ? <Check className="size-4" /> : null}</Button>)}
+            </div>
             <Button type="submit" size="lg" className="h-11 w-full" loading={busy} loadingText="Creating your account…">
               Create account
             </Button>

@@ -42,6 +42,7 @@ import { Route as AdminPrescreeningRouteImport } from './routes/admin.prescreeni
 import { Route as AdminPricingRouteImport } from './routes/admin.pricing'
 import { Route as AdminReportsRouteImport } from './routes/admin.reports'
 import { Route as AdminSensitiveRouteImport } from './routes/admin.sensitive'
+import { Route as AdminSettingsRouteImport } from './routes/admin.settings'
 import { Route as AdminSubscriptionsRouteImport } from './routes/admin.subscriptions'
 import { Route as AlertsConfirmRouteImport } from './routes/alerts.confirm'
 import { Route as AlertsUnsubscribeRouteImport } from './routes/alerts.unsubscribe'
@@ -54,6 +55,7 @@ import { Route as CandidateMessagesRouteImport } from './routes/candidate.messag
 import { Route as CandidateProfileRouteImport } from './routes/candidate.profile'
 import { Route as CandidateResumeRouteImport } from './routes/candidate.resume'
 import { Route as CandidateSavedRouteImport } from './routes/candidate.saved'
+import { Route as CandidateSettingsRouteImport } from './routes/candidate.settings'
 import { Route as CandidateWhatsappRouteImport } from './routes/candidate.whatsapp'
 import { Route as CompaniesSlugRouteImport } from './routes/companies.$slug'
 import { Route as EmployerIndexRouteImport } from './routes/employer.index'
@@ -65,6 +67,7 @@ import { Route as EmployerCompanyRouteImport } from './routes/employer.company'
 import { Route as EmployerMatchesRouteImport } from './routes/employer.matches'
 import { Route as EmployerMessagesRouteImport } from './routes/employer.messages'
 import { Route as EmployerRecruitRouteImport } from './routes/employer.recruit'
+import { Route as EmployerSettingsRouteImport } from './routes/employer.settings'
 import { Route as EmployerTeamRouteImport } from './routes/employer.team'
 import { Route as JobsIndexRouteImport } from './routes/jobs.index'
 import { Route as JobsSlugRouteImport } from './routes/jobs.$slug'
@@ -244,6 +247,11 @@ const AdminSensitiveRoute = AdminSensitiveRouteImport.update({
   path: '/sensitive',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminSettingsRoute = AdminSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminSubscriptionsRoute = AdminSubscriptionsRouteImport.update({
   id: '/subscriptions',
   path: '/subscriptions',
@@ -304,6 +312,11 @@ const CandidateSavedRoute = CandidateSavedRouteImport.update({
   path: '/saved',
   getParentRoute: () => CandidateRoute,
 } as any)
+const CandidateSettingsRoute = CandidateSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => CandidateRoute,
+} as any)
 const CandidateWhatsappRoute = CandidateWhatsappRouteImport.update({
   id: '/whatsapp',
   path: '/whatsapp',
@@ -357,6 +370,11 @@ const EmployerMessagesRoute = EmployerMessagesRouteImport.update({
 const EmployerRecruitRoute = EmployerRecruitRouteImport.update({
   id: '/recruit',
   path: '/recruit',
+  getParentRoute: () => EmployerRoute,
+} as any)
+const EmployerSettingsRoute = EmployerSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
   getParentRoute: () => EmployerRoute,
 } as any)
 const EmployerTeamRoute = EmployerTeamRouteImport.update({
@@ -460,6 +478,7 @@ export interface FileRoutesByFullPath {
   '/admin/pricing': typeof AdminPricingRoute
   '/admin/reports': typeof AdminReportsRoute
   '/admin/sensitive': typeof AdminSensitiveRoute
+  '/admin/settings': typeof AdminSettingsRoute
   '/admin/subscriptions': typeof AdminSubscriptionsRoute
   '/alerts/confirm': typeof AlertsConfirmRoute
   '/alerts/unsubscribe': typeof AlertsUnsubscribeRoute
@@ -471,6 +490,7 @@ export interface FileRoutesByFullPath {
   '/candidate/profile': typeof CandidateProfileRoute
   '/candidate/resume': typeof CandidateResumeRoute
   '/candidate/saved': typeof CandidateSavedRoute
+  '/candidate/settings': typeof CandidateSettingsRoute
   '/candidate/whatsapp': typeof CandidateWhatsappRoute
   '/companies/$slug': typeof CompaniesSlugRoute
   '/employer/applicants': typeof EmployerApplicantsRoute
@@ -481,6 +501,7 @@ export interface FileRoutesByFullPath {
   '/employer/matches': typeof EmployerMatchesRoute
   '/employer/messages': typeof EmployerMessagesRoute
   '/employer/recruit': typeof EmployerRecruitRoute
+  '/employer/settings': typeof EmployerSettingsRoute
   '/employer/team': typeof EmployerTeamRoute
   '/jobs/$slug': typeof JobsSlugRoute
   '/admin/': typeof AdminIndexRoute
@@ -527,6 +548,7 @@ export interface FileRoutesByTo {
   '/admin/pricing': typeof AdminPricingRoute
   '/admin/reports': typeof AdminReportsRoute
   '/admin/sensitive': typeof AdminSensitiveRoute
+  '/admin/settings': typeof AdminSettingsRoute
   '/admin/subscriptions': typeof AdminSubscriptionsRoute
   '/alerts/confirm': typeof AlertsConfirmRoute
   '/alerts/unsubscribe': typeof AlertsUnsubscribeRoute
@@ -538,6 +560,7 @@ export interface FileRoutesByTo {
   '/candidate/profile': typeof CandidateProfileRoute
   '/candidate/resume': typeof CandidateResumeRoute
   '/candidate/saved': typeof CandidateSavedRoute
+  '/candidate/settings': typeof CandidateSettingsRoute
   '/candidate/whatsapp': typeof CandidateWhatsappRoute
   '/companies/$slug': typeof CompaniesSlugRoute
   '/employer/applicants': typeof EmployerApplicantsRoute
@@ -548,6 +571,7 @@ export interface FileRoutesByTo {
   '/employer/matches': typeof EmployerMatchesRoute
   '/employer/messages': typeof EmployerMessagesRoute
   '/employer/recruit': typeof EmployerRecruitRoute
+  '/employer/settings': typeof EmployerSettingsRoute
   '/employer/team': typeof EmployerTeamRoute
   '/jobs/$slug': typeof JobsSlugRoute
   '/admin': typeof AdminIndexRoute
@@ -599,6 +623,7 @@ export interface FileRoutesById {
   '/admin/pricing': typeof AdminPricingRoute
   '/admin/reports': typeof AdminReportsRoute
   '/admin/sensitive': typeof AdminSensitiveRoute
+  '/admin/settings': typeof AdminSettingsRoute
   '/admin/subscriptions': typeof AdminSubscriptionsRoute
   '/alerts/confirm': typeof AlertsConfirmRoute
   '/alerts/unsubscribe': typeof AlertsUnsubscribeRoute
@@ -610,6 +635,7 @@ export interface FileRoutesById {
   '/candidate/profile': typeof CandidateProfileRoute
   '/candidate/resume': typeof CandidateResumeRoute
   '/candidate/saved': typeof CandidateSavedRoute
+  '/candidate/settings': typeof CandidateSettingsRoute
   '/candidate/whatsapp': typeof CandidateWhatsappRoute
   '/companies/$slug': typeof CompaniesSlugRoute
   '/employer/applicants': typeof EmployerApplicantsRoute
@@ -620,6 +646,7 @@ export interface FileRoutesById {
   '/employer/matches': typeof EmployerMatchesRoute
   '/employer/messages': typeof EmployerMessagesRoute
   '/employer/recruit': typeof EmployerRecruitRoute
+  '/employer/settings': typeof EmployerSettingsRoute
   '/employer/team': typeof EmployerTeamRoute
   '/jobs/$slug': typeof JobsSlugRoute
   '/admin/': typeof AdminIndexRoute
@@ -672,6 +699,7 @@ export interface FileRouteTypes {
     | '/admin/pricing'
     | '/admin/reports'
     | '/admin/sensitive'
+    | '/admin/settings'
     | '/admin/subscriptions'
     | '/alerts/confirm'
     | '/alerts/unsubscribe'
@@ -683,6 +711,7 @@ export interface FileRouteTypes {
     | '/candidate/profile'
     | '/candidate/resume'
     | '/candidate/saved'
+    | '/candidate/settings'
     | '/candidate/whatsapp'
     | '/companies/$slug'
     | '/employer/applicants'
@@ -693,6 +722,7 @@ export interface FileRouteTypes {
     | '/employer/matches'
     | '/employer/messages'
     | '/employer/recruit'
+    | '/employer/settings'
     | '/employer/team'
     | '/jobs/$slug'
     | '/admin/'
@@ -739,6 +769,7 @@ export interface FileRouteTypes {
     | '/admin/pricing'
     | '/admin/reports'
     | '/admin/sensitive'
+    | '/admin/settings'
     | '/admin/subscriptions'
     | '/alerts/confirm'
     | '/alerts/unsubscribe'
@@ -750,6 +781,7 @@ export interface FileRouteTypes {
     | '/candidate/profile'
     | '/candidate/resume'
     | '/candidate/saved'
+    | '/candidate/settings'
     | '/candidate/whatsapp'
     | '/companies/$slug'
     | '/employer/applicants'
@@ -760,6 +792,7 @@ export interface FileRouteTypes {
     | '/employer/matches'
     | '/employer/messages'
     | '/employer/recruit'
+    | '/employer/settings'
     | '/employer/team'
     | '/jobs/$slug'
     | '/admin'
@@ -810,6 +843,7 @@ export interface FileRouteTypes {
     | '/admin/pricing'
     | '/admin/reports'
     | '/admin/sensitive'
+    | '/admin/settings'
     | '/admin/subscriptions'
     | '/alerts/confirm'
     | '/alerts/unsubscribe'
@@ -821,6 +855,7 @@ export interface FileRouteTypes {
     | '/candidate/profile'
     | '/candidate/resume'
     | '/candidate/saved'
+    | '/candidate/settings'
     | '/candidate/whatsapp'
     | '/companies/$slug'
     | '/employer/applicants'
@@ -831,6 +866,7 @@ export interface FileRouteTypes {
     | '/employer/matches'
     | '/employer/messages'
     | '/employer/recruit'
+    | '/employer/settings'
     | '/employer/team'
     | '/jobs/$slug'
     | '/admin/'
@@ -1103,6 +1139,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminSensitiveRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/settings': {
+      id: '/admin/settings'
+      path: '/settings'
+      fullPath: '/admin/settings'
+      preLoaderRoute: typeof AdminSettingsRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/subscriptions': {
       id: '/admin/subscriptions'
       path: '/subscriptions'
@@ -1187,6 +1230,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CandidateSavedRouteImport
       parentRoute: typeof CandidateRoute
     }
+    '/candidate/settings': {
+      id: '/candidate/settings'
+      path: '/settings'
+      fullPath: '/candidate/settings'
+      preLoaderRoute: typeof CandidateSettingsRouteImport
+      parentRoute: typeof CandidateRoute
+    }
     '/candidate/whatsapp': {
       id: '/candidate/whatsapp'
       path: '/whatsapp'
@@ -1262,6 +1312,13 @@ declare module '@tanstack/react-router' {
       path: '/recruit'
       fullPath: '/employer/recruit'
       preLoaderRoute: typeof EmployerRecruitRouteImport
+      parentRoute: typeof EmployerRoute
+    }
+    '/employer/settings': {
+      id: '/employer/settings'
+      path: '/settings'
+      fullPath: '/employer/settings'
+      preLoaderRoute: typeof EmployerSettingsRouteImport
       parentRoute: typeof EmployerRoute
     }
     '/employer/team': {
@@ -1376,6 +1433,7 @@ interface AdminRouteChildren {
   AdminPricingRoute: typeof AdminPricingRoute
   AdminReportsRoute: typeof AdminReportsRoute
   AdminSensitiveRoute: typeof AdminSensitiveRoute
+  AdminSettingsRoute: typeof AdminSettingsRoute
   AdminSubscriptionsRoute: typeof AdminSubscriptionsRoute
   AdminIndexRoute: typeof AdminIndexRoute
 }
@@ -1398,6 +1456,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminPricingRoute: AdminPricingRoute,
   AdminReportsRoute: AdminReportsRoute,
   AdminSensitiveRoute: AdminSensitiveRoute,
+  AdminSettingsRoute: AdminSettingsRoute,
   AdminSubscriptionsRoute: AdminSubscriptionsRoute,
   AdminIndexRoute: AdminIndexRoute,
 }
@@ -1413,6 +1472,7 @@ interface CandidateRouteChildren {
   CandidateProfileRoute: typeof CandidateProfileRoute
   CandidateResumeRoute: typeof CandidateResumeRoute
   CandidateSavedRoute: typeof CandidateSavedRoute
+  CandidateSettingsRoute: typeof CandidateSettingsRoute
   CandidateWhatsappRoute: typeof CandidateWhatsappRoute
   CandidateIndexRoute: typeof CandidateIndexRoute
   CandidateInterviewJobIdRoute: typeof CandidateInterviewJobIdRoute
@@ -1427,6 +1487,7 @@ const CandidateRouteChildren: CandidateRouteChildren = {
   CandidateProfileRoute: CandidateProfileRoute,
   CandidateResumeRoute: CandidateResumeRoute,
   CandidateSavedRoute: CandidateSavedRoute,
+  CandidateSettingsRoute: CandidateSettingsRoute,
   CandidateWhatsappRoute: CandidateWhatsappRoute,
   CandidateIndexRoute: CandidateIndexRoute,
   CandidateInterviewJobIdRoute: CandidateInterviewJobIdRoute,
@@ -1445,6 +1506,7 @@ interface EmployerRouteChildren {
   EmployerMatchesRoute: typeof EmployerMatchesRoute
   EmployerMessagesRoute: typeof EmployerMessagesRoute
   EmployerRecruitRoute: typeof EmployerRecruitRoute
+  EmployerSettingsRoute: typeof EmployerSettingsRoute
   EmployerTeamRoute: typeof EmployerTeamRoute
   EmployerIndexRoute: typeof EmployerIndexRoute
   EmployerJobsNewRoute: typeof EmployerJobsNewRoute
@@ -1464,6 +1526,7 @@ const EmployerRouteChildren: EmployerRouteChildren = {
   EmployerMatchesRoute: EmployerMatchesRoute,
   EmployerMessagesRoute: EmployerMessagesRoute,
   EmployerRecruitRoute: EmployerRecruitRoute,
+  EmployerSettingsRoute: EmployerSettingsRoute,
   EmployerTeamRoute: EmployerTeamRoute,
   EmployerIndexRoute: EmployerIndexRoute,
   EmployerJobsNewRoute: EmployerJobsNewRoute,
