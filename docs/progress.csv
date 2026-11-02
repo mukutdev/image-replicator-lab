@@ -161,4 +161,4 @@ S-911,Sitewide,SEO staging switch,/,Done,2026-11-01,SEO_INDEXING flag; noindex e
 S-912,Sitewide,Sign-out cleanup,/,Done,2026-11-01,Cache + user localStorage cleared on sign-out/switch; 401 refresh-once then clean sign-out toast
 S-913,Sitewide,Real-data-only cleanup and inventory,All pages,Done,2026-11-02,Dashboard RPCs; own save hearts; Soon screens; no DB changes; 152 tests passed; signed-in verification unavailable
 S-914,Sitewide,Launch audit fixes,Public + employer + admin,Implemented,2026-11-02,No database changes; 164 tests passed; public alert focus clearing and sort checked; signed-in checks unavailable
-S-915,Sitewide,Performance pass,Home Jobs Job Candidate Employer Applicants Admin,Implemented,2026-11-02,Shared AuthProvider; no getUser calls; 60s route data; public repeat 0.70–0.87s; signed-in measurements unavailable
+S-915,Sitewide,Performance pass,Home Jobs Job Candidate Employer Applicants Admin,Implemented,2026-11-02,Shared AuthProvider; no getUser calls; 60s route data; public repeat 0.54–0.72s; signed-in measurements unavailable

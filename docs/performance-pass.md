@@ -26,9 +26,9 @@ Signed-in public job pages add applied-status and saved-job-ID reads, making fiv
 
 | Page | Visible matching content | API requests |
 | --- | ---: | ---: |
-| Home | 869 ms | 0 |
-| Jobs | 769–833 ms | 0 |
-| Job page | 701 ms | 0 |
+| Home | 719 ms | 0 |
+| Jobs | 627–696 ms | 0 |
+| Job page | 536 ms | 0 |
 
 Measured in the running development preview using real public rows, link clicks and visible headings/cards. The final public check had no runtime errors. Two distinct job links showed their own titles. Cold loads remain network-dependent and were not under one second.
 
