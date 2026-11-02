@@ -15,13 +15,14 @@ export const Route = createFileRoute("/admin/applications")({
 });
 
 function Page() {
+  const { session } = Route.useRouteContext();
   const [status, setStatus] = useState("");
   const [page, setPage] = useState(1);
-  const list = useQuery({ queryKey: ["admin", "applications", status, page], queryFn: () => listApplicationsForAdmin({ status, page }), placeholderData: keepPreviousData });
+  const list = useQuery({ queryKey: ["admin", "applications", session.userId, status, page], queryFn: () => listApplicationsForAdmin({ status, page }) });
   const opts = (Object.keys(APPLICATION_STATUS_LABEL) as ApplicationStatus[]).map((s) => [s, APPLICATION_STATUS_LABEL[s]] as [string, string]);
   return (
     <div className="space-y-4">
-      <PageHeader title="Applications" description={`${list.data?.total ?? 0} total`} />
+      <PageHeader title="Applications" description={`${list.data ? list.data.total : "…"} total`} />
       <FilterSelect label="Status" value={status} onChange={(v) => { setStatus(v); setPage(1); }} options={opts} />
       <DataList
         rows={list.data?.rows ?? []} rowKey={(a) => a.id} loading={list.isLoading} error={list.error} empty="No applications yet."

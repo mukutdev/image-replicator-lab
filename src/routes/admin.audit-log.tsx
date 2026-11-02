@@ -22,9 +22,10 @@ function detailText(d: unknown) {
 }
 
 function Page() {
+  const { session } = Route.useRouteContext();
   const [action, setAction] = useState("");
   const [page, setPage] = useState(1);
-  const list = useQuery({ queryKey: ["admin", "audit", action, page], queryFn: () => listAuditLogWithActors({ action, page }), placeholderData: keepPreviousData });
+  const list = useQuery({ queryKey: ["admin", "audit", session.userId, action, page], queryFn: () => listAuditLogWithActors({ action, page }) });
   return (
     <div className="space-y-4">
       <PageHeader title="Audit log" description="Read-only. Every admin action, newest first." />
