@@ -6,7 +6,7 @@ import { compact, type Insert } from "./types";
 import { PUBLIC_COMPANY_COLS as PUBLIC_COLS } from "./jobs";
 
 export async function getCompanyBySlug(slug: string) {
-  return unwrap(await supabase.from("companies").select(PUBLIC_COLS).eq("slug", slug).maybeSingle());
+  return unwrap(await supabase.from("companies").select(PUBLIC_COLS).eq("slug", slug).eq("is_demo", false).maybeSingle());
 }
 
 /** Company the signed-in user belongs to (via company_members). */

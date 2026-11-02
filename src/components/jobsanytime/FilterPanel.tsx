@@ -99,7 +99,7 @@ function FilterBody({ value, onChange, facets }: Pick<FilterPanelProps, "value" 
     onChange({ ...value, [key]: list.includes(v) ? list.filter((x) => x !== v) : [...list, v] });
   };
 
-  const checks = (key: ListKey, options: { value: string; label: string; count?: number }[]) => (
+  const checks = (key: ListKey, options: { value: string; label: string; count?: number | undefined }[]) => (
     <ul className="space-y-2.5">
       {options.map((o) => {
         const id = `${key}-${o.value}`;
