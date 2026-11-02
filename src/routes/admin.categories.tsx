@@ -1,3 +1,4 @@
+import { jobCount } from "@/lib/audit-behavior";
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { ArrowDown, ArrowUp, Eye, EyeOff, Plus, Star, Tag } from "lucide-react";
@@ -62,7 +63,7 @@ function CategoryRow({ c, first, last, popularFull }: { c: Category; first: bool
   const [kw, setKw] = useState(c.keywords.join(", "));
   const [newSub, setNewSub] = useState("");
   const facets = useQuery({ queryKey: ["public-facets"], queryFn: listLiveFacets });
-  const count = facets.data?.categories[c.slug] ?? "—";
+  const count = facets.data?.categories[c.slug] ?? undefined;
   return (
     <li className={cn("rounded-xl border border-border bg-surface", !c.active && "opacity-60")}>
       <Collapsible>
@@ -70,7 +71,7 @@ function CategoryRow({ c, first, last, popularFull }: { c: Category; first: bool
           <span className="flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary"><c.icon className="size-4" aria-hidden /></span>
           <CollapsibleTrigger className="min-w-0 flex-1 text-left">
             <p className="truncate font-semibold text-ink">{c.name}</p>
-            <p className="nums text-xs text-muted-foreground">/{c.slug} · {c.subcategories.length} subcategories · {count} jobs{c.active ? "" : " · Hidden"}</p>
+            <p className="nums text-xs text-muted-foreground">/{c.slug} · {c.subcategories.length} subcategories · {jobCount(count)}{c.active ? "" : " · Hidden"}</p>
           </CollapsibleTrigger>
           <div className="flex items-center gap-1">
             <Button size="icon" variant="ghost" aria-label="Move up" disabled={first} onClick={() => moveCategory(c.id, -1)}><ArrowUp className="size-4" /></Button>
@@ -106,12 +107,12 @@ function SubRow({ catId, sub }: { catId: string; sub: Category["subcategories"][
   const [kw, setKw] = useState(sub.keywords.join(", "));
   const facets = useQuery({ queryKey: ["public-facets"], queryFn: listLiveFacets });
   const category = sortedAll().find((c) => c.id === catId);
-  const count = category ? facets.data?.subs[`${category.slug}/${sub.slug}`] ?? "—" : "—";
+  const count = category ? facets.data?.subs[`${category.slug}/${sub.slug}`] ?? undefined : undefined;
   return (
     <li className="grid gap-2 rounded-lg bg-background p-3 sm:grid-cols-[1fr_2fr_auto] sm:items-center">
       <Input aria-label="Subcategory name" value={name} onChange={(e) => setName(e.target.value)} onBlur={() => name.trim() && updateSubcategory(catId, sub.id, { name: name.trim() })} />
       <Input aria-label="Keywords" value={kw} onChange={(e) => setKw(e.target.value)} onBlur={() => updateSubcategory(catId, sub.id, { keywords: kwList(kw) })} />
-      <span className="nums text-xs text-muted-foreground">{count} jobs</span>
+      <span className="nums text-xs text-muted-foreground">{jobCount(count)}</span>
     </li>
   );
 }

@@ -1,3 +1,4 @@
+import { jobCount } from "@/lib/audit-behavior";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { MapPin } from "lucide-react";
 import { PublicLayout } from "@/components/layout/PublicLayout";
@@ -29,7 +30,7 @@ function LocationsPage() {
                   return (
                     <li key={m.slug}>
                       <Link to="/jobs/location/$slug" params={{ slug: m.slug }} className="flex justify-between gap-2 text-sm text-foreground hover:text-primary">
-                        <span>{m.name}</span><span className="nums text-xs text-muted-foreground">{n === undefined ? "—" : n ? `${n} jobs` : "No jobs yet"}</span>
+                        <span>{m.name}</span><span className="nums text-xs text-muted-foreground">{n === undefined ? "—" : n ? `${jobCount(n)}` : "No jobs yet"}</span>
                       </Link>
                     </li>
                   );

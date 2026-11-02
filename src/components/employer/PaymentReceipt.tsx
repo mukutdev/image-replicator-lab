@@ -1,4 +1,4 @@
-import { Check, Circle, Download, LockKeyhole } from "lucide-react";
+import { Check, Circle, Printer, LockKeyhole } from "lucide-react";
 import { motion, useReducedMotion } from "framer-motion";
 import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
@@ -31,7 +31,7 @@ export function PaymentReceipt({ receipt }: { receipt: Receipt }) {
     <div className="receipt-actions mt-6 grid gap-2 sm:grid-cols-2">
       <Button asChild><Link to="/employer/jobs" search={receipt.job_id ? { highlight: receipt.job_id } : {}}>View my jobs</Link></Button>
       <Button variant="outline" asChild><Link to="/employer/jobs/new">Post another job</Link></Button>
-      <Button variant="ghost" className="sm:col-span-2" onClick={() => window.print()}><Download className="size-4" />Download receipt</Button>
+      <Button variant="ghost" className="sm:col-span-2" onClick={() => window.print()}><Printer className="size-4" />Print receipt</Button>
     </div>
   </article>;
 }

@@ -80,7 +80,7 @@ function NewJob() {
   const qc = useQueryClient();
   const [errs, setErrs] = useState<JobFormErrors>({});
   const [salaryTouched, setSalaryTouched] = useState(false);
-  const selectedType = postTypeFor(checkout.method, checkout.plan);
+  const selectedType = postTypeFor(checkout.method);
   const salaryErrors = salaryTouched ? validateSalary(d.min, d.max, selectedType) : {};
   const [freeBlocked, setFreeBlocked] = useState(false);
   const warmed = useRef(false);
