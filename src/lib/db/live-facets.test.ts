@@ -8,7 +8,7 @@ describe("real public facet counts", () => {
     expect(facets.markets["lakewood-nj"]).toBe(1001);
     expect(facets.total).toBe(1001);
     expect(facets.categories["office-clerical"]).toBe(1001);
-    expect(facets.subs.bookkeeping).toBe(4);
+    expect(facets.subs["bookkeeping"]).toBe(4);
     expect(rpc).toHaveBeenCalledExactlyOnceWith("public_job_counts");
   });
 });

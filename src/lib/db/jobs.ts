@@ -89,7 +89,7 @@ export async function listLiveFacets() {
 
 /** Public detail: only live jobs (RLS also hides others from the public). */
 export async function getPublicJobBySlug(slug: string) {
-  return unwrap(await supabase.from("jobs").select(DETAIL_COLS).eq("slug", slug).eq("status", "active").eq("is_demo", false).gt("expires_at", new Date().toISOString()).maybeSingle());
+  return unwrap(await supabase.from("jobs").select(DETAIL_COLS).eq("slug", slug).eq("status", "active").eq("is_demo", false).maybeSingle());
 }
 
 export async function getJobBySlug(slug: string) {

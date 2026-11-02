@@ -97,10 +97,11 @@ function JobDetail() {
   const applied = useQuery({ queryKey: ["candidate", "applied", session?.userId, job?.id], queryFn: () => job ? hasApplied(job.id) : false, enabled: !!job && !!session });
   const [justApplied, setJustApplied] = useState(false);
   const similar = useQuery({
-    queryKey: ["public-jobs", "similar", job?.id, job?.category_slug, 3],
-    queryFn: () => listPublicJobs({ category: job?.category_slug, excludeId: job?.id, pageSize: 3 }),
+    queryKey: ["public-jobs", "similar-category", job?.category_slug, 4],
+    queryFn: () => listPublicJobs({ category: job?.category_slug, pageSize: 4 }),
     enabled: !!job,
   });
+  const similarRows = similar.data?.rows.filter(row => row.id !== job?.id).slice(0, 3) ?? [];
   if (!job) return <JobNotFound />;
   const company = job.company;
   const salary = formatSalary(job);
@@ -132,7 +133,7 @@ function JobDetail() {
             <DbCompanyLogo name={company?.name ?? "?"} url={company?.logo_url} size="lg" />
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                {company ? <Link to="/companies/$slug" params={{ slug: company.slug }} className="font-medium text-muted-foreground hover:text-primary">{company.name}</Link> : null}
+                {company ? <Link preload={false} to="/companies/$slug" params={{ slug: company.slug }} className="font-medium text-muted-foreground hover:text-primary">{company.name}</Link> : null}
                 {job.post_type === "featured" ? <FeaturedBadge /> : null}
                 {job.is_demo ? <SampleTag /> : null}
               </div>
@@ -191,7 +192,7 @@ function JobDetail() {
                 <DbCompanyLogo name={company.name} url={company.logo_url} size="md" />
                 <p className="font-semibold text-ink">{company.name}</p>
               </div>
-              <Link to="/companies/$slug" params={{ slug: company.slug }} className="mt-5 inline-flex items-center gap-1 text-sm font-semibold text-primary hover:text-primary-hover">
+              <Link preload={false} to="/companies/$slug" params={{ slug: company.slug }} className="mt-5 inline-flex items-center gap-1 text-sm font-semibold text-primary hover:text-primary-hover">
                 View company <ArrowRight className="size-4" aria-hidden />
               </Link>
             </div>
@@ -205,13 +206,13 @@ function JobDetail() {
         </aside>
       </div>
 
-      {similar.data?.rows.length ? (
+      {similarRows.length ? (
         <section className="mt-16">
           <div className="flex items-end justify-between gap-4">
             <h2 className="text-2xl font-bold text-ink">Similar jobs</h2>
             <Link to="/jobs" search={{ category: job.category_slug }} className="inline-flex items-center gap-1 text-sm font-semibold text-primary hover:text-primary-hover">View all <ArrowRight className="size-4" aria-hidden /></Link>
           </div>
-          <div className="mt-6 space-y-3">{similar.data.rows.map((j, i) => <PublicJobCard key={j.id} job={j} index={i} />)}</div>
+          <div className="mt-6 space-y-3">{similarRows.map((j, i) => <PublicJobCard key={j.id} job={j} index={i} />)}</div>
         </section>
       ) : null}
     </div>

@@ -39,7 +39,7 @@ export function PublicJobCard({ job, className, note, index = 0 }: { job: Public
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2">
           <h3 className="min-w-0 flex-1 truncate text-[15px] font-semibold text-ink">
-            <Link to="/jobs/$slug" params={{ slug: job.slug }} className="after:absolute after:inset-0 group-hover:text-primary">{job.title}</Link>
+            <Link preload={false} to="/jobs/$slug" params={{ slug: job.slug }} className="after:absolute after:inset-0 group-hover:text-primary">{job.title}</Link>
           </h3>
           {job.is_demo ? <SampleTag /> : null}
           {job.post_type === "featured" ? <FeaturedBadge /> : null}
@@ -55,7 +55,7 @@ export function PublicJobCard({ job, className, note, index = 0 }: { job: Public
           </ShareMenu>
         </div>
         <p className="truncate text-sm text-muted-foreground">
-          {job.company ? <Link to="/companies/$slug" params={{ slug: job.company.slug }} className="relative z-10 hover:text-primary">{job.company.name}</Link> : null}
+          {job.company ? <Link preload={false} to="/companies/$slug" params={{ slug: job.company.slug }} className="relative z-10 hover:text-primary">{job.company.name}</Link> : null}
           {" · "}{job.city}, {job.state}
         </p>
         <div className="mt-0.5 flex items-center justify-between gap-2 text-xs text-muted-foreground">
