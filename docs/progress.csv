@@ -1,5 +1,5 @@
 ID,Area,Feature,Route,Status,Last updated,Notes
-P-001,Public site,Home page,/,Functional,2026-11-02,3 initial API requests; no idle list fetch; cached repeat under 1s
+P-001,Public site,Home page,/,Functional,2026-11-02,Transparent laptop illustration with teal arch and three truthful floating cards; cached repeat under 1s
 P-002,Public site,Job search,/jobs,Functional,2026-11-02,Scoped same-search placeholders; unknown counts skeleton; 3 initial API requests," filters; nationwide title and description"""
 P-003,Public site,Job detail,/jobs/$slug,Functional,2026-11-02,Job ID user ID and filters in keys; detail state resets per slug; 3 signed-out initial requests; hook-order check clean and preview navigation verified
 P-004,Public site,Jobs by location,/jobs/location/$slug,Functional,2026-11-02,Active Featured first then newest through shared public listing

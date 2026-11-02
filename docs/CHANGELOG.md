@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-02 — Home illustration
+- Added transparent artwork with a teal shape behind the job seeker and three floating cards.
+- Cards show NY & NJ communities, email alerts and free posting; no invented statistics.
+
 ## 2026-11-02 — Preview hook recovery
 - Root updates remount after auth-hook migrations instead of preserving an obsolete hook sequence.
 - Job-detail hooks moved into a named route component; no database changes.
