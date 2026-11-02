@@ -19,3 +19,6 @@
 - Admin review lists share PostBadge and use job-row paid_at rather than post type to identify actual payments, avoiding unpaid posts being presented as paid.
 - Account dashboards use validated existing dashboard RPCs; employer job lists retain database pagination because RPC job summaries are capped, and saved-job mutations derive user IDs from the current authenticated session.
 - Unconnected record screens render shared Soon states; public counts read active non-sample jobs and never fall back to fixtures.
+- Public listings split Featured and non-Featured queries before pagination; pay sort batches disclosed salaries for annual-equivalent comparison, avoiding enum ranking and per-page misordering.
+- Applicant viewing stays in page-local state, separate from explicit status mutations; resume actions request fresh signed URLs without a URL query cache.
+- Billing receipt routes resolve a recorded Stripe session through the existing RLS-protected payment reader, never current plan pricing.

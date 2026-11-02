@@ -1,9 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { parseLocation, validateJobForm } from "./employer-jobs";
+import { parseLocation, validateJobForm, validateSalary } from "./employer-jobs";
 
 const ok = { title: "Bookkeeper", description: "Keep our books in order for a busy office.", category: "finance", employment: "Full-time", location: "Lakewood, NJ 08701", min: "40000", max: "50000" };
 
 describe("job form rules", () => {
+  it("requires both free-post salary fields at review details", () => {
+    expect(validateSalary("", "", "free")).toMatchObject({ min: "Enter the minimum salary for a free post.", max: "Enter the maximum salary for a free post." });
+  });
+  it("rejects a maximum below the minimum", () => expect(validateSalary("50000", "40000", "free").max).toBe("Maximum salary must be at least the minimum"));
   it("requires a description of at least 30 characters", () => {
     expect(validateJobForm({ ...ok, description: "Too short" }).description).toBe("Description must be at least 30 characters");
   });

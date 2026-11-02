@@ -1,9 +1,22 @@
 import { describe, expect, it } from "vitest";
-import { formatSalary, salaryVisible, homeJobOrder, realJobsFirst } from "./public-jobs";
+import { formatSalary, salaryVisible, homeJobOrder, realJobsFirst, annualPay } from "./public-jobs";
 
 const base = { salary_min: 48000, salary_max: 60000, salary_period: "year" as const, hide_salary: false, post_type: "standard" as const };
 
 describe("sample ordering", () => {
+  it("orders featured first then newest without favoring Standard over Free", () => {
+    const rows = [
+      { id: "standard", post_type: "standard", published_at: "2026-10-01" },
+      { id: "free", post_type: "free", published_at: "2026-11-01" },
+      { id: "featured-old", post_type: "featured", published_at: "2026-09-01" },
+      { id: "featured-new", post_type: "featured", published_at: "2026-10-01" },
+    ];
+    expect(rows.sort(homeJobOrder).map(r => r.id)).toEqual(["featured-new", "featured-old", "free", "standard"]);
+  });
+  it("compares different pay periods and puts hidden salaries last", () => {
+    expect(annualPay({ ...base, salary_min: 30, salary_max: 40, salary_period: "hour" })).toBe(83200);
+    expect(annualPay({ ...base, hide_salary: true })).toBe(-1);
+  });
   it("places real jobs before sample jobs in public lists", () => {
     expect([{ id: "sample", is_demo: true }, { id: "real", is_demo: false }].sort(realJobsFirst).map(j => j.id)).toEqual(["real", "sample"]);
   });
