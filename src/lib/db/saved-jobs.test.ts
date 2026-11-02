@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 const state = vi.hoisted(() => ({ user: "11111111-1111-4111-8111-111111111111" as string | null, calls: [] as unknown[][] }));
+vi.mock("@/lib/auth-session", () => ({ sessionUser: async () => state.user ? { id: state.user } : null }));
 vi.mock("@/integrations/supabase/client", () => ({ supabase: {
-  auth: { getUser: async () => ({ data: { user: state.user ? { id: state.user } : null } }) },
   from: (table: string) => {
     state.calls.push(["from", table]);
     const chain = {

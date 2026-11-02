@@ -1,10 +1,11 @@
+import { sessionUser } from "@/lib/auth-session";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import { unwrap } from "./errors";
 import { compact, type AppRole } from "./types";
 
 export async function getMyProfile() {
-  const { data: u } = await supabase.auth.getUser();
+  const u = { user: await sessionUser() };
   if (!u.user) return null;
   return unwrap(
     await supabase.from("profiles").select("id, email, full_name, phone, suspended").eq("id", u.user.id).maybeSingle(),
@@ -19,14 +20,14 @@ export const profileUpdateSchema = z.object({
 /** Never writes `suspended` — only admins can, via RPC. */
 export async function updateMyProfile(input: z.infer<typeof profileUpdateSchema>) {
   const values = profileUpdateSchema.parse(input);
-  const { data: u } = await supabase.auth.getUser();
+  const u = { user: await sessionUser() };
   if (!u.user) throw new Error("Please sign in to continue.");
   return unwrap(await supabase.from("profiles").update(compact(values)).eq("id", u.user.id).select("id").single());
 }
 
 /** Roles always come from the database, never local state. */
 export async function getMyRoles(): Promise<AppRole[]> {
-  const { data: u } = await supabase.auth.getUser();
+  const u = { user: await sessionUser() };
   if (!u.user) return [];
   const rows = unwrap(await supabase.from("user_roles").select("role").eq("user_id", u.user.id));
   return (rows ?? []).map((r) => r.role);
@@ -39,7 +40,7 @@ export async function setMyRole(role: "candidate" | "employer") {
 
 // Candidate profile
 export async function getMyCandidateProfile() {
-  const { data: u } = await supabase.auth.getUser();
+  const u = { user: await sessionUser() };
   if (!u.user) return null;
   return unwrap(
     await supabase
@@ -63,7 +64,7 @@ export const candidateProfileSchema = z.object({
 
 export async function upsertMyCandidateProfile(input: z.infer<typeof candidateProfileSchema>) {
   const values = candidateProfileSchema.parse(input);
-  const { data: u } = await supabase.auth.getUser();
+  const u = { user: await sessionUser() };
   if (!u.user) throw new Error("Please sign in to continue.");
   return unwrap(
     await supabase.from("candidate_profiles").upsert({ ...compact(values), user_id: u.user.id }).select("user_id").single(),

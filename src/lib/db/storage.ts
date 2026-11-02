@@ -1,3 +1,4 @@
+import { authSession, sessionUser } from "@/lib/auth-session";
 import { supabase } from "@/integrations/supabase/client";
 import { DbFriendlyError, unwrap } from "./errors";
 
@@ -21,8 +22,8 @@ export async function storageUpload(
   onProgress?: ProgressFn,
   signal?: AbortSignal,
 ): Promise<void> {
-  const { data: s } = await supabase.auth.getSession();
-  const token = s.session?.access_token;
+  const session = await authSession.get();
+  const token = session?.access_token;
   const anonKey = import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"] as string;
   const base = import.meta.env["VITE_SUPABASE_URL"] as string;
   if (!token) throw new DbFriendlyError("Please sign in to continue.");
@@ -62,7 +63,7 @@ export async function uploadResume(file: File, onProgress?: ProgressFn, signal?:
   const ext = RESUME_TYPES[file.type];
   if (!ext) throw new DbFriendlyError("Please upload a PDF or Word (.docx) file.");
   if (file.size > MAX_RESUME) throw new DbFriendlyError("Resume must be under 5 MB.");
-  const { data: u } = await supabase.auth.getUser();
+  const u = { user: await sessionUser() };
   if (!u.user) throw new DbFriendlyError("Please sign in to continue.");
   const path = `${u.user.id}/${crypto.randomUUID()}.${ext}`;
   await storageUpload("resumes", path, file, onProgress, signal);
