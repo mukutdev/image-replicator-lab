@@ -2,7 +2,7 @@ import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import { DbFriendlyError, JOB_HAS_APPLICANTS, unwrap } from "./errors";
 import { compact, PAGE_SIZE, pageRange, type Insert, type JobStatus } from "./types";
-import { homeJobOrder } from "@/lib/public-jobs";
+import { annualPay, homeJobOrder, newestJobOrder, type PublicSort } from "@/lib/public-jobs";
 import { JOB_TABS, TAB_STATUSES, type JobTab } from "@/lib/job-progress";
 
 /** Public-safe columns only. Never add companies.owner_id or jobs.created_by here. */
@@ -24,21 +24,19 @@ export type PublicJobFilters = {
   excludeId?: string | undefined;
   page?: number | undefined;
   pageSize?: number | undefined;
+  sort?: PublicSort | undefined;
 };
 
 /** Live jobs only: real before sample, newest within each group, 20 per page. */
 export async function listPublicJobs(f: PublicJobFilters = {}) {
   const size = f.pageSize ?? PAGE_SIZE;
   const p = Math.max(1, Math.floor(f.page ?? 1));
+  const base = () => {
   let q = supabase
     .from("jobs")
     .select(LIST_COLS, { count: "exact" })
     .eq("status", "active").eq("is_demo", false)
-    .gt("expires_at", new Date().toISOString())
-    .order("is_demo", { ascending: true })
-    .order("post_type", { ascending: false }) // enum order: featured above standard/free
-    .order("published_at", { ascending: false })
-    .range((p - 1) * size, p * size - 1);
+    .gt("expires_at", new Date().toISOString());
   if (f.q?.trim()) q = q.textSearch("search", f.q.trim().slice(0, 200), { type: "websearch" });
   if (f.category) q = q.eq("category_slug", f.category);
   if (f.subcategories?.length) q = q.in("subcategory_slug", f.subcategories);
@@ -48,8 +46,31 @@ export async function listPublicJobs(f: PublicJobFilters = {}) {
   if (f.postedWithinDays) q = q.gte("published_at", new Date(Date.now() - f.postedWithinDays * 86_400_000).toISOString());
   if (f.companyId) q = q.eq("company_id", f.companyId);
   if (f.excludeId) q = q.neq("id", f.excludeId);
-  const res = await q;
-  return { rows: unwrap(res) ?? [], total: res.count ?? 0 };
+  return q;
+  };
+  const offset = (p - 1) * size;
+  const newest = () => base().order("published_at", { ascending: false }).order("id");
+  if (f.sort === "newest") {
+    const res = await newest().range(offset, offset + size - 1);
+    return { rows: unwrap(res) ?? [], total: res.count ?? 0 };
+  }
+  if (f.sort === "pay") {
+    const first = await newest().range(0, 999);
+    const rows = unwrap(first) ?? [];
+    const total = first.count ?? 0;
+    for (let from = 1000; from < total; from += 1000) rows.push(...(unwrap(await newest().range(from, from + 999)) ?? []));
+    rows.sort((a, b) => annualPay(b) - annualPay(a) || newestJobOrder(a, b));
+    return { rows: rows.slice(offset, offset + size), total };
+  }
+  // Featured first without depending on enum order; all other types share newest ordering.
+  const featured = await newest().eq("post_type", "featured").range(offset, offset + size - 1);
+  const rows = unwrap(featured) ?? [];
+  const featuredCount = featured.count ?? 0;
+  const regularOffset = Math.max(0, offset - featuredCount);
+  const regular = await newest().neq("post_type", "featured").range(regularOffset, regularOffset + Math.max(1, size - rows.length) - 1);
+  const regularRows = unwrap(regular) ?? [];
+  if (rows.length < size) rows.push(...regularRows.slice(0, size - rows.length));
+  return { rows, total: featuredCount + (regular.count ?? 0) };
 }
 export type PublicJob = Awaited<ReturnType<typeof listPublicJobs>>["rows"][number];
 
@@ -188,15 +209,6 @@ export async function deleteJob(id: string) {
 
 /** Home: real before sample, then featured and newest. Public columns only. */
 export async function listHomeJobs(limit = 100) {
-  const res = await supabase
-    .from("jobs")
-    .select(LIST_COLS)
-    .eq("status", "active").eq("is_demo", false)
-    .gt("expires_at", new Date().toISOString())
-    .order("is_demo", { ascending: true })
-    .order("post_type", { ascending: false }) // enum order: featured above standard/free
-    .order("published_at", { ascending: false })
-    .limit(limit);
-  const rows = unwrap(res) ?? [];
-  return [...rows].sort(homeJobOrder);
+  const { rows } = await listPublicJobs({ pageSize: limit, sort: "featured" });
+  return rows.sort(homeJobOrder);
 }
