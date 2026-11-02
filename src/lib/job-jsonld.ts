@@ -1,4 +1,4 @@
-import type { PublicJob } from "@/lib/db/jobs";
+import type { PublicJobDetail } from "@/lib/db/jobs";
 import { salaryVisible } from "@/lib/public-jobs";
 
 const EMPLOYMENT_TYPE: Record<string, string> = {
@@ -22,7 +22,7 @@ const SALARY_UNIT: Record<string, string> = {
  * Returns null for sample jobs and for jobs that are not live
  * (closed / expired / paused) — those pages must not output JobPosting.
  */
-export function buildJobPostingJsonLd(job: PublicJob): Record<string, unknown> | null {
+export function buildJobPostingJsonLd(job: PublicJobDetail): Record<string, unknown> | null {
   if (job.is_demo || job.status !== "active") return null;
 
   const company = job.company;

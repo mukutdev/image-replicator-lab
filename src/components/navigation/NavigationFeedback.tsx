@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter, useRouterState } from "@tanstack/react-router";
-import { publicJobQuery, publicJobsQuery } from "@/lib/public-queries";
+import { publicJobQuery } from "@/lib/public-queries";
+import { createJobPrefetch } from "@/lib/job-prefetch";
 
 export function NavigationFeedback() {
   const router = useRouter();
@@ -11,6 +12,7 @@ export function NavigationFeedback() {
   const navigation = useRef(false);
 
   useEffect(() => {
+    const details = createJobPrefetch((slug) => client.prefetchQuery(publicJobQuery(slug)));
     let finishTimer: ReturnType<typeof setTimeout> | undefined;
     const start = () => { if (finishTimer) clearTimeout(finishTimer); navigation.current = true; setProgress(12); };
     const finish = () => {
@@ -47,9 +49,14 @@ export function NavigationFeedback() {
         if (route) void router.loadRouteChunk(route)?.catch(() => {});
       }
       const job = url.pathname.match(/^\/jobs\/([^/]+)$/);
-      if (job) void client.prefetchQuery(publicJobQuery(decodeURIComponent(job[1] ?? "")));
+      if (job && event.type === "pointerover") details.schedule(decodeURIComponent(job[1] ?? ""));
+    };
+    const leave = (event: PointerEvent) => {
+      const a = event.target instanceof Element ? event.target.closest("a[href]") : null;
+      if (a && !(event.relatedTarget instanceof Node && a.contains(event.relatedTarget))) details.cancel();
     };
     document.addEventListener("pointerover", preload, { passive: true });
+    document.addEventListener("pointerout", leave, { passive: true });
     document.addEventListener("touchstart", preload, { passive: true });
     let cancelled = false;
     const warm = async () => {
@@ -65,7 +72,7 @@ export function NavigationFeedback() {
     };
     const idle = "requestIdleCallback" in window ? window.requestIdleCallback(() => { void warm(); }, { timeout: 3000 }) : undefined;
     const fallback = idle === undefined ? setTimeout(() => { void warm(); }, 1000) : undefined;
-    return () => { cancelled = true; if (idle !== undefined) window.cancelIdleCallback(idle); if (fallback) clearTimeout(fallback); document.removeEventListener("pointerover", preload); document.removeEventListener("touchstart", preload); };
+    return () => { cancelled = true; details.cancel(); if (idle !== undefined) window.cancelIdleCallback(idle); if (fallback) clearTimeout(fallback); document.removeEventListener("pointerover", preload); document.removeEventListener("pointerout", leave); document.removeEventListener("touchstart", preload); };
   }, [router, client]);
 
   return <div aria-hidden="true" data-navigation-progress={progress > 0 || loading ? "active" : "idle"} className="navigation-progress" style={{ transform: `scaleX(${progress / 100})`, opacity: progress > 0 ? 1 : 0 }} />;

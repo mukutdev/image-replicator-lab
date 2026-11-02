@@ -78,6 +78,7 @@ export async function listPublicJobs(f: PublicJobFilters = {}) {
   return { rows, total: featuredCount + (regular.count ?? 0) };
 }
 export type PublicJob = Awaited<ReturnType<typeof listPublicJobs>>["rows"][number];
+export type PublicJobDetail = NonNullable<Awaited<ReturnType<typeof getPublicJobBySlug>>>;
 
 /** Category / subcategory / market counts across live jobs (for filter counts). */
 export async function listLiveFacets() {
