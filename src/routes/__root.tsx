@@ -15,10 +15,9 @@ import { PageSkeleton } from "@/components/motion/Skeletons";
 import { Toaster } from "@/components/ui/sonner";
 import appCss from "../styles.css?url";
 import { reportError } from "../lib/error-reporting";
-import { supabase } from "@/integrations/supabase/client";
+import { AuthProvider } from "@/components/auth/AuthProvider";
 import { NavigationFeedback } from "@/components/navigation/NavigationFeedback";
-import { isPublicQuery, startPublicPersistence } from "@/lib/query-cache";
-import { clearUserLocalStorage } from "@/lib/auth";
+import { startPublicPersistence } from "@/lib/query-cache";
 import { SEO_INDEXING } from "@/config/seo";
 import figtreeFont from "@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2?url";
 
@@ -168,31 +167,15 @@ function RootComponent() {
     const timer = setTimeout(() => { stop = startPublicPersistence(queryClient); }, 250);
     return () => { clearTimeout(timer); stop?.(); };
   }, [queryClient, hydrated]);
-  useEffect(() => {
-    let currentUser: string | undefined;
-    const { data } = supabase.auth.onAuthStateChange((event, session) => {
-      if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
-      if (event === "SIGNED_OUT" || session?.user.id !== currentUser) {
-        // Stop polling and in-flight requests, drop every non-public cached record,
-        // and remove user-specific localStorage so nothing from the previous user shows.
-        void queryClient.cancelQueries({ predicate: (q) => !isPublicQuery(q.queryKey) });
-        queryClient.removeQueries({ predicate: (q) => !isPublicQuery(q.queryKey) });
-        clearUserLocalStorage(currentUser);
-      }
-      currentUser = session?.user.id;
-      void router.invalidate();
-      if (event === "SIGNED_OUT") queryClient.removeQueries({ queryKey: ["session-info"] });
-      else void queryClient.invalidateQueries();
-    });
-    return () => data.subscription.unsubscribe();
-  }, [router, queryClient]);
 
   return (
     <QueryClientProvider client={queryClient}>
+      <AuthProvider>
       <NavigationFeedback />
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Suspense fallback={<PageSkeleton />}><Outlet /></Suspense>
       <Toaster />
+      </AuthProvider>
     </QueryClientProvider>
   );
 }

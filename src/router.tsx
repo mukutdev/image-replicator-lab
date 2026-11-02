@@ -6,6 +6,7 @@ import { PageSkeleton } from "@/components/motion/Skeletons";
 import { configureListCaches, connectRelatedInvalidation, isPublicQuery, queryDefaults } from "@/lib/query-cache";
 import { clearUserLocalStorage } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
+import { authSession } from "@/lib/auth-session";
 
 /** 401 / expired-JWT from any Supabase call. */
 function isAuthError(err: unknown) {
@@ -32,7 +33,7 @@ function refreshSessionOnce(): Promise<boolean> {
  */
 async function recoverOrSignOut(client: QueryClient) {
   if (typeof window === "undefined") return;
-  const hadSession = !!(await supabase.auth.getSession()).data.session;
+  const hadSession = !!(await authSession.get());
   if (!hadSession) return; // public call failing; nothing to recover
   if (await refreshSessionOnce()) {
     void client.invalidateQueries();
