@@ -14,7 +14,7 @@ import {
   MessageCircle,
   Search,
   Send,
-  Sparkles,
+  Users,
   Check,
   LocateFixed,
 } from "lucide-react";
@@ -66,7 +66,7 @@ function Home() {
         <div className="mx-auto grid max-w-7xl items-center gap-10 lg:grid-cols-[1.1fr_0.9fr]">
           <div className="pb-4 lg:pb-20">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-4 py-1.5 text-xs font-semibold tracking-[0.2em] text-ink">
-              <Sparkles className="size-3.5 text-primary" aria-hidden />
+              <Users className="size-3.5 text-primary" aria-hidden />
               SERVING JEWISH COMMUNITIES ACROSS AMERICA, AND GROWING
             </span>
             <h1 className="mt-6 text-[2.25rem] font-bold leading-[1.1] text-ink sm:text-5xl lg:text-[3.5rem]">
