@@ -1,13 +1,11 @@
 import { useEffect, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
 import DOMPurify from "dompurify";
 import { Download, ExternalLink, FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { supabase } from "@/integrations/supabase/client";
-import { friendlyError, unwrap } from "@/lib/db/errors";
+import { friendlyError } from "@/lib/db/errors";
+import { resumeSignedUrl } from "@/lib/db/storage";
 
-const SIGNED_SECONDS = 300;
 
 /** Inline resume preview: PDF in an embedded viewer, DOCX rendered as sanitized HTML. */
 export function ResumeViewer({ path, name }: { path: string | null; name: string }) {
@@ -24,48 +22,48 @@ export function ResumeViewer({ path, name }: { path: string | null; name: string
 }
 
 function ResumeFile({ path, name }: { path: string; name: string }) {
-  const q = useQuery({
-    queryKey: ["employer", "resume-url", path],
-    queryFn: async () => unwrap(await supabase.storage.from("resumes").createSignedUrl(path, SIGNED_SECONDS))!.signedUrl,
-    staleTime: (SIGNED_SECONDS - 30) * 1000,
-  });
-  const url = q.data;
+  const [url, setUrl] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const isDocx = /\.docx$/i.test(path);
 
-  if (q.isLoading) {
-    return (
-      <div className="space-y-2">
-        <Skeleton className="h-8 w-40" />
-        <Skeleton className="h-[420px] w-full" />
-      </div>
-    );
-  }
-  if (q.isError || !url) {
-    return (
-      <div role="alert" className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">
-        {q.error ? friendlyError(q.error, "Couldn't load the resume. Please try again.") : "Couldn't load the resume. Please try again."}{" "}
-        <Button size="sm" variant="outline" className="ml-2" onClick={() => void q.refetch()}>Try again</Button>
-      </div>
-    );
-  }
+  const open = async (mode: "preview" | "tab" | "download") => {
+    if (loading) return;
+    // Open the window during the click so browsers don't block it after signing.
+    const tab = mode === "tab" ? window.open("about:blank", "_blank") : null;
+    if (tab) tab.opener = null;
+    setLoading(true); setError(null);
+    try {
+      const fresh = await resumeSignedUrl(path);
+      if (mode === "preview") setUrl(fresh);
+      else if (mode === "tab") {
+        if (tab) tab.location.replace(fresh);
+        else window.location.assign(fresh);
+      } else {
+        const response = await fetch(fresh);
+        if (!response.ok) throw new Error("Couldn't download the resume.");
+        const local = URL.createObjectURL(await response.blob());
+        const link = document.createElement("a");
+        link.href = local; link.download = `${name}-resume.${isDocx ? "docx" : "pdf"}`;
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(local), 1000);
+      }
+    } catch (e) {
+      tab?.close(); setError(friendlyError(e, "Couldn't open the resume. Please try again."));
+    } finally { setLoading(false); }
+  };
 
   return (
     <div className="flex min-h-0 flex-col gap-2">
       <div className="flex flex-wrap items-center gap-2">
-        <Button asChild size="sm" variant="outline">
-          <a href={url} download><Download className="size-4" />Download</a>
-        </Button>
-        <Button asChild size="sm" variant="outline">
-          <a href={url} target="_blank" rel="noreferrer"><ExternalLink className="size-4" />Open in new tab</a>
-        </Button>
+        <Button size="sm" variant="outline" disabled={loading} onClick={() => void open("preview")}><FileText className="size-4" />{loading ? "Opening…" : "View resume"}</Button>
+        <Button size="sm" variant="outline" disabled={loading} onClick={() => void open("download")}><Download className="size-4" />Download</Button>
+        <Button size="sm" variant="outline" disabled={loading} onClick={() => void open("tab")}><ExternalLink className="size-4" />Open in new tab</Button>
       </div>
-      {isDocx ? <DocxPreview url={url} /> : (
-        <iframe
-          title={`Resume of ${name}`}
-          src={url}
-          className="h-[420px] w-full rounded-xl border border-border bg-background lg:h-full lg:min-h-[420px]"
-        />
-      )}
+      {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
+      {url ? (isDocx ? <DocxPreview url={url} /> : (
+        <iframe title={`Resume of ${name}`} src={url} className="h-[420px] w-full rounded-xl border border-border bg-background lg:h-full lg:min-h-[420px]" />
+      )) : null}
     </div>
   );
 }
