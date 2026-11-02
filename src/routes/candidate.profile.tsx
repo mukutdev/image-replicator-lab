@@ -48,8 +48,8 @@ const toExperienceSkills = (c: CandidateProfile | null): ExperienceSkillsValue =
   years_experience: c?.years_experience != null ? String(c.years_experience) : "",
   skills: c?.skills ?? [],
   job_titles: c?.job_titles ?? [],
-  experience: (c?.experience ?? []) as ExperienceSkillsValue["experience"],
-  education: (c?.education ?? []) as ExperienceSkillsValue["education"],
+  experience: (c?.experience ?? []) as unknown as ExperienceSkillsValue["experience"],
+  education: (c?.education ?? []) as unknown as ExperienceSkillsValue["education"],
   languages: c?.languages ?? [],
   certifications: c?.certifications ?? [],
 });
