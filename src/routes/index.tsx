@@ -23,7 +23,7 @@ import { PublicLayout } from "@/components/layout/PublicLayout";
 import { Button } from "@/components/ui/button";
 import { alertDestination, jobCount } from "@/lib/audit-behavior";
 import { useSessionInfo } from "@/lib/auth";
-import heroHomeUrl from "@/assets/hero-home-clean.png";
+import heroHomeUrl from "@/assets/hero-home-floating-cards.png";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -125,9 +125,9 @@ function Home() {
           <div className="relative mx-auto w-full max-w-xl">
             <img
               src={heroHomeUrl}
-              alt="Job seeker with a laptop giving a thumbs up"
-              width={612}
-              height={408}
+              alt="Job seeker with a laptop, a teal arch, and cards for NY and NJ communities, email job alerts, and free job posting"
+              width={1008}
+              height={672}
               fetchPriority="high"
               decoding="async"
               className="relative w-full object-contain drop-shadow-2xl"
