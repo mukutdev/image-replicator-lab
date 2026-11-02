@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-11-02 — Real resume reading
+- Profile page reads the uploaded resume via the resume-parse function, with progress, friendly errors and Try again
+- New editable "Experience & skills" card (summary, skills, titles, experience, education, languages, certifications) saved with the profile
+- "Read my resume again" link, Last read date, stale-processing treated as failed; resume Soon labels removed
+- Employer applicant panel shows the seeker's parsed summary, skills, experience and education above the resume
+
 ## 2026-11-02 — Email-code sign-in
 - Default six-digit email sign-in; password sign-in and recovery retained.
 - Password-free signup reuses profiles and assigns only missing database roles.

@@ -11,12 +11,14 @@ interface Props {
   /** Compact button style (e.g. "Replace" next to an existing resume). */
   label?: string;
   compact?: boolean;
+  /** Disables picking a new file (e.g. while the resume is being read). */
+  disabled?: boolean;
 }
 
 const ACCEPT = "application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document";
 
 /** Drag-and-drop resume upload with real progress, cancel, and friendly validation errors. */
-export function ResumeUploadBox({ onUploaded, label = "Upload resume", compact }: Props) {
+export function ResumeUploadBox({ onUploaded, label = "Upload resume", compact, disabled }: Props) {
   const [fileName, setFileName] = useState("");
   const [pct, setPct] = useState(0);
   const [state, setState] = useState<UploadState | null>(null);
@@ -56,15 +58,18 @@ export function ResumeUploadBox({ onUploaded, label = "Upload resume", compact }
       ) : null}
       {!busy && state !== "done" ? (
         <label
-          onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
+          aria-disabled={disabled || undefined}
+          onDragOver={(e) => { if (disabled) return; e.preventDefault(); setDragging(true); }}
           onDragLeave={() => setDragging(false)}
           onDrop={(e) => {
             e.preventDefault();
             setDragging(false);
+            if (disabled) return;
             void start(e.dataTransfer.files?.[0]);
           }}
           className={cn(
-            "cursor-pointer items-center justify-center gap-2 rounded-lg text-sm font-medium transition-colors",
+            "items-center justify-center gap-2 rounded-lg text-sm font-medium transition-colors",
+            disabled ? "pointer-events-none opacity-50" : "cursor-pointer",
             compact
               ? "inline-flex px-3 py-1.5 text-primary hover:bg-primary/5"
               : cn("flex border-2 border-dashed px-4 py-6", dragging ? "border-primary bg-primary/5 text-primary" : "border-border text-muted-foreground hover:border-primary/40 hover:text-ink"),
@@ -72,7 +77,7 @@ export function ResumeUploadBox({ onUploaded, label = "Upload resume", compact }
         >
           <Upload className="size-4" aria-hidden />
           {compact ? label : <span>Drag your resume here, or <span className="font-semibold text-primary">browse</span> — PDF or Word, up to 5 MB</span>}
-          <input type="file" className="sr-only" accept={ACCEPT} onChange={(e) => { void start(e.target.files?.[0]); e.target.value = ""; }} />
+          <input type="file" className="sr-only" accept={ACCEPT} disabled={disabled} onChange={(e) => { void start(e.target.files?.[0]); e.target.value = ""; }} />
         </label>
       ) : null}
       {state === "done" && compact ? (
