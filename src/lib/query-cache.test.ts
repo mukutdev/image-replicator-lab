@@ -16,6 +16,10 @@ describe("navigation cache rules", () => {
     expect(client.getQueryDefaults(["public-jobs"]).placeholderData).toBeUndefined();
     expect(client.getQueryDefaults(["public-job"]).placeholderData).toBeUndefined();
   });
+  it("caches the single public count read for five minutes", () => {
+    const client = new QueryClient(); configureListCaches(client);
+    expect(client.getQueryDefaults(["public-facets"]).staleTime).toBe(300_000);
+  });
   it("keeps previous rows only for the same list scope", () => {
     const rows = ["current search"];
     const placeholder = sameListPlaceholder<string[]>(["public-jobs", "search"]);

@@ -12,7 +12,6 @@ export function NavigationFeedback() {
   const navigation = useRef(false);
 
   useEffect(() => {
-    const details = createJobPrefetch((slug) => client.prefetchQuery(publicJobQuery(slug)));
     let finishTimer: ReturnType<typeof setTimeout> | undefined;
     const start = () => { if (finishTimer) clearTimeout(finishTimer); navigation.current = true; setProgress(12); };
     const finish = () => {
@@ -38,6 +37,7 @@ export function NavigationFeedback() {
   }, [router, client]);
 
   useEffect(() => {
+    const details = createJobPrefetch((slug) => client.prefetchQuery(publicJobQuery(slug)));
     const preload = (event: Event) => {
       const a = event.target instanceof Element ? event.target.closest("a[href]") : null;
       if (!(a instanceof HTMLAnchorElement)) return;
