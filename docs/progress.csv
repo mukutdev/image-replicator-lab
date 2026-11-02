@@ -1,9 +1,9 @@
 ID,Area,Feature,Route,Status,Last updated,Notes
-P-001,Public site,Home page,/,Functional,2026-11-02,Real non-sample jobs and counts; removed numeric claims and sample illustrations
-P-002,Public site,Job search,/jobs,Functional,2026-10-30,"Live jobs from database, 20/page, search + filters"," filters; nationwide title and description"""
+P-001,Public site,Home page,/,Functional,2026-11-02,Featured first then newest; headline spacing and singular counts fixed
+P-002,Public site,Job search,/jobs,Functional,2026-11-02,Keyword Clear all; Newest Featured first Highest pay sorts before pagination," filters; nationwide title and description"""
 P-003,Public site,Job detail,/jobs/$slug,Functional,2026-10-30,Live job from database; sample jobs: applications closed
-P-004,Public site,Jobs by location,/jobs/location/$slug,Static UI,2026-10-11,Jobs filtered by market
-P-005,Public site,All locations,/locations,Functional,2026-11-02,Configured communities; counts from active non-sample jobs
+P-004,Public site,Jobs by location,/jobs/location/$slug,Functional,2026-11-02,Active Featured first then newest through shared public listing
+P-005,Public site,All locations,/locations,Functional,2026-11-02,Singular job counts corrected
 P-006,Public site,Company profile,/companies/$slug,Functional,2026-10-30,Company and its live jobs from database
 P-007,Public site,For employers,/employers,Static UI,2026-10-30,No prices; Post your job free
 P-008,Auth,Signup with role choice,/signup,Static UI,2026-10-31,"Email + password only, then What brings you here? with Skip; Full name required, saved to profile after email confirmation"," then form; nationwide wording"""
@@ -19,16 +19,16 @@ P-017,Candidate,WhatsApp verification,/candidate/whatsapp,Not started,2026-11-02
 P-018,Candidate,Messages,/candidate/messages,Not started,2026-11-02,Soon page; no mock messages
 P-019,Candidate,Profile,/candidate/profile,Functional,2026-11-02,Own saved profile selections; fake verification and non-persisted preferences removed
 P-020,Employer,Dashboard,/employer,Functional,2026-11-02,Validated employer_dashboard RPC counts and recent applicants
-P-021,Employer,Your jobs,/employer/jobs,Functional,2026-11-02,Dashboard RPC totals and applicant summaries; DB pagination retained beyond 50-job RPC cap
-P-022,Employer,AI job creator,/employer/jobs/new,Functional,2026-10-31,Real AI writer; autosave restores all fields and step; AI versions saved immediately
+P-021,Employer,Your jobs,/employer/jobs,Functional,2026-11-02,Removed stale paid plans launch notice
+P-022,Employer,AI job creator,/employer/jobs/new,Functional,2026-11-02,Free salary min/max validated inline at review details
 P-023,Employer,Posting checkout,/employer/jobs/new,Functional,2026-10-31,Plan selections autosaved; local draft retained through Stripe until confirmed payment
 P-024,Employer,AI matches,/employer/matches,Not started,2026-10-31,Coming in the next update; no demo data
 P-025,Employer,AI candidate search,/employer/candidates,Not started,2026-10-31,Coming in the next update; no demo data
 P-026,Employer,Messages,/employer/messages,Not started,2026-10-31,Coming in the next update; no demo data
 P-027,Employer,Recruit campaigns,/employer/recruit,Not started,2026-10-31,Coming in the next update; no demo data
 P-028,Employer,Company profile,/employer/company,Functional,2026-10-30,Real edit + logo upload to logos/{companyId}/
-P-029,Employer,Billing,/employer/billing,Not started,2026-10-31,Coming in the next update; no demo balances or invoices
-P-030,Admin,Overview,/admin,Static UI,2026-10-11,"Grouped Needs attention, stats"
+P-029,Employer,Billing,/employer/billing,Functional,2026-11-02,Real billing; paid Stripe-session rows link to printable stored receipts
+P-030,Admin,Overview,/admin,Functional,2026-11-02,Admin name greeting; Welcome back fallback
 P-031,Admin,Candidates,/admin/candidates,Static UI,2026-10-11,"Suspend/reactivate/delete, in-memory; cards on phone"
 P-032,Admin,Employers,/admin/employers,Static UI,2026-10-30,Plan filter uses new plan names
 P-033,Admin,Jobs,/admin/jobs,Static UI,2026-10-11,"Approve, remove, feature actions"
@@ -44,7 +44,7 @@ P-042,Admin,Audit log,/admin/audit-log,Functional,2026-10-11,"Records admin acti
 P-043,Admin,Pricing,/admin/pricing,Functional,2026-10-30,Every price and limit editable live (resets on reload)
 P-044,Admin,Markets,/admin/markets,Functional,2026-11-02,Read-only market config and live non-sample job counts; no synthetic ZIPs or candidate counts
 P-045,Admin,Analytics,/admin/analytics,Not started,2026-11-02,Soon reports; real activity remains in Overview
-P-046,Shared components,Public layout header/footer,—,Functional,2026-11-02,Honest alert and AI Soon wording; no invented system-status claim
+P-046,Shared components,Public layout header/footer,—,Functional,2026-11-02,Seeker alert links go to account alerts; signed-out links focus jobs alert box
 P-047,Shared components,Dashboard layout and sidebars,—,Functional,2026-10-31,Employer Soon links; real applicant notification count only
 P-048,Shared components,Auth split layout,—,Static UI,2026-10-11,Navy panel with role cards
 P-049,Shared components,"Job, candidate, match cards",—,Static UI,2026-10-11,Reusable cards and tier badges
@@ -58,13 +58,13 @@ P-056,Mock data,Portal and moderation data,—,Retained offline,2026-11-02,Legac
 P-057,Mock data,Markets list,—,Functional,2026-10-11,"80 markets with address matching, tested"
 P-058,Mock data,Pricing rules,—,Functional,2026-10-30,Oct 24 price ladder in config/plans.ts; tests updated
 P-059,Candidate,One-tap apply flow,/jobs/$slug,Static UI,2026-10-11,"Profile, resume, note, success screen"
-P-060,Employer,Applicants per job,/employer/jobs,Functional,2026-10-31,"""N applicants · M new"" badge opens Applicants filtered to the job; old side panel removed"
+P-060,Employer,Applicants per job,/employer/jobs,Functional,2026-11-02,Viewing never changes status; page-local Viewed dot; counts follow selected job
 P-061,Shared components,Phone layout pass (375px),—,Static UI,2026-10-11,"Tables stack as cards, dialogs fit"
 P-062,Design system,"JobsAnytime branding, icons, share image",—,Static UI,2026-10-11,"JA favicon set, manifest, share image, meta tags"
 P-063,Employer,"Job statuses, expiry and Renew",/employer/jobs,Functional,2026-10-30,Real statuses incl. Not approved with reason; Renew removed until payments
 P-064,Employer,Team page,/employer/team,Static UI,2026-10-15,Removed (postponed for launch; code kept)
 P-065,Employer,Billing states and demo toggle,/employer/billing,Not started,2026-10-31,Removed
-P-066,Employer,Invoice receipt page,/employer/receipt/$invoiceId,Not started,2026-10-31,Coming in the next update; no demo receipts
+P-066,Employer,Invoice receipt page,/employer/receipt/$invoiceId,Functional,2026-11-02,Printable receipt by recorded Stripe session; RLS-protected payment read
 P-067,Employer,Feature this job add-on,/employer/jobs/new,Functional,2026-10-11,Price from central plans config
 P-068,Candidate,Phone and email privacy switch,/candidate/resume,Static UI,2026-10-11,Cards show messages-only contact
 P-069,Candidate,Companies that contacted me,/candidate/contacts,Static UI,2026-10-15,Removed (postponed for launch; code kept)
@@ -77,9 +77,9 @@ P-075,Shared components,Compact job card,/jobs,Static UI,2026-10-15,Three-line c
 P-076,Mock data,Central category config (31 categories),-,Functional,2026-10-15,One list; all jobs remapped to category + subcategory
 P-077,Employer,Searchable category picker + AI suggestion,/employer/jobs/new,Functional,2026-10-15,"Keyword match, 2 alternatives, neutral title, Other field"
 P-078,Public site,Category and subcategory job filters,/jobs,Functional,2026-10-15,"Saved in URL, counts, distance filter"
-P-079,Public site,All categories page,/categories,Functional,2026-11-02,Real active non-sample category and subcategory counts
-P-080,Public site,Category landing pages,/jobs/category/$slug/$sub,Static UI,2026-10-15,Category and subcategory job lists
-P-081,Admin,Categories manager,/admin/categories,Functional,2026-11-02,Real facet counts; fake Other descriptions removed
+P-079,Public site,All categories page,/categories,Functional,2026-11-02,Singular job counts corrected
+P-080,Public site,Category landing pages,/jobs/category/$slug/$sub,Functional,2026-11-02,Active Featured first then newest through shared public listing
+P-081,Admin,Categories manager,/admin/categories,Functional,2026-11-02,Singular job counts corrected
 P-082,Candidate,Preferred categories,/candidate/profile,Functional,2026-10-15,Same picker; used as a match reason
 P-083,Public site,Pricing page,/pricing,Not started,2026-10-30,Removed — redirects to /employers (no public prices)
 P-084,Employer,Clients page (agencies),/employer/clients,Not started,2026-10-31,Coming in the next update; Soon link visible to employers
@@ -143,9 +143,9 @@ P-130,Admin,Paid badges in job review,/admin/jobs + /admin,Functional,2026-10-31
 P-131,Public site,Featured badge and featured-first ordering,/jobs + job page + home,Functional,2026-10-31,Featured badge on cards and job page; featured sorts above standard/free in lists and home
 P-132,Employer,Hidden salary in edit form,/employer/jobs,Functional,2026-10-31,job_hidden_salary prefills paid hidden-salary jobs; public pages show Salary not disclosed
 P-133,Shared components,Unsaved form recovery,/employer/jobs/new + /employer/jobs + /jobs/$slug,Functional,2026-10-31,500ms text-only autosave; 7-day expiry; restore/discard; five AI undo versions; pending-save warnings; storage failures handled
-P-134,Employer,Payment success receipt,/employer/payment/success,Functional,2026-10-31,Nested receipt contract; already_paid success; paid-session fallback; tracker and highlighted return
+P-134,Employer,Payment success receipt,/employer/payment/success,Functional,2026-11-02,Receipt print control labeled Print receipt
 P-135,Employer,Payment canceled,/employer/payment/canceled,Functional,2026-10-31,Neutral no-charge state; restart checkout using saved job plan
-P-136,Shared components,Job status tracker,/employer/jobs + /employer/payment/success,Functional,2026-10-31,Free omits Paid; reviewed/live links and rejection reasons; paused/closed/expired states
+P-136,Shared components,Job status tracker,/employer/jobs + /employer/payment/success,Functional,2026-11-02,Singular applicant counts corrected
 P-137,Employer,Private review preview,/employer/jobs,Functional,2026-10-31,Read-only in-review preview with sanitized description and salary display
 S-901,Sitewide,Link previews & app icon,/,Done,2026-10-31,"Share image, titles, favicons, home-screen manifest"
 S-902,Sitewide,Mobile 375px audit,/,Done,2026-10-31,No sideways scroll; 44px tap targets
@@ -160,3 +160,4 @@ S-910,Public,Google Jobs JSON-LD,/jobs/$slug,Done,2026-11-01,JobPosting structur
 S-911,Sitewide,SEO staging switch,/,Done,2026-11-01,SEO_INDEXING flag; noindex everywhere + robots.txt disallow-all while staging
 S-912,Sitewide,Sign-out cleanup,/,Done,2026-11-01,Cache + user localStorage cleared on sign-out/switch; 401 refresh-once then clean sign-out toast
 S-913,Sitewide,Real-data-only cleanup and inventory,All pages,Done,2026-11-02,Dashboard RPCs; own save hearts; Soon screens; no DB changes; 152 tests passed; signed-in verification unavailable
+S-914,Sitewide,Launch audit fixes,Public + employer + admin,Implemented,2026-11-02,No database changes; regression tests and public browser checks; signed-in checks unavailable
