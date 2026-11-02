@@ -336,6 +336,57 @@ export type Database = {
         }
         Relationships: []
       }
+      job_invites: {
+        Row: {
+          candidate_id: string
+          company_id: string
+          created_at: string
+          id: string
+          invited_by: string | null
+          job_id: string
+          message: string | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          candidate_id: string
+          company_id: string
+          created_at?: string
+          id?: string
+          invited_by?: string | null
+          job_id: string
+          message?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          candidate_id?: string
+          company_id?: string
+          created_at?: string
+          id?: string
+          invited_by?: string | null
+          job_id?: string
+          message?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "job_invites_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "job_invites_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       jobs: {
         Row: {
           address: string | null
@@ -640,6 +691,7 @@ export type Database = {
         Args: { _suspended: boolean; _user_id: string }
         Returns: undefined
       }
+      can_search_candidates: { Args: never; Returns: boolean }
       confirm_job_alert: { Args: { _token: string }; Returns: Json }
       consume_ops_key: {
         Args: { _key: string; _purpose: string }
@@ -655,6 +707,20 @@ export type Database = {
           _subcategory_slug?: string
         }
         Returns: Json
+      }
+      decline_job_invite: { Args: { _invite_id: string }; Returns: undefined }
+      embedding_job_source: {
+        Args: { _queue_id: string }
+        Returns: {
+          body: string
+          kind: string
+          ref_id: string
+          source_hash: string
+        }[]
+      }
+      embedding_mark: {
+        Args: { _error: string; _queue_id: string }
+        Returns: undefined
       }
       employer_applicants: {
         Args: {
@@ -682,6 +748,49 @@ export type Database = {
         }[]
       }
       employer_dashboard: { Args: never; Returns: Json }
+      employer_job_matches: {
+        Args: { _job_id: string; _limit?: number }
+        Returns: {
+          applied: boolean
+          can_see_full: boolean
+          candidate_id: string
+          city: string
+          display_name: string
+          experience: Json
+          headline: string
+          invited: boolean
+          reasons: string[]
+          recent_titles: string[]
+          score: number
+          skills: string[]
+          state: string
+          years_experience: number
+        }[]
+      }
+      employer_search_candidates: {
+        Args: {
+          _category_slug?: string
+          _limit?: number
+          _market_slug?: string
+          _min_years?: number
+          _offset?: number
+          _q?: string
+        }
+        Returns: {
+          can_see_full: boolean
+          candidate_id: string
+          city: string
+          display_name: string
+          experience: Json
+          headline: string
+          rank: number
+          recent_titles: string[]
+          skills: string[]
+          state: string
+          total: number
+          years_experience: number
+        }[]
+      }
       expire_jobs: { Args: never; Returns: number }
       fulfill_job_payment: {
         Args: {
@@ -691,6 +800,10 @@ export type Database = {
           _session_id: string
         }
         Returns: Json
+      }
+      invite_candidate: {
+        Args: { _candidate_id: string; _job_id: string; _message?: string }
+        Returns: string
       }
       job_alert_label_for: { Args: { _id: string }; Returns: string }
       job_hidden_salary: {
@@ -714,7 +827,33 @@ export type Database = {
           subcategory_slug: string
         }[]
       }
+      my_job_invites: {
+        Args: never
+        Returns: {
+          city: string
+          company_name: string
+          created_at: string
+          id: string
+          job_id: string
+          job_slug: string
+          job_status: string
+          job_title: string
+          message: string
+          state: string
+          status: string
+        }[]
+      }
       public_job_counts: { Args: never; Returns: Json }
+      save_embedding: {
+        Args: {
+          _hash: string
+          _kind: string
+          _queue_id: string
+          _ref: string
+          _vec: string
+        }
+        Returns: undefined
+      }
       save_parsed_resume: {
         Args: { _p: Json; _path: string; _text: string; _user_id: string }
         Returns: undefined
