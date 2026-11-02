@@ -10,6 +10,7 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { setApplicationStatus, type EmployerApplicant } from "@/lib/db/applications";
+import { getCandidateProfileForEmployer } from "@/lib/db/profiles";
 import { friendlyError } from "@/lib/db/errors";
 import type { ApplicationStatus } from "@/lib/db/types";
 import { APPLICATION_STATUS_CLASS, APPLICATION_STATUS_LABEL, APPLICATION_STATUSES } from "@/lib/employer-jobs";

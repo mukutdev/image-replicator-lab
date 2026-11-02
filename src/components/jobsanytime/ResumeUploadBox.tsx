@@ -11,6 +11,8 @@ interface Props {
   /** Compact button style (e.g. "Replace" next to an existing resume). */
   label?: string;
   compact?: boolean;
+  /** Disables picking a new file (e.g. while the resume is being read). */
+  disabled?: boolean;
 }
 
 const ACCEPT = "application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document";
