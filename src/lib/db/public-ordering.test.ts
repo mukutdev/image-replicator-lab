@@ -8,10 +8,11 @@ const state = vi.hoisted(() => ({ rows: [
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { from: () => {
   let rows = [...state.rows];
   const chain = {
-    select: () => chain,
+    select: (cols: string) => { state.calls.push(["select", cols]); return chain; },
     eq: (key: string, value: string) => { state.calls.push([key, value]); if (key === "post_type") rows = rows.filter(r => r.post_type === value); return chain; },
     neq: (key: string, value: string) => { if (key === "post_type") rows = rows.filter(r => r.post_type !== value); return chain; },
-    gt: () => chain,
+    gt: (key: string) => { state.calls.push(["gt", key]); return chain; },
+    gte: (key: string, value: string) => { state.calls.push(["gte", key, value]); return chain; },
     order: (key: string) => { if (key === "published_at") rows.sort((a, b) => b.published_at.localeCompare(a.published_at)); return chain; },
     range: async (start: number, end: number) => ({ data: rows.slice(start, end + 1), count: rows.length, error: null }),
   };
@@ -20,6 +21,21 @@ vi.mock("@/integrations/supabase/client", () => ({ supabase: { from: () => {
 import { listPublicJobs, listHomeJobs } from "./jobs";
 beforeEach(() => { state.calls = []; });
 describe("public ordering before pagination", () => {
+  it("requests only the specified card projection, never description", async () => {
+    await listPublicJobs();
+    expect(state.calls.filter(c => c[0] === "select").map(c => c[1])).toEqual(Array(2).fill("id, slug, title, company:companies(name, logo_url, slug), city, state, work_arrangement, employment_type, salary_min, salary_max, salary_period, hide_salary, post_type, published_at, is_demo"));
+  });
+  it("uses active status without any expiry time filter", async () => {
+    await listPublicJobs();
+    expect(state.calls).toContainEqual(["status", "active"]);
+    expect(state.calls.some(c => c.includes("expires_at"))).toBe(false);
+  });
+  it("rounds a posted-date filter to the hour", async () => {
+    vi.useFakeTimers(); vi.setSystemTime(new Date("2026-11-02T07:06:51Z"));
+    await listPublicJobs({ postedWithinDays: 1 });
+    expect(state.calls).toContainEqual(["gte", "published_at", "2026-11-01T07:00:00.000Z"]);
+    vi.useRealTimers();
+  });
   it("fills page boundaries from Featured then all remaining types newest", async () => {
     const first = await listPublicJobs({ pageSize: 3 });
     expect(first.rows.map(r => r.id)).toEqual(["featured-new", "featured-old", "free-new"]);

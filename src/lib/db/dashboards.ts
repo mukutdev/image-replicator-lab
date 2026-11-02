@@ -2,7 +2,7 @@ import { z } from "zod";
 import { queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { unwrap } from "./errors";
-import { listCompanyJobs, PUBLIC_JOB_COLS, PUBLIC_COMPANY_COLS } from "./jobs";
+import { listCompanyJobs, JOB_CARD_COLS } from "./jobs";
 import { type JobTab } from "@/lib/job-progress";
 
 const text = z.string().nullable().optional();
@@ -35,7 +35,7 @@ export const employerDashboardQuery = (userId: string) => queryOptions({ queryKe
 /** Resolve recommended summaries through the live, non-sample read path. */
 export async function recommendedJobs(dashboard: SeekerDashboard) {
   if (!dashboard.recommended_jobs.length) return [];
-  return unwrap(await supabase.from("jobs").select(`${PUBLIC_JOB_COLS}, company:companies(${PUBLIC_COMPANY_COLS})`).in("id", dashboard.recommended_jobs.map(j => j.id)).eq("status", "active").eq("is_demo", false).gt("expires_at", new Date().toISOString())) ?? [];
+  return unwrap(await supabase.from("jobs").select(JOB_CARD_COLS).in("id", dashboard.recommended_jobs.map(j => j.id)).eq("status", "active").eq("is_demo", false)) ?? [];
 }
 export function employerTabCounts(d: EmployerDashboard): Record<JobTab, number> {
   return { Live: d.counts.live + d.counts.paused, "In review": d.counts.in_review, Drafts: d.counts.drafts, "Needs changes": d.counts.needs_changes, Closed: d.counts.closed };

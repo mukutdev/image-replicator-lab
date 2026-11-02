@@ -14,8 +14,10 @@ import {
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
-import { useQuery } from "@tanstack/react-query";
-import { listLiveFacets, listPublicJobs } from "@/lib/db/jobs";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { listPublicJobs, type PublicJob } from "@/lib/db/jobs";
+import { publicCountsQuery } from "@/lib/public-queries";
+import { homeBrowseSeed } from "@/lib/home-list-cache";
 import { friendlyError } from "@/lib/db/errors";
 import { toDbArrangement, type PublicSort } from "@/lib/public-jobs";
 import { PublicJobCard } from "@/components/jobsanytime/PublicJobCard";
@@ -104,8 +106,14 @@ function JobsPage() {
     markets: marketSlugs(filters), employmentTypes: filters.jobTypes, workArrangements: filters.workModes.map(toDbArrangement),
     sort, postedWithinDays: filters.posted !== "any" ? Number(filters.posted) : undefined, page, pageSize: DB_PAGE,
   };
-  const results = useQuery({ queryKey: ["public-jobs", "search", dbFilters], queryFn: () => listPublicJobs(dbFilters), placeholderData: sameListPlaceholder(["public-jobs", "search"]) });
-  const facets = useQuery({ queryKey: ["public-facets"], queryFn: listLiveFacets, staleTime: 60_000 });
+  const client = useQueryClient();
+  const unfiltered = !dbFilters.q && !dbFilters.category && !dbFilters.subcategories.length && !dbFilters.markets?.length && !dbFilters.employmentTypes.length && !dbFilters.workArrangements.length && !dbFilters.postedWithinDays && sort === "featured" && page === 1;
+  const homeState = client.getQueryState<PublicJob[]>(["home-jobs"]);
+  const countState = client.getQueryState<{ total: number }>(["public-facets"]);
+  const results = useQuery({ queryKey: ["public-jobs", "search", dbFilters], queryFn: () => listPublicJobs(dbFilters), placeholderData: sameListPlaceholder(["public-jobs", "search"]),
+    ...homeBrowseSeed(unfiltered, homeState, countState, DB_PAGE),
+  });
+  const facets = useQuery(publicCountsQuery());
   const activeData = currentQueryData(results);
   const total = activeData?.total ?? 0;
   const pages = Math.max(1, Math.ceil(total / DB_PAGE));

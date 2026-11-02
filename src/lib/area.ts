@@ -40,10 +40,10 @@ export function useArea() {
 }
 
 /** Database jobs in or near the area (already sorted); tops up with nationwide ones when fewer than 3. */
-export function dbJobsNear<T extends { market_slug: string | null; is_demo?: boolean | null; post_type: string; published_at?: string | null }>(list: T[], area: Market | undefined, max: number, radius = NEARBY_RADIUS_MILES) {
+export function dbJobsNear<T extends { market_slug?: string | null; city?: string; state?: string; is_demo?: boolean | null; post_type: string; published_at?: string | null }>(list: T[], area: Market | undefined, max: number, radius = NEARBY_RADIUS_MILES) {
   list = [...list].sort(homeJobOrder);
   if (!area) return list.slice(0, max).map((job) => ({ job, nationwide: false }));
-  const isNear = (j: T) => { const m = markets.find((x) => x.slug === j.market_slug); return !!m && milesBetween(area, m) <= radius; };
+  const isNear = (j: T) => { const m = markets.find((x) => j.market_slug ? x.slug === j.market_slug : x.city.toLowerCase() === j.city?.toLowerCase() && x.state === j.state); return !!m && milesBetween(area, m) <= radius; };
   const near = list.filter(isNear);
   const out = near.map((job) => ({ job, nationwide: false }));
   if (out.length < 3) for (const job of list) if (!isNear(job) && out.length < 3) out.push({ job, nationwide: true });

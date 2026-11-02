@@ -7,6 +7,10 @@ import { markets } from "@/mocks/markets";
 const m = (slug: string) => markets.find((x) => x.slug === slug);
 
 describe("featured jobs near an area", () => {
+  it("locates card-only jobs using their city and state", () => {
+    const list = [{ id: "near", city: "Monsey", state: "NY", is_demo: false, post_type: "featured" }];
+    expect(dbJobsNear(list, m("monsey-ny"), 6)[0]?.nationwide).toBe(false);
+  });
   it("puts real nationwide top-ups before nearby sample jobs without removing the location filter", () => {
     const list = [
       { id: "sample", market_slug: "lakewood", is_demo: true, post_type: "free" },

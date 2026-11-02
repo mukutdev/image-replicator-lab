@@ -20,6 +20,10 @@
 - Account dashboards use validated existing dashboard RPCs; employer job lists retain database pagination because RPC job summaries are capped, and saved-job mutations derive user IDs from the current authenticated session.
 - Unconnected record screens render shared Soon states; public counts read active non-sample jobs and never fall back to fixtures.
 - Public listings split Featured and non-Featured reads in parallel before pagination; pay sort batches disclosed salaries for annual-equivalent comparison, avoiding enum ranking and per-page misordering.
+- Public/saved/recommended reads share the exact card-only projection; detail/edit reads use a separate full projection so descriptions never inflate cards. Active status follows server expiry; posted filters round to the hour.
+- All public totals/facets share public_job_counts with five-minute freshness; clear older persisted projection caches when the card contract changes.
+- Unfiltered first-page browse can initialize from fresh, identically ordered Home cards plus the RPC total; filtered pages always fetch their own parameter-scoped results.
+- Job-card details disable Router loader preloading and use the shared 150ms serial pointer-intent scheduler; related cards reuse fresh card caches with one category-scoped ID membership read, excluding the current job locally.
 - Applicant viewing stays in page-local state, separate from explicit status mutations; resume actions request fresh signed URLs without a URL query cache.
 - Billing receipt routes resolve a recorded Stripe session through the existing RLS-protected payment reader, never current plan pricing.
 - A root AuthProvider owns the browser session subscription; identity helpers share one getSession initialization, while user-keyed database roles/profile remain unpersisted and RLS authoritative.

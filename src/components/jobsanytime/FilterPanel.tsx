@@ -151,7 +151,7 @@ function FilterBody({ value, onChange, facets }: Pick<FilterPanelProps, "value" 
       </Group>
       {cat ? (
         <Group title="Subcategory">
-          {checks("subs", cat.subcategories.map((s) => ({ value: s.slug, label: s.name, count: facets ? facets.subs[`${cat.slug}/${s.slug}`] ?? 0 : undefined })))}
+          {checks("subs", cat.subcategories.map((s) => ({ value: s.slug, label: s.name, count: facets ? facets.subs[s.slug] ?? facets.subs[`${cat.slug}/${s.slug}`] ?? 0 : undefined })))}
         </Group>
       ) : null}
       <Group title="Location">

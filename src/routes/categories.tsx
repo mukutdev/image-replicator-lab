@@ -30,7 +30,7 @@ function CategoriesPage() {
                 </Link>
                 <ul className="mt-3 space-y-1.5">
                   {c.subcategories.map((s) => {
-                    const k = facets.data?.subs[`${c.slug}/${s.slug}`] ?? 0;
+                    const k = facets.data?.subs[s.slug] ?? facets.data?.subs[`${c.slug}/${s.slug}`] ?? 0;
                     return (
                       <li key={s.slug}>
                         <Link to="/jobs/category/$slug/$sub" params={{ slug: c.slug, sub: s.slug }} className="flex justify-between gap-2 text-sm text-foreground hover:text-primary">

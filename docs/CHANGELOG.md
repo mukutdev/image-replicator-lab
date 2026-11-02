@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-11-02 — Final job-list performance
+- Card-only public/saved/recommended reads; no list expiry timestamps.
+- One public_job_counts RPC shared for five minutes; removed row-count scanning.
+- Detail hover waits 150ms and runs one at a time; fresh Home cards reused for unfiltered browse.
+- Measured signed-out Home → Jobs → scroll → three jobs → back: 8 API requests; no database changes.
+
 ## 2026-11-02 — Original home artwork
 - Replaced redesigned illustration with the user's supplied image.
 - Removed outer checkerboard; preserved the teal shape and original three cards.

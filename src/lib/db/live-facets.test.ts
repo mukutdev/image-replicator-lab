@@ -1,22 +1,14 @@
 import { describe, expect, it, vi } from "vitest";
-const state = vi.hoisted(() => ({ filters: [] as unknown[][] }));
-vi.mock("@/integrations/supabase/client", () => ({ supabase: { from: () => {
-  const chain = {
-    select: () => chain,
-    eq: (key: string, value: unknown) => { state.filters.push([key, value]); return chain; },
-    gt: (key: string, value: unknown) => { state.filters.push([key, value]); return chain; },
-    order: () => chain,
-    range: async (start: number) => ({ error: null, data: Array.from({ length: start === 0 ? 1000 : 1 }, () => ({ category_slug: "office-clerical", subcategory_slug: null, market_slug: "lakewood-nj" })) }),
-  };
-  return chain;
-} } }));
+const rpc = vi.hoisted(() => vi.fn(async () => ({ error: null, data: { total: 1001, by_market: { "lakewood-nj": 1001 }, by_category: { "office-clerical": 1001 }, by_subcategory: { bookkeeping: 4 } } })));
+vi.mock("@/integrations/supabase/client", () => ({ supabase: { rpc } }));
 import { listLiveFacets } from "./jobs";
 describe("real public facet counts", () => {
-  it("counts beyond 1000 while excluding sample and non-active jobs", async () => {
+  it("uses one public_job_counts call for total and every facet beyond 1000", async () => {
     const facets = await listLiveFacets();
     expect(facets.markets["lakewood-nj"]).toBe(1001);
-    expect(state.filters).toContainEqual(["is_demo", false]);
-    expect(state.filters).toContainEqual(["status", "active"]);
-    expect(state.filters.some(([key]) => key === "expires_at")).toBe(true);
+    expect(facets.total).toBe(1001);
+    expect(facets.categories["office-clerical"]).toBe(1001);
+    expect(facets.subs["bookkeeping"]).toBe(4);
+    expect(rpc).toHaveBeenCalledExactlyOnceWith("public_job_counts");
   });
 });

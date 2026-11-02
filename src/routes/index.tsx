@@ -4,7 +4,8 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { dbJobsNear, nearestMarket, useArea } from "@/lib/area";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useQuery } from "@tanstack/react-query";
-import { listLiveFacets, listHomeJobs } from "@/lib/db/jobs";
+import { listHomeJobs } from "@/lib/db/jobs";
+import { publicCountsQuery } from "@/lib/public-queries";
 import { PublicJobCard } from "@/components/jobsanytime/PublicJobCard";
 import { JobCardSkeleton } from "@/components/motion/Skeletons";
 import { FEATURED_MAX, FEATURED_MAX_MOBILE, NEARBY_RADIUS_MILES, POPULAR_AREAS } from "@/lib/home-config";
@@ -55,7 +56,7 @@ const popular = ["Sales", "Office Admin", "Driver", "Bookkeeper", "Warehouse", "
 function Home() {
   const { data: session } = useSessionInfo();
   const [area, setArea] = useArea();
-  const facets = useQuery({ queryKey: ["public-facets"], queryFn: listLiveFacets });
+  const facets = useQuery(publicCountsQuery());
   const homeJobs = useQuery({ queryKey: ["home-jobs"], queryFn: () => listHomeJobs(), staleTime: 60_000 });
   const featured = dbJobsNear(homeJobs.data ?? [], area, FEATURED_MAX);
 
