@@ -7,7 +7,7 @@ P-005,Public site,All locations,/locations,Functional,2026-11-02,Card-only lists
 P-006,Public site,Company profile,/companies/$slug,Functional,2026-10-30,Company and its live jobs from database
 P-007,Public site,For employers,/employers,Static UI,2026-10-30,No prices; Post your job free
 P-008,Auth,Signup with role choice,/signup,Static UI,2026-10-31,"Email + password only, then What brings you here? with Skip; Full name required, saved to profile after email confirmation"," then form; nationwide wording"""
-P-009,Auth,Login,/login,Functional,2026-11-02,Sign-in shares session role/profile cache
+P-009,Auth,Login,/login,Implemented,2026-11-02,Default email code; password fallback; shared role redirects; real email flow unverified
 P-010,Auth,Forgot password,/forgot-password,Static UI,2026-10-31,"Confirmation screen; no email sent; Full name required, saved to profile after email confirmation"
 P-011,Candidate,Dashboard,/candidate,Functional,2026-11-02,Single seeker_dashboard read; recommendation cards use RPC summaries
 P-012,Candidate,Your Matches,/candidate/matches,Functional,2026-11-02,Card-only lists; five-minute shared RPC counts; 150ms serial detail intent; signed-out flow 8 requests; account UI unverified
@@ -100,9 +100,9 @@ P-098,Shared components,"Testimonials (hidden, kept for later)",—,Not started,
 P-099,Shared components,Database data layer (profiles/companies/jobs/applications/admin/storage),src/lib/db,Not started,2026-10-30,"Code ready; no page uses it yet; resumes 5 MB, logos 2 MB"
 P-100,Shared components,Friendly database error messages,src/lib/db/errors.ts,Not started,2026-10-30,Code ready; no page uses it yet
 P-101,Shared components,Sample tag for is_demo content,—,Static UI,2026-10-30,Not placed on any page yet
-P-102,Auth,Real sign up with email confirmation,/signup,Functional,2026-10-30,"Saved to database; email + password only; subtitle ""Create your account in seconds."""
+P-102,Auth,Real sign up with email confirmation,/signup,Implemented,2026-11-02,Password-free code signup; existing profiles; role backup; preserves existing roles; real email flow unverified
 P-103,Auth,What brings you here? (sets role),/welcome,Functional,2026-10-30,Calls set_my_role; Skip goes home
-P-104,Auth,Real sign in with redirect back,/login,Functional,2026-10-30,Friendly errors for wrong password / unconfirmed email
+P-104,Auth,Real sign in with redirect back,/login,Implemented,2026-11-02,Code sign-in default; password retained; missing account email prefill without URL
 P-105,Auth,Forgot + reset password,/forgot-password + /reset-password,Functional,2026-10-30,Real reset email and new password
 P-106,Auth,Role guards for candidate / employer / admin areas,/candidate /employer /admin,Functional,2026-10-30,Roles read from database; pages inside still sample data
 P-107,Employer,Set up your company,/setup-company,Functional,2026-10-30,Required before employer area
@@ -111,7 +111,7 @@ P-109,Shared components,Button loading states (spinner + loading text),—,Funct
 P-110,Design system,Page transitions + sign-up step indicator,—,Functional,2026-10-31,Immediate 150ms route fade; no exit wait; auth steps retained
 P-111,Shared components,Success moments and sign-out toast,—,Functional,2026-10-30,Envelope icon; 600ms check; lands on home
 P-112,Shared components,Loading skeletons and toast style,—,Functional,2026-10-31,Route-shaped synchronous skeletons including initial private routes; responsive toasts retained
-P-113,Auth,Password rule on sign up and reset,/signup + /reset-password,Functional,2026-10-30,"Rule shown under the field; zod check; ""Use at least 8 characters with letters and numbers."""
+P-113,Auth,Password rule on settings and reset,/candidate/settings + /employer/settings + /admin/settings + /reset-password,Implemented,2026-11-02,Optional password uses eight characters with letters and numbers; signup no password
 P-114,Employer,Edit job dialog,/employer/jobs,Functional,2026-10-31,Shared job status tracker; autosave and AI undo; successful save clears draft
 P-115,Public site,Category & location job pages on database,/jobs/category/$slug + /jobs/location/$slug,Functional,2026-10-30,Live jobs
 P-116,Candidate,Real one-tap Apply,/jobs/$slug,Functional,2026-10-31,Saved profile + resume; note autosaved per user/job and cleared after applying
@@ -164,3 +164,7 @@ S-914,Sitewide,Launch audit fixes,Public + employer + admin,Implemented,2026-11-
 S-915,Sitewide,Performance pass,Home Jobs Job Candidate Employer Applicants Admin,Implemented,2026-11-02,Shared AuthProvider; no getUser calls; 60s route data; public repeat 0.54–0.72s; signed-in measurements unavailable; hook-order check clean and preview navigation verified
 S-916,Sitewide,Preview hook recovery,Root + job detail,Verified,2026-11-02,Root refresh remount; named route hook; zero hook lint violations; 11 tests pass; public navigation no runtime errors
 S-917,Public site,Final job-list performance,Home Jobs Category Location Saved Recommendations,Verified,2026-11-02,Card-only reads; hourly-stable filters; one counts RPC; measured real signed-out browsing 8 requests; no DB changes
+S-918,Auth,Shared email-code verification,/login + /signup,Implemented,2026-11-02,Six digits; paste and auto-submit; 60-second resend; real email delivery unverified
+S-919,Candidate,Optional password settings,/candidate/settings,Implemented,2026-11-02,Shared password form; reauthentication nonce; current password for existing-password changes
+S-920,Employer,Optional password settings,/employer/settings,Implemented,2026-11-02,Shared password form; settings button; real account checks unverified
+S-921,Admin,Optional password settings,/admin/settings,Implemented,2026-11-02,Shared password form; settings button; real account checks unverified

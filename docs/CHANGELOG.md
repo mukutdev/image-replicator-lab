@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-11-02 — Email-code sign-in
+- Default six-digit email sign-in; password sign-in and recovery retained.
+- Password-free signup reuses profiles and assigns only missing database roles.
+- Shared verification screen with paste, automatic verification and 60-second resend delay.
+- Optional-password settings for job seekers, employers and admins; email reauthentication supported.
+- Frontend only; real email delivery and authenticated account checks remain unverified.
+
 ## 2026-11-02 — Final job-list performance
 - Card-only public/saved/recommended reads; no list expiry timestamps.
 - One public_job_counts RPC shared for five minutes; removed row-count scanning.

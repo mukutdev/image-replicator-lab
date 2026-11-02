@@ -6,7 +6,7 @@ import { AuthField, AuthLayout, emailOk } from "@/components/layout/AuthLayout";
 import { Button } from "@/components/ui/button";
 import { pageHead } from "@/lib/seo";
 import { supabase } from "@/integrations/supabase/client";
-import { friendlyAuthError, sessionInfoQuery, homeFor, safeRedirect } from "@/lib/auth";
+import { friendlyAuthError, sessionInfoQuery } from "@/lib/auth";
 import { EmailCodeStep } from "@/components/auth/EmailCodeStep";
 import { CODE_RESEND_SECONDS, loginDestination, missingAccount, rememberSignupEmail } from "@/lib/email-code";
 import { authSession } from "@/lib/auth-session";

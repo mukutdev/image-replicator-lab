@@ -16,6 +16,7 @@ export function EmailCodeStep({ email, resendAt, onResend, onResent, onDifferent
   const [seconds, setSeconds] = useState(CODE_RESEND_SECONDS);
   const input = useRef<HTMLInputElement>(null);
   const locked = useRef(false);
+  const verifiedUser = useRef<User | null>(null);
   useEffect(() => {
     const tick = () => setSeconds(resendSeconds(resendAt));
     tick(); const timer = window.setInterval(tick, 1000); return () => window.clearInterval(timer);
@@ -25,9 +26,11 @@ export function EmailCodeStep({ email, resendAt, onResend, onResent, onDifferent
     locked.current = true; setBusy(true); setError(null);
     let verified = false;
     try {
+      if (verifiedUser.current) { verified = true; await onVerified(verifiedUser.current); return; }
       const { data, error: verificationError } = await supabase.auth.verifyOtp({ email, token, type: "email" });
       if (verificationError || !data.user || !data.session) throw new Error("code");
       verified = true;
+      verifiedUser.current = data.user;
       authSession.set(data.session);
       await onVerified(data.user);
     } catch {
