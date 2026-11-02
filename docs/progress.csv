@@ -1,18 +1,18 @@
 ID,Area,Feature,Route,Status,Last updated,Notes
-P-001,Public site,Home page,/,Functional,2026-11-02,Original uploaded artwork with outer background removed; teal shape and all three supplied cards preserved
-P-002,Public site,Job search,/jobs,Functional,2026-11-02,Scoped same-search placeholders; unknown counts skeleton; 3 initial API requests," filters; nationwide title and description"""
-P-003,Public site,Job detail,/jobs/$slug,Functional,2026-11-02,Job ID user ID and filters in keys; detail state resets per slug; 3 signed-out initial requests; hook-order check clean and preview navigation verified
-P-004,Public site,Jobs by location,/jobs/location/$slug,Functional,2026-11-02,Active Featured first then newest through shared public listing
-P-005,Public site,All locations,/locations,Functional,2026-11-02,Singular job counts corrected
+P-001,Public site,Home page,/,Functional,2026-11-02,Card-only lists; five-minute shared RPC counts; 150ms serial detail intent; signed-out flow 8 requests; account UI unverified
+P-002,Public site,Job search,/jobs,Functional,2026-11-02,Card-only lists; five-minute shared RPC counts; 150ms serial detail intent; signed-out flow 8 requests; account UI unverified
+P-003,Public site,Job detail,/jobs/$slug,Functional,2026-11-02,Card-only lists; five-minute shared RPC counts; 150ms serial detail intent; signed-out flow 8 requests; account UI unverified
+P-004,Public site,Jobs by location,/jobs/location/$slug,Functional,2026-11-02,Card-only lists; five-minute shared RPC counts; 150ms serial detail intent; signed-out flow 8 requests; account UI unverified
+P-005,Public site,All locations,/locations,Functional,2026-11-02,Card-only lists; five-minute shared RPC counts; 150ms serial detail intent; signed-out flow 8 requests; account UI unverified
 P-006,Public site,Company profile,/companies/$slug,Functional,2026-10-30,Company and its live jobs from database
 P-007,Public site,For employers,/employers,Static UI,2026-10-30,No prices; Post your job free
 P-008,Auth,Signup with role choice,/signup,Static UI,2026-10-31,"Email + password only, then What brings you here? with Skip; Full name required, saved to profile after email confirmation"," then form; nationwide wording"""
 P-009,Auth,Login,/login,Functional,2026-11-02,Sign-in shares session role/profile cache
 P-010,Auth,Forgot password,/forgot-password,Static UI,2026-10-31,"Confirmation screen; no email sent; Full name required, saved to profile after email confirmation"
 P-011,Candidate,Dashboard,/candidate,Functional,2026-11-02,Single seeker_dashboard read; recommendation cards use RPC summaries
-P-012,Candidate,Your Matches,/candidate/matches,Functional,2026-11-02,Jobs for you from recommended_jobs; no AI tiers
+P-012,Candidate,Your Matches,/candidate/matches,Functional,2026-11-02,Card-only lists; five-minute shared RPC counts; 150ms serial detail intent; signed-out flow 8 requests; account UI unverified
 P-013,Candidate,Applications,/candidate/applications,Functional,2026-11-02,User-scoped applications cache; no old page placeholders; 60s refresh
-P-014,Candidate,Saved jobs,/candidate/saved,Functional,2026-11-02,Own saved_jobs rows; real save and unsave hearts
+P-014,Candidate,Saved jobs,/candidate/saved,Functional,2026-11-02,Card-only lists; five-minute shared RPC counts; 150ms serial detail intent; signed-out flow 8 requests; account UI unverified
 P-015,Candidate,Resume and visibility,/candidate/resume,Functional,2026-11-02,Real resume uploads; simulated extraction and builder replaced by Coming soon, AI extract," visibility; nationwide wording"""
 P-016,Candidate,Job alerts,/candidate/alerts,Functional,2026-11-02,User-scoped alerts cache
 P-017,Candidate,WhatsApp verification,/candidate/whatsapp,Not started,2026-11-02,WhatsApp alerts coming soon; no simulated verification
@@ -73,12 +73,12 @@ P-071,Admin,Employer usage vs plan limits,/admin/employers,Static UI,2026-10-30,
 P-072,Admin,Pending approval filter and Reject,/admin/jobs,Static UI,2026-10-11,Reject asks for reason
 P-073,Public site,Jobs near you location bar,/,Functional,2026-10-15,"Remembered area, geolocation, used on Jobs page"
 P-074,Public site,Featured jobs near area,/,Functional,2026-10-15,30-mile radius with nationwide fill
-P-075,Shared components,Compact job card,/jobs,Static UI,2026-10-15,Three-line card reused everywhere
+P-075,Shared components,Compact job card,/jobs,Functional,2026-11-02,Card-only lists; five-minute shared RPC counts; 150ms serial detail intent; signed-out flow 8 requests; account UI unverified
 P-076,Mock data,Central category config (31 categories),-,Functional,2026-10-15,One list; all jobs remapped to category + subcategory
 P-077,Employer,Searchable category picker + AI suggestion,/employer/jobs/new,Functional,2026-10-15,"Keyword match, 2 alternatives, neutral title, Other field"
 P-078,Public site,Category and subcategory job filters,/jobs,Functional,2026-10-15,"Saved in URL, counts, distance filter"
-P-079,Public site,All categories page,/categories,Functional,2026-11-02,Singular job counts corrected
-P-080,Public site,Category landing pages,/jobs/category/$slug/$sub,Functional,2026-11-02,Active Featured first then newest through shared public listing
+P-079,Public site,All categories page,/categories,Functional,2026-11-02,Card-only lists; five-minute shared RPC counts; 150ms serial detail intent; signed-out flow 8 requests; account UI unverified
+P-080,Public site,Category landing pages,/jobs/category/$slug/$sub,Functional,2026-11-02,Card-only lists; five-minute shared RPC counts; 150ms serial detail intent; signed-out flow 8 requests; account UI unverified
 P-081,Admin,Categories manager,/admin/categories,Functional,2026-11-02,Singular job counts corrected
 P-082,Candidate,Preferred categories,/candidate/profile,Functional,2026-10-15,Same picker; used as a match reason
 P-083,Public site,Pricing page,/pricing,Not started,2026-10-30,Removed — redirects to /employers (no public prices)
@@ -122,7 +122,7 @@ P-120,Admin,Audit log on database,/admin/audit-log,Functional,2026-10-30,Read-on
 P-121,Admin,Sample data card + real Needs attention,/admin,Functional,2026-10-30,Type DELETE to remove all sample data; mock tiles and charts below unchanged
 P-122,Shared components,Public pages request approved columns only,/jobs + /companies/$slug,Functional,2026-10-30,No owner_id / created_by / *
 P-123,Employer,60-second resume links,/employer/jobs,Functional,2026-11-02,Click-only fresh 60-second resume links; no pre-generated or cached URLs
-P-HOME-JOBS,Public site,Home featured jobs from database,/,Functional,2026-10-30,Real jobs; featured first; 6 desktop / 4 mobile
+P-HOME-JOBS,Public site,Home featured jobs from database,/,Functional,2026-11-02,Card-only lists; five-minute shared RPC counts; 150ms serial detail intent; signed-out flow 8 requests; account UI unverified
 P-AI-WRITER,Employer,AI job writer on Post a job,/employer/jobs/new,Functional,2026-10-31,Adjustment notices autosaved; city/state preselected; optional separate lists collapsed; warm-up preserved
 P-SALARY-FMT,Shared components,Salary format by period,/jobs,Functional,2026-10-30,formatSalary helper
 P-RICH-DESC,Employer,Rich text job description + AI rewrite pills,/employer/jobs/new,Functional,2026-10-30,TipTap editor in Post/Edit job; safe display on job page
@@ -130,7 +130,7 @@ P-ADMIN-DASH,Admin,Admin dashboard home (real stats),/admin,Functional,2026-10-3
 P-SHARE,Public site,Share a job (WhatsApp, copy link, phone sheet),/jobs + /jobs/$slug,Functional,2026-10-30,"wa.me text with title/company/city/salary; ""More…"" only when the phone can share"
 P-SHARE-EMP,Employer,Share own active job to WhatsApp,/employer/jobs,Functional,2026-10-30,Shown for active jobs only
 P-MOTION,Design system,Site-wide motion (page fade-up, card stagger + lift, button press, shimmer skeletons, animated success check, dialog scale, sliding phone menu, sticky phone Apply bar),All pages,Functional,2026-10-30,framer-motion; respects reduce motion
-P-NAV-CACHE,Shared components,Instant navigation and safe caching,All pages,Functional,2026-10-31,3px green progress; idle/intent code warm-up; 60s fresh/10m cache; public-only 30m persistence; related mutation refresh
+P-NAV-CACHE,Shared components,Instant navigation and safe caching,All pages,Functional,2026-11-02,Card-only lists; five-minute shared RPC counts; 150ms serial detail intent; signed-out flow 8 requests; account UI unverified
 P-FONT-PERF,Design system,Font and image loading,All pages,Functional,2026-10-31,Self-hosted Figtree preload with swap; below-fold logos lazy with dimensions
 P-SAMPLE-ORDER,Public site,Sample badges and real-first ordering,/ + /jobs + job detail,Functional,2026-10-31,Real jobs first before pagination; location top-ups preserved; disabled sample application button
 P-124,Employer,Applicants,/employer/applicants,Functional,2026-11-02,One shared employer_applicants read for page and badge; user-scoped key; count skeletons
@@ -163,3 +163,4 @@ S-913,Sitewide,Real-data-only cleanup and inventory,All pages,Done,2026-11-02,Da
 S-914,Sitewide,Launch audit fixes,Public + employer + admin,Implemented,2026-11-02,No database changes; 164 tests passed; public alert focus clearing and sort checked; signed-in checks unavailable
 S-915,Sitewide,Performance pass,Home Jobs Job Candidate Employer Applicants Admin,Implemented,2026-11-02,Shared AuthProvider; no getUser calls; 60s route data; public repeat 0.54–0.72s; signed-in measurements unavailable; hook-order check clean and preview navigation verified
 S-916,Sitewide,Preview hook recovery,Root + job detail,Verified,2026-11-02,Root refresh remount; named route hook; zero hook lint violations; 11 tests pass; public navigation no runtime errors
+S-917,Public site,Final job-list performance,Home Jobs Category Location Saved Recommendations,Verified,2026-11-02,Card-only reads; hourly-stable filters; one counts RPC; measured real signed-out browsing 8 requests; no DB changes
