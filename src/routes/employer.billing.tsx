@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { CreditCard } from "lucide-react";
+import { CreditCard, ReceiptText } from "lucide-react";
 import { PageHeader } from "@/components/jobsanytime";
 import { Button } from "@/components/ui/button";
 import { TableSkeleton } from "@/components/motion/Skeletons";
@@ -28,6 +28,7 @@ function Billing() {
   const rows = q.data ?? [];
 
   const jobTitle = (p: PaymentRow) => (p.job as unknown as { title: string } | null)?.title ?? "—";
+  const receiptButton = (p: PaymentRow) => p.status === "paid" && p.stripe_session_id ? <Button asChild variant="outline" size="sm"><Link to="/employer/receipt/$invoiceId" params={{ invoiceId: p.stripe_session_id }}><ReceiptText className="size-4" />Receipt</Link></Button> : null;
 
   return (
     <div className="mx-auto max-w-4xl space-y-6">
@@ -54,6 +55,7 @@ function Billing() {
                   <th className="px-3 py-3 font-semibold">Product</th>
                   <th className="nums px-3 py-3 text-right font-semibold">Amount</th>
                   <th className="px-3 py-3 font-semibold">Status</th>
+                  <th className="px-3 py-3 font-semibold">Receipt</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
@@ -64,6 +66,7 @@ function Billing() {
                     <td className="px-3 py-3.5 text-ink">{paymentProductLabel(p.product)}</td>
                     <td className="nums px-3 py-3.5 text-right font-semibold text-ink">{formatCents(p.amount_cents)}</td>
                     <td className="px-3 py-3.5"><StatusPill status={p.status} /></td>
+                    <td className="px-3 py-3.5">{receiptButton(p)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -80,6 +83,7 @@ function Billing() {
                   <StatusPill status={p.status} />
                 </div>
                 <p className="nums mt-2 text-sm font-semibold text-ink">{formatCents(p.amount_cents)}</p>
+                <div className="mt-3">{receiptButton(p)}</div>
               </li>
             ))}
           </ul>

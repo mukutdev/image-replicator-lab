@@ -6,11 +6,11 @@ import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { BrandLogo } from "@/components/layout/BrandLogo";
 import { homeFor, useSessionInfo } from "@/lib/auth";
+import { alertDestination } from "@/lib/audit-behavior";
 
 const navLinks = [
   { to: "/jobs", label: "Find Jobs" },
   { to: "/employers", label: "For Employers" },
-  { to: "/signup", label: "Job Alerts" },
 ] as const;
 
 function Logo({ inverted = false }: { inverted?: boolean }) {
@@ -42,6 +42,7 @@ function Navbar() {
               {link.label}
             </Link>
           ))}
+          <Link {...alertDestination(session?.roles)} className="rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-background hover:text-ink">Job Alerts</Link>
         </nav>
 
         <div className="hidden items-center gap-1 md:flex">
@@ -82,6 +83,7 @@ function Navbar() {
                 {link.label}
               </Link>
             ))}
+            <Link {...alertDestination(session?.roles)} onClick={() => setOpen(false)} className="rounded-lg px-3 py-3 text-base font-medium text-ink hover:bg-background">Job Alerts</Link>
           </nav>
           <Button asChild className="mt-2 w-full bg-primary text-primary-foreground hover:bg-primary-hover">
             <Link to="/employer/jobs/new" onClick={() => setOpen(false)}>
@@ -101,7 +103,7 @@ const footerCols = [
     links: [
       { to: "/jobs", label: "Browse jobs" },
       { to: "/candidate/matches", label: "Jobs for you" },
-      { to: "/candidate/alerts", label: "Email alerts" },
+      { to: "/candidate/alerts", label: "Job Alerts" },
     ],
   },
   {
@@ -122,6 +124,7 @@ const footerCols = [
 ] as const;
 
 function Footer() {
+  const { data: session } = useSessionInfo();
   return (
     <footer className="relative overflow-hidden bg-ink text-ink-foreground">
       <div className="absolute inset-0 bg-grid opacity-60" aria-hidden />
@@ -134,7 +137,7 @@ function Footer() {
               now, expanding.
             </p>
             <Link
-              to="/candidate/alerts"
+              {...alertDestination(session?.roles)}
               className="mt-6 inline-flex items-center gap-2 rounded-xl border border-ink-foreground/15 px-4 py-2.5 text-sm font-medium hover:bg-ink-foreground/5"
             >
               <MessageCircle className="size-4 text-wa-green" aria-hidden />
@@ -151,7 +154,7 @@ function Footer() {
                   {col.links.map((l) => (
                     <li key={l.label}>
                       <Link
-                        to={l.to}
+                        {...(l.to === "/candidate/alerts" ? alertDestination(session?.roles) : { to: l.to })}
                         className="group inline-flex items-center gap-1 text-ink-foreground/80 hover:text-ink-foreground"
                       >
                         {l.label}

@@ -130,7 +130,7 @@ export async function confirmPaymentReceipt(sessionId: string, opts: { invoke?: 
 export async function listPayments() {
   const res = await supabase
     .from("payments")
-    .select("created_at, product, amount_cents, status, job_id, job:jobs(title)")
+    .select("created_at, paid_at, stripe_session_id, product, amount_cents, status, job_id, job:jobs(title)")
     .order("created_at", { ascending: false });
   return unwrap(res) ?? [];
 }

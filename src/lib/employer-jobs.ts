@@ -45,7 +45,7 @@ export function parseLocation(text: string): { address: string | null; city: str
 }
 
 export const SUBMITTED_FOR_REVIEW = "Submitted for review";
-export const PAID_DRAFT = "Paid posts go live once payments launch";
+export const PAID_DRAFT = "Saved as draft. Pack credits and monthly plans are coming soon.";
 
 export const jobFormSchema = z
   .object({
@@ -59,15 +59,27 @@ export const jobFormSchema = z
   })
   .refine((v) => !v.min || !v.max || +v.max >= +v.min, { message: "Maximum salary must be at least the minimum", path: ["max"] });
 
-export type JobFormErrors = Partial<Record<"title" | "description" | "category" | "employment" | "location" | "max" | "salary", string>>;
+export type JobFormErrors = Partial<Record<"title" | "description" | "category" | "employment" | "location" | "min" | "max" | "salary", string>>;
+
+export function validateSalary(min: string, max: string, postType?: PostType): JobFormErrors {
+  const errors: JobFormErrors = {};
+  if (min && (!Number.isFinite(Number(min)) || Number(min) < 0)) errors.min = "Enter a valid minimum salary.";
+  if (max && (!Number.isFinite(Number(max)) || Number(max) < 0)) errors.max = "Enter a valid maximum salary.";
+  if (min && max && Number(max) < Number(min)) errors.max = "Maximum salary must be at least the minimum";
+  if (postType === "free" && (!min || !max)) {
+    errors.salary = "Free posts need a salary range, shown on the listing.";
+    if (!min) errors.min = "Enter the minimum salary for a free post.";
+    if (!max) errors.max = "Enter the maximum salary for a free post.";
+  }
+  return errors;
+}
 
 /** Validates the form; free posts also need both salary numbers. */
 export function validateJobForm(v: z.input<typeof jobFormSchema>, postType?: PostType): JobFormErrors {
   const r = jobFormSchema.safeParse(v);
   const errs: JobFormErrors = {};
   if (!r.success) for (const i of r.error.issues) errs[i.path[0] as keyof JobFormErrors] ??= i.message;
-  if (postType === "free" && (!v.min || !v.max)) errs.salary = "Free posts need a salary range, shown on the listing.";
-  return errs;
+  return { ...errs, ...validateSalary(v.min, v.max, postType) };
 }
 
 /** Joins the extra sections into one HTML description. */
