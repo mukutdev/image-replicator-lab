@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-02 — Original home artwork
+- Replaced redesigned illustration with the user's supplied image.
+- Removed outer checkerboard; preserved the teal shape and original three cards.
+
 ## 2026-11-02 — Home illustration
 - Added transparent artwork with a teal shape behind the job seeker and three floating cards.
 - Cards show NY & NJ communities, email alerts and free posting; no invented statistics.
