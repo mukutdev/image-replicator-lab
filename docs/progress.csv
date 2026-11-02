@@ -164,7 +164,7 @@ S-914,Sitewide,Launch audit fixes,Public + employer + admin,Implemented,2026-11-
 S-915,Sitewide,Performance pass,Home Jobs Job Candidate Employer Applicants Admin,Implemented,2026-11-02,Shared AuthProvider; no getUser calls; 60s route data; public repeat 0.54–0.72s; signed-in measurements unavailable; hook-order check clean and preview navigation verified
 S-916,Sitewide,Preview hook recovery,Root + job detail,Verified,2026-11-02,Root refresh remount; named route hook; zero hook lint violations; 11 tests pass; public navigation no runtime errors
 S-917,Public site,Final job-list performance,Home Jobs Category Location Saved Recommendations,Verified,2026-11-02,Card-only reads; hourly-stable filters; one counts RPC; measured real signed-out browsing 8 requests; no DB changes
-S-918,Auth,Shared email-code verification,/login + /signup,Implemented,2026-11-02,Six digits; paste and auto-submit; 60-second resend; real email delivery unverified
+S-918,Auth,Shared email-code verification,/login + /signup,Implemented,2026-11-02,22 tests and mocked desktop/375px flow pass; six digits; paste auto-submit; resend lock; real email unverified
 S-919,Candidate,Optional password settings,/candidate/settings,Implemented,2026-11-02,Shared password form; reauthentication nonce; current password for existing-password changes
 S-920,Employer,Optional password settings,/employer/settings,Implemented,2026-11-02,Shared password form; settings button; real account checks unverified
 S-921,Admin,Optional password settings,/admin/settings,Implemented,2026-11-02,Shared password form; settings button; real account checks unverified

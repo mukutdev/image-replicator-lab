@@ -41,7 +41,8 @@ function SignupPage() {
   };
   const finish = async (user: User) => {
     const info = await qc.fetchQuery(sessionInfoQuery(user.id));
-    const result = await signupDestination(info?.roles ?? [], role, async chosen => {
+    if (!info || info.userId !== user.id) throw new Error("Account details unavailable");
+    const result = await signupDestination(info.roles, role, async chosen => {
       await updateMyProfile({ full_name: f.name.trim() });
       await setMyRole(chosen);
       await qc.invalidateQueries({ queryKey: sessionQueryKey });

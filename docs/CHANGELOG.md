@@ -5,7 +5,7 @@
 - Password-free signup reuses profiles and assigns only missing database roles.
 - Shared verification screen with paste, automatic verification and 60-second resend delay.
 - Optional-password settings for job seekers, employers and admins; email reauthentication supported.
-- Frontend only; real email delivery and authenticated account checks remain unverified.
+- 22 tests and mocked desktop/phone flows pass; real email delivery and authenticated accounts remain unverified; frontend only.
 
 ## 2026-11-02 — Final job-list performance
 - Card-only public/saved/recommended reads; no list expiry timestamps.
