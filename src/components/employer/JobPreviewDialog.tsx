@@ -4,8 +4,10 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { RichDescription } from "@/components/jobsanytime/RichDescription";
 import { getJobById } from "@/lib/db/jobs";
 import { formatSalary } from "@/lib/public-jobs";
+import { useSessionInfo } from "@/lib/auth";
 export function JobPreviewDialog({ jobId, onClose }: { jobId: string | null; onClose: () => void }) {
-  const q = useQuery({ queryKey: ["employer", "job", jobId], enabled: !!jobId, queryFn: () => { if (!jobId) return null; return getJobById(jobId); } });
+  const { data: session } = useSessionInfo();
+  const q = useQuery({ queryKey: ["employer", "job", session?.userId, jobId], enabled: !!jobId && !!session, queryFn: () => { if (!jobId) return null; return getJobById(jobId); } });
   return <Dialog open={!!jobId} onOpenChange={(v) => !v && onClose()}><DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
     <DialogHeader><DialogTitle>Job preview</DialogTitle></DialogHeader>
     {q.isPending ? <Skeleton className="h-64" /> : q.isError ? <p role="alert">Couldn't load this preview.</p> : q.data ? <article className="space-y-4">

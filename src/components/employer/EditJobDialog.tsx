@@ -18,6 +18,7 @@ import { CHANGES_SENT_FOR_REVIEW, friendlyError } from "@/lib/db/errors";
 import { RichTextEditor } from "@/components/jobsanytime/RichTextEditor";
 import { toEditorHtml } from "@/lib/rich-text";
 import { EMPLOYMENT, labelOf, locationFields, validateJobForm, type JobFormErrors } from "@/lib/employer-jobs";
+import { useSessionInfo } from "@/lib/auth";
 
 type F = { title: string; description: string; location: string; employment: string; min: string; max: string; hide: boolean };
 
@@ -26,7 +27,8 @@ export function EditJobDialog({ job, onClose }: { job: { id: string; title: stri
 }
 function EditJobForm({ job, onClose }: { job: { id: string; title: string }; onClose: () => void }) {
   const qc = useQueryClient();
-  const q = useQuery({ queryKey: ["employer", "job", job.id], queryFn: () => getJobById(job.id) });
+  const { data: session } = useSessionInfo();
+  const q = useQuery({ queryKey: ["employer", "job", session?.userId, job.id], queryFn: () => getJobById(job.id), enabled: !!session });
   const [f, setF] = useState<F | null>(null);
   const initial = useRef<F | null>(null);
   const autosave = useFormDraft({ storageKey: `ja:draft:edit-job:${job.id}`, value: f, enabled: !!f,

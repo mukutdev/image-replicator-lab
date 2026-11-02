@@ -1,5 +1,5 @@
 import { redirect } from "@tanstack/react-router";
-import { useQuery, type QueryClient } from "@tanstack/react-query";
+import { type QueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import type { AppRole } from "@/lib/db/types";
 import { sessionUser } from "@/lib/auth-session";

@@ -63,16 +63,18 @@ export async function listPublicJobs(f: PublicJobFilters = {}) {
     return { rows: rows.slice(offset, offset + size), total };
   }
   // Featured first without depending on enum order; all other types share newest ordering.
-  const [featured, regular] = await Promise.all([
+  const [featured, firstRegular] = await Promise.all([
     newest().eq("post_type", "featured").range(offset, offset + size - 1),
     // Prefix lets the common first page run both independent reads concurrently.
-    newest().neq("post_type", "featured").range(0, offset + size - 1),
+    offset === 0 ? newest().neq("post_type", "featured").range(0, size - 1) : Promise.resolve(null),
   ]);
   const rows = unwrap(featured) ?? [];
   const featuredCount = featured.count ?? 0;
   const regularOffset = Math.max(0, offset - featuredCount);
+  // Later-page regular offset depends on the Featured count; never fetch an unbounded prefix.
+  const regular = firstRegular ?? await newest().neq("post_type", "featured").range(regularOffset, regularOffset + size - 1);
   const regularRows = unwrap(regular) ?? [];
-  if (rows.length < size) rows.push(...regularRows.slice(regularOffset, regularOffset + size - rows.length));
+  if (rows.length < size) rows.push(...regularRows.slice(0, size - rows.length));
   return { rows, total: featuredCount + (regular.count ?? 0) };
 }
 export type PublicJob = Awaited<ReturnType<typeof listPublicJobs>>["rows"][number];
