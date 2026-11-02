@@ -25,12 +25,13 @@ interface Props {
   currentId: string | null;
   onSelect: (id: string) => void;
   onClose: () => void;
+  onViewed?: (id: string) => void;
 }
 
-export function ApplicantPanel({ applicants, currentId, onSelect, onClose }: Props) {
+export function ApplicantPanel({ applicants, currentId, onSelect, onClose, onViewed }: Props) {
   const qc = useQueryClient();
   const index = currentId ? applicants.findIndex((a) => a.application_id === currentId) : -1;
-  const current = index >= 0 ? applicants[index]! : null;
+  const current = applicants[index] ?? null;
   const [confirm, setConfirm] = useState<ApplicationStatus | null>(null);
 
   const m = useMutation({
@@ -42,13 +43,10 @@ export function ApplicantPanel({ applicants, currentId, onSelect, onClose }: Pro
     onError: (e) => toast.error(friendlyError(e)),
   });
 
-  // Opening a "New" application marks it Reviewed.
+  // Viewing is separate from the candidate's application status.
   useEffect(() => {
-    if (current?.status === "applied") {
-      m.mutate({ id: current.application_id, status: "reviewed" });
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- only when the opened application changes
-  }, [current?.application_id]);
+    if (current?.application_id) onViewed?.(current.application_id);
+  }, [current?.application_id, onViewed]);
 
   // ← → move through the list without closing the panel.
   useEffect(() => {
@@ -56,8 +54,10 @@ export function ApplicantPanel({ applicants, currentId, onSelect, onClose }: Pro
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement | null;
       if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
-      if (e.key === "ArrowLeft" && index > 0) onSelect(applicants[index - 1]!.application_id);
-      if (e.key === "ArrowRight" && index < applicants.length - 1) onSelect(applicants[index + 1]!.application_id);
+      const previous = applicants[index - 1];
+      const next = applicants[index + 1];
+      if (e.key === "ArrowLeft" && previous) onSelect(previous.application_id);
+      if (e.key === "ArrowRight" && next) onSelect(next.application_id);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -96,11 +96,11 @@ export function ApplicantPanel({ applicants, currentId, onSelect, onClose }: Pro
                     {current.candidate_name}
                   </SheetTitle>
                   <div className="flex items-center gap-1">
-                    <Button variant="outline" size="icon" aria-label="Previous applicant" disabled={index <= 0} onClick={() => onSelect(applicants[index - 1]!.application_id)}>
+                    <Button variant="outline" size="icon" aria-label="Previous applicant" disabled={index <= 0} onClick={() => { const a = applicants[index - 1]; if (a) onSelect(a.application_id); }}>
                       <ChevronLeft className="size-4" />
                     </Button>
                     <span className="nums px-1 text-xs text-muted-foreground">{index + 1} of {applicants.length}</span>
-                    <Button variant="outline" size="icon" aria-label="Next applicant" disabled={index >= applicants.length - 1} onClick={() => onSelect(applicants[index + 1]!.application_id)}>
+                    <Button variant="outline" size="icon" aria-label="Next applicant" disabled={index >= applicants.length - 1} onClick={() => { const a = applicants[index + 1]; if (a) onSelect(a.application_id); }}>
                       <ChevronRight className="size-4" />
                     </Button>
                   </div>
@@ -120,7 +120,7 @@ export function ApplicantPanel({ applicants, currentId, onSelect, onClose }: Pro
                       <div className="flex items-center gap-2">
                         <Mail className="size-4 shrink-0 text-muted-foreground" aria-hidden />
                         <a href={`mailto:${current.candidate_email}`} className="truncate text-primary hover:underline">{current.candidate_email}</a>
-                        <Button variant="ghost" size="icon" className="size-7" aria-label="Copy email" onClick={() => void copyEmail(current.candidate_email!)}>
+                        <Button variant="ghost" size="icon" aria-label="Copy email" onClick={() => { if (current.candidate_email) void copyEmail(current.candidate_email); }}>
                           <Copy className="size-3.5" />
                         </Button>
                       </div>
@@ -152,7 +152,8 @@ export function ApplicantPanel({ applicants, currentId, onSelect, onClose }: Pro
                     <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Status</p>
                     <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="Application status">
                       {APPLICATION_STATUSES.map((s) => (
-                        <button
+                        <Button
+                          variant="ghost"
                           key={s}
                           type="button"
                           disabled={m.isPending}
@@ -166,7 +167,7 @@ export function ApplicantPanel({ applicants, currentId, onSelect, onClose }: Pro
                         >
                           {shownStatus === s ? <Check className="size-3" aria-hidden /> : null}
                           {APPLICATION_STATUS_LABEL[s]}
-                        </button>
+                        </Button>
                       ))}
                     </div>
                   </div>
@@ -175,7 +176,7 @@ export function ApplicantPanel({ applicants, currentId, onSelect, onClose }: Pro
                 {/* Right: resume, always open */}
                 <div className="min-w-0">
                   <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Resume</p>
-                  <ResumeViewer path={current.resume_path} name={current.candidate_name} />
+                  <ResumeViewer key={current.application_id} path={current.resume_path} name={current.candidate_name} />
                 </div>
               </div>
             </>
