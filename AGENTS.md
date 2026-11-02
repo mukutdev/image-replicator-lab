@@ -17,3 +17,5 @@
 - Authenticated payment result routes own confirmation and receipt display; accept nested receipt jobs and already-paid responses, fall back to the session-matched paid row, and never derive receipts from current pricing.
 - Employer status tabs filter before pagination and use exact database counts; all progress displays share JobStatusTracker to keep lifecycle wording consistent.
 - Admin review lists share PostBadge and use job-row paid_at rather than post type to identify actual payments, avoiding unpaid posts being presented as paid.
+- Account dashboards use validated existing dashboard RPCs; employer job lists retain database pagination because RPC job summaries are capped, and saved-job mutations derive user IDs from the current authenticated session.
+- Unconnected record screens render shared Soon states; public counts read active non-sample jobs and never fall back to fixtures.

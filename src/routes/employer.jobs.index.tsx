@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { CreditCard, MoreHorizontal, Pause, Pencil, Play, Plus, Send, Sparkles, Star, Trash2, XCircle } from "lucide-react";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/jobsanytime";
@@ -28,9 +28,11 @@ import { JobStatusTracker } from "@/components/employer/JobStatusTracker";
 import { JobPreviewDialog } from "@/components/employer/JobPreviewDialog";
 import { JOB_TABS, type JobTab } from "@/lib/job-progress";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { employerDashboardQuery, employerJobsForPage, employerTabCounts } from "@/lib/db/dashboards";
 
 export const Route = createFileRoute("/employer/jobs/")({
   head: () => pageHead("Your jobs", "Manage your job posts and applicants."),
+  loader: ({ context }) => context.queryClient.ensureQueryData(employerDashboardQuery(context.session.userId)),
   validateSearch: (s: Record<string, unknown>): { payment?: string; session_id?: string; job?: string; highlight?: string } => ({
     ...(typeof s["highlight"] === "string" ? { highlight: s["highlight"] } : {}),
     ...(typeof s["payment"] === "string" ? { payment: s["payment"] } : {}),
@@ -59,7 +61,8 @@ const appCount = (j: Job) => (j.applications as unknown as { count: number }[] |
 const DAY = 86_400_000;
 
 function EmployerJobs() {
-  const { company } = Route.useRouteContext();
+  const { company, session } = Route.useRouteContext();
+  const { data: dashboard } = useSuspenseQuery(employerDashboardQuery(session.userId));
   const qc = useQueryClient();
   const navigate = useNavigate();
   const search = Route.useSearch();
@@ -67,8 +70,8 @@ function EmployerJobs() {
   const [tab, setTab] = useState<JobTab>(search.highlight ? "In review" : "Live");
   const [highlight, setHighlight] = useState(search.highlight);
   const [preview, setPreview] = useState<string | null>(null);
-  const tabCounts = useQuery({ queryKey: ["employer", "job-tab-counts", company.id], queryFn: () => companyJobTabCounts(company.id) });
-  const q = useQuery({ queryKey: ["employer", "jobs", company.id, page, tab], queryFn: () => listCompanyJobs(company.id, page, tab), placeholderData: keepPreviousData });
+  const tabCounts = { data: employerTabCounts(dashboard) };
+  const q = useQuery({ queryKey: ["employer", "jobs", company.id, page, tab, dashboard], queryFn: () => employerJobsForPage(dashboard, page, tab, company.id), placeholderData: keepPreviousData });
   const highlightedVisible = !!highlight && !!q.data?.rows.some((j) => j.id === highlight);
   useEffect(() => { if (!highlightedVisible) return; const timer = setTimeout(() => setHighlight(undefined), 3000); return () => clearTimeout(timer); }, [highlightedVisible]);
   useEffect(() => {
@@ -121,6 +124,7 @@ function EmployerJobs() {
     if (a.status === "applied") c.fresh += 1;
     counts.set(a.job_id, c);
   }
+  for (const j of dashboard.jobs) counts.set(j.id, { total: j.applicants, fresh: j.applicants_new });
 
   const move = useMutation({
     mutationFn: ({ j, to }: { j: Job; to: EmployerStatusMove | "submit" }) => (to === "submit" ? submitFreeJob(j.id) : setJobStatus(j.id, to)),

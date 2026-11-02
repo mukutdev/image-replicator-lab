@@ -87,6 +87,7 @@ export async function listCompanyJobs(companyId: string, page = 1, tab?: JobTab)
     .from("jobs")
     .select(`${LIST_COLS}, rejection_reason, created_at, paid_at, applications(count)`, { count: "exact" })
     .eq("company_id", companyId)
+    .eq("is_demo", false)
     .order("created_at", { ascending: false })
     .range(from, to);
   if (tab) query = query.in("status", TAB_STATUSES[tab]);

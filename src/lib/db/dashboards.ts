@@ -2,15 +2,14 @@ import { z } from "zod";
 import { queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { unwrap } from "./errors";
-import { getJobById, getPublicJobBySlug } from "./jobs";
-import { PAGE_SIZE } from "./types";
-import { TAB_STATUSES, type JobTab } from "@/lib/job-progress";
+import { getPublicJobBySlug, listCompanyJobs } from "./jobs";
+import { type JobTab } from "@/lib/job-progress";
 
 const text = z.string().nullable().optional();
 const count = z.number().nonnegative();
 const status = z.enum(["applied", "reviewed", "interview", "hired", "not_a_fit"]);
 const jobStatus = z.enum(["draft", "pending_approval", "active", "paused", "closed", "expired", "rejected"]);
-const companyName = z.union([z.string(), z.object({ name: z.string() })]).transform((v) => typeof v === "string" ? v : v.name);
+const companyName = z.union([z.string(), z.object({ name: z.string() }), z.null()]).transform((v) => typeof v === "string" ? v : v?.name ?? "Employer");
 export const seekerDashboardSchema = z.object({
   name: text, email: text,
   counts: z.object({ applications: count, interviews: count, hired: count, saved: count, alerts: count }),
@@ -41,16 +40,8 @@ export async function recommendedJobs(dashboard: SeekerDashboard) {
 export function employerTabCounts(d: EmployerDashboard): Record<JobTab, number> {
   return { Live: d.counts.live + d.counts.paused, "In review": d.counts.in_review, Drafts: d.counts.drafts, "Needs changes": d.counts.needs_changes, Closed: d.counts.closed };
 }
-export function employerJobPage(d: EmployerDashboard, page: number, tab: JobTab, companyId: string) {
-  const companyJobs = d.jobs.filter((j) => !d.companies.length || d.companies.some((c) => c.id === companyId));
-  const filtered = companyJobs.filter((j) => TAB_STATUSES[tab].includes(j.status));
-  return { summaries: filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE), total: employerTabCounts(d)[tab] };
-}
 export async function employerJobsForPage(d: EmployerDashboard, page: number, tab: JobTab, companyId: string) {
-  const { summaries, total } = employerJobPage(d, page, tab, companyId);
-  const details = await Promise.all(summaries.map(async (summary) => {
-    const job = await getJobById(summary.id);
-    return job && !job.is_demo ? { ...job, applications: [{ count: summary.applicants }] } : null;
-  }));
-  return { rows: details.filter((j): j is NonNullable<typeof j> => !!j), total };
+  // RPC includes only the newest 50 jobs. Preserve DB filtering/pagination beyond that cap.
+  const result = await listCompanyJobs(companyId, page, tab);
+  return { ...result, rows: result.rows.filter((j) => !j.is_demo), total: d.companies.length <= 1 ? employerTabCounts(d)[tab] : result.total };
 }
