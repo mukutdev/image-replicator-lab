@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildJobPostingJsonLd } from "./job-jsonld";
-import type { PublicJob } from "@/lib/db/jobs";
+import type { PublicJobDetail } from "@/lib/db/jobs";
 
 const base = {
   id: "job-1",
@@ -28,7 +28,7 @@ const base = {
   is_demo: false,
   created_at: "2026-10-01T12:00:00Z",
   company: { id: "co-1", name: "Monsey Provisions", slug: "monsey-provisions", account_type: "company", logo_url: "https://cdn.example.com/logo.png", about: null, website: "https://monseyprovisions.example.com", city: "Monsey", state: "NY", is_demo: false, created_at: "2026-01-01T00:00:00Z" },
-} as unknown as PublicJob;
+} as unknown as PublicJobDetail;
 
 describe("buildJobPostingJsonLd", () => {
   it("builds a complete JobPosting for a live job", () => {
@@ -54,25 +54,25 @@ describe("buildJobPostingJsonLd", () => {
   it("maps every employment type", () => {
     const cases: [string, string][] = [["full_time", "FULL_TIME"], ["part_time", "PART_TIME"], ["contract", "CONTRACTOR"], ["temporary", "TEMPORARY"], ["internship", "INTERN"]];
     for (const [db, g] of cases) {
-      expect(buildJobPostingJsonLd({ ...base, employment_type: db } as PublicJob)!["employmentType"]).toBe(g);
+      expect(buildJobPostingJsonLd({ ...base, employment_type: db } as PublicJobDetail)!["employmentType"]).toBe(g);
     }
   });
 
   it("adds TELECOMMUTE and USA applicant location for remote jobs", () => {
-    const j = buildJobPostingJsonLd({ ...base, work_arrangement: "remote" } as PublicJob)!;
+    const j = buildJobPostingJsonLd({ ...base, work_arrangement: "remote" } as PublicJobDetail)!;
     expect(j["jobLocationType"]).toBe("TELECOMMUTE");
     expect(j["applicantLocationRequirements"]).toEqual({ "@type": "Country", name: "USA" });
   });
 
   it("omits baseSalary when the salary is hidden on a paid post", () => {
-    const j = buildJobPostingJsonLd({ ...base, hide_salary: true, post_type: "standard" } as PublicJob)!;
+    const j = buildJobPostingJsonLd({ ...base, hide_salary: true, post_type: "standard" } as PublicJobDetail)!;
     expect(j["baseSalary"]).toBeUndefined();
   });
 
   it("returns null for sample jobs and non-live jobs", () => {
-    expect(buildJobPostingJsonLd({ ...base, is_demo: true } as PublicJob)).toBeNull();
+    expect(buildJobPostingJsonLd({ ...base, is_demo: true } as PublicJobDetail)).toBeNull();
     for (const status of ["closed", "expired", "paused", "draft", "rejected", "pending_approval"]) {
-      expect(buildJobPostingJsonLd({ ...base, status } as PublicJob)).toBeNull();
+      expect(buildJobPostingJsonLd({ ...base, status } as PublicJobDetail)).toBeNull();
     }
   });
 });
