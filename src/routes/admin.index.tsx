@@ -89,7 +89,7 @@ function Overview() {
   const reviewJobs = useQuery({ queryKey: ["admin", "jobs", "queue"], queryFn: () => searchJobsForAdmin({ status: "pending_approval" }) });
   const qc = useQueryClient();
   const session = useSessionInfo();
-  const [includeSample, setIncludeSample] = useState(true);
+  const [includeSample, setIncludeSample] = useState(false);
   const [rejecting, setRejecting] = useState<DashboardStats["pending_jobs"][number] | null>(null);
   const [approving, setApproving] = useState<string | null>(null);
   const q = useQuery({

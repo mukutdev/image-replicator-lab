@@ -20,7 +20,7 @@ function CategoriesPage() {
         <p className="mt-2 text-muted-foreground">{cats.length} categories. Pick one to see matching jobs.</p>
         <div className="mt-10 columns-1 gap-6 sm:columns-2 lg:columns-3">
           {cats.map((c) => {
-            const n = facets.data?.categories[c.slug] ?? "—";
+            const n = facets.data ? facets.data.categories[c.slug] ?? 0 : "—";
             return (
               <section key={c.slug} className="mb-6 break-inside-avoid rounded-xl border border-border bg-surface p-5">
                 <Link to="/jobs/category/$slug" params={{ slug: c.slug }} className="flex items-center gap-2 font-semibold text-ink hover:text-primary">

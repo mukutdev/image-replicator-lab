@@ -25,7 +25,7 @@ function LocationsPage() {
               <h2 className="flex items-center gap-2 font-semibold text-ink"><MapPin className="size-4 text-primary" />{g.label}</h2>
               <ul className="mt-3 space-y-1.5">
                 {g.markets.map((m) => {
-                  const n = facets.data?.markets[m.slug];
+                  const n = facets.data ? facets.data.markets[m.slug] ?? 0 : undefined;
                   return (
                     <li key={m.slug}>
                       <Link to="/jobs/location/$slug" params={{ slug: m.slug }} className="flex justify-between gap-2 text-sm text-foreground hover:text-primary">

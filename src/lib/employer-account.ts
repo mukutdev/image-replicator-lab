@@ -17,13 +17,10 @@ export interface Account {
 const TYPE_KEY = "ja_employer_type";
 const initial: Account = {
   type: "company",
-  credits: 2,
+  credits: 0,
   freeActive: 0,
   plan: null,
-  clients: [
-    { id: "cl1", name: "Monsey Kosher Market", logo: "", location: "Monsey, NY" },
-    { id: "cl2", name: "Ocean Pharmacy", logo: "", location: "Lakewood, NJ" },
-  ],
+  clients: [],
 };
 let state: Account = initial;
 let loaded = false;
@@ -33,8 +30,9 @@ const set = (p: Partial<Account>) => { state = { ...state, ...p }; subs.forEach(
 function load() {
   if (loaded || typeof window === "undefined") return;
   loaded = true;
-  const t = window.localStorage.getItem(TYPE_KEY);
-  if (t === "agency" || t === "company") state = { ...state, type: t };
+  try { const t = window.localStorage.getItem(TYPE_KEY);
+    if (t === "agency" || t === "company") state = { ...state, type: t };
+  } catch { /* storage unavailable */ }
 }
 
 export function useAccount() {
@@ -46,12 +44,12 @@ export function useAccount() {
 }
 
 export function setEmployerType(type: EmployerType) {
-  if (typeof window !== "undefined") window.localStorage.setItem(TYPE_KEY, type);
+  try { if (typeof window !== "undefined") window.localStorage.setItem(TYPE_KEY, type); } catch { /* storage unavailable */ }
   set({ type });
 }
 export function buyPack() { set({ credits: state.credits + PRICING.pack.posts }); }
 export function startPlan(id: MonthlyPlanId) {
-  set({ plan: { id, renews: addDays(new Date(), PERIOD_DAYS), activePosts: 0, interviewsUsed: 12 } });
+  set({ plan: { id, renews: addDays(new Date(), PERIOD_DAYS), activePosts: 0, interviewsUsed: 0 } });
 }
 export function cancelPlan() { set({ plan: null }); }
 
