@@ -63,7 +63,7 @@ function SetupCompany() {
       <p className="mt-1 text-muted-foreground">Just the basics. You can add a logo and more later.</p>
       <form onSubmit={submit} noValidate className="mt-8 space-y-4">
         {formErr ? <p role="alert" className="rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive">{formErr}</p> : null}
-        <AuthField id="name" label="Company name" placeholder="e.g. Lakewood Home Furnishings" value={f.name}
+        <AuthField id="name" label="Company name" placeholder="Your company name" value={f.name}
           onChange={(v) => setF({ ...f, name: v.slice(0, 120) })} error={err.name} />
         <fieldset className="space-y-2">
           <legend className="text-sm font-medium text-ink">Who are you hiring for?</legend>

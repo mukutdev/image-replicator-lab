@@ -7,6 +7,7 @@ import { createFileRoute, Link, notFound, useLocation, useNavigate } from "@tans
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { ArrowRight, Briefcase, Check, ChevronRight, Clock, Lock, MapPin, Share2 } from "lucide-react";
 import { ApplyDialog } from "@/components/jobsanytime/ApplyDialog";
+import { SaveJobButton } from "@/components/jobsanytime/SaveJobButton";
 import { JobAlertBox } from "@/components/jobsanytime/JobAlertBox";
 import { DbCompanyLogo, FeaturedBadge, PublicJobCard } from "@/components/jobsanytime/PublicJobCard";
 import { SampleTag } from "@/components/jobsanytime/SampleTag";
@@ -151,6 +152,7 @@ function JobDetail() {
             {!job.is_demo && session ? (
               <ApplyDialog open={applyOpen} onOpenChange={setApplyOpen} jobId={job.id} jobTitle={job.title} company={company?.name ?? "the employer"} onApplied={() => setJustApplied(true)} />
             ) : null}
+            {!job.is_demo ? <SaveJobButton jobId={job.id} title={job.title} /> : null}
             <ShareMenu share={share}>
               <Button size="lg" variant="outline" className="h-12" aria-label="Share job">
                 <Share2 className="size-4" aria-hidden /><span className="hidden sm:inline">Share</span>

@@ -41,17 +41,7 @@ interface Draft {
   responsibilities: string; requirements: string; benefits: string;
 }
 
-const sample: Draft = {
-  title: "Showroom Sales Associate",
-  category: "",
-  location: "Lakewood, NJ",
-  min: "48000", max: "60000",
-  job_type: "Full-time", work_mode: "On-site",
-  description: "Join our family-owned furniture showroom and help local families find the right pieces for their homes. You'll greet visitors, guide them through our collections and close sales with a friendly, no-pressure approach.",
-  responsibilities: "Greet and assist showroom visitors\nExplain product features, fabrics and delivery options\nWrite up orders and process payments\nFollow up with customers after delivery",
-  requirements: "1+ year of retail or sales experience\nComfortable on your feet for a full shift\nAvailable Sundays\nFriendly, clear communicator",
-  benefits: "Commission on every sale\nPaid time off\nStaff discount on furniture\nClosed on Shabbos and Yom Tov",
-};
+const emptyDraft: Draft = { title: "", category: "", location: "", min: "", max: "", job_type: "Full-time", work_mode: "On-site", description: "", responsibilities: "", requirements: "", benefits: "" };
 
 const steps = ["Describe", "Review details", "Preview", "Choose plan"];
 type SavedJobForm = { step: number; prompt: string; d: Draft; boost: boolean; cat?: CategoryValue | undefined; alts: CategoryValue[]; aiPick?: CategoryValue | undefined; otherDesc: string; rawTitle: string; period: SalaryPeriod; checkout: CheckoutDraft; notices?: string[]; separateLists?: boolean };
@@ -62,7 +52,7 @@ function NewJob() {
   const [prompt, setPrompt] = useState("");
   const [loading, setLoading] = useState(false);
   const [flash, setFlash] = useState(false); // brief highlight on AI-filled fields
-  const [d, setD] = useState<Draft>(sample);
+  const [d, setD] = useState<Draft>(emptyDraft);
   const [boost, setBoost] = useState(false);
   const [cat, setCat] = useState<CategoryValue | undefined>();
   const [alts, setAlts] = useState<CategoryValue[]>([]);
@@ -83,7 +73,7 @@ function NewJob() {
     setNotices(s.notices ?? []); setSeparateLists(s.separateLists ?? !!(s.d.responsibilities.trim() || s.d.requirements.trim() || s.d.benefits.trim()));
   };
   const autosave = useFormDraft({ storageKey: `ja:draft:post-job:${session.userId}`, value: snapshot, onRestore: restore,
-    onReset: () => { restore({ step: 0, prompt: "", d: sample, boost: false, alts: [], otherDesc: "", rawTitle: "", period: "year", checkout: defaultCheckout, notices: [], separateLists: false }); setErrs({}); setGenError(""); },
+    onReset: () => { restore({ step: 0, prompt: "", d: emptyDraft, boost: false, alts: [], otherDesc: "", rawTitle: "", period: "year", checkout: defaultCheckout, notices: [], separateLists: false }); setErrs({}); setGenError(""); },
   });
   const qc = useQueryClient();
   const [errs, setErrs] = useState<JobFormErrors>({});
@@ -162,7 +152,7 @@ function NewJob() {
       const res = await generateJobPost(prompt.trim());
       const f = toFormFields(res);
       setRawTitle("");
-      const generated = { ...sample, title: f.title, description: f.description, job_type: f.job_type, work_mode: f.work_mode, location: f.location, min: f.min, max: f.max, responsibilities: "", requirements: "", benefits: "" };
+      const generated = { ...emptyDraft, title: f.title, description: f.description, job_type: f.job_type, work_mode: f.work_mode, location: f.location, min: f.min, max: f.max, responsibilities: "", requirements: "", benefits: "" };
       setD(generated);
       setNotices(f.notices); setSeparateLists(false);
       setPeriod(f.period);

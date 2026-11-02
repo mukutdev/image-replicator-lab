@@ -67,7 +67,7 @@ function SignupPage() {
             {formErr ? <p role="alert" className="rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive">{formErr}</p> : null}
             <AuthField id="name" label="Full name" type="text" autoComplete="name" placeholder="Your full name"
               value={f.name} onChange={(v) => setF({ ...f, name: v })} error={err.name} />
-            <AuthField id="email" label="Email" type="email" autoComplete="email" placeholder="you@example.com"
+            <AuthField id="email" label="Email" type="email" autoComplete="email" placeholder="Your email address"
               value={f.email} onChange={(v) => setF({ ...f, email: v })} error={err.email} />
             <AuthField id="password" label="Password" type="password" autoComplete="new-password" placeholder="At least 8 characters"
               value={f.pw} onChange={(v) => setF({ ...f, pw: v })} error={err.pw} hint={PASSWORD_RULE} />

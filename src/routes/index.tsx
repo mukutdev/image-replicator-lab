@@ -1,12 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { findMarket, jobsInMarket, markets, type Market } from "@/mocks/markets";
+import { findMarket, markets, type Market } from "@/mocks/markets";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { dbJobsNear, nearestMarket, useArea } from "@/lib/area";
 import { useQuery } from "@tanstack/react-query";
-import { listHomeJobs } from "@/lib/db/jobs";
+import { listLiveFacets, listHomeJobs } from "@/lib/db/jobs";
 import { PublicJobCard } from "@/components/jobsanytime/PublicJobCard";
 import { JobCardSkeleton } from "@/components/motion/Skeletons";
-import { FEATURED_MAX, FEATURED_MAX_MOBILE, NEARBY_RADIUS_MILES, POPULAR_AREAS, TRUST_STATS } from "@/lib/home-config";
+import { FEATURED_MAX, FEATURED_MAX_MOBILE, NEARBY_RADIUS_MILES, POPULAR_AREAS } from "@/lib/home-config";
 import {
   ArrowRight,
   MapPin,
@@ -20,9 +20,7 @@ import {
 import { popularCategories } from "@/config/categories";
 import { PublicLayout } from "@/components/layout/PublicLayout";
 import { Button } from "@/components/ui/button";
-import { CompanyLogo, MatchBadge } from "@/components/jobsanytime";
-import { jobs } from "@/mocks";
-import heroHomeUrl from "@/assets/hero-home-teal.png";
+import heroHomeUrl from "@/assets/hero-home-clean.png";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -50,11 +48,10 @@ const popular = ["Sales", "Office Admin", "Driver", "Bookkeeper", "Warehouse", "
 
 
 
-const countBy = (key: "category" | "city", value: string) =>
-  jobs.filter((j) => j[key] === value).length;
 
 function Home() {
   const [area, setArea] = useArea();
+  const facets = useQuery({ queryKey: ["public-facets"], queryFn: listLiveFacets });
   const homeJobs = useQuery({ queryKey: ["home-jobs"], queryFn: () => listHomeJobs(), staleTime: 60_000 });
   const featured = dbJobsNear(homeJobs.data ?? [], area, FEATURED_MAX);
 
@@ -72,8 +69,8 @@ function Home() {
               Hiring Just Got <span className="text-gradient">Easier.</span>
             </h1>
             <p className="mt-6 max-w-xl text-base text-muted-foreground sm:text-lg">
-              AI matches you with the right jobs and the right people. Turn on alerts and get matching
-              jobs by email or WhatsApp.
+              Find local jobs and hire across Jewish communities. Get new jobs by email.
+              AI matching and WhatsApp alerts are coming soon.
             </p>
 
             <form
@@ -117,7 +114,6 @@ function Home() {
               ))}
             </div>
             <p className="mt-5 text-sm text-muted-foreground">
-              <span className="nums font-semibold text-ink">{TRUST_STATS.jobSeekers}</span> job seekers just in our WhatsApp groups.
               <span className="block">Active in NY &amp; NJ communities now, expanding.</span>
             </p>
           </div>
@@ -125,7 +121,7 @@ function Home() {
           <div className="relative mx-auto w-full max-w-xl">
             <img
               src={heroHomeUrl}
-              alt="Job seeker with a laptop and a thumbs up, beside WhatsApp job alert cards"
+              alt="Job seeker with a laptop giving a thumbs up"
               width={612}
               height={408}
               fetchPriority="high"
@@ -174,106 +170,6 @@ function Home() {
         </div>
       </section>
 
-      {/* Match demo */}
-      <section className="relative overflow-hidden bg-ink px-4 py-8 text-ink-foreground sm:px-6 md:py-24">
-        <div className="absolute left-1/2 top-1/3 size-[36rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/20 blur-[120px]" aria-hidden />
-        <div className="relative mx-auto max-w-7xl">
-          <div className="max-w-2xl">
-            <SectionTag dark>The match engine</SectionTag>
-            <h2 className="mt-3 text-2xl font-bold leading-tight text-ink-foreground sm:text-[2.5rem]">
-              One engine. Two sides. Every match explained.
-            </h2>
-            <p className="mt-2 text-ink-foreground/65 sm:mt-4">
-              AI matches every new job with the right people, and tells you why.
-            </p>
-          </div>
-
-          <p className="mt-6 inline-flex rounded-full border border-ink-foreground/20 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-ink-foreground/80 md:mt-10">Example match · sample names</p>
-          <Reveal className="mt-3">
-            <div className="grid items-center gap-4 lg:grid-cols-[1fr_auto_1fr]">
-              <div className="rounded-2xl bg-surface p-5 text-foreground">
-                <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Candidate</p>
-                <div className="mt-3 flex items-center gap-3">
-                  <span className="flex size-11 items-center justify-center rounded-full bg-ink text-sm font-semibold text-ink-foreground">CR</span>
-                  <div>
-                    <p className="font-semibold text-ink">Chana R.</p>
-                    <p className="flex items-center gap-1 text-sm text-muted-foreground"><MapPin className="size-3.5" aria-hidden />Lakewood, NJ · Available now</p>
-                  </div>
-                </div>
-                <div className="mt-3 flex flex-wrap gap-1.5">
-                  {["Showroom sales", "Customer service", "Furniture", "Bilingual"].map((t) => (
-                    <span key={t} className="rounded-md bg-background px-2 py-1 text-xs font-medium text-foreground">{t}</span>
-                  ))}
-                </div>
-              </div>
-
-              <div className="mx-auto flex w-full max-w-xs flex-col items-center gap-2 lg:w-56">
-                <span className="h-4 w-px bg-ink-foreground/25 lg:hidden" aria-hidden />
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-match-strong px-4 py-1.5 text-sm font-semibold text-match-strong-foreground">
-                  <Sparkles className="size-4" aria-hidden />Strong match
-                </span>
-                <ul className="space-y-1 text-sm text-ink-foreground/80">
-                  {["5 yrs showroom sales", "10 min away", "Pay fits"].map((r) => (
-                    <li key={r} className="flex items-center gap-1.5"><Check className="size-4 text-accent-cyan" aria-hidden />{r}</li>
-                  ))}
-                </ul>
-                <span className="h-4 w-px bg-ink-foreground/25 lg:hidden" aria-hidden />
-              </div>
-
-              <div className="rounded-2xl bg-surface p-5 text-foreground">
-                <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Job</p>
-                <div className="mt-3 flex items-center gap-3">
-                  <CompanyLogo id="co_03" size="md" />
-                  <div className="min-w-0">
-                    <p className="truncate font-semibold text-ink">Showroom Sales Associate</p>
-                    <p className="text-sm text-muted-foreground">Lakewood Home Furnishings</p>
-                  </div>
-                </div>
-                <p className="mt-3 text-sm text-muted-foreground">Lakewood, NJ · Full-time · <span className="nums font-semibold text-ink">$20–24/hr</span></p>
-              </div>
-            </div>
-          </Reveal>
-
-          <div className="mt-4 grid gap-4 md:mt-6 lg:grid-cols-[1.3fr_1fr]">
-            <Reveal className="rounded-2xl border border-ink-foreground/10 bg-ink-foreground/[0.04] p-5">
-              <p className="font-semibold">Example: top candidates for Showroom Sales Associate</p>
-              <ul className="mt-3 divide-y divide-ink-foreground/10">
-                {([
-                  { i: "CR", n: "Chana R.", t: "strong", w: "Five years selling furniture in a Lakewood showroom." },
-                  { i: "MK", n: "Moshe K.", t: "good", w: "Strong retail record, about 25 minutes away." },
-                  { i: "DS", n: "Devora S.", t: "potential", w: "Great with customers, new to furniture sales." },
-                ] as const).map((c) => (
-                  <li key={c.n} className="flex items-start gap-3 py-3">
-                    <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-ink-foreground/10 text-xs font-semibold">{c.i}</span>
-                    <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <p className="font-semibold">{c.n}</p>
-                        <MatchBadge tier={c.t} />
-                      </div>
-                      <p className="mt-0.5 text-sm text-ink-foreground/65">{c.w}</p>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </Reveal>
-
-            <Reveal className="flex flex-col gap-3">
-              <div className="max-w-sm rounded-xl rounded-tl-none bg-wa-bubble p-3 text-[13px] leading-snug text-wa-text">
-                <p className="text-[11px] font-semibold text-wa-green">WhatsApp · JobsAnytime</p>
-                <p className="mt-1">New job match near you: <span className="font-semibold">Showroom Sales Associate</span> · Lakewood · <span className="nums">$20–24/hr</span></p>
-                <p className="mt-1 font-semibold text-wa-link">View job</p>
-              </div>
-              <div className="rounded-xl bg-surface p-4 text-foreground">
-                <p className="text-xs text-muted-foreground">Email · alerts@jobsanytime</p>
-                <p className="mt-1 text-sm font-semibold text-ink">New job match near you</p>
-                <p className="mt-1 text-sm text-muted-foreground">Showroom Sales Associate · Lakewood · <span className="nums">$20–24/hr</span></p>
-                <span className="mt-3 inline-flex rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground">View job</span>
-              </div>
-            </Reveal>
-          </div>
-        </div>
-      </section>
-
       {/* Browse */}
       <section className="bg-surface px-4 py-8 sm:px-6 md:py-20">
         <div className="mx-auto max-w-7xl">
@@ -296,7 +192,7 @@ function Home() {
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm font-semibold text-ink">{c.name}</span>
-                  <span className="nums block text-xs text-muted-foreground">{countBy("category", c.slug)} jobs</span>
+                  <span className="nums block text-xs text-muted-foreground">{facets.data?.categories[c.slug] ?? "—"} jobs</span>
                 </span>
               </Link>
             ))}
@@ -316,7 +212,7 @@ function Home() {
               <Link key={p.slug} to="/jobs/location/$slug" params={{ slug: p.slug }} className="flex items-center gap-1.5 rounded-full border border-border bg-background px-3 py-1.5 text-sm transition-colors hover:border-primary hover:bg-surface">
                 <MapPin className="size-4 shrink-0 text-primary" aria-hidden />
                 <span className="min-w-0 flex-1 truncate font-semibold text-ink">{p.label}</span>
-                <span className="nums text-xs text-muted-foreground">{jobsInMarket(p.slug).length} jobs</span>
+                <span className="nums text-xs text-muted-foreground">{facets.data?.markets[p.slug] ?? "—"} jobs</span>
               </Link>
             ))}
           </div>
@@ -326,83 +222,7 @@ function Home() {
         </div>
       </section>
 
-      {/* WhatsApp */}
-      <section className="bg-hero px-4 py-8 sm:px-6 md:py-24">
-        <div className="mx-auto grid max-w-6xl items-center gap-12 md:grid-cols-2">
-          <div>
-            <SectionTag>04 · WhatsApp alerts</SectionTag>
-            <h2 className="mt-4 text-2xl font-bold text-ink sm:text-[2rem] sm:leading-tight">
-              New matches, right where you already chat
-            </h2>
-            <p className="mt-4 text-base text-muted-foreground">
-              Turn on WhatsApp alerts and we'll message you when a matching job is posted. Prefer
-              email? You can choose that instead.
-            </p>
-            <Button
-              asChild
-              size="lg"
-              variant="outline"
-              className="mt-8 border-primary text-primary hover:bg-match-strong hover:text-primary"
-            >
-              <Link to="/signup">
-                <MessageCircle className="size-5" aria-hidden />
-                Get job alerts on WhatsApp
-              </Link>
-            </Button>
-          </div>
-
-          <div className="mx-auto w-full max-w-[250px] overflow-hidden rounded-[2rem] border-[7px] border-ink bg-wa-bg shadow-card-hover">
-            <div className="flex items-center justify-between bg-wa-header px-5 pt-2 text-[11px] font-semibold text-wa-text">
-              <span className="nums">9:41</span>
-              <span>●●● 5G</span>
-            </div>
-            <div className="flex items-center gap-3 bg-wa-header px-3 py-2.5 text-wa-text">
-              <ArrowRight className="size-5 rotate-180" aria-hidden />
-              <span className="flex size-9 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
-                JA
-              </span>
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-semibold">JobsAnytime</p>
-                <p className="truncate text-[11px] text-wa-muted">Official job alerts</p>
-              </div>
-              <Search className="size-4 text-wa-muted" aria-hidden />
-            </div>
-            <div className="min-h-[260px] space-y-2 px-2.5 py-3 text-wa-text">
-              <p className="mx-auto w-fit rounded-md bg-wa-bubble px-3 py-1 text-[11px] text-wa-muted">
-                Today
-              </p>
-              <div className="max-w-[88%] rounded-lg rounded-tl-none bg-wa-bubble p-2.5 text-[13px] leading-snug">
-                <p>Example alert 👋 A new job matches your alert.</p>
-                <p className="mt-1 text-right text-[10px] text-wa-muted">9:12 AM</p>
-              </div>
-              <div className="max-w-[92%] overflow-hidden rounded-lg rounded-tl-none bg-wa-bubble text-[13px] leading-snug">
-                <div className="p-2.5">
-                  <p className="font-semibold">🔔 New job that matches you:</p>
-                  <p className="mt-2 font-bold">Showroom Salesperson</p>
-                  <p>💵 <span className="nums font-semibold">$65,000+</span></p>
-                  <p>📍 Lakewood, NJ | Full-time</p>
-                  <p className="mt-2">
-                    ✅ <span className="font-semibold text-wa-green">Strong Match</span> — your
-                    retail experience fits.
-                  </p>
-                  <p className="mt-1 text-right text-[10px] text-wa-muted">9:41 AM</p>
-                </div>
-                <div className="border-t border-wa-bg py-2 text-center text-sm font-semibold text-wa-link">
-                  View Job
-                </div>
-              </div>
-            </div>
-            <div className="flex items-center gap-2 bg-wa-bg px-2 pb-4">
-              <div className="flex-1 rounded-full bg-wa-header px-4 py-2 text-xs text-wa-muted">
-                Message
-              </div>
-              <span className="flex size-9 items-center justify-center rounded-full bg-wa-green text-wa-bg">
-                <Send className="size-4" aria-hidden />
-              </span>
-            </div>
-          </div>
-        </div>
-      </section>
+      <section className="bg-hero px-4 py-8 sm:px-6 md:py-16"><div className="mx-auto max-w-6xl"><h2 className="text-2xl font-bold text-ink">Job alerts by email</h2><p className="mt-3 text-muted-foreground">Get new jobs in your preferred category and community. WhatsApp alerts coming soon.</p><Button asChild variant="outline" className="mt-5"><Link to="/candidate/alerts">Manage email alerts</Link></Button></div></section>
 
       {/* Employer CTA */}
       <section className="px-4 py-8 sm:px-6 md:py-28">
@@ -416,37 +236,13 @@ function Home() {
                 We find candidates <span className="text-gradient">for you.</span>
               </h2>
               <p className="mt-4 max-w-md text-ink-foreground/65">
-                Post once. The engine ranks local talent and hands you a shortlist with the reasons
-                behind each pick.
+                Post a job and review real applications in one place. AI candidate shortlists are coming soon.
               </p>
               <Button asChild size="lg" className="mt-8 h-12 rounded-xl bg-primary px-8 text-primary-foreground hover:bg-primary-hover">
                 <Link to="/employer/jobs/new">Post your job free</Link>
               </Button>
             </div>
-            <div className="rounded-2xl border border-ink-foreground/10 bg-ink-foreground/[0.04] p-4 backdrop-blur">
-              <div className="flex items-center justify-between px-2 pb-3 font-mono text-[11px] text-ink-foreground/55">
-                <span>example shortlist · Showroom Salesperson</span>
-                <span className="inline-flex items-center gap-1.5">
-                  <span className="size-1.5 animate-pulse-dot rounded-full bg-wa-green" /> ranking
-                </span>
-              </div>
-              {[
-                { i: "SL", n: "Sarah L.", r: "6 yrs retail · 12 min away", s: "Strong Match" },
-                { i: "MK", n: "Moshe K.", r: "Furniture sales · Lakewood", s: "Strong Match" },
-                { i: "RB", n: "Rachel B.", r: "Showroom lead · bilingual", s: "Good Match" },
-              ].map((c) => (
-                <div key={c.n} className="flex items-center gap-3 rounded-xl px-2 py-3 odd:bg-ink-foreground/[0.03]">
-                  <span className="flex size-10 items-center justify-center rounded-full bg-ink-foreground/10 text-xs font-semibold">
-                    {c.i}
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <p className="font-semibold">{c.n}</p>
-                    <p className="truncate text-xs text-ink-foreground/55">{c.r}</p>
-                  </div>
-                  <span className="shrink-0 rounded-full bg-accent-cyan/15 px-2.5 py-0.5 text-xs font-semibold text-accent-cyan">{c.s}</span>
-                </div>
-              ))}
-            </div>
+
           </div>
         </div>
       </section>

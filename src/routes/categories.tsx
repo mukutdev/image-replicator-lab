@@ -1,7 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { PublicLayout } from "@/components/layout/PublicLayout";
 import { pageHead } from "@/lib/seo";
-import { jobs } from "@/mocks";
+import { useQuery } from "@tanstack/react-query";
+import { listLiveFacets } from "@/lib/db/jobs";
 import { activeCategories } from "@/config/categories";
 
 export const Route = createFileRoute("/categories")({
@@ -11,6 +12,7 @@ export const Route = createFileRoute("/categories")({
 
 function CategoriesPage() {
   const cats = activeCategories();
+  const facets = useQuery({ queryKey: ["public-facets"], queryFn: listLiveFacets });
   return (
     <PublicLayout>
       <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
@@ -18,7 +20,7 @@ function CategoriesPage() {
         <p className="mt-2 text-muted-foreground">{cats.length} categories. Pick one to see matching jobs.</p>
         <div className="mt-10 columns-1 gap-6 sm:columns-2 lg:columns-3">
           {cats.map((c) => {
-            const n = jobs.filter((j) => j.category === c.slug).length;
+            const n = facets.data?.categories[c.slug] ?? "—";
             return (
               <section key={c.slug} className="mb-6 break-inside-avoid rounded-xl border border-border bg-surface p-5">
                 <Link to="/jobs/category/$slug" params={{ slug: c.slug }} className="flex items-center gap-2 font-semibold text-ink hover:text-primary">
@@ -27,7 +29,7 @@ function CategoriesPage() {
                 </Link>
                 <ul className="mt-3 space-y-1.5">
                   {c.subcategories.map((s) => {
-                    const k = jobs.filter((j) => j.category === c.slug && j.subcategory === s.slug).length;
+                    const k = facets.data?.subs[`${c.slug}/${s.slug}`] ?? 0;
                     return (
                       <li key={s.slug}>
                         <Link to="/jobs/category/$slug/$sub" params={{ slug: c.slug, sub: s.slug }} className="flex justify-between gap-2 text-sm text-foreground hover:text-primary">

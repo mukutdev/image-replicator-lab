@@ -33,7 +33,7 @@ export async function listPublicJobs(f: PublicJobFilters = {}) {
   let q = supabase
     .from("jobs")
     .select(LIST_COLS, { count: "exact" })
-    .eq("status", "active")
+    .eq("status", "active").eq("is_demo", false)
     .gt("expires_at", new Date().toISOString())
     .order("is_demo", { ascending: true })
     .order("post_type", { ascending: false }) // enum order: featured above standard/free
@@ -58,10 +58,10 @@ export async function listLiveFacets() {
   const now = new Date().toISOString();
   const rows: { category_slug: string; subcategory_slug: string | null; market_slug: string | null }[] = [];
   // Read in batches of 1000 until done, so counts cover every live job.
-  for (let from = 0; from < 50_000; from += 1000) {
+  for (let from = 0; ; from += 1000) {
     const batch = unwrap(
       await supabase.from("jobs").select("category_slug, subcategory_slug, market_slug")
-        .eq("status", "active").gt("expires_at", now).order("id").range(from, from + 999),
+        .eq("status", "active").eq("is_demo", false).gt("expires_at", now).order("id").range(from, from + 999),
     ) ?? [];
     rows.push(...batch);
     if (batch.length < 1000) break;
@@ -74,7 +74,7 @@ export async function listLiveFacets() {
 
 /** Public detail: only live jobs (RLS also hides others from the public). */
 export async function getPublicJobBySlug(slug: string) {
-  return unwrap(await supabase.from("jobs").select(DETAIL_COLS).eq("slug", slug).eq("status", "active").gt("expires_at", new Date().toISOString()).maybeSingle());
+  return unwrap(await supabase.from("jobs").select(DETAIL_COLS).eq("slug", slug).eq("status", "active").eq("is_demo", false).gt("expires_at", new Date().toISOString()).maybeSingle());
 }
 
 export async function getJobBySlug(slug: string) {
@@ -190,7 +190,7 @@ export async function listHomeJobs(limit = 100) {
   const res = await supabase
     .from("jobs")
     .select(LIST_COLS)
-    .eq("status", "active")
+    .eq("status", "active").eq("is_demo", false)
     .gt("expires_at", new Date().toISOString())
     .order("is_demo", { ascending: true })
     .order("post_type", { ascending: false }) // enum order: featured above standard/free

@@ -49,10 +49,10 @@ function LoginPage() {
   return (
     <AuthLayout>
       <h1 className="text-2xl font-bold text-ink">Welcome back</h1>
-      <p className="mt-1 text-muted-foreground">Sign in to see your matches and messages.</p>
+      <p className="mt-1 text-muted-foreground">Sign in to manage your jobs and applications.</p>
       <form onSubmit={submit} noValidate className="mt-8 space-y-4">
         {formErr ? <p role="alert" className="rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive">{formErr}</p> : null}
-        <AuthField id="email" label="Email" type="email" autoComplete="email" placeholder="you@example.com" value={email} onChange={setEmail} error={err.email} />
+        <AuthField id="email" label="Email" type="email" autoComplete="email" placeholder="Your email address" value={email} onChange={setEmail} error={err.email} />
         <AuthField id="password" label="Password" type="password" autoComplete="current-password" placeholder="Your password" value={pw} onChange={setPw} error={err.pw}
           extra={<Link to="/forgot-password" className="text-xs font-medium text-primary hover:text-primary-hover">Forgot password?</Link>} />
         <Button type="submit" size="lg" className="h-11 w-full" loading={busy} loadingText="Signing in…">Sign in</Button>

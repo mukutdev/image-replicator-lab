@@ -46,7 +46,7 @@ function ForgotPage() {
             if (error) setErr(friendlyAuthError(error));
             else setSent(true);
           }}>
-            <AuthField id="email" label="Email" type="email" autoComplete="email" placeholder="you@example.com" value={email} onChange={setEmail} error={err} />
+            <AuthField id="email" label="Email" type="email" autoComplete="email" placeholder="Your email address" value={email} onChange={setEmail} error={err} />
             <Button type="submit" size="lg" className="h-11 w-full" loading={busy} loadingText="Sending…">Send reset link</Button>
           </form>
         </>
