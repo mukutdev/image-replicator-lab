@@ -18,7 +18,7 @@ interface Props {
 const ACCEPT = "application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document";
 
 /** Drag-and-drop resume upload with real progress, cancel, and friendly validation errors. */
-export function ResumeUploadBox({ onUploaded, label = "Upload resume", compact }: Props) {
+export function ResumeUploadBox({ onUploaded, label = "Upload resume", compact, disabled }: Props) {
   const [fileName, setFileName] = useState("");
   const [pct, setPct] = useState(0);
   const [state, setState] = useState<UploadState | null>(null);

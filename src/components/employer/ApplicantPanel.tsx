@@ -174,10 +174,13 @@ export function ApplicantPanel({ applicants, currentId, onSelect, onClose, onVie
                   </div>
                 </div>
 
-                {/* Right: resume, always open */}
-                <div className="min-w-0">
-                  <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Resume</p>
-                  <ResumeViewer key={current.application_id} path={current.resume_path} name={current.candidate_name} />
+                {/* Right: parsed profile + resume, always open */}
+                <div className="min-w-0 space-y-5">
+                  <ParsedProfile key={`profile-${current.application_id}`} candidateId={current.candidate_id} />
+                  <div>
+                    <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Resume</p>
+                    <ResumeViewer key={current.application_id} path={current.resume_path} name={current.candidate_name} />
+                  </div>
                 </div>
               </div>
             </>
