@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useSuspenseQuery } from "@tanstack/react-query";
-import { Bookmark, CalendarCheck, Send, CheckCircle, Bell } from "lucide-react";
+import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
+import { Bookmark, CalendarCheck, Send, CheckCircle, Bell, MailOpen } from "lucide-react";
+import { myInvitesQuery, newInviteCount } from "@/lib/matching";
 import { StatTile, PageHeader } from "@/components/jobsanytime";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
@@ -18,8 +19,16 @@ export const Route = createFileRoute("/candidate/")({
 function CandidateDashboard() {
   const { session } = Route.useRouteContext();
   const { data: d } = useSuspenseQuery(seekerDashboardQuery(session.userId));
+  const invites = useQuery(myInvitesQuery(session.userId));
+  const newInvites = invites.data ? newInviteCount(invites.data) : 0;
   return <div className="mx-auto max-w-5xl space-y-8">
     <PageHeader title={d.name?.trim() ? `Welcome back, ${d.name.trim()}` : "Welcome back"} />
+    {newInvites > 0 ? (
+      <Link to="/candidate/invites" className="flex items-center gap-3 rounded-xl border border-primary/30 bg-primary/5 p-4 transition-colors hover:bg-primary/10">
+        <MailOpen className="size-5 shrink-0 text-primary" aria-hidden />
+        <p className="text-sm font-medium text-ink">You have {newInvites} invitation{newInvites === 1 ? "" : "s"} to apply</p>
+      </Link>
+    ) : null}
     <section className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
       <StatTile label="Applications" value={d.counts.applications} icon={Send} />
       <StatTile label="Interviews" value={d.counts.interviews} icon={CalendarCheck} />

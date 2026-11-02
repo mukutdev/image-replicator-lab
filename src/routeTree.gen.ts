@@ -50,6 +50,7 @@ import { Route as CandidateIndexRouteImport } from './routes/candidate.index'
 import { Route as CandidateAlertsRouteImport } from './routes/candidate.alerts'
 import { Route as CandidateApplicationsRouteImport } from './routes/candidate.applications'
 import { Route as CandidateContactsRouteImport } from './routes/candidate.contacts'
+import { Route as CandidateInvitesRouteImport } from './routes/candidate.invites'
 import { Route as CandidateMatchesRouteImport } from './routes/candidate.matches'
 import { Route as CandidateMessagesRouteImport } from './routes/candidate.messages'
 import { Route as CandidateProfileRouteImport } from './routes/candidate.profile'
@@ -287,6 +288,11 @@ const CandidateContactsRoute = CandidateContactsRouteImport.update({
   path: '/contacts',
   getParentRoute: () => CandidateRoute,
 } as any)
+const CandidateInvitesRoute = CandidateInvitesRouteImport.update({
+  id: '/invites',
+  path: '/invites',
+  getParentRoute: () => CandidateRoute,
+} as any)
 const CandidateMatchesRoute = CandidateMatchesRouteImport.update({
   id: '/matches',
   path: '/matches',
@@ -485,6 +491,7 @@ export interface FileRoutesByFullPath {
   '/candidate/alerts': typeof CandidateAlertsRoute
   '/candidate/applications': typeof CandidateApplicationsRoute
   '/candidate/contacts': typeof CandidateContactsRoute
+  '/candidate/invites': typeof CandidateInvitesRoute
   '/candidate/matches': typeof CandidateMatchesRoute
   '/candidate/messages': typeof CandidateMessagesRoute
   '/candidate/profile': typeof CandidateProfileRoute
@@ -555,6 +562,7 @@ export interface FileRoutesByTo {
   '/candidate/alerts': typeof CandidateAlertsRoute
   '/candidate/applications': typeof CandidateApplicationsRoute
   '/candidate/contacts': typeof CandidateContactsRoute
+  '/candidate/invites': typeof CandidateInvitesRoute
   '/candidate/matches': typeof CandidateMatchesRoute
   '/candidate/messages': typeof CandidateMessagesRoute
   '/candidate/profile': typeof CandidateProfileRoute
@@ -630,6 +638,7 @@ export interface FileRoutesById {
   '/candidate/alerts': typeof CandidateAlertsRoute
   '/candidate/applications': typeof CandidateApplicationsRoute
   '/candidate/contacts': typeof CandidateContactsRoute
+  '/candidate/invites': typeof CandidateInvitesRoute
   '/candidate/matches': typeof CandidateMatchesRoute
   '/candidate/messages': typeof CandidateMessagesRoute
   '/candidate/profile': typeof CandidateProfileRoute
@@ -706,6 +715,7 @@ export interface FileRouteTypes {
     | '/candidate/alerts'
     | '/candidate/applications'
     | '/candidate/contacts'
+    | '/candidate/invites'
     | '/candidate/matches'
     | '/candidate/messages'
     | '/candidate/profile'
@@ -776,6 +786,7 @@ export interface FileRouteTypes {
     | '/candidate/alerts'
     | '/candidate/applications'
     | '/candidate/contacts'
+    | '/candidate/invites'
     | '/candidate/matches'
     | '/candidate/messages'
     | '/candidate/profile'
@@ -850,6 +861,7 @@ export interface FileRouteTypes {
     | '/candidate/alerts'
     | '/candidate/applications'
     | '/candidate/contacts'
+    | '/candidate/invites'
     | '/candidate/matches'
     | '/candidate/messages'
     | '/candidate/profile'
@@ -1195,6 +1207,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CandidateContactsRouteImport
       parentRoute: typeof CandidateRoute
     }
+    '/candidate/invites': {
+      id: '/candidate/invites'
+      path: '/invites'
+      fullPath: '/candidate/invites'
+      preLoaderRoute: typeof CandidateInvitesRouteImport
+      parentRoute: typeof CandidateRoute
+    }
     '/candidate/matches': {
       id: '/candidate/matches'
       path: '/matches'
@@ -1467,6 +1486,7 @@ interface CandidateRouteChildren {
   CandidateAlertsRoute: typeof CandidateAlertsRoute
   CandidateApplicationsRoute: typeof CandidateApplicationsRoute
   CandidateContactsRoute: typeof CandidateContactsRoute
+  CandidateInvitesRoute: typeof CandidateInvitesRoute
   CandidateMatchesRoute: typeof CandidateMatchesRoute
   CandidateMessagesRoute: typeof CandidateMessagesRoute
   CandidateProfileRoute: typeof CandidateProfileRoute
@@ -1482,6 +1502,7 @@ const CandidateRouteChildren: CandidateRouteChildren = {
   CandidateAlertsRoute: CandidateAlertsRoute,
   CandidateApplicationsRoute: CandidateApplicationsRoute,
   CandidateContactsRoute: CandidateContactsRoute,
+  CandidateInvitesRoute: CandidateInvitesRoute,
   CandidateMatchesRoute: CandidateMatchesRoute,
   CandidateMessagesRoute: CandidateMessagesRoute,
   CandidateProfileRoute: CandidateProfileRoute,

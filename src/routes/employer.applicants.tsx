@@ -11,6 +11,9 @@ import { Input } from "@/components/ui/input";
 import { SectionBoundary } from "@/components/ui/section-boundary";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { listEmployerApplicants } from "@/lib/db/applications";
+import { getJobById } from "@/lib/db/jobs";
+import { jobMatchesQuery } from "@/lib/matching";
+import { SuggestedCandidates } from "@/components/employer/SuggestedCandidates";
 import { friendlyError } from "@/lib/db/errors";
 import type { ApplicationStatus } from "@/lib/db/types";
 import { APPLICATION_STATUS_CLASS, APPLICATION_STATUS_LABEL, APPLICATION_STATUSES } from "@/lib/employer-jobs";
@@ -25,6 +28,7 @@ interface ApplicantsSearch {
   job?: string | undefined;
   q?: string | undefined;
   app?: string | undefined;
+  view?: string | undefined;
 }
 
 export const Route = createFileRoute("/employer/applicants")({
@@ -34,6 +38,7 @@ export const Route = createFileRoute("/employer/applicants")({
     ...(typeof s["job"] === "string" ? { job: s["job"] } : {}),
     ...(typeof s["q"] === "string" ? { q: s["q"] } : {}),
     ...(typeof s["app"] === "string" ? { app: s["app"] } : {}),
+    ...(typeof s["view"] === "string" ? { view: s["view"] } : {}),
   }),
   component: EmployerApplicants,
 });
@@ -45,6 +50,11 @@ function EmployerApplicants() {
   const navigate = useNavigate({ from: Route.fullPath });
   const { session } = Route.useRouteContext();
   const q = useQuery({ queryKey: ["employer", "applicants", session.userId, "all"], queryFn: () => listEmployerApplicants() });
+  const jobId = search.job;
+  const jobQ = useQuery({ queryKey: ["employer", "job", session.userId, jobId], queryFn: () => getJobById(jobId!), enabled: !!jobId });
+  const job = jobQ.data ?? null;
+  const matchesQ = useQuery({ ...jobMatchesQuery(session.userId, jobId!), enabled: !!jobId && job?.status === "active" });
+  const view = search.view === "suggested" && jobId ? "suggested" : "applicants";
 
   const all = q.data ?? [];
   const [viewed, setViewed] = useState<Set<string>>(new Set());
@@ -69,6 +79,40 @@ function EmployerApplicants() {
     <div className="mx-auto max-w-6xl space-y-5">
       <PageHeader title="Applicants" description="Everyone who applied to your jobs, newest first." />
 
+      {jobId ? (
+        <div className="flex flex-wrap gap-2" role="tablist" aria-label="Applicants or suggested candidates">
+          {(["applicants", "suggested"] as const).map((v) => (
+            <Button
+              variant="ghost"
+              key={v}
+              type="button"
+              role="tab"
+              aria-selected={view === v}
+              onClick={() => setSearch({ view: v === "applicants" ? undefined : v, app: undefined })}
+              className={cn(
+                "pill inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm font-medium",
+                view === v ? "border-primary bg-primary/10 text-primary" : "border-border bg-surface text-muted-foreground hover:text-ink",
+              )}
+            >
+              {v === "applicants" ? "Applicants" : "Suggested"}
+              {v === "suggested" ? (
+                matchesQ.data ? <span className="nums rounded-full bg-background px-1.5 text-xs">{matchesQ.data.length}</span> : job?.status === "active" ? <span className="h-3 w-5 animate-pulse rounded bg-muted" /> : null
+              ) : null}
+            </Button>
+          ))}
+        </div>
+      ) : null}
+
+      {view === "suggested" && jobId ? (
+        <SectionBoundary label="suggested candidates">
+          {jobQ.isLoading ? <TableSkeleton rows={3} /> : job ? (
+            <SuggestedCandidates jobId={jobId} userId={session.userId} jobStatus={job.status} postType={job.post_type} />
+          ) : (
+            <div role="alert" className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">This job couldn't be loaded.</div>
+          )}
+        </SectionBoundary>
+      ) : (
+      <>
       {/* Status tabs */}
       <div className="flex flex-wrap gap-2" role="tablist" aria-label="Filter by status">
         {["all", ...APPLICATION_STATUSES].map((s) => (
@@ -168,6 +212,8 @@ function EmployerApplicants() {
       <p className="text-xs text-muted-foreground">
         Looking for one job? Filter from <Link to="/employer/jobs" className="font-medium text-primary hover:underline">Your jobs</Link>.
       </p>
+      </>
+      )}
     </div>
   );
 }

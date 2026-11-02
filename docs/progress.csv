@@ -170,3 +170,5 @@ S-920,Employer,Optional password settings,/employer/settings,Implemented,2026-11
 S-921,Admin,Optional password settings,/admin/settings,Implemented,2026-11-02,Shared password form; settings button; real account checks unverified
 S-922,Candidate,Resume parsing,/candidate/profile,Implemented,2026-11-02,resume-parse on upload and on demand; stale processing handled; signed-in flow unverified
 S-923,Employer,Applicant parsed profile,/employer/applicants,Implemented,2026-11-02,Summary skills experience education shown above resume; signed-in flow unverified
+S-924,Employer,Suggested candidates tab,/employer/applicants?job=…&view=suggested,Implemented,2026-11-02,Live jobs only; match score/reasons; free-post upgrade note; invite dialog
+S-925,Candidate,Invites page,/candidate/invites,Implemented,2026-11-02,my_job_invites list; apply/decline; nav badge and dashboard banner for new invites

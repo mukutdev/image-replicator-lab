@@ -32,3 +32,4 @@
 - Dashboard summaries drive recommendation cards and employer badges; Your Jobs retains one paginated detail read because the dashboard payload lacks editable fields and caps job summaries.
 - Email-code login/signup share verification and input components; signup assigns a requested role only after a database role read and awaits assignment before navigating, so returning users retain their actual role.
 - Account settings reuse one optional-password form for all roles; existing-password changes collect current_password while email reauthentication supplies nonce, keeping recovery pages separate.
+- Employer matching/search/invites live in src/lib/matching.ts over the matching RPCs; cards share MatchCandidateCard and invites share InviteDialog; server error messages are shown as-is and candidate display_name is never enriched client-side.

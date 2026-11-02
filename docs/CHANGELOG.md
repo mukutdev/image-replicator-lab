@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-11-02 — Employer matching, candidate search and invites
+- Employer job view gains a "Suggested candidates" tab (live jobs only) with match scores, reasons and Invite to apply
+- /employer/candidates is real: gated by can_search_candidates, keyword/location/field/experience filters, 20-per-page paging, invite dialog with live-job picker
+- New /candidate/invites page with status chips, employer message quotes, apply/decline actions; nav badge and dashboard banner for new invites
+- Profile privacy text explains exactly what employers see before an application
+- RPC errors shown as-is; no candidate data in URLs; signed-in flows unverified (external Supabase session)
+
 ## 2026-11-02 — Real resume reading
 - Profile page reads the uploaded resume via the resume-parse function, with progress, friendly errors and Try again
 - New editable "Experience & skills" card (summary, skills, titles, experience, education, languages, certifications) saved with the profile

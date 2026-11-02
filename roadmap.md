@@ -1,4 +1,6 @@
 # Navigation performance
+- [x] Employer matching, candidate search and seeker invites on existing RPCs; shared candidate card and invite dialog; 5 tests pass.
+- [ ] Signed-in matching/search/invite readback (incl. free-post cap and locked state): external unmanaged Supabase session unavailable.
 - [x] Email-code sign-in/signup and optional passwords in all three account settings; preserves role redirects and recovery; 22 tests and mocked public flow checked at desktop/375px.
 - [ ] Real email-code delivery, authenticated onboarding and optional-password sign-in readback: external unmanaged Supabase session unavailable.
 - [x] Final job-list pass: card-only reads, hourly-stable filters, shared five-minute counts, delayed serial detail prefetch; real signed-out browsing flow measured 8 API requests.

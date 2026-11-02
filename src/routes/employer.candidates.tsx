@@ -1,10 +1,173 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { ComingSoon } from "@/components/employer/ComingSoon";
-import { EMPLOYER_SOON } from "@/lib/employer-launch";
+import { useEffect, useState } from "react";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { keepPreviousData, useQuery, useSuspenseQuery } from "@tanstack/react-query";
+import { Lock, Search, UsersRound } from "lucide-react";
+import { PageHeader } from "@/components/jobsanytime";
+import { MatchCandidateCard } from "@/components/jobsanytime/MatchCandidateCard";
+import { InviteDialog } from "@/components/employer/InviteDialog";
+import { TableSkeleton } from "@/components/motion/Skeletons";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { candidateSearchQuery, canSearchQuery, SEARCH_PAGE_SIZE, type MatchedCandidate } from "@/lib/matching";
+import { employerDashboardQuery } from "@/lib/db/dashboards";
+import { markets } from "@/mocks/markets";
+import { categories } from "@/config/categories";
 import { pageHead } from "@/lib/seo";
 
-const feature = EMPLOYER_SOON["/employer/candidates"];
 export const Route = createFileRoute("/employer/candidates")({
-  head: () => pageHead(feature.name, feature.description),
-  component: () => <ComingSoon {...feature} />,
+  head: () => pageHead("Find candidates", "Search candidate profiles by skills, field and location."),
+  component: EmployerCandidates,
 });
+
+const EXPERIENCE_OPTIONS = [
+  { value: "any", label: "Any experience", years: undefined },
+  { value: "1", label: "1+ years", years: 1 },
+  { value: "3", label: "3+ years", years: 3 },
+  { value: "5", label: "5+ years", years: 5 },
+  { value: "10", label: "10+ years", years: 10 },
+] as const;
+
+function EmployerCandidates() {
+  const { session } = Route.useRouteContext();
+  const access = useSuspenseQuery(canSearchQuery(session.userId));
+
+  if (!access.data) {
+    return (
+      <div className="mx-auto max-w-2xl py-10 text-center sm:py-16">
+        <Lock className="mx-auto size-8 text-primary" aria-hidden />
+        <h1 className="mt-4 text-2xl font-bold text-ink">Candidate search</h1>
+        <p className="mt-3 text-base text-muted-foreground">Candidate search is included with paid job posts and plans.</p>
+        <Button asChild className="mt-6"><Link to="/employer/jobs/new">Post a job</Link></Button>
+      </div>
+    );
+  }
+
+  return <CandidateSearch userId={session.userId} />;
+}
+
+function CandidateSearch({ userId }: { userId: string }) {
+  const { data: dashboard } = useSuspenseQuery(employerDashboardQuery(userId));
+  const liveJobs = dashboard.jobs.filter((j) => j.status === "active").map((j) => ({ id: j.id, title: j.title }));
+
+  const [q, setQ] = useState("");
+  const [debouncedQ, setDebouncedQ] = useState("");
+  const [market, setMarket] = useState("");
+  const [category, setCategory] = useState("");
+  const [years, setYears] = useState<string>("any");
+  const [page, setPage] = useState(1);
+  const [inviting, setInviting] = useState<MatchedCandidate | null>(null);
+  const [invitedIds, setInvitedIds] = useState<Set<string>>(new Set());
+
+  useEffect(() => {
+    const t = setTimeout(() => setDebouncedQ(q.trim()), 400);
+    return () => clearTimeout(t);
+  }, [q]);
+
+  const minYears = EXPERIENCE_OPTIONS.find((o) => o.value === years)?.years;
+  const filters = {
+    q: debouncedQ || undefined,
+    marketSlug: market || undefined,
+    categorySlug: category || undefined,
+    minYears,
+    offset: (page - 1) * SEARCH_PAGE_SIZE,
+  };
+  const search = useQuery({ ...candidateSearchQuery(userId, filters), placeholderData: keepPreviousData });
+
+  const rows = search.data?.rows ?? [];
+  const total = search.data?.total ?? 0;
+  const pages = Math.max(1, Math.ceil(total / SEARCH_PAGE_SIZE));
+  const resetPage = () => setPage(1);
+
+  return (
+    <div className="mx-auto max-w-5xl space-y-5">
+      <PageHeader title="Find candidates" description="Search job seekers who chose to be found by employers." />
+
+      <form className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto]" onSubmit={(e) => e.preventDefault()} role="search">
+        <div className="relative">
+          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+          <Input
+            value={q}
+            onChange={(e) => { setQ(e.target.value); resetPage(); }}
+            placeholder="Skills, job titles, e.g. bookkeeping, QuickBooks"
+            className="pl-9"
+            aria-label="Search candidates"
+          />
+        </div>
+      </form>
+
+      <div className="grid gap-2 sm:grid-cols-3">
+        <Select value={market || "all"} onValueChange={(v) => { setMarket(v === "all" ? "" : v); resetPage(); }}>
+          <SelectTrigger aria-label="Filter by location"><SelectValue placeholder="All locations" /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All locations</SelectItem>
+            {markets.map((m) => <SelectItem key={m.slug} value={m.slug}>{m.name}</SelectItem>)}
+          </SelectContent>
+        </Select>
+        <Select value={category || "all"} onValueChange={(v) => { setCategory(v === "all" ? "" : v); resetPage(); }}>
+          <SelectTrigger aria-label="Filter by field"><SelectValue placeholder="All fields" /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All fields</SelectItem>
+            {categories.filter((c) => c.active).map((c) => <SelectItem key={c.slug} value={c.slug}>{c.name}</SelectItem>)}
+          </SelectContent>
+        </Select>
+        <Select value={years} onValueChange={(v) => { setYears(v); resetPage(); }}>
+          <SelectTrigger aria-label="Filter by experience"><SelectValue placeholder="Any experience" /></SelectTrigger>
+          <SelectContent>
+            {EXPERIENCE_OPTIONS.map((o) => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}
+          </SelectContent>
+        </Select>
+      </div>
+
+      {search.isLoading ? <TableSkeleton rows={4} /> : search.isError ? (
+        <div role="alert" className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">
+          {search.error instanceof Error ? search.error.message : "Something went wrong. Please try again."}
+          <Button size="sm" variant="outline" className="ml-2" onClick={() => void search.refetch()}>Try again</Button>
+        </div>
+      ) : !rows.length ? (
+        <div className="rounded-xl border border-dashed border-border bg-surface p-8 text-center">
+          <UsersRound className="mx-auto size-8 text-muted-foreground" aria-hidden />
+          <p className="mt-2 font-semibold text-ink">No job seekers match yet.</p>
+          <p className="mt-1 text-sm text-muted-foreground">Try fewer filters.</p>
+        </div>
+      ) : (
+        <>
+          <p className="nums text-sm text-muted-foreground">{total} result{total === 1 ? "" : "s"}</p>
+          <div className="space-y-3">
+            {rows.map((c) => (
+              <MatchCandidateCard
+                key={c.candidate_id}
+                candidate={c}
+                action={
+                  c.applied ? (
+                    <span className="rounded-full bg-match-strong px-2.5 py-0.5 text-xs font-semibold text-match-strong-foreground">Applied</span>
+                  ) : c.invited || invitedIds.has(c.candidate_id) ? (
+                    <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary">Invited ✓</span>
+                  ) : (
+                    <Button size="sm" variant="outline" disabled={!liveJobs.length} onClick={() => setInviting(c)}>Invite to apply</Button>
+                  )
+                }
+              />
+            ))}
+          </div>
+          {!liveJobs.length ? <p className="text-sm text-muted-foreground">You need a live job to send invites. <Link to="/employer/jobs/new" className="font-medium text-primary hover:underline">Post a job</Link></p> : null}
+          {pages > 1 ? (
+            <div className="flex items-center justify-between text-sm">
+              <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage(page - 1)}>Previous</Button>
+              <span className="nums text-muted-foreground">Page {page} of {pages}</span>
+              <Button variant="outline" size="sm" disabled={page >= pages} onClick={() => setPage(page + 1)}>Next</Button>
+            </div>
+          ) : null}
+        </>
+      )}
+
+      <InviteDialog
+        candidate={inviting}
+        jobs={liveJobs}
+        open={!!inviting}
+        onClose={() => setInviting(null)}
+        onInvited={(candidateId) => setInvitedIds((prev) => new Set([...prev, candidateId]))}
+      />
+    </div>
+  );
+}

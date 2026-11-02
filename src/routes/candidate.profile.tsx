@@ -245,7 +245,7 @@ function ProfileForm({ data }: { data: { p: Awaited<ReturnType<typeof getMyProfi
           <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-muted text-ink">{visible ? <Eye className="size-4" /> : <EyeOff className="size-4" />}</span>
           <div className="flex-1">
             <Label htmlFor="visible" className="text-sm font-semibold text-ink">Let employers find my profile</Label>
-            <p className="text-sm text-muted-foreground">{visible ? "Verified employers can see your profile and invite you to apply." : "Only employers you apply to can see your profile."}</p>
+            <p className="text-sm text-muted-foreground">{visible ? "Employers can find you and invite you to apply. They see your first name and last initial, headline, city, skills and work history. Your full name, contact details and resume are shared only when you apply." : "Only employers you apply to can see your profile."}</p>
           </div>
           <Switch id="visible" checked={visible} onCheckedChange={setVisible} />
         </div>

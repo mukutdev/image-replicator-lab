@@ -1,0 +1,89 @@
+import { useState } from "react";
+import { Link } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { UsersRound } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { TableSkeleton } from "@/components/motion/Skeletons";
+import { MatchCandidateCard } from "@/components/jobsanytime/MatchCandidateCard";
+import { InviteDialog } from "@/components/employer/InviteDialog";
+import { jobMatchesQuery, type MatchedCandidate } from "@/lib/matching";
+
+/**
+ * "Suggested candidates" for one employer job. Only live jobs get matches;
+ * free posts are capped at 5 by the server.
+ */
+export function SuggestedCandidates({ jobId, userId, jobStatus, postType }: { jobId: string; userId: string; jobStatus: string; postType: string }) {
+  const [inviting, setInviting] = useState<MatchedCandidate | null>(null);
+  const [invitedIds, setInvitedIds] = useState<Set<string>>(new Set());
+  const q = useQuery({ ...jobMatchesQuery(userId, jobId), enabled: jobStatus === "active" });
+
+  if (jobStatus !== "active") {
+    return (
+      <div className="rounded-xl border border-dashed border-border bg-surface p-8 text-center">
+        <UsersRound className="mx-auto size-8 text-muted-foreground" aria-hidden />
+        <p className="mt-2 font-semibold text-ink">Suggestions appear once your job is live.</p>
+      </div>
+    );
+  }
+
+  if (q.isLoading) return <TableSkeleton rows={3} />;
+  if (q.isError) {
+    return (
+      <div role="alert" className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">
+        {q.error instanceof Error ? q.error.message : "Something went wrong. Please try again."}
+        <Button size="sm" variant="outline" className="ml-2" onClick={() => void q.refetch()}>Try again</Button>
+      </div>
+    );
+  }
+
+  const rows = q.data ?? [];
+  const isInvited = (c: MatchedCandidate) => c.invited || invitedIds.has(c.candidate_id);
+
+  return (
+    <div className="space-y-3">
+      {!rows.length ? (
+        <div className="rounded-xl border border-dashed border-border bg-surface p-8 text-center">
+          <UsersRound className="mx-auto size-8 text-muted-foreground" aria-hidden />
+          <p className="mt-2 font-semibold text-ink">No strong matches yet.</p>
+          <p className="mt-1 text-sm text-muted-foreground">We'll keep looking as new job seekers join.</p>
+        </div>
+      ) : (
+        rows.map((c) => (
+          <MatchCandidateCard
+            key={c.candidate_id}
+            candidate={c}
+            showScore
+            action={
+              c.applied ? (
+                <>
+                  <span className="rounded-full bg-match-strong px-2.5 py-0.5 text-xs font-semibold text-match-strong-foreground">Applied</span>
+                  <Button asChild variant="link" size="sm" className="px-0">
+                    <Link to="/employer/applicants" search={{ job: jobId }}>View applicant</Link>
+                  </Button>
+                </>
+              ) : isInvited(c) ? (
+                <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary">Invited ✓</span>
+              ) : (
+                <Button size="sm" variant="outline" onClick={() => setInviting(c)}>Invite to apply</Button>
+              )
+            }
+          />
+        ))
+      )}
+
+      {postType === "free" && rows.length === 5 ? (
+        <p className="rounded-lg border border-border bg-background p-3 text-sm text-muted-foreground">
+          Upgrade this post to Standard or Featured to see more matches.
+        </p>
+      ) : null}
+
+      <InviteDialog
+        candidate={inviting}
+        jobId={jobId}
+        open={!!inviting}
+        onClose={() => setInviting(null)}
+        onInvited={(candidateId) => setInvitedIds((prev) => new Set([...prev, candidateId]))}
+      />
+    </div>
+  );
+}

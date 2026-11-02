@@ -9,12 +9,13 @@ describe("demo-safe employer launch", () => {
     expect(newApplicantCount([{ status: "applied" }, { status: "reviewed" }, { status: "hired" }, { status: "applied" }])).toBe(2);
     expect(newApplicantCount([])).toBe(0);
   });
-  it.each(["matches", "candidates", "messages", "recruit", "clients"])("%s is unavailable at launch", (feature) => {
+  it.each(["matches", "messages", "recruit", "clients"])("%s is unavailable at launch", (feature) => {
     expect(employerSoon(`/employer/${feature}`)).toBeDefined();
   });
-  it("keeps real job, applicant and billing pages available", () => {
+  it("keeps real job, applicant, candidate-search and billing pages available", () => {
     expect(employerSoon("/employer/jobs")).toBeUndefined();
     expect(employerSoon("/employer/applicants")).toBeUndefined();
+    expect(employerSoon("/employer/candidates")).toBeUndefined();
     expect(employerSoon("/employer/billing")).toBeUndefined();
   });
 });

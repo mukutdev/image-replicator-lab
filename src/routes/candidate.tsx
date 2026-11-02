@@ -1,10 +1,12 @@
 import { Building } from "lucide-react";
 import { createFileRoute, Outlet } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
 import {
   Bell,
   Bookmark,
   FileText,
   LayoutDashboard,
+  MailOpen,
   MessageCircle,
   MessageSquare,
   ScrollText,
@@ -15,10 +17,12 @@ import { OnboardingModal } from "@/components/jobsanytime/OnboardingModal";
 import { PausedNotice, useSignOut } from "@/components/layout/AccountChrome";
 import { requireRole } from "@/lib/auth";
 import { DashboardLayout, type DashboardNavItem } from "@/components/layout/DashboardLayout";
+import { myInvitesQuery, newInviteCount } from "@/lib/matching";
 
 const navItems: DashboardNavItem[] = [
   { to: "/candidate", label: "Dashboard", icon: LayoutDashboard },
   { to: "/candidate/matches", label: "Jobs for you", icon: Sparkles },
+  { to: "/candidate/invites", label: "Invites", icon: MailOpen },
   { to: "/candidate/applications", label: "Applications", icon: FileText },
   { to: "/candidate/saved", label: "Saved jobs", icon: Bookmark },
   { to: "/candidate/resume", label: "Resume", icon: ScrollText },
@@ -37,8 +41,11 @@ export const Route = createFileRoute("/candidate")({
 function CandidateShell() {
   const { session } = Route.useRouteContext();
   const { signOut, signingOut } = useSignOut();
+  const invites = useQuery(myInvitesQuery(session.userId));
+  const newInvites = invites.data ? newInviteCount(invites.data) : undefined;
+  const items = navItems.map((n) => (n.to === "/candidate/invites" && newInvites ? { ...n, badge: newInvites } : n));
   return (
-    <DashboardLayout title="Candidate workspace" navItems={navItems} userName={session.fullName || session.email}
+    <DashboardLayout title="Candidate workspace" navItems={items} userName={session.fullName || session.email}
       userRole="Candidate" settingsTo="/candidate/settings" onSignOut={signOut} signingOut={signingOut} notice={session.suspended ? <PausedNotice /> : null}>
       <Outlet />
     </DashboardLayout>
