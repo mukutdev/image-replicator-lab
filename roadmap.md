@@ -1,4 +1,6 @@
 # Navigation performance
+- [x] Audit fixes: applicant/viewed counts; public sorting/alerts; salary checks; billing receipts/resumes; greeting/copy; 164 tests and public browser checks.
+- [ ] Signed-in audit readback (applicants/status, salary form and billing/resume): external unmanaged Supabase session unavailable.
 - [x] Inventory visible sample sources; replace account fixtures with dashboard RPCs/saves and Soon states; real public counts.
 - [x] Cleanup tests/public flows and inventory/tracking; 152 tests passed, public 375px views and signed-out Save verified.
 - [ ] Authenticated dashboard/save/upload readback checks: external unmanaged Supabase session unavailable.

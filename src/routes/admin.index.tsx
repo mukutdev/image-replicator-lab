@@ -99,7 +99,7 @@ function Overview() {
   });
   const refresh = () => qc.invalidateQueries({ queryKey: ["admin"] });
   const d = q.data;
-  const first = (session.data?.fullName ?? "").trim().split(/\s+/)[0] || "there";
+  const first = (session.data?.fullName ?? "").trim().split(/\s+/)[0];
   const today = new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" });
 
   const approve = async (id: string, title: string) => {
@@ -114,7 +114,7 @@ function Overview() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-ink">{greeting()}, {first}</h1>
+          <h1 className="text-2xl font-bold text-ink">{first ? `${greeting()}, ${first}` : "Welcome back"}</h1>
           <p className="text-sm text-muted-foreground">{today}</p>
         </div>
         {d && d.totals.sample_jobs > 0 && (

@@ -77,6 +77,7 @@ interface FilterPanelProps {
   facets?: FilterFacets | undefined;
   value: JobFilters;
   onChange: (next: JobFilters) => void;
+  onClear?: () => void;
   resultCount?: number;
   className?: string;
 }
@@ -195,8 +196,8 @@ function FilterBody({ value, onChange, facets }: Pick<FilterPanelProps, "value" 
   );
 }
 
-export function FilterPanel({ value, onChange, resultCount, className, facets }: FilterPanelProps) {
-  const clear = () => onChange(emptyFilters);
+export function FilterPanel({ value, onChange, onClear, resultCount, className, facets }: FilterPanelProps) {
+  const clear = () => onClear ? onClear() : onChange(emptyFilters);
 
   return (
     <>

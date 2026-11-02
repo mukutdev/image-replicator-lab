@@ -46,6 +46,17 @@ export function realJobsFirst(a: { is_demo?: boolean | null }, b: { is_demo?: bo
   return Number(a.is_demo === true) - Number(b.is_demo === true);
 }
 
-export function homeJobOrder(a: { is_demo: boolean; post_type: string }, b: { is_demo: boolean; post_type: string }) {
-  return realJobsFirst(a, b) || Number(b.post_type === "featured") - Number(a.post_type === "featured");
+export type PublicSort = "newest" | "featured" | "pay";
+type OrderedJob = { is_demo?: boolean | null; post_type: string; published_at?: string | null; created_at?: string | null };
+export function newestJobOrder(a: OrderedJob, b: OrderedJob) {
+  return Date.parse(b.published_at ?? b.created_at ?? "1970-01-01") - Date.parse(a.published_at ?? a.created_at ?? "1970-01-01");
+}
+export function homeJobOrder(a: OrderedJob, b: OrderedJob) {
+  return realJobsFirst(a, b) || Number(b.post_type === "featured") - Number(a.post_type === "featured") || newestJobOrder(a, b);
+}
+/** Compare disclosed pay on an annual-equivalent basis; hidden/missing last. */
+export function annualPay(j: SalaryJob): number {
+  if (!salaryVisible(j)) return -1;
+  const factors = { hour: 2080, day: 260, week: 52, month: 12, year: 1 };
+  return (j.salary_max ?? j.salary_min ?? 0) * factors[j.salary_period ?? "year"];
 }

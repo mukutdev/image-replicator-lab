@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-11-02 — Audit fixes
+- Applicant viewing no longer changes status; Viewed dot and job-filtered tab counts.
+- Featured-first public lists, keyword clearing and three search sorts.
+- Alert links open account alerts or focus the public email alert box.
+- Inline free salary checks, printable billing receipts and click-only 60-second resume links.
+- Removed stale paid notice; corrected greeting, spacing and singular counts; no database changes.
+
 ## 2026-11-02 — Real-data-only cleanup
 - Seeker and employer dashboards use existing RPCs; real save/unsave hearts and own saved-job lists.
 - Mock matches, messages, WhatsApp verification and interviews replaced by recommendations or Soon states.

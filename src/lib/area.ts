@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { jobMarket, markets, type Market } from "@/mocks/markets";
 import { NEARBY_RADIUS_MILES } from "@/lib/home-config";
 import type { Job } from "@/mocks";
-import { realJobsFirst } from "@/lib/public-jobs";
+import { homeJobOrder } from "@/lib/public-jobs";
 
 const KEY = "ja_area";
 
@@ -40,12 +40,12 @@ export function useArea() {
 }
 
 /** Database jobs in or near the area (already sorted); tops up with nationwide ones when fewer than 3. */
-export function dbJobsNear<T extends { market_slug: string | null; is_demo?: boolean | null }>(list: T[], area: Market | undefined, max: number, radius = NEARBY_RADIUS_MILES) {
-  list = [...list].sort(realJobsFirst);
+export function dbJobsNear<T extends { market_slug: string | null; is_demo?: boolean | null; post_type: string; published_at?: string | null }>(list: T[], area: Market | undefined, max: number, radius = NEARBY_RADIUS_MILES) {
+  list = [...list].sort(homeJobOrder);
   if (!area) return list.slice(0, max).map((job) => ({ job, nationwide: false }));
   const isNear = (j: T) => { const m = markets.find((x) => x.slug === j.market_slug); return !!m && milesBetween(area, m) <= radius; };
   const near = list.filter(isNear);
   const out = near.map((job) => ({ job, nationwide: false }));
   if (out.length < 3) for (const job of list) if (!isNear(job) && out.length < 3) out.push({ job, nationwide: true });
-  return out.sort((a, b) => realJobsFirst(a.job, b.job)).slice(0, max);
+  return out.sort((a, b) => homeJobOrder(a.job, b.job)).slice(0, max);
 }

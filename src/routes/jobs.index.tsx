@@ -17,10 +17,11 @@ import { cn } from "@/lib/utils";
 import { useQuery, keepPreviousData } from "@tanstack/react-query";
 import { listLiveFacets, listPublicJobs } from "@/lib/db/jobs";
 import { friendlyError } from "@/lib/db/errors";
-import { toDbArrangement } from "@/lib/public-jobs";
+import { toDbArrangement, type PublicSort } from "@/lib/public-jobs";
 import { PublicJobCard } from "@/components/jobsanytime/PublicJobCard";
 import { JobAlertBox } from "@/components/jobsanytime/JobAlertBox";
 import { JobCardSkeleton } from "@/components/motion/Skeletons";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 export const Route = createFileRoute("/jobs/")({
   head: () => ({
@@ -37,7 +38,8 @@ export const Route = createFileRoute("/jobs/")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  validateSearch: (s: { category?: unknown; sub?: unknown; type?: unknown; mode?: unknown; loc?: unknown; market?: unknown; miles?: unknown }): JobsSearch => ({
+  validateSearch: (s: { category?: unknown; sub?: unknown; type?: unknown; mode?: unknown; loc?: unknown; market?: unknown; miles?: unknown; alert?: unknown }): JobsSearch => ({
+    alert: s.alert === true || s.alert === "true" ? true : undefined,
     category: typeof s.category === "string" ? s.category : undefined,
     sub: typeof s.sub === "string" ? s.sub : undefined,
     type: typeof s.type === "string" ? s.type : undefined,
@@ -51,7 +53,7 @@ export const Route = createFileRoute("/jobs/")({
 
 /** Filters live in the URL, e.g. /jobs?category=retail-showroom-sales&sub=showroom-sales.
  *  `market` is the alias used by the daily email's "See all matching jobs" button. */
-export interface JobsSearch { category?: string | undefined; sub?: string | undefined; type?: string | undefined; mode?: string | undefined; loc?: string | undefined; market?: string | undefined; miles?: number | undefined }
+export interface JobsSearch { alert?: boolean | undefined; category?: string | undefined; sub?: string | undefined; type?: string | undefined; mode?: string | undefined; loc?: string | undefined; market?: string | undefined; miles?: number | undefined }
 const list = (v?: string) => (v ? v.split(",").filter(Boolean) : []);
 const fromSearch = (s: JobsSearch): JobFilters => ({
   ...emptyFilters, category: s.category ?? "", subs: list(s.sub), jobTypes: list(s.type), workModes: list(s.mode),
@@ -87,6 +89,8 @@ function JobsPage() {
   useEffect(() => { setFiltersState(fromSearch(search)); }, [search.category, search.sub, search.market]); // eslint-disable-line react-hooks/exhaustive-deps
   const [page, setPage] = useState(1);
   const [alertOpen, setAlertOpen] = useState(false);
+  const [sort, setSort] = useState<PublicSort>("featured");
+  useEffect(() => { if (search.alert) setAlertOpen(true); }, [search.alert]);
   const [area] = useArea();
   // Start with the visitor's remembered area from the home page.
   useEffect(() => {
@@ -96,7 +100,7 @@ function JobsPage() {
   const dbFilters = {
     q: query.q || undefined, category: filters.category || undefined, subcategories: filters.subs,
     markets: marketSlugs(filters), employmentTypes: filters.jobTypes, workArrangements: filters.workModes.map(toDbArrangement),
-    postedWithinDays: filters.posted !== "any" ? Number(filters.posted) : undefined, page, pageSize: DB_PAGE,
+    sort, postedWithinDays: filters.posted !== "any" ? Number(filters.posted) : undefined, page, pageSize: DB_PAGE,
   };
   const results = useQuery({ queryKey: ["public-jobs", dbFilters], queryFn: () => listPublicJobs(dbFilters), placeholderData: keepPreviousData });
   const facets = useQuery({ queryKey: ["public-facets"], queryFn: listLiveFacets, staleTime: 60_000 });
@@ -170,6 +174,7 @@ function JobsPage() {
           className="h-fit lg:sticky lg:top-24"
           value={filters}
           onChange={updateFilters}
+          onClear={resetAll}
           resultCount={total}
           facets={facets.data ?? { categories: {}, subs: {}, markets: {} }}
         />
@@ -178,14 +183,18 @@ function JobsPage() {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="text-sm text-muted-foreground">
               <span className="nums font-semibold text-ink">{total}</span>{" "}
-              {total === 1 ? "job" : "jobs"} found · newest first
+              {total === 1 ? "job" : "jobs"} found
             </p>
+            <Select value={sort} onValueChange={(v) => { setSort(v as PublicSort); setPage(1); }}>
+              <SelectTrigger className="h-11 w-44" aria-label="Sort jobs"><SelectValue /></SelectTrigger>
+              <SelectContent><SelectItem value="newest">Newest</SelectItem><SelectItem value="featured">Featured first</SelectItem><SelectItem value="pay">Highest pay</SelectItem></SelectContent>
+            </Select>
             <Button type="button" variant="outline" size="sm" className="h-11" onClick={() => setAlertOpen(true)}>
               <Mail className="size-4" aria-hidden /> Get these jobs by email
             </Button>
           </div>
 
-          <Dialog open={alertOpen} onOpenChange={setAlertOpen}>
+          <Dialog open={alertOpen} onOpenChange={(open) => { setAlertOpen(open); if (!open && search.alert) void navigate({ search: { ...search, alert: undefined }, replace: true }); }}>
             <DialogContent className="max-w-md">
               <DialogHeader>
                 <DialogTitle>Get these jobs by email</DialogTitle>

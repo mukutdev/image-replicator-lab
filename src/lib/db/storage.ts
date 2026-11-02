@@ -72,7 +72,9 @@ export async function uploadResume(file: File, onProgress?: ProgressFn, signal?:
 /** 60-second link; request a fresh one on every "Open resume" click. */
 export const RESUME_LINK_SECONDS = 60;
 export async function resumeSignedUrl(path: string): Promise<string> {
-  return unwrap(await supabase.storage.from("resumes").createSignedUrl(path, RESUME_LINK_SECONDS))!.signedUrl;
+  const result = unwrap(await supabase.storage.from("resumes").createSignedUrl(path, RESUME_LINK_SECONDS));
+  if (!result?.signedUrl) throw new DbFriendlyError("Couldn't open the resume. Please try again.");
+  return result.signedUrl;
 }
 
 /** Uploads to public `logos` at `${companyId}/${file}` and returns the public URL for companies.logo_url. */

@@ -20,6 +20,8 @@ import {
 import { popularCategories } from "@/config/categories";
 import { PublicLayout } from "@/components/layout/PublicLayout";
 import { Button } from "@/components/ui/button";
+import { alertDestination, jobCount } from "@/lib/audit-behavior";
+import { useSessionInfo } from "@/lib/auth";
 import heroHomeUrl from "@/assets/hero-home-clean.png";
 
 export const Route = createFileRoute("/")({
@@ -50,6 +52,7 @@ const popular = ["Sales", "Office Admin", "Driver", "Bookkeeper", "Warehouse", "
 
 
 function Home() {
+  const { data: session } = useSessionInfo();
   const [area, setArea] = useArea();
   const facets = useQuery({ queryKey: ["public-facets"], queryFn: listLiveFacets });
   const homeJobs = useQuery({ queryKey: ["home-jobs"], queryFn: () => listHomeJobs(), staleTime: 60_000 });
@@ -66,7 +69,7 @@ function Home() {
               SERVING JEWISH COMMUNITIES ACROSS AMERICA, AND GROWING
             </span>
             <h1 className="mt-6 text-[2.25rem] font-bold leading-[1.1] text-ink sm:text-5xl lg:text-[3.5rem]">
-              Hiring Just Got <span className="text-gradient">Easier.</span>
+              Hiring Just Got{" "}<span className="text-gradient">Easier.</span>
             </h1>
             <p className="mt-6 max-w-xl text-base text-muted-foreground sm:text-lg">
               Find local jobs and hire across Jewish communities. Get new jobs by email.
@@ -192,7 +195,7 @@ function Home() {
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm font-semibold text-ink">{c.name}</span>
-                  <span className="nums block text-xs text-muted-foreground">{facets.data ? facets.data.categories[c.slug] ?? 0 : "—"} jobs</span>
+                  <span className="nums block text-xs text-muted-foreground">{jobCount(facets.data ? facets.data.categories[c.slug] ?? 0 : undefined)}</span>
                 </span>
               </Link>
             ))}
@@ -212,7 +215,7 @@ function Home() {
               <Link key={p.slug} to="/jobs/location/$slug" params={{ slug: p.slug }} className="flex items-center gap-1.5 rounded-full border border-border bg-background px-3 py-1.5 text-sm transition-colors hover:border-primary hover:bg-surface">
                 <MapPin className="size-4 shrink-0 text-primary" aria-hidden />
                 <span className="min-w-0 flex-1 truncate font-semibold text-ink">{p.label}</span>
-                <span className="nums text-xs text-muted-foreground">{facets.data ? facets.data.markets[p.slug] ?? 0 : "—"} jobs</span>
+                <span className="nums text-xs text-muted-foreground">{jobCount(facets.data ? facets.data.markets[p.slug] ?? 0 : undefined)}</span>
               </Link>
             ))}
           </div>
@@ -222,7 +225,7 @@ function Home() {
         </div>
       </section>
 
-      <section className="bg-hero px-4 py-8 sm:px-6 md:py-16"><div className="mx-auto max-w-6xl"><h2 className="text-2xl font-bold text-ink">Job alerts by email</h2><p className="mt-3 text-muted-foreground">Get new jobs in your preferred category and community. WhatsApp alerts coming soon.</p><Button asChild variant="outline" className="mt-5"><Link to="/candidate/alerts">Manage email alerts</Link></Button></div></section>
+      <section className="bg-hero px-4 py-8 sm:px-6 md:py-16"><div className="mx-auto max-w-6xl"><h2 className="text-2xl font-bold text-ink">Job alerts by email</h2><p className="mt-3 text-muted-foreground">Get new jobs in your preferred category and community. WhatsApp alerts coming soon.</p><Button asChild variant="outline" className="mt-5"><Link {...alertDestination(session?.roles)}>Manage email alerts</Link></Button></div></section>
 
       {/* Employer CTA */}
       <section className="px-4 py-8 sm:px-6 md:py-28">
@@ -233,7 +236,7 @@ function Home() {
             <div>
               <SectionTag dark>For employers</SectionTag>
               <h2 className="mt-4 text-[2rem] font-bold leading-tight text-ink-foreground sm:text-5xl">
-                We find candidates <span className="text-gradient">for you.</span>
+                We find candidates{" "}<span className="text-gradient">for you.</span>
               </h2>
               <p className="mt-4 max-w-md text-ink-foreground/65">
                 Post a job and review real applications in one place. AI candidate shortlists are coming soon.

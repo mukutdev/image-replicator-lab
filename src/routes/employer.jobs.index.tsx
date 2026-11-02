@@ -12,7 +12,6 @@ import { TableSkeleton } from "@/components/motion/Skeletons";
 import { cn } from "@/lib/utils";
 import { pageHead } from "@/lib/seo";
 import { fmtDate } from "@/config/plans";
-import { AccountSummary } from "@/components/employer/AccountSummary";
 import { SectionBoundary } from "@/components/ui/section-boundary";
 import { EditJobDialog } from "@/components/employer/EditJobDialog";
 import { WhatsAppIcon } from "@/components/jobsanytime/WhatsAppIcon";
@@ -231,7 +230,6 @@ function EmployerJobs() {
         description={tabCounts.data ? `${tabCounts.data.Live} live or paused · ${Object.values(tabCounts.data).reduce((a, b) => a + b, 0)} total` : "Loading your jobs…"}
         action={<Button asChild variant="outline"><Link to="/employer/jobs/new"><Plus className="size-4" />New job</Link></Button>}
       />
-      <AccountSummary compact />
       <Tabs value={tab} onValueChange={(v) => { if (JOB_TABS.includes(v as JobTab)) { setTab(v as JobTab); setPage(1); } }}><TabsList className="flex h-auto w-full flex-wrap justify-start gap-1">{JOB_TABS.map((t) => <TabsTrigger key={t} value={t}>{t} <span className="nums ml-1 text-xs">{tabCounts.data?.[t] ?? "—"}</span></TabsTrigger>)}</TabsList></Tabs>
 
       {q.isLoading ? <TableSkeleton rows={4} /> : q.isError ? (

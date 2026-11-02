@@ -26,6 +26,8 @@ import { DbFriendlyError, friendlyError } from "@/lib/db/errors";
 import type { PostType } from "@/lib/db/types";
 import { ARRANGEMENT, composeDescription, EMPLOYMENT, locationFields, PAID_DRAFT, SUBMITTED_FOR_REVIEW, validateJobForm, type JobFormErrors } from "@/lib/employer-jobs";
 import { formatSalary } from "@/lib/public-jobs";
+import { validateSalary } from "@/lib/employer-jobs";
+import { postTypeFor } from "@/lib/employer-launch";
 import { LocationField } from "@/components/employer/LocationField";
 import { AI_GENERIC_ERROR, AiWriterMessage, generateJobPost, toFormFields, validPair, warmUpJobWriter, type SalaryPeriod } from "@/lib/ai-job-writer";
 import { AiProgress, AI_GENERATE_STEPS } from "@/components/jobsanytime/AiProgress";
@@ -77,13 +79,17 @@ function NewJob() {
   });
   const qc = useQueryClient();
   const [errs, setErrs] = useState<JobFormErrors>({});
+  const [salaryTouched, setSalaryTouched] = useState(false);
+  const selectedType = postTypeFor(checkout.method);
+  const salaryErrors = salaryTouched ? validateSalary(d.min, d.max, selectedType) : {};
   const [freeBlocked, setFreeBlocked] = useState(false);
   const warmed = useRef(false);
   useEffect(() => { if (warmed.current) return; warmed.current = true; warmUpJobWriter(); }, []);
   useEffect(() => { if (step === 3) void hasOpenFreePost(company.id).then(setFreeBlocked).catch(() => {}); }, [step, company.id]);
   const form = () => ({ title: d.title, description: d.description, category: cat?.category ?? "", employment: d.job_type, location: d.location, min: d.min, max: d.max });
   const toPreview = () => {
-    const e = validateJobForm(form());
+    setSalaryTouched(true);
+    const e = validateJobForm(form(), selectedType);
     if (cat?.category === OTHER_SLUG && !otherDesc.trim()) e.category = "Describe the job type";
     setErrs(e);
     if (Object.keys(e).length) { toast.error(Object.values(e)[0] ?? "Check the job details."); return; }
@@ -271,8 +277,9 @@ function NewJob() {
             ) : null}
             <div><LocationField value={d.location} onChange={set("location")} />{errs.location ? <Err>{errs.location}</Err> : null}</div>
             <Field label="Salary period"><Select value={period} onValueChange={(v) => setPeriod(v as SalaryPeriod)}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{(["hour", "day", "week", "month", "year"] as const).map((p) => <SelectItem key={p} value={p}>Per {p}</SelectItem>)}</SelectContent></Select></Field>
-            <Field label="Salary min ($)"><Input inputMode="numeric" className="nums" value={d.min} onChange={(e) => set("min")(e.target.value.replace(/\D/g, ""))} /></Field>
-            <Field label="Salary max ($)"><Input inputMode="numeric" className="nums" value={d.max} onChange={(e) => set("max")(e.target.value.replace(/\D/g, ""))} />{errs.max ? <Err>{errs.max}</Err> : null}</Field>
+            <Field label="Salary min ($)"><Input aria-label="Salary minimum" aria-invalid={!!salaryErrors.min} inputMode="numeric" className="nums" value={d.min} onBlur={() => setSalaryTouched(true)} onChange={(e) => set("min")(e.target.value.replace(/\D/g, ""))} />{salaryErrors.min ? <Err>{salaryErrors.min}</Err> : null}</Field>
+            <Field label="Salary max ($)"><Input aria-label="Salary maximum" aria-invalid={!!salaryErrors.max} inputMode="numeric" className="nums" value={d.max} onBlur={() => setSalaryTouched(true)} onChange={(e) => set("max")(e.target.value.replace(/\D/g, ""))} />{salaryErrors.max ? <Err>{salaryErrors.max}</Err> : null}</Field>
+            {salaryErrors.salary ? <p className="text-xs text-destructive sm:col-span-2" role="alert">{salaryErrors.salary}</p> : null}
             <Field label="Employment type"><Pick value={d.job_type} options={["Full-time", "Part-time", "Temporary", "Contract", "Internship"]} onChange={set("job_type")} /></Field>
             <Field label="Work arrangement"><Pick value={d.work_mode} options={["On-site", "Hybrid", "Remote"]} onChange={set("work_mode")} /></Field>
           </div>

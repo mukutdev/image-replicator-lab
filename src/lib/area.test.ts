@@ -9,8 +9,8 @@ const m = (slug: string) => markets.find((x) => x.slug === slug);
 describe("featured jobs near an area", () => {
   it("puts real nationwide top-ups before nearby sample jobs without removing the location filter", () => {
     const list = [
-      { id: "sample", market_slug: "lakewood", is_demo: true },
-      { id: "real", market_slug: "seattle-wa", is_demo: false },
+      { id: "sample", market_slug: "lakewood", is_demo: true, post_type: "free" },
+      { id: "real", market_slug: "seattle-wa", is_demo: false, post_type: "free" },
     ];
     expect(dbJobsNear(list, m("lakewood"), 6).map(x => x.job.id)).toEqual(["real", "sample"]);
   });

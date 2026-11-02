@@ -17,6 +17,8 @@ import { APPLICATION_STATUS_CLASS, APPLICATION_STATUS_LABEL, APPLICATION_STATUSE
 import { pageHead } from "@/lib/seo";
 import { TimeAgo } from "@/components/ui/time-ago";
 import { cn } from "@/lib/utils";
+import { useCallback, useState } from "react";
+import { applicantCounts } from "@/lib/audit-behavior";
 
 interface ApplicantsSearch {
   status?: string | undefined;
@@ -44,6 +46,8 @@ function EmployerApplicants() {
   const q = useQuery({ queryKey: ["employer", "applicants", "all"], queryFn: () => listEmployerApplicants() });
 
   const all = q.data ?? [];
+  const [viewed, setViewed] = useState<Set<string>>(new Set());
+  const markViewed = useCallback((id: string) => setViewed(prev => prev.has(id) ? prev : new Set([...prev, id])), []);
   const tab = search.status && search.status in APPLICATION_STATUS_LABEL ? (search.status as ApplicationStatus) : "all";
   const jobs = [...new Map(all.map((a) => [a.job_id, a.job_title])).entries()];
   const needle = (search.q ?? "").trim().toLowerCase();
@@ -55,7 +59,8 @@ function EmployerApplicants() {
     return true;
   });
 
-  const countFor = (s: string) => (s === "all" ? all.length : all.filter((a) => a.status === s).length);
+  const counts = applicantCounts(all, search.job);
+  const countFor = (s: string) => counts[s] ?? 0;
   const setSearch = (patch: Partial<ApplicantsSearch>) =>
     void navigate({ search: (prev: ApplicantsSearch) => ({ ...prev, ...patch }), replace: true });
 
@@ -66,7 +71,8 @@ function EmployerApplicants() {
       {/* Status tabs */}
       <div className="flex flex-wrap gap-2" role="tablist" aria-label="Filter by status">
         {["all", ...APPLICATION_STATUSES].map((s) => (
-          <button
+          <Button
+            variant="ghost"
             key={s}
             type="button"
             role="tab"
@@ -79,7 +85,7 @@ function EmployerApplicants() {
           >
             {TAB_LABEL[s]}
             <span className="nums rounded-full bg-background px-1.5 text-xs">{countFor(s)}</span>
-          </button>
+          </Button>
         ))}
       </div>
 
@@ -119,10 +125,11 @@ function EmployerApplicants() {
           <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-surface">
             {filtered.map((a) => (
               <li key={a.application_id}>
-                <button
+                <Button
+                  variant="ghost"
                   type="button"
                   onClick={() => setSearch({ app: a.application_id })}
-                  className="grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-background sm:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_auto_auto] sm:px-5"
+                  className="grid h-auto min-h-16 w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-3 whitespace-normal rounded-none px-4 py-3 text-left transition-colors hover:bg-background sm:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_auto_auto] sm:px-5"
                 >
                   <span className="flex min-w-0 items-center gap-3">
                     <Avatar className="size-10 shrink-0"><AvatarFallback className="bg-ink text-xs font-semibold text-ink-foreground">{initialsOf(a.candidate_name)}</AvatarFallback></Avatar>
@@ -138,9 +145,9 @@ function EmployerApplicants() {
                   <TimeAgo iso={a.applied_at} className="nums hidden whitespace-nowrap text-xs text-muted-foreground sm:block" />
                   <span className="flex items-center gap-2">
                     <span className={cn("whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold", APPLICATION_STATUS_CLASS[a.status])}>{APPLICATION_STATUS_LABEL[a.status]}</span>
-                    <span className="hidden text-sm font-medium text-primary sm:inline">View</span>
+                    {viewed.has(a.application_id) ? <span className="flex items-center gap-1 text-xs text-muted-foreground"><span className="size-1.5 rounded-full bg-primary" />Viewed</span> : <span className="hidden text-sm font-medium text-primary sm:inline">View</span>}
                   </span>
-                </button>
+                </Button>
               </li>
             ))}
           </ul>
@@ -153,6 +160,7 @@ function EmployerApplicants() {
           currentId={search.app ?? null}
           onSelect={(id) => setSearch({ app: id })}
           onClose={() => setSearch({ app: undefined })}
+          onViewed={markViewed}
         />
       </SectionBoundary>
 
