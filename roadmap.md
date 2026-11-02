@@ -1,5 +1,5 @@
 # Navigation performance
-- [ ] Final job-list pass: card-only reads, hourly-stable filters, shared five-minute counts, delayed serial detail prefetch and measured browsing flow.
+- [x] Final job-list pass: card-only reads, hourly-stable filters, shared five-minute counts, delayed serial detail prefetch; real signed-out browsing flow measured 8 API requests.
 - [x] Hook-order recovery: named job component and root refresh remount; zero hook lint violations; 11 tests and public navigation pass.
 - [x] Performance pass: central session/provider; shared RPC reads; scoped query keys/loading; public before/after measurements and 170 tests; report in docs/performance-pass.md.
 - [ ] Authenticated performance request traces and repeat timings: external unmanaged Supabase session unavailable; report labels estimates and budget exceptions.
