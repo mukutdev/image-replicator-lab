@@ -7,6 +7,7 @@ import { ARRANGEMENT_LABEL, EMPLOYMENT_LABEL, formatSalary, postedAgo } from "@/
 import { SampleTag } from "./SampleTag";
 import { ShareMenu } from "./ShareMenu";
 import { motion } from "framer-motion";
+import { SaveJobButton } from "./SaveJobButton";
 import { useCardMotion } from "@/components/motion/Framer";
 
 export function DbCompanyLogo({ name, url, size = "xs", className }: { name: string; url: string | null | undefined; size?: "xs" | "md" | "lg" | "xl"; className?: string }) {
@@ -42,6 +43,7 @@ export function PublicJobCard({ job, className, note, index = 0 }: { job: Public
           </h3>
           {job.is_demo ? <SampleTag /> : null}
           {job.post_type === "featured" ? <FeaturedBadge /> : null}
+          {!job.is_demo ? <SaveJobButton jobId={job.id} title={job.title} /> : null}
           <ShareMenu share={share}>
             <button
               type="button"

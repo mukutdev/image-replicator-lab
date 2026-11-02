@@ -37,12 +37,7 @@ export function updateSubcategory(catId: string, subId: string, patch: { name?: 
 
 /** Descriptions employers typed when they picked "Other". */
 export interface OtherDescription { id: string; text: string; count: number; promoted?: string }
-export const otherDescriptions: OtherDescription[] = [
-  { id: "o1", text: "Sukkah builder", count: 6 },
-  { id: "o2", text: "Sheitel macher", count: 4 },
-  { id: "o3", text: "Eruv inspector", count: 3 },
-  { id: "o4", text: "Simcha photographer assistant", count: 2 },
-];
+export const otherDescriptions: OtherDescription[] = [];
 export function reportOtherDescription(text: string) {
   const t = text.trim(); if (!t) return;
   const hit = otherDescriptions.find((o) => o.text.toLowerCase() === t.toLowerCase());

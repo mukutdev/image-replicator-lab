@@ -10,12 +10,12 @@ export const Route = createFileRoute("/employers")({
       { title: "For employers — JobsAnytime" },
       {
         name: "description",
-        content: "Post your job free and get ranked candidate matches with the reasoning behind every tier.",
+        content: "Post your job free and review applications from job seekers across Jewish communities.",
       },
       { property: "og:title", content: "For employers — JobsAnytime" },
       {
         property: "og:description",
-        content: "Hire in Jewish communities with explained candidate matches. Post your job free.",
+        content: "Hire in Jewish communities. Post your job free and manage applications.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -25,8 +25,8 @@ export const Route = createFileRoute("/employers")({
 });
 
 const points = [
-  "Every candidate arrives with a Strong, Good or Potential match and the reasons why.",
-  "Reach job seekers in our WhatsApp groups and on the site.",
+  "Post jobs and review real applications in one place.",
+  "AI candidate matches and WhatsApp alerts are coming soon.",
   "Active in NY & NJ communities now, expanding.",
 ];
 
@@ -36,7 +36,7 @@ function EmployersPage() {
       <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
         <PageHeader
           eyebrow="For employers"
-          title="Hire across Jewish communities with explained matches"
+          title="Hire across Jewish communities"
           description="Serving Jewish communities across America, and growing. Your team spends time on the right conversations."
           action={
             <Button asChild className="bg-primary text-primary-foreground hover:bg-primary-hover">

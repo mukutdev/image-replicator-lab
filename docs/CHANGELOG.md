@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-11-02 — Real-data-only cleanup
+- Seeker and employer dashboards use existing RPCs; real save/unsave hearts and own saved-job lists.
+- Mock matches, messages, WhatsApp verification and interviews replaced by recommendations or Soon states.
+- Resume uploads stay real; simulated AI reading/building is Coming soon; admin interview settings retained.
+- Public counts exclude samples; fake claims removed from text and artwork; disconnected admin tables retired.
+- Inventory recorded in docs/sample-data-inventory.md; no database changes.
+- 152 tests passed; public phone layouts and signed-out Save checked; authenticated checks unavailable.
+
 ## 2026-11-01 — Google Jobs SEO + sign-out cleanup
 - Job pages now output JobPosting JSON-LD (title, description, dates, employment type, company, address, salary when shown, remote fields, directApply); sample and non-live jobs output none.
 - Job page titles are now "Title – Company – City, ST | JobsAnytime" with a 155-character description.

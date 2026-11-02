@@ -24,7 +24,7 @@ export const markets: Market[] = raw.split("|").map((name, i) => {
   const [city = name, region = ""] = name.split(", ");
   const state = region === "Brooklyn" || region === "Manhattan" ? "NY" : region;
   const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-  return { slug, name, city, state, zips: knownZips[name] ?? [String(10000 + ((i * 7919) % 89999)).padStart(5, "0")], whatsappGroup: `JA · ${city} Jobs`, lat: marketCoords[name]?.[0] ?? 0, lng: marketCoords[name]?.[1] ?? 0 };
+  return { slug, name, city, state, zips: knownZips[name] ?? [], whatsappGroup: "", lat: marketCoords[name]?.[0] ?? 0, lng: marketCoords[name]?.[1] ?? 0 };
 });
 
 export const stateNames: Record<string, string> = {
@@ -56,8 +56,7 @@ export const jobsInMarket = (slug: string) => jobs.filter((j) => jobMarket(j)?.s
 export const marketsWithJobs = () =>
   markets.map((market) => ({ market, count: jobsInMarket(market.slug).length })).filter((m) => m.count > 0).sort((a, b) => b.count - a.count);
 
-/** Mock address autocomplete. */
-const streets = ["Clifton Ave", "Main St", "Route 9", "Madison Ave", "Forest Ave"];
+/** Suggestions use configured communities only; never invent street addresses. */
 export function suggestAddresses(q: string) {
   const s = q.trim().toLowerCase();
   if (s.length < 2) return [];
@@ -65,12 +64,10 @@ export function suggestAddresses(q: string) {
   for (const m of markets) {
     const zip = m.zips[0];
     if (m.city.toLowerCase().includes(s) || m.zips.some((z) => z.startsWith(s))) {
-      out.push(`${m.city}, ${m.state} ${zip}`);
-      out.push(`${120 + out.length * 37} ${streets[out.length % streets.length]}, ${m.city}, ${m.state} ${zip}`);
+      out.push(`${m.city}, ${m.state}${zip ? ` ${zip}` : ""}`);
     }
     if (out.length >= 6) break;
   }
-  if (/^\d+\s/.test(s) && out.length === 0) out.push(`${q.trim()}, Lakewood, NJ 08701`);
   return out.slice(0, 6);
 }
 

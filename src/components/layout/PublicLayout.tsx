@@ -100,15 +100,15 @@ const footerCols = [
     title: "Job seekers",
     links: [
       { to: "/jobs", label: "Browse jobs" },
-      { to: "/candidate/matches", label: "My AI matches" },
-      { to: "/signup", label: "WhatsApp alerts" },
+      { to: "/candidate/matches", label: "Jobs for you" },
+      { to: "/candidate/alerts", label: "Email alerts" },
     ],
   },
   {
     title: "Employers",
     links: [
       { to: "/employer/jobs/new", label: "Post a job" },
-      { to: "/employer/candidates", label: "AI shortlists" },
+      { to: "/employer/candidates", label: "AI shortlists · Soon" },
     ],
   },
   {
@@ -131,14 +131,14 @@ function Footer() {
             <Logo inverted />
             <p className="mt-4 max-w-sm text-sm text-ink-foreground/65">
               Serving Jewish communities across America, and growing. Active in NY &amp; NJ communities
-              now, expanding. Every match comes with the reasons behind it.
+              now, expanding.
             </p>
             <Link
-              to="/signup"
+              to="/candidate/alerts"
               className="mt-6 inline-flex items-center gap-2 rounded-xl border border-ink-foreground/15 px-4 py-2.5 text-sm font-medium hover:bg-ink-foreground/5"
             >
               <MessageCircle className="size-4 text-wa-green" aria-hidden />
-              Join WhatsApp alerts
+              Get email alerts
             </Link>
           </div>
           <div className="grid grid-cols-2 gap-8 sm:grid-cols-3">
@@ -174,10 +174,7 @@ function Footer() {
 
         <div className="flex flex-col items-center justify-between gap-3 border-t border-ink-foreground/10 py-6 font-mono text-[11px] text-ink-foreground/50 sm:flex-row">
           <span>© 2026 JobsAnytime · Brooklyn, NY</span>
-          <span className="inline-flex items-center gap-1.5">
-            <span className="size-1.5 animate-pulse-dot rounded-full bg-wa-green" />
-            All systems operational
-          </span>
+          <span>WhatsApp alerts coming soon</span>
         </div>
       </div>
     </footer>

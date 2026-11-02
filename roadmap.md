@@ -1,4 +1,7 @@
 # Navigation performance
+- [x] Inventory visible sample sources; replace account fixtures with dashboard RPCs/saves and Soon states; real public counts.
+- [x] Cleanup tests/public flows and inventory/tracking; 152 tests passed, public 375px views and signed-out Save verified.
+- [ ] Authenticated dashboard/save/upload readback checks: external unmanaged Supabase session unavailable.
 - [x] Correct confirmed-payment payload/fallback; shared job tracker, status tabs/counts, paid highlight and private preview.
 - [x] Payment/status tests and tracking updates; 46 tests passed; receipt fixture desktop/mobile/print checked.
 - [x] AI writer notices, selected location sync and collapsed separate lists; 20 tests passed; isolated location interaction verified.

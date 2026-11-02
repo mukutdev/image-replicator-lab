@@ -1,6 +1,4 @@
-/** Home page numbers and lists — edit here only. */
-/** The only real number we use: job seekers in our WhatsApp groups. */
-export const TRUST_STATS = { jobSeekers: "12,000+" };
+/** Home page layout and location configuration. Counts come from live jobs. */
 /** Featured jobs within this many miles of the chosen area count as "near". */
 export const NEARBY_RADIUS_MILES = 30;
 /** Popular areas shown as quick chips and in "Browse by location" (market slugs). */

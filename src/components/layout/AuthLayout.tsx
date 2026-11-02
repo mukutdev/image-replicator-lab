@@ -41,61 +41,7 @@ export function AuthLayout({
             Jobs find the right people. <span className="text-gradient">People find the right jobs.</span>
           </h2>
 
-          <div className="mt-10 space-y-6">
-            <PanelBlock label="For job seekers" on={active === "seeker"} dimmed={active === "employer"}>
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <p className="font-semibold text-ink">Showroom Sales Associate</p>
-                  <p className="text-sm text-muted-foreground">Lakewood Home Furnishings</p>
-                </div>
-                <span className="shrink-0 rounded-full bg-match-strong px-2.5 py-0.5 text-xs font-semibold text-match-strong-foreground">
-                  Strong Match
-                </span>
-              </div>
-              <p className="nums mt-3 flex items-center gap-3 text-sm text-muted-foreground">
-                <span className="flex items-center gap-1">
-                  <MapPin className="size-4" />
-                  Lakewood, NJ
-                </span>
-                <span className="font-semibold text-ink">$48K – $60K</span>
-              </p>
-              <ul className="mt-4 space-y-1.5 border-t border-border pt-4 text-sm">
-                {["3 years retail experience", "Lives 2 miles away", "Salary fits your range"].map((r) => (
-                  <li key={r} className="flex items-center gap-2">
-                    <Check className="size-4 text-match-strong-foreground" />
-                    {r}
-                  </li>
-                ))}
-              </ul>
-            </PanelBlock>
-
-            <PanelBlock label="For employers" on={active === "employer"} dimmed={active === "seeker"}>
-              <p className="font-semibold text-ink">We found candidates for you</p>
-              <p className="nums mt-1 text-sm text-muted-foreground">
-                Showroom Sales Associate · <span className="font-semibold text-ink">23</span> matches ·{" "}
-                <span className="font-semibold text-ink">8</span> strong
-              </p>
-              <ul className="mt-4 space-y-2.5 border-t border-border pt-4">
-                {[
-                  { name: "Sarah Lieberman", title: "Retail Sales Lead", initials: "SL" },
-                  { name: "Moshe Katz", title: "Sales Associate", initials: "MK" },
-                ].map((c) => (
-                  <li key={c.name} className="flex items-center gap-3">
-                    <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-semibold text-ink">
-                      {c.initials}
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate text-sm font-semibold text-ink">{c.name}</span>
-                      <span className="block truncate text-xs text-muted-foreground">{c.title}</span>
-                    </span>
-                    <span className="shrink-0 rounded-full bg-match-strong px-2 py-0.5 text-[11px] font-semibold text-match-strong-foreground">
-                      Strong Match
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </PanelBlock>
-          </div>
+          <div className="mt-10 space-y-6"><PanelBlock label="For job seekers" on={active === "seeker"} dimmed={active === "employer"}><p className="font-semibold text-ink">Browse jobs and track your applications</p><p className="mt-2 text-sm text-muted-foreground">Save jobs and get new listings by email.</p></PanelBlock><PanelBlock label="For employers" on={active === "employer"} dimmed={active === "seeker"}><p className="font-semibold text-ink">Post a job and review applicants</p><p className="mt-2 text-sm text-muted-foreground">AI candidate matches are coming soon.</p></PanelBlock></div>
         </div>
       </aside>
     </div>

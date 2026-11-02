@@ -1,136 +1,23 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Briefcase, Clock, Eye, FileText, type LucideIcon } from "lucide-react";
-import { useQuery } from "@tanstack/react-query";
-import { StatCardSkeleton, TableSkeleton } from "@/components/motion/Skeletons";
-import { SectionBoundary } from "@/components/ui/section-boundary";
-import { companyJobCounts } from "@/lib/db/jobs";
-import { companyApplicationsOverview, listEmployerApplicants } from "@/lib/db/applications";
-import { friendlyError } from "@/lib/db/errors";
-import { APPLICATION_STATUS_CLASS, APPLICATION_STATUS_LABEL } from "@/lib/employer-jobs";
-import { TimeAgo } from "@/components/ui/time-ago";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { Briefcase, Clock, FileText, Users, CalendarCheck } from "lucide-react";
+import { PageHeader, StatTile } from "@/components/jobsanytime";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
+import { employerDashboardQuery } from "@/lib/db/dashboards";
+import { APPLICATION_STATUS_LABEL } from "@/lib/employer-jobs";
 import { pageHead } from "@/lib/seo";
 export const Route = createFileRoute("/employer/")({
-  head: () => pageHead("Employer dashboard", "Your live jobs and real applications at a glance."),
+  head: () => pageHead("Employer dashboard", "Your jobs and real applicant activity at a glance."),
+  loader: ({ context }) => context.queryClient.ensureQueryData(employerDashboardQuery(context.session.userId)),
   component: EmployerDashboard,
 });
-
-
-
-function initials(name: string) {
-  return name.split(" ").map((p) => p[0]).slice(0, 2).join("");
-}
-
 function EmployerDashboard() {
-  const { company } = Route.useRouteContext();
-  return (
-    <div className="mx-auto max-w-6xl space-y-8">
-      <div><p className="text-sm font-medium text-muted-foreground">{company.name}</p><h1 className="mt-1 text-2xl font-bold text-ink">Hiring overview</h1></div>
-      <SectionBoundary label="stats"><DashboardStats /></SectionBoundary>
-      <div className="space-y-6"><SectionBoundary label="new applicants"><NewApplicants /></SectionBoundary><SectionBoundary label="recent applications"><RecentApplications /></SectionBoundary></div>
-    </div>
-  );
-}
-
-/** Latest 5 new applications; each opens the applicant panel on the Applicants page. */
-function NewApplicants() {
-  const q = useQuery({ queryKey: ["employer", "applicants", "new"], queryFn: () => listEmployerApplicants(undefined, "applied") });
-  const rows = (q.data ?? []).slice(0, 5);
-  return (
-    <section className="min-w-0 rounded-xl border border-border bg-surface">
-      <div className="flex items-center justify-between border-b border-border px-5 py-4">
-        <h2 className="text-base font-semibold text-ink">New applicants</h2>
-        <Link to="/employer/applicants" search={{ status: "applied" }} className="text-sm font-semibold text-primary hover:text-primary-hover">View all</Link>
-      </div>
-      {q.isLoading ? <div className="p-3"><TableSkeleton rows={3} /></div> : q.isError ? (
-        <p role="alert" className="px-5 py-4 text-sm text-destructive">{friendlyError(q.error)}</p>
-      ) : !rows.length ? (
-        <p className="px-5 py-6 text-sm text-muted-foreground">No new applicants right now. You're all caught up.</p>
-      ) : (
-        <ul className="divide-y divide-border">
-          {rows.map((a) => (
-            <li key={a.application_id}>
-              <Link
-                to="/employer/applicants"
-                search={{ app: a.application_id }}
-                className="flex items-center gap-3 px-5 py-3 transition-colors hover:bg-background"
-              >
-                <Avatar className="size-9"><AvatarFallback className="bg-muted text-xs font-semibold text-ink">{initials(a.candidate_name)}</AvatarFallback></Avatar>
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-semibold text-ink">{a.candidate_name}</p>
-                  <p className="truncate text-xs text-muted-foreground">{a.job_title} · <TimeAgo iso={a.applied_at} /></p>
-                </div>
-                <span className={cn("whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold", APPLICATION_STATUS_CLASS[a.status])}>{APPLICATION_STATUS_LABEL[a.status]}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      )}
-    </section>
-  );
-}
-
-function useOverview() {
-  const { company } = Route.useRouteContext();
-  const jobs = useQuery({ queryKey: ["employer", "job-counts", company.id], queryFn: () => companyJobCounts(company.id) });
-  const apps = useQuery({ queryKey: ["employer", "apps-overview", company.id], queryFn: () => companyApplicationsOverview(company.id) });
-  return { jobs, apps };
-}
-
-function DashboardStats() {
-  const { jobs, apps } = useOverview();
-  if (jobs.isLoading || apps.isLoading) return <section className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">{[0, 1, 2, 3].map((i) => <StatCardSkeleton key={i} />)}</section>;
-  if (jobs.isError || apps.isError) return <p role="alert" className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">{friendlyError(jobs.error ?? apps.error)}</p>;
-  const js = jobs.data ?? { total: 0, active: 0, pending: 0 };
-  const stats: { label: string; value: number; hint: string; icon: LucideIcon }[] = [
-    { label: "Active jobs", value: js.active, hint: `${js.total} total`, icon: Briefcase },
-    { label: "Pending approval", value: js.pending, hint: "Waiting for review", icon: Clock },
-    { label: "Applications", value: apps.data?.total ?? 0, hint: "All jobs", icon: FileText },
-    { label: "New applicants", value: apps.data?.newCount ?? 0, hint: "Not reviewed yet", icon: Eye },
-  ];
-  return (
-    <section className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
-      {stats.map((s) => (
-        <div key={s.label} className="rounded-xl border border-border bg-surface p-4">
-          <div className="flex items-center justify-between gap-2">
-            <p className="text-sm text-muted-foreground">{s.label}</p>
-            <s.icon className="size-5 text-primary" aria-hidden />
-          </div>
-          <p className="nums mt-2 text-2xl font-bold text-ink">{s.value}</p>
-          <p className="mt-1 text-xs text-muted-foreground">{s.hint}</p>
-        </div>
-      ))}
-    </section>
-  );
-}
-
-function RecentApplications() {
-  const { apps } = useOverview();
-  const rows = apps.data?.recent ?? [];
-  return (
-    <section className="min-w-0 rounded-xl border border-border bg-surface">
-      <div className="flex items-center justify-between border-b border-border px-5 py-4">
-        <h2 className="text-base font-semibold text-ink">Recent applications</h2>
-        <Link to="/employer/applicants" className="text-sm font-semibold text-primary hover:text-primary-hover">View all</Link>
-      </div>
-      {apps.isLoading ? <div className="p-3"><TableSkeleton rows={3} /></div> : !rows.length ? (
-        <p className="px-5 py-6 text-sm text-muted-foreground">No applications yet. They'll show up here as candidates apply.</p>
-      ) : (
-        <ul className="divide-y divide-border">
-          {rows.map((a) => (
-            <li key={a.id} className="flex items-center gap-3 px-5 py-3">
-              <Avatar className="size-9"><AvatarFallback className="bg-muted text-xs font-semibold text-ink">{initials(a.name)}</AvatarFallback></Avatar>
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-semibold text-ink">{a.name}</p>
-                <p className="truncate text-xs text-muted-foreground">{a.job} · {new Date(a.created_at).toLocaleDateString("en-US", { month: "short", day: "numeric" })}</p>
-              </div>
-              <span className="whitespace-nowrap rounded-full bg-muted px-2.5 py-0.5 text-xs font-semibold text-ink">{APPLICATION_STATUS_LABEL[a.status]}</span>
-            </li>
-          ))}
-        </ul>
-      )}
-    </section>
-  );
+  const { session } = Route.useRouteContext();
+  const { data: d } = useSuspenseQuery(employerDashboardQuery(session.userId));
+  return <div className="mx-auto max-w-6xl space-y-8"><PageHeader title={d.name?.trim() ? `Welcome back, ${d.name.trim()}` : "Welcome back"} description="Hiring overview" />
+    <section className="grid grid-cols-2 gap-3 lg:grid-cols-5"><StatTile label="Live jobs" value={d.counts.live} icon={Briefcase} /><StatTile label="In review" value={d.counts.in_review} icon={Clock} /><StatTile label="Applications" value={d.counts.applicants} icon={FileText} /><StatTile label="New applicants" value={d.counts.applicants_new} icon={Users} /><StatTile label="Interviews" value={d.counts.interviews} icon={CalendarCheck} /></section>
+    <div className="flex flex-wrap gap-4 text-sm text-muted-foreground"><span>{d.counts.drafts} drafts</span><span>{d.counts.needs_changes} need changes</span><span>{d.counts.paused} paused</span><span>{d.counts.closed} closed</span><span>Paid total: {new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(d.paid_total_cents / 100)}</span></div>
+    <section><div className="flex items-center justify-between"><h2 className="text-xl font-semibold text-ink">Recent applicants</h2><Button asChild variant="link"><Link to="/employer/applicants">View all</Link></Button></div>{d.recent_applicants.length ? <ul className="divide-y divide-border">{d.recent_applicants.map((a, i) => <li key={a.application_id ?? a.id ?? i} className="flex items-center justify-between gap-3 py-4"><div className="min-w-0"><p className="truncate font-semibold text-ink">{a.candidate_name ?? a.name ?? "Candidate"}</p><p className="truncate text-sm text-muted-foreground">{a.job_title}</p></div><span className="text-sm text-muted-foreground">{APPLICATION_STATUS_LABEL[a.status]}</span></li>)}</ul> : <p className="py-6 text-sm text-muted-foreground">No applicants yet. Applications will appear here when candidates apply.</p>}</section>
+    <Button asChild variant="outline"><Link to="/employer/jobs">Your jobs</Link></Button>
+  </div>;
 }

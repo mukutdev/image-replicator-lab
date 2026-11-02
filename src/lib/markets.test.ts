@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { findMarket, markets } from "@/mocks/markets";
+import { findMarket, markets, suggestAddresses } from "@/mocks/markets";
 
 describe("markets", () => {
   it("has all 80 JobsAnytime locations", () => {
@@ -10,5 +10,9 @@ describe("markets", () => {
   });
   it("leaves an unknown place unmapped", () => {
     expect(findMarket("Hackensack, NJ 07601")).toBeUndefined();
+  });
+  it("suggests configured communities without fabricated street numbers", () => {
+    expect(suggestAddresses("Lakewood")).toEqual(["Lakewood, NJ 08701"]);
+    expect(suggestAddresses("987 Madeup Street")).toEqual([]);
   });
 });

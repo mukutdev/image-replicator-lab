@@ -1,40 +1,22 @@
+import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { JobCard, PageHeader } from "@/components/jobsanytime";
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { Bookmark } from "lucide-react";
+import { EmptyState, PageHeader } from "@/components/jobsanytime";
+import { PublicJobCard } from "@/components/jobsanytime/PublicJobCard";
+import { Button } from "@/components/ui/button";
+import { listMySavedJobs } from "@/lib/db/saved-jobs";
+import { PAGE_SIZE } from "@/lib/db/types";
 import { pageHead } from "@/lib/seo";
-import { jobById, savedJobs } from "@/mocks";
-
+const savedQuery = (userId: string, page = 1) => ({ queryKey: ["candidate", "saved", userId, page], queryFn: () => listMySavedJobs(page) });
 export const Route = createFileRoute("/candidate/saved")({
-  head: () => pageHead("Saved jobs", "Jobs you've bookmarked to come back to."),
+  head: () => pageHead("Saved jobs", "Jobs you have saved to come back to."),
+  loader: ({ context }) => context.queryClient.ensureQueryData(savedQuery(context.session.userId)),
   component: SavedPage,
 });
-
 function SavedPage() {
-  const open = savedJobs.filter((s) => !s.closed);
-  const closed = savedJobs.filter((s) => s.closed);
-  return (
-    <div className="mx-auto max-w-5xl space-y-6">
-      <PageHeader title="Saved jobs" description={`${open.length} open · ${closed.length} closed`} />
-      <div className="space-y-3">
-        {open.map((s) => {
-          const job = jobById(s.job_id);
-          return job ? <JobCard key={s.job_id} job={job} /> : null;
-        })}
-      </div>
-      {closed.length ? (
-        <div className="space-y-3">
-          <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">No longer accepting applications</p>
-          {closed.map((s) => {
-            const job = jobById(s.job_id);
-            if (!job) return null;
-            return (
-              <div key={s.job_id} className="relative">
-                <span className="absolute right-4 top-4 z-10 rounded-full bg-muted px-3 py-1 text-xs font-semibold text-muted-foreground">Closed</span>
-                <JobCard job={job} className="pointer-events-none opacity-50 grayscale" />
-              </div>
-            );
-          })}
-        </div>
-      ) : null}
-    </div>
-  );
+  const { session } = Route.useRouteContext();
+  const [page, setPage] = useState(1);
+  const { data } = useSuspenseQuery(savedQuery(session.userId, page));
+  return <div className="mx-auto max-w-5xl space-y-6"><PageHeader title="Saved jobs" description={`${data.total} saved`} />{data.rows.length ? <div className="space-y-3">{data.rows.map((r) => r.job ? <PublicJobCard key={r.job_id} job={r.job} /> : null)}</div> : <EmptyState icon={Bookmark} title="No saved jobs yet" description="Your saved jobs will appear here." />}{data.total > PAGE_SIZE ? <div className="flex items-center justify-between"><Button variant="outline" disabled={page === 1} onClick={() => setPage(page - 1)}>Previous</Button><span className="text-sm text-muted-foreground">Page {page}</span><Button variant="outline" disabled={page * PAGE_SIZE >= data.total} onClick={() => setPage(page + 1)}>Next</Button></div> : null}</div>;
 }

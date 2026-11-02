@@ -3,7 +3,7 @@ import { dehydrate, hydrate, keepPreviousData, type QueryClient, type QueryKey }
 export const QUERY_STALE_MS = 60_000;
 export const QUERY_GC_MS = 10 * 60_000;
 export const PUBLIC_CACHE_MAX_AGE = 30 * 60_000;
-export const PUBLIC_CACHE_KEY = "ja:public-query-cache:v2";
+export const PUBLIC_CACHE_KEY = "ja:public-query-cache:v3";
 const publicKeys = new Set(["public-jobs", "public-job", "public-facets", "home-jobs"]);
 export function isPersistableQuery(key: QueryKey) { return publicKeys.has(String(key[0])); }
 export function isPublicQuery(key: QueryKey) { return isPersistableQuery(key) || key[0] === "public-company"; }

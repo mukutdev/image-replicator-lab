@@ -1,25 +1,25 @@
 ID,Area,Feature,Route,Status,Last updated,Notes
-P-001,Public site,Home page,/,Static UI,2026-10-30,"Oct 24 review: new headline, honest numbers, testimonials removed, tighter sections; hero now a transparent cutout graphic"
+P-001,Public site,Home page,/,Functional,2026-11-02,Real non-sample jobs and counts; removed numeric claims and sample illustrations
 P-002,Public site,Job search,/jobs,Functional,2026-10-30,"Live jobs from database, 20/page, search + filters"," filters; nationwide title and description"""
 P-003,Public site,Job detail,/jobs/$slug,Functional,2026-10-30,Live job from database; sample jobs: applications closed
 P-004,Public site,Jobs by location,/jobs/location/$slug,Static UI,2026-10-11,Jobs filtered by market
-P-005,Public site,All locations,/locations,Static UI,2026-10-11,80 markets grouped by state
+P-005,Public site,All locations,/locations,Functional,2026-11-02,Configured communities; counts from active non-sample jobs
 P-006,Public site,Company profile,/companies/$slug,Functional,2026-10-30,Company and its live jobs from database
 P-007,Public site,For employers,/employers,Static UI,2026-10-30,No prices; Post your job free
 P-008,Auth,Signup with role choice,/signup,Static UI,2026-10-31,"Email + password only, then What brings you here? with Skip; Full name required, saved to profile after email confirmation"," then form; nationwide wording"""
 P-009,Auth,Login,/login,Static UI,2026-10-11,Validation only; not connected
 P-010,Auth,Forgot password,/forgot-password,Static UI,2026-10-31,"Confirmation screen; no email sent; Full name required, saved to profile after email confirmation"
-P-011,Candidate,Dashboard,/candidate,Static UI,2026-10-11,"Your Matches tabs, onboarding modal"
-P-012,Candidate,Your Matches,/candidate/matches,Static UI,2026-10-11,Strong/Good/Potential tiers with reasons
+P-011,Candidate,Dashboard,/candidate,Functional,2026-11-02,seeker_dashboard RPC; real greeting counts profile and applications
+P-012,Candidate,Your Matches,/candidate/matches,Functional,2026-11-02,Jobs for you from recommended_jobs; no AI tiers
 P-013,Candidate,Applications,/candidate/applications,Functional,2026-10-30,"Real list, status refreshes every 30s"
-P-014,Candidate,Saved jobs,/candidate/saved,Static UI,2026-10-11,Mock saved list
-P-015,Candidate,Resume and visibility,/candidate/resume,Static UI,2026-10-11,"Upload, AI extract,Upload", AI extract," visibility; nationwide wording"""
-P-016,Candidate,Job alerts,/candidate/alerts,Static UI,2026-10-11,"Alert settings, not saved"
-P-017,Candidate,WhatsApp verification,/candidate/whatsapp,Static UI,2026-10-11,Demo verification flow
-P-018,Candidate,Messages,/candidate/messages,Static UI,2026-10-11,Mock threads
-P-019,Candidate,Profile,/candidate/profile,Functional,2026-10-30,"Saves name, phone, headline, city, categories, privacy; resume upload"
-P-020,Employer,Dashboard,/employer,Functional,2026-10-31,Real stats and applicants only; removed mock AI matches and account balances
-P-021,Employer,Your jobs,/employer/jobs,Functional,2026-10-31,Counted status tabs; compact tracker; review previews; three-second just-paid highlight
+P-014,Candidate,Saved jobs,/candidate/saved,Functional,2026-11-02,Own saved_jobs rows; real save and unsave hearts
+P-015,Candidate,Resume and visibility,/candidate/resume,Functional,2026-11-02,Real resume uploads; simulated extraction and builder replaced by Coming soon, AI extract," visibility; nationwide wording"""
+P-016,Candidate,Job alerts,/candidate/alerts,Functional,2026-11-02,Only real my_job_alerts and update_my_job_alert records
+P-017,Candidate,WhatsApp verification,/candidate/whatsapp,Not started,2026-11-02,WhatsApp alerts coming soon; no simulated verification
+P-018,Candidate,Messages,/candidate/messages,Not started,2026-11-02,Soon page; no mock messages
+P-019,Candidate,Profile,/candidate/profile,Functional,2026-11-02,Own saved profile selections; fake verification and non-persisted preferences removed
+P-020,Employer,Dashboard,/employer,Functional,2026-11-02,Validated employer_dashboard RPC counts and recent applicants
+P-021,Employer,Your jobs,/employer/jobs,Functional,2026-11-02,Dashboard RPC totals and applicant summaries; DB pagination retained beyond 50-job RPC cap
 P-022,Employer,AI job creator,/employer/jobs/new,Functional,2026-10-31,Real AI writer; autosave restores all fields and step; AI versions saved immediately
 P-023,Employer,Posting checkout,/employer/jobs/new,Functional,2026-10-31,Plan selections autosaved; local draft retained through Stripe until confirmed payment
 P-024,Employer,AI matches,/employer/matches,Not started,2026-10-31,Coming in the next update; no demo data
@@ -33,18 +33,18 @@ P-031,Admin,Candidates,/admin/candidates,Static UI,2026-10-11,"Suspend/reactivat
 P-032,Admin,Employers,/admin/employers,Static UI,2026-10-30,Plan filter uses new plan names
 P-033,Admin,Jobs,/admin/jobs,Static UI,2026-10-11,"Approve, remove, feature actions"
 P-034,Admin,Applications,/admin/applications,Static UI,2026-10-11,Searchable table
-P-035,Admin,Subscriptions,/admin/subscriptions,Static UI,2026-10-15,Uses new packs and monthly plans
-P-036,Admin,Featured jobs,/admin/featured,Static UI,2026-10-11,Featured job management
-P-037,Admin,Alerts & opt-ins,/admin/alerts,Static UI,2026-10-11,Opt-in log; cards on phone
-P-038,Admin,AI content,/admin/ai-content,Static UI,2026-10-11,Moderation actions
-P-039,Admin,Reports,/admin/reports,Static UI,2026-10-11,"Dismiss, warn, suspend, remove; cards on phone"
-P-040,Admin,Messages moderation,/admin/messages,Static UI,2026-10-11,Read-only flagged threads
-P-041,Admin,Sensitive information,/admin/sensitive,Static UI,2026-10-11,"Masked items, redact/remove actions"
+P-035,Admin,Subscriptions,/admin/subscriptions,Not started,2026-11-02,Soon page; no sample subscriptions
+P-036,Admin,Featured jobs,/admin/featured,Not started,2026-11-02,Soon performance page; real featured posts remain in Jobs
+P-037,Admin,Alerts & opt-ins,/admin/alerts,Not started,2026-11-02,Soon reporting; no invented opt-ins or WhatsApp activity
+P-038,Admin,AI content,/admin/ai-content,Not started,2026-11-02,Soon page; no sample AI moderation records
+P-039,Admin,Reports,/admin/reports,Not started,2026-11-02,Soon page; no sample reports
+P-040,Admin,Messages moderation,/admin/messages,Not started,2026-11-02,Soon page; no sample conversations
+P-041,Admin,Sensitive information,/admin/sensitive,Not started,2026-11-02,Soon page; no sample sensitive records
 P-042,Admin,Audit log,/admin/audit-log,Functional,2026-10-11,"Records admin actions, filterable; resets on reload; cards on phone"
 P-043,Admin,Pricing,/admin/pricing,Functional,2026-10-30,Every price and limit editable live (resets on reload)
-P-044,Admin,Markets,/admin/markets,Static UI,2026-10-11,"ZIPs, WhatsApp groups, unmapped jobs; cards on phone"
-P-045,Admin,Analytics,/admin/analytics,Static UI,2026-10-11,Charts and placeholder downloads
-P-046,Shared components,Public layout header/footer,—,Static UI,2026-10-11,Shared public navigation
+P-044,Admin,Markets,/admin/markets,Functional,2026-11-02,Read-only market config and live non-sample job counts; no synthetic ZIPs or candidate counts
+P-045,Admin,Analytics,/admin/analytics,Not started,2026-11-02,Soon reports; real activity remains in Overview
+P-046,Shared components,Public layout header/footer,—,Functional,2026-11-02,Honest alert and AI Soon wording; no invented system-status claim
 P-047,Shared components,Dashboard layout and sidebars,—,Functional,2026-10-31,Employer Soon links; real applicant notification count only
 P-048,Shared components,Auth split layout,—,Static UI,2026-10-11,Navy panel with role cards
 P-049,Shared components,"Job, candidate, match cards",—,Static UI,2026-10-11,Reusable cards and tier badges
@@ -53,8 +53,8 @@ P-051,Shared components,Location autocomplete,—,Functional,2026-10-11,"Mock su
 P-052,Shared components,Upgrade and reason dialogs,—,Static UI,2026-10-11,Reusable modals
 P-053,Design system,"Tokens, Figtree, blue palette",—,Static UI,2026-10-11,Semantic tokens in styles.css
 P-054,Design system,shadcn UI components,—,Static UI,2026-10-11,Themed base components
-P-055,Mock data,"Jobs, companies, candidates",—,Static UI,2026-10-11,Typed mock files
-P-056,Mock data,Portal and moderation data,—,Static UI,2026-10-11,"Candidate, employer, admin mocks"
+P-055,Mock data,"Jobs, companies, candidates",—,Retained offline,2026-11-02,Legacy fixtures retained for tests; no record-backed content routes import them
+P-056,Mock data,Portal and moderation data,—,Retained offline,2026-11-02,Legacy portal fixtures disconnected from content routes
 P-057,Mock data,Markets list,—,Functional,2026-10-11,"80 markets with address matching, tested"
 P-058,Mock data,Pricing rules,—,Functional,2026-10-30,Oct 24 price ladder in config/plans.ts; tests updated
 P-059,Candidate,One-tap apply flow,/jobs/$slug,Static UI,2026-10-11,"Profile, resume, note, success screen"
@@ -77,26 +77,26 @@ P-075,Shared components,Compact job card,/jobs,Static UI,2026-10-15,Three-line c
 P-076,Mock data,Central category config (31 categories),-,Functional,2026-10-15,One list; all jobs remapped to category + subcategory
 P-077,Employer,Searchable category picker + AI suggestion,/employer/jobs/new,Functional,2026-10-15,"Keyword match, 2 alternatives, neutral title, Other field"
 P-078,Public site,Category and subcategory job filters,/jobs,Functional,2026-10-15,"Saved in URL, counts, distance filter"
-P-079,Public site,All categories page,/categories,Static UI,2026-10-15,Categories with subcategories and counts
+P-079,Public site,All categories page,/categories,Functional,2026-11-02,Real active non-sample category and subcategory counts
 P-080,Public site,Category landing pages,/jobs/category/$slug/$sub,Static UI,2026-10-15,Category and subcategory job lists
-P-081,Admin,Categories manager,/admin/categories,Functional,2026-10-15,"Add, rename, reorder, hide, popular, keywords, promote Other"
+P-081,Admin,Categories manager,/admin/categories,Functional,2026-11-02,Real facet counts; fake Other descriptions removed
 P-082,Candidate,Preferred categories,/candidate/profile,Functional,2026-10-15,Same picker; used as a match reason
 P-083,Public site,Pricing page,/pricing,Not started,2026-10-30,Removed — redirects to /employers (no public prices)
 P-084,Employer,Clients page (agencies),/employer/clients,Not started,2026-10-31,Coming in the next update; Soon link visible to employers
 P-085,Employer,Post credits and daily-post counters,/employer,Not started,2026-10-31,Removed
 P-086,Mock data,Central plans config,—,Functional,2026-10-15,Only source of prices; tested
-P-087,Candidate,WhatsApp message-us-first activation + preferences,/candidate/whatsapp,Functional,2026-10-15,JOIN code; mock reply; resets on reload
-P-088,Candidate,Alert channels (Email/WhatsApp/SMS soon),/candidate/profile,Functional,2026-10-15,SMS disabled
-P-089,Admin,WhatsApp status columns + filters,/admin/alerts,Functional,2026-10-15,Mock data
+P-087,Candidate,WhatsApp message-us-first activation + preferences,/candidate/whatsapp,Not started,2026-11-02,WhatsApp alerts coming soon
+P-088,Candidate,Alert channels (Email/WhatsApp/SMS soon),/candidate/profile,Not started,2026-11-02,Fake channel switches and verified phone removed; real alerts linked
+P-089,Admin,WhatsApp status columns + filters,/admin/alerts,Not started,2026-11-02,Removed
 P-090,Employer,AI Recruit: criteria chips + found summary + review/select + outreach,/employer/recruit,Not started,2026-10-31,Coming in the next update; no mock candidates or campaigns
 P-091,Employer,Recruit replies in Messages with pipeline stages,/employer/messages,Not started,2026-10-31,Coming in the next update; no mock messages
 P-092,Employer,Find candidates with AI Recruit from a job,/employer/jobs,Functional,2026-10-15,Job menu + applicants panel
-P-093,Employer,Prescreening setup + credits + review + compare,/employer/prescreening/$jobId,Functional,2026-10-30,Interview allowances replace credits/top-ups; free posts written only
-P-094,Candidate,Step-by-step AI interview (voice/video),/candidate/interview/$jobId,Functional,2026-10-15,Real camera/mic preview; mock transcripts
-P-095,Admin,Prescreening settings + usage + interviews,/admin/prescreening,Functional,2026-10-30,Allowances and overflow prices; top-ups removed
-P-096,Candidate,Shared alert preferences (categories + locations),/candidate/whatsapp + /candidate/alerts,Functional,2026-10-15,One shared store; resets on reload
+P-093,Employer,Prescreening setup + credits + review + compare,/employer/prescreening/$jobId,Not started,2026-11-02,Soon page; no simulated interviews or usage
+P-094,Candidate,Step-by-step AI interview (voice/video),/candidate/interview/$jobId,Not started,2026-11-02,Soon page; no canned transcripts or interview completion
+P-095,Admin,Prescreening settings + usage + interviews,/admin/prescreening,Functional,2026-11-02,Settings retained; sample usage removed; No interviews yet
+P-096,Candidate,Shared alert preferences (categories + locations),/candidate/whatsapp + /candidate/alerts,Not started,2026-11-02,Removed
 P-097,Employer,Post a job: Free / Standard / Featured / pack credit / monthly plan,/employer/jobs/new,Functional,2026-10-31,Paid options Coming soon and draft only; free benefits limited to current features
-P-098,Shared components,"Testimonials (hidden, kept for later)",—,Static UI,2026-10-30,Removed from home page; clipping fixed
+P-098,Shared components,"Testimonials (hidden, kept for later)",—,Not started,2026-11-02,Removed
 P-099,Shared components,Database data layer (profiles/companies/jobs/applications/admin/storage),src/lib/db,Not started,2026-10-30,"Code ready; no page uses it yet; resumes 5 MB, logos 2 MB"
 P-100,Shared components,Friendly database error messages,src/lib/db/errors.ts,Not started,2026-10-30,Code ready; no page uses it yet
 P-101,Shared components,Sample tag for is_demo content,—,Static UI,2026-10-30,Not placed on any page yet
@@ -148,14 +148,15 @@ P-135,Employer,Payment canceled,/employer/payment/canceled,Functional,2026-10-31
 P-136,Shared components,Job status tracker,/employer/jobs + /employer/payment/success,Functional,2026-10-31,Free omits Paid; reviewed/live links and rejection reasons; paused/closed/expired states
 P-137,Employer,Private review preview,/employer/jobs,Functional,2026-10-31,Read-only in-review preview with sanitized description and salary display
 S-901,Sitewide,Link previews & app icon,/,Done,2026-10-31,"Share image, titles, favicons, home-screen manifest"
-S-902,Sitewide,Mobile 375px audit,/,Done,2026-10-31,"No sideways scroll; 44px tap targets"
+S-902,Sitewide,Mobile 375px audit,/,Done,2026-10-31,No sideways scroll; 44px tap targets
 S-903,Sitewide,Brand logo rollout,/,Done,2026-11-01,"Uploaded logo made transparent; blue variant on light surfaces, white on dark; header, footer, sign-in, dashboard sidebar; new app icon set + share image"
 S-904,Sitewide,Logo recolor #3D9FBA,/,Done,2026-11-01,"Logo, app icon, share image and manifest color switched to brand teal #3D9FBA"
 S-905,Sitewide,Site palette = logo teal,/,Done,2026-11-01,"Buttons, accents, hero tint, match pills, charts, sidebar and hero photo backdrop all switched to logo teal #3D9FBA family"
-S-906,Public,New hero image,/,Done,2026-11-01,"Home hero right image replaced with uploaded WhatsApp job-search artwork; resized and compressed"
-S-907,Public,Hero image transparent bg,/,Done,2026-11-01,"Hero artwork background removed; arch, man and all 3 cards kept; floats on page gradient"
+S-906,Public,New hero image,/,Done,2026-11-02,Hero artwork cleaned of all sample cards and numeric claims
+S-907,Public,Hero image transparent bg,/,Done,2026-11-02,Transparent man and laptop retained; fake cards removed
 S-908,Public,Job alerts backend,/jobs /jobs/$slug /alerts/confirm /alerts/unsubscribe,Done,2026-11-01,"Real create/confirm/unsubscribe RPCs; job page box, jobs page button + ?market= param"
 S-909,Candidate,Job alerts page,/candidate/alerts,Done,2026-11-01,"Real list from my_job_alerts: frequency switch, delete with confirm, last sent, create form, empty state"
-S-910,Public,Google Jobs JSON-LD,/jobs/$slug,Done,2026-11-01,"JobPosting structured data on live job pages; new title format; 155-char description"
-S-911,Sitewide,SEO staging switch,/,Done,2026-11-01,"SEO_INDEXING flag; noindex everywhere + robots.txt disallow-all while staging"
-S-912,Sitewide,Sign-out cleanup,/,Done,2026-11-01,"Cache + user localStorage cleared on sign-out/switch; 401 refresh-once then clean sign-out toast"
+S-910,Public,Google Jobs JSON-LD,/jobs/$slug,Done,2026-11-01,JobPosting structured data on live job pages; new title format; 155-char description
+S-911,Sitewide,SEO staging switch,/,Done,2026-11-01,SEO_INDEXING flag; noindex everywhere + robots.txt disallow-all while staging
+S-912,Sitewide,Sign-out cleanup,/,Done,2026-11-01,Cache + user localStorage cleared on sign-out/switch; 401 refresh-once then clean sign-out toast
+S-913,Sitewide,Real-data-only cleanup and inventory,All pages,Done,2026-11-02,Dashboard RPCs; own save hearts; Soon screens; no DB changes; 152 tests passed; signed-in verification unavailable
