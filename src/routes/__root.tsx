@@ -1,3 +1,5 @@
+// @refresh reset
+// Auth hook migrations must remount the root, not retain an obsolete hook sequence.
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,

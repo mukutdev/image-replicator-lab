@@ -23,5 +23,6 @@
 - Applicant viewing stays in page-local state, separate from explicit status mutations; resume actions request fresh signed URLs without a URL query cache.
 - Billing receipt routes resolve a recorded Stripe session through the existing RLS-protected payment reader, never current plan pricing.
 - A root AuthProvider owns the browser session subscription; identity helpers share one getSession initialization, while user-keyed database roles/profile remain unpersisted and RLS authoritative.
+- Root Fast Refresh remounts the tree after auth hook changes to avoid retaining obsolete hook sequences; route hooks live in named React components.
 - Query placeholders are opt-in and list-scope checked; unknown/placeholder totals render skeletons, not previous-query numbers.
 - Dashboard summaries drive recommendation cards and employer badges; Your Jobs retains one paginated detail read because the dashboard payload lacks editable fields and caps job summaries.

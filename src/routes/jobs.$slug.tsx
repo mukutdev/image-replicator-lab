@@ -60,8 +60,13 @@ export const Route = createFileRoute("/jobs/$slug")({
   },
   notFoundComponent: JobNotFound,
   errorComponent: JobNotFound,
-  component: () => { const { slug } = Route.useParams(); return <JobDetail key={slug} />; },
+  component: JobDetailRoute,
 });
+
+function JobDetailRoute() {
+  const { slug } = Route.useParams();
+  return <JobDetail key={slug} />;
+}
 
 function JobNotFound() {
   return (

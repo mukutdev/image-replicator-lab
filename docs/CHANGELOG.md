@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-02 — Preview hook recovery
+- Root updates remount after auth-hook migrations instead of preserving an obsolete hook sequence.
+- Job-detail hooks moved into a named route component; no database changes.
+
 ## 2026-11-02 — Performance pass
 - Root session provider replaces repeated user checks; roles/profile cached per session.
 - Dashboard and applicant summaries share RPC requests; independent reads run in parallel.
