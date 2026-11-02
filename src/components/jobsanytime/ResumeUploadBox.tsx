@@ -58,15 +58,18 @@ export function ResumeUploadBox({ onUploaded, label = "Upload resume", compact, 
       ) : null}
       {!busy && state !== "done" ? (
         <label
-          onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
+          aria-disabled={disabled || undefined}
+          onDragOver={(e) => { if (disabled) return; e.preventDefault(); setDragging(true); }}
           onDragLeave={() => setDragging(false)}
           onDrop={(e) => {
             e.preventDefault();
             setDragging(false);
+            if (disabled) return;
             void start(e.dataTransfer.files?.[0]);
           }}
           className={cn(
-            "cursor-pointer items-center justify-center gap-2 rounded-lg text-sm font-medium transition-colors",
+            "items-center justify-center gap-2 rounded-lg text-sm font-medium transition-colors",
+            disabled ? "pointer-events-none opacity-50" : "cursor-pointer",
             compact
               ? "inline-flex px-3 py-1.5 text-primary hover:bg-primary/5"
               : cn("flex border-2 border-dashed px-4 py-6", dragging ? "border-primary bg-primary/5 text-primary" : "border-border text-muted-foreground hover:border-primary/40 hover:text-ink"),
