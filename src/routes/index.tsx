@@ -14,7 +14,6 @@ import {
   MessageCircle,
   Search,
   Send,
-  Sparkles,
   Users,
   Check,
   LocateFixed,
