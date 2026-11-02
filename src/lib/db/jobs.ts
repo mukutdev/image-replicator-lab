@@ -9,8 +9,9 @@ import { JOB_TABS, TAB_STATUSES, type JobTab } from "@/lib/job-progress";
 export const PUBLIC_COMPANY_COLS = "id, name, slug, account_type, logo_url, about, website, city, state, is_demo, created_at";
 export const PUBLIC_JOB_COLS =
   "id, company_id, title, slug, description, category_slug, subcategory_slug, employment_type, work_arrangement, address, city, state, zip, market_slug, salary_min, salary_max, salary_period, hide_salary, post_type, status, published_at, expires_at, is_demo, created_at";
-const LIST_COLS = `${PUBLIC_JOB_COLS}, company:companies(${PUBLIC_COMPANY_COLS})`;
-const DETAIL_COLS = LIST_COLS;
+export const JOB_CARD_COLS = "id, slug, title, company:companies(name, logo_url, slug), city, state, work_arrangement, employment_type, salary_min, salary_max, salary_period, hide_salary, post_type, published_at, is_demo";
+const LIST_COLS = JOB_CARD_COLS;
+const DETAIL_COLS = `${PUBLIC_JOB_COLS}, company:companies(${PUBLIC_COMPANY_COLS})`;
 
 export type PublicJobFilters = {
   q?: string | undefined;
@@ -35,15 +36,14 @@ export async function listPublicJobs(f: PublicJobFilters = {}) {
   let q = supabase
     .from("jobs")
     .select(LIST_COLS, { count: "exact" })
-    .eq("status", "active").eq("is_demo", false)
-    .gt("expires_at", new Date().toISOString());
+    .eq("status", "active").eq("is_demo", false);
   if (f.q?.trim()) q = q.textSearch("search", f.q.trim().slice(0, 200), { type: "websearch" });
   if (f.category) q = q.eq("category_slug", f.category);
   if (f.subcategories?.length) q = q.in("subcategory_slug", f.subcategories);
   if (f.markets?.length) q = q.in("market_slug", f.markets);
   if (f.employmentTypes?.length) q = q.in("employment_type", f.employmentTypes as never);
   if (f.workArrangements?.length) q = q.in("work_arrangement", f.workArrangements as never);
-  if (f.postedWithinDays) q = q.gte("published_at", new Date(Date.now() - f.postedWithinDays * 86_400_000).toISOString());
+  if (f.postedWithinDays) q = q.gte("published_at", new Date(Math.floor(Date.now() / 3_600_000) * 3_600_000 - f.postedWithinDays * 86_400_000).toISOString());
   if (f.companyId) q = q.eq("company_id", f.companyId);
   if (f.excludeId) q = q.neq("id", f.excludeId);
   return q;
@@ -81,21 +81,9 @@ export type PublicJob = Awaited<ReturnType<typeof listPublicJobs>>["rows"][numbe
 
 /** Category / subcategory / market counts across live jobs (for filter counts). */
 export async function listLiveFacets() {
-  const now = new Date().toISOString();
-  const rows: { category_slug: string; subcategory_slug: string | null; market_slug: string | null }[] = [];
-  // Read in batches of 1000 until done, so counts cover every live job.
-  for (let from = 0; ; from += 1000) {
-    const batch = unwrap(
-      await supabase.from("jobs").select("category_slug, subcategory_slug, market_slug")
-        .eq("status", "active").eq("is_demo", false).gt("expires_at", now).order("id").range(from, from + 999),
-    ) ?? [];
-    rows.push(...batch);
-    if (batch.length < 1000) break;
-  }
-  const inc = (m: Record<string, number>, k: string | null) => { if (k) m[k] = (m[k] ?? 0) + 1; };
-  const categories: Record<string, number> = {}, subs: Record<string, number> = {}, markets: Record<string, number> = {};
-  for (const r of rows) { inc(categories, r.category_slug); inc(subs, r.subcategory_slug && `${r.category_slug}/${r.subcategory_slug}`); inc(markets, r.market_slug); }
-  return { categories, subs, markets };
+  const counts = z.object({ total: z.number().nonnegative(), by_market: z.record(z.number().nonnegative()), by_category: z.record(z.number().nonnegative()), by_subcategory: z.record(z.number().nonnegative()) })
+    .parse(unwrap(await supabase.rpc("public_job_counts")));
+  return { total: counts.total, categories: counts.by_category, subs: counts.by_subcategory, markets: counts.by_market };
 }
 
 /** Public detail: only live jobs (RLS also hides others from the public). */
@@ -110,8 +98,8 @@ export async function getJobBySlug(slug: string) {
 export async function listCompanyJobs(companyId: string, page = 1, tab?: JobTab, includeApplicantCounts = true) {
   const { from, to } = pageRange(page);
   const selected = includeApplicantCounts
-    ? supabase.from("jobs").select(`${LIST_COLS}, rejection_reason, created_at, paid_at, applications(count)`, { count: "exact" })
-    : supabase.from("jobs").select(`${LIST_COLS}, rejection_reason, created_at, paid_at`, { count: "exact" });
+    ? supabase.from("jobs").select(`${DETAIL_COLS}, rejection_reason, created_at, paid_at, applications(count)`, { count: "exact" })
+    : supabase.from("jobs").select(`${DETAIL_COLS}, rejection_reason, created_at, paid_at`, { count: "exact" });
   let query = selected
     .eq("company_id", companyId)
     .eq("is_demo", false)

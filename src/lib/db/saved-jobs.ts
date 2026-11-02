@@ -2,7 +2,7 @@ import { sessionUser } from "@/lib/auth-session";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import { DbFriendlyError, unwrap } from "./errors";
-import { PUBLIC_COMPANY_COLS, PUBLIC_JOB_COLS } from "./jobs";
+import { JOB_CARD_COLS } from "./jobs";
 import { pageRange } from "./types";
 
 async function currentUserId() {
@@ -24,7 +24,7 @@ export async function listMySavedJobs(page = 1) {
   const userId = await currentUserId();
   const { from, to } = pageRange(page);
   const response = await supabase.from("saved_jobs")
-    .select(`job_id, created_at, job:jobs!inner(${PUBLIC_JOB_COLS}, company:companies(${PUBLIC_COMPANY_COLS}))`, { count: "exact" })
+    .select(`job_id, created_at, job:jobs!inner(${JOB_CARD_COLS})`, { count: "exact" })
     .eq("user_id", userId).eq("job.is_demo", false).order("created_at", { ascending: false }).range(from, to);
   return { rows: unwrap(response) ?? [], total: response.count ?? 0 };
 }
