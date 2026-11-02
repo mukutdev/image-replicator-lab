@@ -6,6 +6,7 @@
 - Resume uploads stay real; simulated AI reading/building is Coming soon; admin interview settings retained.
 - Public counts exclude samples; fake claims removed from text and artwork; disconnected admin tables retired.
 - Inventory recorded in docs/sample-data-inventory.md; no database changes.
+- 152 tests passed; public phone layouts and signed-out Save checked; authenticated checks unavailable.
 
 ## 2026-11-01 — Google Jobs SEO + sign-out cleanup
 - Job pages now output JobPosting JSON-LD (title, description, dates, employment type, company, address, salary when shown, remote fields, directApply); sample and non-live jobs output none.

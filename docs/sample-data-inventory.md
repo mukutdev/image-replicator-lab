@@ -53,7 +53,7 @@ Legacy fixture-backed cards (JobCard, CandidateCard, CandidateProfileSheet, Matc
 
 ## Verification and limits
 
-- 151 tests passed before the final copy/config refinements; final test total recorded in the changelog/tracker.
+- 152 tests passed; latest automatic build check is clean.
 - Public home/jobs/locations/categories/login checked at 375px: no sideways scroll; no browser errors.
 - Signed-out Save heart opens a sign-in prompt; no write occurs without a user (tested).
 - Read-only inspection confirmed actual seeker_dashboard/employer_dashboard definitions and the employer 50-summary cap.
