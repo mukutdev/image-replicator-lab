@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { z } from "zod";
 import { ChoiceChip, PageHeader, toggleIn } from "@/components/jobsanytime";
@@ -14,8 +14,10 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { FileText } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ResumeUploadBox } from "@/components/jobsanytime/ResumeUploadBox";
+import { ExperienceSkillsCard, emptyExperienceSkills, type ExperienceSkillsValue } from "@/components/jobsanytime/ExperienceSkillsCard";
 import { getMyCandidateProfile, getMyProfile, updateMyProfile, upsertMyCandidateProfile } from "@/lib/db/profiles";
 import { friendlyError } from "@/lib/db/errors";
+import { isStaleProcessing, parseMyResume } from "@/lib/resume-parse";
 import { findMarket } from "@/mocks/markets";
 import type { CategoryValue } from "@/components/jobsanytime/CategoryPicker";
 import { CategoryPicker } from "@/components/jobsanytime";
@@ -39,6 +41,34 @@ const fromPref = (p: CategoryValue) => (p.sub ? `${p.category}/${p.sub}` : p.cat
 const resumeName = (path: string) => (path.endsWith(".docx") ? "Resume (Word)" : "Resume (PDF)");
 const profileKey = ["candidate", "profile"] as const;
 
+type CandidateProfile = NonNullable<Awaited<ReturnType<typeof getMyCandidateProfile>>>;
+
+const toExperienceSkills = (c: CandidateProfile | null): ExperienceSkillsValue => ({
+  summary: c?.summary ?? "",
+  years_experience: c?.years_experience != null ? String(c.years_experience) : "",
+  skills: c?.skills ?? [],
+  job_titles: c?.job_titles ?? [],
+  experience: (c?.experience ?? []) as ExperienceSkillsValue["experience"],
+  education: (c?.education ?? []) as ExperienceSkillsValue["education"],
+  languages: c?.languages ?? [],
+  certifications: c?.certifications ?? [],
+});
+
+/** Drop empty rows/chips and clamp limits before saving. */
+const cleanExperienceSkills = (v: ExperienceSkillsValue) => ({
+  summary: v.summary.trim() || null,
+  years_experience: v.years_experience.trim() === "" ? null : Math.min(60, Math.max(0, Number(v.years_experience) || 0)),
+  skills: v.skills.map((s) => s.trim()).filter(Boolean).slice(0, 40),
+  job_titles: v.job_titles.map((s) => s.trim()).filter(Boolean).slice(0, 10),
+  experience: v.experience
+    .map((r) => ({ ...r, highlights: r.highlights.map((h) => h.trim()).filter(Boolean).slice(0, 4) }))
+    .filter((r) => r.title.trim() || r.company.trim())
+    .slice(0, 15),
+  education: v.education.filter((r) => r.school.trim() || r.degree.trim()).slice(0, 10),
+  languages: v.languages.map((s) => s.trim()).filter(Boolean).slice(0, 10),
+  certifications: v.certifications.map((s) => s.trim()).filter(Boolean).slice(0, 20),
+});
+
 function ProfilePage() {
   const { session } = Route.useRouteContext();
   const q = useQuery({ queryKey: [...profileKey, session.userId], queryFn: async () => { const [p, c] = await Promise.all([getMyProfile(), getMyCandidateProfile()]); return { p, c }; } });
@@ -59,22 +89,49 @@ function ProfileForm({ data }: { data: { p: Awaited<ReturnType<typeof getMyProfi
   const [resume, setResume] = useState<string | null>(c?.resume_path ?? null);
   const [saving, setSaving] = useState(false);
   const [share, setShare] = useState(!!c?.share_contact);
+  const [es, setEs] = useState<ExperienceSkillsValue>(() => toExperienceSkills(c));
+  const [parsedBanner, setParsedBanner] = useState(false);
+  const [parsing, setParsing] = useState(false);
+  const [parseError, setParseError] = useState<string | null>(null);
 
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [prefCats, setPreferredCategories] = useState<CategoryValue[]>((c?.preferred_categories ?? []).map(toPref));
   const [visible, setVisible] = useState(!!c?.visible_to_employers);
+
+  const runParse = async () => {
+    setParsing(true);
+    setParseError(null);
+    try {
+      const result = await parseMyResume();
+      const fresh = await getMyCandidateProfile();
+      setEs(toExperienceSkills(fresh));
+      setParsedBanner(true);
+      setForm((f) => (f.headline ? f : { ...f, headline: result.headline ?? fresh?.headline ?? f.headline }));
+      void qc.invalidateQueries({ queryKey: ["candidate"] });
+      toast.success("Resume read — check the details below.");
+    } catch (e) {
+      setParseError(e instanceof Error ? e.message : "We couldn't read your resume. Please try again in a minute.");
+    } finally {
+      setParsing(false);
+    }
+  };
 
   const onResume = async (path: string) => {
     await upsertMyCandidateProfile({ resume_path: path });
     setResume(path);
     toast.success("Resume uploaded");
     void qc.invalidateQueries({ queryKey: ["candidate"] });
+    void runParse();
   };
 
   const save = async () => {
     const r = schema.safeParse(form);
     if (!r.success) {
       setErrors(Object.fromEntries(r.error.issues.map((i) => [String(i.path[0]), i.message])));
+      return;
+    }
+    if (es.years_experience.trim() !== "" && (Number.isNaN(Number(es.years_experience)) || Number(es.years_experience) < 0 || Number(es.years_experience) > 60)) {
+      toast.error("Years of experience must be between 0 and 60.");
       return;
     }
     setErrors({});
@@ -87,6 +144,7 @@ function ProfileForm({ data }: { data: { p: Awaited<ReturnType<typeof getMyProfi
         market_slug: r.data.city ? findMarket(r.data.city)?.slug ?? null : null,
         preferred_categories: prefCats.map(fromPref).slice(0, 31),
         visible_to_employers: visible, share_contact: share,
+        ...cleanExperienceSkills(es),
       });
       toast.success("Profile saved");
       void qc.invalidateQueries({ queryKey: ["candidate"] });
@@ -105,6 +163,11 @@ function ProfileForm({ data }: { data: { p: Awaited<ReturnType<typeof getMyProfi
       {errors[k] ? <p className="text-xs text-destructive">{errors[k]}</p> : null}
     </div>
   );
+
+  const staleProcessing = isStaleProcessing(c?.resume_parse_status, c?.resume_parsed_at ?? c?.updated_at);
+  const lastRead = c?.resume_parsed_at
+    ? new Date(c.resume_parsed_at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })
+    : null;
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
@@ -127,16 +190,35 @@ function ProfileForm({ data }: { data: { p: Awaited<ReturnType<typeof getMyProfi
         {resume ? (
           <div className="space-y-3">
             <p className="flex items-center gap-2 text-sm text-ink"><FileText className="size-4 text-primary" />{resumeName(resume)} on file</p>
-            <ResumeUploadBox label="Replace" compact onUploaded={onResume} />
+            {lastRead ? <p className="text-xs text-muted-foreground">Last read: {lastRead}</p> : null}
+            {parsing ? (
+              <p className="flex items-center gap-2 rounded-lg border border-border bg-background p-3 text-sm text-ink" role="status">
+                <Loader2 className="size-4 animate-spin text-primary" aria-hidden />
+                Reading your resume… this can take up to 30 seconds.
+              </p>
+            ) : parseError || staleProcessing ? (
+              <div className="rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive" role="alert">
+                <p>{parseError ?? "We couldn't read your resume. Please try again in a minute."}</p>
+                <Button type="button" variant="outline" size="sm" className="mt-2" onClick={() => void runParse()}>Try again</Button>
+              </div>
+            ) : null}
+            <div className="flex flex-wrap items-center gap-3">
+              <ResumeUploadBox label="Replace" compact onUploaded={onResume} disabled={parsing} />
+              <button type="button" className="text-xs font-medium text-primary hover:underline disabled:opacity-50" disabled={parsing} onClick={() => void runParse()}>
+                Read my resume again
+              </button>
+            </div>
           </div>
         ) : (
           <div className="space-y-3">
             <p className="text-sm text-muted-foreground">No resume yet. Add one so you can apply in one tap.</p>
-            <ResumeUploadBox onUploaded={onResume} />
+            <ResumeUploadBox onUploaded={onResume} disabled={parsing} />
           </div>
         )}
         <p className="mt-2 text-xs text-muted-foreground">PDF or Word (.docx), up to 5 MB. Only employers you apply to can open it.</p>
       </Card>
+
+      <ExperienceSkillsCard value={es} onChange={setEs} showParsedBanner={parsedBanner} />
 
       <Card title="Work preferences">
         <div className="space-y-5">
