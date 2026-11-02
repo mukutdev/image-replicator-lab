@@ -37,7 +37,7 @@ function AdminShell() {
   const { signOut, signingOut } = useSignOut();
   return (
     <DashboardLayout title="Admin console" navItems={navItems} userName={session.fullName || session.email}
-      userRole="Platform admin" onSignOut={signOut} signingOut={signingOut} notice={session.suspended ? <PausedNotice /> : null}>
+      userRole="Platform admin" settingsTo="/admin/settings" onSignOut={signOut} signingOut={signingOut} notice={session.suspended ? <PausedNotice /> : null}>
       <Outlet />
     </DashboardLayout>
   );

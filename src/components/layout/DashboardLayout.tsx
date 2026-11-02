@@ -1,5 +1,5 @@
 import { Link, type LinkProps } from "@tanstack/react-router";
-import { Bell, Loader2, LogOut, Plus } from "lucide-react";
+import { Bell, Loader2, LogOut, Plus, Settings } from "lucide-react";
 import { PageTransition } from "@/components/motion/Motion";
 import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
@@ -27,6 +27,7 @@ interface DashboardLayoutProps {
   signingOut?: boolean | undefined;
   notificationCount?: number;
   notificationTo?: NonNullable<LinkProps["to"]>;
+  settingsTo?: NonNullable<LinkProps["to"]>;
   children: ReactNode;
 }
 
@@ -49,6 +50,7 @@ export function DashboardLayout({
   signingOut,
   notificationCount = 0,
   notificationTo,
+  settingsTo,
   children,
 }: DashboardLayoutProps) {
   return (
@@ -102,6 +104,7 @@ export function DashboardLayout({
             <p className="hidden truncate text-sm text-muted-foreground lg:block">{title}</p>
           </div>
           <div className="flex items-center gap-3">
+            {settingsTo ? <Button asChild variant="ghost" size="icon" className="size-11" title="Account settings"><Link to={settingsTo} aria-label="Account settings"><Settings className="size-5" /></Link></Button> : null}
             <Button
               variant="ghost" size="icon" asChild={!!notificationTo}
               aria-label="Notifications"
