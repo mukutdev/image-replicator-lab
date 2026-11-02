@@ -43,7 +43,8 @@ const TAB_LABEL: Record<string, string> = { all: "All", ...APPLICATION_STATUS_LA
 function EmployerApplicants() {
   const search = Route.useSearch();
   const navigate = useNavigate({ from: Route.fullPath });
-  const q = useQuery({ queryKey: ["employer", "applicants", "all"], queryFn: () => listEmployerApplicants() });
+  const { session } = Route.useRouteContext();
+  const q = useQuery({ queryKey: ["employer", "applicants", session.userId, "all"], queryFn: () => listEmployerApplicants() });
 
   const all = q.data ?? [];
   const [viewed, setViewed] = useState<Set<string>>(new Set());
@@ -84,7 +85,7 @@ function EmployerApplicants() {
             )}
           >
             {TAB_LABEL[s]}
-            <span className="nums rounded-full bg-background px-1.5 text-xs">{countFor(s)}</span>
+            {q.data ? <span className="nums rounded-full bg-background px-1.5 text-xs">{countFor(s)}</span> : <span className="h-3 w-5 animate-pulse rounded bg-muted" />}
           </Button>
         ))}
       </div>

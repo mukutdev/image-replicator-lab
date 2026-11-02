@@ -102,11 +102,11 @@ export async function getJobBySlug(slug: string) {
   return unwrap(await supabase.from("jobs").select(DETAIL_COLS).eq("slug", slug).maybeSingle());
 }
 
-export async function listCompanyJobs(companyId: string, page = 1, tab?: JobTab) {
+export async function listCompanyJobs(companyId: string, page = 1, tab?: JobTab, includeApplicantCounts = true) {
   const { from, to } = pageRange(page);
   let query = supabase
     .from("jobs")
-    .select(`${LIST_COLS}, rejection_reason, created_at, paid_at, applications(count)`, { count: "exact" })
+    .select(`${LIST_COLS}, rejection_reason, created_at, paid_at${includeApplicantCounts ? ", applications(count)" : ""}`, { count: "exact" })
     .eq("company_id", companyId)
     .eq("is_demo", false)
     .order("created_at", { ascending: false })

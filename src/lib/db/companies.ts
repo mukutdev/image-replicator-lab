@@ -15,10 +15,10 @@ export async function getMyCompany() {
   const u = { user: await sessionUser() };
   if (!u.user) return null;
   const m = unwrap(
-    await supabase.from("company_members").select("company_id, member_role").eq("user_id", u.user.id).limit(1).maybeSingle(),
+    await supabase.from("company_members").select(`company:companies(${PUBLIC_COLS})`).eq("user_id", u.user.id).limit(1).maybeSingle(),
   );
   if (!m) return null;
-  return unwrap(await supabase.from("companies").select(PUBLIC_COLS).eq("id", m.company_id).maybeSingle());
+  return m.company;
 }
 
 export const companySchema = z.object({
