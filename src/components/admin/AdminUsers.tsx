@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useSessionInfo } from "@/lib/auth";
 import { Link } from "@tanstack/react-router";
-import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/jobsanytime";
 import { Button } from "@/components/ui/button";

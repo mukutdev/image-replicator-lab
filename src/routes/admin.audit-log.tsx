@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { PageHeader } from "@/components/jobsanytime";
 import { DataList, FilterSelect, fmtDateTime, Pager } from "@/components/admin/AdminKit";
 import { listAuditLogWithActors } from "@/lib/db/admin";
