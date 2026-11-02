@@ -16,7 +16,7 @@ export function OptionalPassword() {
   const [reauth, setReauth] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [fields, setFields] = useState<{ password?: string; confirm?: string; current?: string }>({});
+  const [fields, setFields] = useState<{ password?: string | undefined; confirm?: string | undefined; current?: string | undefined }>({});
   const [resendAt, setResendAt] = useState(0);
   const input = useRef<HTMLInputElement>(null);
   const sendReauth = async () => {
