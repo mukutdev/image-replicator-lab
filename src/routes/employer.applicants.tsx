@@ -129,7 +129,7 @@ function EmployerApplicants() {
                   variant="ghost"
                   type="button"
                   onClick={() => setSearch({ app: a.application_id })}
-                  className="grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-background sm:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_auto_auto] sm:px-5"
+                  className="grid h-auto min-h-16 w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-3 whitespace-normal rounded-none px-4 py-3 text-left transition-colors hover:bg-background sm:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_auto_auto] sm:px-5"
                 >
                   <span className="flex min-w-0 items-center gap-3">
                     <Avatar className="size-10 shrink-0"><AvatarFallback className="bg-ink text-xs font-semibold text-ink-foreground">{initialsOf(a.candidate_name)}</AvatarFallback></Avatar>
