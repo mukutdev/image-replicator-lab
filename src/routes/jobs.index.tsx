@@ -185,7 +185,7 @@ function JobsPage() {
         <div className="min-w-0">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="text-sm text-muted-foreground">
-              <span className="nums font-semibold text-ink">{activeData ? total : <Skeleton className="inline-block h-4 w-8" />}</span>{" "}
+              <span className="nums font-semibold text-ink">{activeData ? total : <span aria-hidden className="inline-block h-4 w-8 animate-pulse rounded bg-muted" />}</span>{" "}
               {total === 1 ? "job" : "jobs"} found
             </p>
             <Select value={sort} onValueChange={(v) => { setSort(v as PublicSort); setPage(1); }}>

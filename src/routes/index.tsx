@@ -196,7 +196,7 @@ function Home() {
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm font-semibold text-ink">{c.name}</span>
-                  <span className="nums block text-xs text-muted-foreground">{facets.data ? jobCount(facets.data.categories[c.slug] ?? 0) : <Skeleton className="h-3 w-12" />}</span>
+                  <span className="nums block text-xs text-muted-foreground">{facets.data ? jobCount(facets.data.categories[c.slug] ?? 0) : <span aria-hidden className="block h-3 w-12 animate-pulse rounded bg-muted" />}</span>
                 </span>
               </Link>
             ))}
@@ -216,7 +216,7 @@ function Home() {
               <Link key={p.slug} to="/jobs/location/$slug" params={{ slug: p.slug }} className="flex items-center gap-1.5 rounded-full border border-border bg-background px-3 py-1.5 text-sm transition-colors hover:border-primary hover:bg-surface">
                 <MapPin className="size-4 shrink-0 text-primary" aria-hidden />
                 <span className="min-w-0 flex-1 truncate font-semibold text-ink">{p.label}</span>
-                <span className="nums text-xs text-muted-foreground">{facets.data ? jobCount(facets.data.markets[p.slug] ?? 0) : <Skeleton className="h-3 w-8" />}</span>
+                <span className="nums text-xs text-muted-foreground">{facets.data ? jobCount(facets.data.markets[p.slug] ?? 0) : <span aria-hidden className="block h-3 w-8 animate-pulse rounded bg-muted" />}</span>
               </Link>
             ))}
           </div>
