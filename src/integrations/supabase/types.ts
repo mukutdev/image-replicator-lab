@@ -105,43 +105,73 @@ export type Database = {
       }
       candidate_profiles: {
         Row: {
+          certifications: string[]
           city: string | null
           created_at: string
+          education: Json
+          experience: Json
           headline: string | null
+          job_titles: string[]
+          languages: string[]
           market_slug: string | null
           preferred_categories: string[]
+          resume_parse_status: string
+          resume_parsed_at: string | null
           resume_path: string | null
           share_contact: boolean
+          skills: string[]
           state: string | null
+          summary: string | null
           updated_at: string
           user_id: string
           visible_to_employers: boolean
+          years_experience: number | null
         }
         Insert: {
+          certifications?: string[]
           city?: string | null
           created_at?: string
+          education?: Json
+          experience?: Json
           headline?: string | null
+          job_titles?: string[]
+          languages?: string[]
           market_slug?: string | null
           preferred_categories?: string[]
+          resume_parse_status?: string
+          resume_parsed_at?: string | null
           resume_path?: string | null
           share_contact?: boolean
+          skills?: string[]
           state?: string | null
+          summary?: string | null
           updated_at?: string
           user_id: string
           visible_to_employers?: boolean
+          years_experience?: number | null
         }
         Update: {
+          certifications?: string[]
           city?: string | null
           created_at?: string
+          education?: Json
+          experience?: Json
           headline?: string | null
+          job_titles?: string[]
+          languages?: string[]
           market_slug?: string | null
           preferred_categories?: string[]
+          resume_parse_status?: string
+          resume_parsed_at?: string | null
           resume_path?: string | null
           share_contact?: boolean
+          skills?: string[]
           state?: string | null
+          summary?: string | null
           updated_at?: string
           user_id?: string
           visible_to_employers?: boolean
+          years_experience?: number | null
         }
         Relationships: []
       }
@@ -685,6 +715,10 @@ export type Database = {
         }[]
       }
       public_job_counts: { Args: never; Returns: Json }
+      save_parsed_resume: {
+        Args: { _p: Json; _path: string; _text: string; _user_id: string }
+        Returns: undefined
+      }
       seeker_dashboard: { Args: never; Returns: Json }
       send_daily_job_alerts: { Args: never; Returns: number }
       set_my_role: {
