@@ -8,7 +8,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { friendlyAuthError, getSessionInfo, homeFor } from "@/lib/auth";
 import { PASSWORD_RULE, passwordError } from "@/lib/password";
 import { useQueryClient } from "@tanstack/react-query";
-import { sessionQueryKey } from "@/lib/auth";
+import { sessionInfoQuery } from "@/lib/auth";
+import { authSession } from "@/lib/auth-session";
 
 export const Route = createFileRoute("/reset-password")({
   ssr: false,
@@ -28,14 +29,11 @@ function ResetPage() {
   const [done, setDone] = useState(false);
 
   useEffect(() => {
-    const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
-      if (event === "PASSWORD_RECOVERY" || session) setReady(true);
-    });
-    void supabase.auth.getSession().then(({ data }) => {
-      if (data.session) setReady(true);
-      else setTimeout(() => setReady((r) => r ?? false), 1500);
-    });
-    return () => sub.subscription.unsubscribe();
+    const check = () => { if (authSession.snapshot()) setReady(true); };
+    const stop = authSession.subscribe(check);
+    void authSession.get().then(check);
+    const timer = setTimeout(() => setReady(r => r ?? false), 1500);
+    return () => { stop(); clearTimeout(timer); };
   }, []);
 
   const submit = async (e: React.FormEvent) => {
@@ -61,7 +59,8 @@ function ResetPage() {
           <h1 className="mt-5 text-2xl font-bold text-ink">Password updated</h1>
           <p className="mt-2 text-muted-foreground">You're signed in with your new password.</p>
           <Button size="lg" className="mt-8 h-11 w-full" onClick={async () => {
-            const info = await qc.fetchQuery({ queryKey: sessionQueryKey, queryFn: getSessionInfo, staleTime: 0 });
+            const session = await authSession.get();
+            const info = session ? await qc.fetchQuery(sessionInfoQuery(session.user.id)) : null;
             await navigate({ to: homeFor(info?.roles ?? []) } as never);
           }}>Continue</Button>
         </div>

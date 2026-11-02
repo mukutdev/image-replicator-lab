@@ -24,7 +24,8 @@ function StatusPill({ status }: { status: string }) {
 }
 
 function Billing() {
-  const q = useQuery({ queryKey: ["employer", "billing"], queryFn: listPayments });
+  const { session } = Route.useRouteContext();
+  const q = useQuery({ queryKey: ["employer", "billing", session.userId], queryFn: listPayments });
   const rows = q.data ?? [];
 
   const jobTitle = (p: PaymentRow) => (p.job as unknown as { title: string } | null)?.title ?? "—";

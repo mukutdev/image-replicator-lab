@@ -1,6 +1,7 @@
 import { useState } from "react";
+import { useSessionInfo } from "@/lib/auth";
 import { Link } from "@tanstack/react-router";
-import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/jobsanytime";
 import { Button } from "@/components/ui/button";
@@ -11,20 +12,21 @@ import { ConfirmDialog, DataList, FilterSelect, fmtDate, Pager, SearchBox } from
 type Role = "candidate" | "employer";
 
 export function AdminUsers({ role }: { role: Role }) {
+  const { data: session } = useSessionInfo();
   const qc = useQueryClient();
   const [q, setQ] = useState("");
   const [status, setStatus] = useState("");
   const [page, setPage] = useState(1);
   const [view, setView] = useState<AdminUser | null>(null);
   const [toggle, setToggle] = useState<AdminUser | null>(null);
-  const list = useQuery({ queryKey: ["admin", "users", role, q, status, page], queryFn: () => listUsersByRole(role, q, page, status as "" | "active" | "suspended"), placeholderData: keepPreviousData });
+  const list = useQuery({ queryKey: ["admin", "users", session?.userId, role, q, status, page], queryFn: () => listUsersByRole(role, q, page, status as "" | "active" | "suspended") });
   const rows = list.data?.rows ?? [];
-  const details = useQuery({ queryKey: ["admin", "user", view?.id, role], queryFn: () => userDetails(view!.id, role), enabled: !!view });
+  const details = useQuery({ queryKey: ["admin", "user", session?.userId, view?.id, role], queryFn: () => userDetails(view!.id, role), enabled: !!view });
   const title = role === "candidate" ? "Candidates" : "Employers";
 
   return (
     <div className="space-y-4">
-      <PageHeader title={title} description={`${list.data?.total ?? 0} ${role === "candidate" ? "job seekers" : "hiring accounts"}`} />
+      <PageHeader title={title} description={`${list.data ? list.data.total : "…"} ${role === "candidate" ? "job seekers" : "hiring accounts"}`} />
       <div className="flex flex-col gap-2 sm:flex-row">
         <SearchBox value={q} onChange={(v) => { setQ(v); setPage(1); }} placeholder="Search name or email" />
         <FilterSelect label="Status" value={status} onChange={(v) => { setStatus(v); setPage(1); }} options={[["active", "Active"], ["suspended", "Suspended"]]} />

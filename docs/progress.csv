@@ -1,38 +1,38 @@
 ID,Area,Feature,Route,Status,Last updated,Notes
-P-001,Public site,Home page,/,Functional,2026-11-02,Featured first then newest; headline spacing and singular counts fixed
-P-002,Public site,Job search,/jobs,Functional,2026-11-02,Keyword Clear all; Newest Featured first Highest pay sorts before pagination," filters; nationwide title and description"""
-P-003,Public site,Job detail,/jobs/$slug,Functional,2026-10-30,Live job from database; sample jobs: applications closed
+P-001,Public site,Home page,/,Functional,2026-11-02,3 initial API requests; no idle list fetch; cached repeat under 1s
+P-002,Public site,Job search,/jobs,Functional,2026-11-02,Scoped same-search placeholders; unknown counts skeleton; 3 initial API requests," filters; nationwide title and description"""
+P-003,Public site,Job detail,/jobs/$slug,Functional,2026-11-02,Job ID user ID and filters in keys; detail state resets per slug; 3 signed-out initial requests; hook-order check clean and preview navigation verified
 P-004,Public site,Jobs by location,/jobs/location/$slug,Functional,2026-11-02,Active Featured first then newest through shared public listing
 P-005,Public site,All locations,/locations,Functional,2026-11-02,Singular job counts corrected
 P-006,Public site,Company profile,/companies/$slug,Functional,2026-10-30,Company and its live jobs from database
 P-007,Public site,For employers,/employers,Static UI,2026-10-30,No prices; Post your job free
 P-008,Auth,Signup with role choice,/signup,Static UI,2026-10-31,"Email + password only, then What brings you here? with Skip; Full name required, saved to profile after email confirmation"," then form; nationwide wording"""
-P-009,Auth,Login,/login,Static UI,2026-10-11,Validation only; not connected
+P-009,Auth,Login,/login,Functional,2026-11-02,Sign-in shares session role/profile cache
 P-010,Auth,Forgot password,/forgot-password,Static UI,2026-10-31,"Confirmation screen; no email sent; Full name required, saved to profile after email confirmation"
-P-011,Candidate,Dashboard,/candidate,Functional,2026-11-02,seeker_dashboard RPC; real greeting counts profile and applications
+P-011,Candidate,Dashboard,/candidate,Functional,2026-11-02,Single seeker_dashboard read; recommendation cards use RPC summaries
 P-012,Candidate,Your Matches,/candidate/matches,Functional,2026-11-02,Jobs for you from recommended_jobs; no AI tiers
-P-013,Candidate,Applications,/candidate/applications,Functional,2026-10-30,"Real list, status refreshes every 30s"
+P-013,Candidate,Applications,/candidate/applications,Functional,2026-11-02,User-scoped applications cache; no old page placeholders; 60s refresh
 P-014,Candidate,Saved jobs,/candidate/saved,Functional,2026-11-02,Own saved_jobs rows; real save and unsave hearts
 P-015,Candidate,Resume and visibility,/candidate/resume,Functional,2026-11-02,Real resume uploads; simulated extraction and builder replaced by Coming soon, AI extract," visibility; nationwide wording"""
-P-016,Candidate,Job alerts,/candidate/alerts,Functional,2026-11-02,Only real my_job_alerts and update_my_job_alert records
+P-016,Candidate,Job alerts,/candidate/alerts,Functional,2026-11-02,User-scoped alerts cache
 P-017,Candidate,WhatsApp verification,/candidate/whatsapp,Not started,2026-11-02,WhatsApp alerts coming soon; no simulated verification
 P-018,Candidate,Messages,/candidate/messages,Not started,2026-11-02,Soon page; no mock messages
-P-019,Candidate,Profile,/candidate/profile,Functional,2026-11-02,Own saved profile selections; fake verification and non-persisted preferences removed
-P-020,Employer,Dashboard,/employer,Functional,2026-11-02,Validated employer_dashboard RPC counts and recent applicants
-P-021,Employer,Your jobs,/employer/jobs,Functional,2026-11-02,Removed stale paid plans launch notice
+P-019,Candidate,Profile,/candidate/profile,Functional,2026-11-02,User-scoped profile cache; independent reads parallel
+P-020,Employer,Dashboard,/employer,Functional,2026-11-02,Single shared employer_dashboard read; badge uses RPC count
+P-021,Employer,Your jobs,/employer/jobs,Functional,2026-11-02,Dashboard counts plus paginated detail read; no all-applicants fetch; embedded counts only beyond RPC cap
 P-022,Employer,AI job creator,/employer/jobs/new,Functional,2026-11-02,Free salary min/max validated inline at review details
 P-023,Employer,Posting checkout,/employer/jobs/new,Functional,2026-10-31,Plan selections autosaved; local draft retained through Stripe until confirmed payment
 P-024,Employer,AI matches,/employer/matches,Not started,2026-10-31,Coming in the next update; no demo data
 P-025,Employer,AI candidate search,/employer/candidates,Not started,2026-10-31,Coming in the next update; no demo data
 P-026,Employer,Messages,/employer/messages,Not started,2026-10-31,Coming in the next update; no demo data
 P-027,Employer,Recruit campaigns,/employer/recruit,Not started,2026-10-31,Coming in the next update; no demo data
-P-028,Employer,Company profile,/employer/company,Functional,2026-10-30,Real edit + logo upload to logos/{companyId}/
-P-029,Employer,Billing,/employer/billing,Functional,2026-11-02,Real billing; paid Stripe-session rows link to printable stored receipts
-P-030,Admin,Overview,/admin,Functional,2026-11-02,Admin name greeting; Welcome back fallback
-P-031,Admin,Candidates,/admin/candidates,Static UI,2026-10-11,"Suspend/reactivate/delete, in-memory; cards on phone"
-P-032,Admin,Employers,/admin/employers,Static UI,2026-10-30,Plan filter uses new plan names
-P-033,Admin,Jobs,/admin/jobs,Static UI,2026-10-11,"Approve, remove, feature actions"
-P-034,Admin,Applications,/admin/applications,Static UI,2026-10-11,Searchable table
+P-028,Employer,Company profile,/employer/company,Functional,2026-11-02,User/company scoped jobs preview cache
+P-029,Employer,Billing,/employer/billing,Functional,2026-11-02,User-scoped billing cache
+P-030,Admin,Overview,/admin,Functional,2026-11-02,Stats and pending queue share admin_dashboard_stats; no count-up from zero
+P-031,Admin,Candidates,/admin/candidates,Functional,2026-11-02,Admin user keys include signed-in user and role; no cross-route placeholders
+P-032,Admin,Employers,/admin/employers,Functional,2026-11-02,Admin user keys include signed-in user and role; no cross-route placeholders
+P-033,Admin,Jobs,/admin/jobs,Functional,2026-11-02,User-scoped queue/list keys; unknown totals skeleton; no old-row placeholders
+P-034,Admin,Applications,/admin/applications,Functional,2026-11-02,Admin user-scoped application keys and unknown total handling
 P-035,Admin,Subscriptions,/admin/subscriptions,Not started,2026-11-02,Soon page; no sample subscriptions
 P-036,Admin,Featured jobs,/admin/featured,Not started,2026-11-02,Soon performance page; real featured posts remain in Jobs
 P-037,Admin,Alerts & opt-ins,/admin/alerts,Not started,2026-11-02,Soon reporting; no invented opt-ins or WhatsApp activity
@@ -40,12 +40,12 @@ P-038,Admin,AI content,/admin/ai-content,Not started,2026-11-02,Soon page; no sa
 P-039,Admin,Reports,/admin/reports,Not started,2026-11-02,Soon page; no sample reports
 P-040,Admin,Messages moderation,/admin/messages,Not started,2026-11-02,Soon page; no sample conversations
 P-041,Admin,Sensitive information,/admin/sensitive,Not started,2026-11-02,Soon page; no sample sensitive records
-P-042,Admin,Audit log,/admin/audit-log,Functional,2026-10-11,"Records admin actions, filterable; resets on reload; cards on phone"
+P-042,Admin,Audit log,/admin/audit-log,Functional,2026-11-02,User-scoped audit keys; no old page placeholders
 P-043,Admin,Pricing,/admin/pricing,Functional,2026-10-30,Every price and limit editable live (resets on reload)
 P-044,Admin,Markets,/admin/markets,Functional,2026-11-02,Read-only market config and live non-sample job counts; no synthetic ZIPs or candidate counts
 P-045,Admin,Analytics,/admin/analytics,Not started,2026-11-02,Soon reports; real activity remains in Overview
 P-046,Shared components,Public layout header/footer,—,Functional,2026-11-02,Seeker alert links go to account alerts; signed-out links focus jobs alert box
-P-047,Shared components,Dashboard layout and sidebars,—,Functional,2026-10-31,Employer Soon links; real applicant notification count only
+P-047,Shared components,Dashboard layout and sidebars,—,Functional,2026-11-02,Root shared auth session; employer badge shares dashboard or applicant list
 P-048,Shared components,Auth split layout,—,Static UI,2026-10-11,Navy panel with role cards
 P-049,Shared components,"Job, candidate, match cards",—,Static UI,2026-10-11,Reusable cards and tier badges
 P-050,Shared components,Filter panel,—,Functional,2026-10-11,Markets grouped by state
@@ -133,7 +133,7 @@ P-MOTION,Design system,Site-wide motion (page fade-up, card stagger + lift, butt
 P-NAV-CACHE,Shared components,Instant navigation and safe caching,All pages,Functional,2026-10-31,3px green progress; idle/intent code warm-up; 60s fresh/10m cache; public-only 30m persistence; related mutation refresh
 P-FONT-PERF,Design system,Font and image loading,All pages,Functional,2026-10-31,Self-hosted Figtree preload with swap; below-fold logos lazy with dimensions
 P-SAMPLE-ORDER,Public site,Sample badges and real-first ordering,/ + /jobs + job detail,Functional,2026-10-31,Real jobs first before pagination; location top-ups preserved; disabled sample application button
-P-124,Employer,Applicants,/employer/applicants,Functional,2026-11-02,Explicit status clicks only; page-local Viewed dot; job-filtered counts; click-to-open resume
+P-124,Employer,Applicants,/employer/applicants,Functional,2026-11-02,One shared employer_applicants read for page and badge; user-scoped key; count skeletons
 P-125,Shared components,Upload & AI feedback,site-wide,Functional,2026-10-31,"XHR uploads with real %, cancel, drag-and-drop resume box; AI loader with easing bar + rotating steps; toasts 4s dismissible; hoverable relative times"
 P-126,Shared components,Real employer notification count,/employer,Functional,2026-10-31,employer_applicants applied only; zero has no badge
 P-127,Employer,Paid job posts via Stripe checkout (test mode),/employer/jobs/new + /employer/jobs,Functional,2026-10-31,Legacy return URLs redirect to result pages; six attempts every 2s; canceled draft keeps saved plan
@@ -161,3 +161,5 @@ S-911,Sitewide,SEO staging switch,/,Done,2026-11-01,SEO_INDEXING flag; noindex e
 S-912,Sitewide,Sign-out cleanup,/,Done,2026-11-01,Cache + user localStorage cleared on sign-out/switch; 401 refresh-once then clean sign-out toast
 S-913,Sitewide,Real-data-only cleanup and inventory,All pages,Done,2026-11-02,Dashboard RPCs; own save hearts; Soon screens; no DB changes; 152 tests passed; signed-in verification unavailable
 S-914,Sitewide,Launch audit fixes,Public + employer + admin,Implemented,2026-11-02,No database changes; 164 tests passed; public alert focus clearing and sort checked; signed-in checks unavailable
+S-915,Sitewide,Performance pass,Home Jobs Job Candidate Employer Applicants Admin,Implemented,2026-11-02,Shared AuthProvider; no getUser calls; 60s route data; public repeat 0.54–0.72s; signed-in measurements unavailable; hook-order check clean and preview navigation verified
+S-916,Sitewide,Preview hook recovery,Root + job detail,Verified,2026-11-02,Root refresh remount; named route hook; zero hook lint violations; 11 tests pass; public navigation no runtime errors

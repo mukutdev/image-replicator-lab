@@ -1,3 +1,4 @@
+import { sessionUser } from "@/lib/auth-session";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import { DbFriendlyError, SAMPLE_JOB_NO_APPLY, unwrap } from "./errors";
@@ -38,7 +39,7 @@ export async function listEmployerApplicants(jobId?: string, status?: Applicatio
 export async function applyToJob(jobId: string, note?: string) {
   const id = z.string().uuid().parse(jobId);
   const cleanNote = z.string().trim().max(1000).optional().parse(note) || null;
-  const { data: u } = await supabase.auth.getUser();
+  const u = { user: await sessionUser() };
   if (!u.user) throw new DbFriendlyError("Please sign in to continue.");
   const job = unwrap(await supabase.from("jobs").select("is_demo").eq("id", id).maybeSingle());
   if (job?.is_demo) throw new DbFriendlyError(SAMPLE_JOB_NO_APPLY);
@@ -52,7 +53,7 @@ export async function applyToJob(jobId: string, note?: string) {
 }
 
 export async function listMyApplications(page = 1) {
-  const { data: u } = await supabase.auth.getUser();
+  const u = { user: await sessionUser() };
   if (!u.user) return { rows: [], total: 0 };
   const { from, to } = pageRange(page);
   const res = await supabase
@@ -65,7 +66,7 @@ export async function listMyApplications(page = 1) {
 }
 
 export async function hasApplied(jobId: string) {
-  const { data: u } = await supabase.auth.getUser();
+  const u = { user: await sessionUser() };
   if (!u.user) return false;
   const row = unwrap(
     await supabase.from("applications").select("id").eq("job_id", jobId).eq("candidate_id", u.user.id).maybeSingle(),

@@ -1,7 +1,9 @@
 import { redirect } from "@tanstack/react-router";
-import { useQuery, type QueryClient } from "@tanstack/react-query";
+import { type QueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import type { AppRole } from "@/lib/db/types";
+import { sessionUser } from "@/lib/auth-session";
+import { unwrap } from "@/lib/db/errors";
 
 export type SessionInfo = {
   userId: string;
@@ -13,26 +15,29 @@ export type SessionInfo = {
 
 /** Signed-in user, their roles (from user_roles) and suspended flag — always from the database. */
 export async function getSessionInfo(): Promise<SessionInfo> {
-  const { data } = await supabase.auth.getUser();
-  const user = data.user;
+  const user = await sessionUser();
   if (!user) return null;
   const [roles, profile] = await Promise.all([
     supabase.from("user_roles").select("role").eq("user_id", user.id),
     supabase.from("profiles").select("full_name, suspended").eq("id", user.id).maybeSingle(),
   ]);
+  const roleRows = unwrap(roles) ?? [];
+  const profileRow = unwrap(profile);
   return {
     userId: user.id,
     email: user.email ?? "",
-    fullName: profile.data?.full_name ?? null,
-    roles: (roles.data ?? []).map((r) => r.role),
-    suspended: !!profile.data?.suspended,
+    fullName: profileRow?.full_name ?? null,
+    roles: roleRows.map((r) => r.role),
+    suspended: !!profileRow?.suspended,
   };
 }
 
 export const sessionQueryKey = ["session-info"] as const;
+export const sessionInfoQuery = (userId: string | null) => ({ queryKey: [...sessionQueryKey, userId], queryFn: getSessionInfo, staleTime: Infinity });
 export function useSessionInfo() {
-  return useQuery({ queryKey: sessionQueryKey, queryFn: getSessionInfo });
+  return useAuth();
 }
+import { useAuth } from "@/components/auth/AuthProvider";
 
 /** Same-origin path only. */
 export function safeRedirect(path: unknown): string | undefined {
@@ -48,8 +53,8 @@ export function homeFor(roles: AppRole[]): string {
 
 /** For a layout route's client-only beforeLoad. */
 export async function requireRole(role: AppRole, href: string, client?: QueryClient) {
-  // Guards always refresh DB roles; only display reads use the normal stale time.
-  const info = client ? await client.fetchQuery({ queryKey: sessionQueryKey, queryFn: getSessionInfo, staleTime: 0 }) : await getSessionInfo();
+  const user = await sessionUser();
+  const info = user ? (client ? await client.fetchQuery(sessionInfoQuery(user.id)) : await getSessionInfo()) : null;
   if (!info) throw redirect({ to: "/login", search: { redirect: href } });
   if (!info.roles.includes(role)) {
     throw redirect({ to: info.roles.length ? homeFor(info.roles) : "/welcome" } as never);
@@ -58,7 +63,8 @@ export async function requireRole(role: AppRole, href: string, client?: QueryCli
 }
 
 export async function requireSignedIn(href: string, client?: QueryClient) {
-  const info = client ? await client.fetchQuery({ queryKey: sessionQueryKey, queryFn: getSessionInfo, staleTime: 0 }) : await getSessionInfo();
+  const user = await sessionUser();
+  const info = user ? (client ? await client.fetchQuery(sessionInfoQuery(user.id)) : await getSessionInfo()) : null;
   if (!info) throw redirect({ to: "/login", search: { redirect: href } });
   return { session: info };
 }

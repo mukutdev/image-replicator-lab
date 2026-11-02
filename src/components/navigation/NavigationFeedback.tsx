@@ -61,7 +61,7 @@ export function NavigationFeedback() {
         for (const route of routes) { try { await router.loadRouteChunk(route); } catch { /* Navigation retries failed preload. */ } }
         await new Promise((resolve) => setTimeout(resolve, 100));
       }
-      if (!cancelled && location.pathname === "/") void client.prefetchQuery(publicJobsQuery({ subcategories: [], employmentTypes: [], workArrangements: [], page: 1, pageSize: 20 }));
+      // Warm route code only; unrelated list reads inflated Home's request budget.
     };
     const idle = "requestIdleCallback" in window ? window.requestIdleCallback(() => { void warm(); }, { timeout: 3000 }) : undefined;
     const fallback = idle === undefined ? setTimeout(() => { void warm(); }, 1000) : undefined;

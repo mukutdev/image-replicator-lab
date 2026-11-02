@@ -30,8 +30,8 @@ export function ApplyDialog({ open, onOpenChange, jobId, jobTitle, company, onAp
   const { data: session } = useSessionInfo();
   const isCandidate = !!session?.roles.includes("candidate");
   const prof = useQuery({
-    queryKey: myApplyProfileKey,
-    queryFn: async () => ({ p: await getMyProfile(), c: await getMyCandidateProfile() }),
+    queryKey: [...myApplyProfileKey, session?.userId],
+    queryFn: async () => { const [p, c] = await Promise.all([getMyProfile(), getMyCandidateProfile()]); return { p, c }; },
     enabled: open && isCandidate,
   });
   const [note, setNote] = useState("");

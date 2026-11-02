@@ -1,3 +1,4 @@
+import { sessionUser } from "@/lib/auth-session";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import { DbFriendlyError, unwrap } from "./errors";
@@ -5,9 +6,9 @@ import { PUBLIC_COMPANY_COLS, PUBLIC_JOB_COLS } from "./jobs";
 import { pageRange } from "./types";
 
 async function currentUserId() {
-  const { data, error } = await supabase.auth.getUser();
-  if (error || !data.user) throw new DbFriendlyError("Please sign in to save jobs.");
-  return data.user.id;
+  const user = await sessionUser();
+  if (!user) throw new DbFriendlyError("Please sign in to save jobs.");
+  return user.id;
 }
 export async function listSavedJobIds() {
   const userId = await currentUserId();

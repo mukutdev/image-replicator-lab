@@ -1,4 +1,4 @@
-import { dehydrate, hydrate, keepPreviousData, type QueryClient, type QueryKey } from "@tanstack/react-query";
+import { dehydrate, hydrate, type QueryClient, type QueryKey } from "@tanstack/react-query";
 
 export const QUERY_STALE_MS = 60_000;
 export const QUERY_GC_MS = 10 * 60_000;
@@ -11,9 +11,15 @@ export const queryDefaults = { staleTime: QUERY_STALE_MS, gcTime: QUERY_GC_MS, r
 
 /** List placeholders only; a detail must never show the previous record. */
 export function configureListCaches(client: QueryClient) {
-  for (const key of [["public-jobs"], ["employer", "jobs"], ["employer", "applicants"], ["candidate", "applications"], ["admin", "jobs"], ["admin", "users"], ["admin", "applications"], ["admin", "audit"]]) {
-    client.setQueryDefaults(key, { placeholderData: keepPreviousData });
-  }
+  // No family-wide placeholders: unrelated routes must never inherit old rows.
+  client.setQueryDefaults(["session-info"], { staleTime: Infinity });
+}
+export function sameListPlaceholder<T>(scope: readonly unknown[]) {
+  return (previous: T | undefined, query: { queryKey: QueryKey } | undefined): T | undefined =>
+    query && scope.every((part, index) => query.queryKey[index] === part) ? previous : undefined;
+}
+export function currentQueryData<T>(query: { data: T | undefined; isPlaceholderData: boolean }): T | undefined {
+  return query.isPlaceholderData ? undefined : query.data;
 }
 
 /** Called after hydration only. Explicit allow-list prevents private cache persistence. */

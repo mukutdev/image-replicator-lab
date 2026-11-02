@@ -1,3 +1,4 @@
+import { useSessionInfo } from "@/lib/auth";
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -8,7 +9,8 @@ import { attentionCounts, deleteDemoData, demoDataCounts, type DemoCounts } from
 import { ConfirmDialog } from "./AdminKit";
 
 export function NeedsAttention() {
-  const q = useQuery({ queryKey: ["admin", "attention"], queryFn: attentionCounts, refetchInterval: 60_000 });
+  const { data: session } = useSessionInfo();
+  const q = useQuery({ queryKey: ["admin", "attention", session?.userId], queryFn: attentionCounts, refetchInterval: 60_000 });
   const items = [
     { label: "Jobs waiting for approval", value: q.data?.pendingJobs, to: "/admin/jobs" as const },
     { label: "New users today", value: q.data?.newUsersToday, to: "/admin/candidates" as const },
@@ -36,10 +38,11 @@ export function NeedsAttention() {
 }
 
 export function SampleDataCard() {
+  const { data: session } = useSessionInfo();
   const qc = useQueryClient();
   const [open, setOpen] = useState(false);
   const [removed, setRemoved] = useState<DemoCounts | null>(null);
-  const q = useQuery({ queryKey: ["admin", "demo-counts"], queryFn: demoDataCounts });
+  const q = useQuery({ queryKey: ["admin", "demo-counts", session?.userId], queryFn: demoDataCounts });
   const has = (q.data?.jobs ?? 0) + (q.data?.companies ?? 0) > 0;
   return (
     <section className="rounded-xl border border-border bg-surface p-4">

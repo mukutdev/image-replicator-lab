@@ -60,8 +60,13 @@ export const Route = createFileRoute("/jobs/$slug")({
   },
   notFoundComponent: JobNotFound,
   errorComponent: JobNotFound,
-  component: JobDetail,
+  component: JobDetailRoute,
 });
+
+function JobDetailRoute() {
+  const { slug } = Route.useParams();
+  return <JobDetail key={slug} />;
+}
 
 function JobNotFound() {
   return (
@@ -89,11 +94,11 @@ function JobDetail() {
   const navigate = useNavigate();
   const { href } = useLocation();
   const [applyOpen, setApplyOpen] = useState(false);
-  const applied = useQuery({ queryKey: ["candidate", "applied", job?.id], queryFn: () => hasApplied(job!.id), enabled: !!job && !!session });
+  const applied = useQuery({ queryKey: ["candidate", "applied", session?.userId, job?.id], queryFn: () => job ? hasApplied(job.id) : false, enabled: !!job && !!session });
   const [justApplied, setJustApplied] = useState(false);
   const similar = useQuery({
-    queryKey: ["public-jobs", "similar", job?.id],
-    queryFn: () => listPublicJobs({ category: job!.category_slug, excludeId: job!.id, pageSize: 3 }),
+    queryKey: ["public-jobs", "similar", job?.id, job?.category_slug, 3],
+    queryFn: () => listPublicJobs({ category: job?.category_slug, excludeId: job?.id, pageSize: 3 }),
     enabled: !!job,
   });
   if (!job) return <JobNotFound />;

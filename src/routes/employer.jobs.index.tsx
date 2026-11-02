@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { keepPreviousData, useMutation, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { CreditCard, MoreHorizontal, Pause, Pencil, Play, Plus, Send, Sparkles, Star, Trash2, XCircle } from "lucide-react";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/jobsanytime";
@@ -18,7 +18,6 @@ import { WhatsAppIcon } from "@/components/jobsanytime/WhatsAppIcon";
 import { shareJobOnWhatsApp } from "@/lib/share";
 import { AlertTriangle } from "lucide-react";
 import { companyJobTabCounts, deleteJob, getJobById, listCompanyJobs, setJobStatus, submitFreeJob, type EmployerStatusMove } from "@/lib/db/jobs";
-import { listEmployerApplicants } from "@/lib/db/applications";
 import { DbFriendlyError, friendlyError, JOB_HAS_APPLICANTS } from "@/lib/db/errors";
 import { PAGE_SIZE, type JobStatus } from "@/lib/db/types";
 import { EMPLOYMENT, JOB_STATUS_LABEL, labelOf } from "@/lib/employer-jobs";
@@ -70,7 +69,7 @@ function EmployerJobs() {
   const [highlight, setHighlight] = useState(search.highlight);
   const [preview, setPreview] = useState<string | null>(null);
   const tabCounts = { data: employerTabCounts(dashboard) };
-  const q = useQuery({ queryKey: ["employer", "jobs", company.id, page, tab, dashboard], queryFn: () => employerJobsForPage(dashboard, page, tab, company.id), placeholderData: keepPreviousData });
+  const q = useQuery({ queryKey: ["employer", "jobs", "manage", session.userId, company.id, page, tab], queryFn: () => employerJobsForPage(dashboard, page, tab, company.id) });
   const highlightedVisible = !!highlight && !!q.data?.rows.some((j) => j.id === highlight);
   useEffect(() => { if (!highlightedVisible) return; const timer = setTimeout(() => setHighlight(undefined), 3000); return () => clearTimeout(timer); }, [highlightedVisible]);
   useEffect(() => {
@@ -78,7 +77,6 @@ function EmployerJobs() {
     const row = Array.from(document.querySelectorAll<HTMLElement>("[data-paid-job]")).find((el) => el.dataset["paidJob"] === highlight && el.getClientRects().length > 0);
     row?.scrollIntoView({ block: "center", behavior: "instant" });
   }, [highlightedVisible, highlight]);
-  const applicants = useQuery({ queryKey: ["employer", "applicants", "all"], queryFn: () => listEmployerApplicants() });
   const [del, setDel] = useState<Job | null>(null);
   const [delBlocked, setDelBlocked] = useState(false);
   const [edit, setEdit] = useState<Job | null>(null);
@@ -117,12 +115,6 @@ function EmployerJobs() {
 
   // Per-job applicant totals from the shared applicants query.
   const counts = new Map<string, { total: number; fresh: number }>();
-  for (const a of applicants.data ?? []) {
-    const c = counts.get(a.job_id) ?? { total: 0, fresh: 0 };
-    c.total += 1;
-    if (a.status === "applied") c.fresh += 1;
-    counts.set(a.job_id, c);
-  }
   for (const j of dashboard.jobs) counts.set(j.id, { total: j.applicants, fresh: j.applicants_new });
 
   const move = useMutation({

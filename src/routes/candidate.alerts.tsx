@@ -27,7 +27,7 @@ const alertsQueryKey = ["my-job-alerts"] as const;
 function AlertsPage() {
   const session = useSessionInfo();
   const queryClient = useQueryClient();
-  const alerts = useQuery({ queryKey: alertsQueryKey, queryFn: myJobAlerts });
+  const alerts = useQuery({ queryKey: [...alertsQueryKey, session.data?.userId], queryFn: myJobAlerts });
   const [removing, setRemoving] = useState<JobAlertRow | null>(null);
 
   const refresh = () => queryClient.invalidateQueries({ queryKey: alertsQueryKey });

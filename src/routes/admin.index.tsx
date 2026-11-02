@@ -52,27 +52,9 @@ const STATUS: Record<string, [string, string]> = {
   not_a_fit: ["Not a fit", "bg-destructive/10 text-destructive"],
 };
 
-function useCountUp(target: number) {
-  const [v, setV] = useState(0);
-  const from = useRef(0);
-  useEffect(() => {
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const start = from.current;
-    if (reduce || start === target) { setV(target); from.current = target; return; }
-    let raf = 0; const t0 = performance.now();
-    const step = (t: number) => {
-      const p = Math.min(1, (t - t0) / 700);
-      setV(Math.round(start + (target - start) * (1 - (1 - p) ** 3)));
-      if (p < 1) raf = requestAnimationFrame(step); else from.current = target;
-    };
-    raf = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(raf);
-  }, [target]);
-  return v;
-}
 
 function Stat({ label, value, hint, icon: Icon, warn, index = 0 }: { label: string; value: number; hint?: string; icon: LucideIcon; warn?: boolean; index?: number }) {
-  const v = useCountUp(value);
+  const v = value;
   return (
     <MotionCard index={index} className={cn("h-full rounded-xl border bg-surface p-4 transition-[colors,box-shadow] duration-200 hover:shadow-card-hover", warn ? "border-warning bg-warning/10" : "border-border")}>
       <div className="flex items-center justify-between">
@@ -86,14 +68,13 @@ function Stat({ label, value, hint, icon: Icon, warn, index = 0 }: { label: stri
 }
 
 function Overview() {
-  const reviewJobs = useQuery({ queryKey: ["admin", "jobs", "queue"], queryFn: () => searchJobsForAdmin({ status: "pending_approval" }) });
   const qc = useQueryClient();
   const session = useSessionInfo();
   const [includeSample, setIncludeSample] = useState(false);
   const [rejecting, setRejecting] = useState<DashboardStats["pending_jobs"][number] | null>(null);
   const [approving, setApproving] = useState<string | null>(null);
   const q = useQuery({
-    queryKey: ["admin", "dashboard", includeSample],
+    queryKey: ["admin", "dashboard", session.data?.userId, includeSample, 30],
     queryFn: () => dashboardStats(includeSample),
     refetchInterval: 60_000,
   });
@@ -177,7 +158,7 @@ function Overview() {
                 <li key={j.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5">
                   <div className="min-w-0">
                     <p className="truncate text-sm font-medium text-ink">{j.title}</p>
-                    <p className="text-xs text-muted-foreground">{j.company ?? "—"} · {(() => { const full = reviewJobs.data?.rows.find((row) => row.id === j.id); return full ? <PostBadge job={full} /> : <span className="capitalize">{j.post_type}</span>; })()} · {timeAgo(j.submitted_at)}</p>
+                    <p className="text-xs text-muted-foreground">{j.company ?? "—"} · <PostBadge job={{ post_type: j.post_type, paid_at: j.paid_at ?? null }} /> · {timeAgo(j.submitted_at)}</p>
                   </div>
                   <div className="flex gap-1.5">
                     <Button size="sm" className="h-7" disabled={approving === j.id} onClick={() => approve(j.id, j.title)}>{approving === j.id ? "Approving…" : "Approve"}</Button>

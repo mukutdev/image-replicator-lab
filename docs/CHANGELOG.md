@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-11-02 — Preview hook recovery
+- Root updates remount after auth-hook migrations instead of preserving an obsolete hook sequence.
+- Job-detail hooks moved into a named route component; no database changes.
+
+## 2026-11-02 — Performance pass
+- Root session provider replaces repeated user checks; roles/profile cached per session.
+- Dashboard and applicant summaries share RPC requests; independent reads run in parallel.
+- User/parameter-scoped caches; no cross-route placeholders or invented loading totals.
+- Kept code preloading, progress feedback and 60-second data freshness.
+- Public repeat navigation 0.54–0.72s with zero API requests; signed-in estimates documented; no database changes.
+
 ## 2026-11-02 — Audit fixes
 - Applicant viewing no longer changes status; Viewed dot and job-filtered tab counts.
 - Featured-first public lists, keyword clearing and three search sorts.

@@ -63,11 +63,16 @@ export async function listPublicJobs(f: PublicJobFilters = {}) {
     return { rows: rows.slice(offset, offset + size), total };
   }
   // Featured first without depending on enum order; all other types share newest ordering.
-  const featured = await newest().eq("post_type", "featured").range(offset, offset + size - 1);
+  const [featured, firstRegular] = await Promise.all([
+    newest().eq("post_type", "featured").range(offset, offset + size - 1),
+    // Prefix lets the common first page run both independent reads concurrently.
+    offset === 0 ? newest().neq("post_type", "featured").range(0, size - 1) : Promise.resolve(null),
+  ]);
   const rows = unwrap(featured) ?? [];
   const featuredCount = featured.count ?? 0;
   const regularOffset = Math.max(0, offset - featuredCount);
-  const regular = await newest().neq("post_type", "featured").range(regularOffset, regularOffset + Math.max(1, size - rows.length) - 1);
+  // Later-page regular offset depends on the Featured count; never fetch an unbounded prefix.
+  const regular = firstRegular ?? await newest().neq("post_type", "featured").range(regularOffset, regularOffset + size - 1);
   const regularRows = unwrap(regular) ?? [];
   if (rows.length < size) rows.push(...regularRows.slice(0, size - rows.length));
   return { rows, total: featuredCount + (regular.count ?? 0) };
@@ -102,18 +107,20 @@ export async function getJobBySlug(slug: string) {
   return unwrap(await supabase.from("jobs").select(DETAIL_COLS).eq("slug", slug).maybeSingle());
 }
 
-export async function listCompanyJobs(companyId: string, page = 1, tab?: JobTab) {
+export async function listCompanyJobs(companyId: string, page = 1, tab?: JobTab, includeApplicantCounts = true) {
   const { from, to } = pageRange(page);
-  let query = supabase
-    .from("jobs")
-    .select(`${LIST_COLS}, rejection_reason, created_at, paid_at, applications(count)`, { count: "exact" })
+  const selected = includeApplicantCounts
+    ? supabase.from("jobs").select(`${LIST_COLS}, rejection_reason, created_at, paid_at, applications(count)`, { count: "exact" })
+    : supabase.from("jobs").select(`${LIST_COLS}, rejection_reason, created_at, paid_at`, { count: "exact" });
+  let query = selected
     .eq("company_id", companyId)
     .eq("is_demo", false)
     .order("created_at", { ascending: false })
     .range(from, to);
   if (tab) query = query.in("status", TAB_STATUSES[tab]);
   const res = await query;
-  return { rows: unwrap(res) ?? [], total: res.count ?? 0 };
+  const rows = unwrap(res) ?? [];
+  return { rows: rows.map(row => ({ ...row, applications: "applications" in row ? row.applications : null })), total: res.count ?? 0 };
 }
 export async function companyJobTabCounts(companyId: string): Promise<Record<JobTab, number>> {
   const counts = await Promise.all(JOB_TABS.map(async (tab) => {

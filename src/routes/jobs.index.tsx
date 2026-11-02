@@ -14,12 +14,14 @@ import {
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
-import { useQuery, keepPreviousData } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { listLiveFacets, listPublicJobs } from "@/lib/db/jobs";
 import { friendlyError } from "@/lib/db/errors";
 import { toDbArrangement, type PublicSort } from "@/lib/public-jobs";
 import { PublicJobCard } from "@/components/jobsanytime/PublicJobCard";
 import { JobAlertBox } from "@/components/jobsanytime/JobAlertBox";
+import { currentQueryData, sameListPlaceholder } from "@/lib/query-cache";
+import { Skeleton } from "@/components/ui/skeleton";
 import { JobCardSkeleton } from "@/components/motion/Skeletons";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
@@ -102,9 +104,10 @@ function JobsPage() {
     markets: marketSlugs(filters), employmentTypes: filters.jobTypes, workArrangements: filters.workModes.map(toDbArrangement),
     sort, postedWithinDays: filters.posted !== "any" ? Number(filters.posted) : undefined, page, pageSize: DB_PAGE,
   };
-  const results = useQuery({ queryKey: ["public-jobs", dbFilters], queryFn: () => listPublicJobs(dbFilters), placeholderData: keepPreviousData });
+  const results = useQuery({ queryKey: ["public-jobs", "search", dbFilters], queryFn: () => listPublicJobs(dbFilters), placeholderData: sameListPlaceholder(["public-jobs", "search"]) });
   const facets = useQuery({ queryKey: ["public-facets"], queryFn: listLiveFacets, staleTime: 60_000 });
-  const total = results.data?.total ?? 0;
+  const activeData = currentQueryData(results);
+  const total = activeData?.total ?? 0;
   const pages = Math.max(1, Math.ceil(total / DB_PAGE));
   const current = Math.min(page, pages);
   const visible = results.data?.rows ?? [];
@@ -175,14 +178,14 @@ function JobsPage() {
           value={filters}
           onChange={updateFilters}
           onClear={resetAll}
-          resultCount={total}
+          {...(activeData ? { resultCount: activeData.total } : {})}
           facets={facets.data ?? { categories: {}, subs: {}, markets: {} }}
         />
 
         <div className="min-w-0">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="text-sm text-muted-foreground">
-              <span className="nums font-semibold text-ink">{total}</span>{" "}
+              <span className="nums font-semibold text-ink">{activeData ? total : <span aria-hidden className="inline-block h-4 w-8 animate-pulse rounded bg-muted" />}</span>{" "}
               {total === 1 ? "job" : "jobs"} found
             </p>
             <Select value={sort} onValueChange={(v) => { setSort(v as PublicSort); setPage(1); }}>
@@ -256,7 +259,7 @@ function JobsPage() {
             />
           )}
 
-          {pages > 1 ? (
+          {activeData && pages > 1 ? (
             <nav className="mt-8 flex items-center justify-center gap-1" aria-label="Pagination">
               <button
                 type="button"

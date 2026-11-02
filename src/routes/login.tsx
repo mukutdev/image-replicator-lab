@@ -6,7 +6,7 @@ import { AuthField, AuthLayout, emailOk } from "@/components/layout/AuthLayout";
 import { Button } from "@/components/ui/button";
 import { pageHead } from "@/lib/seo";
 import { supabase } from "@/integrations/supabase/client";
-import { friendlyAuthError, getSessionInfo, homeFor, safeRedirect, sessionQueryKey } from "@/lib/auth";
+import { friendlyAuthError, sessionInfoQuery, homeFor, safeRedirect } from "@/lib/auth";
 
 export const Route = createFileRoute("/login")({
   validateSearch: z.object({ redirect: z.string().optional() }),
@@ -34,13 +34,12 @@ function LoginPage() {
     setFormErr(null);
     if (next.email || next.pw) return;
     setBusy(true);
-    const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password: pw });
+    const { data, error } = await supabase.auth.signInWithPassword({ email: email.trim(), password: pw });
     if (error) {
       setBusy(false);
       return setFormErr(friendlyAuthError(error));
     }
-    await qc.invalidateQueries({ queryKey: sessionQueryKey });
-    const info = await getSessionInfo();
+    const info = data.user ? await qc.fetchQuery(sessionInfoQuery(data.user.id)) : null;
     const roles = info?.roles ?? [];
     const target = roles.length ? safeRedirect(search.redirect) ?? homeFor(roles) : "/welcome";
     await navigate({ to: target } as never);

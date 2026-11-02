@@ -1,3 +1,4 @@
+import { sessionUser } from "@/lib/auth-session";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import { unwrap } from "./errors";
@@ -11,13 +12,13 @@ export async function getCompanyBySlug(slug: string) {
 
 /** Company the signed-in user belongs to (via company_members). */
 export async function getMyCompany() {
-  const { data: u } = await supabase.auth.getUser();
+  const u = { user: await sessionUser() };
   if (!u.user) return null;
   const m = unwrap(
-    await supabase.from("company_members").select("company_id, member_role").eq("user_id", u.user.id).limit(1).maybeSingle(),
+    await supabase.from("company_members").select(`company:companies(${PUBLIC_COLS})`).eq("user_id", u.user.id).limit(1).maybeSingle(),
   );
   if (!m) return null;
-  return unwrap(await supabase.from("companies").select(PUBLIC_COLS).eq("id", m.company_id).maybeSingle());
+  return m.company;
 }
 
 export const companySchema = z.object({
@@ -33,7 +34,7 @@ export const companySchema = z.object({
 /** Insert with owner_id = me. Slug, membership and is_demo are handled by the database. */
 export async function createMyCompany(input: z.input<typeof companySchema>) {
   const values = companySchema.parse(input);
-  const { data: u } = await supabase.auth.getUser();
+  const u = { user: await sessionUser() };
   if (!u.user) throw new Error("Please sign in to continue.");
   return unwrap(
     await supabase.from("companies").insert({ ...compact(values), website: values.website || null, owner_id: u.user.id } as Insert<"companies">).select(PUBLIC_COLS).single(),
