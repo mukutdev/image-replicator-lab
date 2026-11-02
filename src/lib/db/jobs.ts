@@ -104,16 +104,18 @@ export async function getJobBySlug(slug: string) {
 
 export async function listCompanyJobs(companyId: string, page = 1, tab?: JobTab, includeApplicantCounts = true) {
   const { from, to } = pageRange(page);
-  let query = supabase
-    .from("jobs")
-    .select(`${LIST_COLS}, rejection_reason, created_at, paid_at${includeApplicantCounts ? ", applications(count)" : ""}`, { count: "exact" })
+  const selected = includeApplicantCounts
+    ? supabase.from("jobs").select(`${LIST_COLS}, rejection_reason, created_at, paid_at, applications(count)`, { count: "exact" })
+    : supabase.from("jobs").select(`${LIST_COLS}, rejection_reason, created_at, paid_at`, { count: "exact" });
+  let query = selected
     .eq("company_id", companyId)
     .eq("is_demo", false)
     .order("created_at", { ascending: false })
     .range(from, to);
   if (tab) query = query.in("status", TAB_STATUSES[tab]);
   const res = await query;
-  return { rows: unwrap(res) ?? [], total: res.count ?? 0 };
+  const rows = unwrap(res) ?? [];
+  return { rows: rows.map(row => ({ ...row, applications: "applications" in row ? row.applications : null })), total: res.count ?? 0 };
 }
 export async function companyJobTabCounts(companyId: string): Promise<Record<JobTab, number>> {
   const counts = await Promise.all(JOB_TABS.map(async (tab) => {

@@ -182,7 +182,7 @@ export type DashboardStats = {
   applications_by_status: { applied: number; viewed: number; interview: number; hired: number; not_a_fit: number };
   daily: { date: string; jobs: number; applications: number; signups: number }[];
   top_categories: { category_slug: string; jobs: number }[];
-  pending_jobs: { id: string; title: string; company: string | null; post_type: string; submitted_at: string }[];
+  pending_jobs: { id: string; title: string; company: string | null; post_type: string; submitted_at: string; paid_at?: string | null }[];
   recent_applications: { id: string; job_title: string; company: string | null; candidate: string | null; status: string; created_at: string }[];
 };
 export async function dashboardStats(includeDemo: boolean, days = 30): Promise<DashboardStats> {
