@@ -13,11 +13,11 @@ P-011,Candidate,Dashboard,/candidate,Functional,2026-11-02,Single seeker_dashboa
 P-012,Candidate,Your Matches,/candidate/matches,Functional,2026-11-02,Card-only lists; five-minute shared RPC counts; 150ms serial detail intent; signed-out flow 8 requests; account UI unverified
 P-013,Candidate,Applications,/candidate/applications,Functional,2026-11-02,User-scoped applications cache; no old page placeholders; 60s refresh
 P-014,Candidate,Saved jobs,/candidate/saved,Functional,2026-11-02,Card-only lists; five-minute shared RPC counts; 150ms serial detail intent; signed-out flow 8 requests; account UI unverified
-P-015,Candidate,Resume and visibility,/candidate/resume,Functional,2026-11-02,Real resume uploads; simulated extraction and builder replaced by Coming soon, AI extract," visibility; nationwide wording"""
+P-015,Candidate,Resume and visibility,/candidate/resume,Functional,2026-11-02,Real resume uploads; resume reading live via resume-parse; builder still Coming soon
 P-016,Candidate,Job alerts,/candidate/alerts,Functional,2026-11-02,User-scoped alerts cache
 P-017,Candidate,WhatsApp verification,/candidate/whatsapp,Not started,2026-11-02,WhatsApp alerts coming soon; no simulated verification
 P-018,Candidate,Messages,/candidate/messages,Not started,2026-11-02,Soon page; no mock messages
-P-019,Candidate,Profile,/candidate/profile,Functional,2026-11-02,User-scoped profile cache; independent reads parallel
+P-019,Candidate,Profile,/candidate/profile,Functional,2026-11-02,User-scoped profile cache; resume parse with editable Experience & skills card
 P-020,Employer,Dashboard,/employer,Functional,2026-11-02,Single shared employer_dashboard read; badge uses RPC count
 P-021,Employer,Your jobs,/employer/jobs,Functional,2026-11-02,Dashboard counts plus paginated detail read; no all-applicants fetch; embedded counts only beyond RPC cap
 P-022,Employer,AI job creator,/employer/jobs/new,Functional,2026-11-02,Free salary min/max validated inline at review details
@@ -168,3 +168,5 @@ S-918,Auth,Shared email-code verification,/login + /signup,Implemented,2026-11-0
 S-919,Candidate,Optional password settings,/candidate/settings,Implemented,2026-11-02,Shared password form; reauthentication nonce; current password for existing-password changes
 S-920,Employer,Optional password settings,/employer/settings,Implemented,2026-11-02,Shared password form; settings button; real account checks unverified
 S-921,Admin,Optional password settings,/admin/settings,Implemented,2026-11-02,Shared password form; settings button; real account checks unverified
+S-922,Candidate,Resume parsing,/candidate/profile,Implemented,2026-11-02,resume-parse on upload and on demand; stale processing handled; signed-in flow unverified
+S-923,Employer,Applicant parsed profile,/employer/applicants,Implemented,2026-11-02,Summary skills experience education shown above resume; signed-in flow unverified
