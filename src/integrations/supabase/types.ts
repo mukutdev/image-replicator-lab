@@ -684,6 +684,7 @@ export type Database = {
           subcategory_slug: string
         }[]
       }
+      public_job_counts: { Args: never; Returns: Json }
       seeker_dashboard: { Args: never; Returns: Json }
       send_daily_job_alerts: { Args: never; Returns: number }
       set_my_role: {
