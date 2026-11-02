@@ -58,7 +58,7 @@ function EmployerShell() {
       navItems={items}
       userName={session.fullName || session.email}
       userRole={company.name}
-      notificationCount={count}
+      {...(count !== undefined ? { notificationCount: count } : {})}
       notificationTo="/employer/applicants"
       primaryAction={session.suspended ? undefined : { to: "/employer/jobs/new", label: "Post new job" }}
       onSignOut={signOut} signingOut={signingOut}

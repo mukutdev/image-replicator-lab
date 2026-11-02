@@ -178,7 +178,7 @@ function JobsPage() {
           value={filters}
           onChange={updateFilters}
           onClear={resetAll}
-          resultCount={activeData?.total}
+          {...(activeData ? { resultCount: activeData.total } : {})}
           facets={facets.data ?? { categories: {}, subs: {}, markets: {} }}
         />
 

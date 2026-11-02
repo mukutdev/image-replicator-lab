@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { QueryClient } from "@tanstack/react-query";
-import { configureListCaches, connectRelatedInvalidation, isPersistableQuery, PUBLIC_CACHE_KEY, PUBLIC_CACHE_MAX_AGE, queryDefaults, startPublicPersistence } from "./query-cache";
+import { configureListCaches, connectRelatedInvalidation, currentQueryData, sameListPlaceholder, isPersistableQuery, PUBLIC_CACHE_KEY, PUBLIC_CACHE_MAX_AGE, queryDefaults, startPublicPersistence } from "./query-cache";
 
 describe("navigation cache rules", () => {
   it("uses 60 seconds fresh, 10 minutes retained and no window-focus refetch", () => {
@@ -11,10 +11,20 @@ describe("navigation cache rules", () => {
     for (const key of [["candidate", "applications"], ["employer", "jobs"], ["admin"], ["session-info"], ["profile"], ["resumes"], ["public-company"]]) expect(isPersistableQuery(key)).toBe(false);
     expect(PUBLIC_CACHE_MAX_AGE).toBe(1_800_000);
   });
-  it("keeps previous list data without using a previous job detail", () => {
+  it("does not inherit placeholders across public routes", () => {
     const client = new QueryClient(); configureListCaches(client);
-    expect(client.getQueryDefaults(["public-jobs"]).placeholderData).toBeTypeOf("function");
+    expect(client.getQueryDefaults(["public-jobs"]).placeholderData).toBeUndefined();
     expect(client.getQueryDefaults(["public-job"]).placeholderData).toBeUndefined();
+  });
+  it("keeps previous rows only for the same list scope", () => {
+    const rows = ["current search"];
+    const placeholder = sameListPlaceholder<string[]>(["public-jobs", "search"]);
+    expect(placeholder(rows, { queryKey: ["public-jobs", "search", { q: "new" }] })).toBe(rows);
+    expect(placeholder(rows, { queryKey: ["public-jobs", "similar", "other-job"] })).toBeUndefined();
+  });
+  it("does not expose previous-filter numbers as current totals", () => {
+    expect(currentQueryData({ data: { total: 12 }, isPlaceholderData: true })).toBeUndefined();
+    expect(currentQueryData({ data: { total: 0 }, isPlaceholderData: false })).toEqual({ total: 0 });
   });
   it("restores only public data under 30 minutes old", () => {
     vi.stubGlobal("localStorage", { getItem: () => JSON.stringify({ savedAt: Date.now(), state: { queries: [

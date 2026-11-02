@@ -54,7 +54,7 @@ export function homeFor(roles: AppRole[]): string {
 /** For a layout route's client-only beforeLoad. */
 export async function requireRole(role: AppRole, href: string, client?: QueryClient) {
   const user = await sessionUser();
-  const info = user ? (client ? await client.ensureQueryData(sessionInfoQuery(user.id)) : await getSessionInfo()) : null;
+  const info = user ? (client ? await client.fetchQuery(sessionInfoQuery(user.id)) : await getSessionInfo()) : null;
   if (!info) throw redirect({ to: "/login", search: { redirect: href } });
   if (!info.roles.includes(role)) {
     throw redirect({ to: info.roles.length ? homeFor(info.roles) : "/welcome" } as never);
@@ -64,7 +64,7 @@ export async function requireRole(role: AppRole, href: string, client?: QueryCli
 
 export async function requireSignedIn(href: string, client?: QueryClient) {
   const user = await sessionUser();
-  const info = user ? (client ? await client.ensureQueryData(sessionInfoQuery(user.id)) : await getSessionInfo()) : null;
+  const info = user ? (client ? await client.fetchQuery(sessionInfoQuery(user.id)) : await getSessionInfo()) : null;
   if (!info) throw redirect({ to: "/login", search: { redirect: href } });
   return { session: info };
 }
