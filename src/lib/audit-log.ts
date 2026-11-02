@@ -1,10 +1,10 @@
 import { useSyncExternalStore } from "react";
-import { auditSeed, type AuditEntry } from "@/mocks/admin-moderation";
+import type { AuditEntry } from "@/mocks/admin-moderation";
 
 /** Client-side, append-only audit log. Entries can be added but never edited or deleted. */
-export const CURRENT_ADMIN = "Avi Stern";
+export const CURRENT_ADMIN = "Current session";
 
-let entries: AuditEntry[] = [...auditSeed];
+let entries: AuditEntry[] = [];
 const listeners = new Set<() => void>();
 
 function stamp(d = new Date()) {
@@ -21,6 +21,6 @@ export function useAuditLog(): readonly AuditEntry[] {
   return useSyncExternalStore(
     (l) => { listeners.add(l); return () => listeners.delete(l); },
     () => entries,
-    () => auditSeed,
+    () => entries,
   );
 }

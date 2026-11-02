@@ -15,8 +15,7 @@ import {
   DrawerTrigger,
 } from "@/components/ui/drawer";
 import { cn } from "@/lib/utils";
-import { jobs } from "@/mocks";
-import { markets, marketsWithJobs } from "@/mocks/markets";
+import { markets } from "@/mocks/markets";
 import { activeCategories, categoryBySlug } from "@/config/categories";
 
 export interface JobFilters {
@@ -145,13 +144,13 @@ function FilterBody({ value, onChange, facets }: Pick<FilterPanelProps, "value" 
         >
           <option value="">All categories</option>
           {activeCategories().map((c) => (
-            <option key={c.slug} value={c.slug}>{c.name} ({facets ? facets.categories[c.slug] ?? 0 : jobs.filter((j) => j.category === c.slug).length})</option>
+            <option key={c.slug} value={c.slug}>{c.name} ({facets ? facets.categories[c.slug] ?? 0 : "—"})</option>
           ))}
         </select>
       </Group>
       {cat ? (
         <Group title="Subcategory">
-          {checks("subs", cat.subcategories.map((s) => ({ value: s.slug, label: s.name, count: facets ? facets.subs[`${cat.slug}/${s.slug}`] ?? 0 : jobs.filter((j) => j.category === cat.slug && j.subcategory === s.slug).length })))}
+          {checks("subs", cat.subcategories.map((s) => ({ value: s.slug, label: s.name, count: facets ? facets.subs[`${cat.slug}/${s.slug}`] ?? 0 : undefined })))}
         </Group>
       ) : null}
       <Group title="Location">
@@ -250,7 +249,7 @@ function LocationChecks({ render, selected, facets }: { render: (key: ListKey, o
   const [all, setAll] = useState(false);
   const list = facets
     ? markets.map((market) => ({ market, count: facets.markets[market.slug] ?? 0 })).filter((m) => m.count > 0).sort((a, b) => b.count - a.count)
-    : marketsWithJobs();
+    : [];
   const top = list.slice(0, 6);
   const shown = all ? list : [...top, ...list.slice(6).filter((m) => selected.includes(m.market.slug))];
   return (

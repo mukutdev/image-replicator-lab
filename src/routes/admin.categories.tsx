@@ -9,7 +9,8 @@ import { Switch } from "@/components/ui/switch";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { cn } from "@/lib/utils";
 import { pageHead } from "@/lib/seo";
-import { jobs } from "@/mocks";
+import { useQuery } from "@tanstack/react-query";
+import { listLiveFacets } from "@/lib/db/jobs";
 import type { Category } from "@/config/categories";
 import { logAction } from "@/lib/audit-log";
 import {
@@ -51,29 +52,7 @@ function AdminCategories() {
         ))}
       </ul>
 
-      <section className="rounded-xl border border-border bg-surface p-5">
-        <h2 className="font-semibold text-ink">"Other" descriptions</h2>
-        <p className="mt-1 text-sm text-muted-foreground">What employers typed when no category fit. Promote common ones into a subcategory.</p>
-        <ul className="mt-4 divide-y divide-border">
-          {otherDescriptions.map((o) => (
-            <li key={o.id} className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center">
-              <div className="flex-1"><p className="font-medium text-ink">{o.text}</p><p className="nums text-xs text-muted-foreground">{o.count} jobs</p></div>
-              {o.promoted ? <span className="text-sm text-success">Promoted to {o.promoted}</span> : (
-                <div className="flex gap-2">
-                  <select aria-label="Promote into category" value={promoteTo[o.id] ?? ""} onChange={(e) => setPromoteTo({ ...promoteTo, [o.id]: e.target.value })} className="h-9 min-w-0 flex-1 rounded-md border border-input bg-background px-2 text-sm sm:w-56">
-                    <option value="">Choose category…</option>
-                    {all.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-                  </select>
-                  <Button size="sm" variant="outline" disabled={!promoteTo[o.id]} onClick={() => {
-                    if (promoteOther(o.id, promoteTo[o.id]!)) { logAction("Promoted Other description", "Content", o.text); toast.success(`"${o.text}" is now a subcategory`); }
-                    else toast.error("That subcategory already exists");
-                  }}>Promote</Button>
-                </div>
-              )}
-            </li>
-          ))}
-        </ul>
-      </section>
+      <p className="text-sm text-muted-foreground">Employer “Other” description reporting is coming soon.</p>
     </div>
   );
 }
@@ -82,7 +61,8 @@ function CategoryRow({ c, first, last, popularFull }: { c: Category; first: bool
   const [name, setName] = useState(c.name);
   const [kw, setKw] = useState(c.keywords.join(", "));
   const [newSub, setNewSub] = useState("");
-  const count = jobs.filter((j) => j.category === c.slug).length;
+  const facets = useQuery({ queryKey: ["public-facets"], queryFn: listLiveFacets });
+  const count = facets.data?.categories[c.slug] ?? "—";
   return (
     <li className={cn("rounded-xl border border-border bg-surface", !c.active && "opacity-60")}>
       <Collapsible>
@@ -124,7 +104,9 @@ function CategoryRow({ c, first, last, popularFull }: { c: Category; first: bool
 function SubRow({ catId, sub }: { catId: string; sub: Category["subcategories"][number] }) {
   const [name, setName] = useState(sub.name);
   const [kw, setKw] = useState(sub.keywords.join(", "));
-  const count = jobs.filter((j) => j.subcategory === sub.slug).length;
+  const facets = useQuery({ queryKey: ["public-facets"], queryFn: listLiveFacets });
+  const category = sortedAll().find((c) => c.id === catId);
+  const count = category ? facets.data?.subs[`${category.slug}/${sub.slug}`] ?? "—" : "—";
   return (
     <li className="grid gap-2 rounded-lg bg-background p-3 sm:grid-cols-[1fr_2fr_auto] sm:items-center">
       <Input aria-label="Subcategory name" value={name} onChange={(e) => setName(e.target.value)} onBlur={() => name.trim() && updateSubcategory(catId, sub.id, { name: name.trim() })} />
