@@ -1,7 +1,7 @@
 ID,Area,Feature,Route,Status,Last updated,Notes
 P-001,Public site,Home page,/,Functional,2026-11-02,3 initial API requests; no idle list fetch; cached repeat under 1s
 P-002,Public site,Job search,/jobs,Functional,2026-11-02,Scoped same-search placeholders; unknown counts skeleton; 3 initial API requests," filters; nationwide title and description"""
-P-003,Public site,Job detail,/jobs/$slug,Functional,2026-11-02,Job ID user ID and filters in keys; detail state resets per slug; 3 signed-out initial requests
+P-003,Public site,Job detail,/jobs/$slug,Functional,2026-11-02,Job ID user ID and filters in keys; detail state resets per slug; 3 signed-out initial requests; hook-order check clean and preview navigation verified
 P-004,Public site,Jobs by location,/jobs/location/$slug,Functional,2026-11-02,Active Featured first then newest through shared public listing
 P-005,Public site,All locations,/locations,Functional,2026-11-02,Singular job counts corrected
 P-006,Public site,Company profile,/companies/$slug,Functional,2026-10-30,Company and its live jobs from database
@@ -161,4 +161,5 @@ S-911,Sitewide,SEO staging switch,/,Done,2026-11-01,SEO_INDEXING flag; noindex e
 S-912,Sitewide,Sign-out cleanup,/,Done,2026-11-01,Cache + user localStorage cleared on sign-out/switch; 401 refresh-once then clean sign-out toast
 S-913,Sitewide,Real-data-only cleanup and inventory,All pages,Done,2026-11-02,Dashboard RPCs; own save hearts; Soon screens; no DB changes; 152 tests passed; signed-in verification unavailable
 S-914,Sitewide,Launch audit fixes,Public + employer + admin,Implemented,2026-11-02,No database changes; 164 tests passed; public alert focus clearing and sort checked; signed-in checks unavailable
-S-915,Sitewide,Performance pass,Home Jobs Job Candidate Employer Applicants Admin,Implemented,2026-11-02,Shared AuthProvider; no getUser calls; 60s route data; public repeat 0.54–0.72s; signed-in measurements unavailable
+S-915,Sitewide,Performance pass,Home Jobs Job Candidate Employer Applicants Admin,Implemented,2026-11-02,Shared AuthProvider; no getUser calls; 60s route data; public repeat 0.54–0.72s; signed-in measurements unavailable; hook-order check clean and preview navigation verified
+S-916,Sitewide,Preview hook recovery,Root + job detail,Verified,2026-11-02,Root refresh remount; named route hook; zero hook lint violations; 11 tests pass; public navigation no runtime errors

@@ -1,5 +1,5 @@
 # Navigation performance
-- [ ] Verify hook-order crash recovery after auth hook migration; named job component and root refresh remount.
+- [x] Hook-order recovery: named job component and root refresh remount; zero hook lint violations; 11 tests and public navigation pass.
 - [x] Performance pass: central session/provider; shared RPC reads; scoped query keys/loading; public before/after measurements and 170 tests; report in docs/performance-pass.md.
 - [ ] Authenticated performance request traces and repeat timings: external unmanaged Supabase session unavailable; report labels estimates and budget exceptions.
 - [x] Audit fixes: applicant/viewed counts; public sorting/alerts; salary checks; billing receipts/resumes; greeting/copy; 164 tests and public browser checks.
