@@ -15,6 +15,7 @@ import {
   Search,
   Send,
   Sparkles,
+  Users,
   Check,
   LocateFixed,
 } from "lucide-react";
