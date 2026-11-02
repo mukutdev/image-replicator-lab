@@ -52,27 +52,9 @@ const STATUS: Record<string, [string, string]> = {
   not_a_fit: ["Not a fit", "bg-destructive/10 text-destructive"],
 };
 
-function useCountUp(target: number) {
-  const [v, setV] = useState(0);
-  const from = useRef(0);
-  useEffect(() => {
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const start = from.current;
-    if (reduce || start === target) { setV(target); from.current = target; return; }
-    let raf = 0; const t0 = performance.now();
-    const step = (t: number) => {
-      const p = Math.min(1, (t - t0) / 700);
-      setV(Math.round(start + (target - start) * (1 - (1 - p) ** 3)));
-      if (p < 1) raf = requestAnimationFrame(step); else from.current = target;
-    };
-    raf = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(raf);
-  }, [target]);
-  return v;
-}
 
 function Stat({ label, value, hint, icon: Icon, warn, index = 0 }: { label: string; value: number; hint?: string; icon: LucideIcon; warn?: boolean; index?: number }) {
-  const v = useCountUp(value);
+  const v = value;
   return (
     <MotionCard index={index} className={cn("h-full rounded-xl border bg-surface p-4 transition-[colors,box-shadow] duration-200 hover:shadow-card-hover", warn ? "border-warning bg-warning/10" : "border-border")}>
       <div className="flex items-center justify-between">
@@ -86,19 +68,19 @@ function Stat({ label, value, hint, icon: Icon, warn, index = 0 }: { label: stri
 }
 
 function Overview() {
-  const reviewJobs = useQuery({ queryKey: ["admin", "jobs", "queue"], queryFn: () => searchJobsForAdmin({ status: "pending_approval" }) });
   const qc = useQueryClient();
   const session = useSessionInfo();
   const [includeSample, setIncludeSample] = useState(false);
   const [rejecting, setRejecting] = useState<DashboardStats["pending_jobs"][number] | null>(null);
   const [approving, setApproving] = useState<string | null>(null);
   const q = useQuery({
-    queryKey: ["admin", "dashboard", includeSample],
+    queryKey: ["admin", "dashboard", session.data?.userId, includeSample, 30],
     queryFn: () => dashboardStats(includeSample),
     refetchInterval: 60_000,
   });
   const refresh = () => qc.invalidateQueries({ queryKey: ["admin"] });
   const d = q.data;
+  const reviewJobs = { data: d ? { rows: d.pending_jobs, total: d.totals.jobs_pending } : undefined, isLoading: q.isLoading };
   const first = (session.data?.fullName ?? "").trim().split(/\s+/)[0];
   const today = new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" });
 

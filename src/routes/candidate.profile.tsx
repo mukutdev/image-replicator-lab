@@ -40,7 +40,8 @@ const resumeName = (path: string) => (path.endsWith(".docx") ? "Resume (Word)" :
 const profileKey = ["candidate", "profile"] as const;
 
 function ProfilePage() {
-  const q = useQuery({ queryKey: profileKey, queryFn: async () => ({ p: await getMyProfile(), c: await getMyCandidateProfile() }) });
+  const { session } = Route.useRouteContext();
+  const q = useQuery({ queryKey: [...profileKey, session.userId], queryFn: async () => { const [p, c] = await Promise.all([getMyProfile(), getMyCandidateProfile()]); return { p, c }; } });
   if (q.isLoading) return <div className="mx-auto max-w-3xl space-y-4">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-40 w-full rounded-xl" />)}</div>;
   if (q.isError) return <p role="alert" className="mx-auto max-w-3xl rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">{friendlyError(q.error)}</p>;
   if (!q.data) return null;

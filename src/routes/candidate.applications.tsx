@@ -33,13 +33,13 @@ function Pill({ s }: { s: ApplicationStatus }) {
 }
 
 function ApplicationsPage() {
+  const { session } = Route.useRouteContext();
   const [page, setPage] = useState(1);
   const q = useQuery({
-    queryKey: ["candidate", "applications", page],
+    queryKey: ["candidate", "applications", session.userId, page],
     queryFn: () => listMyApplications(page),
-    refetchInterval: 30_000,
+    refetchInterval: 60_000,
     refetchOnWindowFocus: false,
-    placeholderData: keepPreviousData,
   });
   const rows = q.data?.rows ?? [];
   const total = q.data?.total ?? 0;

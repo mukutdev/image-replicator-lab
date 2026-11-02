@@ -37,6 +37,7 @@ function JobCell({ j }: { j: Job }) {
 }
 
 function Page() {
+  const { session } = Route.useRouteContext();
   const qc = useQueryClient();
   const [q, setQ] = useState("");
   const initial = Route.useSearch();
@@ -47,11 +48,10 @@ function Page() {
   const [approving, setApproving] = useState<string | null>(null);
   const refresh = () => qc.invalidateQueries({ queryKey: ["admin"] });
 
-  const queue = useQuery({ queryKey: ["admin", "jobs", "queue"], queryFn: () => searchJobsForAdmin({ status: "pending_approval" }) });
+  const queue = useQuery({ queryKey: ["admin", "jobs", "queue", session.userId], queryFn: () => searchJobsForAdmin({ status: "pending_approval" }) });
   const all = useQuery({
-    queryKey: ["admin", "jobs", q, status, sample, page],
+    queryKey: ["admin", "jobs", "list", session.userId, q, status, sample, page],
     queryFn: () => searchJobsForAdmin({ q, status: status as JobStatus | "", sample: sample as "" | "sample" | "real", page }),
-    placeholderData: keepPreviousData,
   });
 
   const approve = async (j: Job) => {
@@ -62,10 +62,10 @@ function Page() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Jobs" description={`${all.data?.total ?? 0} total · Every job post across Jewish communities nationwide.`} />
+      <PageHeader title="Jobs" description={`${all.data ? all.data.total : "…"} total · Every job post across Jewish communities nationwide.`} />
 
       <section className="space-y-2">
-        <h2 className="flex items-center gap-2 text-sm font-semibold text-ink">Waiting for approval <span className="nums rounded-full bg-featured/20 px-2 text-xs">{queue.data?.total ?? 0}</span></h2>
+        <h2 className="flex items-center gap-2 text-sm font-semibold text-ink">Waiting for approval <span className="nums rounded-full bg-featured/20 px-2 text-xs">{queue.data ? queue.data.total : <span className="inline-block h-3 w-5 animate-pulse rounded bg-muted" />}</span></h2>
         <DataList
           rows={queue.data?.rows ?? []} rowKey={(j) => j.id} loading={queue.isLoading} error={queue.error} empty="Nothing waiting for approval."
           cols={[

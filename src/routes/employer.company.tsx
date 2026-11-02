@@ -26,7 +26,7 @@ export const Route = createFileRoute("/employer/company")({
 type Form = { name: string; account_type: "company" | "agency"; city: string; state: string; website: string; about: string };
 
 function CompanyPage() {
-  const { company } = Route.useRouteContext();
+  const { company, session } = Route.useRouteContext();
   const router = useRouter();
   const qc = useQueryClient();
   const [c, setC] = useState<Form>({
@@ -39,7 +39,7 @@ function CompanyPage() {
   const [saving, setSaving] = useState(false);
   const [errs, setErrs] = useState<Partial<Record<keyof Form, string>>>({});
   const set = (k: keyof Form) => (e: { target: { value: string } }) => setC({ ...c, [k]: e.target.value });
-  const jobs = useQuery({ queryKey: ["employer", "jobs", company.id, 1], queryFn: () => listCompanyJobs(company.id, 1) });
+  const jobs = useQuery({ queryKey: ["employer", "jobs", "company", session.userId, company.id, 1], queryFn: () => listCompanyJobs(company.id, 1) });
   const openJobs = (jobs.data?.rows ?? []).filter((j) => j.status === "active");
   const uploading = logoUp?.state === "uploading" || logoUp?.state === "processing";
 
