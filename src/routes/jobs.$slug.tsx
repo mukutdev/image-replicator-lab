@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { useState } from "react";
 import { categoryLabel, categoryName } from "@/config/categories";
 import { createFileRoute, Link, notFound, useLocation, useNavigate } from "@tanstack/react-router";
-import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { ArrowRight, Briefcase, Check, ChevronRight, Clock, Lock, MapPin, Share2 } from "lucide-react";
 import { ApplyDialog } from "@/components/jobsanytime/ApplyDialog";
 import { SaveJobButton } from "@/components/jobsanytime/SaveJobButton";
@@ -12,7 +12,8 @@ import { JobAlertBox } from "@/components/jobsanytime/JobAlertBox";
 import { DbCompanyLogo, FeaturedBadge, PublicJobCard } from "@/components/jobsanytime/PublicJobCard";
 import { SampleTag } from "@/components/jobsanytime/SampleTag";
 import { Button } from "@/components/ui/button";
-import { getPublicJobBySlug, listPublicJobs } from "@/lib/db/jobs";
+import { type PublicJob } from "@/lib/db/jobs";
+import { cachedRelatedJobs } from "@/lib/related-jobs";
 import { hasApplied } from "@/lib/db/applications";
 import { rememberReturnTo, useSessionInfo } from "@/lib/auth";
 import { ARRANGEMENT_LABEL, EMPLOYMENT_LABEL, formatSalary, postedAgo, SAMPLE_CLOSED } from "@/lib/public-jobs";
@@ -96,12 +97,19 @@ function JobDetail() {
   const [applyOpen, setApplyOpen] = useState(false);
   const applied = useQuery({ queryKey: ["candidate", "applied", session?.userId, job?.id], queryFn: () => job ? hasApplied(job.id) : false, enabled: !!job && !!session });
   const [justApplied, setJustApplied] = useState(false);
+  const client = useQueryClient();
   const similar = useQuery({
-    queryKey: ["public-jobs", "similar-category", job?.category_slug, 4],
-    queryFn: () => listPublicJobs({ category: job?.category_slug, pageSize: 4 }),
+    queryKey: ["public-jobs", "similar-category-ids", job?.category_slug],
+    queryFn: async () => {
+      const { supabase } = await import("@/integrations/supabase/client");
+      const { unwrap } = await import("@/lib/db/errors");
+      return unwrap(await supabase.from("jobs").select("id").eq("status", "active").eq("is_demo", false).eq("category_slug", job?.category_slug ?? "").limit(100)) ?? [];
+    },
     enabled: !!job,
   });
-  const similarRows = similar.data?.rows.filter(row => row.id !== job?.id).slice(0, 3) ?? [];
+  const lists = client.getQueriesData<{ rows: PublicJob[] } | PublicJob[]>({ predicate: q => ["public-jobs", "home-jobs"].includes(String(q.queryKey[0])) && Date.now() - q.state.dataUpdatedAt < 60_000 })
+    .flatMap(([, data]) => Array.isArray(data) ? [data] : data?.rows ? [data.rows] : []);
+  const similarRows = cachedRelatedJobs(lists, new Set(similar.data?.map(row => row.id) ?? []), job?.id ?? "");
   if (!job) return <JobNotFound />;
   const company = job.company;
   const salary = formatSalary(job);
