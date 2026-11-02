@@ -6,6 +6,7 @@ import { PausedBlock, PausedNotice, useSignOut } from "@/components/layout/Accou
 import { requireRole } from "@/lib/auth";
 import { getMyCompany } from "@/lib/db/companies";
 import { employerDashboardQuery } from "@/lib/db/dashboards";
+import { listEmployerApplicants } from "@/lib/db/applications";
 import {
   Briefcase,
   Building2,
@@ -47,10 +48,13 @@ function EmployerShell() {
   const { signOut, signingOut } = useSignOut();
   const { pathname } = useLocation();
   const blocked = session.suspended && pathname.startsWith("/employer/jobs/new");
+  const applicantsPage = pathname === "/employer/applicants";
   const newApplicants = useQuery({
     ...employerDashboardQuery(session.userId),
+    enabled: !applicantsPage,
   });
-  const count = newApplicants.data?.counts.applicants_new;
+  const applicants = useQuery({ queryKey: ["employer", "applicants", session.userId, "all"], queryFn: () => listEmployerApplicants(), enabled: applicantsPage });
+  const count = applicantsPage ? applicants.data?.filter(a => a.status === "applied").length : newApplicants.data?.counts.applicants_new;
   const items = navItems.map((n) => ({ ...n, soon: !!employerSoon(String(n.to)), ...(n.to === "/employer/applicants" && count !== undefined ? { badge: count } : {}) }));
   return (
     <DashboardLayout

@@ -36,7 +36,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (alive) await router.invalidate();
       })();
     });
-    void authSession.get();
+    void authSession.get().catch(() => authSession.set(null));
     return () => { alive = false; data.subscription.unsubscribe(); };
   }, [client, router]);
   const value: AuthState = session ? { data: info.data, isLoading: info.isLoading, isPending: info.isPending, isError: info.isError, error: info.error } : { data: null, isLoading: false, isPending: false, isError: false, error: null };
