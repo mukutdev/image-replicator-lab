@@ -77,7 +77,7 @@ export function ResumeUploadBox({ onUploaded, label = "Upload resume", compact, 
         >
           <Upload className="size-4" aria-hidden />
           {compact ? label : <span>Drag your resume here, or <span className="font-semibold text-primary">browse</span> — PDF or Word, up to 5 MB</span>}
-          <input type="file" className="sr-only" accept={ACCEPT} onChange={(e) => { void start(e.target.files?.[0]); e.target.value = ""; }} />
+          <input type="file" className="sr-only" accept={ACCEPT} disabled={disabled} onChange={(e) => { void start(e.target.files?.[0]); e.target.value = ""; }} />
         </label>
       ) : null}
       {state === "done" && compact ? (

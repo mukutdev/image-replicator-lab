@@ -212,3 +212,63 @@ export function ApplicantPanel({ applicants, currentId, onSelect, onClose, onVie
     </>
   );
 }
+
+type ParsedRow = {
+  title?: string; company?: string; location?: string; start?: string; end?: string;
+  school?: string; degree?: string; year?: string;
+};
+
+/** What the seeker's parsed profile holds — shown above the resume download. Empty sections are hidden. */
+function ParsedProfile({ candidateId }: { candidateId: string }) {
+  const q = useQuery({
+    queryKey: ["employer", "applicant-profile", candidateId],
+    queryFn: () => getCandidateProfileForEmployer(candidateId),
+    staleTime: 60_000,
+  });
+  const p = q.data;
+  if (!p) return null;
+  const experience = (p.experience ?? []) as ParsedRow[];
+  const education = (p.education ?? []) as ParsedRow[];
+  const hasAny =
+    p.summary || p.years_experience != null || p.skills?.length || p.job_titles?.length ||
+    experience.length || education.length || p.languages?.length || p.certifications?.length;
+  if (!hasAny) return null;
+
+  const shownSkills = (p.skills ?? []).slice(0, 12);
+  const moreSkills = (p.skills?.length ?? 0) - shownSkills.length;
+
+  return (
+    <div className="space-y-3">
+      <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Profile</p>
+      {p.summary ? <p className="text-sm text-foreground">{p.summary}</p> : null}
+      {p.years_experience != null ? <p className="text-sm font-medium text-ink nums">{p.years_experience} yrs experience</p> : null}
+      {shownSkills.length ? (
+        <div className="flex flex-wrap gap-1.5">
+          {shownSkills.map((s) => (
+            <span key={s} className="rounded-full border border-border bg-background px-2.5 py-0.5 text-xs font-medium text-ink">{s}</span>
+          ))}
+          {moreSkills > 0 ? <span className="rounded-full px-2.5 py-0.5 text-xs text-muted-foreground">+{moreSkills} more</span> : null}
+        </div>
+      ) : null}
+      {experience.length ? (
+        <ul className="space-y-1 text-sm text-foreground">
+          {experience.map((r, i) => (
+            <li key={i}>
+              <span className="font-medium text-ink">{r.title}</span>
+              {r.company ? ` · ${r.company}` : ""}
+              {r.start || r.end ? ` · ${[r.start, r.end].filter(Boolean).join("–")}` : ""}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      {education.length ? (
+        <ul className="space-y-1 text-sm text-foreground">
+          {education.map((r, i) => (
+            <li key={i}>{[r.degree, r.school].filter(Boolean).join(", ")}{r.year ? ` (${r.year})` : ""}</li>
+          ))}
+        </ul>
+      ) : null}
+      {p.languages?.length ? <p className="text-sm text-muted-foreground">Languages: {p.languages.join(", ")}</p> : null}
+    </div>
+  );
+}
