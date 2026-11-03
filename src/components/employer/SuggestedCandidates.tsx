@@ -41,6 +41,7 @@ export function SuggestedCandidates({ jobId, userId, jobStatus, postType }: { jo
 
   return (
     <div className="space-y-3">
+      <p className="text-xs text-muted-foreground">Matches are based on work history, skills, location and the fields the job seeker chose.</p>
       {!rows.length ? (
         <div className="rounded-xl border border-dashed border-border bg-surface p-8 text-center">
           <UsersRound className="mx-auto size-8 text-muted-foreground" aria-hidden />
@@ -52,7 +53,7 @@ export function SuggestedCandidates({ jobId, userId, jobStatus, postType }: { jo
           <MatchCandidateCard
             key={c.candidate_id}
             candidate={c}
-            showScore
+            showTier
             action={
               c.applied ? (
                 <>

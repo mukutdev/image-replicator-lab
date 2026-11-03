@@ -2,10 +2,12 @@ import type { ReactNode } from "react";
 import { MapPin } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { initialsOf } from "@/components/jobsanytime/PoolCandidateCard";
+import { MatchBadge } from "@/components/jobsanytime/MatchBadge";
 import type { MatchedCandidate } from "@/lib/matching";
 
 const MAX_SKILLS = 8;
 const MAX_EXPERIENCE = 3;
+const MAX_REASONS = 4;
 
 function formatSpan(start?: string | null, end?: string | null) {
   const s = start?.trim();
@@ -18,7 +20,7 @@ function formatSpan(start?: string | null, end?: string | null) {
  * Shared card for matched/searched candidates. display_name is already masked
  * by the server ("Sarah K.") unless the seeker applied — never load more.
  */
-export function MatchCandidateCard({ candidate, showScore = false, action }: { candidate: MatchedCandidate; showScore?: boolean; action?: ReactNode }) {
+export function MatchCandidateCard({ candidate, showTier = false, action }: { candidate: MatchedCandidate; showTier?: boolean; action?: ReactNode }) {
   const c = candidate;
   const place = [c.city, c.state].filter(Boolean).join(", ");
   const skills = c.skills.slice(0, MAX_SKILLS);
@@ -39,14 +41,12 @@ export function MatchCandidateCard({ candidate, showScore = false, action }: { c
             </p>
           </div>
         </div>
-        {showScore && c.score != null ? (
-          <span className="nums shrink-0 rounded-full bg-match-strong px-2.5 py-1 text-xs font-semibold text-match-strong-foreground">{Math.round(c.score)}% match</span>
-        ) : null}
+        {showTier && c.tier ? <MatchBadge tier={c.tier} reasons={c.reasons} className="shrink-0" /> : null}
       </div>
 
-      {showScore && c.reasons.length ? (
+      {showTier && c.reasons.length ? (
         <div className="mt-3 flex flex-wrap gap-1.5">
-          {c.reasons.map((r) => (
+          {c.reasons.slice(0, MAX_REASONS).map((r) => (
             <span key={r} className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-medium text-primary">{r}</span>
           ))}
         </div>
