@@ -1,5 +1,5 @@
 export const DRAFT_MAX_AGE = 7 * 24 * 60 * 60 * 1000;
-export const DRAFT_DEBOUNCE = 500;
+export const DRAFT_DEBOUNCE = 800;
 export type FormDraft<T> = { timestamp: number; value: T; versions: string[]; checkoutJobId?: string | undefined };
 export function readDraft<T>(key: string, now = Date.now()): FormDraft<T> | null {
   try {

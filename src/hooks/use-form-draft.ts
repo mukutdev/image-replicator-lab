@@ -1,10 +1,9 @@
-import { useEffect, useRef, useState } from "react";
+import { DRAFT_DEBOUNCE, useEffect, useRef, useState } from "react";
 import { useBlocker } from "@tanstack/react-router";
 import { readDraft, rememberVersion, removeDraft, writeDraft } from "@/lib/form-drafts";
 
 /** Restores happen once per storage key per page load; later remounts never write over typing. */
 const restoredKeys = new Set<string>();
-const AUTOSAVE_DEBOUNCE = 800;
 
 /** Only pass text/selection snapshots; never files, profiles or resume paths. */
 export function useFormDraft<T>({ storageKey, value, onRestore, onReset, enabled = true }: {
@@ -55,7 +54,7 @@ export function useFormDraft<T>({ storageKey, value, onRestore, onReset, enabled
     if (resetting.current) { baseline.current = serialized; cleared.current = false; resetting.current = false; return; }
     if (!enabled || !storageKey || cleared.current || serialized === baseline.current) return;
     setStatus("Saving…");
-    const timer = setTimeout(() => saveNow(), AUTOSAVE_DEBOUNCE);
+    const timer = setTimeout(() => saveNow(), DRAFT_DEBOUNCE);
     timerRef.current = timer;
     return () => clearTimeout(timer);
     // saveNow always reads the latest snapshot, not a stale debounce closure.
