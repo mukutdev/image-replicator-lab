@@ -1,3 +1,4 @@
+import { SHOW_UPCOMING } from "@/config/features";
 import { Link } from "@tanstack/react-router";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { PageTransition } from "@/components/motion/Motion";
@@ -110,13 +111,14 @@ const footerCols = [
     title: "Employers",
     links: [
       { to: "/employer/jobs/new", label: "Post a job" },
-      { to: "/employer/candidates", label: "AI shortlists · Soon" },
+      { to: "/employer/candidates", label: SHOW_UPCOMING ? "AI shortlists · Soon" : "Find candidates" },
     ],
   },
   {
     title: "Company",
     links: [
       { to: "/employers", label: "About" },
+      { to: "/help", label: "Help" },
       { to: "/login", label: "Sign in" },
       { to: "/signup", label: "Create account" },
     ],
@@ -177,7 +179,7 @@ function Footer() {
 
         <div className="flex flex-col items-center justify-between gap-3 border-t border-ink-foreground/10 py-6 font-mono text-[11px] text-ink-foreground/50 sm:flex-row">
           <span>© 2026 JobsAnytime · Brooklyn, NY</span>
-          <span>WhatsApp alerts coming soon</span>
+          {SHOW_UPCOMING ? <span>WhatsApp alerts coming soon</span> : <Link to="/help">Help</Link>}
         </div>
       </div>
     </footer>

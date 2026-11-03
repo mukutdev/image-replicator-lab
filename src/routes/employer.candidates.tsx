@@ -37,8 +37,8 @@ function EmployerCandidates() {
     return (
       <div className="mx-auto max-w-2xl py-10 text-center sm:py-16">
         <Lock className="mx-auto size-8 text-primary" aria-hidden />
-        <h1 className="mt-4 text-2xl font-bold text-ink">Candidate search</h1>
-        <p className="mt-3 text-base text-muted-foreground">Candidate search is included with paid job posts and plans.</p>
+        <h1 className="mt-4 text-2xl font-bold text-ink">Find candidates</h1>
+        <p className="mt-3 text-base text-muted-foreground">Find candidates is included with paid job posts and plans.</p>
         <Button asChild className="mt-6"><Link to="/employer/jobs/new">Post a job</Link></Button>
       </div>
     );
@@ -94,7 +94,7 @@ function CandidateSearch({ userId }: { userId: string }) {
             onChange={(e) => { setQ(e.target.value); resetPage(); }}
             placeholder="Describe who you need, e.g. bookkeeper who knows QuickBooks"
             className="pl-9"
-            aria-label="Search candidates"
+            aria-label="Find candidates"
           />
         </div>
       </form>
@@ -132,7 +132,7 @@ function CandidateSearch({ userId }: { userId: string }) {
         <div className="rounded-xl border border-dashed border-border bg-surface p-8 text-center">
           <UsersRound className="mx-auto size-8 text-muted-foreground" aria-hidden />
           <p className="mt-2 font-semibold text-ink">No job seekers match yet.</p>
-          <p className="mt-1 text-sm text-muted-foreground">Try fewer filters.</p>
+          <p className="mt-1 text-sm text-muted-foreground">Try fewer filters.</p><Button variant="outline" className="mt-3" onClick={() => { setQ(""); setDebouncedQ(""); setMarket(""); setCategory(""); setYears("any"); resetPage(); }}>Clear filters</Button>
         </div>
       ) : (
         <>

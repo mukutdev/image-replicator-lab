@@ -1,3 +1,6 @@
+import { NameNotice } from "@/components/layout/NameNotice";
+import { displayName } from "@/lib/display-name";
+import { visibleNavigation } from "@/config/features";
 import { Contact, UsersRound } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { employerSoon } from "@/lib/employer-launch";
@@ -24,8 +27,8 @@ const navItems: DashboardNavItem[] = [
   { to: "/employer", label: "Dashboard", icon: LayoutDashboard },
   { to: "/employer/jobs", label: "Your jobs", icon: Briefcase },
   { to: "/employer/applicants", label: "Applicants", icon: UsersRound },
-  { to: "/employer/matches", label: "AI candidate matches", icon: Sparkles },
-  { to: "/employer/candidates", label: "Search candidates", icon: Search },
+  { to: "/employer/matches", label: "Suggested candidates", icon: Sparkles },
+  { to: "/employer/candidates", label: "Find candidates", icon: Search },
   { to: "/employer/messages", label: "Messages", icon: MessageSquare },
   { to: "/employer/recruit", label: "Recruit", icon: Megaphone },
   { to: "/employer/company", label: "Company profile", icon: Building2 },
@@ -57,7 +60,7 @@ function EmployerShell() {
   const applicants = useQuery({ queryKey: ["employer", "applicants", session.userId, "all"], queryFn: () => listEmployerApplicants(), enabled: applicantsPage });
   const count = applicantsPage ? applicants.data?.filter(a => a.status === "applied").length : newApplicants.data?.counts.applicants_new;
   const unread = useQuery(unreadMessagesQuery(session.userId));
-  const items = navItems.map((n) => ({
+  const items = visibleNavigation(navItems).map((n) => ({
     ...n,
     soon: !!employerSoon(String(n.to)),
     ...(n.to === "/employer/applicants" && count !== undefined ? { badge: count } : {}),
@@ -67,14 +70,14 @@ function EmployerShell() {
     <DashboardLayout
       title="Employer workspace"
       navItems={items}
-      userName={session.fullName || session.email}
+      userName={displayName(session.fullName, company.name)}
       userRole={company.name}
       settingsTo="/employer/settings"
       {...(count !== undefined ? { notificationCount: count } : {})}
       notificationTo="/employer/applicants"
       primaryAction={session.suspended ? undefined : { to: "/employer/jobs/new", label: "Post new job" }}
       onSignOut={signOut} signingOut={signingOut}
-      notice={session.suspended ? <PausedNotice /> : null}
+      notice={<>{session.suspended ? <PausedNotice /> : null}<NameNotice name={session.fullName} settingsTo="/employer/settings" /></>}
     >
       {blocked ? <PausedBlock what="post jobs" /> : <Outlet />}
     </DashboardLayout>

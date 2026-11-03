@@ -1,3 +1,5 @@
+import { SHOW_UPCOMING } from "@/config/features";
+import { useNavigate } from "@tanstack/react-router";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { findMarket, markets, type Market } from "@/mocks/markets";
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -36,8 +38,6 @@ export const Route = createFileRoute("/")({
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { property: "og:url", content: "https://jobsanytime.mukutdev.site/" },
-      { property: "og:image", content: "https://jobsanytime.mukutdev.site/og-image.jpg" },
-      { name: "twitter:image", content: "https://jobsanytime.mukutdev.site/og-image.jpg" },
     ],
     links: [
       { rel: "preload", as: "image", href: heroHomeUrl, fetchPriority: "high" },
@@ -56,6 +56,9 @@ const popular = ["Sales", "Office Admin", "Driver", "Bookkeeper", "Warehouse", "
 function Home() {
   const { data: session } = useSessionInfo();
   const [area, setArea] = useArea();
+  const navigate = useNavigate();
+  const [keyword, setKeyword] = useState("");
+  const [searchLocation, setSearchLocation] = useState("");
   const facets = useQuery(publicCountsQuery());
   const homeJobs = useQuery({ queryKey: ["home-jobs"], queryFn: () => listHomeJobs(), staleTime: 60_000 });
   const featured = dbJobsNear(homeJobs.data ?? [], area, FEATURED_MAX);
@@ -75,17 +78,17 @@ function Home() {
             </h1>
             <p className="mt-6 max-w-xl text-base text-muted-foreground sm:text-lg">
               Find local jobs and hire across Jewish communities. Get new jobs by email.
-              AI matching and WhatsApp alerts are coming soon.
+              {SHOW_UPCOMING ? "AI matching and WhatsApp alerts are coming soon." : "Explore jobs matched to your profile."}
             </p>
 
             <form
-              onSubmit={(e) => e.preventDefault()}
+              onSubmit={(e) => { e.preventDefault(); void navigate({ to: "/jobs", search: { q: keyword.trim() || undefined, loc: findMarket(searchLocation)?.slug } }); }}
               className="mt-8 flex max-w-2xl flex-col gap-2 rounded-xl border border-border bg-surface p-2 shadow-card-hover sm:flex-row sm:items-center"
             >
               <label className="flex flex-1 items-center gap-2 px-3 py-3">
                 <Search className="size-5 text-muted-foreground" aria-hidden />
                 <input
-                  placeholder="Job title or keyword"
+                  placeholder="Job title or keyword" aria-label="Job title or keyword" value={keyword} onChange={e => setKeyword(e.target.value)}
                   className="w-full bg-transparent text-base text-ink outline-none placeholder:text-muted-foreground"
                 />
               </label>
@@ -93,7 +96,7 @@ function Home() {
               <label className="flex flex-1 items-center gap-2 border-t border-border px-3 py-3 sm:border-t-0">
                 <MapPin className="size-5 text-muted-foreground" aria-hidden />
                 <input
-                  placeholder="Location"
+                  placeholder="Location" aria-label="Search location" value={searchLocation} onChange={e => setSearchLocation(e.target.value)}
                   className="w-full bg-transparent text-base text-ink outline-none placeholder:text-muted-foreground"
                 />
               </label>
@@ -111,7 +114,7 @@ function Home() {
               {popular.map((p) => (
                 <Link
                   key={p}
-                  to="/jobs"
+                  to="/jobs" search={{ q: p }}
                   className="rounded-full border border-border bg-surface px-3 py-1 text-sm text-foreground transition-colors hover:border-primary hover:text-primary"
                 >
                   {p}
@@ -173,6 +176,7 @@ function Home() {
             />
           ))}
         </div>
+        {!homeJobs.isPending && !homeJobs.isError && !featured.length ? <p className="mt-4 text-sm text-muted-foreground">No featured jobs here yet. <Link to="/jobs" className="text-primary">Browse all jobs</Link></p> : null}
       </section>
 
       {/* Browse */}
@@ -227,7 +231,7 @@ function Home() {
         </div>
       </section>
 
-      <section className="bg-hero px-4 py-8 sm:px-6 md:py-16"><div className="mx-auto max-w-6xl"><h2 className="text-2xl font-bold text-ink">Job alerts by email</h2><p className="mt-3 text-muted-foreground">Get new jobs in your preferred category and community. WhatsApp alerts coming soon.</p><Button asChild variant="outline" className="mt-5"><Link {...alertDestination(session?.roles)}>Manage email alerts</Link></Button></div></section>
+      <section className="bg-hero px-4 py-8 sm:px-6 md:py-16"><div className="mx-auto max-w-6xl"><h2 className="text-2xl font-bold text-ink">Job alerts by email</h2><p className="mt-3 text-muted-foreground">Get new jobs in your preferred category and community.{SHOW_UPCOMING ? " WhatsApp alerts coming soon." : ""}</p><Button asChild variant="outline" className="mt-5"><Link {...alertDestination(session?.roles)}>Manage email alerts</Link></Button></div></section>
 
       {/* Employer CTA */}
       <section className="px-4 py-8 sm:px-6 md:py-28">
@@ -241,7 +245,7 @@ function Home() {
                 We find candidates{" "}<span className="text-gradient">for you.</span>
               </h2>
               <p className="mt-4 max-w-md text-ink-foreground/65">
-                Post a job and review real applications in one place. AI candidate shortlists are coming soon.
+                Post a job and review real applications in one place.{SHOW_UPCOMING ? " AI candidate shortlists are coming soon." : " Check suggested candidates for your live jobs."}
               </p>
               <Button asChild size="lg" className="mt-8 h-12 rounded-xl bg-primary px-8 text-primary-foreground hover:bg-primary-hover">
                 <Link to="/employer/jobs/new">Post your job free</Link>

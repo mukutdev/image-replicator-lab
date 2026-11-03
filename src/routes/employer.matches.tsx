@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQueries, useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { ArrowRight, Plus, Sparkles, Star } from "lucide-react";
@@ -9,7 +10,7 @@ import { jobMatchesQuery } from "@/lib/matching";
 import { pageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/employer/matches")({
-  head: () => pageHead("AI candidate matches", "Job seekers whose experience fits your live jobs."),
+  head: () => pageHead("Suggested candidates", "Job seekers whose experience fits your live jobs."),
   loader: ({ context }) => context.queryClient.ensureQueryData(employerDashboardQuery(context.session.userId)),
   component: EmployerMatches,
 });
@@ -24,6 +25,7 @@ function PostTypeBadge({ postType }: { postType: string }) {
 function EmployerMatches() {
   const { session, company } = Route.useRouteContext();
   const { data: d } = useSuspenseQuery(employerDashboardQuery(session.userId));
+  useEffect(() => { try { localStorage.setItem(`ja:checklist:matches:${session.userId}`, "true"); } catch { /* Storage is optional. */ } }, [session.userId]);
   // Same key as Your jobs → Live tab, page 1: shared cache, full rows (city, post type).
   const liveQ = useQuery({
     queryKey: ["employer", "jobs", "manage", session.userId, company.id, 1, "Live"],
@@ -37,11 +39,11 @@ function EmployerMatches() {
 
   return (
     <div className="mx-auto max-w-6xl space-y-6">
-      <PageHeader title="AI candidate matches" description="Job seekers whose experience fits your live jobs." />
+      <PageHeader title="Suggested candidates" description="Job seekers whose experience fits your live jobs." />
 
       {liveQ.isLoading ? (
         <TableSkeleton rows={3} />
-      ) : !liveJobs.length ? (
+      ) : liveQ.isError ? <div role="alert" className="text-sm text-destructive">Your jobs couldn't be loaded. <Button variant="outline" onClick={() => void liveQ.refetch()}>Try again</Button></div> : !liveJobs.length ? (
         <div className="rounded-xl border border-dashed border-border bg-surface p-8 text-center">
           <Sparkles className="mx-auto size-8 text-muted-foreground" aria-hidden />
           <p className="mt-2 font-semibold text-ink">Suggestions appear once you have a live job.</p>
@@ -64,7 +66,7 @@ function EmployerMatches() {
                 )}
               </p>
               <Button asChild variant="outline" size="sm" className="mt-4 self-start">
-                <Link to="/employer/applicants" search={{ job: job.id, view: "suggested" }}>See matches</Link>
+                <Link to="/employer/applicants" search={{ job: job.id, view: "suggested" }}>Suggested candidates</Link>
               </Button>
             </li>
           ))}
@@ -73,7 +75,7 @@ function EmployerMatches() {
 
       <p className="text-sm">
         <Link to="/employer/candidates" className="inline-flex items-center gap-1 font-medium text-primary hover:underline">
-          Search all job seekers<ArrowRight className="size-4" />
+          Find candidates<ArrowRight className="size-4" />
         </Link>
       </p>
     </div>

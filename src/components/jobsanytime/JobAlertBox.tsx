@@ -1,3 +1,4 @@
+import { SHOW_UPCOMING } from "@/config/features";
 import { useEffect, useState } from "react";
 import { Bell, Check } from "lucide-react";
 import { toast } from "sonner";
@@ -40,6 +41,7 @@ export function JobAlertBox({ target, dark = false, heading = "Get alerts for jo
       const res = await createJobAlert(email, frequency, target);
       if (res.already || res.status === "active") setResult({ kind: res.already ? "already" : "active" });
       else setResult({ kind: "pending" });
+      toast.success(res.already ? "You already have this alert." : res.status === "active" ? "Alert created" : "Check your inbox to confirm your alert.");
     } catch (err) {
       toast.error(friendlyError(err));
     } finally {
@@ -112,7 +114,7 @@ export function JobAlertBox({ target, dark = false, heading = "Get alerts for jo
             >
               {busy ? "Creating…" : "Create alert"}
             </Button>
-            <p className={cn("mt-3 text-xs", dark ? "text-ink-foreground/50" : "text-muted-foreground")}>WhatsApp alerts coming soon.</p>
+            {SHOW_UPCOMING ? <p className={cn("mt-3 text-xs", dark ? "text-ink-foreground/50" : "text-muted-foreground")}>WhatsApp alerts coming soon.</p> : null}
           </>
         )}
       </div>

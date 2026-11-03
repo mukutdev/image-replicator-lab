@@ -3,9 +3,11 @@ import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { progressForJob, type ProgressJob } from "@/lib/job-progress";
+import { HelpTip } from "@/components/jobsanytime/HelpTip";
 export function JobStatusTracker({ job, compact, applicants = 0, onEdit }: { job: ProgressJob; compact?: boolean; applicants?: number; onEdit?: () => void }) {
   const { steps, current, exceptional, state } = progressForJob(job);
   return <div className="space-y-2">
+    <HelpTip text="Draft: not submitted. In review: our team is checking the post. Live: job seekers can apply. Paused, closed or expired jobs are not accepting applications." />
     {exceptional ? <span className={cn("inline-flex rounded px-2 py-1 text-xs font-semibold", job.status === "rejected" ? "bg-destructive/10 text-destructive" : "bg-muted text-muted-foreground")}>{state}</span> :
       <ol className={cn("flex flex-wrap items-center gap-x-2 gap-y-2", compact ? "text-[11px]" : "text-xs")} aria-label="Job progress">
         {steps.map((step, i) => <li key={step} aria-current={i === current ? "step" : undefined} className="flex items-center gap-2">

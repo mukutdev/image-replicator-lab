@@ -1,3 +1,6 @@
+import { NameNotice } from "@/components/layout/NameNotice";
+import { displayName } from "@/lib/display-name";
+import { visibleNavigation } from "@/config/features";
 import { Building } from "lucide-react";
 import { createFileRoute, Outlet } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
@@ -45,14 +48,14 @@ function CandidateShell() {
   const invites = useQuery(myInvitesQuery(session.userId));
   const newInvites = invites.data ? newInviteCount(invites.data) : undefined;
   const unread = useQuery(unreadMessagesQuery(session.userId));
-  const items = navItems.map((n) => ({
+  const items = visibleNavigation(navItems).map((n) => ({
     ...n,
     ...(n.to === "/candidate/invites" && newInvites ? { badge: newInvites } : {}),
     ...(n.to === "/candidate/messages" && unread.data ? { badge: unread.data } : {}),
   }));
   return (
-    <DashboardLayout title="Candidate workspace" navItems={items} userName={session.fullName || session.email}
-      userRole="Candidate" settingsTo="/candidate/settings" onSignOut={signOut} signingOut={signingOut} notice={session.suspended ? <PausedNotice /> : null}>
+    <DashboardLayout title="Job seeker workspace" navItems={items} userName={displayName(session.fullName)}
+      userRole="Job seeker" settingsTo="/candidate/settings" onSignOut={signOut} signingOut={signingOut} notice={<>{session.suspended ? <PausedNotice /> : null}<NameNotice name={session.fullName} settingsTo="/candidate/settings" /></>}>
       <Outlet />
     </DashboardLayout>
   );

@@ -42,7 +42,8 @@ export const Route = createFileRoute("/jobs/")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  validateSearch: (s: { category?: unknown; sub?: unknown; type?: unknown; mode?: unknown; loc?: unknown; market?: unknown; miles?: unknown; alert?: unknown }): JobsSearch => ({
+  validateSearch: (s: { q?: unknown; category?: unknown; sub?: unknown; type?: unknown; mode?: unknown; loc?: unknown; market?: unknown; miles?: unknown; alert?: unknown }): JobsSearch => ({
+    q: typeof s.q === "string" ? s.q : undefined,
     alert: s.alert === true || s.alert === "true" ? true : undefined,
     category: typeof s.category === "string" ? s.category : undefined,
     sub: typeof s.sub === "string" ? s.sub : undefined,
@@ -57,7 +58,7 @@ export const Route = createFileRoute("/jobs/")({
 
 /** Filters live in the URL, e.g. /jobs?category=retail-showroom-sales&sub=showroom-sales.
  *  `market` is the alias used by the daily email's "See all matching jobs" button. */
-export interface JobsSearch { alert?: boolean | undefined; category?: string | undefined; sub?: string | undefined; type?: string | undefined; mode?: string | undefined; loc?: string | undefined; market?: string | undefined; miles?: number | undefined }
+export interface JobsSearch { q?: string | undefined; alert?: boolean | undefined; category?: string | undefined; sub?: string | undefined; type?: string | undefined; mode?: string | undefined; loc?: string | undefined; market?: string | undefined; miles?: number | undefined }
 const list = (v?: string) => (v ? v.split(",").filter(Boolean) : []);
 const fromSearch = (s: JobsSearch): JobFilters => ({
   ...emptyFilters, category: s.category ?? "", subs: list(s.sub), jobTypes: list(s.type), workModes: list(s.mode),
@@ -79,9 +80,9 @@ function marketSlugs(f: JobFilters) {
 }
 
 function JobsPage() {
-  const [q, setQ] = useState("");
-  const [query, setQuery] = useState({ q: "" });
   const search = Route.useSearch();
+  const [q, setQ] = useState(search.q ?? "");
+  const [query, setQuery] = useState({ q: search.q ?? "" });
   const navigate = useNavigate({ from: "/jobs/" });
   const [filters, setFiltersState] = useState<JobFilters>(() => fromSearch(search));
   const setFilters = (fn: JobFilters | ((f: JobFilters) => JobFilters)) =>

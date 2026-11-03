@@ -12,7 +12,7 @@
 - Create QueryClient per router with shared cache defaults; persist only allow-listed public job/facet keys, never session or dashboard records, to keep accounts isolated.
 - Background warming loads route code only; protected navigation reuses session-scoped database role/profile reads, invalidated on identity or role/profile changes; RLS authorizes every private request.
 - Navigation feedback observes router and active query loading; route entrances are nonblocking fades and pending views use path-shaped skeletons.
-- Unreleased employer destinations render the shared ComingSoon view from employer-launch; retain unique route metadata and exclude demo reads so previews cannot imply working features.
+- Unreleased navigation is filtered by src/config/features.ts; shared ComingSoon renders unavailable pages by default and demo teasers only with SHOW_UPCOMING, retaining route metadata and no demo reads.
 - Form recovery uses the shared text-only draft store/hook, independent of Query persistence; scope drafts to user/form, and retain checkout-linked drafts until payment confirmation to avoid lost work or cross-account data.
 - Authenticated payment result routes own confirmation and receipt display; accept nested receipt jobs and already-paid responses, fall back to the session-matched paid row, and never derive receipts from current pricing.
 - Employer status tabs filter before pagination and use exact database counts; all progress displays share JobStatusTracker to keep lifecycle wording consistent.
@@ -33,3 +33,6 @@
 - Email-code login/signup share verification and input components; signup assigns a requested role only after a database role read and awaits assignment before navigating, so returning users retain their actual role.
 - Account settings reuse one optional-password form for all roles; existing-password changes collect current_password while email reauthentication supplies nonce, keeping recovery pages separate.
 - Employer matching/search/invites live in src/lib/matching.ts over the matching RPCs; cards share MatchCandidateCard and invites share InviteDialog; server error messages are shown as-is and candidate display_name is never enriched client-side.
+
+- Dashboard checklists derive completion from existing RPC payloads; only user-scoped dismissal and suggested-list visits are stored locally, never account data or query caches.
+- Shared displayName rejects email fallbacks; Help and account settings share the public support contact configuration.

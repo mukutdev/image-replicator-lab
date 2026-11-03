@@ -1,3 +1,6 @@
+import { GetStartedChecklist, useChecklistVisit } from "@/components/jobsanytime/GetStartedChecklist";
+import { employerChecklist } from "@/lib/get-started";
+import { displayName } from "@/lib/display-name";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQueries, useSuspenseQuery } from "@tanstack/react-query";
 import { Briefcase, Clock, FileText, Users, CalendarCheck, Sparkles } from "lucide-react";
@@ -13,13 +16,15 @@ export const Route = createFileRoute("/employer/")({
   component: EmployerDashboard,
 });
 function EmployerDashboard() {
-  const { session } = Route.useRouteContext();
+  const { session, company } = Route.useRouteContext();
   const { data: d } = useSuspenseQuery(employerDashboardQuery(session.userId));
+  const checkedMatches = useChecklistVisit(session.userId);
   const liveJobs = d.jobs.filter((j) => j.status === "active");
   const matchCounts = useQueries({ queries: liveJobs.map((j) => jobMatchesQuery(session.userId, j.id)) });
   const matchesLoading = matchCounts.some((q) => q.isLoading);
   const suggestedTotal = matchCounts.reduce((sum, q) => sum + (q.data?.length ?? 0), 0);
   return <div className="mx-auto max-w-6xl space-y-8"><PageHeader title={d.name?.trim() ? `Welcome back, ${d.name.trim()}` : "Welcome back"} description="Hiring overview" />
+    <GetStartedChecklist userId={session.userId} role="employer" items={employerChecklist({ ...d, companies: d.companies.map(c => c.id === company.id ? { ...c, logo_url: company.logo_url, about: company.about } : c) }, checkedMatches)} />
     <section className="grid grid-cols-2 gap-3 lg:grid-cols-5"><StatTile label="Live jobs" value={d.counts.live} icon={Briefcase} /><StatTile label="In review" value={d.counts.in_review} icon={Clock} /><StatTile label="Applications" value={d.counts.applicants} icon={FileText} /><StatTile label="New applicants" value={d.counts.applicants_new} icon={Users} /><StatTile label="Interviews" value={d.counts.interviews} icon={CalendarCheck} /></section>
     {liveJobs.length ? (
       <section className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border bg-surface p-5">
@@ -29,11 +34,11 @@ function EmployerDashboard() {
             {matchesLoading ? <span className="inline-block h-4 w-40 animate-pulse rounded bg-muted" aria-label="Loading suggested candidates" /> : <span className="nums">{suggestedTotal} job seeker{suggestedTotal === 1 ? "" : "s"} match your live jobs.</span>}
           </p>
         </div>
-        <Button asChild variant="outline"><Link to="/employer/matches">See matches</Link></Button>
+        <Button asChild variant="outline"><Link to="/employer/matches">Suggested candidates</Link></Button>
       </section>
     ) : null}
     <div className="flex flex-wrap gap-4 text-sm text-muted-foreground"><span>{d.counts.drafts} drafts</span><span>{d.counts.needs_changes} need changes</span><span>{d.counts.paused} paused</span><span>{d.counts.closed} closed</span><span>Paid total: {new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(d.paid_total_cents / 100)}</span></div>
-    <section><div className="flex items-center justify-between"><h2 className="text-xl font-semibold text-ink">Recent applicants</h2><Button asChild variant="link"><Link to="/employer/applicants">View all</Link></Button></div>{d.recent_applicants.length ? <ul className="divide-y divide-border">{d.recent_applicants.map((a, i) => <li key={a.application_id ?? a.id ?? i} className="flex items-center justify-between gap-3 py-4"><div className="min-w-0"><p className="truncate font-semibold text-ink">{a.candidate_name ?? a.name ?? "Candidate"}</p><p className="truncate text-sm text-muted-foreground">{a.job_title}</p></div><span className="text-sm text-muted-foreground">{APPLICATION_STATUS_LABEL[a.status]}</span></li>)}</ul> : <p className="py-6 text-sm text-muted-foreground">No applicants yet. Applications will appear here when candidates apply.</p>}</section>
+    <section><div className="flex items-center justify-between"><h2 className="text-xl font-semibold text-ink">Recent applicants</h2><Button asChild variant="link"><Link to="/employer/applicants">View all</Link></Button></div>{d.recent_applicants.length ? <ul className="divide-y divide-border">{d.recent_applicants.map((a, i) => <li key={a.application_id ?? a.id ?? i} className="flex items-center justify-between gap-3 py-4"><div className="min-w-0"><p className="truncate font-semibold text-ink">{displayName(a.candidate_name ?? a.name)}</p><p className="truncate text-sm text-muted-foreground">{a.job_title}</p></div><span className="text-sm text-muted-foreground">{APPLICATION_STATUS_LABEL[a.status]}</span></li>)}</ul> : <p className="py-6 text-sm text-muted-foreground">No applicants yet. Applications will appear here when job seekers apply. <Link to="/employer/jobs/new" className="text-primary">Post a job</Link></p>}</section>
     <Button asChild variant="outline"><Link to="/employer/jobs">Your jobs</Link></Button>
   </div>;
 }

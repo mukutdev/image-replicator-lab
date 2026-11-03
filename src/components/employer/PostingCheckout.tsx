@@ -11,6 +11,8 @@ export { postTypeFor } from "@/lib/employer-launch";
 import { canHideSalary, findPlan, money, usePricing, type MonthlyPlanId, type PostTier } from "@/config/plans";
 import type { PostType } from "@/lib/db/types";
 import { PAYMENTS_TEST_MODE, startCheckout, TEST_MODE_NOTICE, type PaidProduct } from "@/lib/payments";
+import { SHOW_UPCOMING } from "@/config/features";
+import { HelpTip } from "@/components/jobsanytime/HelpTip";
 
 type Method = PostingMethod;
 export type CheckoutDraft = { method: Method; plan: MonthlyPlanId | null; hideSalary: boolean; agree: boolean };
@@ -95,7 +97,7 @@ export function PostingCheckout({ hasSalary, freeBlocked, onSubmit, onDone, onBa
         <p className="mt-1 text-sm text-muted-foreground">Every job post stays live for 30 days.</p>
       </div>
       <div role="radiogroup" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-        {opts.map((o) => (
+        {opts.filter(o => SHOW_UPCOMING || (o.id !== "credit" && o.id !== "plan")).map((o) => (
           <Button variant="outline" key={o.id} type="button" role="radio" aria-checked={method === o.id} onClick={() => { setMethod(o.id); setAgree(false); if (o.id === "free") setHideSalary(false); }}
             className={cn("h-auto items-start justify-start gap-3 whitespace-normal rounded-lg border bg-surface p-4 text-left", method === o.id ? "border-primary ring-2 ring-primary/30" : "border-border")}>
             <o.icon className="mt-0.5 size-5 shrink-0 text-primary" />
@@ -106,7 +108,7 @@ export function PostingCheckout({ hasSalary, freeBlocked, onSubmit, onDone, onBa
 
       {method === "free" || method === "standard" || method === "featured" ? (
         <div className="rounded-xl border border-border bg-surface p-4 text-sm">
-          <p className="font-semibold text-ink">{pr.posts[tier].name} includes</p>
+          <p className="flex items-center font-semibold text-ink">{pr.posts[tier].name} includes{tier === "free" ? <HelpTip text="One free post at a time; salary must be shown" /> : null}</p>
           <ul className="mt-2 grid gap-1 text-foreground sm:grid-cols-2">
             {(tier === "free" ? ["30 days on the website", "Salary range shown", "Full resumes from applicants", "Email alerts for new applicants"] : pr.posts[tier].includes).map((f) => <li key={f}>✓ {f}</li>)}
           </ul>
@@ -142,6 +144,7 @@ export function PostingCheckout({ hasSalary, freeBlocked, onSubmit, onDone, onBa
           <label htmlFor="hide-salary" className={cn("mt-3 flex items-start gap-2 text-sm", canHideSalary(tier) ? "text-ink" : "text-muted-foreground")}>
             <Checkbox id="hide-salary" checked={hideSalary} disabled={!canHideSalary(tier)} onCheckedChange={(v) => setHideSalary(v === true)} className="mt-0.5" />
             <span>Hide salary on the listing{canHideSalary(tier) ? "" : " (not available on free posts)"}</span>
+            <HelpTip text="Paid posts may hide salary. Job seekers won't see a salary range on a hidden-salary listing; free posts must show it." />
           </label>
           <label htmlFor="agree" className="mt-4 flex items-start gap-2 text-sm text-ink">
             <Checkbox id="agree" checked={agree} onCheckedChange={(v) => setAgree(v === true)} className="mt-0.5" />

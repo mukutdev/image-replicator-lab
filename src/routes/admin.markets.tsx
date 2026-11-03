@@ -1,3 +1,4 @@
+import { SHOW_UPCOMING } from "@/config/features";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { PageHeader } from "@/components/jobsanytime";
@@ -7,5 +8,5 @@ import { pageHead } from "@/lib/seo";
 export const Route = createFileRoute("/admin/markets")({ head: () => pageHead("Admin · Markets", "Configured communities and live non-sample job counts."), component: AdminMarkets });
 function AdminMarkets() {
   const facets = useQuery({ queryKey: ["public-facets"], queryFn: listLiveFacets });
-  return <div className="mx-auto max-w-6xl space-y-6"><PageHeader title="Markets" /><p className="text-sm text-muted-foreground">WhatsApp alerts coming soon</p><ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{markets.map((m) => <li key={m.slug} className="rounded-lg border border-border p-4"><p className="font-semibold text-ink">{m.name}</p><p className="text-xs text-muted-foreground">ZIPs: {m.zips.join(", ")}</p><p className="mt-2 text-sm text-muted-foreground">{facets.data ? `${facets.data.markets[m.slug] ?? 0} live jobs` : "—"}</p></li>)}</ul></div>;
+  return <div className="mx-auto max-w-6xl space-y-6"><PageHeader title="Markets" />{SHOW_UPCOMING ? <p className="text-sm text-muted-foreground">WhatsApp alerts coming soon</p> : null}<ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{markets.map((m) => <li key={m.slug} className="rounded-lg border border-border p-4"><p className="font-semibold text-ink">{m.name}</p><p className="text-xs text-muted-foreground">ZIPs: {m.zips.join(", ")}</p><p className="mt-2 text-sm text-muted-foreground">{facets.data ? `${facets.data.markets[m.slug] ?? 0} live jobs` : "—"}</p></li>)}</ul></div>;
 }

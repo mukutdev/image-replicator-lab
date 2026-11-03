@@ -1,3 +1,4 @@
+import { SHOW_UPCOMING } from "@/config/features";
 import { useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { AlertCircle, Check, Eye, EyeOff, MapPin } from "lucide-react";
@@ -41,7 +42,7 @@ export function AuthLayout({
             Jobs find the right people. <span className="text-gradient">People find the right jobs.</span>
           </h2>
 
-          <div className="mt-10 space-y-6"><PanelBlock label="For job seekers" on={active === "seeker"} dimmed={active === "employer"}><p className="font-semibold text-ink">Browse jobs and track your applications</p><p className="mt-2 text-sm text-muted-foreground">Save jobs and get new listings by email.</p></PanelBlock><PanelBlock label="For employers" on={active === "employer"} dimmed={active === "seeker"}><p className="font-semibold text-ink">Post a job and review applicants</p><p className="mt-2 text-sm text-muted-foreground">AI candidate matches are coming soon.</p></PanelBlock></div>
+          <div className="mt-10 space-y-6"><PanelBlock label="For job seekers" on={active === "seeker"} dimmed={active === "employer"}><p className="font-semibold text-ink">Browse jobs and track your applications</p><p className="mt-2 text-sm text-muted-foreground">Save jobs and get new listings by email.</p></PanelBlock><PanelBlock label="For employers" on={active === "employer"} dimmed={active === "seeker"}><p className="font-semibold text-ink">Post a job and review applicants</p><p className="mt-2 text-sm text-muted-foreground">{SHOW_UPCOMING ? "AI candidate matches are coming soon." : "Check suggested candidates for your live jobs."}</p></PanelBlock></div>
         </div>
       </aside>
     </div>

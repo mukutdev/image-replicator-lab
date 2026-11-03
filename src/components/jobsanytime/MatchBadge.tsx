@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Check, Sparkles } from "lucide-react";
+import { Check, CircleHelp, Sparkles } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { matchTierLabels, type MatchTier } from "@/mocks";
@@ -12,8 +12,6 @@ const tierStyles: Record<MatchTier, string> = {
 
 interface MatchBadgeProps {
   tier: MatchTier;
-  /** Kept for data compatibility; numbers are never shown. */
-  score?: number | undefined;
   reasons?: string[] | undefined;
   className?: string | undefined;
 }
@@ -25,10 +23,9 @@ export function MatchBadge({ tier, reasons, className }: MatchBadgeProps) {
     <span className={cn("inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold", tierStyles[tier], className)}>
       <Sparkles className="size-3.5" aria-hidden />
       {matchTierLabels[tier]}
+      <CircleHelp className="size-3.5" aria-hidden />
     </span>
   );
-
-  if (!reasons?.length) return badge;
 
   return (
     <TooltipProvider delayDuration={150}>
@@ -45,9 +42,10 @@ export function MatchBadge({ tier, reasons, className }: MatchBadgeProps) {
           </span>
         </TooltipTrigger>
         <TooltipContent side="top" className="max-w-xs">
-          <p className="mb-1 font-semibold">Why this match</p>
+          <p className="mb-2">Strong / Good / Potential is based on work history, skills, location and chosen fields.</p>
+          {reasons?.length ? <p className="mb-1 font-semibold">Why this match</p> : null}
           <ul className="space-y-1">
-            {reasons.map((reason) => (
+            {reasons?.map((reason) => (
               <li key={reason} className="flex items-start gap-1.5">
                 <Check className="mt-0.5 size-3.5 shrink-0" aria-hidden />
                 <span>{reason}</span>

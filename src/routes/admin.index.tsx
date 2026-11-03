@@ -1,3 +1,4 @@
+import { displayName } from "@/lib/display-name";
 import { MotionCard } from "@/components/motion/Framer";
 import { useEffect, useRef, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -46,7 +47,7 @@ function timeAgo(iso: string) {
 }
 const STATUS: Record<string, [string, string]> = {
   applied: ["Applied", "bg-muted text-ink"],
-  viewed: ["Viewed", "bg-accent text-accent-foreground"],
+  reviewed: ["Reviewed", "bg-accent text-accent-foreground"],
   interview: ["Interview", "bg-primary/10 text-primary"],
   hired: ["Hired", "bg-primary text-primary-foreground"],
   not_a_fit: ["Not a fit", "bg-destructive/10 text-destructive"],
@@ -185,7 +186,7 @@ function Overview() {
                   <li key={a.id} className="flex items-center justify-between gap-2 py-2.5">
                     <div className="min-w-0">
                       <p className="truncate text-sm font-medium text-ink">{a.job_title}</p>
-                      <p className="truncate text-xs text-muted-foreground">{a.company ?? "—"} · {a.candidate ?? "Candidate"}</p>
+                      <p className="truncate text-xs text-muted-foreground">{a.company ?? "—"} · {displayName(a.candidate)}</p>
                     </div>
                     <div className="shrink-0 text-right">
                       <span className={cn("rounded-full px-2 py-0.5 text-[11px] font-medium", cls)}>{label}</span>

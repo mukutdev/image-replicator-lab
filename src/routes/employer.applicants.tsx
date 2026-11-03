@@ -1,3 +1,4 @@
+import { displayName } from "@/lib/display-name";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Search, UsersRound } from "lucide-react";
@@ -97,7 +98,7 @@ function EmployerApplicants() {
                 view === v ? "border-primary bg-primary/10 text-primary" : "border-border bg-surface text-muted-foreground hover:text-ink",
               )}
             >
-              {v === "applicants" ? "Applicants" : "Suggested"}
+              {v === "applicants" ? "Applicants" : "Suggested candidates"}
               {v === "suggested" ? (
                 matchesQ.data ? <span className="nums rounded-full bg-background px-1.5 text-xs">{matchesQ.data.length}</span> : job?.status === "active" ? <span className="h-3 w-5 animate-pulse rounded bg-muted" /> : null
               ) : null}
@@ -167,7 +168,7 @@ function EmployerApplicants() {
           <div className="rounded-xl border border-dashed border-border bg-surface p-8 text-center">
             <UsersRound className="mx-auto size-8 text-muted-foreground" aria-hidden />
             <p className="mt-2 font-semibold text-ink">No applicants here</p>
-            <p className="mt-1 text-sm text-muted-foreground">{all.length ? "Try a different filter or search." : "Applicants will show up here as candidates apply."}</p>
+            <p className="mt-1 text-sm text-muted-foreground">{all.length ? "Try a different filter or search." : "Applicants will show up here as job seekers apply."}</p><Button variant="outline" className="mt-3" asChild><Link to="/employer/jobs">Your jobs</Link></Button>
           </div>
         ) : (
           <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-surface">
@@ -180,9 +181,9 @@ function EmployerApplicants() {
                   className="grid h-auto min-h-16 w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-3 whitespace-normal rounded-none px-4 py-3 text-left transition-colors hover:bg-background sm:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_auto_auto] sm:px-5"
                 >
                   <span className="flex min-w-0 items-center gap-3">
-                    <Avatar className="size-10 shrink-0"><AvatarFallback className="bg-ink text-xs font-semibold text-ink-foreground">{initialsOf(a.candidate_name)}</AvatarFallback></Avatar>
+                    <Avatar className="size-10 shrink-0"><AvatarFallback className="bg-ink text-xs font-semibold text-ink-foreground">{initialsOf(displayName(a.candidate_name))}</AvatarFallback></Avatar>
                     <span className="min-w-0">
-                      <span className="block truncate font-semibold text-ink">{a.candidate_name}</span>
+                      <span className="block truncate font-semibold text-ink">{displayName(a.candidate_name)}</span>
                       {a.headline ? <span className="block truncate text-xs text-muted-foreground">{a.headline}</span> : null}
                     </span>
                   </span>
