@@ -180,3 +180,4 @@ S-930,Public site,Help FAQs,/help,Implemented,2026-11-03,Role FAQs and support c
 S-931,Shared components,Launch visibility,—,Implemented,2026-11-03,SHOW_UPCOMING false; grouped admin menu; dashboard return links
 S-932,Shared components,Get-started checklists,/candidate + /employer,Implemented,2026-11-03,Real dashboard values; existing company read; visibility requires dashboard field; signed-in unverified
 S-933,Shared components,Safe names and name settings,—,Implemented,2026-11-03,No email identity fallback; name banner and settings form
+Live-testing bug fixes (forms, messages, matches, billing),Functional,2026-11-03,Frontend only
