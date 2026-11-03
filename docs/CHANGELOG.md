@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-11-03 — Seeker matches + AI candidate search
+- /candidate/matches loads seeker_job_matches: tier badge, reason chips (max 3), salary, Featured badge, Save button; empty-profile resume banner and empty state
+- Seeker dashboard recommended jobs show the MatchBadge and first reason; stale "coming soon" copy removed
+- /employer/candidates: plain-words AI search (candidate-search function) at 2+ chars, Enter or 600 ms debounce; empty box keeps the browse list; locked state unchanged
+
 ## 2026-11-03 — Match tiers instead of scores
 - employer_job_matches now returns tier (strong/good/potential); score removed from the matching types
 - Suggested candidates show the MatchBadge (Strong/Good/Potential Match) plus up to 4 reason chips; search results show no badge

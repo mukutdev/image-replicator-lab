@@ -9,7 +9,7 @@ import { TableSkeleton } from "@/components/motion/Skeletons";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { candidateSearchQuery, canSearchQuery, SEARCH_PAGE_SIZE, type MatchedCandidate } from "@/lib/matching";
+import { AI_SEARCH_MIN_CHARS, candidateFindQuery, canSearchQuery, SEARCH_PAGE_SIZE, type MatchedCandidate } from "@/lib/matching";
 import { employerDashboardQuery } from "@/lib/db/dashboards";
 import { markets } from "@/mocks/markets";
 import { categories } from "@/config/categories";
@@ -60,19 +60,20 @@ function CandidateSearch({ userId }: { userId: string }) {
   const [invitedIds, setInvitedIds] = useState<Set<string>>(new Set());
 
   useEffect(() => {
-    const t = setTimeout(() => setDebouncedQ(q.trim()), 400);
+    const t = setTimeout(() => setDebouncedQ(q.trim()), 600);
     return () => clearTimeout(t);
   }, [q]);
 
   const minYears = EXPERIENCE_OPTIONS.find((o) => o.value === years)?.years;
+  const aiMode = debouncedQ.length >= AI_SEARCH_MIN_CHARS;
   const filters = {
-    q: debouncedQ || undefined,
+    q: aiMode ? debouncedQ : undefined,
     marketSlug: market || undefined,
     categorySlug: category || undefined,
     minYears,
     offset: (page - 1) * SEARCH_PAGE_SIZE,
   };
-  const search = useQuery({ ...candidateSearchQuery(userId, filters), placeholderData: keepPreviousData });
+  const search = useQuery({ ...candidateFindQuery(userId, filters), placeholderData: keepPreviousData });
 
   const rows = search.data?.rows ?? [];
   const total = search.data?.total ?? 0;
@@ -83,18 +84,19 @@ function CandidateSearch({ userId }: { userId: string }) {
     <div className="mx-auto max-w-5xl space-y-5">
       <PageHeader title="Find candidates" description="Search job seekers who chose to be found by employers." />
 
-      <form className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto]" onSubmit={(e) => e.preventDefault()} role="search">
+      <form className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto]" onSubmit={(e) => { e.preventDefault(); setDebouncedQ(q.trim()); resetPage(); }} role="search">
         <div className="relative">
           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
           <Input
             value={q}
             onChange={(e) => { setQ(e.target.value); resetPage(); }}
-            placeholder="Skills, job titles, e.g. bookkeeping, QuickBooks"
+            placeholder="Describe who you need, e.g. bookkeeper who knows QuickBooks"
             className="pl-9"
             aria-label="Search candidates"
           />
         </div>
       </form>
+      <p className="-mt-3 text-xs text-muted-foreground">Search in plain words — we look at work history and skills, not just keywords.</p>
 
       <div className="grid gap-2 sm:grid-cols-3">
         <Select value={market || "all"} onValueChange={(v) => { setMarket(v === "all" ? "" : v); resetPage(); }}>

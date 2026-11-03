@@ -174,3 +174,5 @@ S-924,Employer,Suggested candidates tab,/employer/applicants?job=…&view=sugges
 S-925,Candidate,Invites page,/candidate/invites,Implemented,2026-11-02,my_job_invites list; apply/decline; nav badge and dashboard banner for new invites
 S-926,Employer,AI candidate matches page,/employer/matches,Implemented,2026-11-03,Live-job cards with match counts sorted desc; empty state; Soon removed; signed-in flow unverified
 S-927,Employer,Match tiers,/employer/applicants?view=suggested,Implemented,2026-11-03,Tier badges replace % scores; reason chips max 4; server order kept
+S-928,Candidate,Jobs for you page,/candidate/matches,Implemented,2026-11-03,seeker_job_matches with tier badges and reason chips; resume banner when profile empty; signed-in flow unverified
+S-929,Employer,AI candidate search,/employer/candidates,Implemented,2026-11-03,Plain-words search via candidate-search function at 2+ chars; 600ms debounce or Enter; browse list when empty
