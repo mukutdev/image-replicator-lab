@@ -44,7 +44,7 @@ export function MatchCandidateCard({ candidate, showTier = false, action }: { ca
         {showTier && c.tier ? <MatchBadge tier={c.tier} reasons={c.reasons} className="shrink-0" /> : null}
       </div>
 
-      {showTier && c.reasons.length ? (
+      {c.reasons.length ? (
         <div className="mt-3 flex flex-wrap gap-1.5">
           {c.reasons.slice(0, MAX_REASONS).map((r) => (
             <span key={r} className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-medium text-primary">{r}</span>
