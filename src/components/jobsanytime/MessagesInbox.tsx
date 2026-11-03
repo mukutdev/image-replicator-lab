@@ -185,7 +185,7 @@ function Thread({ conv, side, userId, onBack }: { conv: Conversation; side: Inbo
   });
 
   const status = useMutation({
-    mutationFn: (s: ApplicationStatus) => setApplicationStatus(conv.application_id!, s),
+    mutationFn: (s: ApplicationStatus) => conv.application_id ? setApplicationStatus(conv.application_id, s) : Promise.reject(new Error("This conversation is not linked to an application.")),
     onSuccess: (_d, s) => {
       toast.success(`Marked as ${APPLICATION_STATUS_LABEL[s]}`);
       void qc.invalidateQueries({ queryKey: ["employer"] });
@@ -273,7 +273,7 @@ function Thread({ conv, side, userId, onBack }: { conv: Conversation; side: Inbo
         ) : (
           messages.map((m, i) => {
             const mine = m.sender_side === side;
-            const prev = i > 0 ? messages[i - 1]! : null;
+            const prev = i > 0 ? messages[i - 1] : null;
             return (
               <Fragment key={m.id}>
                 {newDay(prev?.created_at ?? null, m.created_at) ? (

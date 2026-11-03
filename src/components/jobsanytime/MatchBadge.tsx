@@ -13,8 +13,6 @@ const tierStyles: Record<MatchTier, string> = {
 
 interface MatchBadgeProps {
   tier: MatchTier;
-  /** Kept for data compatibility; numbers are never shown. */
-  score?: number | undefined;
   reasons?: string[] | undefined;
   className?: string | undefined;
 }

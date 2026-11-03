@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-11-03 — User-friendliness pass
+- Hide unreleased menus and teasers by default; direct links return to dashboards.
+- Consistent job seeker names and application statuses; grouped admin navigation.
+- Dashboard checklists, name settings and private display-name fallbacks.
+- Help FAQs and support contact; contextual privacy, matching and posting tips.
+- Mobile Help and home search checked; signed-in checklist readback unavailable.
+
 ## 2026-11-03 — Real messaging + contact flow
 - /employer/messages and /candidate/messages are live: two-pane inbox from my_conversations, realtime inserts, optimistic send (4000 chars), read tracking, nav unread badges
 - Employer chat header sets the application status; seekers can block/unblock employers and see the safety line; flagged messages show an amber note to the sender
