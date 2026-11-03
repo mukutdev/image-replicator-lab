@@ -16,7 +16,7 @@ P-014,Candidate,Saved jobs,/candidate/saved,Functional,2026-11-02,Card-only list
 P-015,Candidate,Resume and visibility,/candidate/resume,Functional,2026-11-02,Real resume uploads; resume reading live via resume-parse; builder still Coming soon
 P-016,Candidate,Job alerts,/candidate/alerts,Functional,2026-11-02,User-scoped alerts cache
 P-017,Candidate,WhatsApp verification,/candidate/whatsapp,Not started,2026-11-02,WhatsApp alerts coming soon; no simulated verification
-P-018,Candidate,Messages,/candidate/messages,Not started,2026-11-02,Soon page; no mock messages
+P-018,Candidate,Messages,/candidate/messages,Functional,2026-11-03,Real inbox: my_conversations, live inserts, send/read/block, safety line
 P-019,Candidate,Profile,/candidate/profile,Functional,2026-11-02,User-scoped profile cache; resume parse with editable Experience & skills card
 P-020,Employer,Dashboard,/employer,Functional,2026-11-02,Single shared employer_dashboard read; badge uses RPC count
 P-021,Employer,Your jobs,/employer/jobs,Functional,2026-11-02,Dashboard counts plus paginated detail read; no all-applicants fetch; embedded counts only beyond RPC cap
@@ -24,7 +24,7 @@ P-022,Employer,AI job creator,/employer/jobs/new,Functional,2026-11-02,Free sala
 P-023,Employer,Posting checkout,/employer/jobs/new,Functional,2026-10-31,Plan selections autosaved; local draft retained through Stripe until confirmed payment
 P-024,Employer,AI matches,/employer/matches,Not started,2026-10-31,Coming in the next update; no demo data
 P-025,Employer,AI candidate search,/employer/candidates,Not started,2026-10-31,Coming in the next update; no demo data
-P-026,Employer,Messages,/employer/messages,Not started,2026-10-31,Coming in the next update; no demo data
+P-026,Employer,Messages,/employer/messages,Functional,2026-11-03,Real inbox: live updates, application status in chat header, blocked state
 P-027,Employer,Recruit campaigns,/employer/recruit,Not started,2026-10-31,Coming in the next update; no demo data
 P-028,Employer,Company profile,/employer/company,Functional,2026-11-02,User/company scoped jobs preview cache
 P-029,Employer,Billing,/employer/billing,Functional,2026-11-02,User-scoped billing cache
@@ -38,7 +38,7 @@ P-036,Admin,Featured jobs,/admin/featured,Not started,2026-11-02,Soon performanc
 P-037,Admin,Alerts & opt-ins,/admin/alerts,Not started,2026-11-02,Soon reporting; no invented opt-ins or WhatsApp activity
 P-038,Admin,AI content,/admin/ai-content,Not started,2026-11-02,Soon page; no sample AI moderation records
 P-039,Admin,Reports,/admin/reports,Not started,2026-11-02,Soon page; no sample reports
-P-040,Admin,Messages moderation,/admin/messages,Not started,2026-11-02,Soon page; no sample conversations
+P-040,Admin,Messages moderation,/admin/messages,Functional,2026-11-03,Real admin_flagged_messages table; empty state
 P-041,Admin,Sensitive information,/admin/sensitive,Not started,2026-11-02,Soon page; no sample sensitive records
 P-042,Admin,Audit log,/admin/audit-log,Functional,2026-11-02,User-scoped audit keys; no old page placeholders
 P-043,Admin,Pricing,/admin/pricing,Functional,2026-10-30,Every price and limit editable live (resets on reload)
