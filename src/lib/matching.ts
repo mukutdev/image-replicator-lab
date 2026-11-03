@@ -100,6 +100,71 @@ export async function searchCandidates(f: CandidateSearchFilters): Promise<{ row
   return { rows, total };
 }
 
+const companyName = z.union([z.string(), z.object({ name: z.string() }), z.null()]).transform((v) => typeof v === "string" ? v : v?.name ?? "Employer");
+
+/** One seeker match row from seeker_job_matches. Tiers, never numeric scores; server order is kept. */
+export const seekerMatchSchema = z.object({
+  id: z.string(),
+  title: z.string(),
+  slug: z.string(),
+  company: companyName,
+  city: z.string().nullable().optional(),
+  state: z.string().nullable().optional(),
+  work_arrangement: z.string().nullable().optional(),
+  employment_type: z.string().nullable().optional(),
+  post_type: z.string().optional().default("free"),
+  published_at: z.string().nullable().optional(),
+  salary_min: z.number().nullable().optional(),
+  salary_max: z.number().nullable().optional(),
+  salary_period: z.enum(["hour", "day", "week", "month", "year"]).nullable().optional(),
+  hide_salary: z.boolean().optional().default(false),
+  tier: z.enum(["strong", "good", "potential"]).nullable().optional(),
+  reasons: z.array(z.string()).optional().default([]),
+  saved: z.boolean().optional().default(false),
+});
+export type SeekerJobMatch = z.infer<typeof seekerMatchSchema>;
+
+export async function getSeekerJobMatches(limit = SEEKER_MATCHES_LIMIT): Promise<SeekerJobMatch[]> {
+  const { data, error } = await supabase.rpc("seeker_job_matches", { _limit: limit });
+  if (error) raise(error);
+  return z.array(seekerMatchSchema).parse(data ?? []);
+}
+
+/** Request body for the candidate-search edge function. */
+export function aiSearchBody(f: CandidateSearchFilters & { q: string }) {
+  return {
+    q: f.q,
+    market_slug: f.marketSlug ?? null,
+    category_slug: f.categorySlug ?? null,
+    min_years: f.minYears ?? null,
+    limit: SEARCH_PAGE_SIZE,
+    offset: f.offset ?? 0,
+  };
+}
+
+/** Best-effort message from a functions.invoke failure (reads the response body when present). */
+export async function aiSearchErrorMessage(error: unknown): Promise<string> {
+  const ctx = (error as { context?: Response } | null)?.context;
+  if (ctx) {
+    try {
+      const body = (await ctx.clone().json()) as { message?: string; error?: string };
+      if (body.message || body.error) return body.message ?? body.error!;
+    } catch {
+      /* fall through */
+    }
+  }
+  const msg = (error as { message?: string } | null)?.message;
+  return msg && msg !== "Edge Function returned a non-2xx status code" ? msg : "Search couldn't run. Please try again.";
+}
+
+/** Plain-words AI candidate search; rows carry the same candidate fields plus reasons. */
+export async function aiCandidateSearch(f: CandidateSearchFilters & { q: string }): Promise<{ rows: MatchedCandidate[]; total: number }> {
+  const { data, error } = await supabase.functions.invoke("candidate-search", { body: aiSearchBody(f) });
+  if (error) throw new Error(await aiSearchErrorMessage(error));
+  const parsed = z.object({ ok: z.boolean().optional(), total: z.number().optional(), rows: z.array(searchRowSchema).optional().default([]) }).parse(data ?? {});
+  return { rows: parsed.rows, total: parsed.total ?? parsed.rows.length };
+}
+
 export async function inviteCandidate(jobId: string, candidateId: string, message: string): Promise<string> {
   const trimmed = message.trim().slice(0, INVITE_MESSAGE_MAX);
   const { data, error } = await supabase.rpc("invite_candidate", {
