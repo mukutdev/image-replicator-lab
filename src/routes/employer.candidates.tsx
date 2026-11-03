@@ -142,6 +142,7 @@ function CandidateSearch({ userId }: { userId: string }) {
               <MatchCandidateCard
                 key={c.candidate_id}
                 candidate={c}
+                maxReasons={3}
                 action={
                   c.applied ? (
                     <span className="rounded-full bg-match-strong px-2.5 py-0.5 text-xs font-semibold text-match-strong-foreground">Applied</span>

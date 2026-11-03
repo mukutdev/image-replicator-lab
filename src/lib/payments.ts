@@ -151,7 +151,7 @@ export const PAYMENT_PRODUCT_LABEL: Record<string, string> = {
 };
 export const paymentProductLabel = (p: string) => PAYMENT_PRODUCT_LABEL[p] ?? p;
 
-export const PAYMENT_STATUS_LABEL: Record<string, string> = { paid: "Paid", pending: "Pending", expired: "Expired", failed: "Failed" };
+export const PAYMENT_STATUS_LABEL: Record<string, string> = { paid: "Paid", pending: "Pending", expired: "Checkout not completed", failed: "Failed" };
 export const paymentStatusLabel = (s: string) => PAYMENT_STATUS_LABEL[s] ?? s;
 
 export const PAYMENT_STATUS_CLASS: Record<string, string> = {

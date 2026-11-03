@@ -22,7 +22,7 @@ function EmployerDashboard() {
   const liveJobs = d.jobs.filter((j) => j.status === "active");
   const matchCounts = useQueries({ queries: liveJobs.map((j) => jobMatchesQuery(session.userId, j.id)) });
   const matchesLoading = matchCounts.some((q) => q.isLoading);
-  const suggestedTotal = matchCounts.reduce((sum, q) => sum + (q.data?.length ?? 0), 0);
+  const suggestedTotal = new Set(matchCounts.flatMap((q) => (q.data ?? []).map((c) => c.candidate_id))).size;
   return <div className="mx-auto max-w-6xl space-y-8"><PageHeader title={d.name?.trim() ? `Welcome back, ${d.name.trim()}` : "Welcome back"} description="Hiring overview" />
     <GetStartedChecklist userId={session.userId} role="employer" items={employerChecklist({ ...d, companies: d.companies.map(c => c.id === company.id ? { ...c, logo_url: company.logo_url, about: company.about } : c) }, checkedMatches)} />
     <section className="grid grid-cols-2 gap-3 lg:grid-cols-5"><StatTile label="Live jobs" value={d.counts.live} icon={Briefcase} /><StatTile label="In review" value={d.counts.in_review} icon={Clock} /><StatTile label="Applications" value={d.counts.applicants} icon={FileText} /><StatTile label="New applicants" value={d.counts.applicants_new} icon={Users} /><StatTile label="Interviews" value={d.counts.interviews} icon={CalendarCheck} /></section>
@@ -31,7 +31,7 @@ function EmployerDashboard() {
         <div>
           <h2 className="flex items-center gap-2 font-semibold text-ink"><Sparkles className="size-4 text-primary" />Suggested candidates</h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            {matchesLoading ? <span className="inline-block h-4 w-40 animate-pulse rounded bg-muted" aria-label="Loading suggested candidates" /> : <span className="nums">{suggestedTotal} job seeker{suggestedTotal === 1 ? "" : "s"} match your live jobs.</span>}
+            {matchesLoading ? <span className="inline-block h-4 w-40 animate-pulse rounded bg-muted" aria-label="Loading suggested candidates" /> : <span className="nums">{suggestedTotal === 1 ? "1 job seeker matches your live jobs" : `${suggestedTotal} job seekers match your live jobs`}</span>}
           </p>
         </div>
         <Button asChild variant="outline"><Link to="/employer/matches">Suggested candidates</Link></Button>

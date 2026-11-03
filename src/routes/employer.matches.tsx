@@ -66,7 +66,7 @@ function EmployerMatches() {
                 )}
               </p>
               <Button asChild variant="outline" size="sm" className="mt-4 self-start">
-                <Link to="/employer/applicants" search={{ job: job.id, view: "suggested" }}>Suggested candidates</Link>
+                <Link to="/employer/applicants" search={{ job: job.id, view: "suggested" }}>See matches</Link>
               </Button>
             </li>
           ))}
