@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-11-03 — Match tiers instead of scores
+- employer_job_matches now returns tier (strong/good/potential); score removed from the matching types
+- Suggested candidates show the MatchBadge (Strong/Good/Potential Match) plus up to 4 reason chips; search results show no badge
+- Helper line added above the Suggested list; no % or number scores anywhere in employer screens
+
 ## 2026-11-03 — AI candidate matches page
 - /employer/matches is live: live-job cards with match counts (sorted highest first), See matches, empty state, link to candidate search
 - Your jobs: "Suggested candidates" link under View live job and in the row menu; 0-applicant counts are now clickable
