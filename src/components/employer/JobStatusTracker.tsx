@@ -18,7 +18,12 @@ export function JobStatusTracker({ job, compact, applicants = 0, onEdit }: { job
     <p className="text-xs leading-relaxed text-muted-foreground">
       {job.status === "draft" && !job.paid_at ? "Not submitted yet." : job.status === "active" ? `Live on JobsAnytime until ${job.expires_at ? new Date(job.expires_at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "the listing expires"}. ${applicants} applicant${applicants === 1 ? "" : "s"}.` : job.status === "rejected" ? job.rejection_reason || "Please update this job before resubmitting." : job.status === "paused" ? "Paused. This job is not visible to job seekers." : job.status === "closed" ? "Closed. This job is no longer taking applications." : job.status === "expired" ? "Expired. This listing is no longer live." : job.paid_at ? "Paid. Our team is reviewing it (usually within a few hours). We'll email you when it's live." : "Our team is reviewing it (usually within a few hours). We'll email you when it's live."}
     </p>
-    {job.status === "active" && job.slug ? <Link to="/jobs/$slug" params={{ slug: job.slug }} className="text-xs font-medium text-primary hover:underline">View live job</Link> : null}
+    {job.status === "active" ? (
+      <p className="flex flex-wrap items-center gap-3">
+        {job.slug ? <Link to="/jobs/$slug" params={{ slug: job.slug }} className="text-xs font-medium text-primary hover:underline">View live job</Link> : null}
+        {job.id ? <Link to="/employer/applicants" search={{ job: job.id, view: "suggested" }} className="text-xs font-medium text-primary hover:underline">Suggested candidates</Link> : null}
+      </p>
+    ) : null}
     {job.status === "rejected" && onEdit ? <Button size="sm" variant="outline" onClick={onEdit}>Edit &amp; resubmit</Button> : null}
     {job.status === "rejected" && job.paid_at ? <p className="text-xs text-muted-foreground">Your payment is kept: no need to pay again.</p> : null}
   </div>;

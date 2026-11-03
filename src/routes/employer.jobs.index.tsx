@@ -141,7 +141,18 @@ function EmployerJobs() {
 
   const appsBtn = (j: Job) => {
     const c = counts.get(j.id) ?? { total: appCount(j), fresh: 0 };
-    if (!c.total) return <span className="nums font-semibold text-muted-foreground">0</span>;
+    if (!c.total) {
+      return (
+        <Link
+          to="/employer/applicants"
+          search={{ job: j.id }}
+          className="nums inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold text-muted-foreground transition-colors hover:bg-muted hover:text-ink"
+          aria-label={`0 applicants for ${j.title}`}
+        >
+          0 applicants
+        </Link>
+      );
+    }
     return (
       <Link
         to="/employer/applicants"
@@ -179,6 +190,7 @@ function EmployerJobs() {
         {unpaidPaidDraft(j) ? <DropdownMenuItem onClick={() => void payForJob(j.id)}><CreditCard className="size-4" />Pay & submit</DropdownMenuItem> : null}
         {j.status === "rejected" && j.paid_at ? <DropdownMenuItem onClick={() => move.mutate({ j, to: "submit" })}><Send className="size-4" />Resubmit for review (already paid)</DropdownMenuItem> : null}
         {j.status === "pending_approval" || j.status === "rejected" ? <DropdownMenuItem onClick={() => move.mutate({ j, to: "draft" })}><Pencil className="size-4" />Move to drafts</DropdownMenuItem> : null}
+        {j.status === "active" ? <DropdownMenuItem asChild><Link to="/employer/applicants" search={{ job: j.id, view: "suggested" }}><Sparkles className="size-4" />Suggested candidates</Link></DropdownMenuItem> : null}
         <DropdownMenuItem asChild><Link to="/employer/recruit"><Sparkles className="size-4" />Find candidates with AI Recruit</Link></DropdownMenuItem>
         {j.status === "active" ? <DropdownMenuItem onSelect={() => shareJobOnWhatsApp(j, company.name)}><WhatsAppIcon className="text-wa-green" />Share on WhatsApp</DropdownMenuItem> : null}
         <DropdownMenuSeparator />
