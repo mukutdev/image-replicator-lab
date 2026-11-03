@@ -25,7 +25,8 @@ const candidateSchema = z.object({
   skills: z.array(z.string()).optional().default([]),
   recent_titles: z.array(z.string()).optional().default([]),
   experience: z.array(experienceEntry).optional().default([]),
-  score: z.number().min(0).max(100).nullable().optional(),
+  // Server returns tiers, never numeric scores; rows arrive sorted best first.
+  tier: z.enum(["strong", "good", "potential"]).nullable().optional(),
   reasons: z.array(z.string()).optional().default([]),
   applied: z.boolean().optional().default(false),
   invited: z.boolean().optional().default(false),
