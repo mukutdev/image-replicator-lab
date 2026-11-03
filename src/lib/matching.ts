@@ -7,6 +7,9 @@ import { supabase } from "@/integrations/supabase/client";
 export const MATCHES_LIMIT = 25;
 export const SEARCH_PAGE_SIZE = 20;
 export const INVITE_MESSAGE_MAX = 500;
+export const SEEKER_MATCHES_LIMIT = 20;
+/** AI candidate search kicks in at 2+ typed characters. */
+export const AI_SEARCH_MIN_CHARS = 2;
 
 const experienceEntry = z.object({
   title: z.string().optional().default(""),
