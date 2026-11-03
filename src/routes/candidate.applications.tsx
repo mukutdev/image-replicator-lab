@@ -1,7 +1,8 @@
 import { useState } from "react";
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { Briefcase } from "lucide-react";
+import { toast } from "sonner";
 import { PageHeader, EmptyState } from "@/components/jobsanytime";
 import { DbCompanyLogo } from "@/components/jobsanytime/PublicJobCard";
 import { Button } from "@/components/ui/button";
@@ -9,6 +10,7 @@ import { TableSkeleton } from "@/components/motion/Skeletons";
 import { cn } from "@/lib/utils";
 import { pageHead } from "@/lib/seo";
 import { listMyApplications } from "@/lib/db/applications";
+import { seekerStartConversation } from "@/lib/messaging";
 import { friendlyError } from "@/lib/db/errors";
 import { PAGE_SIZE, type ApplicationStatus } from "@/lib/db/types";
 
@@ -34,7 +36,16 @@ function Pill({ s }: { s: ApplicationStatus }) {
 
 function ApplicationsPage() {
   const { session } = Route.useRouteContext();
+  const navigate = useNavigate();
   const [page, setPage] = useState(1);
+  const message = useMutation({
+    mutationFn: (jobId: string) => seekerStartConversation(jobId),
+    onSuccess: (id) => void navigate({ to: "/candidate/messages", search: { c: id } }),
+    onError: (e) => toast.error(e instanceof Error ? e.message : "Something went wrong. Please try again."),
+  });
+  const messageButton = (jobId: string) => (
+    <Button size="sm" variant="outline" disabled={message.isPending} onClick={() => message.mutate(jobId)}>Message employer</Button>
+  );
   const q = useQuery({
     queryKey: ["candidate", "applications", session.userId, page],
     queryFn: () => listMyApplications(page),
@@ -64,6 +75,7 @@ function ApplicationsPage() {
                   <th className="px-5 py-3 font-semibold">Company</th>
                   <th className="px-5 py-3 font-semibold">Applied</th>
                   <th className="px-5 py-3 font-semibold">Status</th>
+                  <th className="px-5 py-3 font-semibold"><span className="sr-only">Actions</span></th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
@@ -77,6 +89,7 @@ function ApplicationsPage() {
                     </td>
                     <td className="nums px-5 py-4 text-muted-foreground">{fmt(a.created_at)}</td>
                     <td className="px-5 py-4"><Pill s={a.status} /></td>
+                    <td className="px-5 py-4">{a.job?.id ? messageButton(a.job.id) : null}</td>
                   </tr>
                 ))}
               </tbody>
@@ -84,13 +97,16 @@ function ApplicationsPage() {
           </div>
           <ul className="space-y-3 md:hidden">
             {rows.map((a) => (
-              <li key={a.id} className="flex items-center gap-3 rounded-xl border border-border bg-surface p-4">
-                <DbCompanyLogo name={a.job?.company?.name ?? "?"} url={a.job?.company?.logo_url} />
-                <div className="min-w-0 flex-1">
-                  <p className="truncate font-semibold text-ink">{a.job?.title ?? "Job removed"}</p>
-                  <p className="truncate text-xs text-muted-foreground">{a.job?.company?.name} · {fmt(a.created_at)}</p>
+              <li key={a.id} className="rounded-xl border border-border bg-surface p-4">
+                <div className="flex items-center gap-3">
+                  <DbCompanyLogo name={a.job?.company?.name ?? "?"} url={a.job?.company?.logo_url} />
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate font-semibold text-ink">{a.job?.title ?? "Job removed"}</p>
+                    <p className="truncate text-xs text-muted-foreground">{a.job?.company?.name} · {fmt(a.created_at)}</p>
+                  </div>
+                  <Pill s={a.status} />
                 </div>
-                <Pill s={a.status} />
+                {a.job?.id ? <div className="mt-3">{messageButton(a.job.id)}</div> : null}
               </li>
             ))}
           </ul>
