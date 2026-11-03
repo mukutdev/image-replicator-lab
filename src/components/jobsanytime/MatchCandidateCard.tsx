@@ -20,7 +20,7 @@ function formatSpan(start?: string | null, end?: string | null) {
  * Shared card for matched/searched candidates. display_name is already masked
  * by the server ("Sarah K.") unless the seeker applied — never load more.
  */
-export function MatchCandidateCard({ candidate, showTier = false, action }: { candidate: MatchedCandidate; showTier?: boolean; action?: ReactNode }) {
+export function MatchCandidateCard({ candidate, showTier = false, action, extraAction }: { candidate: MatchedCandidate; showTier?: boolean; action?: ReactNode; extraAction?: ReactNode }) {
   const c = candidate;
   const place = [c.city, c.state].filter(Boolean).join(", ");
   const skills = c.skills.slice(0, MAX_SKILLS);
@@ -76,7 +76,7 @@ export function MatchCandidateCard({ candidate, showTier = false, action }: { ca
         </ul>
       ) : null}
 
-      {action ? <div className="mt-4 flex flex-wrap items-center gap-2">{action}</div> : null}
+      {action || extraAction ? <div className="mt-4 flex flex-wrap items-center gap-2">{action}{extraAction}</div> : null}
     </article>
   );
 }

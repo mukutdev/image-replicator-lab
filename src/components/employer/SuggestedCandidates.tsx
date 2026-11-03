@@ -1,12 +1,14 @@
 import { useState } from "react";
-import { Link } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { UsersRound } from "lucide-react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { TableSkeleton } from "@/components/motion/Skeletons";
 import { MatchCandidateCard } from "@/components/jobsanytime/MatchCandidateCard";
 import { InviteDialog } from "@/components/employer/InviteDialog";
 import { jobMatchesQuery, type MatchedCandidate } from "@/lib/matching";
+import { startConversation } from "@/lib/messaging";
 
 /**
  * "Suggested candidates" for one employer job. Only live jobs get matches;
@@ -15,7 +17,14 @@ import { jobMatchesQuery, type MatchedCandidate } from "@/lib/matching";
 export function SuggestedCandidates({ jobId, userId, jobStatus, postType }: { jobId: string; userId: string; jobStatus: string; postType: string }) {
   const [inviting, setInviting] = useState<MatchedCandidate | null>(null);
   const [invitedIds, setInvitedIds] = useState<Set<string>>(new Set());
+  const navigate = useNavigate();
   const q = useQuery({ ...jobMatchesQuery(userId, jobId), enabled: jobStatus === "active" });
+
+  const message = useMutation({
+    mutationFn: (candidateId: string) => startConversation(candidateId, jobId),
+    onSuccess: (id) => void navigate({ to: "/employer/messages", search: { c: id } }),
+    onError: (e) => toast.error(e instanceof Error ? e.message : "Something went wrong. Please try again."),
+  });
 
   if (jobStatus !== "active") {
     return (
@@ -67,6 +76,9 @@ export function SuggestedCandidates({ jobId, userId, jobStatus, postType }: { jo
               ) : (
                 <Button size="sm" variant="outline" onClick={() => setInviting(c)}>Invite to apply</Button>
               )
+            }
+            extraAction={
+              <Button size="sm" variant="ghost" disabled={message.isPending} onClick={() => message.mutate(c.candidate_id)}>Message</Button>
             }
           />
         ))
