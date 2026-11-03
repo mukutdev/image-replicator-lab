@@ -1,3 +1,5 @@
+import { SHOW_UPCOMING } from "@/config/features";
+import { HelpTip } from "@/components/jobsanytime/HelpTip";
 import { useState, type ReactNode } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
@@ -238,20 +240,20 @@ function ProfileForm({ data }: { data: { p: Awaited<ReturnType<typeof getMyProfi
         </div>
       </Card>
 
-      <Card title="Alert channels"><p className="text-sm text-muted-foreground">Email alerts are managed in Job alerts. WhatsApp alerts coming soon.</p></Card>
+      <Card title="Alert channels"><p className="text-sm text-muted-foreground">Email alerts are managed in Job alerts.{SHOW_UPCOMING ? " WhatsApp alerts coming soon." : ""}</p></Card>
 
       <Card title="Privacy">
         <div className="flex items-start gap-3">
           <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-muted text-ink">{visible ? <Eye className="size-4" /> : <EyeOff className="size-4" />}</span>
           <div className="flex-1">
-            <Label htmlFor="visible" className="text-sm font-semibold text-ink">Let employers find my profile</Label>
+            <Label htmlFor="visible" className="text-sm font-semibold text-ink">Let employers find me</Label><HelpTip text="Employers can find your first name and last initial, headline, city, skills and work history. Your full name and resume are shared when you apply." />
             <p className="text-sm text-muted-foreground">{visible ? "Employers can find you and invite you to apply. They see your first name and last initial, headline, city, skills and work history. Your full name, contact details and resume are shared only when you apply." : "Only employers you apply to can see your profile."}</p>
           </div>
           <Switch id="visible" checked={visible} onCheckedChange={setVisible} />
         </div>
         <div className="mt-4 flex items-start gap-3 border-t border-border pt-4">
           <div className="flex-1">
-            <Label htmlFor="share" className="text-sm font-semibold text-ink">Allow employers to see my phone and email</Label>
+            <Label htmlFor="share" className="text-sm font-semibold text-ink">Share my phone and email</Label><HelpTip text="Employers you apply to can see your phone and email when enabled. Otherwise they can message you on JobsAnytime." />
             <p className="text-sm text-muted-foreground">{share ? "Employers you apply to can see your phone and email." : "Employers can only reach you through JobsAnytime."}</p>
           </div>
           <Switch id="share" checked={share} onCheckedChange={setShare} />

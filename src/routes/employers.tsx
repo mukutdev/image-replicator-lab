@@ -1,3 +1,4 @@
+import { SHOW_UPCOMING } from "@/config/features";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Check } from "lucide-react";
 import { PublicLayout } from "@/components/layout/PublicLayout";
@@ -26,7 +27,7 @@ export const Route = createFileRoute("/employers")({
 
 const points = [
   "Post jobs and review real applications in one place.",
-  "AI candidate matches and WhatsApp alerts are coming soon.",
+  SHOW_UPCOMING ? "AI candidate matches and WhatsApp alerts are coming soon." : "Check suggested candidates for your live jobs.",
   "Active in NY & NJ communities now, expanding.",
 ];
 

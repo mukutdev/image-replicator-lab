@@ -1,3 +1,4 @@
+import { SHOW_UPCOMING } from "@/config/features";
 import { jobCount } from "@/lib/audit-behavior";
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
@@ -53,7 +54,7 @@ function AdminCategories() {
         ))}
       </ul>
 
-      <p className="text-sm text-muted-foreground">Employer “Other” description reporting is coming soon.</p>
+      {SHOW_UPCOMING ? <p className="text-sm text-muted-foreground">Employer “Other” description reporting is coming soon.</p> : null}
     </div>
   );
 }

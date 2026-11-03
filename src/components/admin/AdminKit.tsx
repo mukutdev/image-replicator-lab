@@ -1,3 +1,5 @@
+import { Link, useRouter } from "@tanstack/react-router";
+import { friendlyError } from "@/lib/db/errors";
 import { useState, type ReactNode } from "react";
 import { ChevronLeft, ChevronRight, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -37,9 +39,10 @@ export interface Col<T> { label: string; render: (r: T) => ReactNode; className?
 export function DataList<T>({ rows, cols, rowKey, loading, error, empty, actions }: {
   rows: T[]; cols: Col<T>[]; rowKey: (r: T) => string; loading?: boolean; error?: unknown; empty: string; actions?: (r: T) => ReactNode;
 }) {
+  const router = useRouter();
   if (loading) return <TableSkeleton />;
-  if (error) return <p className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">{error instanceof Error ? error.message : "Couldn't load this list."}</p>;
-  if (!rows.length) return <p className="rounded-xl border border-border bg-surface p-6 text-center text-sm text-muted-foreground">{empty}</p>;
+  if (error) return <p className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">{friendlyError(error, "This list couldn't be loaded. Please try again.")} <Button variant="outline" size="sm" onClick={() => void router.invalidate()}>Try again</Button></p>;
+  if (!rows.length) return <p className="rounded-xl border border-border bg-surface p-6 text-center text-sm text-muted-foreground">{empty} <Link to="/admin" className="font-medium text-primary">Back to overview</Link></p>;
   return (
     <>
       <div className="hidden overflow-hidden rounded-xl border border-border bg-surface md:block">
