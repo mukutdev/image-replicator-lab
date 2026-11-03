@@ -791,6 +791,31 @@ export type Database = {
           years_experience: number
         }[]
       }
+      employer_search_candidates_ai: {
+        Args: {
+          _category_slug?: string
+          _limit?: number
+          _market_slug?: string
+          _min_years?: number
+          _offset?: number
+          _q?: string
+          _qvec: string
+        }
+        Returns: {
+          can_see_full: boolean
+          candidate_id: string
+          city: string
+          display_name: string
+          experience: Json
+          headline: string
+          reasons: string[]
+          recent_titles: string[]
+          skills: string[]
+          state: string
+          total: number
+          years_experience: number
+        }[]
+      }
       expire_jobs: { Args: never; Returns: number }
       fulfill_job_payment: {
         Args: {
@@ -859,6 +884,28 @@ export type Database = {
         Returns: undefined
       }
       seeker_dashboard: { Args: never; Returns: Json }
+      seeker_job_matches: {
+        Args: { _limit?: number }
+        Returns: {
+          city: string
+          company: string
+          employment_type: string
+          hide_salary: boolean
+          id: string
+          post_type: string
+          published_at: string
+          reasons: string[]
+          salary_max: number
+          salary_min: number
+          salary_period: string
+          saved: boolean
+          slug: string
+          state: string
+          tier: string
+          title: string
+          work_arrangement: string
+        }[]
+      }
       send_daily_job_alerts: { Args: never; Returns: number }
       set_my_role: {
         Args: { _role: Database["public"]["Enums"]["app_role"] }
