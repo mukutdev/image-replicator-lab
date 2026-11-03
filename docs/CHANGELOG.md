@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-11-03
+- Job post, edit and apply forms keep every typed character; drafts restore once per page load, autosave every 800 ms.
+- Messages keep the cursor in the box after sending; sensitive-info note shows in amber under the bubble.
+- Find candidates shows up to 3 reason chips; Suggested candidates buttons read "See matches".
+- Dashboard counts unique matching job seekers; expired checkouts read "Checkout not completed".
+
 ## 2026-11-03 — User-friendliness pass
 - Hide unreleased menus and teasers by default; direct links return to dashboards.
 - Consistent job seeker names and application statuses; grouped admin navigation.

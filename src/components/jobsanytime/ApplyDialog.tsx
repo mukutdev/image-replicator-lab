@@ -1,3 +1,4 @@
+import { BufferedTextarea } from "@/components/jobsanytime/BufferedField";
 import { AnimatedCheck } from "@/components/motion/Framer";
 import { toast } from "sonner";
 import { useState } from "react";
@@ -153,7 +154,7 @@ export function ApplyDialog({ open, onOpenChange, jobId, jobTitle, company, onAp
                 </div>
                 <div className="space-y-1.5">
                   <Label htmlFor="apply-note">Note to the employer <span className="font-normal text-muted-foreground">(optional)</span></Label>
-                  <Textarea id="apply-note" rows={3} maxLength={1000} value={note} onChange={(e) => { noteDraft.markChanged(); setNote(e.target.value); }} placeholder="A sentence about why you're a good fit" />
+                  <BufferedTextarea id="apply-note" rows={3} maxLength={1000} value={note} onValueChange={(v) => { noteDraft.markChanged(); setNote(v); }} placeholder="A sentence about why you're a good fit" />
                   <p className="text-xs text-muted-foreground" role="status">{noteDraft.status}</p>
                 </div>
               </div>

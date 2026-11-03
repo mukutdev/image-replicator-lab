@@ -1,3 +1,4 @@
+import { BufferedInput } from "@/components/jobsanytime/BufferedField";
 import { useEffect, useRef, useState } from "react";
 import { useFormDraft } from "@/hooks/use-form-draft";
 import { DraftNotice } from "@/components/jobsanytime/DraftNotice";
@@ -112,12 +113,12 @@ function EditJobForm({ job, onClose }: { job: { id: string; title: string }; onC
           q.isError ? <p role="alert" className="text-sm text-destructive">{friendlyError(q.error)}</p> : <div className="space-y-3">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-10 w-full" />)}</div>
         ) : (
           <div className="space-y-4">
-            <div className="space-y-1.5"><Label htmlFor="ej-title">Job title</Label><Input id="ej-title" maxLength={120} value={f.title} onChange={(e) => set("title")(e.target.value)} />{err("title")}</div>
+            <div className="space-y-1.5"><Label htmlFor="ej-title">Job title</Label><BufferedInput id="ej-title" maxLength={120} value={f.title} onValueChange={set("title")} />{err("title")}</div>
             <div className="space-y-1.5"><Label htmlFor="ej-desc">Description</Label><RichTextEditor id="ej-desc" value={f.description} onChange={set("description")} invalid={!!errs.description}
               onAiComplete={(html, previous) => { const next = { ...f, description: html }; setF(next); autosave.saveNow(next, previous); }}
               hasRecoveredUndo={autosave.hasUndo} onRecoveredUndo={() => { const previous = autosave.undo(); if (previous !== undefined) { const next = { ...f, description: previous }; setF(next); autosave.saveNow(next); } return previous; }}
             />{err("description")}</div>
-            <div className="space-y-1.5"><Label htmlFor="ej-loc">Location</Label><Input id="ej-loc" maxLength={120} placeholder="City, ST or street, City, ST ZIP" value={f.location} onChange={(e) => set("location")(e.target.value)} />{err("location")}</div>
+            <div className="space-y-1.5"><Label htmlFor="ej-loc">Location</Label><BufferedInput id="ej-loc" maxLength={120} placeholder="City, ST or street, City, ST ZIP" value={f.location} onValueChange={set("location")} />{err("location")}</div>
             <div className="space-y-1.5">
               <Label>Employment type</Label>
               <Select value={f.employment} onValueChange={set("employment")}>
@@ -126,8 +127,8 @@ function EditJobForm({ job, onClose }: { job: { id: string; title: string }; onC
               </Select>
             </div>
             <div className="grid grid-cols-2 gap-3">
-              <div className="space-y-1.5"><Label htmlFor="ej-min">Salary min</Label><Input id="ej-min" inputMode="numeric" className="nums" value={f.min} onChange={(e) => set("min")(e.target.value.replace(/\D/g, ""))} /></div>
-              <div className="space-y-1.5"><Label htmlFor="ej-max">Salary max</Label><Input id="ej-max" inputMode="numeric" className="nums" value={f.max} onChange={(e) => set("max")(e.target.value.replace(/\D/g, ""))} />{err("max")}</div>
+              <div className="space-y-1.5"><Label htmlFor="ej-min">Salary min</Label><BufferedInput id="ej-min" inputMode="numeric" className="nums" value={f.min} transform={(v) => v.replace(/\D/g, "")} onValueChange={set("min")} /></div>
+              <div className="space-y-1.5"><Label htmlFor="ej-max">Salary max</Label><BufferedInput id="ej-max" inputMode="numeric" className="nums" value={f.max} transform={(v) => v.replace(/\D/g, "")} onValueChange={set("max")} />{err("max")}</div>
             </div>
             {err("salary")}
             <label className="flex items-center gap-2 text-sm text-ink">

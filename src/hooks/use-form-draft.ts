@@ -2,6 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import { useBlocker } from "@tanstack/react-router";
 import { DRAFT_DEBOUNCE, readDraft, rememberVersion, removeDraft, writeDraft } from "@/lib/form-drafts";
 
+/** Restores happen once per storage key per page load; later remounts never write over typing. */
+const restoredKeys = new Set<string>();
+
 /** Only pass text/selection snapshots; never files, profiles or resume paths. */
 export function useFormDraft<T>({ storageKey, value, onRestore, onReset, enabled = true }: {
   storageKey: string | null; value: T; onRestore: (v: T) => void; onReset: () => void; enabled?: boolean;
@@ -38,7 +41,8 @@ export function useFormDraft<T>({ storageKey, value, onRestore, onReset, enabled
     if (!enabled || !storageKey || activeKey.current === storageKey) return;
     activeKey.current = storageKey; cleared.current = false;
     versions.current = []; checkoutJobId.current = undefined; setRestoredAt(null);
-    const draft = readDraft<T>(storageKey);
+    const draft = restoredKeys.has(storageKey) ? null : readDraft<T>(storageKey);
+    restoredKeys.add(storageKey);
     if (draft) {
       baseline.current = JSON.stringify(draft.value); latest.current = draft.value;
       versions.current = draft.versions; checkoutJobId.current = draft.checkoutJobId;

@@ -139,6 +139,7 @@ function Thread({ conv, side, userId, onBack }: { conv: Conversation; side: Inbo
   const qc = useQueryClient();
   const msgsQ = useQuery(messagesQuery(conv.id));
   const [text, setText] = useState("");
+  const inputRef = useRef<HTMLTextAreaElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const messages = msgsQ.data ?? [];
 
@@ -208,6 +209,7 @@ function Thread({ conv, side, userId, onBack }: { conv: Conversation; side: Inbo
     if (!t || send.isPending || conv.blocked) return;
     send.mutate(t);
     setText("");
+    requestAnimationFrame(() => inputRef.current?.focus());
   };
 
   const nearLimit = text.length >= MESSAGE_MAX - 200;
@@ -279,7 +281,7 @@ function Thread({ conv, side, userId, onBack }: { conv: Conversation; side: Inbo
                 {newDay(prev?.created_at ?? null, m.created_at) ? (
                   <p className="pt-2 text-center text-xs font-medium text-muted-foreground">{dayLabel(m.created_at)}</p>
                 ) : null}
-                <div className={cn("flex", mine ? "justify-end" : "justify-start")}>
+                <div className={cn("flex flex-col", mine ? "items-end" : "items-start")}>
                   <div
                     className={cn(
                       "max-w-[80%] rounded-2xl px-4 py-2.5 text-sm",
@@ -288,12 +290,12 @@ function Thread({ conv, side, userId, onBack }: { conv: Conversation; side: Inbo
                   >
                     <p className="whitespace-pre-line">{m.body}</p>
                     <p className={cn("mt-1 text-[11px]", mine ? "text-primary-foreground/70" : "text-muted-foreground")}>{timeLabel(m.created_at)}</p>
-                    {mine && m.flagged ? (
-                      <p className="mt-1.5 flex items-center gap-1 rounded-md bg-amber-500/15 px-2 py-1 text-[11px] font-medium text-amber-700 dark:text-amber-400">
-                        <ShieldAlert className="size-3" aria-hidden />This message may contain sensitive info.
-                      </p>
-                    ) : null}
                   </div>
+                  {mine && m.flagged ? (
+                    <p className="mt-1 flex items-center gap-1 text-[11px] font-medium text-amber-700 dark:text-amber-400">
+                      <ShieldAlert className="size-3" aria-hidden />This message may contain sensitive info.
+                    </p>
+                  ) : null}
                 </div>
               </Fragment>
             );
@@ -316,6 +318,7 @@ function Thread({ conv, side, userId, onBack }: { conv: Conversation; side: Inbo
           >
             <div className="min-w-0 flex-1">
               <Textarea
+                ref={inputRef}
                 rows={1}
                 value={text}
                 maxLength={MESSAGE_MAX}
@@ -329,7 +332,6 @@ function Thread({ conv, side, userId, onBack }: { conv: Conversation; side: Inbo
                 placeholder="Write a message…"
                 aria-label="Message"
                 className="min-h-10 resize-none"
-                disabled={send.isPending}
               />
               {nearLimit ? <p className="nums mt-1 text-right text-xs text-muted-foreground">{text.length}/{MESSAGE_MAX}</p> : null}
             </div>

@@ -7,7 +7,7 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllGlobals());
 describe("form draft rules", () => {
-  it("debounces at 500ms", () => { expect(DRAFT_DEBOUNCE).toBe(500); });
+  it("debounces at 800ms", () => { expect(DRAFT_DEBOUNCE).toBe(800); });
   it("expires after seven days", () => {
     expect(DRAFT_MAX_AGE).toBe(604800000);
     writeDraft("key", { timestamp: 100, value: { title: "Job" }, versions: [] });
