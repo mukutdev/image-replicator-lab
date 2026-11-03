@@ -1,5 +1,5 @@
 export interface ChecklistItem { id: string; label: string; done: boolean; to: "/candidate/settings" | "/candidate/resume" | "/candidate/profile" | "/candidate/alerts" | "/employer/settings" | "/employer/company" | "/employer/jobs/new" | "/employer/matches" }
-export function seekerChecklist(d: { name?: string | null; counts: { alerts: number }; profile: { has_resume: boolean; preferred_categories: string[]; visible_to_employers?: boolean } }): ChecklistItem[] {
+export function seekerChecklist(d: { name?: string | null | undefined; counts: { alerts: number }; profile: { has_resume: boolean; preferred_categories: string[]; visible_to_employers?: boolean | undefined } }): ChecklistItem[] {
   return [
     { id: "name", label: "Add your name", done: !!d.name?.trim() && !d.name.includes("@"), to: "/candidate/settings" },
     { id: "resume", label: "Upload your resume", done: d.profile.has_resume, to: "/candidate/resume" },
@@ -8,7 +8,7 @@ export function seekerChecklist(d: { name?: string | null; counts: { alerts: num
     { id: "alert", label: "Create a job alert", done: d.counts.alerts > 0, to: "/candidate/alerts" },
   ];
 }
-export function employerChecklist(d: { name?: string | null; companies: { logo_url?: unknown; about?: unknown; description?: unknown }[]; jobs: unknown[] }, checkedMatches: boolean): ChecklistItem[] {
+export function employerChecklist(d: { name?: string | null | undefined; companies: { logo_url?: unknown; about?: unknown; description?: unknown }[]; jobs: unknown[] }, checkedMatches: boolean): ChecklistItem[] {
   return [
     { id: "name", label: "Add your name", done: !!d.name?.trim() && !d.name.includes("@"), to: "/employer/settings" },
     { id: "company", label: "Complete company profile", done: d.companies.some(c => !!c.logo_url && !!(c.about || c.description)), to: "/employer/company" },

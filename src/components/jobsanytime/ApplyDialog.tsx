@@ -17,6 +17,7 @@ import { applyToJob } from "@/lib/db/applications";
 import { DbFriendlyError, friendlyError } from "@/lib/db/errors";
 import { getMyCandidateProfile, getMyProfile, updateMyProfile, upsertMyCandidateProfile } from "@/lib/db/profiles";
 import { useFormDraft } from "@/hooks/use-form-draft";
+import { HelpTip } from "./HelpTip";
 
 export const myApplyProfileKey = ["candidate", "apply-profile"] as const;
 
@@ -132,7 +133,8 @@ export function ApplyDialog({ open, onOpenChange, jobId, jobTitle, company, onAp
                     <Input id="apply-phone" type="tel" autoComplete="tel" maxLength={30} value={phoneValue} onChange={(e) => setPhone(e.target.value)} placeholder="732 555 0100" />
                     <label className="flex items-center gap-2 pt-1 text-xs text-ink">
                       <Checkbox checked={shareValue} onCheckedChange={(v) => setShare(v === true)} />
-                      Share my phone number with employers I apply to
+                      Share my phone and email
+                      <HelpTip text="When enabled, employers you apply to can see your phone and email. Otherwise they can reach you through JobsAnytime." />
                     </label>
                   </div>
                 </div>

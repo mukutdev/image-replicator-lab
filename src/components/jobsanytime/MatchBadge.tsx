@@ -3,6 +3,7 @@ import { Check, Sparkles } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { matchTierLabels, type MatchTier } from "@/mocks";
+import { HelpTip } from "./HelpTip";
 
 const tierStyles: Record<MatchTier, string> = {
   strong: "bg-match-strong text-match-strong-foreground",
@@ -25,6 +26,7 @@ export function MatchBadge({ tier, reasons, className }: MatchBadgeProps) {
     <span className={cn("inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold", tierStyles[tier], className)}>
       <Sparkles className="size-3.5" aria-hidden />
       {matchTierLabels[tier]}
+      <HelpTip text="Strong / Good / Potential is based on work history, skills, location and chosen fields" />
     </span>
   );
 
