@@ -5,6 +5,7 @@ import { Lock, Search, UsersRound } from "lucide-react";
 import { PageHeader } from "@/components/jobsanytime";
 import { MatchCandidateCard } from "@/components/jobsanytime/MatchCandidateCard";
 import { InviteDialog } from "@/components/employer/InviteDialog";
+import { MessageCandidateDialog } from "@/components/employer/MessageCandidateDialog";
 import { TableSkeleton } from "@/components/motion/Skeletons";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -57,6 +58,7 @@ function CandidateSearch({ userId }: { userId: string }) {
   const [years, setYears] = useState<string>("any");
   const [page, setPage] = useState(1);
   const [inviting, setInviting] = useState<MatchedCandidate | null>(null);
+  const [messaging, setMessaging] = useState<MatchedCandidate | null>(null);
   const [invitedIds, setInvitedIds] = useState<Set<string>>(new Set());
 
   useEffect(() => {
@@ -149,6 +151,9 @@ function CandidateSearch({ userId }: { userId: string }) {
                     <Button size="sm" variant="outline" disabled={!liveJobs.length} onClick={() => setInviting(c)}>Invite to apply</Button>
                   )
                 }
+                extraAction={
+                  <Button size="sm" variant="ghost" onClick={() => setMessaging(c)}>Message</Button>
+                }
               />
             ))}
           </div>
@@ -169,6 +174,12 @@ function CandidateSearch({ userId }: { userId: string }) {
         open={!!inviting}
         onClose={() => setInviting(null)}
         onInvited={(candidateId) => setInvitedIds((prev) => new Set([...prev, candidateId]))}
+      />
+      <MessageCandidateDialog
+        candidate={messaging}
+        jobs={liveJobs}
+        open={!!messaging}
+        onClose={() => setMessaging(null)}
       />
     </div>
   );
