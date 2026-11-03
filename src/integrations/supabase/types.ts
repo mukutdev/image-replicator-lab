@@ -837,6 +837,13 @@ export type Database = {
         Args: { _error: string; _queue_id: string }
         Returns: undefined
       }
+      employer_applicant_names: {
+        Args: { _ids: string[] }
+        Returns: {
+          full_name: string
+          id: string
+        }[]
+      }
       employer_applicants: {
         Args: {
           _job_id?: string
