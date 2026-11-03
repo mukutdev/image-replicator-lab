@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { INVITE_MESSAGE_MAX, INVITE_STATUS_LABEL, newInviteCount, SEARCH_PAGE_SIZE, type JobInvite } from "./matching";
+import { AI_SEARCH_MIN_CHARS, aiSearchBody, INVITE_MESSAGE_MAX, INVITE_STATUS_LABEL, newInviteCount, SEARCH_PAGE_SIZE, SEEKER_MATCHES_LIMIT, seekerMatchSchema, type JobInvite } from "./matching";
 
 const invite = (status: JobInvite["status"]): JobInvite => ({
   id: crypto.randomUUID(),
