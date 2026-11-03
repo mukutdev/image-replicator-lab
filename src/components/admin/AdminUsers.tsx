@@ -22,7 +22,7 @@ export function AdminUsers({ role }: { role: Role }) {
   const list = useQuery({ queryKey: ["admin", "users", session?.userId, role, q, status, page], queryFn: () => listUsersByRole(role, q, page, status as "" | "active" | "suspended") });
   const rows = list.data?.rows ?? [];
   const details = useQuery({ queryKey: ["admin", "user", session?.userId, view?.id, role], queryFn: () => userDetails(view!.id, role), enabled: !!view });
-  const title = role === "candidate" ? "Candidates" : "Employers";
+  const title = role === "candidate" ? "Job seekers" : "Employers";
 
   return (
     <div className="space-y-4">

@@ -13,7 +13,7 @@ const companyName = z.union([z.string(), z.object({ name: z.string() }), z.null(
 export const seekerDashboardSchema = z.object({
   name: text, email: text,
   counts: z.object({ applications: count, interviews: count, hired: count, saved: count, alerts: count }),
-  profile: z.object({ headline: text, city: text, state: text, market_slug: text, preferred_categories: z.array(z.string()), has_resume: z.boolean(), phone: text, complete_pct: z.number().min(0).max(100) }),
+  profile: z.object({ headline: text, city: text, state: text, market_slug: text, preferred_categories: z.array(z.string()), has_resume: z.boolean(), visible_to_employers: z.boolean().optional(), phone: text, complete_pct: z.number().min(0).max(100) }),
   recent_applications: z.array(z.object({ id: z.string(), job_id: z.string(), job_title: z.string(), job_slug: z.string(), company: companyName, status, applied_at: z.string(), updated_at: z.string() })),
   recommended_jobs: z.array(z.object({ id: z.string(), title: z.string(), slug: z.string(), company: companyName, city: z.string(), state: z.string(), post_type: z.string(), published_at: text, tier: z.enum(["strong", "good", "potential"]).nullable().optional(), reasons: z.array(z.string()).optional().default([]) })),
 });

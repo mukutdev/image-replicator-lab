@@ -14,7 +14,7 @@ export const JOB_STATUS_LABEL: Record<JobStatus, string> = {
 };
 
 export const APPLICATION_STATUS_LABEL: Record<ApplicationStatus, string> = {
-  applied: "New",
+  applied: "Applied",
   reviewed: "Reviewed",
   interview: "Interview",
   hired: "Hired",

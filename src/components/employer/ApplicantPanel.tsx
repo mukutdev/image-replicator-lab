@@ -1,3 +1,4 @@
+import { displayName } from "@/lib/display-name";
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -101,8 +102,8 @@ export function ApplicantPanel({ applicants, currentId, onSelect, onClose, onVie
               <SheetHeader className="text-left">
                 <div className="flex items-center justify-between gap-3 pr-8">
                   <SheetTitle className="flex items-center gap-3">
-                    <Avatar className="size-10"><AvatarFallback className="bg-ink text-xs font-semibold text-ink-foreground">{initialsOf(current.candidate_name)}</AvatarFallback></Avatar>
-                    {current.candidate_name}
+                    <Avatar className="size-10"><AvatarFallback className="bg-ink text-xs font-semibold text-ink-foreground">{initialsOf(displayName(current.candidate_name))}</AvatarFallback></Avatar>
+                    {displayName(current.candidate_name)}
                   </SheetTitle>
                   <div className="flex items-center gap-1">
                     <Button variant="outline" size="sm" disabled={message.isPending} onClick={() => message.mutate()}>
@@ -160,7 +161,7 @@ export function ApplicantPanel({ applicants, currentId, onSelect, onClose, onVie
                   </dl>
                   {current.note ? (
                     <div className="rounded-lg bg-background p-3 text-sm">
-                      <p className="font-medium text-ink">Note from the candidate</p>
+                      <p className="font-medium text-ink">Note from the job seeker</p>
                       <p className="mt-1 whitespace-pre-line text-foreground">{current.note}</p>
                     </div>
                   ) : null}
@@ -195,7 +196,7 @@ export function ApplicantPanel({ applicants, currentId, onSelect, onClose, onVie
                   <ParsedProfile key={`profile-${current.application_id}`} candidateId={current.candidate_id} />
                   <div>
                     <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Resume</p>
-                    <ResumeViewer key={current.application_id} path={current.resume_path} name={current.candidate_name} />
+                    <ResumeViewer key={current.application_id} path={current.resume_path} name={displayName(current.candidate_name)} />
                   </div>
                 </div>
               </div>
@@ -208,7 +209,7 @@ export function ApplicantPanel({ applicants, currentId, onSelect, onClose, onVie
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Mark as {confirm ? APPLICATION_STATUS_LABEL[confirm] : ""}?</AlertDialogTitle>
-            <AlertDialogDescription>The candidate will be emailed about this update.</AlertDialogDescription>
+            <AlertDialogDescription>The job seeker will be emailed about this update.</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>

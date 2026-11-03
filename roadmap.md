@@ -1,3 +1,9 @@
+# User-friendliness pass
+- [ ] Hide unfinished features; consistent names and statuses; grouped admin menu.
+- [ ] Real-data dashboard checklists; safe display names; contextual help and /help.
+- [ ] Tests, mobile Help check and tracking documentation.
+- [ ] Signed-in checklist completion/readback: external unmanaged Supabase session unavailable.
+
 # Navigation performance
 - [x] Real messaging (employer + seeker inboxes, contact buttons, admin flagged list) on existing RPCs; 214 tests pass.
 - [ ] Signed-in messaging readback (send/receive live, block, status from chat, flagged note): external unmanaged Supabase session unavailable.

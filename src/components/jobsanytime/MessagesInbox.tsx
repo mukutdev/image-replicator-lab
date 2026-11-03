@@ -1,3 +1,4 @@
+import { displayName } from "@/lib/display-name";
 import { Fragment, useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -95,7 +96,7 @@ export function MessagesInbox({ side, userId, initialId }: { side: InboxSide; us
         ) : convsQ.isError ? (
           <p role="alert" className="p-4 text-sm text-destructive">{errText(convsQ.error)}</p>
         ) : !convs.length ? (
-          <EmptyState icon={MessageSquare} title={EMPTY_TEXT[side].title} description={EMPTY_TEXT[side].description} className="m-4 border-0" />
+          <div><EmptyState icon={MessageSquare} title={EMPTY_TEXT[side].title} description={EMPTY_TEXT[side].description} className="m-4 border-0" /><Button asChild variant="outline" className="mx-4 mb-4"><Link to={side === "employer" ? "/employer/applicants" : "/jobs"}>{side === "employer" ? "View applicants" : "Browse jobs"}</Link></Button></div>
         ) : (
           <ul className="divide-y divide-border overflow-y-auto">
             {convs.map((c) => (
@@ -106,11 +107,11 @@ export function MessagesInbox({ side, userId, initialId }: { side: InboxSide; us
                   className={cn("flex w-full gap-3 px-4 py-3 text-left transition-colors hover:bg-background", c.id === activeId && "bg-primary/5")}
                 >
                   <Avatar className="size-10 shrink-0">
-                    <AvatarFallback className="bg-ink text-xs font-semibold text-ink-foreground">{initialsOf(c.other_name)}</AvatarFallback>
+                    <AvatarFallback className="bg-ink text-xs font-semibold text-ink-foreground">{initialsOf(displayName(c.other_name, side === "employer" ? "Job seeker" : "Employer"))}</AvatarFallback>
                   </Avatar>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-baseline justify-between gap-2">
-                      <p className={cn("truncate text-sm text-ink", c.unread ? "font-bold" : "font-semibold")}>{c.other_name}</p>
+                      <p className={cn("truncate text-sm text-ink", c.unread ? "font-bold" : "font-semibold")}>{displayName(c.other_name, side === "employer" ? "Job seeker" : "Employer")}</p>
                       <TimeAgo iso={c.last_message_at} className="nums shrink-0 text-xs text-muted-foreground" />
                     </div>
                     {c.job_title ? <p className="truncate text-xs text-muted-foreground">{c.job_title}</p> : null}
@@ -127,7 +128,7 @@ export function MessagesInbox({ side, userId, initialId }: { side: InboxSide; us
         {active ? (
           <Thread key={active.id} conv={active} side={side} userId={userId} onBack={() => setMobileOpen(false)} />
         ) : (
-          <EmptyState icon={MessageSquare} title="Pick a conversation" className="m-auto border-0" />
+          convsQ.isLoading ? <TableSkeleton rows={3} /> : convsQ.isError ? <p className="m-auto text-sm text-destructive">Messages couldn't be loaded. Try again.</p> : <EmptyState icon={MessageSquare} title={convs.length ? "Pick a conversation" : "No messages yet"} className="m-auto border-0" />
         )}
       </section>
     </div>
@@ -177,6 +178,7 @@ function Thread({ conv, side, userId, onBack }: { conv: Conversation; side: Inbo
       toast.error(errText(e));
     },
     onSuccess: () => {
+      toast.success("Message sent");
       void qc.invalidateQueries({ queryKey: messagesQuery(conv.id).queryKey });
       void qc.invalidateQueries({ queryKey: ["conversations", userId] });
     },
@@ -218,10 +220,10 @@ function Thread({ conv, side, userId, onBack }: { conv: Conversation; side: Inbo
           <ArrowLeft className="size-5" />
         </button>
         <Avatar className="size-10 shrink-0">
-          <AvatarFallback className="bg-ink text-xs font-semibold text-ink-foreground">{initialsOf(conv.other_name)}</AvatarFallback>
+          <AvatarFallback className="bg-ink text-xs font-semibold text-ink-foreground">{initialsOf(displayName(conv.other_name, side === "employer" ? "Job seeker" : "Employer"))}</AvatarFallback>
         </Avatar>
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-semibold text-ink">{conv.other_name}</p>
+          <p className="truncate text-sm font-semibold text-ink">{displayName(conv.other_name, side === "employer" ? "Job seeker" : "Employer")}</p>
           <p className="truncate text-xs text-muted-foreground">
             {conv.other_subtitle ? `${conv.other_subtitle} · ` : ""}
             {side === "employer" && conv.job_id ? (
@@ -331,7 +333,7 @@ function Thread({ conv, side, userId, onBack }: { conv: Conversation; side: Inbo
               />
               {nearLimit ? <p className="nums mt-1 text-right text-xs text-muted-foreground">{text.length}/{MESSAGE_MAX}</p> : null}
             </div>
-            <Button type="submit" size="icon" aria-label="Send" disabled={!text.trim() || send.isPending}>
+            <Button type="submit" size="icon" aria-label="Send" loading={send.isPending} disabled={!text.trim() || send.isPending}>
               <Send className="size-4" />
             </Button>
           </form>

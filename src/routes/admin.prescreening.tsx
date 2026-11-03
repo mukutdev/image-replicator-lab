@@ -1,3 +1,5 @@
+import { SHOW_UPCOMING } from "@/config/features";
+import { ComingSoon } from "@/components/employer/ComingSoon";
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { toast } from "sonner";
@@ -13,7 +15,7 @@ import { money, updatePricing, usePricing } from "@/config/plans";
 
 export const Route = createFileRoute("/admin/prescreening")({
   head: () => pageHead("Admin · Prescreening", "AI interview prices, limits, recording retention, usage and interviews."),
-  component: AdminPrescreening,
+  component: () => SHOW_UPCOMING ? <AdminPrescreening /> : <ComingSoon name="Prescreening" description="" />,
 });
 
 function AdminPrescreening() {

@@ -1,3 +1,6 @@
+import { Fragment } from "react";
+import { SHOW_UPCOMING } from "@/config/features";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Link, type LinkProps } from "@tanstack/react-router";
 import { Bell, Loader2, LogOut, Plus, Settings } from "lucide-react";
 import { PageTransition } from "@/components/motion/Motion";
@@ -14,6 +17,7 @@ export interface DashboardNavItem {
   /** Small count pill next to the label (hidden when 0/undefined). */
   badge?: number;
   soon?: boolean;
+  section?: string;
 }
 
 interface DashboardLayoutProps {
@@ -73,7 +77,9 @@ export function DashboardLayout({
           </Link>
         ) : null}
         <nav className="mt-8 flex flex-1 flex-col gap-1">
-          {navItems.map((item) => (
+          {navItems.map((item, index) => (
+            <Fragment key={item.to}>
+            {item.section && item.section !== navItems[index - 1]?.section ? <p className="mt-4 px-3 pb-1 text-xs font-semibold uppercase text-sidebar-foreground/60">{item.section}</p> : null}
             <Link
               key={item.to}
               to={item.to}
@@ -85,11 +91,12 @@ export function DashboardLayout({
             >
               <item.icon className="size-5" aria-hidden />
               <span className="flex-1 truncate">{item.label}</span>
-              {item.soon ? <span className="rounded bg-sidebar-foreground/10 px-1.5 py-0.5 text-[10px]">Soon</span> : null}
+              {SHOW_UPCOMING && item.soon ? <span className="rounded bg-sidebar-foreground/10 px-1.5 py-0.5 text-[10px]">Soon</span> : null}
               {item.badge ? (
                 <span className="nums rounded-full bg-primary px-1.5 py-0.5 text-[10px] font-semibold text-primary-foreground">{item.badge}</span>
               ) : null}
             </Link>
+            </Fragment>
           ))}
         </nav>
       </aside>
@@ -105,7 +112,7 @@ export function DashboardLayout({
           </div>
           <div className="flex items-center gap-3">
             {settingsTo ? <Button asChild variant="ghost" size="icon" className="size-11" title="Account settings"><Link to={settingsTo} aria-label="Account settings"><Settings className="size-5" /></Link></Button> : null}
-            <Button
+            {notificationTo ? <Button
               variant="ghost" size="icon" asChild={!!notificationTo}
               aria-label="Notifications"
               className="relative rounded-lg p-2 text-muted-foreground hover:bg-muted hover:text-ink"
@@ -118,23 +125,23 @@ export function DashboardLayout({
                 </span>
               ) : null}
               </>}
-            </Button>
-            <div className="flex items-center gap-2">
+            </Button> : null}
+            <DropdownMenu><DropdownMenuTrigger asChild><Button variant="ghost" className="h-auto min-w-0 p-1" aria-label="User menu"><div className="flex items-center gap-2">
               <Avatar className="size-9">
                 <AvatarFallback className="bg-ink text-xs font-semibold text-ink-foreground">
                   {initials(userName)}
                 </AvatarFallback>
               </Avatar>
               <div className="hidden sm:block">
-                <p className="text-sm font-semibold text-ink">{userName}</p>
+                <p className="max-w-40 truncate text-sm font-semibold text-ink">{userName}</p>
                 <p className="text-xs text-muted-foreground">{userRole}</p>
               </div>
-            </div>
+            </div></Button></DropdownMenuTrigger><DropdownMenuContent align="end">{settingsTo ? <DropdownMenuItem asChild><Link to={settingsTo}>Settings</Link></DropdownMenuItem> : null}<DropdownMenuItem asChild><Link to="/help">Help</Link></DropdownMenuItem><div className="px-2 py-1 lg:hidden">{navItems.map(item => <DropdownMenuItem key={item.to} asChild><Link to={item.to}>{item.label}</Link></DropdownMenuItem>)}</div></DropdownMenuContent></DropdownMenu>
             {onSignOut ? (
-              <button type="button" onClick={onSignOut} disabled={signingOut} aria-label={signingOut ? "Signing you out" : "Sign out"}
+              <Button variant="ghost" type="button" onClick={onSignOut} disabled={signingOut} aria-label={signingOut ? "Signing you out" : "Sign out"}
                 className="flex items-center gap-2 rounded-lg p-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-ink disabled:cursor-wait">
                 {signingOut ? <><Loader2 className="size-5 animate-spin" aria-hidden /><span className="hidden sm:inline">Signing you out…</span></> : <LogOut className="size-5" aria-hidden />}
-              </button>
+              </Button>
             ) : null}
           </div>
         </header>
@@ -159,7 +166,7 @@ export function DashboardLayout({
           <Link
             key={item.to}
             to={item.to}
-            className="relative flex flex-1 flex-col items-center gap-1 py-2 text-[11px] font-medium text-muted-foreground"
+            className="relative flex flex-1 flex-col min-w-0 items-center gap-1 px-1 py-2 text-center text-[11px] font-medium text-muted-foreground"
             activeProps={{ className: "text-primary" }}
             activeOptions={{ exact: String(item.to).split("/").length <= 2 }}
           >
@@ -170,7 +177,7 @@ export function DashboardLayout({
               ) : null}
             </span>
             {item.label}
-            {item.soon ? <span className="text-[10px] text-muted-foreground">Soon</span> : null}
+            {SHOW_UPCOMING && item.soon ? <span className="text-[10px] text-muted-foreground">Soon</span> : null}
           </Link>
         ))}
       </nav>
