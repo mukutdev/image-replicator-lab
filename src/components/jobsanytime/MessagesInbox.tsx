@@ -238,7 +238,7 @@ function Thread({ conv, side, userId, onBack }: { conv: Conversation; side: Inbo
           </p>
         </div>
         {side === "employer" && conv.application_id ? (
-          <Select value={appStatus} onValueChange={(v) => status.mutate(v as ApplicationStatus)} disabled={status.isPending}>
+          <Select value={appStatus ?? "applied"} onValueChange={(v) => status.mutate(v as ApplicationStatus)} disabled={status.isPending}>
             <SelectTrigger className="h-9 w-36 shrink-0" aria-label="Application status">
               <SelectValue placeholder="Status" />
             </SelectTrigger>

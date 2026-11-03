@@ -87,7 +87,7 @@ export async function getUnreadMessages(): Promise<number> {
 
 /** Employer starts a conversation with a candidate, optionally tied to a job. */
 export async function startConversation(candidateId: string, jobId: string | null): Promise<string> {
-  const { data, error } = await supabase.rpc("start_conversation", { _candidate_id: candidateId, _job_id: jobId });
+  const { data, error } = await supabase.rpc("start_conversation", { _candidate_id: candidateId, ...(jobId ? { _job_id: jobId } : {}) });
   if (error) raise(error);
   return String(data);
 }
