@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-11-03 — AI candidate matches page
+- /employer/matches is live: live-job cards with match counts (sorted highest first), See matches, empty state, link to candidate search
+- Your jobs: "Suggested candidates" link under View live job and in the row menu; 0-applicant counts are now clickable
+- Applicants job filter lists all employer jobs, not only ones with applicants
+- Employer dashboard gains a Suggested candidates card with the total across live jobs
+
 ## 2026-11-02 — Employer matching, candidate search and invites
 - Employer job view gains a "Suggested candidates" tab (live jobs only) with match scores, reasons and Invite to apply
 - /employer/candidates is real: gated by can_search_candidates, keyword/location/field/experience filters, 20-per-page paging, invite dialog with live-job picker
