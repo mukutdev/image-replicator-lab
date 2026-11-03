@@ -5,7 +5,8 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { startConversation, type MatchedCandidate } from "@/lib/matching-bridge";
+import { startConversation } from "@/lib/messaging";
+import type { MatchedCandidate } from "@/lib/matching";
 import type { LiveJobOption } from "./InviteDialog";
 
 /**

@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useRef, useState } from "react";
-import { Link, useNavigate } from "@tanstack/react-router";
+import { Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, MessageSquare, MoreVertical, Send, ShieldAlert } from "lucide-react";
 import { toast } from "sonner";
@@ -19,7 +19,6 @@ import { APPLICATION_STATUS_LABEL, APPLICATION_STATUSES } from "@/lib/employer-j
 import {
   conversationsQuery,
   dayLabel,
-  getMessages,
   markConversationRead,
   MESSAGE_MAX,
   messagesQuery,
