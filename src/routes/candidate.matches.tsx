@@ -63,7 +63,7 @@ function MatchJobCard({ job }: { job: SeekerJobMatch }) {
       <p className="mt-2 text-sm text-muted-foreground">{job.company}{place ? ` · ${place}` : ""}</p>
       {salary ? <p className="nums mt-1 text-sm font-medium text-ink">{salary}</p> : null}
       {job.tier ? (
-        <div className="mt-3">
+        <div className="relative z-10 mt-3 inline-flex">
           <MatchBadge tier={job.tier} reasons={job.reasons} />
         </div>
       ) : null}
