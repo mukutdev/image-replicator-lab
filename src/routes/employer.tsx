@@ -7,6 +7,7 @@ import { requireRole } from "@/lib/auth";
 import { getMyCompany } from "@/lib/db/companies";
 import { employerDashboardQuery } from "@/lib/db/dashboards";
 import { listEmployerApplicants } from "@/lib/db/applications";
+import { unreadMessagesQuery } from "@/lib/messaging";
 import {
   Briefcase,
   Building2,
@@ -55,7 +56,13 @@ function EmployerShell() {
   });
   const applicants = useQuery({ queryKey: ["employer", "applicants", session.userId, "all"], queryFn: () => listEmployerApplicants(), enabled: applicantsPage });
   const count = applicantsPage ? applicants.data?.filter(a => a.status === "applied").length : newApplicants.data?.counts.applicants_new;
-  const items = navItems.map((n) => ({ ...n, soon: !!employerSoon(String(n.to)), ...(n.to === "/employer/applicants" && count !== undefined ? { badge: count } : {}) }));
+  const unread = useQuery(unreadMessagesQuery(session.userId));
+  const items = navItems.map((n) => ({
+    ...n,
+    soon: !!employerSoon(String(n.to)),
+    ...(n.to === "/employer/applicants" && count !== undefined ? { badge: count } : {}),
+    ...(n.to === "/employer/messages" && unread.data ? { badge: unread.data } : {}),
+  }));
   return (
     <DashboardLayout
       title="Employer workspace"
