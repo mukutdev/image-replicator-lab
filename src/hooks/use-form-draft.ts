@@ -1,6 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { useBlocker } from "@tanstack/react-router";
-import { DRAFT_DEBOUNCE, readDraft, rememberVersion, removeDraft, writeDraft } from "@/lib/form-drafts";
+import { readDraft, rememberVersion, removeDraft, writeDraft } from "@/lib/form-drafts";
+
+/** Restores happen once per storage key per page load; later remounts never write over typing. */
+const restoredKeys = new Set<string>();
+const AUTOSAVE_DEBOUNCE = 800;
 
 /** Only pass text/selection snapshots; never files, profiles or resume paths. */
 export function useFormDraft<T>({ storageKey, value, onRestore, onReset, enabled = true }: {
@@ -38,7 +42,8 @@ export function useFormDraft<T>({ storageKey, value, onRestore, onReset, enabled
     if (!enabled || !storageKey || activeKey.current === storageKey) return;
     activeKey.current = storageKey; cleared.current = false;
     versions.current = []; checkoutJobId.current = undefined; setRestoredAt(null);
-    const draft = readDraft<T>(storageKey);
+    const draft = restoredKeys.has(storageKey) ? null : readDraft<T>(storageKey);
+    restoredKeys.add(storageKey);
     if (draft) {
       baseline.current = JSON.stringify(draft.value); latest.current = draft.value;
       versions.current = draft.versions; checkoutJobId.current = draft.checkoutJobId;
@@ -50,7 +55,7 @@ export function useFormDraft<T>({ storageKey, value, onRestore, onReset, enabled
     if (resetting.current) { baseline.current = serialized; cleared.current = false; resetting.current = false; return; }
     if (!enabled || !storageKey || cleared.current || serialized === baseline.current) return;
     setStatus("Saving…");
-    const timer = setTimeout(() => saveNow(), DRAFT_DEBOUNCE);
+    const timer = setTimeout(() => saveNow(), AUTOSAVE_DEBOUNCE);
     timerRef.current = timer;
     return () => clearTimeout(timer);
     // saveNow always reads the latest snapshot, not a stale debounce closure.

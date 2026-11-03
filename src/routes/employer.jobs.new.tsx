@@ -16,6 +16,7 @@ import { categoryLabel, OTHER_SLUG, professionalTitle, suggestCategories } from 
 import { reportOtherDescription } from "@/lib/category-admin";
 import { PostingCheckout, type SubmitOutcome, type CheckoutDraft } from "@/components/employer/PostingCheckout";
 import { useFormDraft } from "@/hooks/use-form-draft";
+import { BufferedInput, BufferedTextarea } from "@/components/jobsanytime/BufferedField";
 import { DraftNotice } from "@/components/jobsanytime/DraftNotice";
 import { useQueryClient } from "@tanstack/react-query";
 import { RichTextEditor } from "@/components/jobsanytime/RichTextEditor";
@@ -222,7 +223,7 @@ function NewJob() {
               <Label htmlFor="describe" className="text-base font-semibold text-ink">Describe the job in your own words</Label>
               <p className="mt-1 text-sm text-muted-foreground">What will they do, where, what hours, and roughly what it pays. Messy notes are fine.</p>
               <div className="relative mt-4">
-              <Textarea id="describe" rows={8} maxLength={3000} value={prompt} disabled={loading} onChange={(e) => { setPrompt(e.target.value); setGenError(""); }} className="text-base"
+              <BufferedTextarea id="describe" rows={8} maxLength={3000} value={prompt} disabled={loading} onValueChange={(v) => { setPrompt(v); setGenError(""); }} className="text-base"
                 placeholder="e.g. Need a friendly salesperson for our Lakewood furniture showroom, full time, Sundays required, around $50–60k plus commission…" />
               {loading ? (
                 <div className="absolute inset-0 flex items-center justify-center rounded-md bg-surface/90 p-4">
@@ -248,7 +249,7 @@ function NewJob() {
           </section> : null}
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Job title" className="sm:col-span-2">
-              <Input value={d.title} maxLength={120} onChange={(e) => set("title")(e.target.value)} />{errs.title ? <Err>{errs.title}</Err> : null}
+              <BufferedInput value={d.title} maxLength={120} onValueChange={set("title")} />{errs.title ? <Err>{errs.title}</Err> : null}
               {rawTitle && rawTitle.trim().toLowerCase() !== d.title.toLowerCase() ? <span className="text-xs text-muted-foreground">AI suggested a professional, gender-neutral title. You can edit it.</span> : null}
             </Field>
             {aiPick ? (
@@ -273,12 +274,12 @@ function NewJob() {
               {cat && !cat.sub ? <span className="text-xs text-muted-foreground">Adding a subcategory helps the right people find this job.</span> : null}
             </Field>
             {cat?.category === OTHER_SLUG ? (
-              <Field label="Describe the job type" className="sm:col-span-2"><Input value={otherDesc} maxLength={80} placeholder="e.g. Sukkah builder" onChange={(e) => setOtherDesc(e.target.value)} /></Field>
+              <Field label="Describe the job type" className="sm:col-span-2"><BufferedInput value={otherDesc} maxLength={80} placeholder="e.g. Sukkah builder" onValueChange={setOtherDesc} /></Field>
             ) : null}
             <div><LocationField value={d.location} onChange={set("location")} />{errs.location ? <Err>{errs.location}</Err> : null}</div>
             <Field label="Salary period"><Select value={period} onValueChange={(v) => setPeriod(v as SalaryPeriod)}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{(["hour", "day", "week", "month", "year"] as const).map((p) => <SelectItem key={p} value={p}>Per {p}</SelectItem>)}</SelectContent></Select></Field>
-            <Field label="Salary min ($)"><Input aria-label="Salary minimum" aria-invalid={!!salaryErrors.min} inputMode="numeric" className="nums" value={d.min} onBlur={() => setSalaryTouched(true)} onChange={(e) => set("min")(e.target.value.replace(/\D/g, ""))} />{salaryErrors.min ? <Err>{salaryErrors.min}</Err> : null}</Field>
-            <Field label="Salary max ($)"><Input aria-label="Salary maximum" aria-invalid={!!salaryErrors.max} inputMode="numeric" className="nums" value={d.max} onBlur={() => setSalaryTouched(true)} onChange={(e) => set("max")(e.target.value.replace(/\D/g, ""))} />{salaryErrors.max ? <Err>{salaryErrors.max}</Err> : null}</Field>
+            <Field label="Salary min ($)"><BufferedInput aria-label="Salary minimum" aria-invalid={!!salaryErrors.min} inputMode="numeric" className="nums" value={d.min} onBlur={() => setSalaryTouched(true)} transform={(v) => v.replace(/\D/g, "")} onValueChange={set("min")} />{salaryErrors.min ? <Err>{salaryErrors.min}</Err> : null}</Field>
+            <Field label="Salary max ($)"><BufferedInput aria-label="Salary maximum" aria-invalid={!!salaryErrors.max} inputMode="numeric" className="nums" value={d.max} onBlur={() => setSalaryTouched(true)} transform={(v) => v.replace(/\D/g, "")} onValueChange={set("max")} />{salaryErrors.max ? <Err>{salaryErrors.max}</Err> : null}</Field>
             {salaryErrors.salary ? <p className="text-xs text-destructive sm:col-span-2" role="alert">{salaryErrors.salary}</p> : null}
             <Field label="Employment type"><Pick value={d.job_type} options={["Full-time", "Part-time", "Temporary", "Contract", "Internship"]} onChange={set("job_type")} /></Field>
             <Field label="Work arrangement"><Pick value={d.work_mode} options={["On-site", "Hybrid", "Remote"]} onChange={set("work_mode")} /></Field>
@@ -289,9 +290,9 @@ function NewJob() {
           />{errs.description ? <Err>{errs.description}</Err> : null}</Field>
           <Button type="button" variant="link" className="h-auto justify-start px-0 text-sm" aria-expanded={separateLists} aria-controls="separate-job-lists" onClick={() => setSeparateLists((v) => !v)}>{separateLists ? "− Hide separate lists (optional)" : "+ Add separate lists (optional)"}</Button>
           {separateLists ? <div id="separate-job-lists" className="space-y-5">
-            <Field label="Responsibilities (optional, one per line)"><Textarea rows={4} value={d.responsibilities} onChange={(e) => set("responsibilities")(e.target.value)} /></Field>
-            <Field label="Requirements (optional, one per line)"><Textarea rows={4} value={d.requirements} onChange={(e) => set("requirements")(e.target.value)} /></Field>
-            <Field label="Benefits (optional, one per line)"><Textarea rows={4} value={d.benefits} onChange={(e) => set("benefits")(e.target.value)} /></Field>
+            <Field label="Responsibilities (optional, one per line)"><BufferedTextarea rows={4} value={d.responsibilities} onValueChange={set("responsibilities")} /></Field>
+            <Field label="Requirements (optional, one per line)"><BufferedTextarea rows={4} value={d.requirements} onValueChange={set("requirements")} /></Field>
+            <Field label="Benefits (optional, one per line)"><BufferedTextarea rows={4} value={d.benefits} onValueChange={set("benefits")} /></Field>
           </div> : null}
           <div className="flex justify-between">
             <Button variant="outline" onClick={() => setStep(0)}>Back</Button>
