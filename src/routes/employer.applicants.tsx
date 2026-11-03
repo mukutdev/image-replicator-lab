@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { SectionBoundary } from "@/components/ui/section-boundary";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { listEmployerApplicants } from "@/lib/db/applications";
+import { employerDashboardQuery } from "@/lib/db/dashboards";
 import { getJobById } from "@/lib/db/jobs";
 import { jobMatchesQuery } from "@/lib/matching";
 import { SuggestedCandidates } from "@/components/employer/SuggestedCandidates";
@@ -50,6 +51,7 @@ function EmployerApplicants() {
   const navigate = useNavigate({ from: Route.fullPath });
   const { session } = Route.useRouteContext();
   const q = useQuery({ queryKey: ["employer", "applicants", session.userId, "all"], queryFn: () => listEmployerApplicants() });
+  const dashQ = useQuery(employerDashboardQuery(session.userId));
   const jobId = search.job;
   const jobQ = useQuery({ queryKey: ["employer", "job", session.userId, jobId], queryFn: () => getJobById(jobId!), enabled: !!jobId });
   const job = jobQ.data ?? null;
@@ -60,7 +62,8 @@ function EmployerApplicants() {
   const [viewed, setViewed] = useState<Set<string>>(new Set());
   const markViewed = useCallback((id: string) => setViewed(prev => prev.has(id) ? prev : new Set([...prev, id])), []);
   const tab = search.status && search.status in APPLICATION_STATUS_LABEL ? (search.status as ApplicationStatus) : "all";
-  const jobs = [...new Map(all.map((a) => [a.job_id, a.job_title])).entries()];
+  // The filter lists every job the employer posted, even ones with no applicants yet.
+  const jobs = (dashQ.data?.jobs ?? []).map((j) => [j.id, j.title] as const);
   const needle = (search.q ?? "").trim().toLowerCase();
 
   const filtered = all.filter((a) => {
