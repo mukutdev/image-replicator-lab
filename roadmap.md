@@ -1,7 +1,7 @@
 # User-friendliness pass
-- [ ] Hide unfinished features; consistent names and statuses; grouped admin menu.
-- [ ] Real-data dashboard checklists; safe display names; contextual help and /help.
-- [ ] Tests, mobile Help check and tracking documentation.
+- [x] Hide unfinished features; consistent names and statuses; grouped admin menu.
+- [x] Real-data dashboard checklists; safe display names; contextual help and /help.
+- [x] Tests, mobile Help check and tracking documentation.
 - [ ] Signed-in checklist completion/readback: external unmanaged Supabase session unavailable.
 
 # Navigation performance

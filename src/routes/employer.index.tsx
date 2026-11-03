@@ -24,7 +24,7 @@ function EmployerDashboard() {
   const matchesLoading = matchCounts.some((q) => q.isLoading);
   const suggestedTotal = matchCounts.reduce((sum, q) => sum + (q.data?.length ?? 0), 0);
   return <div className="mx-auto max-w-6xl space-y-8"><PageHeader title={d.name?.trim() ? `Welcome back, ${d.name.trim()}` : "Welcome back"} description="Hiring overview" />
-    <GetStartedChecklist userId={session.userId} role="employer" items={employerChecklist({ ...d, companies: d.companies.map(c => c.id === company.id ? { ...c, logo_url: company.logo_url, description: company.description } : c) }, checkedMatches)} />
+    <GetStartedChecklist userId={session.userId} role="employer" items={employerChecklist({ ...d, companies: d.companies.map(c => c.id === company.id ? { ...c, logo_url: company.logo_url, about: company.about } : c) }, checkedMatches)} />
     <section className="grid grid-cols-2 gap-3 lg:grid-cols-5"><StatTile label="Live jobs" value={d.counts.live} icon={Briefcase} /><StatTile label="In review" value={d.counts.in_review} icon={Clock} /><StatTile label="Applications" value={d.counts.applicants} icon={FileText} /><StatTile label="New applicants" value={d.counts.applicants_new} icon={Users} /><StatTile label="Interviews" value={d.counts.interviews} icon={CalendarCheck} /></section>
     {liveJobs.length ? (
       <section className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border bg-surface p-5">
