@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Check, ChevronLeft, ChevronRight, Copy, Mail, MapPin, Phone } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, Copy, Mail, MapPin, MessageSquare, Phone } from "lucide-react";
 import { toast } from "sonner";
 import { initialsOf } from "@/components/jobsanytime/PoolCandidateCard";
 import { ResumeViewer } from "@/components/employer/ResumeViewer";
@@ -10,6 +10,7 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { setApplicationStatus, type EmployerApplicant } from "@/lib/db/applications";
+import { startConversation } from "@/lib/messaging";
 import { getCandidateProfileForEmployer } from "@/lib/db/profiles";
 import { friendlyError } from "@/lib/db/errors";
 import type { ApplicationStatus } from "@/lib/db/types";
@@ -31,6 +32,7 @@ interface Props {
 
 export function ApplicantPanel({ applicants, currentId, onSelect, onClose, onViewed }: Props) {
   const qc = useQueryClient();
+  const navigate = useNavigate();
   const index = currentId ? applicants.findIndex((a) => a.application_id === currentId) : -1;
   const current = applicants[index] ?? null;
   const [confirm, setConfirm] = useState<ApplicationStatus | null>(null);
@@ -42,6 +44,12 @@ export function ApplicantPanel({ applicants, currentId, onSelect, onClose, onVie
       void qc.invalidateQueries({ queryKey: ["employer"] });
     },
     onError: (e) => toast.error(friendlyError(e)),
+  });
+
+  const message = useMutation({
+    mutationFn: () => startConversation(current!.candidate_id, current!.job_id),
+    onSuccess: (id) => void navigate({ to: "/employer/messages", search: { c: id } }),
+    onError: (e) => toast.error(e instanceof Error ? e.message : "Something went wrong. Please try again."),
   });
 
   // Viewing is separate from the candidate's application status.
@@ -97,6 +105,9 @@ export function ApplicantPanel({ applicants, currentId, onSelect, onClose, onVie
                     {current.candidate_name}
                   </SheetTitle>
                   <div className="flex items-center gap-1">
+                    <Button variant="outline" size="sm" disabled={message.isPending} onClick={() => message.mutate()}>
+                      <MessageSquare className="size-4" />Message
+                    </Button>
                     <Button variant="outline" size="icon" aria-label="Previous applicant" disabled={index <= 0} onClick={() => { const a = applicants[index - 1]; if (a) onSelect(a.application_id); }}>
                       <ChevronLeft className="size-4" />
                     </Button>
@@ -133,7 +144,12 @@ export function ApplicantPanel({ applicants, currentId, onSelect, onClose, onVie
                       </div>
                     ) : null}
                     {!current.candidate_email && !current.candidate_phone ? (
-                      <p className="text-xs text-muted-foreground">This candidate hasn't shared their phone or email.</p>
+                      <div className="rounded-lg bg-background p-3">
+                        <p className="text-xs text-muted-foreground">Contact details are private — message them on JobsAnytime.</p>
+                        <Button variant="outline" size="sm" className="mt-2" disabled={message.isPending} onClick={() => message.mutate()}>
+                          <MessageSquare className="size-4" />Message
+                        </Button>
+                      </div>
                     ) : null}
                     {current.city || current.state ? (
                       <div className="flex items-center gap-2 text-foreground">
