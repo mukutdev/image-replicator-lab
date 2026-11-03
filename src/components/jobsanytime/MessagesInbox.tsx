@@ -344,21 +344,3 @@ function Thread({ conv, side, userId, onBack }: { conv: Conversation; side: Inbo
     </>
   );
 }
-
-/** Imperative helper for "Message" buttons: open the conversation and navigate to it. */
-export function useStartConversation(side: InboxSide) {
-  const navigate = useNavigate();
-  return useMutation({
-    mutationFn: async ({ candidateId, jobId }: { candidateId?: string; jobId: string | null }) => {
-      const { startConversation, seekerStartConversation } = await import("@/lib/messaging");
-      return side === "employer" ? startConversation(candidateId!, jobId) : seekerStartConversation(jobId!);
-    },
-    onSuccess: (id) => {
-      void navigate({ to: side === "employer" ? "/employer/messages" : "/candidate/messages", search: { c: id } });
-    },
-    onError: (e) => toast.error(errText(e)),
-  });
-}
-
-/** Re-exported so existing imports of getMessages stay typed. */
-export { getMessages };
