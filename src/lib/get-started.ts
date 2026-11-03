@@ -8,7 +8,7 @@ export function seekerChecklist(d: { name?: string | null | undefined; counts: {
     { id: "alert", label: "Create a job alert", done: d.counts.alerts > 0, to: "/candidate/alerts" },
   ];
 }
-export function employerChecklist(d: { name?: string | null | undefined; companies: { logo_url?: unknown; about?: unknown; description?: unknown }[]; jobs: unknown[] }, checkedMatches: boolean): ChecklistItem[] {
+export function employerChecklist(d: { name?: string | null | undefined; companies: { id?: string; logo_url?: unknown; about?: unknown; description?: unknown }[]; jobs: unknown[] }, checkedMatches: boolean): ChecklistItem[] {
   return [
     { id: "name", label: "Add your name", done: !!d.name?.trim() && !d.name.includes("@"), to: "/employer/settings" },
     { id: "company", label: "Complete company profile", done: d.companies.some(c => !!c.logo_url && !!(c.about || c.description)), to: "/employer/company" },

@@ -5,9 +5,9 @@ import { Button } from "@/components/ui/button";
 import type { ChecklistItem } from "@/lib/get-started";
 
 export function useChecklistVisit(userId: string) {
-  const [visited, setVisited] = useState(false);
-  useEffect(() => { try { setVisited(localStorage.getItem(`ja:checklist:matches:${userId}`) === "true"); } catch { /* Storage is optional. */ } }, [userId]);
-  return visited;
+  const [visitedUser, setVisitedUser] = useState<string | null>(null);
+  useEffect(() => { try { setVisitedUser(localStorage.getItem(`ja:checklist:matches:${userId}`) === "true" ? userId : null); } catch { /* Storage is optional. */ } }, [userId]);
+  return visitedUser === userId;
 }
 export function GetStartedChecklist({ userId, role, items }: { userId: string; role: string; items: ChecklistItem[] }) {
   const key = `ja:checklist:dismissed:${role}:${userId}`;

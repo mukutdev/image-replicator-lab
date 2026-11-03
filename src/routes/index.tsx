@@ -82,7 +82,7 @@ function Home() {
             </p>
 
             <form
-              onSubmit={(e) => { e.preventDefault(); void navigate({ to: "/jobs", search: { q: keyword.trim() || undefined, location: searchLocation.trim() || undefined } }); }}
+              onSubmit={(e) => { e.preventDefault(); void navigate({ to: "/jobs", search: { q: keyword.trim() || undefined, loc: findMarket(searchLocation)?.slug } }); }}
               className="mt-8 flex max-w-2xl flex-col gap-2 rounded-xl border border-border bg-surface p-2 shadow-card-hover sm:flex-row sm:items-center"
             >
               <label className="flex flex-1 items-center gap-2 px-3 py-3">
