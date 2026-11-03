@@ -252,6 +252,66 @@ export type Database = {
           },
         ]
       }
+      conversations: {
+        Row: {
+          blocked_by_candidate: boolean
+          candidate_id: string
+          candidate_read_at: string | null
+          company_id: string
+          created_at: string
+          employer_read_at: string | null
+          id: string
+          job_id: string | null
+          last_message_at: string
+          last_message_preview: string | null
+          last_sender_side: string | null
+          started_by: string | null
+        }
+        Insert: {
+          blocked_by_candidate?: boolean
+          candidate_id: string
+          candidate_read_at?: string | null
+          company_id: string
+          created_at?: string
+          employer_read_at?: string | null
+          id?: string
+          job_id?: string | null
+          last_message_at?: string
+          last_message_preview?: string | null
+          last_sender_side?: string | null
+          started_by?: string | null
+        }
+        Update: {
+          blocked_by_candidate?: boolean
+          candidate_id?: string
+          candidate_read_at?: string | null
+          company_id?: string
+          created_at?: string
+          employer_read_at?: string | null
+          id?: string
+          job_id?: string | null
+          last_message_at?: string
+          last_message_preview?: string | null
+          last_sender_side?: string | null
+          started_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "conversations_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "conversations_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       job_alert_deliveries: {
         Row: {
           alert_id: string
@@ -494,6 +554,47 @@ export type Database = {
           },
         ]
       }
+      messages: {
+        Row: {
+          body: string
+          conversation_id: string
+          created_at: string
+          flag_reason: string | null
+          flagged: boolean
+          id: string
+          sender_id: string | null
+          sender_side: string
+        }
+        Insert: {
+          body: string
+          conversation_id: string
+          created_at?: string
+          flag_reason?: string | null
+          flagged?: boolean
+          id?: string
+          sender_id?: string | null
+          sender_side: string
+        }
+        Update: {
+          body?: string
+          conversation_id?: string
+          created_at?: string
+          flag_reason?: string | null
+          flagged?: boolean
+          id?: string
+          sender_id?: string | null
+          sender_side?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "messages_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "conversations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       notification_queue: {
         Row: {
           attempts: number
@@ -683,6 +784,20 @@ export type Database = {
       }
       admin_delete_demo_data: { Args: never; Returns: Json }
       admin_demo_data_counts: { Args: never; Returns: Json }
+      admin_flagged_messages: {
+        Args: { _limit?: number }
+        Returns: {
+          body: string
+          candidate_email: string
+          company_name: string
+          conversation_id: string
+          created_at: string
+          flag_reason: string
+          message_id: string
+          sender_email: string
+          sender_side: string
+        }[]
+      }
       admin_reject_job: {
         Args: { _job_id: string; _reason: string }
         Returns: undefined
@@ -838,6 +953,29 @@ export type Database = {
           salary_min: number
         }[]
       }
+      mark_conversation_read: {
+        Args: { _conversation_id: string }
+        Returns: undefined
+      }
+      my_conversations: {
+        Args: never
+        Returns: {
+          application_id: string
+          application_status: string
+          blocked: boolean
+          can_see_full: boolean
+          id: string
+          job_id: string
+          job_title: string
+          last_from_me: boolean
+          last_message_at: string
+          last_message_preview: string
+          other_name: string
+          other_subtitle: string
+          side: string
+          unread: boolean
+        }[]
+      }
       my_job_alerts: {
         Args: never
         Returns: {
@@ -868,6 +1006,7 @@ export type Database = {
           status: string
         }[]
       }
+      my_unread_messages: { Args: never; Returns: number }
       public_job_counts: { Args: never; Returns: Json }
       save_embedding: {
         Args: {
@@ -906,12 +1045,25 @@ export type Database = {
           work_arrangement: string
         }[]
       }
+      seeker_start_conversation: { Args: { _job_id: string }; Returns: string }
       send_daily_job_alerts: { Args: never; Returns: number }
+      send_message: {
+        Args: { _body: string; _conversation_id: string }
+        Returns: string
+      }
+      set_conversation_blocked: {
+        Args: { _blocked: boolean; _conversation_id: string }
+        Returns: undefined
+      }
       set_my_role: {
         Args: { _role: Database["public"]["Enums"]["app_role"] }
         Returns: undefined
       }
       slugify: { Args: { _text: string }; Returns: string }
+      start_conversation: {
+        Args: { _candidate_id: string; _job_id?: string }
+        Returns: string
+      }
       unsubscribe_job_alert: { Args: { _token: string }; Returns: Json }
       update_my_job_alert: {
         Args: { _frequency?: string; _id: string; _unsubscribe?: boolean }

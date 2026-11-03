@@ -1,66 +1,87 @@
-import { useState, type ReactNode } from "react";
-import { ArrowLeft, MessageSquare, Send } from "lucide-react";
+import { Fragment, useEffect, useRef, useState } from "react";
+import { Link } from "@tanstack/react-router";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { ArrowLeft, MessageSquare, MoreVertical, Send, ShieldAlert } from "lucide-react";
+import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
 import { EmptyState } from "./EmptyState";
+import { initialsOf } from "./PoolCandidateCard";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
+import { TableSkeleton } from "@/components/motion/Skeletons";
+import { TimeAgo } from "@/components/ui/time-ago";
+import { setApplicationStatus } from "@/lib/db/applications";
+import type { ApplicationStatus } from "@/lib/db/types";
+import { APPLICATION_STATUS_LABEL, APPLICATION_STATUSES } from "@/lib/employer-jobs";
+import {
+  conversationsQuery,
+  dayLabel,
+  markConversationRead,
+  MESSAGE_MAX,
+  messagesQuery,
+  newDay,
+  previewText,
+  sendMessage,
+  setConversationBlocked,
+  timeLabel,
+  type ChatMessage,
+  type Conversation,
+} from "@/lib/messaging";
 import { cn } from "@/lib/utils";
 
-export interface InboxMessage {
-  id: string;
-  mine: boolean;
-  body: string;
-  time: string;
-}
+export type InboxSide = "employer" | "candidate";
 
-export interface InboxConversation {
-  id: string;
-  name: string;
-  subtitle: string;
-  detail?: string | undefined;
-  avatar: ReactNode;
-  unread: number;
-  last_time: string;
-  messages: InboxMessage[];
-  status?: string | undefined;
-}
+const EMPTY_TEXT: Record<InboxSide, { title: string; description: string }> = {
+  employer: { title: "No messages yet.", description: "Message applicants or candidates you find." },
+  candidate: { title: "No messages yet.", description: "Employers you apply to can message you here." },
+};
 
-/** Shared two-pane inbox used by candidate and employer messages. */
-export function MessagesInbox({
-  initial,
-  statusOptions,
-  initialActiveId,
-  initialDraft,
-  onStatusChange,
-}: {
-  onStatusChange?: ((id: string, status: string) => void) | undefined;
-  initial: InboxConversation[];
-  statusOptions?: string[] | undefined;
-  initialActiveId?: string | undefined;
-  initialDraft?: string | undefined;
-}) {
-  const [convs, setConvs] = useState(initial);
-  const [activeId, setActiveId] = useState<string | null>(initialActiveId ?? initial[0]?.id ?? null);
-  const [mobileOpen, setMobileOpen] = useState(!!initialActiveId);
-  const [draftFor] = useState(initialActiveId);
-  const setStatus = (id: string, status: string) => { setConvs((cs) => cs.map((c) => (c.id === id ? { ...c, status } : c))); onStatusChange?.(id, status); };
-  const active = convs.find((c) => c.id === activeId);
+const errText = (e: unknown) => (e instanceof Error ? e.message : "Something went wrong. Please try again.");
+
+/** Real two-pane inbox for employers and job seekers, with live updates. */
+export function MessagesInbox({ side, userId, initialId }: { side: InboxSide; userId: string; initialId?: string | undefined }) {
+  const qc = useQueryClient();
+  const convsQ = useQuery(conversationsQuery(userId));
+  const [activeId, setActiveId] = useState<string | null>(initialId ?? null);
+  const [mobileOpen, setMobileOpen] = useState(!!initialId);
+
+  // Deep links (?c=<id>) while already on the page.
+  useEffect(() => {
+    if (initialId) {
+      setActiveId(initialId);
+      setMobileOpen(true);
+    }
+  }, [initialId]);
+
+  // Live inbox refresh: any conversation update (new message, read, blocked) refetches the list + badge.
+  useEffect(() => {
+    const channel = supabase
+      .channel(`convs-${userId}`)
+      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "conversations" }, () => {
+        void qc.invalidateQueries({ queryKey: ["conversations", userId] });
+        void qc.invalidateQueries({ queryKey: ["unread-messages", userId] });
+      })
+      .subscribe();
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [userId, qc]);
+
+  const convs = convsQ.data ?? [];
+  const active = convs.find((c) => c.id === activeId) ?? null;
 
   const open = (id: string) => {
     setActiveId(id);
     setMobileOpen(true);
-    setConvs((cs) => cs.map((c) => (c.id === id ? { ...c, unread: 0 } : c)));
-  };
-
-  const send = (text: string) => {
-    if (!active) return;
-    setConvs((cs) =>
-      cs.map((c) =>
-        c.id === active.id
-          ? { ...c, last_time: "Now", messages: [...c.messages, { id: String(Date.now()), mine: true, body: text, time: "Now" }] }
-          : c,
-      ),
-    );
+    void markConversationRead(id)
+      .catch(() => undefined)
+      .then(() => {
+        void qc.invalidateQueries({ queryKey: ["conversations", userId] });
+        void qc.invalidateQueries({ queryKey: ["unread-messages", userId] });
+      });
   };
 
   return (
@@ -69,100 +90,256 @@ export function MessagesInbox({
         <div className="border-b border-border px-4 py-4">
           <h1 className="text-lg font-semibold text-ink">Messages</h1>
         </div>
-        <ul className="divide-y divide-border overflow-y-auto">
-          {convs.map((c) => (
-            <li key={c.id}>
-              <button
-                type="button"
-                onClick={() => open(c.id)}
-                className={cn("flex w-full gap-3 px-4 py-3 text-left transition-colors hover:bg-background", c.id === activeId && "bg-primary/5")}
-              >
-                {c.avatar}
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-baseline justify-between gap-2">
-                    <p className="truncate text-sm font-semibold text-ink">{c.name}</p>
-                    <span className="shrink-0 text-xs text-muted-foreground">{c.last_time}</span>
+        {convsQ.isLoading ? (
+          <div className="p-3"><TableSkeleton rows={4} /></div>
+        ) : convsQ.isError ? (
+          <p role="alert" className="p-4 text-sm text-destructive">{errText(convsQ.error)}</p>
+        ) : !convs.length ? (
+          <EmptyState icon={MessageSquare} title={EMPTY_TEXT[side].title} description={EMPTY_TEXT[side].description} className="m-4 border-0" />
+        ) : (
+          <ul className="divide-y divide-border overflow-y-auto">
+            {convs.map((c) => (
+              <li key={c.id}>
+                <button
+                  type="button"
+                  onClick={() => open(c.id)}
+                  className={cn("flex w-full gap-3 px-4 py-3 text-left transition-colors hover:bg-background", c.id === activeId && "bg-primary/5")}
+                >
+                  <Avatar className="size-10 shrink-0">
+                    <AvatarFallback className="bg-ink text-xs font-semibold text-ink-foreground">{initialsOf(c.other_name)}</AvatarFallback>
+                  </Avatar>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-baseline justify-between gap-2">
+                      <p className={cn("truncate text-sm text-ink", c.unread ? "font-bold" : "font-semibold")}>{c.other_name}</p>
+                      <TimeAgo iso={c.last_message_at} className="nums shrink-0 text-xs text-muted-foreground" />
+                    </div>
+                    {c.job_title ? <p className="truncate text-xs text-muted-foreground">{c.job_title}</p> : null}
+                    <p className={cn("truncate text-sm", c.unread ? "font-medium text-ink" : "text-muted-foreground")}>{previewText(c)}</p>
                   </div>
-                  <p className="truncate text-xs text-muted-foreground">{c.subtitle}</p>
-                  <p className={cn("truncate text-sm", c.unread ? "font-medium text-ink" : "text-muted-foreground")}>{c.messages.at(-1)?.body}</p>
-                </div>
-                {c.unread ? (
-                  <span className="nums mt-1 flex size-5 shrink-0 items-center justify-center rounded-full bg-primary text-[11px] font-semibold text-primary-foreground">{c.unread}</span>
-                ) : null}
-              </button>
-            </li>
-          ))}
-        </ul>
+                  {c.unread ? <span className="mt-1 size-2.5 shrink-0 rounded-full bg-primary" aria-label="Unread" /> : null}
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
       </aside>
       <section className={cn("min-w-0 flex-1 flex-col md:flex", mobileOpen ? "flex" : "hidden")}>
         {active ? (
-          <Thread key={active.id} conv={active} onBack={() => setMobileOpen(false)} onSend={send} statusOptions={statusOptions} onStatus={(v) => setStatus(active.id, v)} draft={active.id === draftFor ? initialDraft : undefined} />
+          <Thread key={active.id} conv={active} side={side} userId={userId} onBack={() => setMobileOpen(false)} />
         ) : (
-          <EmptyState icon={MessageSquare} title="Pick a conversation" className="m-auto" />
+          <EmptyState icon={MessageSquare} title="Pick a conversation" className="m-auto border-0" />
         )}
       </section>
     </div>
   );
 }
 
-function Thread({
-  conv, onBack, onSend, statusOptions, onStatus, draft,
-}: {
-  conv: InboxConversation; onBack: () => void; onSend: (t: string) => void;
-  statusOptions?: string[] | undefined; onStatus: (v: string) => void; draft?: string | undefined;
-}) {
-  const [text, setText] = useState(draft ?? "");
+function Thread({ conv, side, userId, onBack }: { conv: Conversation; side: InboxSide; userId: string; onBack: () => void }) {
+  const qc = useQueryClient();
+  const msgsQ = useQuery(messagesQuery(conv.id));
+  const [text, setText] = useState("");
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const messages = msgsQ.data ?? [];
+
+  // Live messages for the open conversation.
+  useEffect(() => {
+    const channel = supabase
+      .channel(`conv-${conv.id}`)
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages", filter: `conversation_id=eq.${conv.id}` }, () => {
+        void qc.invalidateQueries({ queryKey: messagesQuery(conv.id).queryKey });
+        void qc.invalidateQueries({ queryKey: ["conversations", userId] });
+        // Already reading this thread — mark it read right away.
+        void markConversationRead(conv.id).catch(() => undefined);
+      })
+      .subscribe();
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [conv.id, userId, qc]);
+
+  // Keep the latest message in view.
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, [messages.length]);
+
+  const send = useMutation({
+    mutationFn: (body: string) => sendMessage(conv.id, body),
+    onMutate: (body) => {
+      const key = messagesQuery(conv.id).queryKey;
+      const prev = qc.getQueryData<ChatMessage[]>(key) ?? [];
+      const optimistic: ChatMessage = { id: `tmp-${Date.now()}`, sender_side: side, body, flagged: false, created_at: new Date().toISOString() };
+      qc.setQueryData(key, [...prev, optimistic]);
+      return { prev };
+    },
+    onError: (e, _body, ctx) => {
+      qc.setQueryData(messagesQuery(conv.id).queryKey, ctx?.prev ?? []);
+      toast.error(errText(e));
+    },
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: messagesQuery(conv.id).queryKey });
+      void qc.invalidateQueries({ queryKey: ["conversations", userId] });
+    },
+  });
+
+  const status = useMutation({
+    mutationFn: (s: ApplicationStatus) => setApplicationStatus(conv.application_id!, s),
+    onSuccess: (_d, s) => {
+      toast.success(`Marked as ${APPLICATION_STATUS_LABEL[s]}`);
+      void qc.invalidateQueries({ queryKey: ["employer"] });
+      void qc.invalidateQueries({ queryKey: ["conversations", userId] });
+    },
+    onError: (e) => toast.error(errText(e)),
+  });
+
+  const block = useMutation({
+    mutationFn: (blocked: boolean) => setConversationBlocked(conv.id, blocked),
+    onSuccess: (_d, blocked) => {
+      toast.success(blocked ? "Employer blocked" : "Employer unblocked");
+      void qc.invalidateQueries({ queryKey: ["conversations", userId] });
+    },
+    onError: (e) => toast.error(errText(e)),
+  });
+
+  const submit = () => {
+    const t = text.trim().slice(0, MESSAGE_MAX);
+    if (!t || send.isPending || conv.blocked) return;
+    send.mutate(t);
+    setText("");
+  };
+
+  const nearLimit = text.length >= MESSAGE_MAX - 200;
+  const appStatus = APPLICATION_STATUSES.includes(conv.application_status as ApplicationStatus) ? (conv.application_status as ApplicationStatus) : undefined;
+
   return (
     <>
       <header className="flex items-center gap-3 border-b border-border px-4 py-3">
         <button type="button" aria-label="Back to conversations" onClick={onBack} className="rounded-md p-1 text-muted-foreground hover:bg-muted md:hidden">
           <ArrowLeft className="size-5" />
         </button>
-        {conv.avatar}
-        <div className="min-w-0">
-          <p className="truncate text-sm font-semibold text-ink">{conv.name}</p>
-          <p className="truncate text-xs text-muted-foreground">{conv.detail ?? conv.subtitle}</p>
+        <Avatar className="size-10 shrink-0">
+          <AvatarFallback className="bg-ink text-xs font-semibold text-ink-foreground">{initialsOf(conv.other_name)}</AvatarFallback>
+        </Avatar>
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-sm font-semibold text-ink">{conv.other_name}</p>
+          <p className="truncate text-xs text-muted-foreground">
+            {conv.other_subtitle ? `${conv.other_subtitle} · ` : ""}
+            {side === "employer" && conv.job_id ? (
+              <Link
+                to="/employer/applicants"
+                search={{ job: conv.job_id, ...(conv.application_id ? { app: conv.application_id } : {}) }}
+                className="font-medium text-primary hover:underline"
+              >
+                {conv.job_title ?? "Job"}
+              </Link>
+            ) : (
+              (conv.job_title ?? "")
+            )}
+          </p>
         </div>
-        {statusOptions?.length ? (
-          <Select value={conv.status ?? statusOptions[0]!} onValueChange={onStatus}>
-            <SelectTrigger className="ml-auto h-9 w-36 shrink-0" aria-label="Candidate status">
-              <SelectValue>{conv.status ?? statusOptions[0]}</SelectValue>
+        {side === "employer" && conv.application_id ? (
+          <Select value={appStatus ?? "applied"} onValueChange={(v) => status.mutate(v as ApplicationStatus)} disabled={status.isPending}>
+            <SelectTrigger className="h-9 w-36 shrink-0" aria-label="Application status">
+              <SelectValue placeholder="Status" />
             </SelectTrigger>
-            <SelectContent>{statusOptions.map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}</SelectContent>
+            <SelectContent>
+              {APPLICATION_STATUSES.map((s) => (
+                <SelectItem key={s} value={s}>{APPLICATION_STATUS_LABEL[s]}</SelectItem>
+              ))}
+            </SelectContent>
           </Select>
         ) : null}
+        {side === "candidate" ? (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="icon" aria-label="Conversation options"><MoreVertical className="size-4" /></Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem disabled={block.isPending} onClick={() => block.mutate(!conv.blocked)}>
+                {conv.blocked ? "Unblock this employer" : "Block this employer"}
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        ) : null}
       </header>
-      <div className="flex-1 space-y-3 overflow-y-auto bg-background p-4">
-        {conv.messages.map((m) => (
-          <div key={m.id} className={cn("flex", m.mine ? "justify-end" : "justify-start")}>
-            <div
-              className={cn(
-                "max-w-[80%] rounded-2xl px-4 py-2.5 text-sm",
-                m.mine ? "rounded-br-sm bg-primary text-primary-foreground" : "rounded-bl-sm border border-border bg-surface text-foreground",
-              )}
-            >
-              <p>{m.body}</p>
-              <p className={cn("mt-1 text-[11px]", m.mine ? "text-primary-foreground/70" : "text-muted-foreground")}>{m.time}</p>
-            </div>
-          </div>
-        ))}
+
+      <div ref={scrollRef} className="flex-1 space-y-3 overflow-y-auto bg-background p-4">
+        {msgsQ.isLoading ? (
+          <TableSkeleton rows={3} />
+        ) : msgsQ.isError ? (
+          <p role="alert" className="text-sm text-destructive">{errText(msgsQ.error)}</p>
+        ) : (
+          messages.map((m, i) => {
+            const mine = m.sender_side === side;
+            const prev = i > 0 ? messages[i - 1]! : null;
+            return (
+              <Fragment key={m.id}>
+                {newDay(prev?.created_at ?? null, m.created_at) ? (
+                  <p className="pt-2 text-center text-xs font-medium text-muted-foreground">{dayLabel(m.created_at)}</p>
+                ) : null}
+                <div className={cn("flex", mine ? "justify-end" : "justify-start")}>
+                  <div
+                    className={cn(
+                      "max-w-[80%] rounded-2xl px-4 py-2.5 text-sm",
+                      mine ? "rounded-br-sm bg-primary text-primary-foreground" : "rounded-bl-sm border border-border bg-surface text-foreground",
+                    )}
+                  >
+                    <p className="whitespace-pre-line">{m.body}</p>
+                    <p className={cn("mt-1 text-[11px]", mine ? "text-primary-foreground/70" : "text-muted-foreground")}>{timeLabel(m.created_at)}</p>
+                    {mine && m.flagged ? (
+                      <p className="mt-1.5 flex items-center gap-1 rounded-md bg-amber-500/15 px-2 py-1 text-[11px] font-medium text-amber-700 dark:text-amber-400">
+                        <ShieldAlert className="size-3" aria-hidden />This message may contain sensitive info.
+                      </p>
+                    ) : null}
+                  </div>
+                </div>
+              </Fragment>
+            );
+          })
+        )}
       </div>
-      <form
-        className="flex items-end gap-2 border-t border-border p-3"
-        onSubmit={(e) => {
-          e.preventDefault();
-          const t = text.trim().slice(0, 2000);
-          if (t) {
-            onSend(t);
-            setText("");
-          }
-        }}
-      >
-        <Textarea rows={draft ? 3 : 1} value={text} maxLength={2000} onChange={(e) => setText(e.target.value)} placeholder="Write a message…" aria-label="Message" className="min-h-10 resize-none" />
-        <Button type="submit" size="icon" aria-label="Send" disabled={!text.trim()}>
-          <Send className="size-4" />
-        </Button>
-      </form>
+
+      <div className="border-t border-border p-3">
+        {conv.blocked ? (
+          <p className="rounded-lg bg-muted px-3 py-2.5 text-sm text-muted-foreground">
+            {side === "employer" ? "This job seeker is not accepting messages." : "You blocked this employer. Unblock them to send messages."}
+          </p>
+        ) : (
+          <form
+            className="flex items-end gap-2"
+            onSubmit={(e) => {
+              e.preventDefault();
+              submit();
+            }}
+          >
+            <div className="min-w-0 flex-1">
+              <Textarea
+                rows={1}
+                value={text}
+                maxLength={MESSAGE_MAX}
+                onChange={(e) => setText(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && !e.shiftKey) {
+                    e.preventDefault();
+                    submit();
+                  }
+                }}
+                placeholder="Write a message…"
+                aria-label="Message"
+                className="min-h-10 resize-none"
+                disabled={send.isPending}
+              />
+              {nearLimit ? <p className="nums mt-1 text-right text-xs text-muted-foreground">{text.length}/{MESSAGE_MAX}</p> : null}
+            </div>
+            <Button type="submit" size="icon" aria-label="Send" disabled={!text.trim() || send.isPending}>
+              <Send className="size-4" />
+            </Button>
+          </form>
+        )}
+        {side === "candidate" ? (
+          <p className="mt-2 text-xs text-muted-foreground">Never share your SSN, bank details or passwords. Employers on JobsAnytime never ask you to pay.</p>
+        ) : null}
+      </div>
     </>
   );
 }

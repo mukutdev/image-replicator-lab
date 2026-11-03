@@ -18,6 +18,7 @@ import { PausedNotice, useSignOut } from "@/components/layout/AccountChrome";
 import { requireRole } from "@/lib/auth";
 import { DashboardLayout, type DashboardNavItem } from "@/components/layout/DashboardLayout";
 import { myInvitesQuery, newInviteCount } from "@/lib/matching";
+import { unreadMessagesQuery } from "@/lib/messaging";
 
 const navItems: DashboardNavItem[] = [
   { to: "/candidate", label: "Dashboard", icon: LayoutDashboard },
@@ -28,7 +29,7 @@ const navItems: DashboardNavItem[] = [
   { to: "/candidate/resume", label: "Resume", icon: ScrollText },
   { to: "/candidate/alerts", label: "Job alerts", icon: Bell },
   { to: "/candidate/whatsapp", label: "WhatsApp alerts", icon: MessageCircle, soon: true },
-  { to: "/candidate/messages", label: "Messages", icon: MessageSquare, soon: true },
+  { to: "/candidate/messages", label: "Messages", icon: MessageSquare },
   { to: "/candidate/profile", label: "Profile", icon: User },
 ];
 
@@ -43,7 +44,12 @@ function CandidateShell() {
   const { signOut, signingOut } = useSignOut();
   const invites = useQuery(myInvitesQuery(session.userId));
   const newInvites = invites.data ? newInviteCount(invites.data) : undefined;
-  const items = navItems.map((n) => (n.to === "/candidate/invites" && newInvites ? { ...n, badge: newInvites } : n));
+  const unread = useQuery(unreadMessagesQuery(session.userId));
+  const items = navItems.map((n) => ({
+    ...n,
+    ...(n.to === "/candidate/invites" && newInvites ? { badge: newInvites } : {}),
+    ...(n.to === "/candidate/messages" && unread.data ? { badge: unread.data } : {}),
+  }));
   return (
     <DashboardLayout title="Candidate workspace" navItems={items} userName={session.fullName || session.email}
       userRole="Candidate" settingsTo="/candidate/settings" onSignOut={signOut} signingOut={signingOut} notice={session.suspended ? <PausedNotice /> : null}>

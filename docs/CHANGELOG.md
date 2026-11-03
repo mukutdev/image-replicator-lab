@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-11-03 — Real messaging + contact flow
+- /employer/messages and /candidate/messages are live: two-pane inbox from my_conversations, realtime inserts, optimistic send (4000 chars), read tracking, nav unread badges
+- Employer chat header sets the application status; seekers can block/unblock employers and see the safety line; flagged messages show an amber note to the sender
+- Message buttons on the applicant panel, suggested/search candidate cards (job picker), applications and invites; private contact details point to messaging
+- Admin → Messages lists real flagged messages; "Messages" removed from the employer Soon list
+
 ## 2026-11-03 — Seeker matches + AI candidate search
 - /candidate/matches loads seeker_job_matches: tier badge, reason chips (max 3), salary, Featured badge, Save button; empty-profile resume banner and empty state
 - Seeker dashboard recommended jobs show the MatchBadge and first reason; stale "coming soon" copy removed
