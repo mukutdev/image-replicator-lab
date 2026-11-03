@@ -1,4 +1,6 @@
 # Navigation performance
+- [x] Real messaging (employer + seeker inboxes, contact buttons, admin flagged list) on existing RPCs; 214 tests pass.
+- [ ] Signed-in messaging readback (send/receive live, block, status from chat, flagged note): external unmanaged Supabase session unavailable.
 - [x] Employer matching, candidate search and seeker invites on existing RPCs; shared candidate card and invite dialog; 5 tests pass.
 - [ ] Signed-in matching/search/invite readback (incl. free-post cap and locked state): external unmanaged Supabase session unavailable.
 - [x] Email-code sign-in/signup and optional passwords in all three account settings; preserves role redirects and recovery; 22 tests and mocked public flow checked at desktop/375px.
