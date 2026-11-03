@@ -761,9 +761,9 @@ export type Database = {
           invited: boolean
           reasons: string[]
           recent_titles: string[]
-          score: number
           skills: string[]
           state: string
+          tier: string
           years_experience: number
         }[]
       }
