@@ -200,3 +200,13 @@ export const candidateSearchQuery = (userId: string, f: CandidateSearchFilters) 
 
 export const myInvitesQuery = (userId: string) =>
   queryOptions({ queryKey: ["candidate", "invites", userId], queryFn: getMyJobInvites, staleTime: 60_000 });
+
+export const seekerMatchesQuery = (userId: string) =>
+  queryOptions({ queryKey: ["candidate", "job-matches", userId], queryFn: () => getSeekerJobMatches(), staleTime: 60_000 });
+
+/** One entry point: plain-words queries (2+ chars) use the AI search function, empty box uses the browse RPC. */
+export const candidateFindQuery = (userId: string, f: CandidateSearchFilters) =>
+  queryOptions({
+    queryKey: ["employer", "candidate-find", userId, f.q ?? "", f.marketSlug ?? "", f.categorySlug ?? "", f.minYears ?? 0, f.offset ?? 0],
+    queryFn: () => (f.q && f.q.length >= AI_SEARCH_MIN_CHARS ? aiCandidateSearch({ ...f, q: f.q }) : searchCandidates(f)),
+  });
