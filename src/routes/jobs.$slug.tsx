@@ -17,6 +17,9 @@ import { cachedRelatedJobs } from "@/lib/related-jobs";
 import { hasApplied } from "@/lib/db/applications";
 import { rememberReturnTo, useSessionInfo } from "@/lib/auth";
 import { ARRANGEMENT_LABEL, EMPLOYMENT_LABEL, formatSalary, postedAgo, SAMPLE_CLOSED } from "@/lib/public-jobs";
+import { experienceLevelLabel } from "@/lib/employer-jobs";
+import { myApplyProfileKey } from "@/components/jobsanytime/ApplyDialog";
+import { getMyCandidateProfile } from "@/lib/db/profiles";
 import { ShareMenu } from "@/components/jobsanytime/ShareMenu";
 import { currentOrigin, sharePayload } from "@/lib/share";
 import { buildJobPostingJsonLd, safeJsonLd } from "@/lib/job-jsonld";
@@ -110,10 +113,15 @@ function JobDetail() {
   const lists = client.getQueriesData<{ rows: PublicJob[] } | PublicJob[]>({ predicate: q => ["public-jobs", "home-jobs"].includes(String(q.queryKey[0])) && Date.now() - q.state.dataUpdatedAt < 60_000 })
     .flatMap(([, data]) => Array.isArray(data) ? [data] : data?.rows ? [data.rows] : []);
   const similarRows = cachedRelatedJobs(lists, new Set(similar.data?.map(row => row.id) ?? []), job?.id ?? "");
+  const isCandidate = !!session?.roles.includes("candidate");
+  const myProfile = useQuery({ queryKey: [...myApplyProfileKey, session?.userId], queryFn: getMyCandidateProfile, enabled: !!session && isCandidate && !!job?.require_resume });
   if (!job) return <JobNotFound />;
   const company = job.company;
   const salary = formatSalary(job);
+  const level = experienceLevelLabel(job.experience_level);
   const isApplied = justApplied || !!applied.data;
+  // The server also blocks applying without a resume; this explains it up front.
+  const needsResume = !!job.require_resume && isCandidate && !!myProfile.data && !myProfile.data.resume_path;
 
   const share = sharePayload(job, company?.name ?? "JobsAnytime", currentOrigin());
   const onApply = () => {
