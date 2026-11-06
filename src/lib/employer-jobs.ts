@@ -37,6 +37,11 @@ export const EMPLOYMENT: Record<string, EmploymentType> = {
 export const ARRANGEMENT: Record<string, WorkArrangement> = { "On-site": "on_site", Hybrid: "hybrid", Remote: "remote" };
 export const labelOf = <V extends string>(map: Record<string, V>, v: V) => Object.keys(map).find((k) => map[k] === v) ?? v;
 
+export type ExperienceLevel = "any" | "entry" | "mid" | "senior";
+export const EXPERIENCE: Record<string, ExperienceLevel> = { "Any level": "any", "Entry level": "entry", "Mid level": "mid", "Senior level": "senior" };
+export const EXPERIENCE_LEVEL_LABEL: Record<ExperienceLevel, string> = { any: "Any level", entry: "Entry level", mid: "Mid level", senior: "Senior level" };
+export const experienceLevelLabel = (v: string | null | undefined) => (v && v !== "any" && v in EXPERIENCE_LEVEL_LABEL ? EXPERIENCE_LEVEL_LABEL[v as ExperienceLevel] : null);
+
 /** "120 Main St, Lakewood, NJ 08701" or "Lakewood, NJ" → parts. */
 export function parseLocation(text: string): { address: string | null; city: string; state: string; zip: string | null } | null {
   const m = text.trim().match(/^(?:(.+?),\s*)?([^,]+?),\s*([A-Za-z]{2})(?:\s+(\d{5}))?$/);
