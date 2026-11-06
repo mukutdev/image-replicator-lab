@@ -7,7 +7,7 @@ P-005,Public site,All locations,/locations,Functional,2026-11-02,Card-only lists
 P-006,Public site,Company profile,/companies/$slug,Functional,2026-10-30,Company and its live jobs from database
 P-007,Public site,For employers,/employers,Static UI,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 P-008,Auth,Signup with role choice,/signup,Implemented,2026-11-02,Full name email and role; shared six-digit code; password optional; session backup
-P-009,Auth,Login,/login,Implemented,2026-11-02,Default email code; password fallback; shared role redirects; real email flow unverified
+P-009,Auth,Login,/login,Implemented,2026-11-06,Default email code; password fallback; session info retried once then home; real email flow unverified
 P-010,Auth,Forgot password,/forgot-password,Static UI,2026-10-31,"Confirmation screen; no email sent; Full name required, saved to profile after email confirmation"
 P-011,Candidate,Dashboard,/candidate,Implemented,2026-11-06,Unfinished-interview reminder from real sessions; signed-in readback unverified
 P-012,Candidate,Your Matches,/candidate/matches,Functional,2026-11-02,Card-only lists; five-minute shared RPC counts; 150ms serial detail intent; signed-out flow 8 requests; account UI unverified
