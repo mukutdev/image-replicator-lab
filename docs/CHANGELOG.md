@@ -1,4 +1,9 @@
 ## 2026-11-06
+- Job seekers can no longer start chats; Message employer buttons removed
+- Employers can close and reopen chats; seekers see why they can't reply
+- Closed tag in the message list, updates live
+
+## 2026-11-06
 - Post a job: "fill it in myself" and "Copy a previous job" options, no AI call
 - Free keyword category suggestion on the manual path
 - Pasted text keeps only bold, italic, lists and paragraphs
