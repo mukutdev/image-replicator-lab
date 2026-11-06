@@ -1,6 +1,12 @@
 ## 2026-11-06 — Sign-in fix
 - Sign-in no longer shows "Couldn't open your account" when it succeeded (retry once, then home).
 
+## 2026-11-06 — Candidate screening
+- Renamed interview questions to Candidate screening for employers; badges read "Screening · N done".
+- Explainer card (collapses after first visit), plan labels and helper lines; Save only when changed.
+- "Add screening questions" links on job cards and applicant panel.
+- Compare: Get AI recommendation with Best match, fit chips, strengths/gaps/risks.
+
 ## 2026-11-06 — Applicants clarity
 - Pipeline names New/Shortlisted/Interview/Hired/Not a fit with tabs, counts and hints.
 - Rows: next-step button and menu; panel stepper with recommended next step.
