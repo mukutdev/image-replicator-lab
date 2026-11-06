@@ -1,3 +1,9 @@
+## 2026-11-06 — Closed job dates
+- Closed and expired jobs show "Closed on {date}" in the grey meta line instead of "Expires … (N days left)".
+- Expired jobs use their expiry date; closed jobs use the job's last-changed date.
+- Closed dates read the employer's own jobs through existing access rules; no database changes.
+- Wording tests added; typecheck clean and 282 tests pass.
+
 ## 2026-11-06 — Interview experience polish
 - Branded preparation tips/tiles and steps; countdown recorder, circular timer and inline upload state.
 - Question/follow-up review, company-named success and prominent unfinished-interview reminders.

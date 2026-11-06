@@ -19,7 +19,7 @@ P-017,Candidate,WhatsApp verification,/candidate/whatsapp,Not started,2026-11-03
 P-018,Candidate,Messages,/candidate/messages,Functional,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 P-019,Candidate,Profile,/candidate/profile,Functional,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 P-020,Employer,Dashboard,/employer,Functional,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
-P-021,Employer,Your jobs,/employer/jobs,Implemented,2026-11-06,Compact cards; 20-row RPC; URL controls; desktop/375px fixture checks pass; real signed-in readback unverified
+P-021,Employer,Your jobs,/employer/jobs,Implemented,2026-11-06,Compact cards; 20-row RPC; URL controls; closed jobs show Closed on date; desktop/375px fixture checks pass; real signed-in readback unverified
 P-022,Employer,AI job creator,/employer/jobs/new,Implemented,2026-11-06,Post completion carries job ID for optional interview setup
 P-023,Employer,Posting checkout,/employer/jobs/new,Functional,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 P-024,Employer,AI matches,/employer/matches,Implemented,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
@@ -194,5 +194,5 @@ Not a fit row button,Employer,Functional,2026-11-06,Opens reason dialog from app
 192,Apply,Resume-required gate,/jobs/$slug,Functional,2026-11-06,Upload resume link replaces Apply
 P-193,Employer,Interview email redirect,/employer/interviews,Implemented,2026-11-06,Job query redirects to interview setup
 P-194,Shared components,Interview setup validation,src/lib/prescreen.test.ts,Verified,2026-11-06,Question limits and RPC/error contracts; 10 tests
-P-195,Employer,Paginated job management,src/lib/db/employer-jobs-page.ts,Verified,2026-11-06,20-row RPC contract and expiry boundary tests
+P-195,Employer,Paginated job management,src/lib/db/employer-jobs-page.ts,Verified,2026-11-06,20-row RPC contract; expiry boundary and closed-date wording tests
 P-196,Candidate,Interview reminders and review,Interview + dashboard + Applications,Implemented,2026-11-06,Existing private session and answer reads; no backend changes
