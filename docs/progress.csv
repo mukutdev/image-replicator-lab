@@ -185,3 +185,4 @@ Security headers,src/server.ts,Built,2026-11-06,Only on jobsanytime domains
 184,Employer,Post a job – manual & copy paths,/employer/jobs/new,Functional,2026-11-06,"Manual post, copy previous job, fair-hiring note, clean paste"
 185,Messaging,"Close/reopen conversations, employer-first replies","/employer/messages, /candidate/messages",Functional,2026-11-06,Seeker message buttons removed
 186,Employer,Not a fit with reason / no-ghosting,"/employer/applicants, /candidate/applications",Functional,2026-11-06,Uses employer_mark_not_fit
+Not a fit row button,Employer,Functional,2026-11-06,Opens reason dialog from applicants list

@@ -7,8 +7,10 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Textarea } from "@/components/ui/textarea";
-import { FAIR_HIRING_NOTE, findFairHiringIssues } from "@/lib/fair-hiring";
+import { findFairHiringIssues } from "@/lib/fair-hiring";
 import { markNotFit, NOT_FIT_NOTE_MAX, NOT_FIT_REASONS, seekerReasonText, type NotFitReason } from "@/lib/feedback";
+
+const NOTE_WORDING = "Some wording may not be fair to include. Please edit the note before sharing it.";
 
 const firstName = (name: string | null | undefined) => name?.trim().split(/\s+/)[0] || "the job seeker";
 
@@ -24,6 +26,12 @@ export function NotFitDialog({ applicationId, candidateName, onClose, onDone }: 
     mutationFn: () => markNotFit(applicationId!, reason as NotFitReason, note, share),
     onSuccess: () => {
       toast.success("Update sent");
+      const id = applicationId;
+      // Show "Not a fit" on the row and panel right away, then refetch the real data.
+      qc.setQueriesData({ queryKey: ["employer", "applicants"] }, (old: unknown) =>
+        Array.isArray(old) ? old.map((a: { application_id?: string }) => (a?.application_id === id ? { ...a, status: "not_a_fit", updated_at: new Date().toISOString() } : a)) : old);
+      void qc.invalidateQueries({ queryKey: ["employer", "applicants"] });
+      void qc.invalidateQueries({ queryKey: ["employer", "dashboard"] });
       void qc.invalidateQueries({ queryKey: ["employer"] });
       void qc.invalidateQueries({ queryKey: ["application-feedback"] });
       void qc.invalidateQueries({ queryKey: ["conversations"] });
@@ -81,7 +89,7 @@ export function NotFitDialog({ applicationId, candidateName, onClose, onDone }: 
             </div>
             {issues.length ? (
               <div role="status" className="rounded-lg border border-warning/40 bg-warning/10 px-3 py-3 text-sm text-ink">
-                <p className="font-medium">{FAIR_HIRING_NOTE}</p>
+                <p className="font-medium">{NOTE_WORDING}</p>
                 <p className="mt-2 flex flex-wrap gap-1.5">{issues.map((p) => <mark key={p} className="rounded bg-warning/30 px-1.5 py-0.5 text-ink">{p}</mark>)}</p>
               </div>
             ) : null}
