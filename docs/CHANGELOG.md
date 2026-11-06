@@ -1,3 +1,9 @@
+## 2026-11-06
+- Post a job: "fill it in myself" and "Copy a previous job" options, no AI call
+- Free keyword category suggestion on the manual path
+- Pasted text keeps only bold, italic, lists and paragraphs
+- Fair-hiring wording note before Preview
+
 # Changelog
 
 ## 2026-11-06
