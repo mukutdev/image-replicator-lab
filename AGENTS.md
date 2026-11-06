@@ -39,3 +39,5 @@
 - Interview setup uses validated prescreen RPCs in src/lib/prescreen.ts, with user/job-scoped private caches and a separate public summary; AI suggestions run only on explicit request to avoid mock data or background AI costs.
 
 - Previously applied closed-job details use a user-keyed, unpersisted candidate read verified against their application and RLS; public job reads stay active-only to avoid leaking private listings.
+
+- Interview presentation shares step/reminder/review helpers and pure countdown/quote rules; media review reads existing RLS-protected answers and creates signed playback links only on click, preserving submission and recording APIs.

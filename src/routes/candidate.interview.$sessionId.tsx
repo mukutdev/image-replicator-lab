@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Briefcase, Check, Mic, Video, Volume2, Clock, Headphones, MessageCircle, Lightbulb, Copy } from "lucide-react";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { toast } from "sonner";
 import { InterviewSteps } from "@/components/candidate/InterviewSteps";
 import { InterviewReview } from "@/components/candidate/InterviewReview";
@@ -84,9 +84,10 @@ function InterviewPage() {
 }
 
 function DoneScreen({ company }: { company: string }) {
+  const reduced = useReducedMotion();
   return (
     <div className="mx-auto max-w-2xl py-10 text-center">
-      <motion.span initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 0.25 }} className="mx-auto flex size-16 items-center justify-center rounded-full bg-match-strong text-match-strong-foreground"><Check className="size-8" aria-hidden /></motion.span>
+      <motion.span initial={reduced ? false : { scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 0.25 }} className="mx-auto flex size-16 items-center justify-center rounded-full bg-match-strong text-match-strong-foreground"><Check className="size-8" aria-hidden /></motion.span>
       <h1 className="mt-4 text-2xl font-bold text-ink">Thanks!</h1>
       <p className="mt-2 text-muted-foreground">{company} will review your answers.</p>
       <div className="mt-6 flex flex-col justify-center gap-2 sm:flex-row"><Button asChild><Link to="/candidate/applications">Back to my applications</Link></Button><Button asChild variant="outline"><Link to="/jobs">Browse jobs</Link></Button></div>
@@ -107,6 +108,7 @@ function WrittenInterview({ sessionId, p, company, title, userId }: { sessionId:
     onRestore: (v) => setTexts(v),
     onReset: () => setTexts({}),
   });
+  const [reviewing, setReviewing] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const timers = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
 
@@ -136,9 +138,9 @@ function WrittenInterview({ sessionId, p, company, title, userId }: { sessionId:
 
   return (
     <div className="mx-auto max-w-2xl space-y-6">
-      <InterviewSteps step={2} />
-      <PageHeader title="A few short questions" description={`${company} · ${title}`} />
-      <div className="space-y-5">
+      <InterviewSteps step={reviewing ? 3 : 2} />
+      <PageHeader title={reviewing ? "Review & submit" : "A few short questions"} description={`${company} · ${title}`} />
+      {reviewing ? <ul className="divide-y divide-border">{p.questions.map(q => <li key={q.id} className="py-4"><p className="flex items-start gap-2 font-semibold text-ink"><Check className="mt-1 size-4 shrink-0 text-emerald" />{q.text}</p><p className="ml-6 mt-2 whitespace-pre-line text-sm text-foreground">{texts[q.id] || "Skipped"}</p></li>)}</ul> : <div className="space-y-5">
         {p.questions.map((q, i) => (
           <div key={q.id} className="rounded-xl border border-border bg-surface p-4">
             <Label htmlFor={`q-${q.id}`} className="text-base font-semibold text-ink">
@@ -156,12 +158,12 @@ function WrittenInterview({ sessionId, p, company, title, userId }: { sessionId:
             <p className="nums mt-1 text-right text-xs text-muted-foreground">{(texts[q.id] ?? "").length}/3000</p>
           </div>
         ))}
-      </div>
+      </div>}
       <p className="text-xs text-muted-foreground" role="status">{draft.status}</p>
       {err ? <p role="alert" className="rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive">{err}</p> : null}
-      <p className="text-center text-xs text-muted-foreground">You can’t change answers after submitting.</p>
-      <Button size="lg" className="h-14 w-full text-base" loading={submit.isPending} loadingText="Sending…" onClick={() => { setErr(null); submit.mutate(); }}>
-        Submit answers
+      {reviewing ? <><Button variant="link" className="w-full" onClick={() => setReviewing(false)}>Back to answers</Button><p className="text-center text-xs text-muted-foreground">You can’t change answers after submitting.</p></> : null}
+      <Button size="lg" className="h-14 w-full text-base" loading={submit.isPending} loadingText="Sending…" onClick={() => { if (!reviewing) { setReviewing(true); return; } setErr(null); submit.mutate(); }}>
+        {reviewing ? "Submit answers" : "Review answers"}
       </Button>
     </div>
   );

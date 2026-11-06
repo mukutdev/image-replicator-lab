@@ -13,10 +13,10 @@ export function InterviewReview({ userId, sessionId, p }: { userId: string; sess
   return <ul className="divide-y divide-border text-left">{p.questions.map(q => {
     const a = p.answers.find(a => a.question_id === q.id);
     const follows = p.answers.filter(f => f.follow_up_of === a?.id);
-    return <li key={q.id} className="space-y-3 py-4"><ReviewAnswer text={q.text} answer={a} path={media.data?.find(m => m.id === a?.id)?.media_path ?? null} userId={userId} kind={p.media === "video" ? "video" : "voice"} />{follows.map(f => <div key={f.id} className="ml-7 border-l-2 border-border pl-3"><p className="mb-1 text-xs font-semibold text-primary">Quick follow-up</p><ReviewAnswer text={f.prompt} answer={f} path={media.data?.find(m => m.id === f.id)?.media_path ?? null} userId={userId} kind={p.media === "video" ? "video" : "voice"} /></div>)}</li>;
+    return <li key={q.id} className="space-y-3 py-4"><ReviewAnswer text={q.text} answer={a} path={media.data?.find(m => m.id === a?.id)?.media_path ?? null} kind={p.media === "video" ? "video" : "voice"} />{follows.map(f => <div key={f.id} className="ml-7 border-l-2 border-border pl-3"><p className="mb-1 text-xs font-semibold text-primary">Quick follow-up</p><ReviewAnswer text={f.prompt} answer={f} path={media.data?.find(m => m.id === f.id)?.media_path ?? null} kind={p.media === "video" ? "video" : "voice"} /></div>)}</li>;
   })}{media.isError ? <li className="py-2 text-xs text-destructive">Recordings couldn't be loaded for playback.</li> : null}</ul>;
 }
-function ReviewAnswer({ text, answer, path, userId, kind }: { text: string; answer: MyPrescreen["answers"][number] | undefined; path: string | null; userId: string; kind: "voice" | "video" }) {
+function ReviewAnswer({ text, answer, path, kind }: { text: string; answer: MyPrescreen["answers"][number] | undefined; path: string | null; kind: "voice" | "video" }) {
   const [url, setUrl] = useState<string | null>(null);
   const [playing, setPlaying] = useState(false);
   const [error, setError] = useState(false);

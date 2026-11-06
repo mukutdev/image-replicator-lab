@@ -2,10 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Mic, Square, RotateCcw, Play } from "lucide-react";
 import { recordingTime, RECORD_COUNTDOWN } from "@/lib/interview-presentation";
 import { cn } from "@/lib/utils";
-import { Progress } from "@/components/ui/progress";
 import { Button } from "@/components/ui/button";
-
-const fmtTime = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 
 function pickMime(kind: "voice" | "video"): string {
   const candidates = kind === "video"
@@ -140,7 +137,7 @@ export function AnswerRecorder({ stream, kind, maxSeconds, retakes, saving, onUs
         {phase === "recording" ? <p className="text-xs text-muted-foreground">Stop</p> : null}
       </div> : null}
       {recordError ? <p role="alert" className="text-sm text-destructive">{recordError}</p> : null}
-      {saving ? <div role="status" className="space-y-2"><Progress className="h-1.5 animate-pulse motion-reduce:animate-none" /><p className="text-center text-xs text-muted-foreground">Uploading your answer…</p></div> : null}
+      {saving ? <div role="status" className="space-y-2"><div role="progressbar" aria-label="Uploading answer" className="h-1.5 overflow-hidden rounded-full bg-primary/15"><div className="h-full w-2/3 animate-pulse rounded-full bg-primary motion-reduce:animate-none" /></div><p className="text-center text-xs text-muted-foreground">Uploading your answer…</p></div> : null}
 
       {phase === "review" ? (
         <div className="flex flex-col gap-2 sm:flex-row">

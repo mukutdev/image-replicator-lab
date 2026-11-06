@@ -1,3 +1,10 @@
+## 2026-11-06 — Interview experience polish
+- Branded preparation tips/tiles and steps; countdown recorder, circular timer and inline upload state.
+- Question/follow-up review, company-named success and prominent unfinished-interview reminders.
+- Ready results sort by Strong ratings; rating bars, playback speeds, quote highlights and Previous/Next details.
+- Copy link phone fallback; automatic email link unavailable without an existing backend action.
+- Desktop/375px and simulated recorder/results checks pass; real signed-in upload/submit unverified.
+
 ## 2026-11-06 — Your jobs redesign
 - Compact job cards with status actions and applicant/waiting/interview stats.
 - Search and sorting with URL tabs/pages; 20-row employer_jobs_page RPC and dashboard tab counts.
