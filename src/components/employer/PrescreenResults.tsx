@@ -13,7 +13,6 @@ import { TableSkeleton } from "@/components/motion/Skeletons";
 import { cn } from "@/lib/utils";
 import { startConversation } from "@/lib/messaging";
 import {
-  applicantInterviewText,
   getInterviewMediaUrl,
   prescreenResultsQuery,
   resultStatusChip,
@@ -257,5 +256,3 @@ export function PrescreenResults({ jobId, userId, openSessionId }: { jobId: stri
     </div>
   );
 }
-
-export { applicantInterviewText };

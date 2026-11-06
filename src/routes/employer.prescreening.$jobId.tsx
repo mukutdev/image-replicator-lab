@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { PrescreenSetup } from "@/components/employer/PrescreenSetup";
+import { PrescreenResults } from "@/components/employer/PrescreenResults";
 import { PageHeader } from "@/components/jobsanytime";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
