@@ -24,6 +24,7 @@ import { TimeAgo } from "@/components/ui/time-ago";
 import { cn } from "@/lib/utils";
 import { useCallback, useState } from "react";
 import { applicantCounts } from "@/lib/audit-behavior";
+import { isWaiting, WAITING_DAYS } from "@/lib/feedback";
 
 interface ApplicantsSearch {
   status?: string | undefined;
@@ -31,6 +32,7 @@ interface ApplicantsSearch {
   q?: string | undefined;
   app?: string | undefined;
   view?: string | undefined;
+  waiting?: boolean | undefined;
 }
 
 export const Route = createFileRoute("/employer/applicants")({
@@ -41,6 +43,7 @@ export const Route = createFileRoute("/employer/applicants")({
     ...(typeof s["q"] === "string" ? { q: s["q"] } : {}),
     ...(typeof s["app"] === "string" ? { app: s["app"] } : {}),
     ...(typeof s["view"] === "string" ? { view: s["view"] } : {}),
+    ...(s["waiting"] === true || s["waiting"] === "1" || s["waiting"] === 1 ? { waiting: true } : {}),
   }),
   component: EmployerApplicants,
 });
@@ -70,6 +73,7 @@ function EmployerApplicants() {
   const filtered = all.filter((a) => {
     if (tab !== "all" && a.status !== tab) return false;
     if (search.job && a.job_id !== search.job) return false;
+    if (search.waiting && !isWaiting(a)) return false;
     if (needle && !`${a.candidate_name} ${a.candidate_email ?? ""}`.toLowerCase().includes(needle)) return false;
     return true;
   });
@@ -136,6 +140,19 @@ function EmployerApplicants() {
             {q.data ? <span className="nums rounded-full bg-background px-1.5 text-xs">{countFor(s)}</span> : <span className="h-3 w-5 animate-pulse rounded bg-muted" />}
           </Button>
         ))}
+        <Button
+          variant="ghost"
+          type="button"
+          aria-pressed={!!search.waiting}
+          onClick={() => setSearch({ waiting: search.waiting ? undefined : true, app: undefined })}
+          className={cn(
+            "pill inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm font-medium",
+            search.waiting ? "border-warning bg-warning/10 text-ink" : "border-border bg-surface text-muted-foreground hover:text-ink",
+          )}
+        >
+          Waiting for an answer
+          {q.data ? <span className="nums rounded-full bg-background px-1.5 text-xs">{all.filter((a) => (!search.job || a.job_id === search.job) && isWaiting(a)).length}</span> : null}
+        </Button>
       </div>
 
       {/* Filters */}
@@ -193,6 +210,7 @@ function EmployerApplicants() {
                   </span>
                   <TimeAgo iso={a.applied_at} className="nums hidden whitespace-nowrap text-xs text-muted-foreground sm:block" />
                   <span className="flex items-center gap-2">
+                    {isWaiting(a) ? <span className="whitespace-nowrap rounded-full bg-warning/15 px-2.5 py-0.5 text-xs font-semibold text-ink">Waiting {WAITING_DAYS}+ days</span> : null}
                     <span className={cn("whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold", APPLICATION_STATUS_CLASS[a.status])}>{APPLICATION_STATUS_LABEL[a.status]}</span>
                     {viewed.has(a.application_id) ? <span className="flex items-center gap-1 text-xs text-muted-foreground"><span className="size-1.5 rounded-full bg-primary" />Viewed</span> : <span className="hidden text-sm font-medium text-primary sm:inline">View</span>}
                   </span>

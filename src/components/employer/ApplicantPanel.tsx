@@ -18,9 +18,11 @@ import type { ApplicationStatus } from "@/lib/db/types";
 import { APPLICATION_STATUS_CLASS, APPLICATION_STATUS_LABEL, APPLICATION_STATUSES } from "@/lib/employer-jobs";
 import { TimeAgo } from "@/components/ui/time-ago";
 import { cn } from "@/lib/utils";
+import { NotFitDialog } from "@/components/employer/NotFitDialog";
+import { feedbackQuery, reasonLabel } from "@/lib/feedback";
 
 /** Statuses that email the candidate, so they need a confirm step. */
-const NOTIFIES: Set<ApplicationStatus> = new Set(["interview", "hired", "not_a_fit"]);
+const NOTIFIES: Set<ApplicationStatus> = new Set(["interview", "hired"]);
 
 interface Props {
   /** The visible (filtered) list, in display order — Prev/Next move through it. */
@@ -37,6 +39,9 @@ export function ApplicantPanel({ applicants, currentId, onSelect, onClose, onVie
   const index = currentId ? applicants.findIndex((a) => a.application_id === currentId) : -1;
   const current = applicants[index] ?? null;
   const [confirm, setConfirm] = useState<ApplicationStatus | null>(null);
+  const [notFitId, setNotFitId] = useState<string | null>(null);
+  const fbQ = useQuery(feedbackQuery("employer", current ? [current.application_id] : []));
+  const feedback = current ? fbQ.data?.find((f) => f.application_id === current.application_id) : undefined;
 
   const m = useMutation({
     mutationFn: ({ id, status }: { id: string; status: ApplicationStatus }) => setApplicationStatus(id, status),
@@ -75,7 +80,8 @@ export function ApplicantPanel({ applicants, currentId, onSelect, onClose, onVie
 
   const pick = (s: ApplicationStatus) => {
     if (!current || s === current.status || m.isPending) return;
-    if (NOTIFIES.has(s)) setConfirm(s);
+    if (s === "not_a_fit") setNotFitId(current.application_id);
+    else if (NOTIFIES.has(s)) setConfirm(s);
     else m.mutate({ id: current.application_id, status: s });
   };
 
@@ -188,6 +194,13 @@ export function ApplicantPanel({ applicants, currentId, onSelect, onClose, onVie
                         </Button>
                       ))}
                     </div>
+                    {feedback ? (
+                      <div className="mt-3 rounded-lg bg-background p-3 text-sm">
+                        <p className="font-medium text-ink">Not a fit: {reasonLabel(feedback.reason)}</p>
+                        {feedback.note ? <p className="mt-1 whitespace-pre-line text-foreground">{feedback.note}</p> : null}
+                        <p className="mt-1 text-xs text-muted-foreground">{feedback.shared ? "Shared with job seeker" : "Private"}</p>
+                      </div>
+                    ) : null}
                   </div>
                 </div>
 
@@ -204,6 +217,8 @@ export function ApplicantPanel({ applicants, currentId, onSelect, onClose, onVie
           ) : null}
         </SheetContent>
       </Sheet>
+
+      <NotFitDialog applicationId={notFitId} candidateName={current?.candidate_name} onClose={() => setNotFitId(null)} />
 
       <AlertDialog open={!!confirm} onOpenChange={(v) => !v && setConfirm(null)}>
         <AlertDialogContent>

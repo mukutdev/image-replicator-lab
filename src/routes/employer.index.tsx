@@ -10,6 +10,9 @@ import { employerDashboardQuery } from "@/lib/db/dashboards";
 import { jobMatchesQuery } from "@/lib/matching";
 import { APPLICATION_STATUS_LABEL } from "@/lib/employer-jobs";
 import { pageHead } from "@/lib/seo";
+import { useQuery } from "@tanstack/react-query";
+import { listEmployerApplicants } from "@/lib/db/applications";
+import { isWaiting } from "@/lib/feedback";
 export const Route = createFileRoute("/employer/")({
   head: () => pageHead("Employer dashboard", "Your jobs and real applicant activity at a glance."),
   loader: ({ context }) => context.queryClient.ensureQueryData(employerDashboardQuery(context.session.userId)),
@@ -22,10 +25,17 @@ function EmployerDashboard() {
   const liveJobs = d.jobs.filter((j) => j.status === "active");
   const matchCounts = useQueries({ queries: liveJobs.map((j) => jobMatchesQuery(session.userId, j.id)) });
   const matchesLoading = matchCounts.some((q) => q.isLoading);
+  const applicantsQ = useQuery({ queryKey: ["employer", "applicants", session.userId, "all"], queryFn: () => listEmployerApplicants() });
+  const waitingCount = (applicantsQ.data ?? []).filter((a) => isWaiting(a)).length;
   const suggestedTotal = new Set(matchCounts.flatMap((q) => (q.data ?? []).map((c) => c.candidate_id))).size;
   return <div className="mx-auto max-w-6xl space-y-8"><PageHeader title={d.name?.trim() ? `Welcome back, ${d.name.trim()}` : "Welcome back"} description="Hiring overview" />
     <GetStartedChecklist userId={session.userId} role="employer" items={employerChecklist({ ...d, companies: d.companies.map(c => c.id === company.id ? { ...c, logo_url: company.logo_url, about: company.about } : c) }, checkedMatches)} />
     <section className="grid grid-cols-2 gap-3 lg:grid-cols-5"><StatTile label="Live jobs" value={d.counts.live} icon={Briefcase} /><StatTile label="In review" value={d.counts.in_review} icon={Clock} /><StatTile label="Applications" value={d.counts.applicants} icon={FileText} /><StatTile label="New applicants" value={d.counts.applicants_new} icon={Users} /><StatTile label="Interviews" value={d.counts.interviews} icon={CalendarCheck} /></section>
+    {waitingCount ? (
+      <Link to="/employer/applicants" search={{ waiting: true }} className="flex items-center gap-2 rounded-xl border border-warning/40 bg-warning/10 px-4 py-3 text-sm font-medium text-ink hover:bg-warning/15">
+        <Clock className="size-4" aria-hidden /><span className="nums">{waitingCount === 1 ? "1 applicant waiting for your answer" : `${waitingCount} applicants waiting for your answer`}</span>
+      </Link>
+    ) : null}
     {liveJobs.length ? (
       <section className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border bg-surface p-5">
         <div>

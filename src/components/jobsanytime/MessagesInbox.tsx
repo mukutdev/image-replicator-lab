@@ -33,6 +33,7 @@ import {
   type Conversation,
 } from "@/lib/messaging";
 import { cn } from "@/lib/utils";
+import { NotFitDialog } from "@/components/employer/NotFitDialog";
 
 export type InboxSide = "employer" | "candidate";
 
@@ -140,6 +141,7 @@ function Thread({ conv, side, userId, onBack }: { conv: Conversation; side: Inbo
   const qc = useQueryClient();
   const msgsQ = useQuery(messagesQuery(conv.id));
   const [text, setText] = useState("");
+  const [notFitOpen, setNotFitOpen] = useState(false);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const messages = msgsQ.data ?? [];
@@ -257,7 +259,7 @@ function Thread({ conv, side, userId, onBack }: { conv: Conversation; side: Inbo
           </p>
         </div>
         {side === "employer" && conv.application_id ? (
-          <Select value={appStatus ?? "applied"} onValueChange={(v) => status.mutate(v as ApplicationStatus)} disabled={status.isPending}>
+          <Select value={appStatus ?? "applied"} onValueChange={(v) => { if (v === "not_a_fit") setNotFitOpen(true); else status.mutate(v as ApplicationStatus); }} disabled={status.isPending}>
             <SelectTrigger className="h-9 w-36 shrink-0" aria-label="Application status">
               <SelectValue placeholder="Status" />
             </SelectTrigger>
@@ -293,6 +295,7 @@ function Thread({ conv, side, userId, onBack }: { conv: Conversation; side: Inbo
           </DropdownMenu>
         ) : null}
       </header>
+      <NotFitDialog applicationId={notFitOpen ? conv.application_id ?? null : null} candidateName={conv.other_name} onClose={() => setNotFitOpen(false)} />
 
       <div ref={scrollRef} className="flex-1 space-y-3 overflow-y-auto bg-background p-4">
         {msgsQ.isLoading ? (

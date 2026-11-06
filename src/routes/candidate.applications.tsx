@@ -24,7 +24,7 @@ export const CANDIDATE_STATUS: Record<ApplicationStatus, { label: string; classN
   reviewed: { label: APPLICATION_STATUS_LABEL.reviewed, className: "bg-muted text-ink" },
   interview: { label: APPLICATION_STATUS_LABEL.interview, className: "bg-match-strong text-match-strong-foreground" },
   hired: { label: APPLICATION_STATUS_LABEL.hired, className: "bg-match-strong text-match-strong-foreground" },
-  not_a_fit: { label: APPLICATION_STATUS_LABEL.not_a_fit, className: "bg-destructive/10 text-destructive" },
+  not_a_fit: { label: "Not selected", className: "bg-destructive/10 text-destructive" },
 };
 
 const fmt = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
