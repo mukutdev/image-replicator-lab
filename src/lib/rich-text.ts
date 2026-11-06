@@ -46,6 +46,18 @@ export function sanitizeDescription(html: string): string {
   return regexSanitize(html);
 }
 
+/** Pasted HTML (Word, Google Docs, websites) → only p, strong, em, ul, ol, li, br. */
+export function sanitizePastedHtml(html: string): string {
+  const cleaned = html
+    .replace(/<!--[\s\S]*?-->/g, "")
+    .replace(/<(style|script|head|title|xml|meta)\b[\s\S]*?<\/\1>/gi, "")
+    .replace(/<img\b[^>]*>/gi, "")
+    .replace(/<(h[1-6]|div|blockquote|tr|section|article|header|footer)\b[^>]*>/gi, "<p>")
+    .replace(/<\/(h[1-6]|div|blockquote|tr|section|article|header|footer)>/gi, "</p>")
+    .replace(/<\/t[dh]>/gi, " ");
+  return sanitizeDescription(cleaned).replace(/<p>\s*<\/p>/g, "");
+}
+
 /** Display HTML for any stored description (plain text converted first). */
 export const descriptionHtml = (s: string) => sanitizeDescription(toEditorHtml(s ?? ""));
 

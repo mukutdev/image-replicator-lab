@@ -143,6 +143,11 @@ export const jobSchema = jobBase.refine((v) => v.salary_min == null || v.salary_
     path: ["salary_max"],
   });
 
+/** The company's own past jobs (title + date) for "Copy a previous job". */
+export async function listCompanyJobTitles(companyId: string, limit = 50) {
+  return unwrap(await supabase.from("jobs").select("id, title, created_at").eq("company_id", companyId).eq("is_demo", false).order("created_at", { ascending: false }).limit(limit)) ?? [];
+}
+
 /** Full job (any status the caller may see) for editing. */
 export async function getJobById(id: string) {
   return unwrap(await supabase.from("jobs").select(`${DETAIL_COLS}, rejection_reason, paid_at`).eq("id", id).maybeSingle());

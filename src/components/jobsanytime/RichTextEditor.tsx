@@ -4,7 +4,7 @@ import StarterKit from "@tiptap/starter-kit";
 import { AlignLeft, Bold, Check, Italic, List, ListOrdered, Loader2, Minimize2, Sparkles, Wand2 } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
-import { sanitizeDescription, toEditorHtml } from "@/lib/rich-text";
+import { sanitizeDescription, sanitizePastedHtml, toEditorHtml } from "@/lib/rich-text";
 import { AiProgress, AI_REWRITE_STEPS } from "@/components/jobsanytime/AiProgress";
 import { AiWriterMessage, rewriteDescription, type RewriteMode } from "@/lib/ai-job-writer";
 
@@ -36,7 +36,7 @@ export function RichTextEditor({ value, onChange, id, ai = true, invalid, onAiCo
     content: toEditorHtml(value),
     editorProps: {
       attributes: { class: "ProseMirror px-3 py-2.5 text-sm", ...(id ? { id } : {}), "aria-label": "Job description" },
-      transformPastedHTML: (html) => sanitizeDescription(html.replace(/<(h[1-6]|div|blockquote)\b[^>]*>/gi, "<p>").replace(/<\/(h[1-6]|div|blockquote)>/gi, "</p>")),
+      transformPastedHTML: (html) => sanitizePastedHtml(html),
       handleKeyDown: (_view, event) => {
         if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "z" && !event.shiftKey && !editor?.can().undo() && hasRecoveredUndo) {
           event.preventDefault(); restoreUndo(); return true;
