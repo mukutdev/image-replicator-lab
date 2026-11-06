@@ -124,7 +124,7 @@ function EditJobForm({ job, onClose }: { job: { id: string; title: string }; onC
           if (f) autosave.saveNow(f);
           onClose();
           void navigate({ to: "/employer/prescreening/$jobId", params: { jobId: job.id } });
-        }}>Set up interview questions</Button>
+        }}>Set up candidate screening</Button>
         {!f ? (
           q.isError ? <p role="alert" className="text-sm text-destructive">{friendlyError(q.error)}</p> : <div className="space-y-3">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-10 w-full" />)}</div>
         ) : (

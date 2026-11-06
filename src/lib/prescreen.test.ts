@@ -46,7 +46,7 @@ describe("interview setup", () => {
     expect(publicPrescreenText(await getPublicPrescreen("job-1"))).toBeNull();
   });
   it("uses real completed counts and preserves full-spot apply availability", () => {
-    expect(prescreenBadge({ mode: "ai", completed: 3 })).toContain("3 done");
+    expect(prescreenBadge({ mode: "ai", completed: 3 })).toBe("Screening · 3 done");
     expect(publicPrescreenText({ mode: "ai", full: true, questions: 5 })).toContain("you can still apply");
   });
 });

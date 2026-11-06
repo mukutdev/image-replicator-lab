@@ -61,7 +61,7 @@ export function publicPrescreenQuery(jobId: string) {
   return queryOptions({ queryKey: ["public-prescreen", jobId], queryFn: () => getPublicPrescreen(jobId) });
 }
 export function prescreenBadge(p: Pick<JobPrescreen, "mode" | "completed">) {
-  return p.mode === "written" ? "Written questions" : p.mode === "ai" ? `AI interview · ${p.completed} done` : null;
+  return p.mode === "off" ? null : `Screening · ${p.completed} done`;
 }
 export function publicPrescreenText(p: PublicPrescreen) {
   if (p.mode === "off") return null;
