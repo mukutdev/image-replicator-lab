@@ -35,6 +35,18 @@ function Pill({ s }: { s: ApplicationStatus }) {
   return <span className={cn("inline-flex whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold", CANDIDATE_STATUS[s].className)}>{CANDIDATE_STATUS[s].label}</span>;
 }
 
+/** Link to the candidate's interview for this application: Start / Continue / Done. */
+function InterviewLink({ s }: { s: { id: string; status: string } | undefined }) {
+  if (!s) return null;
+  const label = interviewLinkLabel(s.status);
+  if (label === "Done") return <p className="mt-1.5 text-xs font-medium text-muted-foreground">Interview: Done</p>;
+  return (
+    <Button asChild variant="outline" size="sm" className="mt-2">
+      <Link to="/candidate/interview/$sessionId" params={{ sessionId: s.id }}>Interview: {label}</Link>
+    </Button>
+  );
+}
+
 /** Shared "Not selected" feedback: reason sentence + note as plain text (never HTML). */
 function SeekerFeedback({ f }: { f: ApplicationFeedback | undefined }) {
   if (!f) return null;
@@ -96,7 +108,7 @@ function ApplicationsPage() {
                       <span className="flex items-center gap-2"><DbCompanyLogo name={a.job?.company?.name ?? "?"} url={a.job?.company?.logo_url} />{a.job?.company?.name}</span>
                     </td>
                     <td className="nums px-5 py-4 text-muted-foreground">{fmt(a.created_at)}</td>
-                    <td className="px-5 py-4"><Pill s={a.status} /><SeekerFeedback f={fbFor(a.id)} /></td>
+                    <td className="px-5 py-4"><Pill s={a.status} /><InterviewLink s={ivFor(a.id)} /><SeekerFeedback f={fbFor(a.id)} /></td>
                   </tr>
                 ))}
               </tbody>
@@ -113,6 +125,7 @@ function ApplicationsPage() {
                   </div>
                   <Pill s={a.status} />
                 </div>
+                <InterviewLink s={ivFor(a.id)} />
                 <SeekerFeedback f={fbFor(a.id)} />
               </li>
             ))}
