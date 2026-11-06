@@ -20,6 +20,7 @@ import { TimeAgo } from "@/components/ui/time-ago";
 import { cn } from "@/lib/utils";
 import { NotFitDialog } from "@/components/employer/NotFitDialog";
 import { feedbackQuery, reasonLabel } from "@/lib/feedback";
+import { applicantInterviewText, getApplicantInterview } from "@/lib/prescreen";
 
 /** Statuses that email the candidate, so they need a confirm step. */
 const NOTIFIES: Set<ApplicationStatus> = new Set(["interview", "hired"]);
@@ -42,6 +43,12 @@ export function ApplicantPanel({ applicants, currentId, onSelect, onClose, onVie
   const [notFitId, setNotFitId] = useState<string | null>(null);
   const fbQ = useQuery(feedbackQuery("employer", current ? [current.application_id] : []));
   const feedback = current ? fbQ.data?.find((f) => f.application_id === current.application_id) : undefined;
+  const ivQ = useQuery({
+    queryKey: ["employer", "applicant-interview", current?.application_id],
+    queryFn: () => getApplicantInterview(current!.application_id),
+    enabled: !!current,
+  });
+  const interview = ivQ.data ?? null;
 
   const m = useMutation({
     mutationFn: ({ id, status }: { id: string; status: ApplicationStatus }) => setApplicationStatus(id, status),
@@ -169,6 +176,19 @@ export function ApplicantPanel({ applicants, currentId, onSelect, onClose, onVie
                     <div className="rounded-lg bg-background p-3 text-sm">
                       <p className="font-medium text-ink">Note from the job seeker</p>
                       <p className="mt-1 whitespace-pre-line text-foreground">{current.note}</p>
+                    </div>
+                  ) : null}
+                  {interview ? (
+                    <div className="rounded-lg bg-background p-3 text-sm">
+                      <p className="font-medium text-ink">Interview</p>
+                      {(() => {
+                        const t = applicantInterviewText(interview.status);
+                        return t.ready ? (
+                          <Link to="/employer/prescreening/$jobId" params={{ jobId: current.job_id }} search={{ tab: "results", session: interview.id }} className="mt-0.5 inline-block font-medium text-primary hover:underline">{t.text}</Link>
+                        ) : (
+                          <p className="mt-0.5 text-muted-foreground">{t.text}</p>
+                        );
+                      })()}
                     </div>
                   ) : null}
 
