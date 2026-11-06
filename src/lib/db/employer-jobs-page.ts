@@ -36,8 +36,26 @@ export async function getEmployerJobsPage(params: ReturnType<typeof jobPageParam
 export const employerJobsPageQuery = (userId: string, params: ReturnType<typeof jobPageParams>) => queryOptions({
   queryKey: ["employer", "jobs", "page", userId, params], queryFn: () => getEmployerJobsPage(params),
 });
-export function jobExpiry(job: Pick<EmployerJobRow, "expired" | "status" | "expires_at">, now = Date.now()) {
-  if (job.expired || job.status === "expired") return { text: "Expired", urgent: true };
+/** When each of the employer's own jobs was last changed — used to show "Closed on …" for closed jobs. */
+export async function getJobClosedDates(ids: string[]) {
+  if (!ids.length) return {} as Record<string, string>;
+  const rows = unwrap(await supabase.from("jobs").select("id, updated_at").in("id", ids)) as Array<{ id: string; updated_at: string }>;
+  return Object.fromEntries(rows.map(r => [r.id, r.updated_at])) as Record<string, string>;
+}
+export const jobClosedDatesQuery = (userId: string, ids: string[]) => queryOptions({
+  queryKey: ["employer", "jobs", "closed-dates", userId, ids], queryFn: () => getJobClosedDates(ids), enabled: ids.length > 0,
+});
+function closedOn(date: string | null | undefined, now: number) {
+  if (!date) return "";
+  const date_ = new Date(date);
+  if (Number.isNaN(date_.getTime())) return "";
+  const format: Intl.DateTimeFormatOptions = { month: "short", day: "numeric" };
+  if (date_.getFullYear() !== new Date(now).getFullYear()) format.year = "numeric";
+  return `Closed on ${date_.toLocaleDateString("en-US", format)}`;
+}
+export function jobExpiry(job: Pick<EmployerJobRow, "expired" | "status" | "expires_at"> & { closed_at?: string | null }, now = Date.now()) {
+  if (job.expired || job.status === "expired") return { text: closedOn(job.expires_at ?? job.closed_at, now), urgent: false };
+  if (job.status === "closed") return { text: closedOn(job.closed_at ?? job.expires_at, now), urgent: false };
   if (!job.expires_at) return { text: "", urgent: false };
   const date = new Date(job.expires_at);
   const days = Math.ceil((date.getTime() - now) / 86_400_000);
