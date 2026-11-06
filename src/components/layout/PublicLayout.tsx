@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { BrandLogo } from "@/components/layout/BrandLogo";
 import { homeFor, useSessionInfo } from "@/lib/auth";
 import { alertDestination } from "@/lib/audit-behavior";
+import { WhatsAppChatButton } from "@/components/jobsanytime/WhatsAppChatButton";
 
 const navLinks = [
   { to: "/jobs", label: "Find Jobs" },
@@ -192,6 +193,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
       <Navbar />
       <main className="flex-1"><PageTransition>{children}</PageTransition></main>
       <Footer />
+      <WhatsAppChatButton />
     </div>
   );
 }
