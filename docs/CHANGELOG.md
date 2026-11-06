@@ -448,3 +448,11 @@
 - 80 JobsAnytime locations, grouped by state, with automatic matching of job addresses.
 - Shared design system (Figtree, blue palette), reusable cards and layouts, typed mock data.
 - Everything runs on sample data only; changes reset when the page reloads.
+
+## 2026-11-06
+- Job posts: experience level, require-resume switch and optional applications email (also in Edit job)
+- Public job cards and job page show an experience chip; Jobs filters gained Experience level
+- Apply: jobs that require a resume show an Upload resume link instead of Apply
+- Candidate cards: green Active badge and education; new candidate detail with Previous/Next and a Find more card
+- Signup: Just exploring option goes straight to browsing jobs
+- WhatsApp chat button on public pages, hidden until a number is configured

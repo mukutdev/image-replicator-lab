@@ -186,3 +186,9 @@ Security headers,src/server.ts,Built,2026-11-06,Only on jobsanytime domains
 185,Messaging,"Close/reopen conversations, employer-first replies","/employer/messages, /candidate/messages",Functional,2026-11-06,Seeker message buttons removed
 186,Employer,Not a fit with reason / no-ghosting,"/employer/applicants, /candidate/applications",Functional,2026-11-06,Uses employer_mark_not_fit
 Not a fit row button,Employer,Functional,2026-11-06,Opens reason dialog from applicants list
+187,Employer,"Job options: experience level, require resume, applications email","/employer/jobs/new, Edit job",Functional,2026-11-06,"Saved on the job; email via set_job_applications_email"
+188,Public,Experience level chip and filter,"/jobs, /jobs/$slug",Functional,2026-11-06,Chip hidden for Any level
+189,Employer,Candidate extras and detail sheet,"/employer/applicants, /employer/candidates, Suggested candidates",Functional,2026-11-06,"Active badge, education, Prev/Next, Find more card"
+190,Auth,Just exploring signup option,/signup,Functional,2026-11-06,Seeker account straight to /jobs
+191,Public,WhatsApp chat button,src/config/contact.ts,Functional,2026-11-06,Hidden until WHATSAPP_NUMBER is set
+3,Apply,Resume-required gate,/jobs/$slug,Functional,2026-11-06,Upload resume link replaces Apply
