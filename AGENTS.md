@@ -29,7 +29,7 @@
 - A root AuthProvider owns the browser session subscription; identity helpers share one getSession initialization, while user-keyed database roles/profile remain unpersisted and RLS authoritative.
 - Root Fast Refresh remounts the tree after auth hook changes to avoid retaining obsolete hook sequences; route hooks live in named React components.
 - Query placeholders are opt-in and list-scope checked; unknown/placeholder totals render skeletons, not previous-query numbers.
-- Dashboard summaries drive recommendation cards and employer badges; Your Jobs retains one paginated detail read because the dashboard payload lacks editable fields and caps job summaries.
+- Dashboard summaries drive recommendation cards and employer badges; Your Jobs uses the validated employer_jobs_page RPC with URL-scoped filters and 20-row pagination; full job details load only when an action needs them to avoid capped summaries and per-row requests.
 - Email-code login/signup share verification and input components; signup assigns a requested role only after a database role read and awaits assignment before navigating, so returning users retain their actual role.
 - Account settings reuse one optional-password form for all roles; existing-password changes collect current_password while email reauthentication supplies nonce, keeping recovery pages separate.
 - Employer matching/search/invites live in src/lib/matching.ts over the matching RPCs; cards share MatchCandidateCard and invites share InviteDialog; server error messages are shown as-is and candidate display_name is never enriched client-side.
@@ -37,3 +37,5 @@
 - Dashboard checklists derive completion from existing RPC payloads; only user-scoped dismissal and suggested-list visits are stored locally, never account data or query caches.
 - Shared displayName rejects email fallbacks; Help and account settings share the public support contact configuration.
 - Interview setup uses validated prescreen RPCs in src/lib/prescreen.ts, with user/job-scoped private caches and a separate public summary; AI suggestions run only on explicit request to avoid mock data or background AI costs.
+
+- Previously applied closed-job details use a user-keyed, unpersisted candidate read verified against their application and RLS; public job reads stay active-only to avoid leaking private listings.

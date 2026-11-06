@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { createFileRoute, Link, useNavigate, useRouter, type SearchSchemaInput } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate, useRouter } from "@tanstack/react-router";
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { CreditCard, MoreHorizontal, Pause, Pencil, Play, Plus, Search, Send, Sparkles, Star, Trash2, XCircle } from "lucide-react";
 import { toast } from "sonner";
@@ -28,7 +28,7 @@ import { employerJobsPageQuery, jobExpiry, jobPageNumbers, jobPageParams, MANAGE
 
 export const Route = createFileRoute("/employer/jobs/")({
   head: () => pageHead("Your jobs", "Manage your job posts and applicants."),
-  validateSearch: (s: Record<string, unknown> & SearchSchemaInput) => ({ ...jobPageParams(s),
+  validateSearch: (s: Record<string, unknown>): { tab?: ManageTab; page?: number; q?: string; sort?: ManageSort; highlight?: string; payment?: string; session_id?: string; job?: string } => ({ ...jobPageParams({ tab: s["tab"], page: s["page"], q: s["q"], sort: s["sort"], highlight: s["highlight"] }),
     ...(typeof s["highlight"] === "string" ? { highlight: s["highlight"] } : {}),
     ...(typeof s["payment"] === "string" ? { payment: s["payment"] } : {}),
     ...(typeof s["session_id"] === "string" ? { session_id: s["session_id"] } : {}),
@@ -173,7 +173,7 @@ function StatusPill({ job, className }: { job: Job; className?: string }) {
   return <span className={cn("inline-flex shrink-0 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold", job.status === "active" && !job.expired ? "bg-match-strong text-match-strong-foreground" : job.status === "rejected" ? "bg-destructive/10 text-destructive" : job.status === "pending_approval" ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground", className)}>{job.expired ? "Closed" : STATUS[job.status]}</span>;
 }
 
-function JobsError({ error }: { error: Error }) {
+function JobsError({ error }: { error: unknown }) {
   const router = useRouter();
   return <div role="alert" className="space-y-3 text-sm text-destructive"><p>{friendlyError(error)}</p><Button variant="outline" onClick={() => void router.invalidate()}>Try again</Button></div>;
 }

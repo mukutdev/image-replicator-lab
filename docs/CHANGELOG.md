@@ -1,3 +1,10 @@
+## 2026-11-06 — Your jobs redesign
+- Compact job cards with status actions and applicant/waiting/interview stats.
+- Search and sorting with URL tabs/pages; 20-row employer_jobs_page RPC and dashboard tab counts.
+- Progress only on drafts/review/needs changes; single expiry line; mobile stacked cards.
+- Applications show Job closed with readable applied-job links; public reads remain active-only.
+- Targeted pagination, expiry and applied-job tests pass; real signed-in readback unverified.
+
 ## 2026-11-06 — Interview results, compare and tips (part C)
 - Results tab on /employer/prescreening/$jobId: status-ordered cards, mini scorecards, 15s refresh while reviewing.
 - Detail sheet: summary, scorecard table, answers with signed-URL players, transcripts, follow-ups, Open applicant / Message / Not a fit.
