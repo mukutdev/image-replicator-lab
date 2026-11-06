@@ -80,7 +80,7 @@ export function DashboardLayout({
         <Link to="/" className="px-2" aria-label="JobsAnytime home">
           <BrandLogo variant="dark" className="h-8" />
         </Link>
-        <p className="mt-1 px-2 text-xs uppercase tracking-wide text-sidebar-foreground/60">
+        <p className="mt-1 px-2 text-xs uppercase tracking-wide text-sidebar-foreground/80">
           {title}
         </p>
         {primaryAction ? (
@@ -95,12 +95,12 @@ export function DashboardLayout({
         <nav className="mt-8 flex flex-1 flex-col gap-1">
           {navItems.map((item, index) => (
             <Fragment key={item.to}>
-            {item.section && item.section !== navItems[index - 1]?.section ? <p className="mt-4 px-3 pb-1 text-xs font-semibold uppercase text-sidebar-foreground/60">{item.section}</p> : null}
+            {item.section && item.section !== navItems[index - 1]?.section ? <p className="mt-4 px-3 pb-1 text-xs font-semibold uppercase text-sidebar-foreground/80">{item.section}</p> : null}
             <Hint text={item.tooltip} side="right">
             <Link
               key={item.to}
               to={item.to}
-              className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors hover:bg-sidebar-foreground/10 ${item.soon ? "text-sidebar-foreground/45" : "text-sidebar-foreground/75 hover:text-sidebar-foreground"}`}
+              className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors hover:bg-sidebar-foreground/10 ${item.soon ? "text-sidebar-foreground/65" : "text-sidebar-foreground/75 hover:text-sidebar-foreground"}`}
               activeProps={{
                 className: "bg-sidebar-foreground/10 text-sidebar-foreground font-semibold",
               }}
