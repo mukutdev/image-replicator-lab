@@ -191,4 +191,4 @@ Not a fit row button,Employer,Functional,2026-11-06,Opens reason dialog from app
 189,Employer,Candidate extras and detail sheet,"/employer/applicants, /employer/candidates, Suggested candidates",Functional,2026-11-06,"Active badge, education, Prev/Next, Find more card"
 190,Auth,Just exploring signup option,/signup,Functional,2026-11-06,Seeker account straight to /jobs
 191,Public,WhatsApp chat button,src/config/contact.ts,Functional,2026-11-06,Hidden until WHATSAPP_NUMBER is set
-3,Apply,Resume-required gate,/jobs/$slug,Functional,2026-11-06,Upload resume link replaces Apply
+192,Apply,Resume-required gate,/jobs/$slug,Functional,2026-11-06,Upload resume link replaces Apply
