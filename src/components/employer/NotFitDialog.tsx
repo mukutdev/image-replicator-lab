@@ -29,7 +29,7 @@ export function NotFitDialog({ applicationId, candidateName, onClose, onDone }: 
       const id = applicationId;
       // Show "Not a fit" on the row and panel right away, then refetch the real data.
       qc.setQueriesData({ queryKey: ["employer", "applicants"] }, (old: unknown) =>
-        Array.isArray(old) ? old.map((a: { application_id?: string }) => (a?.application_id === id ? { ...a, status: "not_a_fit", status_changed_at: new Date().toISOString() } : a)) : old);
+        Array.isArray(old) ? old.map((a: { application_id?: string }) => (a?.application_id === id ? { ...a, status: "not_a_fit", updated_at: new Date().toISOString() } : a)) : old);
       void qc.invalidateQueries({ queryKey: ["employer", "applicants"] });
       void qc.invalidateQueries({ queryKey: ["employer", "dashboard"] });
       void qc.invalidateQueries({ queryKey: ["employer"] });

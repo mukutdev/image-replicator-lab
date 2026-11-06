@@ -1,4 +1,9 @@
 ## 2026-11-06
+- Not a fit: applicant refreshes right after Send update.
+- Not a fit dialog: own wording note.
+- Applicants list: Not a fit button per row.
+
+## 2026-11-06
 - "Not a fit" now opens a reason dialog (optional shared note, wording check)
 - Applicant detail shows the saved reason and whether it was shared
 - "Waiting 7+ days" badge, filter and dashboard count

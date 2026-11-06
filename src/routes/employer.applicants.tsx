@@ -25,6 +25,7 @@ import { cn } from "@/lib/utils";
 import { useCallback, useState } from "react";
 import { applicantCounts } from "@/lib/audit-behavior";
 import { isWaiting, WAITING_DAYS } from "@/lib/feedback";
+import { NotFitDialog } from "@/components/employer/NotFitDialog";
 
 interface ApplicantsSearch {
   status?: string | undefined;
@@ -54,6 +55,7 @@ function EmployerApplicants() {
   const search = Route.useSearch();
   const navigate = useNavigate({ from: Route.fullPath });
   const { session } = Route.useRouteContext();
+  const [notFit, setNotFit] = useState<{ id: string; name: string | null | undefined } | null>(null);
   const q = useQuery({ queryKey: ["employer", "applicants", session.userId, "all"], queryFn: () => listEmployerApplicants() });
   const dashQ = useQuery(employerDashboardQuery(session.userId));
   const jobId = search.job;
@@ -190,12 +192,12 @@ function EmployerApplicants() {
         ) : (
           <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-surface">
             {filtered.map((a) => (
-              <li key={a.application_id}>
+              <li key={a.application_id} className="flex items-center">
                 <Button
                   variant="ghost"
                   type="button"
                   onClick={() => setSearch({ app: a.application_id })}
-                  className="grid h-auto min-h-16 w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-3 whitespace-normal rounded-none px-4 py-3 text-left transition-colors hover:bg-background sm:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_auto_auto] sm:px-5"
+                  className="grid h-auto min-h-16 w-full min-w-0 flex-1 grid-cols-[minmax(0,1fr)_auto] items-center gap-3 whitespace-normal rounded-none px-4 py-3 text-left transition-colors hover:bg-background sm:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_auto_auto] sm:px-5"
                 >
                   <span className="flex min-w-0 items-center gap-3">
                     <Avatar className="size-10 shrink-0"><AvatarFallback className="bg-ink text-xs font-semibold text-ink-foreground">{initialsOf(displayName(a.candidate_name))}</AvatarFallback></Avatar>
@@ -215,11 +217,18 @@ function EmployerApplicants() {
                     {viewed.has(a.application_id) ? <span className="flex items-center gap-1 text-xs text-muted-foreground"><span className="size-1.5 rounded-full bg-primary" />Viewed</span> : <span className="hidden text-sm font-medium text-primary sm:inline">View</span>}
                   </span>
                 </Button>
+                {a.status !== "not_a_fit" && a.status !== "hired" ? (
+                  <Button type="button" variant="outline" size="sm" className="mr-3 h-7 shrink-0 px-2 text-xs sm:mr-4" onClick={() => setNotFit({ id: a.application_id, name: a.candidate_name })}>
+                    Not a fit
+                  </Button>
+                ) : null}
               </li>
             ))}
           </ul>
         )}
       </SectionBoundary>
+
+      <NotFitDialog applicationId={notFit?.id ?? null} candidateName={notFit?.name} onClose={() => setNotFit(null)} />
 
       <SectionBoundary label="applicant details">
         <ApplicantPanel
