@@ -131,7 +131,7 @@ function ApplicationsPage() {
                 {rows.map((a) => (
                   <tr key={a.id}>
                     <td className="px-5 py-4 font-semibold text-ink">
-                      {a.job?.status === "active" ? <Link to="/jobs/$slug" params={{ slug: a.job.slug }} className="hover:text-primary">{a.job.title}</Link> : <>{a.job?.title ?? "Job removed"}{a.job ? <span className="ml-2 text-xs font-normal text-muted-foreground">No longer open</span> : null}</>}
+                      {a.job ? <><Link preload={false} to="/jobs/$slug" params={{ slug: a.job.slug }} className="hover:text-primary">{a.job.title}</Link>{a.job.status !== "active" ? <span className="ml-2 text-xs font-normal text-muted-foreground">Job closed</span> : null}</> : "Job removed"}
                     </td>
                     <td className="px-5 py-4">
                       <span className="flex items-center gap-2"><DbCompanyLogo name={a.job?.company?.name ?? "?"} url={a.job?.company?.logo_url} />{a.job?.company?.name}</span>
@@ -149,7 +149,7 @@ function ApplicationsPage() {
                 <div className="flex items-center gap-3">
                   <DbCompanyLogo name={a.job?.company?.name ?? "?"} url={a.job?.company?.logo_url} />
                   <div className="min-w-0 flex-1">
-                    <p className="truncate font-semibold text-ink">{a.job?.title ?? "Job removed"}</p>
+                    <p className="font-semibold text-ink">{a.job ? <Link preload={false} to="/jobs/$slug" params={{ slug: a.job.slug }} className="break-words hover:text-primary">{a.job.title}</Link> : "Job removed"}</p>{a.job && a.job.status !== "active" ? <p className="text-xs text-muted-foreground">Job closed</p> : null}
                     <p className="truncate text-xs text-muted-foreground">{a.job?.company?.name} · {fmt(a.created_at)}</p>
                   </div>
                   <Pill s={a.status} />

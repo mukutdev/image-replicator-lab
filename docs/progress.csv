@@ -11,7 +11,7 @@ P-009,Auth,Login,/login,Implemented,2026-11-02,Default email code; password fall
 P-010,Auth,Forgot password,/forgot-password,Static UI,2026-10-31,"Confirmation screen; no email sent; Full name required, saved to profile after email confirmation"
 P-011,Candidate,Dashboard,/candidate,Functional,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 P-012,Candidate,Your Matches,/candidate/matches,Functional,2026-11-02,Card-only lists; five-minute shared RPC counts; 150ms serial detail intent; signed-out flow 8 requests; account UI unverified
-P-013,Candidate,Applications,/candidate/applications,Functional,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
+P-013,Candidate,Applications,/candidate/applications,Implemented,2026-11-06,Closed job title links and Job closed label; candidate-only detail read; signed-in readback unverified
 P-014,Candidate,Saved jobs,/candidate/saved,Functional,2026-11-02,Card-only lists; five-minute shared RPC counts; 150ms serial detail intent; signed-out flow 8 requests; account UI unverified
 P-015,Candidate,Resume and visibility,/candidate/resume,Functional,2026-11-02,Real resume uploads; resume reading live via resume-parse; builder still Coming soon
 P-016,Candidate,Job alerts,/candidate/alerts,Functional,2026-11-02,User-scoped alerts cache
@@ -19,7 +19,7 @@ P-017,Candidate,WhatsApp verification,/candidate/whatsapp,Not started,2026-11-03
 P-018,Candidate,Messages,/candidate/messages,Functional,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 P-019,Candidate,Profile,/candidate/profile,Functional,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 P-020,Employer,Dashboard,/employer,Functional,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
-P-021,Employer,Your jobs,/employer/jobs,Implemented,2026-11-06,Interview questions action and real mode/completed badges
+P-021,Employer,Your jobs,/employer/jobs,Implemented,2026-11-06,Compact cards; 20-row RPC; URL controls; desktop/375px fixture checks pass; real signed-in readback unverified
 P-022,Employer,AI job creator,/employer/jobs/new,Implemented,2026-11-06,Post completion carries job ID for optional interview setup
 P-023,Employer,Posting checkout,/employer/jobs/new,Functional,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 P-024,Employer,AI matches,/employer/matches,Implemented,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
@@ -194,3 +194,4 @@ Not a fit row button,Employer,Functional,2026-11-06,Opens reason dialog from app
 192,Apply,Resume-required gate,/jobs/$slug,Functional,2026-11-06,Upload resume link replaces Apply
 P-193,Employer,Interview email redirect,/employer/interviews,Implemented,2026-11-06,Job query redirects to interview setup
 P-194,Shared components,Interview setup validation,src/lib/prescreen.test.ts,Verified,2026-11-06,Question limits and RPC/error contracts; 10 tests
+P-195,Employer,Paginated job management,src/lib/db/employer-jobs-page.ts,Verified,2026-11-06,20-row RPC contract and expiry boundary tests

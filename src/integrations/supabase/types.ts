@@ -1166,6 +1166,16 @@ export type Database = {
           years_experience: number
         }[]
       }
+      employer_jobs_page: {
+        Args: {
+          _limit?: number
+          _offset?: number
+          _q?: string
+          _sort?: string
+          _tab?: string
+        }
+        Returns: Json
+      }
       employer_mark_not_fit: {
         Args: {
           _application_id: string
