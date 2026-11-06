@@ -30,6 +30,6 @@ describe("real-data checklist completion", () => {
   it("requires an actual suggested-list visit", () => { expect(employerChecklist({ companies: [], jobs: [] }, true)[3]?.done).toBe(true); });
 });
 describe("display identities", () => {
-  it("never substitutes an email for a missing name", () => { expect(displayName("person@example.test")).toBe("Job seeker"); expect(displayName(null, "Company")).toBe("Company"); });
+  it("never substitutes an email for a missing name", () => { expect(displayName("person@example.test")).toBe("Name not added"); expect(displayName(null, "Company")).toBe("Company"); });
   it("keeps a real name", () => { expect(displayName(" Sarah Cohen ")).toBe("Sarah Cohen"); });
 });
