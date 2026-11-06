@@ -27,13 +27,13 @@ const navItems: DashboardNavItem[] = [
   { to: "/employer", label: "Dashboard", icon: LayoutDashboard },
   { to: "/employer/jobs", label: "Your jobs", icon: Briefcase },
   { to: "/employer/applicants", label: "Applicants", icon: UsersRound },
+  { to: "/employer/messages", label: "Messages", icon: MessageSquare },
   { section: "Candidates", to: "/employer/matches", label: "Suggested candidates", icon: Sparkles, tooltip: "People who match your live jobs" },
   { section: "Candidates", to: "/employer/candidates", label: "Find candidates", icon: Search, tooltip: "Search all job seekers" },
-  { section: "More", to: "/employer/messages", label: "Messages", icon: MessageSquare },
-  { section: "More", to: "/employer/recruit", label: "Recruit", icon: Megaphone },
-  { section: "More", to: "/employer/company", label: "Company profile", icon: Building2 },
-  { section: "More", to: "/employer/clients", label: "Clients", icon: Contact },
-  { section: "More", to: "/employer/billing", label: "Billing", icon: CreditCard },
+  { section: "Account", to: "/employer/company", label: "Company profile", icon: Building2 },
+  { section: "Account", to: "/employer/billing", label: "Billing", icon: CreditCard },
+  { section: "Account", to: "/employer/recruit", label: "Recruit", icon: Megaphone },
+  { section: "Account", to: "/employer/clients", label: "Clients", icon: Contact },
 ];
 
 export const Route = createFileRoute("/employer")({
