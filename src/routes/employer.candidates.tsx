@@ -6,11 +6,12 @@ import { PageHeader } from "@/components/jobsanytime";
 import { MatchCandidateCard } from "@/components/jobsanytime/MatchCandidateCard";
 import { InviteDialog } from "@/components/employer/InviteDialog";
 import { MessageCandidateDialog } from "@/components/employer/MessageCandidateDialog";
+import { CandidateDetailSheet } from "@/components/employer/CandidateDetailSheet";
 import { TableSkeleton } from "@/components/motion/Skeletons";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { AI_SEARCH_MIN_CHARS, candidateFindQuery, canSearchQuery, SEARCH_PAGE_SIZE, type MatchedCandidate } from "@/lib/matching";
+import { AI_SEARCH_MIN_CHARS, candidateCardExtrasQuery, candidateFindQuery, canSearchQuery, extrasByCandidate, SEARCH_PAGE_SIZE, type MatchedCandidate } from "@/lib/matching";
 import { employerDashboardQuery } from "@/lib/db/dashboards";
 import { markets } from "@/mocks/markets";
 import { categories } from "@/config/categories";
@@ -60,6 +61,8 @@ function CandidateSearch({ userId }: { userId: string }) {
   const [inviting, setInviting] = useState<MatchedCandidate | null>(null);
   const [messaging, setMessaging] = useState<MatchedCandidate | null>(null);
   const [invitedIds, setInvitedIds] = useState<Set<string>>(new Set());
+  const [viewingId, setViewingId] = useState<string | null>(null);
+  const hasLivePaidPost = dashboard.jobs.some((j) => j.status === "active" && j.post_type !== "free");
 
   useEffect(() => {
     const t = setTimeout(() => setDebouncedQ(q.trim()), 600);
@@ -78,6 +81,8 @@ function CandidateSearch({ userId }: { userId: string }) {
   const search = useQuery({ ...candidateFindQuery(userId, filters), placeholderData: keepPreviousData });
 
   const rows = search.data?.rows ?? [];
+  const extrasQ = useQuery(candidateCardExtrasQuery(userId, rows.map((r) => r.candidate_id)));
+  const extras = extrasByCandidate(extrasQ.data);
   const total = search.data?.total ?? 0;
   const pages = Math.max(1, Math.ceil(total / SEARCH_PAGE_SIZE));
   const resetPage = () => setPage(1);
@@ -143,6 +148,8 @@ function CandidateSearch({ userId }: { userId: string }) {
                 key={c.candidate_id}
                 candidate={c}
                 maxReasons={3}
+                extras={extras.get(c.candidate_id)}
+                onView={() => setViewingId(c.candidate_id)}
                 action={
                   c.applied ? (
                     <span className="rounded-full bg-match-strong px-2.5 py-0.5 text-xs font-semibold text-match-strong-foreground">Applied</span>
@@ -181,6 +188,26 @@ function CandidateSearch({ userId }: { userId: string }) {
         jobs={liveJobs}
         open={!!messaging}
         onClose={() => setMessaging(null)}
+      />
+      <CandidateDetailSheet
+        candidates={rows}
+        currentId={viewingId}
+        onSelect={setViewingId}
+        onClose={() => setViewingId(null)}
+        extras={extras}
+        showFindMore={!hasLivePaidPost}
+        action={(c) =>
+          c.applied ? (
+            <span className="rounded-full bg-match-strong px-2.5 py-0.5 text-xs font-semibold text-match-strong-foreground">Applied</span>
+          ) : c.invited || invitedIds.has(c.candidate_id) ? (
+            <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary">Invited ✓</span>
+          ) : (
+            <Button size="sm" variant="outline" disabled={!liveJobs.length} onClick={() => setInviting(c)}>Invite to apply</Button>
+          )
+        }
+        extraAction={(c) => (
+          <Button size="sm" variant="ghost" onClick={() => setMessaging(c)}>Message</Button>
+        )}
       />
     </div>
   );
