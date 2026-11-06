@@ -1,3 +1,9 @@
+## 2026-11-06 — Candidate interview page (part B)
+- New /candidate/interview/$sessionId page (replaces the $jobId placeholder): written answers with drafts, AI voice/video recorder with device check, consent, retakes, follow-ups and resume.
+- Applications page shows Interview: Start/Continue/Done links; post-apply success offers the interview when the job has one.
+- Recordings upload to the interviews bucket (25 MB cap); camera/mic stop on leave; server errors shown as-is.
+- 8 new tests; full suite: 264 pass; signed-in interview run unverified (external Supabase).
+
 ## 2026-11-06 — WhatsApp chat button tests
 - WhatsApp number is set on purpose; the stale "no number" assertion was removed.
 - New button test: shows when a number is set, hidden when empty (config mocked).

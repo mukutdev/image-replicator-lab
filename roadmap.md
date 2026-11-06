@@ -1,3 +1,8 @@
+# Candidate interview page (part B)
+- [x] Session route, written mode with drafts, AI intro/device check/consent, recorder with retakes/follow-ups/resume, done screen.
+- [x] Applications interview links and post-apply Start prompt; tests and tracking docs.
+- [ ] Signed-in interview run (record, upload, follow-up, submit): external unmanaged Supabase session unavailable.
+
 # Employer interview setup (part A)
 - [x] Real setup RPCs, question editor and explicit AI suggestions; Results placeholder and email redirect.
 - [x] Job actions/badges, edit/completion links and public interview information.
