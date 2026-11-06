@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-11-06
+- Job page structured data escaped against script injection (safeJsonLd)
+- Company logo upload: PNG, JPG, WebP only (SVG removed)
+- Security headers on jobsanytime domains only
+- Vite pinned to 8.3.5
+- Test: sign-out clears all saved drafts
+
 ## 2026-11-03
 - Job post, edit and apply forms keep every typed character; drafts restore once per page load, autosave every 800 ms.
 - Messages keep the cursor in the box after sending; sensitive-info note shows in amber under the bubble.
