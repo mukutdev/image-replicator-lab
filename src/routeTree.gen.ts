@@ -74,7 +74,7 @@ import { Route as EmployerSettingsRouteImport } from './routes/employer.settings
 import { Route as EmployerTeamRouteImport } from './routes/employer.team'
 import { Route as JobsIndexRouteImport } from './routes/jobs.index'
 import { Route as JobsSlugRouteImport } from './routes/jobs.$slug'
-import { Route as CandidateInterviewJobIdRouteImport } from './routes/candidate.interview.$jobId'
+import { Route as CandidateInterviewSessionIdRouteImport } from './routes/candidate.interview.$sessionId'
 import { Route as EmployerJobsIndexRouteImport } from './routes/employer.jobs.index'
 import { Route as EmployerJobsNewRouteImport } from './routes/employer.jobs.new'
 import { Route as EmployerPaymentCanceledRouteImport } from './routes/employer.payment.canceled'
@@ -410,11 +410,12 @@ const JobsSlugRoute = JobsSlugRouteImport.update({
   path: '/$slug',
   getParentRoute: () => JobsRoute,
 } as any)
-const CandidateInterviewJobIdRoute = CandidateInterviewJobIdRouteImport.update({
-  id: '/interview/$jobId',
-  path: '/interview/$jobId',
-  getParentRoute: () => CandidateRoute,
-} as any)
+const CandidateInterviewSessionIdRoute =
+  CandidateInterviewSessionIdRouteImport.update({
+    id: '/interview/$sessionId',
+    path: '/interview/$sessionId',
+    getParentRoute: () => CandidateRoute,
+  } as any)
 const EmployerJobsIndexRoute = EmployerJobsIndexRouteImport.update({
   id: '/jobs/',
   path: '/jobs/',
@@ -529,7 +530,7 @@ export interface FileRoutesByFullPath {
   '/candidate/': typeof CandidateIndexRoute
   '/employer/': typeof EmployerIndexRoute
   '/jobs/': typeof JobsIndexRoute
-  '/candidate/interview/$jobId': typeof CandidateInterviewJobIdRoute
+  '/candidate/interview/$sessionId': typeof CandidateInterviewSessionIdRoute
   '/employer/jobs/new': typeof EmployerJobsNewRoute
   '/employer/payment/canceled': typeof EmployerPaymentCanceledRoute
   '/employer/payment/success': typeof EmployerPaymentSuccessRoute
@@ -602,7 +603,7 @@ export interface FileRoutesByTo {
   '/candidate': typeof CandidateIndexRoute
   '/employer': typeof EmployerIndexRoute
   '/jobs': typeof JobsIndexRoute
-  '/candidate/interview/$jobId': typeof CandidateInterviewJobIdRoute
+  '/candidate/interview/$sessionId': typeof CandidateInterviewSessionIdRoute
   '/employer/jobs/new': typeof EmployerJobsNewRoute
   '/employer/payment/canceled': typeof EmployerPaymentCanceledRoute
   '/employer/payment/success': typeof EmployerPaymentSuccessRoute
@@ -680,7 +681,7 @@ export interface FileRoutesById {
   '/candidate/': typeof CandidateIndexRoute
   '/employer/': typeof EmployerIndexRoute
   '/jobs/': typeof JobsIndexRoute
-  '/candidate/interview/$jobId': typeof CandidateInterviewJobIdRoute
+  '/candidate/interview/$sessionId': typeof CandidateInterviewSessionIdRoute
   '/employer/jobs/new': typeof EmployerJobsNewRoute
   '/employer/payment/canceled': typeof EmployerPaymentCanceledRoute
   '/employer/payment/success': typeof EmployerPaymentSuccessRoute
@@ -759,7 +760,7 @@ export interface FileRouteTypes {
     | '/candidate/'
     | '/employer/'
     | '/jobs/'
-    | '/candidate/interview/$jobId'
+    | '/candidate/interview/$sessionId'
     | '/employer/jobs/new'
     | '/employer/payment/canceled'
     | '/employer/payment/success'
@@ -832,7 +833,7 @@ export interface FileRouteTypes {
     | '/candidate'
     | '/employer'
     | '/jobs'
-    | '/candidate/interview/$jobId'
+    | '/candidate/interview/$sessionId'
     | '/employer/jobs/new'
     | '/employer/payment/canceled'
     | '/employer/payment/success'
@@ -909,7 +910,7 @@ export interface FileRouteTypes {
     | '/candidate/'
     | '/employer/'
     | '/jobs/'
-    | '/candidate/interview/$jobId'
+    | '/candidate/interview/$sessionId'
     | '/employer/jobs/new'
     | '/employer/payment/canceled'
     | '/employer/payment/success'
@@ -1400,11 +1401,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof JobsSlugRouteImport
       parentRoute: typeof JobsRoute
     }
-    '/candidate/interview/$jobId': {
-      id: '/candidate/interview/$jobId'
-      path: '/interview/$jobId'
-      fullPath: '/candidate/interview/$jobId'
-      preLoaderRoute: typeof CandidateInterviewJobIdRouteImport
+    '/candidate/interview/$sessionId': {
+      id: '/candidate/interview/$sessionId'
+      path: '/interview/$sessionId'
+      fullPath: '/candidate/interview/$sessionId'
+      preLoaderRoute: typeof CandidateInterviewSessionIdRouteImport
       parentRoute: typeof CandidateRoute
     }
     '/employer/jobs/': {
@@ -1534,7 +1535,7 @@ interface CandidateRouteChildren {
   CandidateSettingsRoute: typeof CandidateSettingsRoute
   CandidateWhatsappRoute: typeof CandidateWhatsappRoute
   CandidateIndexRoute: typeof CandidateIndexRoute
-  CandidateInterviewJobIdRoute: typeof CandidateInterviewJobIdRoute
+  CandidateInterviewSessionIdRoute: typeof CandidateInterviewSessionIdRoute
 }
 
 const CandidateRouteChildren: CandidateRouteChildren = {
@@ -1550,7 +1551,7 @@ const CandidateRouteChildren: CandidateRouteChildren = {
   CandidateSettingsRoute: CandidateSettingsRoute,
   CandidateWhatsappRoute: CandidateWhatsappRoute,
   CandidateIndexRoute: CandidateIndexRoute,
-  CandidateInterviewJobIdRoute: CandidateInterviewJobIdRoute,
+  CandidateInterviewSessionIdRoute: CandidateInterviewSessionIdRoute,
 }
 
 const CandidateRouteWithChildren = CandidateRoute._addFileChildren(

@@ -10,6 +10,7 @@ import { TableSkeleton } from "@/components/motion/Skeletons";
 import { cn } from "@/lib/utils";
 import { pageHead } from "@/lib/seo";
 import { feedbackQuery, seekerReasonText, type ApplicationFeedback } from "@/lib/feedback";
+import { interviewLinkLabel, myInterviewSessions } from "@/lib/prescreen";
 import { listMyApplications } from "@/lib/db/applications";
 import { friendlyError } from "@/lib/db/errors";
 import { PAGE_SIZE, type ApplicationStatus } from "@/lib/db/types";
@@ -60,6 +61,8 @@ function ApplicationsPage() {
   const total = q.data?.total ?? 0;
   const fbQ = useQuery(feedbackQuery(session.userId, rows.filter((a) => a.status === "not_a_fit").map((a) => a.id)));
   const fbFor = (id: string) => fbQ.data?.find((f) => f.application_id === id);
+  const ivQ = useQuery({ queryKey: ["candidate", "interview-sessions", session.userId], queryFn: () => myInterviewSessions(session.userId) });
+  const ivFor = (id: string) => ivQ.data?.find((s) => s.application_id === id);
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
   return (
