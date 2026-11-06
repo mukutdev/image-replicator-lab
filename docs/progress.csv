@@ -92,7 +92,7 @@ P-090,Employer,AI Recruit: criteria chips + found summary + review/select + outr
 P-091,Employer,Recruit replies in Messages with pipeline stages,/employer/messages,Not started,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 P-092,Employer,Find candidates with AI Recruit from a job,/employer/jobs,Functional,2026-10-15,Job menu + applicants panel
 P-093,Employer,Prescreening setup + credits + review + compare,/employer/prescreening/$jobId,Implemented,2026-11-06,Real setup RPCs and AI suggestions; Results placeholder; signed-in readback unverified
-P-094,Candidate,Step-by-step AI interview (voice/video),/candidate/interview/$jobId,Not started,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
+P-094,Candidate,Step-by-step AI interview (voice/video),/candidate/interview/$sessionId,Implemented,2026-11-06,Real session/written/AI recorder flows; Applications links and post-apply prompt; signed-in readback unverified
 P-095,Admin,Prescreening settings + usage + interviews,/admin/prescreening,Functional,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 P-096,Candidate,Shared alert preferences (categories + locations),/candidate/whatsapp + /candidate/alerts,Not started,2026-11-02,Removed
 P-097,Employer,Post a job: Free / Standard / Featured / pack credit / monthly plan,/employer/jobs/new,Functional,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
