@@ -1,7 +1,7 @@
 import { displayName } from "@/lib/display-name";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { Search, UsersRound } from "lucide-react";
+import { GraduationCap, Search, UsersRound } from "lucide-react";
 import { PageHeader } from "@/components/jobsanytime";
 import { initialsOf } from "@/components/jobsanytime/PoolCandidateCard";
 import { ApplicantPanel } from "@/components/employer/ApplicantPanel";
@@ -14,7 +14,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { listEmployerApplicants } from "@/lib/db/applications";
 import { employerDashboardQuery } from "@/lib/db/dashboards";
 import { getJobById } from "@/lib/db/jobs";
-import { jobMatchesQuery } from "@/lib/matching";
+import { candidateCardExtrasQuery, extrasByCandidate, jobMatchesQuery } from "@/lib/matching";
 import { SuggestedCandidates } from "@/components/employer/SuggestedCandidates";
 import { friendlyError } from "@/lib/db/errors";
 import type { ApplicationStatus } from "@/lib/db/types";
@@ -65,6 +65,8 @@ function EmployerApplicants() {
   const view = search.view === "suggested" && jobId ? "suggested" : "applicants";
 
   const all = q.data ?? [];
+  const extrasQ = useQuery(candidateCardExtrasQuery(session.userId, all.map((a) => a.candidate_id)));
+  const extras = extrasByCandidate(extrasQ.data);
   const [viewed, setViewed] = useState<Set<string>>(new Set());
   const markViewed = useCallback((id: string) => setViewed(prev => prev.has(id) ? prev : new Set([...prev, id])), []);
   const tab = search.status && search.status in APPLICATION_STATUS_LABEL ? (search.status as ApplicationStatus) : "all";
@@ -202,8 +204,18 @@ function EmployerApplicants() {
                   <span className="flex min-w-0 items-center gap-3">
                     <Avatar className="size-10 shrink-0"><AvatarFallback className="bg-ink text-xs font-semibold text-ink-foreground">{initialsOf(displayName(a.candidate_name))}</AvatarFallback></Avatar>
                     <span className="min-w-0">
-                      <span className="block truncate font-semibold text-ink">{displayName(a.candidate_name)}</span>
+                      <span className="flex items-center gap-2 truncate font-semibold text-ink">
+                        <span className="truncate">{displayName(a.candidate_name)}</span>
+                        {extras.get(a.candidate_id)?.recently_active ? (
+                          <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-match-strong px-2 py-0.5 text-[11px] font-semibold text-match-strong-foreground">
+                            <span className="size-1.5 rounded-full bg-current" aria-hidden />Active
+                          </span>
+                        ) : null}
+                      </span>
                       {a.headline ? <span className="block truncate text-xs text-muted-foreground">{a.headline}</span> : null}
+                      {extras.get(a.candidate_id)?.education_level ? (
+                        <span className="mt-0.5 flex items-center gap-1 truncate text-xs text-muted-foreground"><GraduationCap className="size-3 shrink-0" aria-hidden />{extras.get(a.candidate_id)?.education_level}</span>
+                      ) : null}
                     </span>
                   </span>
                   <span className="hidden min-w-0 sm:block">

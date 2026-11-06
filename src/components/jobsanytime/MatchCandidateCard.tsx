@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
-import { MapPin } from "lucide-react";
+import { GraduationCap, MapPin } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { initialsOf } from "@/components/jobsanytime/PoolCandidateCard";
 import { MatchBadge } from "@/components/jobsanytime/MatchBadge";
-import type { MatchedCandidate } from "@/lib/matching";
+import type { CandidateCardExtras, MatchedCandidate } from "@/lib/matching";
 
 const MAX_SKILLS = 8;
 const MAX_EXPERIENCE = 3;
@@ -20,7 +20,7 @@ function formatSpan(start?: string | null, end?: string | null) {
  * Shared card for matched/searched candidates. display_name is already masked
  * by the server ("Sarah K.") unless the seeker applied — never load more.
  */
-export function MatchCandidateCard({ candidate, showTier = false, maxReasons = MAX_REASONS, action, extraAction }: { candidate: MatchedCandidate; showTier?: boolean; maxReasons?: number; action?: ReactNode; extraAction?: ReactNode }) {
+export function MatchCandidateCard({ candidate, showTier = false, maxReasons = MAX_REASONS, action, extraAction, extras, onView }: { candidate: MatchedCandidate; showTier?: boolean; maxReasons?: number; action?: ReactNode; extraAction?: ReactNode; extras?: CandidateCardExtras | undefined; onView?: (() => void) | undefined }) {
   const c = candidate;
   const place = [c.city, c.state].filter(Boolean).join(", ");
   const skills = c.skills.slice(0, MAX_SKILLS);
@@ -33,11 +33,23 @@ export function MatchCandidateCard({ candidate, showTier = false, maxReasons = M
             <AvatarFallback className="bg-ink text-sm font-semibold text-ink-foreground">{initialsOf(c.display_name)}</AvatarFallback>
           </Avatar>
           <div className="min-w-0">
-            <p className="truncate font-semibold text-ink">{c.display_name}</p>
+            <p className="flex items-center gap-2 truncate font-semibold text-ink">
+              {onView ? (
+                <button type="button" onClick={onView} className="truncate text-left hover:text-primary hover:underline">{c.display_name}</button>
+              ) : (
+                <span className="truncate">{c.display_name}</span>
+              )}
+              {extras?.recently_active ? (
+                <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-match-strong px-2 py-0.5 text-[11px] font-semibold text-match-strong-foreground">
+                  <span className="size-1.5 rounded-full bg-current" aria-hidden />Active
+                </span>
+              ) : null}
+            </p>
             {c.headline ? <p className="truncate text-sm text-muted-foreground">{c.headline}</p> : null}
             <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted-foreground">
               {place ? <span className="inline-flex items-center gap-1"><MapPin className="size-3" aria-hidden />{place}</span> : null}
               {c.years_experience != null ? <span className="nums">{c.years_experience} yrs experience</span> : null}
+              {extras?.education_level ? <span className="inline-flex items-center gap-1"><GraduationCap className="size-3" aria-hidden />{extras.education_level}</span> : null}
             </p>
           </div>
         </div>

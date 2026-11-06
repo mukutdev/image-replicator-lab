@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
 import { pageHead } from "@/lib/seo";
 import { CategoryPicker, type CategoryValue } from "@/components/jobsanytime";
@@ -22,9 +23,9 @@ import { useQueryClient } from "@tanstack/react-query";
 import { RichTextEditor } from "@/components/jobsanytime/RichTextEditor";
 import { RichDescription } from "@/components/jobsanytime/RichDescription";
 import { htmlToText } from "@/lib/rich-text";
-import { createJob, getJobById, hasOpenFreePost, listCompanyJobTitles } from "@/lib/db/jobs";
+import { createJob, getJobById, hasOpenFreePost, listCompanyJobTitles, setJobApplicationsEmail } from "@/lib/db/jobs";
 import { FAIR_HIRING_NOTE, findFairHiringIssues } from "@/lib/fair-hiring";
-import { labelOf } from "@/lib/employer-jobs";
+import { EXPERIENCE, labelOf, type ExperienceLevel } from "@/lib/employer-jobs";
 import { DbFriendlyError, friendlyError } from "@/lib/db/errors";
 import type { PostType } from "@/lib/db/types";
 import { ARRANGEMENT, composeDescription, EMPLOYMENT, locationFields, PAID_DRAFT, SUBMITTED_FOR_REVIEW, validateJobForm, type JobFormErrors } from "@/lib/employer-jobs";
@@ -44,9 +45,10 @@ interface Draft {
   title: string; category: string; location: string; min: string; max: string;
   job_type: string; work_mode: string; description: string;
   responsibilities: string; requirements: string; benefits: string;
+  experience: string; requireResume: boolean; appEmail: string;
 }
 
-const emptyDraft: Draft = { title: "", category: "", location: "", min: "", max: "", job_type: "Full-time", work_mode: "On-site", description: "", responsibilities: "", requirements: "", benefits: "" };
+const emptyDraft: Draft = { title: "", category: "", location: "", min: "", max: "", job_type: "Full-time", work_mode: "On-site", description: "", responsibilities: "", requirements: "", benefits: "", experience: "Any level", requireResume: false, appEmail: "" };
 
 const steps = ["Describe", "Review details", "Preview", "Choose plan"];
 type SavedJobForm = { step: number; prompt: string; d: Draft; boost: boolean; cat?: CategoryValue | undefined; alts: CategoryValue[]; aiPick?: CategoryValue | undefined; otherDesc: string; rawTitle: string; period: SalaryPeriod; checkout: CheckoutDraft; notices?: string[]; separateLists?: boolean; manual?: boolean };
@@ -78,7 +80,7 @@ function NewJob() {
   const [checkout, setCheckout] = useState<CheckoutDraft>(defaultCheckout);
   const snapshot: SavedJobForm = { step, prompt, d, boost, cat, alts, aiPick, otherDesc, rawTitle, period, checkout, notices, separateLists, manual };
   const restore = (s: SavedJobForm) => {
-    setStep(Math.max(0, Math.min(3, s.step))); setPrompt(s.prompt); setD(s.d); setBoost(s.boost);
+    setStep(Math.max(0, Math.min(3, s.step))); setPrompt(s.prompt); setD({ ...emptyDraft, ...s.d }); setBoost(s.boost);
     setCat(s.cat); setAlts(s.alts); setAiPick(s.aiPick); setOtherDesc(s.otherDesc); setRawTitle(s.rawTitle); setPeriod(s.period); setCheckout(s.checkout ?? defaultCheckout);
     setManual(!!s.manual); setCatTouched(false);
     setNotices(s.notices ?? []); setSeparateLists(s.separateLists ?? !!(s.d.responsibilities.trim() || s.d.requirements.trim() || s.d.benefits.trim()));
@@ -125,7 +127,8 @@ function NewJob() {
       const draft: Draft = { ...emptyDraft, title: `${j.title} (copy)`.slice(0, 120), description: j.description ?? "",
         location: [j.address, j.city, `${j.state}${j.zip ? ` ${j.zip}` : ""}`].filter(Boolean).join(", "),
         min: j.salary_min != null ? String(j.salary_min) : "", max: j.salary_max != null ? String(j.salary_max) : "",
-        job_type: labelOf(EMPLOYMENT, j.employment_type), work_mode: labelOf(ARRANGEMENT, j.work_arrangement) };
+        job_type: labelOf(EMPLOYMENT, j.employment_type), work_mode: labelOf(ARRANGEMENT, j.work_arrangement),
+        experience: labelOf(EXPERIENCE, (j.experience_level ?? "any") as ExperienceLevel), requireResume: j.require_resume ?? false };
       const c = j.category_slug ? { category: j.category_slug, sub: j.subcategory_slug ?? undefined } : undefined;
       const next: SavedJobForm = { ...snapshot, step: 1, d: draft, cat: c, aiPick: undefined, alts: [], otherDesc: "", rawTitle: "", period: (j.salary_period ?? "year") as SalaryPeriod, notices: [], separateLists: false, manual: true };
       restore(next); setCatTouched(true); setErrs({}); setGenError("");
@@ -157,33 +160,44 @@ function NewJob() {
       ...locationFields(d.location),
       salary_min: d.min ? +d.min : null, salary_max: d.max ? +d.max : null, salary_period: d.min || d.max ? period : null,
       hide_salary: hideSalary, post_type: postType,
+      experience_level: EXPERIENCE[d.experience] ?? "any", require_resume: d.requireResume,
     };
     const blockedMsg = "You already have an open free post. Close it or choose Standard.";
+    // Optional extra applications email; the job is already saved, so errors only toast.
+    const saveAppEmail = async (jobId: string) => {
+      if (!d.appEmail.trim()) return;
+      try { await setJobApplicationsEmail(jobId, d.appEmail); } catch (err) { toast.error(friendlyError(err)); }
+    };
     try {
       if (postType === "standard" || postType === "featured") {
         // Saved as a draft; the checkout step redirects to Stripe with this job id.
         const created = await createJob(values);
         if (!created) throw new Error("The job couldn't be saved. Please try again.");
+        await saveAppEmail(created.id);
         autosave.saveNow(snapshot, undefined, created.id);
         return { jobId: created.id };
       }
       if (postType !== "free") {
-        await createJob(values);
+        const created = await createJob(values);
+        if (created) await saveAppEmail(created.id);
         autosave.clear();
         toast.success("Saved as draft");
         return { done: { title: "Saved as draft", text: PAID_DRAFT } };
       }
       if (freeBlocked) {
-        await createJob(values, { asDraft: true });
+        const created = await createJob(values, { asDraft: true });
+        if (created) await saveAppEmail(created.id);
         autosave.clear();
         toast.message(blockedMsg);
         return { done: { title: "Saved as draft", text: `${blockedMsg} Your post was saved as a draft.` } };
       }
       try {
-        await createJob(values);
+        const created = await createJob(values);
+        if (created) await saveAppEmail(created.id);
       } catch (err) {
         if (!(err instanceof DbFriendlyError) || err.message !== blockedMsg) throw err;
-        await createJob(values, { asDraft: true });
+        const created = await createJob(values, { asDraft: true });
+        if (created) await saveAppEmail(created.id);
         autosave.clear();
         return { done: { title: "Saved as draft", text: `${blockedMsg} Your post was saved as a draft.` } };
       }
@@ -346,6 +360,18 @@ function NewJob() {
             {salaryErrors.salary ? <p className="text-xs text-destructive sm:col-span-2" role="alert">{salaryErrors.salary}</p> : null}
             <Field label="Employment type"><Pick value={d.job_type} options={["Full-time", "Part-time", "Temporary", "Contract", "Internship"]} onChange={set("job_type")} /></Field>
             <Field label="Work arrangement"><Pick value={d.work_mode} options={["On-site", "Hybrid", "Remote"]} onChange={set("work_mode")} /></Field>
+            <Field label="Experience level"><Pick value={d.experience} options={["Any level", "Entry level", "Mid level", "Senior level"]} onChange={set("experience")} /></Field>
+            <div className="space-y-1.5">
+              <Label htmlFor="require-resume" className="text-sm font-medium text-ink">Require a resume</Label>
+              <div className="flex items-center gap-2 pt-1">
+                <Switch id="require-resume" checked={d.requireResume} onCheckedChange={(v) => { autosave.markChanged(); setD({ ...d, requireResume: v }); }} />
+                <span className="text-xs text-muted-foreground">Applicants must have a resume on their profile.</span>
+              </div>
+            </div>
+            <Field label="Send applications to (optional)" className="sm:col-span-2">
+              <BufferedInput type="email" inputMode="email" maxLength={200} placeholder="you@example.com" value={d.appEmail} onValueChange={set("appEmail")} />
+              <span className="text-xs text-muted-foreground">We'll also email each new applicant to this address. It's never shown on the job.</span>
+            </Field>
           </div>
           <Field label="Description" className="sm:col-span-2"><RichTextEditor value={d.description} onChange={set("description")} invalid={!!errs.description}
             onAiComplete={(html, previous) => { const next = { ...snapshot, d: { ...d, description: html } }; setD(next.d); autosave.saveNow(next, previous); }}

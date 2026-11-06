@@ -42,7 +42,7 @@ export const Route = createFileRoute("/jobs/")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  validateSearch: (s: { q?: unknown; category?: unknown; sub?: unknown; type?: unknown; mode?: unknown; loc?: unknown; market?: unknown; miles?: unknown; alert?: unknown }): JobsSearch => ({
+  validateSearch: (s: { q?: unknown; category?: unknown; sub?: unknown; type?: unknown; mode?: unknown; loc?: unknown; market?: unknown; miles?: unknown; alert?: unknown; exp?: unknown }): JobsSearch => ({
     q: typeof s.q === "string" ? s.q : undefined,
     alert: s.alert === true || s.alert === "true" ? true : undefined,
     category: typeof s.category === "string" ? s.category : undefined,
@@ -52,21 +52,23 @@ export const Route = createFileRoute("/jobs/")({
     loc: typeof s.loc === "string" ? s.loc : undefined,
     market: typeof s.market === "string" ? s.market : undefined,
     miles: typeof s.miles === "number" ? s.miles : undefined,
+    exp: typeof s.exp === "string" ? s.exp : undefined,
   }),
   component: JobsPage,
 });
 
 /** Filters live in the URL, e.g. /jobs?category=retail-showroom-sales&sub=showroom-sales.
  *  `market` is the alias used by the daily email's "See all matching jobs" button. */
-export interface JobsSearch { q?: string | undefined; alert?: boolean | undefined; category?: string | undefined; sub?: string | undefined; type?: string | undefined; mode?: string | undefined; loc?: string | undefined; market?: string | undefined; miles?: number | undefined }
+export interface JobsSearch { q?: string | undefined; alert?: boolean | undefined; category?: string | undefined; sub?: string | undefined; type?: string | undefined; mode?: string | undefined; loc?: string | undefined; market?: string | undefined; miles?: number | undefined; exp?: string | undefined }
 const list = (v?: string) => (v ? v.split(",").filter(Boolean) : []);
 const fromSearch = (s: JobsSearch): JobFilters => ({
   ...emptyFilters, category: s.category ?? "", subs: list(s.sub), jobTypes: list(s.type), workModes: list(s.mode),
-  locations: list(s.loc ?? s.market), distance: s.miles ?? 0,
+  locations: list(s.loc ?? s.market), distance: s.miles ?? 0, experience: s.exp ?? "any",
 });
 const toSearch = (f: JobFilters): JobsSearch => ({
   category: f.category || undefined, sub: f.subs.join(",") || undefined, type: f.jobTypes.join(",") || undefined,
   mode: f.workModes.join(",") || undefined, loc: f.locations.join(",") || undefined, miles: f.distance || undefined,
+  exp: f.experience !== "any" ? f.experience : undefined,
 });
 
 const DB_PAGE = 20;
@@ -105,10 +107,11 @@ function JobsPage() {
   const dbFilters = {
     q: query.q || undefined, category: filters.category || undefined, subcategories: filters.subs,
     markets: marketSlugs(filters), employmentTypes: filters.jobTypes, workArrangements: filters.workModes.map(toDbArrangement),
-    sort, postedWithinDays: filters.posted !== "any" ? Number(filters.posted) : undefined, page, pageSize: DB_PAGE,
+    sort, postedWithinDays: filters.posted !== "any" ? Number(filters.posted) : undefined,
+    experience: filters.experience !== "any" ? filters.experience : undefined, page, pageSize: DB_PAGE,
   };
   const client = useQueryClient();
-  const unfiltered = !dbFilters.q && !dbFilters.category && !dbFilters.subcategories.length && !dbFilters.markets?.length && !dbFilters.employmentTypes.length && !dbFilters.workArrangements.length && !dbFilters.postedWithinDays && sort === "featured" && page === 1;
+  const unfiltered = !dbFilters.q && !dbFilters.category && !dbFilters.subcategories.length && !dbFilters.markets?.length && !dbFilters.employmentTypes.length && !dbFilters.workArrangements.length && !dbFilters.postedWithinDays && !dbFilters.experience && sort === "featured" && page === 1;
   const homeState = client.getQueryState<PublicJob[]>(["home-jobs"]);
   const countState = client.getQueryState<{ total: number }>(["public-facets"]);
   const results = useQuery({ queryKey: ["public-jobs", "search", dbFilters], queryFn: () => listPublicJobs(dbFilters), placeholderData: sameListPlaceholder(["public-jobs", "search"]),

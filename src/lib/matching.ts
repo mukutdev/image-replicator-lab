@@ -198,6 +198,26 @@ export const canSearchQuery = (userId: string) =>
 export const candidateSearchQuery = (userId: string, f: CandidateSearchFilters) =>
   queryOptions({ queryKey: ["employer", "candidate-search", userId, f.q ?? "", f.marketSlug ?? "", f.categorySlug ?? "", f.minYears ?? 0, f.offset ?? 0], queryFn: () => searchCandidates(f) });
 
+const cardExtrasSchema = z.object({
+  candidate_id: z.string(),
+  recently_active: z.boolean().optional().default(false),
+  education_level: z.string().nullable().optional(),
+});
+export type CandidateCardExtras = z.infer<typeof cardExtrasSchema>;
+
+/** One batched read of per-card extras (Active badge, education) for the visible candidates. */
+export async function getCandidateCardExtras(ids: string[]): Promise<CandidateCardExtras[]> {
+  if (!ids.length) return [];
+  const { data, error } = await supabase.rpc("candidate_card_extras", { _ids: ids });
+  if (error) raise(error);
+  return z.array(cardExtrasSchema).parse(data ?? []);
+}
+
+export const candidateCardExtrasQuery = (userId: string, ids: string[]) =>
+  queryOptions({ queryKey: ["employer", "candidate-extras", userId, [...ids].sort().join(",")], queryFn: () => getCandidateCardExtras(ids), staleTime: 60_000, enabled: ids.length > 0 });
+
+export const extrasByCandidate = (rows: CandidateCardExtras[] | undefined) => new Map((rows ?? []).map((r) => [r.candidate_id, r]));
+
 export const myInvitesQuery = (userId: string) =>
   queryOptions({ queryKey: ["candidate", "invites", userId], queryFn: getMyJobInvites, staleTime: 60_000 });
 

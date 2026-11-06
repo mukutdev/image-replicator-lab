@@ -4,6 +4,7 @@ import { cn } from "@/lib/utils";
 import type { PublicJob } from "@/lib/db/jobs";
 import { currentOrigin, sharePayload } from "@/lib/share";
 import { ARRANGEMENT_LABEL, EMPLOYMENT_LABEL, formatSalary, postedAgo } from "@/lib/public-jobs";
+import { experienceLevelLabel } from "@/lib/employer-jobs";
 import { SampleTag } from "./SampleTag";
 import { ShareMenu } from "./ShareMenu";
 import { motion } from "framer-motion";
@@ -31,6 +32,7 @@ export function FeaturedBadge({ className }: { className?: string | undefined })
 /** Compact three-line card for a job from the database. */
 export function PublicJobCard({ job, className, note, index = 0 }: { job: PublicJob; className?: string | undefined; note?: string | undefined; index?: number }) {
   const salary = formatSalary(job);
+  const level = experienceLevelLabel(job.experience_level);
   const share = sharePayload(job, job.company?.name ?? "JobsAnytime", currentOrigin());
   const m = useCardMotion(index);
   return (
@@ -43,6 +45,7 @@ export function PublicJobCard({ job, className, note, index = 0 }: { job: Public
           </h3>
           {job.is_demo ? <SampleTag /> : null}
           {job.post_type === "featured" ? <FeaturedBadge /> : null}
+          {level ? <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-ink">{level}</span> : null}
           {!job.is_demo ? <SaveJobButton jobId={job.id} title={job.title} /> : null}
           <ShareMenu share={share}>
             <button

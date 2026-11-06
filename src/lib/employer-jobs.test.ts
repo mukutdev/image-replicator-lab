@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseLocation, validateJobForm, validateSalary } from "./employer-jobs";
+import { EXPERIENCE, experienceLevelLabel, labelOf, parseLocation, validateJobForm, validateSalary } from "./employer-jobs";
 
 const ok = { title: "Bookkeeper", description: "Keep our books in order for a busy office.", category: "finance", employment: "Full-time", location: "Lakewood, NJ 08701", min: "40000", max: "50000" };
 
@@ -22,5 +22,18 @@ describe("job form rules", () => {
   });
   it("parses city and state from an address", () => {
     expect(parseLocation("120 Main St, Lakewood, NJ 08701")).toEqual({ address: "120 Main St", city: "Lakewood", state: "NJ", zip: "08701" });
+  });
+});
+
+describe("experience level", () => {
+  it("maps the four labels to database values and back", () => {
+    expect(EXPERIENCE).toEqual({ "Any level": "any", "Entry level": "entry", "Mid level": "mid", "Senior level": "senior" });
+    expect(labelOf(EXPERIENCE, "mid")).toBe("Mid level");
+  });
+  it("only shows a chip for real levels, never for any/unknown", () => {
+    expect(experienceLevelLabel("mid")).toBe("Mid level");
+    expect(experienceLevelLabel("any")).toBeNull();
+    expect(experienceLevelLabel(null)).toBeNull();
+    expect(experienceLevelLabel("bogus")).toBeNull();
   });
 });

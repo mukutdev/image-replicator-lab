@@ -7,7 +7,9 @@ import { Button } from "@/components/ui/button";
 import { TableSkeleton } from "@/components/motion/Skeletons";
 import { MatchCandidateCard } from "@/components/jobsanytime/MatchCandidateCard";
 import { InviteDialog } from "@/components/employer/InviteDialog";
-import { jobMatchesQuery, type MatchedCandidate } from "@/lib/matching";
+import { CandidateDetailSheet } from "@/components/employer/CandidateDetailSheet";
+import { candidateCardExtrasQuery, extrasByCandidate, jobMatchesQuery, type MatchedCandidate } from "@/lib/matching";
+import { employerDashboardQuery } from "@/lib/db/dashboards";
 import { startConversation } from "@/lib/messaging";
 
 /**
@@ -17,8 +19,14 @@ import { startConversation } from "@/lib/messaging";
 export function SuggestedCandidates({ jobId, userId, jobStatus, postType }: { jobId: string; userId: string; jobStatus: string; postType: string }) {
   const [inviting, setInviting] = useState<MatchedCandidate | null>(null);
   const [invitedIds, setInvitedIds] = useState<Set<string>>(new Set());
+  const [viewingId, setViewingId] = useState<string | null>(null);
   const navigate = useNavigate();
   const q = useQuery({ ...jobMatchesQuery(userId, jobId), enabled: jobStatus === "active" });
+  const rows = q.data ?? [];
+  const extrasQ = useQuery(candidateCardExtrasQuery(userId, rows.map((r) => r.candidate_id)));
+  const extras = extrasByCandidate(extrasQ.data);
+  const dash = useQuery(employerDashboardQuery(userId));
+  const hasLivePaidPost = (dash.data?.jobs ?? []).some((j) => j.status === "active" && j.post_type !== "free");
 
   const message = useMutation({
     mutationFn: (candidateId: string) => startConversation(candidateId, jobId),
@@ -45,7 +53,6 @@ export function SuggestedCandidates({ jobId, userId, jobStatus, postType }: { jo
     );
   }
 
-  const rows = q.data ?? [];
   const isInvited = (c: MatchedCandidate) => c.invited || invitedIds.has(c.candidate_id);
 
   return (
@@ -63,6 +70,8 @@ export function SuggestedCandidates({ jobId, userId, jobStatus, postType }: { jo
             key={c.candidate_id}
             candidate={c}
             showTier
+            extras={extras.get(c.candidate_id)}
+            onView={() => setViewingId(c.candidate_id)}
             action={
               c.applied ? (
                 <>
@@ -96,6 +105,28 @@ export function SuggestedCandidates({ jobId, userId, jobStatus, postType }: { jo
         open={!!inviting}
         onClose={() => setInviting(null)}
         onInvited={(candidateId) => setInvitedIds((prev) => new Set([...prev, candidateId]))}
+      />
+      <CandidateDetailSheet
+        candidates={rows}
+        currentId={viewingId}
+        onSelect={setViewingId}
+        onClose={() => setViewingId(null)}
+        extras={extras}
+        showFindMore={!hasLivePaidPost}
+        action={(c) =>
+          c.applied ? (
+            <Button asChild variant="link" size="sm" className="px-0">
+              <Link to="/employer/applicants" search={{ job: jobId }}>View applicant</Link>
+            </Button>
+          ) : isInvited(c) ? (
+            <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary">Invited ✓</span>
+          ) : (
+            <Button size="sm" variant="outline" onClick={() => setInviting(c)}>Invite to apply</Button>
+          )
+        }
+        extraAction={(c) => (
+          <Button size="sm" variant="ghost" disabled={message.isPending} onClick={() => message.mutate(c.candidate_id)}>Message</Button>
+        )}
       />
     </div>
   );

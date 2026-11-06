@@ -502,6 +502,7 @@ export type Database = {
           created_by: string | null
           description: string
           employment_type: Database["public"]["Enums"]["employment_type"]
+          experience_level: string
           expires_at: string | null
           hide_salary: boolean
           id: string
@@ -511,6 +512,7 @@ export type Database = {
           post_type: Database["public"]["Enums"]["post_type"]
           published_at: string | null
           rejection_reason: string | null
+          require_resume: boolean
           salary_max: number | null
           salary_min: number | null
           salary_period: Database["public"]["Enums"]["salary_period"] | null
@@ -534,6 +536,7 @@ export type Database = {
           created_by?: string | null
           description: string
           employment_type: Database["public"]["Enums"]["employment_type"]
+          experience_level?: string
           expires_at?: string | null
           hide_salary?: boolean
           id?: string
@@ -543,6 +546,7 @@ export type Database = {
           post_type?: Database["public"]["Enums"]["post_type"]
           published_at?: string | null
           rejection_reason?: string | null
+          require_resume?: boolean
           salary_max?: number | null
           salary_min?: number | null
           salary_period?: Database["public"]["Enums"]["salary_period"] | null
@@ -566,6 +570,7 @@ export type Database = {
           created_by?: string | null
           description?: string
           employment_type?: Database["public"]["Enums"]["employment_type"]
+          experience_level?: string
           expires_at?: string | null
           hide_salary?: boolean
           id?: string
@@ -575,6 +580,7 @@ export type Database = {
           post_type?: Database["public"]["Enums"]["post_type"]
           published_at?: string | null
           rejection_reason?: string | null
+          require_resume?: boolean
           salary_max?: number | null
           salary_min?: number | null
           salary_period?: Database["public"]["Enums"]["salary_period"] | null
@@ -851,6 +857,14 @@ export type Database = {
         Returns: undefined
       }
       can_search_candidates: { Args: never; Returns: boolean }
+      candidate_card_extras: {
+        Args: { _ids: string[] }
+        Returns: {
+          candidate_id: string
+          education_level: string
+          recently_active: boolean
+        }[]
+      }
       confirm_job_alert: { Args: { _token: string }; Returns: Json }
       consume_ops_key: {
         Args: { _key: string; _purpose: string }
@@ -1001,11 +1015,16 @@ export type Database = {
         }
         Returns: Json
       }
+      get_job_applications_email: { Args: { _job_id: string }; Returns: string }
       invite_candidate: {
         Args: { _candidate_id: string; _job_id: string; _message?: string }
         Returns: string
       }
       job_alert_label_for: { Args: { _id: string }; Returns: string }
+      job_applications_email_for_notify: {
+        Args: { _job_id: string }
+        Returns: string
+      }
       job_hidden_salary: {
         Args: { _job_id: string }
         Returns: {
@@ -1119,6 +1138,10 @@ export type Database = {
       }
       set_conversation_closed: {
         Args: { _closed: boolean; _conversation_id: string }
+        Returns: undefined
+      }
+      set_job_applications_email: {
+        Args: { _email: string; _job_id: string }
         Returns: undefined
       }
       set_my_role: {

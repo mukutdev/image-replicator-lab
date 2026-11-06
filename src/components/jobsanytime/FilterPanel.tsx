@@ -191,7 +191,7 @@ function FilterBody({ value, onChange, facets }: Pick<FilterPanelProps, "value" 
       <Group title="Employment type">{checks("jobTypes", jobTypeOptions)}</Group>
       <Group title="Work arrangement">{checks("workModes", workModeOptions)}</Group>
       <Group title="Date posted">{radios("posted", postedOptions)}</Group>
-      {facets ? null : <Group title="Experience level">{radios("experience", experienceOptions)}</Group>}
+      <Group title="Experience level">{radios("experience", experienceOptions)}</Group>
     </div>
   );
 }

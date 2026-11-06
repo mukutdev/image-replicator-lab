@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import type { User } from "@supabase/supabase-js";
-import { Briefcase, Building2, Check } from "lucide-react";
+import { Briefcase, Building2, Check, Search } from "lucide-react";
 import { toast } from "sonner";
 import { AuthField, AuthLayout, emailOk } from "@/components/layout/AuthLayout";
 import { Button } from "@/components/ui/button";
@@ -49,6 +49,7 @@ function SignupPage() {
     });
     clearPendingSignup();
     if (result.returning) toast.success("Welcome back — you already have an account.");
+    if (!result.returning && role === "exploring") toast.message("You can finish your profile any time.");
     const back = !result.returning && role === "candidate" ? takeReturnTo() : undefined;
     await navigate({ to: back ?? result.target } as never);
   };
@@ -77,7 +78,7 @@ function SignupPage() {
   };
 
   return (
-    <AuthLayout step={sent ? 2 : 1} active={role === "candidate" ? "seeker" : "employer"}>
+    <AuthLayout step={sent ? 2 : 1} active={role === "employer" ? "employer" : "seeker"}>
       {sent ? (
         <EmailCodeStep email={f.email.trim()} resendAt={resendAt} onResend={sendCode} onResent={until => { setResendAt(until); persist(true, until); }} onDifferentEmail={() => { setSent(false); persist(false, resendAt); }} onVerified={finish} />
       ) : (
@@ -92,7 +93,9 @@ function SignupPage() {
               value={f.email} onChange={(v) => setF({ ...f, email: v })} error={err.email} />
             <div role="radiogroup" aria-label="Account type" className="grid grid-cols-2 gap-3">
               {([{ id: "candidate", label: "Job seeker", Icon: Briefcase }, { id: "employer", label: "Employer", Icon: Building2 }] as const).map(option => <Button key={option.id} role="radio" aria-checked={role === option.id} variant={role === option.id ? "secondary" : "outline"} className="h-14 gap-2" type="button" onClick={() => { setRole(option.id); savePendingSignup({ ...f, role: option.id, sent: false, resendAt }); }}><option.Icon className="size-4" />{option.label}{role === option.id ? <Check className="size-4" /> : null}</Button>)}
+              <Button role="radio" aria-checked={role === "exploring"} variant={role === "exploring" ? "secondary" : "outline"} className="col-span-2 h-14 gap-2" type="button" onClick={() => { setRole("exploring"); savePendingSignup({ ...f, role: "exploring", sent: false, resendAt }); }}><Search className="size-4" />Just exploring – browse jobs for now{role === "exploring" ? <Check className="size-4" /> : null}</Button>
             </div>
+            {role === "exploring" ? <p className="text-xs text-muted-foreground">You can finish your profile any time.</p> : null}
             <Button type="submit" size="lg" className="h-11 w-full" loading={busy} loadingText="Creating your account…">
               Create account
             </Button>

@@ -11,17 +11,18 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
-import { getJobById, updateJob, submitFreeJob } from "@/lib/db/jobs";
+import { getJobApplicationsEmail, getJobById, setJobApplicationsEmail, updateJob, submitFreeJob } from "@/lib/db/jobs";
 import { JobStatusTracker } from "@/components/employer/JobStatusTracker";
 import { canResubmitJob } from "@/lib/job-review";
 import { getHiddenSalary } from "@/lib/payments";
 import { CHANGES_SENT_FOR_REVIEW, friendlyError } from "@/lib/db/errors";
 import { RichTextEditor } from "@/components/jobsanytime/RichTextEditor";
 import { toEditorHtml } from "@/lib/rich-text";
-import { EMPLOYMENT, labelOf, locationFields, validateJobForm, type JobFormErrors } from "@/lib/employer-jobs";
+import { EMPLOYMENT, EXPERIENCE, labelOf, locationFields, validateJobForm, type ExperienceLevel, type JobFormErrors } from "@/lib/employer-jobs";
 import { useSessionInfo } from "@/lib/auth";
+import { Switch } from "@/components/ui/switch";
 
-type F = { title: string; description: string; location: string; employment: string; min: string; max: string; hide: boolean };
+type F = { title: string; description: string; location: string; employment: string; min: string; max: string; hide: boolean; experience: string; requireResume: boolean; appEmail: string };
 
 export function EditJobDialog({ job, onClose }: { job: { id: string; title: string } | null; onClose: () => void }) {
   return job ? <EditJobForm key={job.id} job={job} onClose={onClose} /> : null;
@@ -42,7 +43,7 @@ function EditJobForm({ job, onClose }: { job: { id: string; title: string }; onC
     if (!j || initial.current) return;
     let cancelled = false;
     setErrs({});
-    const fill = (min: number | null, max: number | null) => {
+    const fill = (min: number | null, max: number | null, appEmail: string) => {
       if (cancelled) return;
       const loaded: F = {
         title: j.title, description: toEditorHtml(j.description),
@@ -50,15 +51,18 @@ function EditJobForm({ job, onClose }: { job: { id: string; title: string }; onC
         employment: labelOf(EMPLOYMENT, j.employment_type),
         min: min != null ? String(min) : "", max: max != null ? String(max) : "",
         hide: j.hide_salary,
+        experience: labelOf(EXPERIENCE, (j.experience_level ?? "any") as ExperienceLevel),
+        requireResume: j.require_resume ?? false,
+        appEmail,
       };
       initial.current = loaded; setF(loaded);
     };
-    if (j.hide_salary && j.post_type !== "free" && j.salary_min == null && j.salary_max == null) {
+    const salaryRead = j.hide_salary && j.post_type !== "free" && j.salary_min == null && j.salary_max == null
       // Paid post with hidden salary: the numbers live outside the jobs row.
-      getHiddenSalary(j.id).then((s) => fill(s?.salary_min ?? null, s?.salary_max ?? null)).catch(() => fill(null, null));
-    } else {
-      fill(j.salary_min, j.salary_max);
-    }
+      ? getHiddenSalary(j.id).then((s) => [s?.salary_min ?? null, s?.salary_max ?? null] as const).catch(() => [null, null] as const)
+      : Promise.resolve([j.salary_min, j.salary_max] as const);
+    void Promise.all([salaryRead, getJobApplicationsEmail(j.id).catch(() => null)])
+      .then(([[min, max], email]) => fill(min, max, email ?? ""));
     return () => { cancelled = true; };
   }, [q.data]);
   const free = q.data?.post_type === "free";
@@ -77,7 +81,11 @@ function EditJobForm({ job, onClose }: { job: { id: string; title: string }; onC
         salary_min: v.min ? +v.min : null, salary_max: v.max ? +v.max : null,
         salary_period: v.min || v.max ? (j.salary_period ?? "year") : null,
         hide_salary: free ? false : v.hide,
+        experience_level: EXPERIENCE[v.experience] ?? "any",
+        require_resume: v.requireResume,
       });
+      // Empty value clears the extra applications email.
+      await setJobApplicationsEmail(j.id, v.appEmail);
       if (canResubmitJob(j)) { await submitFreeJob(j.id); return { ...result, requeued: true }; }
       return result;
     },
@@ -125,6 +133,23 @@ function EditJobForm({ job, onClose }: { job: { id: string; title: string }; onC
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>{Object.keys(EMPLOYMENT).map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}</SelectContent>
               </Select>
+            </div>
+            <div className="space-y-1.5">
+              <Label>Experience level</Label>
+              <Select value={f.experience} onValueChange={set("experience")}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>{Object.keys(EXPERIENCE).map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}</SelectContent>
+              </Select>
+            </div>
+            <div className="flex items-center gap-2">
+              <Switch id="ej-require-resume" checked={f.requireResume} onCheckedChange={(v) => { autosave.markChanged(); setF({ ...f, requireResume: v }); }} />
+              <Label htmlFor="ej-require-resume" className="text-sm font-normal text-ink">Require a resume</Label>
+            </div>
+            <p className="-mt-2 text-xs text-muted-foreground">Applicants must have a resume on their profile.</p>
+            <div className="space-y-1.5">
+              <Label htmlFor="ej-app-email">Send applications to (optional)</Label>
+              <BufferedInput id="ej-app-email" type="email" inputMode="email" maxLength={200} placeholder="you@example.com" value={f.appEmail} onValueChange={set("appEmail")} />
+              <p className="text-xs text-muted-foreground">We'll also email each new applicant to this address. It's never shown on the job.</p>
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5"><Label htmlFor="ej-min">Salary min</Label><BufferedInput id="ej-min" inputMode="numeric" className="nums" value={f.min} transform={(v) => v.replace(/\D/g, "")} onValueChange={set("min")} /></div>
