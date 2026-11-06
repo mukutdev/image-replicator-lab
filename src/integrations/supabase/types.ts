@@ -257,6 +257,8 @@ export type Database = {
           blocked_by_candidate: boolean
           candidate_id: string
           candidate_read_at: string | null
+          closed_at: string | null
+          closed_by_employer: boolean
           company_id: string
           created_at: string
           employer_read_at: string | null
@@ -271,6 +273,8 @@ export type Database = {
           blocked_by_candidate?: boolean
           candidate_id: string
           candidate_read_at?: string | null
+          closed_at?: string | null
+          closed_by_employer?: boolean
           company_id: string
           created_at?: string
           employer_read_at?: string | null
@@ -285,6 +289,8 @@ export type Database = {
           blocked_by_candidate?: boolean
           candidate_id?: string
           candidate_read_at?: string | null
+          closed_at?: string | null
+          closed_by_employer?: boolean
           company_id?: string
           created_at?: string
           employer_read_at?: string | null
@@ -970,7 +976,9 @@ export type Database = {
           application_id: string
           application_status: string
           blocked: boolean
+          can_reply: boolean
           can_see_full: boolean
+          closed: boolean
           id: string
           job_id: string
           job_title: string
@@ -1060,6 +1068,10 @@ export type Database = {
       }
       set_conversation_blocked: {
         Args: { _blocked: boolean; _conversation_id: string }
+        Returns: undefined
+      }
+      set_conversation_closed: {
+        Args: { _closed: boolean; _conversation_id: string }
         Returns: undefined
       }
       set_my_role: {
