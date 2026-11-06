@@ -24,3 +24,16 @@ describe("job form rules", () => {
     expect(parseLocation("120 Main St, Lakewood, NJ 08701")).toEqual({ address: "120 Main St", city: "Lakewood", state: "NJ", zip: "08701" });
   });
 });
+
+describe("experience level", () => {
+  it("maps the four labels to database values and back", () => {
+    expect(EXPERIENCE).toEqual({ "Any level": "any", "Entry level": "entry", "Mid level": "mid", "Senior level": "senior" });
+    expect(labelOf(EXPERIENCE, "mid")).toBe("Mid level");
+  });
+  it("only shows a chip for real levels, never for any/unknown", () => {
+    expect(experienceLevelLabel("mid")).toBe("Mid level");
+    expect(experienceLevelLabel("any")).toBeNull();
+    expect(experienceLevelLabel(null)).toBeNull();
+    expect(experienceLevelLabel("bogus")).toBeNull();
+  });
+});
