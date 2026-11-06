@@ -68,3 +68,169 @@ export function publicPrescreenText(p: PublicPrescreen) {
   if (p.full) return "Interview spots are full right now; you can still apply.";
   return p.mode === "written" ? `After you apply: ${p.questions} short written questions.` : "After you apply: a short voice or video interview (about 10 minutes).";
 }
+
+// ---------- Candidate interview page (part B) ----------
+
+/** Recordings over this size are rejected before upload. */
+export const INTERVIEW_MAX_BYTES = 25 * 1024 * 1024;
+
+const interviewQuestion = z.object({ id: z.string(), text: z.string(), required: z.boolean(), position: z.number() });
+const interviewAnswer = z.object({
+  id: z.string(), question_id: z.string().nullable(), follow_up_of: z.string().nullable(),
+  prompt: z.string(), has_media: z.boolean(), written_text: z.string().nullable(),
+  follow_up_prompt: z.string().nullable(), retakes: z.number().default(0),
+});
+/** Shape returned by the my_prescreen RPC (status "none" means no session for the application). */
+export const myPrescreenSchema = z.object({
+  session_id: z.string().optional(),
+  status: z.enum(["none", "invited", "in_progress", "submitted", "processed", "failed"]),
+  mode: z.enum(["written", "ai"]).optional(),
+  media: media.nullable().optional(),
+  media_choice: media.optional(),
+  required: z.boolean().optional(),
+  follow_ups: z.boolean().default(true),
+  answer_seconds: z.number().default(PRESCREEN.answerSeconds),
+  retakes: z.number().default(PRESCREEN.retakes),
+  full: z.boolean().default(false),
+  question_count: z.number().default(0),
+  questions: z.array(interviewQuestion).default([]),
+  answers: z.array(interviewAnswer).default([]),
+  debrief_ready: z.boolean().optional(),
+});
+export type MyPrescreen = z.infer<typeof myPrescreenSchema>;
+
+export async function getMyPrescreen(applicationId: string): Promise<MyPrescreen> {
+  const { data, error } = await supabase.rpc("my_prescreen", { _application_id: applicationId });
+  if (error) throw new Error(error.message);
+  return myPrescreenSchema.parse(data);
+}
+export function myPrescreenQuery(userId: string, applicationId: string) {
+  return queryOptions({ queryKey: ["candidate", "interview", userId, applicationId], queryFn: () => getMyPrescreen(applicationId) });
+}
+
+const interviewSessionSchema = z.object({
+  id: z.string(), application_id: z.string(), job_id: z.string(),
+  mode: z.enum(["written", "ai"]), media: z.string().nullable(), status: z.string(),
+});
+/** The session row behind /candidate/interview/$sessionId; null when it doesn't exist or isn't the candidate's. */
+export async function getInterviewSession(sessionId: string) {
+  const { data, error } = await supabase.from("prescreen_sessions")
+    .select("id, application_id, job_id, mode, media, status").eq("id", sessionId).maybeSingle();
+  if (error) throw new Error(error.message);
+  return data ? interviewSessionSchema.parse(data) : null;
+}
+
+/** Job title + company name shown on the interview page, read through the candidate's own application. */
+export async function getInterviewJob(applicationId: string): Promise<{ title: string; company: string } | null> {
+  const { data, error } = await supabase.from("applications")
+    .select("id, job:jobs(title, company:companies(name))").eq("id", applicationId).maybeSingle();
+  if (error) throw new Error(error.message);
+  const job = data?.job;
+  return job ? { title: job.title, company: job.company?.name ?? "the employer" } : null;
+}
+
+/** The candidate's own interview sessions, for the Applications page links. */
+export async function myInterviewSessions(userId: string) {
+  const { data, error } = await supabase.from("prescreen_sessions")
+    .select("id, application_id, status, mode").eq("candidate_id", userId);
+  if (error) throw new Error(error.message);
+  return z.array(z.object({ id: z.string(), application_id: z.string(), status: z.string(), mode: z.string() })).parse(data ?? []);
+}
+
+/** Interview link label on the Applications page. */
+export function interviewLinkLabel(status: string): "Start" | "Continue" | "Done" {
+  return status === "invited" ? "Start" : status === "in_progress" ? "Continue" : "Done";
+}
+
+/** The session created for a fresh application (used by the post-apply "Next step" prompt). */
+export async function findInterviewSession(applicationId: string): Promise<string | null> {
+  const { data, error } = await supabase.from("prescreen_sessions").select("id").eq("application_id", applicationId).maybeSingle();
+  if (error) return null;
+  return data?.id ?? null;
+}
+
+function rpcFailure(data: unknown): string | null {
+  if (data && typeof data === "object" && !Array.isArray(data) && (data as Record<string, unknown>)["ok"] === false) {
+    return String((data as Record<string, unknown>)["message"] ?? "Something went wrong. Please try again.");
+  }
+  return null;
+}
+
+export async function startPrescreen(sessionId: string, chosenMedia: "voice" | "video", consent: boolean) {
+  const { data, error } = await supabase.rpc("start_prescreen", { _session_id: sessionId, _media: chosenMedia, _consent: consent });
+  if (error) throw new Error(error.message);
+  const msg = rpcFailure(data); if (msg) throw new Error(msg);
+  return data;
+}
+export async function submitPrescreen(sessionId: string) {
+  const { data, error } = await supabase.rpc("submit_prescreen", { _session_id: sessionId });
+  if (error) throw new Error(error.message);
+  const msg = rpcFailure(data); if (msg) throw new Error(msg);
+  return data;
+}
+export async function saveWrittenAnswer(sessionId: string, questionId: string, text: string) {
+  const { error } = await supabase.rpc("save_prescreen_answer", { _session_id: sessionId, _question_id: questionId, _written_text: text });
+  if (error) throw new Error(error.message);
+}
+/** Saves a recorded answer (question or follow-up) and returns the new answer id. */
+export async function saveMediaAnswer(sessionId: string, questionId: string | null, followUpOf: string | null, path: string, durationSec: number) {
+  const { data, error } = await supabase.rpc("save_prescreen_answer", {
+    _session_id: sessionId,
+    // The RPC takes null for follow-up answers; the generated type marks it required.
+    _question_id: questionId as string,
+    _follow_up_of: followUpOf ?? undefined,
+    _media_path: path,
+    _duration_sec: Math.round(durationSec),
+  });
+  if (error) throw new Error(error.message);
+  return data;
+}
+
+/** Asks the AI for a follow-up question; any failure just means "no follow-up". */
+export async function requestFollowUp(answerId: string): Promise<string | null> {
+  try {
+    const { data, error } = await supabase.functions.invoke("prescreen-ai", { body: { action: "answer", answer_id: answerId } });
+    if (error) return null;
+    const parsed = z.object({ follow_up: z.string().nullable().optional() }).passthrough().parse(data ?? {});
+    return parsed.follow_up ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/** File extension for a recorder mimeType (webm or mp4 only). */
+export function mediaExt(mimeType: string): "mp4" | "webm" {
+  return mimeType.includes("mp4") ? "mp4" : "webm";
+}
+
+/** Uploads one recorded answer to the interviews bucket and returns its path. */
+export async function uploadInterviewAnswer(userId: string, sessionId: string, blob: Blob): Promise<string> {
+  if (blob.size > INTERVIEW_MAX_BYTES) throw new Error("This answer is too long. Please record a shorter one.");
+  const ext = mediaExt(blob.type);
+  const path = `${userId}/${sessionId}/${crypto.randomUUID()}.${ext}`;
+  const { error } = await supabase.storage.from("interviews").upload(path, blob, { contentType: blob.type || undefined });
+  if (error) throw new Error(error.message);
+  return path;
+}
+
+export interface PendingStep {
+  questionIndex: number;
+  questionId: string;
+  required: boolean;
+  prompt: string;
+  /** Set when this step is the follow-up of an already-saved answer. */
+  followUpOf: string | null;
+}
+
+/** Where a resumed interview continues: first unanswered question, or a saved answer whose follow-up is still pending. */
+export function firstPendingStep(p: MyPrescreen): PendingStep | null {
+  for (let i = 0; i < p.questions.length; i++) {
+    const q = p.questions[i];
+    const answer = p.answers.find((a) => a.question_id === q.id);
+    if (!answer) return { questionIndex: i, questionId: q.id, required: q.required, prompt: q.text, followUpOf: null };
+    if (answer.follow_up_prompt && !p.answers.some((a) => a.follow_up_of === answer.id)) {
+      return { questionIndex: i, questionId: q.id, required: true, prompt: answer.follow_up_prompt, followUpOf: answer.id };
+    }
+  }
+  return null;
+}
