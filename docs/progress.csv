@@ -19,7 +19,7 @@ P-017,Candidate,WhatsApp verification,/candidate/whatsapp,Not started,2026-11-03
 P-018,Candidate,Messages,/candidate/messages,Functional,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 P-019,Candidate,Profile,/candidate/profile,Functional,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 P-020,Employer,Dashboard,/employer,Functional,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
-P-021,Employer,Your jobs,/employer/jobs,Implemented,2026-11-06,Compact cards; 20-row RPC; URL search sort tabs and pages; signed-in readback unverified
+P-021,Employer,Your jobs,/employer/jobs,Implemented,2026-11-06,Compact cards; 20-row RPC; URL controls; desktop/375px fixture checks pass; real signed-in readback unverified
 P-022,Employer,AI job creator,/employer/jobs/new,Implemented,2026-11-06,Post completion carries job ID for optional interview setup
 P-023,Employer,Posting checkout,/employer/jobs/new,Functional,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 P-024,Employer,AI matches,/employer/matches,Implemented,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified

@@ -1,6 +1,6 @@
 # Your jobs redesign
 - [x] Paginated employer_jobs_page reader, compact cards, URL search/sort/tabs/pages, loading and empty states.
-- [x] Applied closed-job labels and candidate-only detail fallback; targeted tests and tracking.
+- [x] Applied closed-job labels and candidate-only detail fallback; 275 tests; isolated desktop/375px search/sort checks; tracking.
 - [ ] Real signed-in employer/candidate readback: external unmanaged Supabase session unavailable.
 
 # Interview results, compare and tips (part C)

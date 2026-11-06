@@ -3,7 +3,7 @@
 - Search and sorting with URL tabs/pages; 20-row employer_jobs_page RPC and dashboard tab counts.
 - Progress only on drafts/review/needs changes; single expiry line; mobile stacked cards.
 - Applications show Job closed with readable applied-job links; public reads remain active-only.
-- Targeted pagination, expiry and applied-job tests pass; real signed-in readback unverified.
+- All 275 tests pass; desktop/375px layout and search/sort checked with isolated responses; real signed-in readback unverified.
 
 ## 2026-11-06 — Interview results, compare and tips (part C)
 - Results tab on /employer/prescreening/$jobId: status-ordered cards, mini scorecards, 15s refresh while reviewing.
