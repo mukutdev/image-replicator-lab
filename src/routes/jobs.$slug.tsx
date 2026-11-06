@@ -19,7 +19,7 @@ import { rememberReturnTo, useSessionInfo } from "@/lib/auth";
 import { ARRANGEMENT_LABEL, EMPLOYMENT_LABEL, formatSalary, postedAgo, SAMPLE_CLOSED } from "@/lib/public-jobs";
 import { ShareMenu } from "@/components/jobsanytime/ShareMenu";
 import { currentOrigin, sharePayload } from "@/lib/share";
-import { buildJobPostingJsonLd } from "@/lib/job-jsonld";
+import { buildJobPostingJsonLd, safeJsonLd } from "@/lib/job-jsonld";
 
 const OG_IMAGE = "https://jobsanytime.mukutdev.site/og-image.jpg";
 import { publicJobQuery as jobQuery } from "@/lib/public-queries";
@@ -56,7 +56,7 @@ export const Route = createFileRoute("/jobs/$slug")({
       ],
       links: [{ rel: "canonical", href: url }],
       // Google Jobs structured data; omitted for sample or non-live jobs.
-      scripts: loaderData.jsonLd ? [{ type: "application/ld+json", children: JSON.stringify(loaderData.jsonLd) }] : [],
+      scripts: loaderData.jsonLd ? [{ type: "application/ld+json", children: safeJsonLd(loaderData.jsonLd) }] : [],
     };
   },
   notFoundComponent: JobNotFound,

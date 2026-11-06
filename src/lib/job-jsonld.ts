@@ -77,3 +77,8 @@ export function buildJobPostingJsonLd(job: PublicJobDetail): Record<string, unkn
 
   return jsonld;
 }
+
+/** JSON for a <script type="application/ld+json"> tag; escapes < > & so text can never close the tag. */
+export function safeJsonLd(data: unknown): string {
+  return JSON.stringify(data).replace(/</g, "\\u003c").replace(/>/g, "\\u003e").replace(/&/g, "\\u0026");
+}

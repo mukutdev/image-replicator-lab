@@ -80,7 +80,7 @@ export async function resumeSignedUrl(path: string): Promise<string> {
 
 /** Uploads to public `logos` at `${companyId}/${file}` and returns the public URL for companies.logo_url. */
 export async function uploadLogo(companyId: string, file: File, onProgress?: ProgressFn, signal?: AbortSignal): Promise<string> {
-  if (!/^image\/(png|jpeg|webp|svg\+xml)$/.test(file.type)) throw new DbFriendlyError("Logo must be PNG, JPG, WebP or SVG.");
+  if (!/^image\/(png|jpeg|webp)$/.test(file.type)) throw new DbFriendlyError("Logo must be PNG, JPG or WebP.");
   if (file.size > MAX_LOGO) throw new DbFriendlyError("Logo must be under 2 MB.");
   const safe = file.name.toLowerCase().replace(/[^a-z0-9.]+/g, "-").slice(-60);
   const path = `${companyId}/${Date.now()}-${safe}`;

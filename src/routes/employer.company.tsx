@@ -110,7 +110,7 @@ function CompanyPage() {
               <Label htmlFor="logo" className={cn("inline-flex cursor-pointer items-center gap-2 rounded-lg border border-border px-3 py-2 text-sm font-medium text-ink hover:bg-muted", uploading && "pointer-events-none opacity-60")}>
                 <Upload className="size-4" />{uploading ? "Uploading…" : "Upload logo"}
               </Label>
-              <input id="logo" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" className="sr-only" disabled={uploading}
+              <input id="logo" type="file" accept="image/png,image/jpeg,image/webp" className="sr-only" disabled={uploading}
                 onChange={(e) => { void onLogo(e.target.files?.[0]); e.target.value = ""; }} />
               <p className="mt-1 text-xs text-muted-foreground">PNG, JPG, WebP or SVG, up to 2 MB</p>
               {logoUp ? (
