@@ -151,6 +151,7 @@ function JobDetail() {
               <div className="flex flex-wrap items-center gap-2">
                 {company ? <Link preload={false} to="/companies/$slug" params={{ slug: company.slug }} className="font-medium text-muted-foreground hover:text-primary">{company.name}</Link> : null}
                 {job.post_type === "featured" ? <FeaturedBadge /> : null}
+                {level ? <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium text-ink">{level}</span> : null}
                 {job.is_demo ? <SampleTag /> : null}
               </div>
               <h1 className="mt-1 text-2xl font-bold leading-tight text-ink sm:text-[2rem]">{job.title}</h1>
@@ -166,6 +167,11 @@ function JobDetail() {
           <div className="flex gap-2 lg:shrink-0">
             {job.is_demo ? (
               <Button disabled variant="outline" className="min-h-12 h-auto flex-1 whitespace-normal px-3 py-2 text-sm text-muted-foreground lg:flex-none"><Lock className="size-4 shrink-0" aria-hidden />{SAMPLE_CLOSED}</Button>
+            ) : needsResume ? (
+              <div className="flex-1 rounded-xl border border-border bg-background p-3 text-sm lg:flex-none">
+                <p className="font-medium text-ink">This job asks for a resume</p>
+                <Button asChild variant="link" className="h-auto px-0"><Link to="/candidate/profile">Upload resume</Link></Button>
+              </div>
             ) : (
               <Button size="lg" disabled={isApplied} onClick={onApply} className="h-12 flex-1 bg-primary px-8 text-primary-foreground hover:bg-primary-hover lg:flex-none">
                 {isApplied ? <><Check className="size-4" aria-hidden />Applied</> : "Apply now"}
@@ -187,9 +193,16 @@ function JobDetail() {
         <>
           <div className="h-20 lg:hidden" aria-hidden />
           <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-surface/95 p-3 backdrop-blur pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:hidden">
-            <Button size="lg" disabled={isApplied} onClick={onApply} className="h-12 w-full bg-primary text-primary-foreground hover:bg-primary-hover">
-              {isApplied ? <><Check className="size-4" aria-hidden />Applied</> : "Apply now"}
-            </Button>
+            {needsResume ? (
+              <div className="flex items-center justify-between gap-3">
+                <p className="text-sm font-medium text-ink">This job asks for a resume</p>
+                <Button asChild size="lg" className="h-12 bg-primary text-primary-foreground hover:bg-primary-hover"><Link to="/candidate/profile">Upload resume</Link></Button>
+              </div>
+            ) : (
+              <Button size="lg" disabled={isApplied} onClick={onApply} className="h-12 w-full bg-primary text-primary-foreground hover:bg-primary-hover">
+                {isApplied ? <><Check className="size-4" aria-hidden />Applied</> : "Apply now"}
+              </Button>
+            )}
           </div>
         </>
       ) : null}
