@@ -105,3 +105,15 @@ export function clearUserLocalStorage(userId?: string) {
     for (const k of keys) localStorage.removeItem(k);
   } catch { /* storage unavailable */ }
 }
+
+/** Load session info for a just-signed-in user without the query cache (sign-in cancels private queries), retrying once. Null = couldn't load. */
+export async function loadSignedInInfo(qc: QueryClient, userId: string, load: () => Promise<SessionInfo> = getSessionInfo, delayMs = 300): Promise<SessionInfo> {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const info = await load();
+      if (info && info.userId === userId) { qc.setQueryData(sessionInfoQuery(userId).queryKey, info); return info; }
+    } catch { /* retry */ }
+    if (attempt === 0) await new Promise(r => setTimeout(r, delayMs));
+  }
+  return null;
+}
