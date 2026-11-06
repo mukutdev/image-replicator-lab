@@ -1,4 +1,9 @@
 ## 2026-11-06 — Sign-in fix
+
+## 2026-11-06
+- Employer polish: "Post a job" wording, Candidates sidebar group with tooltips, top-bar tooltips.
+- Removed Applicants "Looking for one job?" line; clearer error toasts.
+- Missing names show "Name not added"; lighter sidebar text darkened for contrast.
 - Sign-in no longer shows "Couldn't open your account" when it succeeded (retry once, then home).
 
 ## 2026-11-06 — Candidate screening
