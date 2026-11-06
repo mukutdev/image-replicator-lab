@@ -8,8 +8,8 @@ import { JOB_TABS, TAB_STATUSES, type JobTab } from "@/lib/job-progress";
 /** Public-safe columns only. Never add companies.owner_id or jobs.created_by here. */
 export const PUBLIC_COMPANY_COLS = "id, name, slug, account_type, logo_url, about, website, city, state, is_demo, created_at";
 export const PUBLIC_JOB_COLS =
-  "id, company_id, title, slug, description, category_slug, subcategory_slug, employment_type, work_arrangement, address, city, state, zip, market_slug, salary_min, salary_max, salary_period, hide_salary, post_type, status, published_at, expires_at, is_demo, created_at";
-export const JOB_CARD_COLS = "id, slug, title, company:companies(name, logo_url, slug), city, state, work_arrangement, employment_type, salary_min, salary_max, salary_period, hide_salary, post_type, published_at, is_demo";
+  "id, company_id, title, slug, description, category_slug, subcategory_slug, employment_type, work_arrangement, address, city, state, zip, market_slug, salary_min, salary_max, salary_period, hide_salary, post_type, status, published_at, expires_at, is_demo, created_at, experience_level, require_resume";
+export const JOB_CARD_COLS = "id, slug, title, company:companies(name, logo_url, slug), city, state, work_arrangement, employment_type, salary_min, salary_max, salary_period, hide_salary, post_type, published_at, is_demo, experience_level";
 const LIST_COLS = JOB_CARD_COLS;
 const DETAIL_COLS = `${PUBLIC_JOB_COLS}, company:companies(${PUBLIC_COMPANY_COLS})`;
 
@@ -21,6 +21,7 @@ export type PublicJobFilters = {
   employmentTypes?: string[] | undefined;
   workArrangements?: string[] | undefined;
   postedWithinDays?: number | undefined;
+  experience?: string | undefined;
   companyId?: string | undefined;
   excludeId?: string | undefined;
   page?: number | undefined;
@@ -44,6 +45,7 @@ export async function listPublicJobs(f: PublicJobFilters = {}) {
   if (f.employmentTypes?.length) q = q.in("employment_type", f.employmentTypes as never);
   if (f.workArrangements?.length) q = q.in("work_arrangement", f.workArrangements as never);
   if (f.postedWithinDays) q = q.gte("published_at", new Date(Math.floor(Date.now() / 3_600_000) * 3_600_000 - f.postedWithinDays * 86_400_000).toISOString());
+  if (f.experience && f.experience !== "any") q = q.eq("experience_level", f.experience);
   if (f.companyId) q = q.eq("company_id", f.companyId);
   if (f.excludeId) q = q.neq("id", f.excludeId);
   return q;
@@ -137,6 +139,8 @@ const jobBase = z.object({
     salary_period: z.enum(["hour", "day", "week", "month", "year"]).nullable().optional(),
     hide_salary: z.boolean().default(false),
     post_type: z.enum(["free", "standard", "featured", "plan"]).default("free"),
+    experience_level: z.enum(["any", "entry", "mid", "senior"]).default("any"),
+    require_resume: z.boolean().default(false),
   });
 export const jobSchema = jobBase.refine((v) => v.salary_min == null || v.salary_max == null || v.salary_max >= v.salary_min, {
     message: "Maximum salary must be at least the minimum.",
@@ -194,6 +198,16 @@ export async function updateJob(id: string, input: JobEdit) {
 export type EmployerStatusMove = "paused" | "active" | "closed" | "draft";
 export async function setJobStatus(id: string, status: EmployerStatusMove) {
   return unwrap(await supabase.from("jobs").update({ status }).eq("id", id).select("id, status").single());
+}
+
+/** Optional extra email that gets each new applicant. Empty string clears it. */
+export async function setJobApplicationsEmail(jobId: string, email: string) {
+  unwrap(await supabase.rpc("set_job_applications_email", { _job_id: jobId, _email: email.trim() }));
+}
+
+/** The job's extra applications email, or null when none is set. */
+export async function getJobApplicationsEmail(jobId: string) {
+  return unwrap(await supabase.rpc("get_job_applications_email", { _job_id: jobId })) as string | null;
 }
 
 /** Submit a free draft for approval. */
