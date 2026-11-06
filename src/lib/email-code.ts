@@ -8,8 +8,8 @@ export const normalizeCode = (value: string) => value.replace(/\D/g, "").slice(0
 export const resendSeconds = (until: number, now = Date.now()) => Math.max(0, Math.ceil((until - now) / 1000));
 export const missingAccount = (error: { message?: string | undefined; code?: string | undefined }) => /signup.*(not allowed|disabled)|signups.*not allowed|user.*not found|user_not_found|signup_disabled/i.test(`${error.code ?? ""} ${error.message ?? ""}`);
 export const needsReauthentication = (error: { message?: string | undefined; code?: string | undefined }) => /reauthentication/i.test(`${error.code ?? ""} ${error.message ?? ""}`);
-export type SignupRole = "candidate" | "employer";
-const pendingSchema = z.object({ name: z.string().max(120), email: z.string().email(), role: z.enum(["candidate", "employer"]), sent: z.boolean(), resendAt: z.number() });
+export type SignupRole = "candidate" | "employer" | "exploring";
+const pendingSchema = z.object({ name: z.string().max(120), email: z.string().email(), role: z.enum(["candidate", "employer", "exploring"]), sent: z.boolean(), resendAt: z.number() });
 export type PendingSignup = z.infer<typeof pendingSchema>;
 const PENDING_KEY = "ja:pending-code-signup";
 export function savePendingSignup(value: PendingSignup) { try { sessionStorage.setItem(PENDING_KEY, JSON.stringify(value)); } catch { /* storage unavailable */ } }
@@ -21,9 +21,10 @@ export function rememberSignupEmail(email: string) { try { sessionStorage.setIte
 export function takeSignupEmail() { try { const email = sessionStorage.getItem("ja:signup-email") ?? ""; sessionStorage.removeItem("ja:signup-email"); return email; } catch { return ""; } }
 
 /** Stored choice is only a request to the existing RLS-protected RPC, never authorization. */
-export async function signupDestination(roles: AppRole[], chosenRole: SignupRole, assign: (role: SignupRole) => Promise<void>) {
+export async function signupDestination(roles: AppRole[], chosenRole: SignupRole, assign: (role: "candidate" | "employer") => Promise<void>) {
   if (roles.length) return { target: homeFor(roles), returning: true };
-  await assign(chosenRole);
-  return { target: chosenRole === "employer" ? "/setup-company" : "/candidate", returning: false };
+  // "Just exploring" is a job seeker account that skips onboarding and lands on the jobs list.
+  await assign(chosenRole === "exploring" ? "candidate" : chosenRole);
+  return { target: chosenRole === "employer" ? "/setup-company" : chosenRole === "exploring" ? "/jobs" : "/candidate", returning: false };
 }
 export function loginDestination(roles: AppRole[], requested?: string) { return roles.length ? safeRedirect(requested) ?? homeFor(roles) : "/welcome"; }
