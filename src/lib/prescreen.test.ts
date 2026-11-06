@@ -50,3 +50,60 @@ describe("interview setup", () => {
     expect(publicPrescreenText({ mode: "ai", full: true, questions: 5 })).toContain("you can still apply");
   });
 });
+
+describe("candidate interview page", () => {
+  const payload = {
+    session_id: "s1", status: "in_progress", mode: "ai", media: "voice", media_choice: "choose",
+    required: false, follow_ups: true, answer_seconds: 120, retakes: 1, full: false, question_count: 2,
+    questions: [
+      { id: "q1", text: "Tell us about yourself.", required: true, position: 1 },
+      { id: "q2", text: "Why this job?", required: false, position: 2 },
+    ],
+    answers: [],
+  };
+  it("parses the my_prescreen payload", async () => {
+    rpc.mockResolvedValue({ data: payload, error: null });
+    const p = await getMyPrescreen("app-1");
+    expect(rpc).toHaveBeenCalledWith("my_prescreen", { _application_id: "app-1" });
+    expect(p.questions).toHaveLength(2);
+    expect(p.answer_seconds).toBe(120);
+  });
+  it("treats status none as no interview", () => {
+    expect(myPrescreenSchema.parse({ status: "none" }).status).toBe("none");
+  });
+  it("resumes at the first unanswered question", () => {
+    const p = myPrescreenSchema.parse(payload);
+    expect(firstPendingStep(p)?.questionId).toBe("q1");
+    const answered = myPrescreenSchema.parse({ ...payload, answers: [{ id: "a1", question_id: "q1", follow_up_of: null, prompt: "Tell us about yourself.", has_media: true, written_text: null, follow_up_prompt: null, retakes: 0 }] });
+    expect(firstPendingStep(answered)?.questionId).toBe("q2");
+  });
+  it("resumes at a pending follow-up before the next question", () => {
+    const p = myPrescreenSchema.parse({ ...payload, answers: [{ id: "a1", question_id: "q1", follow_up_of: null, prompt: "Tell us about yourself.", has_media: true, written_text: null, follow_up_prompt: "Can you give an example?", retakes: 0 }] });
+    const step = firstPendingStep(p);
+    expect(step?.followUpOf).toBe("a1");
+    expect(step?.prompt).toBe("Can you give an example?");
+  });
+  it("returns null when every question and follow-up is answered", () => {
+    const p = myPrescreenSchema.parse({ ...payload, answers: [
+      { id: "a1", question_id: "q1", follow_up_of: null, prompt: "Tell us about yourself.", has_media: true, written_text: null, follow_up_prompt: "Example?", retakes: 0 },
+      { id: "a2", question_id: null, follow_up_of: "a1", prompt: "Example?", has_media: true, written_text: null, follow_up_prompt: null, retakes: 0 },
+      { id: "a3", question_id: "q2", follow_up_of: null, prompt: "Why this job?", has_media: true, written_text: null, follow_up_prompt: null, retakes: 0 },
+    ] });
+    expect(firstPendingStep(p)).toBeNull();
+  });
+  it("maps session status to the Applications link label", () => {
+    expect(interviewLinkLabel("invited")).toBe("Start");
+    expect(interviewLinkLabel("in_progress")).toBe("Continue");
+    expect(interviewLinkLabel("submitted")).toBe("Done");
+    expect(interviewLinkLabel("processed")).toBe("Done");
+    expect(interviewLinkLabel("failed")).toBe("Done");
+  });
+  it("uses webm or mp4 extensions from the recorder mimeType", () => {
+    expect(mediaExt("video/webm;codecs=vp9,opus")).toBe("webm");
+    expect(mediaExt("audio/webm")).toBe("webm");
+    expect(mediaExt("video/mp4")).toBe("mp4");
+  });
+  it("caps recordings at 25 MB", () => {
+    expect(INTERVIEW_MAX_BYTES).toBe(25 * 1024 * 1024);
+  });
+});
