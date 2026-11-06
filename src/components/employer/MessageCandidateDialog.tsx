@@ -1,3 +1,4 @@
+import { applicantName } from "@/lib/applicant-name";
 import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { useMutation } from "@tanstack/react-query";
@@ -45,7 +46,7 @@ export function MessageCandidateDialog({
     <Dialog open={open} onOpenChange={(v) => { if (!v) { reset(); onClose(); } }}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Message {candidate?.display_name ?? "candidate"}</DialogTitle>
+          <DialogTitle>Message {applicantName(candidate?.display_name)}</DialogTitle>
           <DialogDescription>Start a conversation on JobsAnytime.</DialogDescription>
         </DialogHeader>
         <div className="space-y-4">

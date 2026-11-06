@@ -1,3 +1,4 @@
+import { applicantName } from "@/lib/applicant-name";
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -57,7 +58,7 @@ export function InviteDialog({
     <Dialog open={open} onOpenChange={(v) => { if (!v) { reset(); onClose(); } }}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Invite {candidate?.display_name ?? "candidate"} to apply</DialogTitle>
+          <DialogTitle>Invite {applicantName(candidate?.display_name)} to apply</DialogTitle>
           <DialogDescription>They'll see your note and a link to the job.</DialogDescription>
         </DialogHeader>
         <div className="space-y-4">

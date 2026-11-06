@@ -1,10 +1,10 @@
+import { ApplicantAvatar } from "@/components/employer/ApplicantAvatar";
+import { applicantName as displayName } from "@/lib/applicant-name";
 import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { ChevronLeft, ChevronRight, GraduationCap, MapPin } from "lucide-react";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { initialsOf } from "@/components/jobsanytime/PoolCandidateCard";
 import { MatchBadge } from "@/components/jobsanytime/MatchBadge";
 import type { CandidateCardExtras, MatchedCandidate } from "@/lib/matching";
 
@@ -47,10 +47,10 @@ export function CandidateDetailSheet({
             <SheetHeader className="text-left">
               <div className="flex items-center justify-between gap-3 pr-8">
                 <SheetTitle className="flex min-w-0 items-center gap-3">
-                  <Avatar className="size-11 shrink-0"><AvatarFallback className="bg-ink text-sm font-semibold text-ink-foreground">{initialsOf(c.display_name)}</AvatarFallback></Avatar>
+                  <ApplicantAvatar name={displayName(c.display_name)} className="size-11" />
                   <span className="min-w-0">
                     <span className="flex items-center gap-2 truncate">
-                      {c.display_name}
+                      {displayName(c.display_name)}
                       {x?.recently_active ? (
                         <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-match-strong px-2 py-0.5 text-[11px] font-semibold text-match-strong-foreground">
                           <span className="size-1.5 rounded-full bg-current" aria-hidden />Active
@@ -118,7 +118,7 @@ export function CandidateDetailSheet({
 
               {showFindMore ? (
                 <section className="rounded-xl border border-border bg-background p-4">
-                  <p className="font-semibold text-ink">Find more people like {firstName(c.display_name)}</p>
+                  <p className="font-semibold text-ink">Find more people like {firstName(displayName(c.display_name))}</p>
                   <p className="mt-1 text-sm text-muted-foreground">Post a job to reach job seekers who match.</p>
                   <Button asChild size="sm" className="mt-3"><Link to="/employer/jobs/new">Post a job</Link></Button>
                 </section>

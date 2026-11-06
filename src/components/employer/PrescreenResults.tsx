@@ -1,3 +1,6 @@
+import { ScreeningCompare } from "./ScreeningCompare";
+import { ApplicantAvatar } from "./ApplicantAvatar";
+import { applicantName } from "@/lib/applicant-name";
 import { useMemo, useState, useRef } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -15,7 +18,6 @@ import { cn } from "@/lib/utils";
 import { startConversation } from "@/lib/messaging";
 import {
   compareInterviews,
-  FIT_CHIP,
   getInterviewMediaUrl,
   prescreenResultsQuery,
   resultStatusChip,
@@ -104,76 +106,19 @@ export function PrescreenResults({ jobId, userId, openSessionId }: { jobId: stri
   const compareRows = rows.filter((r) => selected.includes(r.session_id));
 
   const rec = recommend.data;
-  const sameSelection = !!recommend.variables && recommend.variables.length === compareRows.length && compareRows.every((r) => recommend.variables!.includes(r.session_id));
+  const requestedIds = recommend.variables;
+  const sameSelection = !!requestedIds && requestedIds.length === compareRows.length && compareRows.every((r) => requestedIds.includes(r.session_id));
   if (comparing && compareRows.length >= 2) {
-    const requirements = [...new Set(compareRows.flatMap((r) => r.scorecard.map((e) => e.requirement)))];
     return (
       <div className="space-y-4 py-6">
-        <div className="flex items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-lg font-semibold text-ink">Compare {compareRows.length} interviews</h2>
           <div className="flex flex-wrap gap-2">
             <Button size="sm" loading={recommend.isPending} loadingText="Thinking…" onClick={() => recommend.mutate(compareRows.map((r) => r.session_id))}><Sparkles className="size-4" />Get AI recommendation</Button>
             <Button variant="outline" size="sm" onClick={() => { setComparing(false); recommend.reset(); }}>Back to list</Button>
           </div>
         </div>
-        {rec && sameSelection ? (
-          <div>
-            <section className="rounded-xl border border-primary/40 bg-primary/5 p-4">
-              <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-primary"><Sparkles className="size-3.5" aria-hidden />Recommendation</p>
-              <p className="mt-1 font-semibold text-ink">{rec.recommended_session_id ? rec.headline : "No clear winner – see the details below."}</p>
-              {rec.recommended_session_id === null && rec.headline ? <p className="mt-1 text-sm text-foreground">{rec.headline}</p> : null}
-              {rec.why.length ? <><p className="mt-3 text-sm font-semibold text-ink">Why</p><ul className="mt-1 list-disc space-y-0.5 pl-5 text-sm text-foreground">{rec.why.map((w, i) => <li key={i}>{w}</li>)}</ul></> : null}
-              {rec.verify_next.length ? <><p className="mt-3 text-sm font-semibold text-ink">Check before deciding</p><ul className="mt-1 list-disc space-y-0.5 pl-5 text-sm text-foreground">{rec.verify_next.map((w, i) => <li key={i}>{w}</li>)}</ul></> : null}
-              {rec.missing_info.length ? <><p className="mt-3 text-sm font-semibold text-ink">Missing information</p><ul className="mt-1 list-disc space-y-0.5 pl-5 text-sm text-foreground">{rec.missing_info.map((w, i) => <li key={i}>{w}</li>)}</ul></> : null}
-            </section>
-            <p className="mt-2 text-xs text-muted-foreground">AI suggestion based on job-related answers and profile facts. You make the final decision.</p>
-          </div>
-        ) : null}
-        <div className={cn("grid gap-4", compareRows.length === 2 ? "md:grid-cols-2" : "md:grid-cols-3")}>
-          {compareRows.map((r) => {
-            const best = !!rec && sameSelection && rec.recommended_session_id === r.session_id;
-            const ai = rec && sameSelection ? rec.candidates.find((c) => c.session_id === r.session_id) : undefined;
-            return (
-            <div key={r.session_id} className={cn("space-y-3 rounded-xl border bg-surface p-4", best ? "border-2 border-match-strong-foreground/60" : "border-border")}>
-              <div className="flex flex-wrap items-center gap-2">
-                <p className="font-semibold text-ink">{r.candidate_name}</p>
-                {best ? <span className="rounded-full bg-match-strong px-2 py-0.5 text-xs font-semibold text-match-strong-foreground">Best match</span> : null}
-              </div>
-              {requirements.map((req) => {
-                const entry = r.scorecard.find((e) => e.requirement === req);
-                const chip = entry ? RATING_CHIP[entry.rating] : null;
-                return (
-                  <div key={req} className="border-t border-border pt-2">
-                    <p className="text-xs font-semibold text-ink">{req}</p>
-                    {entry && chip ? (
-                      <>
-                        <span className={cn("mt-1 inline-block rounded-full px-2 py-0.5 text-xs font-semibold", chip.className)}>{chip.label}</span>
-                        {entry.evidence ? <p className="mt-1 text-xs italic text-muted-foreground">“{entry.evidence}”</p> : null}
-                      </>
-                    ) : (
-                      <p className="mt-1 text-xs text-muted-foreground">–</p>
-                    )}
-                  </div>
-                );
-              })}
-              {r.summary ? (
-                <div className="border-t border-border pt-2">
-                  <p className="text-xs font-semibold text-ink">Summary</p>
-                  <p className="mt-1 text-xs text-foreground">{r.summary}</p>
-                </div>
-              ) : null}
-              {ai ? (
-                <div className="space-y-2 border-t border-border pt-2">
-                  <span className={cn("inline-block rounded-full px-2 py-0.5 text-xs font-semibold", FIT_CHIP[ai.fit].className)}>{FIT_CHIP[ai.fit].label}</span>
-                  {([["Strengths", ai.strengths], ["Gaps", ai.gaps], ["Risks", ai.risks]] as const).map(([label, list]) => list.length ? (
-                    <div key={label}><p className="text-xs font-semibold text-ink">{label}</p><ul className="mt-0.5 list-disc space-y-0.5 pl-4 text-xs text-foreground">{list.map((x, i) => <li key={i}>{x}</li>)}</ul></div>
-                  ) : null)}
-                </div>
-              ) : null}
-            </div>
-            );
-          })}
-        </div>
+        <ScreeningCompare rows={compareRows} recommendation={sameSelection ? rec : undefined} />
       </div>
     );
   }
@@ -196,7 +141,7 @@ export function PrescreenResults({ jobId, userId, openSessionId }: { jobId: stri
             <li key={r.session_id} className="flex items-center gap-3 rounded-xl border border-border bg-surface p-4">
               {selectable ? (
                 <Checkbox
-                  aria-label={`Select ${r.candidate_name} for compare`}
+                  aria-label={`Select ${applicantName(r.candidate_name)} for compare`}
                   checked={selected.includes(r.session_id)}
                   disabled={!selected.includes(r.session_id) && selected.length >= 3}
                   onCheckedChange={(v) => toggle(r.session_id, v === true)}
@@ -204,7 +149,7 @@ export function PrescreenResults({ jobId, userId, openSessionId }: { jobId: stri
               ) : null}
               <Button variant="ghost" className="h-auto min-w-0 flex-1 flex-col items-stretch whitespace-normal p-0 text-left hover:bg-transparent" onClick={() => setOpenId(r.session_id)}>
                 <span className="flex flex-wrap items-center gap-2">
-                  <span className="font-semibold text-ink">{r.candidate_name}</span>
+                  <ApplicantAvatar name={r.candidate_name} className="size-8" /><span className="font-semibold text-ink">{applicantName(r.candidate_name)}</span>
                   <span className={cn("rounded-full px-2.5 py-0.5 text-xs font-semibold", chip.className)}>{chip.label}</span>
                 </span>
                 <span className="mt-1 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
@@ -224,7 +169,7 @@ export function PrescreenResults({ jobId, userId, openSessionId }: { jobId: stri
           {current ? (
             <>
               <SheetHeader className="text-left">
-                <div className="flex items-center justify-between gap-3 pr-8"><SheetTitle>{current.candidate_name}</SheetTitle><div className="flex gap-1"><Button variant="ghost" size="icon" aria-label="Previous interview" title="Previous interview" disabled={rows.findIndex(r => r.session_id === current.session_id) <= 0} onClick={() => { const prev = rows[rows.findIndex(r => r.session_id === current.session_id) - 1]; if (prev) setOpenId(prev.session_id); }}><ChevronLeft /></Button><Button variant="ghost" size="icon" aria-label="Next interview" title="Next interview" disabled={rows.findIndex(r => r.session_id === current.session_id) >= rows.length - 1} onClick={() => { const next = rows[rows.findIndex(r => r.session_id === current.session_id) + 1]; if (next) setOpenId(next.session_id); }}><ChevronRight /></Button></div></div>
+                <div className="flex items-center justify-between gap-3 pr-8"><SheetTitle>{applicantName(current.candidate_name)}</SheetTitle><div className="flex gap-1"><Button variant="ghost" size="icon" aria-label="Previous interview" title="Previous interview" disabled={rows.findIndex(r => r.session_id === current.session_id) <= 0} onClick={() => { const prev = rows[rows.findIndex(r => r.session_id === current.session_id) - 1]; if (prev) setOpenId(prev.session_id); }}><ChevronLeft /></Button><Button variant="ghost" size="icon" aria-label="Next interview" title="Next interview" disabled={rows.findIndex(r => r.session_id === current.session_id) >= rows.length - 1} onClick={() => { const next = rows[rows.findIndex(r => r.session_id === current.session_id) + 1]; if (next) setOpenId(next.session_id); }}><ChevronRight /></Button></div></div>
                 <SheetDescription className="flex items-center gap-2">
                   <ModeIcon mode={current.mode} media={current.media} />
                   {current.submitted_at ? fmtDate(current.submitted_at) : "Not submitted yet"}

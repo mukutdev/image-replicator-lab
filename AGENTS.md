@@ -41,3 +41,5 @@
 - Previously applied closed-job details use a user-keyed, unpersisted candidate read verified against their application and RLS; public job reads stay active-only to avoid leaking private listings.
 
 - Interview presentation shares step/reminder/review helpers and pure countdown/quote rules; media review reads existing RLS-protected answers and creates signed playback links only on click, preserving submission and recording APIs.
+
+- Employer identity uses applicantName and ApplicantAvatar without altering candidate/admin labels; screening compare lives in a shared matrix component to align requirement rows.

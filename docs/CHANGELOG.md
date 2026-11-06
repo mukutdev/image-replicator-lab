@@ -1,3 +1,10 @@
+## 2026-11-06 — Employer presentation polish
+- Applicant fallback names/person avatars; aligned desktop columns and stacked mobile rows.
+- Screening type/media cards; Options switches; numbered questions; sticky Save changes and breadcrumb.
+- Aligned compare matrix with sticky headers; evidence popovers and collapsed summaries/recommendation sections.
+- Current attention items; linked dashboard totals and recent applicant cards; Messages moved above Candidates; Account heading.
+- 294 tests pass; fixture checks at 375/768/1280px; real signed-in readback unavailable; no backend changes.
+
 ## 2026-11-06 — Sign-in fix
 
 ## 2026-11-06
