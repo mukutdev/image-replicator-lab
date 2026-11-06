@@ -10,7 +10,7 @@ import { TableSkeleton } from "@/components/motion/Skeletons";
 import { cn } from "@/lib/utils";
 import { pageHead } from "@/lib/seo";
 import { feedbackQuery, seekerReasonText, type ApplicationFeedback } from "@/lib/feedback";
-import { interviewLinkLabel, myInterviewSessions } from "@/lib/prescreen";
+import { getMyPrescreenDebrief, interviewLinkLabel, myInterviewSessions } from "@/lib/prescreen";
 import { listMyApplications } from "@/lib/db/applications";
 import { friendlyError } from "@/lib/db/errors";
 import { PAGE_SIZE, type ApplicationStatus } from "@/lib/db/types";
@@ -44,6 +44,35 @@ function InterviewLink({ s }: { s: { id: string; status: string } | undefined })
     <Button asChild variant="outline" size="sm" className="mt-2">
       <Link to="/candidate/interview/$sessionId" params={{ sessionId: s.id }}>Interview: {label}</Link>
     </Button>
+  );
+}
+
+/** Plain-text tips after a "Not selected" with an interview; hidden when the server has none. */
+function InterviewTips({ applicationId, show }: { applicationId: string; show: boolean }) {
+  const q = useQuery({
+    queryKey: ["candidate", "interview-debrief", applicationId],
+    queryFn: () => getMyPrescreenDebrief(applicationId),
+    enabled: show,
+  });
+  const d = q.data;
+  if (!d || (!d.strengths.length && !d.improve.length && !d.next_time)) return null;
+  return (
+    <div className="mt-2 max-w-md space-y-2 rounded-lg border border-border bg-background p-3 text-sm font-normal">
+      <p className="font-semibold text-ink">Tips from your interview</p>
+      {d.strengths.length ? (
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">What went well</p>
+          <ul className="list-disc pl-4 text-foreground">{d.strengths.map((s, i) => <li key={i}>{s}</li>)}</ul>
+        </div>
+      ) : null}
+      {d.improve.length ? (
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Try next time</p>
+          <ul className="list-disc pl-4 text-foreground">{d.improve.map((s, i) => <li key={i}>{s}</li>)}</ul>
+        </div>
+      ) : null}
+      {d.next_time ? <p className="italic text-muted-foreground">{d.next_time}</p> : null}
+    </div>
   );
 }
 
