@@ -1,7 +1,7 @@
 import { useMemo, useState, useRef } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { FileText, Mic, Video, ChevronLeft, ChevronRight } from "lucide-react";
+import { FileText, Mic, Video, ChevronLeft, ChevronRight, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { EmptyState } from "@/components/jobsanytime";
 import { NotFitDialog } from "@/components/employer/NotFitDialog";
@@ -14,6 +14,8 @@ import { PLAYBACK_SPEEDS, transcriptSegments } from "@/lib/interview-presentatio
 import { cn } from "@/lib/utils";
 import { startConversation } from "@/lib/messaging";
 import {
+  compareInterviews,
+  FIT_CHIP,
   getInterviewMediaUrl,
   prescreenResultsQuery,
   resultStatusChip,
@@ -72,6 +74,10 @@ export function PrescreenResults({ jobId, userId, openSessionId }: { jobId: stri
   const [selected, setSelected] = useState<string[]>([]);
   const [comparing, setComparing] = useState(false);
   const [notFit, setNotFit] = useState<PrescreenResult | null>(null);
+  const recommend = useMutation({
+    mutationFn: (ids: string[]) => compareInterviews(jobId, ids),
+    onError: (e) => toast.error(e instanceof Error ? e.message : "Something went wrong. Please try again."),
+  });
 
   const current = rows.find((r) => r.session_id === openId) ?? null;
 
@@ -97,18 +103,42 @@ export function PrescreenResults({ jobId, userId, openSessionId }: { jobId: stri
   const ready = rows.filter((r) => r.status === "processed");
   const compareRows = rows.filter((r) => selected.includes(r.session_id));
 
+  const rec = recommend.data;
+  const sameSelection = !!recommend.variables && recommend.variables.length === compareRows.length && compareRows.every((r) => recommend.variables!.includes(r.session_id));
   if (comparing && compareRows.length >= 2) {
     const requirements = [...new Set(compareRows.flatMap((r) => r.scorecard.map((e) => e.requirement)))];
     return (
       <div className="space-y-4 py-6">
         <div className="flex items-center justify-between gap-3">
           <h2 className="text-lg font-semibold text-ink">Compare {compareRows.length} interviews</h2>
-          <Button variant="outline" size="sm" onClick={() => setComparing(false)}>Back to list</Button>
+          <div className="flex flex-wrap gap-2">
+            <Button size="sm" loading={recommend.isPending} loadingText="Thinking…" onClick={() => recommend.mutate(compareRows.map((r) => r.session_id))}><Sparkles className="size-4" />Get AI recommendation</Button>
+            <Button variant="outline" size="sm" onClick={() => { setComparing(false); recommend.reset(); }}>Back to list</Button>
+          </div>
         </div>
+        {rec && sameSelection ? (
+          <div>
+            <section className="rounded-xl border border-primary/40 bg-primary/5 p-4">
+              <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-primary"><Sparkles className="size-3.5" aria-hidden />Recommendation</p>
+              <p className="mt-1 font-semibold text-ink">{rec.recommended_session_id ? rec.headline : "No clear winner – see the details below."}</p>
+              {rec.recommended_session_id === null && rec.headline ? <p className="mt-1 text-sm text-foreground">{rec.headline}</p> : null}
+              {rec.why.length ? <><p className="mt-3 text-sm font-semibold text-ink">Why</p><ul className="mt-1 list-disc space-y-0.5 pl-5 text-sm text-foreground">{rec.why.map((w, i) => <li key={i}>{w}</li>)}</ul></> : null}
+              {rec.verify_next.length ? <><p className="mt-3 text-sm font-semibold text-ink">Check before deciding</p><ul className="mt-1 list-disc space-y-0.5 pl-5 text-sm text-foreground">{rec.verify_next.map((w, i) => <li key={i}>{w}</li>)}</ul></> : null}
+              {rec.missing_info.length ? <><p className="mt-3 text-sm font-semibold text-ink">Missing information</p><ul className="mt-1 list-disc space-y-0.5 pl-5 text-sm text-foreground">{rec.missing_info.map((w, i) => <li key={i}>{w}</li>)}</ul></> : null}
+            </section>
+            <p className="mt-2 text-xs text-muted-foreground">AI suggestion based on job-related answers and profile facts. You make the final decision.</p>
+          </div>
+        ) : null}
         <div className={cn("grid gap-4", compareRows.length === 2 ? "md:grid-cols-2" : "md:grid-cols-3")}>
-          {compareRows.map((r) => (
-            <div key={r.session_id} className="space-y-3 rounded-xl border border-border bg-surface p-4">
-              <p className="font-semibold text-ink">{r.candidate_name}</p>
+          {compareRows.map((r) => {
+            const best = !!rec && sameSelection && rec.recommended_session_id === r.session_id;
+            const ai = rec && sameSelection ? rec.candidates.find((c) => c.session_id === r.session_id) : undefined;
+            return (
+            <div key={r.session_id} className={cn("space-y-3 rounded-xl border bg-surface p-4", best ? "border-2 border-match-strong-foreground/60" : "border-border")}>
+              <div className="flex flex-wrap items-center gap-2">
+                <p className="font-semibold text-ink">{r.candidate_name}</p>
+                {best ? <span className="rounded-full bg-match-strong px-2 py-0.5 text-xs font-semibold text-match-strong-foreground">Best match</span> : null}
+              </div>
               {requirements.map((req) => {
                 const entry = r.scorecard.find((e) => e.requirement === req);
                 const chip = entry ? RATING_CHIP[entry.rating] : null;
@@ -132,8 +162,17 @@ export function PrescreenResults({ jobId, userId, openSessionId }: { jobId: stri
                   <p className="mt-1 text-xs text-foreground">{r.summary}</p>
                 </div>
               ) : null}
+              {ai ? (
+                <div className="space-y-2 border-t border-border pt-2">
+                  <span className={cn("inline-block rounded-full px-2 py-0.5 text-xs font-semibold", FIT_CHIP[ai.fit].className)}>{FIT_CHIP[ai.fit].label}</span>
+                  {([["Strengths", ai.strengths], ["Gaps", ai.gaps], ["Risks", ai.risks]] as const).map(([label, list]) => list.length ? (
+                    <div key={label}><p className="text-xs font-semibold text-ink">{label}</p><ul className="mt-0.5 list-disc space-y-0.5 pl-4 text-xs text-foreground">{list.map((x, i) => <li key={i}>{x}</li>)}</ul></div>
+                  ) : null)}
+                </div>
+              ) : null}
             </div>
-          ))}
+            );
+          })}
         </div>
       </div>
     );
