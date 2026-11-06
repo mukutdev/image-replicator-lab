@@ -26,7 +26,7 @@ export function PrescreenSetup({ initial, jobId, hasApplicants }: { initial: Job
     mutationFn: (input: PrescreenInput) => saveJobPrescreen(jobId, input),
     onSuccess: async () => {
       setSaved(JSON.stringify(form));
-      await Promise.all([qc.invalidateQueries({ queryKey: ["employer", "prescreen"] }), qc.invalidateQueries({ queryKey: ["public-prescreen", jobId] }), qc.invalidateQueries({ queryKey: ["employer", "dashboard"] })]);
+      await Promise.all([qc.invalidateQueries({ queryKey: ["employer", "prescreen"] }), qc.invalidateQueries({ queryKey: ["public-prescreen", jobId] }), qc.invalidateQueries({ queryKey: ["employer"] })]);
       toast.success("Candidate screening saved");
     },
     onError: (e) => toast.error(e.message),

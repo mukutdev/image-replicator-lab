@@ -144,3 +144,17 @@ describe("employer results and compare", () => {
     expect(applicantInterviewText("invited")).toEqual({ text: "Not done yet", ready: false });
   });
 });
+describe("compare recommendation", () => {
+  it("sends the compare action with the selected sessions", async () => {
+    const { compareInterviews } = await import("./prescreen");
+    invoke.mockResolvedValue({ data: { ok: true, recommended_session_id: null, headline: "Close call", why: [], candidates: [], verify_next: [], missing_info: [] }, error: null });
+    const r = await compareInterviews("job1", ["a", "b"]);
+    expect(invoke).toHaveBeenCalledWith("prescreen-ai", { body: { action: "compare", job_id: "job1", session_ids: ["a", "b"] } });
+    expect(r.recommended_session_id).toBeNull();
+  });
+  it("shows the server message when it fails", async () => {
+    const { compareInterviews } = await import("./prescreen");
+    invoke.mockResolvedValue({ data: { ok: false, message: "Pick ready interviews only." }, error: null });
+    await expect(compareInterviews("job1", ["a", "b"])).rejects.toThrow("Pick ready interviews only.");
+  });
+});
