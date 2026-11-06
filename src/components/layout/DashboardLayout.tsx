@@ -9,6 +9,7 @@ import type { ReactNode } from "react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { NotificationBell } from "@/components/notifications/NotificationBell";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { BrandLogo } from "@/components/layout/BrandLogo";
 
 export interface DashboardNavItem {
@@ -19,6 +20,8 @@ export interface DashboardNavItem {
   badge?: number;
   soon?: boolean;
   section?: string;
+  /** Short hover/focus hint. */
+  tooltip?: string;
 }
 
 interface DashboardLayoutProps {
@@ -34,6 +37,19 @@ interface DashboardLayoutProps {
   userId?: string;
   settingsTo?: NonNullable<LinkProps["to"]>;
   children: ReactNode;
+}
+
+/** Tooltip wrapper; renders the child alone when there's no text. */
+function Hint({ text, side = "bottom", children }: { text?: string | undefined; side?: "bottom" | "right"; children: ReactNode }) {
+  if (!text) return <>{children}</>;
+  return (
+    <TooltipProvider delayDuration={300}>
+      <Tooltip>
+        <TooltipTrigger asChild>{children}</TooltipTrigger>
+        <TooltipContent side={side}>{text}</TooltipContent>
+      </Tooltip>
+    </TooltipProvider>
+  );
 }
 
 function initials(name: string) {
@@ -80,6 +96,7 @@ export function DashboardLayout({
           {navItems.map((item, index) => (
             <Fragment key={item.to}>
             {item.section && item.section !== navItems[index - 1]?.section ? <p className="mt-4 px-3 pb-1 text-xs font-semibold uppercase text-sidebar-foreground/60">{item.section}</p> : null}
+            <Hint text={item.tooltip} side="right">
             <Link
               key={item.to}
               to={item.to}
@@ -96,6 +113,7 @@ export function DashboardLayout({
                 <span className="nums rounded-full bg-primary px-1.5 py-0.5 text-[10px] font-semibold text-primary-foreground">{item.badge}</span>
               ) : null}
             </Link>
+            </Hint>
             </Fragment>
           ))}
         </nav>
@@ -111,9 +129,9 @@ export function DashboardLayout({
             <p className="hidden truncate text-sm text-muted-foreground lg:block">{title}</p>
           </div>
           <div className="flex items-center gap-3">
-            {settingsTo ? <Button asChild variant="ghost" size="icon" className="size-11" title="Account settings"><Link to={settingsTo} aria-label="Account settings"><Settings className="size-5" /></Link></Button> : null}
-            {userId ? <NotificationBell userId={userId} /> : null}
-            <DropdownMenu><DropdownMenuTrigger asChild><Button variant="ghost" className="h-auto min-w-0 p-1" aria-label="User menu"><div className="flex items-center gap-2">
+            {settingsTo ? <Hint text="Account settings"><Button asChild variant="ghost" size="icon" className="size-11"><Link to={settingsTo} aria-label="Account settings"><Settings className="size-5" aria-hidden /></Link></Button></Hint> : null}
+            {userId ? <Hint text="Notifications"><span className="inline-flex"><NotificationBell userId={userId} /></span></Hint> : null}
+            <DropdownMenu><DropdownMenuTrigger asChild><Button variant="ghost" className="h-auto min-h-11 min-w-11 p-1" aria-label="User menu"><div className="flex items-center gap-2">
               <Avatar className="size-9">
                 <AvatarFallback className="bg-ink text-xs font-semibold text-ink-foreground">
                   {initials(userName)}
@@ -125,10 +143,10 @@ export function DashboardLayout({
               </div>
             </div></Button></DropdownMenuTrigger><DropdownMenuContent align="end">{settingsTo ? <DropdownMenuItem asChild><Link to={settingsTo}>Settings</Link></DropdownMenuItem> : null}<DropdownMenuItem asChild><Link to="/help">Help</Link></DropdownMenuItem><div className="px-2 py-1 lg:hidden">{navItems.map(item => <DropdownMenuItem key={item.to} asChild><Link to={item.to}>{item.label}</Link></DropdownMenuItem>)}</div></DropdownMenuContent></DropdownMenu>
             {onSignOut ? (
-              <Button variant="ghost" type="button" onClick={onSignOut} disabled={signingOut} aria-label={signingOut ? "Signing you out" : "Sign out"}
-                className="flex items-center gap-2 rounded-lg p-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-ink disabled:cursor-wait">
+              <Hint text="Sign out"><Button variant="ghost" type="button" onClick={onSignOut} disabled={signingOut} aria-label={signingOut ? "Signing you out" : "Sign out"}
+                className="flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-lg p-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-ink disabled:cursor-wait">
                 {signingOut ? <><Loader2 className="size-5 animate-spin" aria-hidden /><span className="hidden sm:inline">Signing you out…</span></> : <LogOut className="size-5" aria-hidden />}
-              </Button>
+              </Button></Hint>
             ) : null}
           </div>
         </header>

@@ -122,7 +122,7 @@ export function NotificationBell({ userId }: { userId: string }) {
   const label = badgeLabel(count.data);
   const trigger = (
     <Button variant="ghost" size="icon" aria-label={label ? `Notifications, ${label} unread` : "Notifications"}
-      className="relative rounded-lg p-2 text-muted-foreground hover:bg-muted hover:text-ink" onClick={isMobile ? () => setOpen(true) : undefined}>
+      className="relative size-11 rounded-lg p-2 text-muted-foreground hover:bg-muted hover:text-ink" onClick={isMobile ? () => setOpen(true) : undefined}>
       <Bell className="size-5" aria-hidden />
       {label ? <span className="nums absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-semibold text-destructive-foreground">{label}</span> : null}
     </Button>

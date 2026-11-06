@@ -27,13 +27,13 @@ const navItems: DashboardNavItem[] = [
   { to: "/employer", label: "Dashboard", icon: LayoutDashboard },
   { to: "/employer/jobs", label: "Your jobs", icon: Briefcase },
   { to: "/employer/applicants", label: "Applicants", icon: UsersRound },
-  { to: "/employer/matches", label: "Suggested candidates", icon: Sparkles },
-  { to: "/employer/candidates", label: "Find candidates", icon: Search },
-  { to: "/employer/messages", label: "Messages", icon: MessageSquare },
-  { to: "/employer/recruit", label: "Recruit", icon: Megaphone },
-  { to: "/employer/company", label: "Company profile", icon: Building2 },
-  { to: "/employer/clients", label: "Clients", icon: Contact },
-  { to: "/employer/billing", label: "Billing", icon: CreditCard },
+  { section: "Candidates", to: "/employer/matches", label: "Suggested candidates", icon: Sparkles, tooltip: "People who match your live jobs" },
+  { section: "Candidates", to: "/employer/candidates", label: "Find candidates", icon: Search, tooltip: "Search all job seekers" },
+  { section: "Account", to: "/employer/messages", label: "Messages", icon: MessageSquare },
+  { section: "Account", to: "/employer/recruit", label: "Recruit", icon: Megaphone },
+  { section: "Account", to: "/employer/company", label: "Company profile", icon: Building2 },
+  { section: "Account", to: "/employer/clients", label: "Clients", icon: Contact },
+  { section: "Account", to: "/employer/billing", label: "Billing", icon: CreditCard },
 ];
 
 export const Route = createFileRoute("/employer")({
@@ -74,7 +74,7 @@ function EmployerShell() {
       userRole={company.name}
       settingsTo="/employer/settings"
       userId={session.userId}
-      primaryAction={session.suspended ? undefined : { to: "/employer/jobs/new", label: "Post new job" }}
+      primaryAction={session.suspended ? undefined : { to: "/employer/jobs/new", label: "Post a job" }}
       onSignOut={signOut} signingOut={signingOut}
       notice={<>{session.suspended ? <PausedNotice /> : null}<NameNotice name={session.fullName} settingsTo="/employer/settings" /></>}
     >

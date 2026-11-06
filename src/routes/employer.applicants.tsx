@@ -323,9 +323,6 @@ function EmployerApplicants() {
         />
       </SectionBoundary>
 
-      <p className="text-xs text-muted-foreground">
-        Looking for one job? Filter from <Link to="/employer/jobs" className="font-medium text-primary hover:underline">Your jobs</Link>.
-      </p>
       </>
       )}
     </div>
