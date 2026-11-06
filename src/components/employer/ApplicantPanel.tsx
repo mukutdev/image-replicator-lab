@@ -20,7 +20,7 @@ import { TimeAgo } from "@/components/ui/time-ago";
 import { cn } from "@/lib/utils";
 import { NotFitDialog } from "@/components/employer/NotFitDialog";
 import { feedbackQuery, reasonLabel } from "@/lib/feedback";
-import { applicantInterviewText, getApplicantInterview } from "@/lib/prescreen";
+import { applicantInterviewText, getApplicantInterview, getJobPrescreen } from "@/lib/prescreen";
 
 /** The main pipeline, in order. Not a fit sits outside it. */
 const STEPS: ApplicationStatus[] = ["applied", "reviewed", "interview", "hired"];
@@ -49,6 +49,12 @@ export function ApplicantPanel({ applicants, currentId, onSelect, onClose, onVie
     enabled: !!current,
   });
   const interview = ivQ.data ?? null;
+  const modeQ = useQuery({
+    queryKey: ["employer", "prescreen-mode", current?.job_id],
+    queryFn: () => getJobPrescreen(current!.job_id),
+    enabled: !!current && ivQ.isSuccess && !ivQ.data,
+    staleTime: 60_000,
+  });
 
   const m = useMutation({
     mutationFn: ({ id, status }: { id: string; status: ApplicationStatus }) => setApplicationStatus(id, status),
@@ -187,6 +193,8 @@ export function ApplicantPanel({ applicants, currentId, onSelect, onClose, onVie
                         );
                       })()}
                     </div>
+                  ) : modeQ.data?.mode === "off" ? (
+                    <Link to="/employer/prescreening/$jobId" params={{ jobId: current.job_id }} className="inline-block text-sm font-medium text-primary hover:underline">Add screening questions</Link>
                   ) : null}
 
                   <div>

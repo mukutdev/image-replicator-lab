@@ -46,7 +46,7 @@ describe("interview setup", () => {
     expect(publicPrescreenText(await getPublicPrescreen("job-1"))).toBeNull();
   });
   it("uses real completed counts and preserves full-spot apply availability", () => {
-    expect(prescreenBadge({ mode: "ai", completed: 3 })).toContain("3 done");
+    expect(prescreenBadge({ mode: "ai", completed: 3 })).toBe("Screening · 3 done");
     expect(publicPrescreenText({ mode: "ai", full: true, questions: 5 })).toContain("you can still apply");
   });
 });
@@ -142,5 +142,19 @@ describe("employer results and compare", () => {
     expect(applicantInterviewText("processed")).toEqual({ text: "Ready – view answers", ready: true });
     expect(applicantInterviewText("submitted")).toEqual({ text: "Reviewing…", ready: false });
     expect(applicantInterviewText("invited")).toEqual({ text: "Not done yet", ready: false });
+  });
+});
+describe("compare recommendation", () => {
+  it("sends the compare action with the selected sessions", async () => {
+    const { compareInterviews } = await import("./prescreen");
+    invoke.mockResolvedValue({ data: { ok: true, recommended_session_id: null, headline: "Close call", why: [], candidates: [], verify_next: [], missing_info: [] }, error: null });
+    const r = await compareInterviews("job1", ["a", "b"]);
+    expect(invoke).toHaveBeenCalledWith("prescreen-ai", { body: { action: "compare", job_id: "job1", session_ids: ["a", "b"] } });
+    expect(r.recommended_session_id).toBeNull();
+  });
+  it("shows the server message when it fails", async () => {
+    const { compareInterviews } = await import("./prescreen");
+    invoke.mockResolvedValue({ data: { ok: false, message: "Pick ready interviews only." }, error: null });
+    await expect(compareInterviews("job1", ["a", "b"])).rejects.toThrow("Pick ready interviews only.");
   });
 });

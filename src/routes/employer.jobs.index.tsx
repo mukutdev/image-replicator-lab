@@ -119,7 +119,7 @@ function EmployerJobs() {
     <DropdownMenuContent align="end">
       {j.status === "active" ? <DropdownMenuItem asChild><Link preload={false} to="/jobs/$slug" params={{ slug: j.slug }}>View live job</Link></DropdownMenuItem> : <DropdownMenuItem onClick={() => setPreview(j.id)}>View job</DropdownMenuItem>}
       <DropdownMenuItem disabled={closed(j)} onClick={() => setEdit(j)}><Pencil className="size-4" />Edit</DropdownMenuItem>
-      <DropdownMenuItem asChild><Link to="/employer/prescreening/$jobId" params={{ jobId: j.id }}>Interview questions</Link></DropdownMenuItem>
+      <DropdownMenuItem asChild><Link to="/employer/prescreening/$jobId" params={{ jobId: j.id }}>Candidate screening</Link></DropdownMenuItem>
       {j.status === "active" || j.status === "paused" ? <DropdownMenuItem asChild><Link to="/employer/applicants" search={{ job: j.id, view: "suggested" }}><Sparkles className="size-4" />Suggested candidates</Link></DropdownMenuItem> : null}
       {j.status === "active" ? <DropdownMenuItem onClick={() => setAsk({ j, to: "paused" })}><Pause className="size-4" />Pause</DropdownMenuItem> : null}
       {j.status === "paused" ? <DropdownMenuItem onClick={() => move.mutate({ j, to: "active" })}><Play className="size-4" />Resume</DropdownMenuItem> : null}
@@ -154,12 +154,13 @@ function EmployerJobs() {
               <div className="flex items-start justify-between gap-3"><Link to="/employer/applicants" search={{ job: j.id }} className="break-words font-semibold text-ink hover:text-primary">{j.title}</Link><StatusPill job={j} className="xl:hidden" /></div>
               <div className="mt-2 flex flex-wrap gap-1.5 text-[11px] font-semibold">
                 <span className={cn("inline-flex items-center gap-1 rounded bg-muted px-2 py-0.5 text-muted-foreground", j.post_type === "featured" && "bg-featured/15 text-ink")}>{j.post_type === "featured" ? <><Star className="size-3 fill-featured text-featured" />Featured</> : j.post_type === "free" ? "Free" : "Standard"}</span>
-                {j.interview_mode !== "off" ? <span className="rounded bg-muted px-2 py-0.5 text-muted-foreground">{j.interview_mode === "ai" ? `AI interview · ${j.interviews_done} done` : "Written questions"}</span> : null}
+                {j.interview_mode !== "off" ? <span className="rounded bg-muted px-2 py-0.5 text-muted-foreground">{`Screening · ${j.interviews_done} done`}</span> : null}
                 {j.status === "paused" ? <span className="rounded bg-muted px-2 py-0.5 text-muted-foreground">Paused</span> : null}
+                {j.interview_mode === "off" && !closed(j) ? <Link to="/employer/prescreening/$jobId" params={{ jobId: j.id }} className="px-1 py-0.5 font-medium text-primary hover:underline">Add screening questions</Link> : null}
               </div>
               <p className={cn("mt-2 text-xs leading-relaxed text-muted-foreground", expiry.urgent && "text-warning")}>{[j.city, j.state].filter(Boolean).join(", ")} · {labelOf(EMPLOYMENT, j.employment_type)}{expiry.text ? ` · ${expiry.text}` : ""}</p>
             </div>
-            <div className="flex flex-wrap gap-x-5 gap-y-2 sm:gap-x-7"><Stat label="Applicants" value={j.applicants} extra={j.applicants_new ? `+${j.applicants_new} new` : undefined} />{j.waiting > 0 ? <Stat label="Waiting 7+ days" value={j.waiting} warning /> : null}{j.interview_mode !== "off" ? <Stat label="Interviews" value={j.interviews_done} /> : null}</div>
+            <div className="flex flex-wrap gap-x-5 gap-y-2 sm:gap-x-7"><Stat label="Applicants" value={j.applicants} extra={j.applicants_new ? `+${j.applicants_new} new` : undefined} />{j.waiting > 0 ? <Stat label="Waiting 7+ days" value={j.waiting} warning /> : null}{j.interview_mode !== "off" ? <Stat label="Screenings done" value={j.interviews_done} /> : null}</div>
             <div className="flex items-center justify-between gap-2 xl:flex-col xl:items-end"><StatusPill job={j} className="hidden xl:inline-flex" /><div className="flex items-center gap-2">{primary(j)}{actions(j)}</div></div>
           </div>
           {["draft", "pending_approval", "rejected"].includes(j.status) ? <div className="mt-4 border-t border-border pt-3"><JobStatusTracker compact stepsOnly job={{ ...j, paid_at: j.paid ? j.created_at : null }} />{j.status === "rejected" && j.rejection_reason ? <p className="mt-2 whitespace-pre-line text-sm text-destructive">{j.rejection_reason}</p> : null}{unpaid(j) ? <Button size="sm" variant="link" className="mt-1 px-0" loading={payingId === j.id} onClick={() => void payForJob(j)}><CreditCard className="size-4" />Pay &amp; submit</Button> : null}</div> : null}

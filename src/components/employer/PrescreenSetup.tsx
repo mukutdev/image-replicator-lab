@@ -19,12 +19,15 @@ export function PrescreenSetup({ initial, jobId, hasApplicants }: { initial: Job
   const [replace, setReplace] = useState(false);
   const [removeQ, setRemoveQ] = useState<number | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [saved, setSaved] = useState(() => JSON.stringify({ ...initial, media: initial.media }));
+  const changed = JSON.stringify(form) !== saved;
   const update = (patch: Partial<PrescreenInput>) => setForm(prev => ({ ...prev, ...patch }));
   const save = useMutation({
     mutationFn: (input: PrescreenInput) => saveJobPrescreen(jobId, input),
     onSuccess: async () => {
-      await Promise.all([qc.invalidateQueries({ queryKey: ["employer", "prescreen"] }), qc.invalidateQueries({ queryKey: ["public-prescreen", jobId] }), qc.invalidateQueries({ queryKey: ["employer", "dashboard"] })]);
-      toast.success("Interview questions saved");
+      setSaved(JSON.stringify(form));
+      await Promise.all([qc.invalidateQueries({ queryKey: ["employer", "prescreen"] }), qc.invalidateQueries({ queryKey: ["public-prescreen", jobId] }), qc.invalidateQueries({ queryKey: ["employer"] })]);
+      toast.success("Candidate screening saved");
     },
     onError: (e) => toast.error(e.message),
   });
@@ -54,20 +57,20 @@ export function PrescreenSetup({ initial, jobId, hasApplicants }: { initial: Job
       <div className="space-y-3">
         <Label>Type</Label>
         <RadioGroup value={form.mode} onValueChange={v => update({ mode: v as PrescreenMode })}>
-          {([ ["off", "Off"], ["written", "Written questions"], ["ai", "AI interview (voice or video)"] ] as const).map(([value, text]) => <div key={value} className="flex items-center gap-2"><RadioGroupItem id={`type-${value}`} value={value} disabled={value === "ai" && initial.allowance === 0} /><Label htmlFor={`type-${value}`} className="font-normal">{text}</Label></div>)}
+          {([ ["off", "Off", null], ["written", "Written questions", "Every post"], ["ai", "AI interview (voice or video)", "Standard and Featured"] ] as const).map(([value, text, plan]) => <div key={value} className="flex flex-wrap items-center gap-2"><RadioGroupItem id={`type-${value}`} value={value} disabled={value === "ai" && initial.allowance === 0} /><Label htmlFor={`type-${value}`} className="font-normal">{text}</Label>{plan ? <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-semibold text-muted-foreground">{plan}</span> : null}</div>)}
         </RadioGroup>
-        <p className="text-xs text-muted-foreground">Written questions are free on every post.</p>
+        <p className="text-xs text-muted-foreground">Pick how applicants answer. Off means no screening for this job.</p>
         {initial.allowance === 0 ? <p className="text-xs text-muted-foreground">Included with Standard and Featured posts.</p> : null}
       </div>
       {form.mode === "ai" ? <div className="space-y-4">
-        <div className="space-y-3"><Label>Answer type</Label><RadioGroup value={form.media} onValueChange={v => update({ media: v as MediaMode })}>{([ ["choose", "Let the candidate choose"], ["voice", "Voice only"], ["video", "Video only"] ] as const).map(([value, text]) => <div key={value} className="flex items-center gap-2"><RadioGroupItem id={`media-${value}`} value={value} /><Label htmlFor={`media-${value}`} className="font-normal">{text}</Label></div>)}</RadioGroup></div>
+        <div className="space-y-3"><Label>Answer type</Label><RadioGroup value={form.media} onValueChange={v => update({ media: v as MediaMode })}>{([ ["choose", "Let the candidate choose"], ["voice", "Voice only"], ["video", "Video only"] ] as const).map(([value, text]) => <div key={value} className="flex items-center gap-2"><RadioGroupItem id={`media-${value}`} value={value} /><Label htmlFor={`media-${value}`} className="font-normal">{text}</Label></div>)}</RadioGroup><p className="text-xs text-muted-foreground">Letting them choose gets more people to finish.</p></div>
         <div><div className="flex items-center gap-2"><Switch id="follow-ups" checked={form.follow_ups} onCheckedChange={v => update({ follow_ups: v })} /><Label htmlFor="follow-ups">Follow-up questions</Label></div><p className="mt-1 text-xs text-muted-foreground">Ask 1 short follow-up per answer, based on what they said.</p></div>
         <p className="nums text-sm text-muted-foreground">{initial.used} of {initial.allowance} interviews used on this post</p>
       </div> : null}
       {form.mode !== "off" ? <>
         <div><div className="flex items-center gap-2"><Switch id="ask-every" checked={form.required} onCheckedChange={v => update({ required: v })} /><Label htmlFor="ask-every">Ask every applicant</Label></div><p className="mt-1 text-xs text-muted-foreground">Applicants can still apply without it; you'll see 'Interview not done'.</p></div>
         <div className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="font-semibold text-ink">Questions</h2><Button variant="outline" size="sm" onClick={() => form.questions.length ? setReplace(true) : suggest.mutate()} loading={suggest.isPending}><Sparkles className="size-4" />Suggest questions with AI</Button></div>
+          <div className="flex flex-wrap items-center justify-between gap-2"><div><h2 className="font-semibold text-ink">Questions</h2><p className="text-xs text-muted-foreground">Up to {PRESCREEN.maxQuestions} short, job-related questions. Mark the ones they must answer.</p></div><Button variant="outline" size="sm" onClick={() => form.questions.length ? setReplace(true) : suggest.mutate()} loading={suggest.isPending}><Sparkles className="size-4" />Suggest questions with AI</Button></div>
           {form.questions.map((q, i) => {
             const issues = findFairHiringIssues(q.text);
             return <div key={i} className="space-y-2 border-b border-border pb-4">
@@ -85,7 +88,7 @@ export function PrescreenSetup({ initial, jobId, hasApplicants }: { initial: Job
       </> : null}
     </fieldset>
     {hasApplicants && form.mode !== "off" ? <p className="text-sm text-muted-foreground">Applicants who are still waiting will also get an invite email.</p> : null}
-    <Button onClick={submit} disabled={suggest.isPending} loading={save.isPending} loadingText="Saving…">Save</Button>
+    <Button onClick={submit} disabled={suggest.isPending || !changed} loading={save.isPending} loadingText="Saving…">Save</Button>{!changed ? <p className="text-xs text-muted-foreground">No changes to save.</p> : null}
     <AlertDialog open={replace} onOpenChange={setReplace}><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>Replace your questions?</AlertDialogTitle><AlertDialogDescription>Your current questions will be replaced by the suggested questions.</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction onClick={() => suggest.mutate()}>Replace questions</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
     <AlertDialog open={removeQ !== null} onOpenChange={v => { if (!v) setRemoveQ(null); }}><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>Remove this question?</AlertDialogTitle><AlertDialogDescription>It's removed from the interview when you save.</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction className="bg-destructive text-destructive-foreground hover:bg-destructive/90" onClick={() => { if (removeQ !== null) update({ questions: form.questions.filter((_, n) => n !== removeQ) }); setRemoveQ(null); }}>Remove</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
   </div>;

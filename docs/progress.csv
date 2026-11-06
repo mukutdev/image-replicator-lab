@@ -198,3 +198,4 @@ P-195,Employer,Paginated job management,src/lib/db/employer-jobs-page.ts,Verifie
 P-196,Candidate,Interview reminders and review,Interview + dashboard + Applications,Implemented,2026-11-06,Existing private session and answer reads; no backend changes
 P-197,Notifications bell + /notifications page,Done,2026-11-06,Live bell for all roles; old sample notifications removed
 P-198,Applicants self-explanatory pass,Done,2026-11-06,New pipeline names/tabs/hints; row next-step + menu; stepper; confirms; guide card
+P-199,Candidate screening rename + AI compare recommendation,Done,2026-11-06,Explainer card; plan labels; Save on change; Add screening links; Get AI recommendation

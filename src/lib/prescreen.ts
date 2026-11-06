@@ -61,7 +61,7 @@ export function publicPrescreenQuery(jobId: string) {
   return queryOptions({ queryKey: ["public-prescreen", jobId], queryFn: () => getPublicPrescreen(jobId) });
 }
 export function prescreenBadge(p: Pick<JobPrescreen, "mode" | "completed">) {
-  return p.mode === "written" ? "Written questions" : p.mode === "ai" ? `AI interview · ${p.completed} done` : null;
+  return p.mode === "off" ? null : `Screening · ${p.completed} done`;
 }
 export function publicPrescreenText(p: PublicPrescreen) {
   if (p.mode === "off") return null;
@@ -334,4 +334,45 @@ export async function getMyPrescreenDebrief(applicationId: string): Promise<Pres
   const { data, error } = await supabase.rpc("my_prescreen_debrief", { _application_id: applicationId });
   if (error || data == null) return null;
   return debriefSchema.parse(data);
+}
+// ---------- Compare: AI recommendation ----------
+const fitSchema = z.enum(["strong", "good", "partial", "weak"]);
+export const compareResultSchema = z.object({
+  ok: z.boolean(),
+  recommended_session_id: z.string().nullable().optional(),
+  headline: z.string().nullable().optional(),
+  why: z.array(z.string()).default([]),
+  candidates: z.array(z.object({
+    session_id: z.string(),
+    fit: fitSchema.catch("partial"),
+    strengths: z.array(z.string()).default([]),
+    gaps: z.array(z.string()).default([]),
+    risks: z.array(z.string()).default([]),
+  })).default([]),
+  verify_next: z.array(z.string()).default([]),
+  missing_info: z.array(z.string()).default([]),
+  message: z.string().nullable().optional(),
+});
+export type CompareResult = z.infer<typeof compareResultSchema>;
+export const FIT_CHIP: Record<z.infer<typeof fitSchema>, { label: string; className: string }> = {
+  strong: { label: "Strong fit", className: "bg-match-strong text-match-strong-foreground" },
+  good: { label: "Good fit", className: "bg-primary/10 text-primary" },
+  partial: { label: "Partial fit", className: "bg-featured/15 text-ink" },
+  weak: { label: "Weak fit", className: "bg-muted text-muted-foreground" },
+};
+
+/** Explicit, employer-requested AI comparison of 2–3 screenings. Server messages are shown as-is. */
+export async function compareInterviews(jobId: string, sessionIds: string[]): Promise<CompareResult> {
+  const { data, error } = await supabase.functions.invoke("prescreen-ai", { body: { action: "compare", job_id: jobId, session_ids: sessionIds } });
+  if (error) {
+    const response = (error as { context?: unknown }).context;
+    if (response instanceof Response) {
+      const body = await response.clone().json().catch(() => null);
+      if (body?.message) throw new Error(body.message);
+    }
+    throw new Error(error.message);
+  }
+  const result = compareResultSchema.parse(data);
+  if (!result.ok) throw new Error(result.message || "Could not get a recommendation.");
+  return result;
 }
