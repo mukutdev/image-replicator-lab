@@ -35,6 +35,44 @@ export type Database = {
         }
         Relationships: []
       }
+      application_feedback: {
+        Row: {
+          application_id: string
+          created_at: string
+          created_by: string | null
+          note: string | null
+          reason: string
+          shared: boolean
+          updated_at: string
+        }
+        Insert: {
+          application_id: string
+          created_at?: string
+          created_by?: string | null
+          note?: string | null
+          reason: string
+          shared?: boolean
+          updated_at?: string
+        }
+        Update: {
+          application_id?: string
+          created_at?: string
+          created_by?: string | null
+          note?: string | null
+          reason?: string
+          shared?: boolean
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "application_feedback_application_id_fkey"
+            columns: ["application_id"]
+            isOneToOne: true
+            referencedRelation: "applications"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       applications: {
         Row: {
           candidate_id: string
@@ -894,6 +932,15 @@ export type Database = {
           tier: string
           years_experience: number
         }[]
+      }
+      employer_mark_not_fit: {
+        Args: {
+          _application_id: string
+          _note?: string
+          _reason: string
+          _share?: boolean
+        }
+        Returns: undefined
       }
       employer_search_candidates: {
         Args: {

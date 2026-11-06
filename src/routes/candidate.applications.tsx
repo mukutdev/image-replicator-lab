@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { TableSkeleton } from "@/components/motion/Skeletons";
 import { cn } from "@/lib/utils";
 import { pageHead } from "@/lib/seo";
+import { feedbackQuery, seekerReasonText, type ApplicationFeedback } from "@/lib/feedback";
 import { listMyApplications } from "@/lib/db/applications";
 import { friendlyError } from "@/lib/db/errors";
 import { PAGE_SIZE, type ApplicationStatus } from "@/lib/db/types";
@@ -24,13 +25,26 @@ export const CANDIDATE_STATUS: Record<ApplicationStatus, { label: string; classN
   reviewed: { label: APPLICATION_STATUS_LABEL.reviewed, className: "bg-muted text-ink" },
   interview: { label: APPLICATION_STATUS_LABEL.interview, className: "bg-match-strong text-match-strong-foreground" },
   hired: { label: APPLICATION_STATUS_LABEL.hired, className: "bg-match-strong text-match-strong-foreground" },
-  not_a_fit: { label: APPLICATION_STATUS_LABEL.not_a_fit, className: "bg-destructive/10 text-destructive" },
+  not_a_fit: { label: "Not selected", className: "bg-destructive/10 text-destructive" },
 };
 
 const fmt = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
 
 function Pill({ s }: { s: ApplicationStatus }) {
   return <span className={cn("inline-flex whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold", CANDIDATE_STATUS[s].className)}>{CANDIDATE_STATUS[s].label}</span>;
+}
+
+/** Shared "Not selected" feedback: reason sentence + note as plain text (never HTML). */
+function SeekerFeedback({ f }: { f: ApplicationFeedback | undefined }) {
+  if (!f) return null;
+  const sentence = seekerReasonText(f.reason);
+  if (!sentence && !f.note) return null;
+  return (
+    <div className="mt-2 max-w-md space-y-1.5 text-sm font-normal text-foreground">
+      {sentence ? <p>{sentence}</p> : null}
+      {f.note ? <blockquote className="whitespace-pre-line rounded-md border-l-2 border-primary/40 bg-background px-3 py-2 italic">{f.note}</blockquote> : null}
+    </div>
+  );
 }
 
 function ApplicationsPage() {
@@ -44,6 +58,8 @@ function ApplicationsPage() {
   });
   const rows = q.data?.rows ?? [];
   const total = q.data?.total ?? 0;
+  const fbQ = useQuery(feedbackQuery(session.userId, rows.filter((a) => a.status === "not_a_fit").map((a) => a.id)));
+  const fbFor = (id: string) => fbQ.data?.find((f) => f.application_id === id);
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
   return (
@@ -77,7 +93,7 @@ function ApplicationsPage() {
                       <span className="flex items-center gap-2"><DbCompanyLogo name={a.job?.company?.name ?? "?"} url={a.job?.company?.logo_url} />{a.job?.company?.name}</span>
                     </td>
                     <td className="nums px-5 py-4 text-muted-foreground">{fmt(a.created_at)}</td>
-                    <td className="px-5 py-4"><Pill s={a.status} /></td>
+                    <td className="px-5 py-4"><Pill s={a.status} /><SeekerFeedback f={fbFor(a.id)} /></td>
                   </tr>
                 ))}
               </tbody>
@@ -94,6 +110,7 @@ function ApplicationsPage() {
                   </div>
                   <Pill s={a.status} />
                 </div>
+                <SeekerFeedback f={fbFor(a.id)} />
               </li>
             ))}
           </ul>

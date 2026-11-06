@@ -86,7 +86,8 @@ export async function listJobApplicants(jobId: string, page = 1) {
 }
 
 export async function setApplicationStatus(id: string, status: ApplicationStatus) {
-  z.enum(["applied", "reviewed", "interview", "hired", "not_a_fit"]).parse(status);
+  // "Not a fit" only goes through employer_mark_not_fit (NotFitDialog), never a direct update.
+  z.enum(["applied", "reviewed", "interview", "hired"]).parse(status);
   return unwrap(await supabase.from("applications").update({ status }).eq("id", id).select("id, status").single());
 }
 
