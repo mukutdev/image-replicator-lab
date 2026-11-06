@@ -491,6 +491,47 @@ export type Database = {
           },
         ]
       }
+      job_prescreens: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          follow_ups: boolean
+          job_id: string
+          media: string
+          mode: string
+          required: boolean
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          follow_ups?: boolean
+          job_id: string
+          media?: string
+          mode: string
+          required?: boolean
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          follow_ups?: boolean
+          job_id?: string
+          media?: string
+          mode?: string
+          required?: boolean
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "job_prescreens_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: true
+            referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       jobs: {
         Row: {
           address: string | null
@@ -741,6 +782,183 @@ export type Database = {
           },
         ]
       }
+      prescreen_answers: {
+        Row: {
+          created_at: string
+          duration_sec: number | null
+          follow_up_of: string | null
+          follow_up_prompt: string | null
+          id: string
+          media_path: string | null
+          prompt: string
+          question_id: string | null
+          retakes: number
+          session_id: string
+          transcript: string | null
+          updated_at: string
+          written_text: string | null
+        }
+        Insert: {
+          created_at?: string
+          duration_sec?: number | null
+          follow_up_of?: string | null
+          follow_up_prompt?: string | null
+          id?: string
+          media_path?: string | null
+          prompt: string
+          question_id?: string | null
+          retakes?: number
+          session_id: string
+          transcript?: string | null
+          updated_at?: string
+          written_text?: string | null
+        }
+        Update: {
+          created_at?: string
+          duration_sec?: number | null
+          follow_up_of?: string | null
+          follow_up_prompt?: string | null
+          id?: string
+          media_path?: string | null
+          prompt?: string
+          question_id?: string | null
+          retakes?: number
+          session_id?: string
+          transcript?: string | null
+          updated_at?: string
+          written_text?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "prescreen_answers_follow_up_of_fkey"
+            columns: ["follow_up_of"]
+            isOneToOne: false
+            referencedRelation: "prescreen_answers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "prescreen_answers_question_id_fkey"
+            columns: ["question_id"]
+            isOneToOne: false
+            referencedRelation: "prescreen_questions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "prescreen_answers_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "prescreen_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      prescreen_questions: {
+        Row: {
+          body: string
+          id: string
+          job_id: string
+          position: number
+          required: boolean
+        }
+        Insert: {
+          body: string
+          id?: string
+          job_id: string
+          position: number
+          required?: boolean
+        }
+        Update: {
+          body?: string
+          id?: string
+          job_id?: string
+          position?: number
+          required?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "prescreen_questions_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      prescreen_sessions: {
+        Row: {
+          ai_error: string | null
+          application_id: string
+          candidate_id: string
+          consent_at: string | null
+          created_at: string
+          debrief: Json | null
+          id: string
+          job_id: string
+          media: string | null
+          mode: string
+          processed_at: string | null
+          scorecard: Json | null
+          started_at: string | null
+          status: string
+          submitted_at: string | null
+          summary: string | null
+          updated_at: string
+        }
+        Insert: {
+          ai_error?: string | null
+          application_id: string
+          candidate_id: string
+          consent_at?: string | null
+          created_at?: string
+          debrief?: Json | null
+          id?: string
+          job_id: string
+          media?: string | null
+          mode: string
+          processed_at?: string | null
+          scorecard?: Json | null
+          started_at?: string | null
+          status?: string
+          submitted_at?: string | null
+          summary?: string | null
+          updated_at?: string
+        }
+        Update: {
+          ai_error?: string | null
+          application_id?: string
+          candidate_id?: string
+          consent_at?: string | null
+          created_at?: string
+          debrief?: Json | null
+          id?: string
+          job_id?: string
+          media?: string | null
+          mode?: string
+          processed_at?: string | null
+          scorecard?: Json | null
+          started_at?: string | null
+          status?: string
+          submitted_at?: string | null
+          summary?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "prescreen_sessions_application_id_fkey"
+            columns: ["application_id"]
+            isOneToOne: true
+            referencedRelation: "applications"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "prescreen_sessions_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           created_at: string
@@ -928,6 +1146,7 @@ export type Database = {
         }[]
       }
       employer_dashboard: { Args: never; Returns: Json }
+      employer_get_prescreen: { Args: { _job_id: string }; Returns: Json }
       employer_job_matches: {
         Args: { _job_id: string; _limit?: number }
         Returns: {
@@ -955,6 +1174,33 @@ export type Database = {
           _share?: boolean
         }
         Returns: undefined
+      }
+      employer_prescreen_results: {
+        Args: { _job_id: string }
+        Returns: {
+          answers: Json
+          application_id: string
+          candidate_id: string
+          candidate_name: string
+          media: string
+          mode: string
+          scorecard: Json
+          session_id: string
+          status: string
+          submitted_at: string
+          summary: string
+        }[]
+      }
+      employer_save_prescreen: {
+        Args: {
+          _follow_ups?: boolean
+          _job_id: string
+          _media?: string
+          _mode: string
+          _questions?: Json
+          _required?: boolean
+        }
+        Returns: Json
       }
       employer_search_candidates: {
         Args: {
@@ -1087,8 +1333,12 @@ export type Database = {
           status: string
         }[]
       }
+      my_prescreen: { Args: { _application_id: string }; Returns: Json }
+      my_prescreen_debrief: { Args: { _application_id: string }; Returns: Json }
       my_unread_messages: { Args: never; Returns: number }
+      prescreen_finalized: { Args: { _session_id: string }; Returns: undefined }
       public_job_counts: { Args: never; Returns: Json }
+      public_job_prescreen: { Args: { _job_id: string }; Returns: Json }
       save_embedding: {
         Args: {
           _hash: string
@@ -1102,6 +1352,17 @@ export type Database = {
       save_parsed_resume: {
         Args: { _p: Json; _path: string; _text: string; _user_id: string }
         Returns: undefined
+      }
+      save_prescreen_answer: {
+        Args: {
+          _duration_sec?: number
+          _follow_up_of?: string
+          _media_path?: string
+          _question_id: string
+          _session_id: string
+          _written_text?: string
+        }
+        Returns: string
       }
       seeker_dashboard: { Args: never; Returns: Json }
       seeker_job_matches: {
@@ -1153,6 +1414,11 @@ export type Database = {
         Args: { _candidate_id: string; _job_id?: string }
         Returns: string
       }
+      start_prescreen: {
+        Args: { _consent: boolean; _media: string; _session_id: string }
+        Returns: Json
+      }
+      submit_prescreen: { Args: { _session_id: string }; Returns: Json }
       unsubscribe_job_alert: { Args: { _token: string }; Returns: Json }
       update_my_job_alert: {
         Args: { _frequency?: string; _id: string; _unsubscribe?: boolean }

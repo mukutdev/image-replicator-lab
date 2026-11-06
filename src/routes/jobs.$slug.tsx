@@ -26,6 +26,7 @@ import { buildJobPostingJsonLd, safeJsonLd } from "@/lib/job-jsonld";
 
 const OG_IMAGE = "https://jobsanytime.mukutdev.site/og-image.jpg";
 import { publicJobQuery as jobQuery } from "@/lib/public-queries";
+import { publicPrescreenQuery, publicPrescreenText } from "@/lib/prescreen";
 
 export const Route = createFileRoute("/jobs/$slug")({
   loader: async ({ params, context }) => {
@@ -115,6 +116,8 @@ function JobDetail() {
   const similarRows = cachedRelatedJobs(lists, new Set(similar.data?.map(row => row.id) ?? []), job?.id ?? "");
   const isCandidate = !!session?.roles.includes("candidate");
   const myProfile = useQuery({ queryKey: [...myApplyProfileKey, session?.userId], queryFn: getMyCandidateProfile, enabled: !!session && isCandidate && !!job?.require_resume });
+  const prescreen = useQuery({ ...publicPrescreenQuery(job?.id ?? ""), enabled: !!job && !job.is_demo });
+  const interviewText = prescreen.data ? publicPrescreenText(prescreen.data) : null;
   if (!job) return <JobNotFound />;
   const company = job.company;
   const salary = formatSalary(job);
@@ -164,7 +167,7 @@ function JobDetail() {
             </div>
           </div>
 
-          <div className="flex gap-2 lg:shrink-0">
+          <div className="flex flex-col gap-2 lg:shrink-0"><div className="flex gap-2">
             {job.is_demo ? (
               <Button disabled variant="outline" className="min-h-12 h-auto flex-1 whitespace-normal px-3 py-2 text-sm text-muted-foreground lg:flex-none"><Lock className="size-4 shrink-0" aria-hidden />{SAMPLE_CLOSED}</Button>
             ) : needsResume ? (
@@ -186,6 +189,7 @@ function JobDetail() {
                 <Share2 className="size-4" aria-hidden /><span className="hidden sm:inline">Share</span>
               </Button>
             </ShareMenu>
+          </div>{interviewText ? <p className="max-w-sm text-xs text-muted-foreground">{interviewText}</p> : null}
           </div>
         </div>
       </header>

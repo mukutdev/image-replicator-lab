@@ -1,72 +1,70 @@
-import { useSyncExternalStore } from "react";
-import { PRESCREEN, type MediaMode, type PrescreenMode } from "@/config/prescreen";
-import type { PostTier } from "@/config/plans";
+import { z } from "zod";
+import { queryOptions } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { PRESCREEN } from "@/config/prescreen";
 
-export type Level = "Strong" | "Good" | "Potential";
-export type Evidence = "Strong" | "Partial" | "Not shown";
-export interface Question { id: string; text: string; dealbreaker?: boolean }
-export interface JobPrescreen {
-  mode: PrescreenMode; media: MediaMode; required: boolean; followUps: boolean;
-  questions: Question[]; spendLimit: number | null;
-  /** Interviews used so far on this post, and overflow $ spent past the allowance. */
-  used: number; spent: number;
-}
-export interface InterviewAnswer { question: string; answer: string; followUp: string; followUpAnswer: string }
-export interface Interview {
-  id: string; jobId: string; candidate: string; media: "voice" | "video"; level: Level; date: string; minutes: number;
-  answers: InterviewAnswer[]; summary: string; scorecard: { requirement: string; evidence: Evidence; quote: string }[];
-}
-
-/** Mock AI: suggest questions from a job title/description. */
-export function suggestQuestions(title: string): Question[] {
-  const t = title.toLowerCase();
-  const base = t.includes("sales") || t.includes("showroom")
-    ? ["Tell us about a time you helped a hesitant customer make a purchase.", "What do you know about furniture or home products?", "Can you work Sundays and some evenings?", "How do you handle a customer who is unhappy with a delivery?", "What sales goal are you most proud of hitting?"]
-    : [`What experience do you have that fits a ${title} role?`, "Describe a typical day in your last job.", "Are you available for the schedule listed?", "Tell us about a problem you solved at work.", "Why are you interested in this job?"];
-  return base.slice(0, PRESCREEN.maxQuestions).map((text, i) => ({ id: `q${i}`, text, dealbreaker: text.startsWith("Can you") || text.startsWith("Are you") }));
-}
-
-/** Mock AI: a follow-up that refers to the candidate's answer. */
-export function followUpFor(answer: string) {
-  const words = answer.trim().split(/\s+/).filter((w) => w.length > 4);
-  const hook = words.slice(0, 3).join(" ");
-  return hook ? `You mentioned "${hook}". Can you give a specific example of how that went?` : "Can you tell us a bit more about that, with a specific example?";
-}
-
-/* ---- in-memory store ---- */
-const reqs = ["Sales experience", "Customer service", "Sunday availability", "Product knowledge"];
-const mk = (id: string, candidate: string, level: Level, media: "voice" | "video", ev: Evidence[], summary: string): Interview => ({
-  id, jobId: "ej_01", candidate, media, level, date: "Oct 14, 2026", minutes: media === "voice" ? 8 : 9,
-  answers: suggestQuestions("Showroom Salesperson").slice(0, 3).map((q, i) => ({
-    question: q.text,
-    answer: ["At my last store a couple couldn't decide on a sofa, so I brought fabric samples home-style and they bought the set.", "I sold mattresses and bedroom sets for two years, so I know the main brands.", "Yes, Sundays are fine and I can do two evenings."][i]!,
-    followUp: followUpFor(["couple couldn't decide sofa", "mattresses bedroom sets", "Sundays evenings"][i]!),
-    followUpAnswer: ["They came back a month later for a dining table.", "Mostly Sealy and Tempur, plus some solid-wood dressers.", "Tuesday and Thursday work best."][i]!,
-  })),
-  summary,
-  scorecard: reqs.map((requirement, i) => ({ requirement, evidence: ev[i]!, quote: ev[i] === "Not shown" ? "—" : ["“…they bought the set.”", "“I brought fabric samples…”", "“Sundays are fine…”", "“I know the main brands.”"][i]! })),
+const mode = z.enum(["off", "written", "ai"]);
+const media = z.enum(["choose", "voice", "video"]);
+export const prescreenSchema = z.object({
+  mode, media: media.nullable().transform(v => v ?? "choose"), required: z.boolean(), follow_ups: z.boolean(),
+  questions: z.array(z.object({ id: z.string().optional(), text: z.string(), required: z.boolean() })),
+  allowance: z.number(), used: z.number(), completed: z.number(),
 });
-let interviews: Interview[] = [
-  mk("iv1", "Sarah L.", "Strong", "video", ["Strong", "Strong", "Strong", "Partial"], "Two years of furniture sales, clear customer stories, available Sundays."),
-  mk("iv2", "Moshe K.", "Good", "voice", ["Strong", "Partial", "Strong", "Not shown"], "Solid sales background; less detail on product knowledge."),
-  mk("iv3", "Tova G.", "Good", "video", ["Partial", "Strong", "Strong", "Partial"], "Friendly and patient with customers; newer to sales goals."),
-  mk("iv4", "Yael C.", "Potential", "voice", ["Not shown", "Partial", "Partial", "Not shown"], "Interested and available, but little direct sales experience."),
-];
-let jobs: Record<string, JobPrescreen> = {};
-export const defaultPrescreen = (title = "Showroom Salesperson"): JobPrescreen => ({
-  mode: "ai", media: "choose", required: false, followUps: PRESCREEN.followUps, questions: suggestQuestions(title).slice(0, 3), spendLimit: 25, used: 12, spent: 0,
+export type JobPrescreen = z.infer<typeof prescreenSchema>;
+export const prescreenInputSchema = z.object({
+  mode, media, required: z.boolean(), follow_ups: z.boolean(),
+  questions: z.array(z.object({ text: z.string().trim().min(5).max(300), required: z.boolean() })).max(PRESCREEN.maxQuestions),
+}).superRefine((v, ctx) => {
+  if (v.mode !== "off" && v.questions.length < 1) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["questions"], message: "Add at least one question." });
 });
-const subs = new Set<() => void>();
-const emit = () => { snap = { interviews, jobs }; subs.forEach((f) => f()); };
-let snap = { interviews, jobs };
-const sub = (f: () => void) => { subs.add(f); return () => subs.delete(f); };
-export const usePrescreen = () => useSyncExternalStore(sub, () => snap, () => snap);
-export const getJobPrescreen = (id: string, title?: string) => jobs[id] ?? defaultPrescreen(title);
-export function saveJobPrescreen(id: string, p: JobPrescreen) { jobs = { ...jobs, [id]: p }; emit(); }
-/** Mock: which post type each sample job was published as. */
-export const jobTier = (id: string): PostTier => (id === "ej_03" ? "free" : id === "ej_02" ? "featured" : "standard");
-export function addInterview(iv: Interview) { interviews = [iv, ...interviews]; emit(); }
+export type PrescreenInput = z.infer<typeof prescreenInputSchema>;
+export const publicPrescreenSchema = z.object({ mode, questions: z.number().default(0), full: z.boolean().default(false) });
+export type PublicPrescreen = z.infer<typeof publicPrescreenSchema>;
 
-export const levelClass: Record<Level, string> = {
-  Strong: "bg-match-strong text-match-strong-foreground", Good: "bg-match-good text-match-good-foreground", Potential: "bg-match-potential text-match-potential-foreground",
-};
+export async function getJobPrescreen(jobId: string): Promise<JobPrescreen> {
+  const { data, error } = await supabase.rpc("employer_get_prescreen", { _job_id: jobId });
+  if (error) throw new Error(error.message);
+  return prescreenSchema.parse(data);
+}
+export function prescreenQuery(userId: string, jobId: string) {
+  return queryOptions({ queryKey: ["employer", "prescreen", userId, jobId], queryFn: () => getJobPrescreen(jobId) });
+}
+export async function saveJobPrescreen(jobId: string, input: PrescreenInput) {
+  const p = prescreenInputSchema.parse({ ...input, questions: input.mode === "off" ? [] : input.questions });
+  const { data, error } = await supabase.rpc("employer_save_prescreen", {
+    _job_id: jobId, _mode: p.mode, _media: p.media, _required: p.required, _follow_ups: p.follow_ups, _questions: p.questions,
+  });
+  if (error) throw new Error(error.message);
+  if (data && typeof data === "object" && !Array.isArray(data) && data["ok"] === false) throw new Error(String(data["message"] ?? "Could not save interview questions."));
+  return data;
+}
+export async function suggestQuestions(jobId: string): Promise<string[]> {
+  const { data, error } = await supabase.functions.invoke("prescreen-ai", { body: { action: "suggest_questions", job_id: jobId } });
+  if (error) {
+    const response = error.context;
+    if (response instanceof Response) {
+      const body = await response.clone().json().catch(() => null);
+      if (body?.message) throw new Error(body.message);
+    }
+    throw new Error(error.message);
+  }
+  const result = z.object({ ok: z.boolean(), questions: z.array(z.string()).optional(), message: z.string().optional() }).parse(data);
+  if (!result.ok) throw new Error(result.message || "Could not suggest questions.");
+  return z.array(z.string().trim().min(5).max(300)).min(1).max(PRESCREEN.maxQuestions).parse(result.questions);
+}
+export async function getPublicPrescreen(jobId: string) {
+  const { data, error } = await supabase.rpc("public_job_prescreen", { _job_id: jobId });
+  if (error) throw new Error(error.message);
+  return publicPrescreenSchema.parse(data ?? { mode: "off" });
+}
+export function publicPrescreenQuery(jobId: string) {
+  return queryOptions({ queryKey: ["public-prescreen", jobId], queryFn: () => getPublicPrescreen(jobId) });
+}
+export function prescreenBadge(p: Pick<JobPrescreen, "mode" | "completed">) {
+  return p.mode === "written" ? "Written questions" : p.mode === "ai" ? `AI interview · ${p.completed} done` : null;
+}
+export function publicPrescreenText(p: PublicPrescreen) {
+  if (p.mode === "off") return null;
+  if (p.full) return "Interview spots are full right now; you can still apply.";
+  return p.mode === "written" ? `After you apply: ${p.questions} short written questions.` : "After you apply: a short voice or video interview (about 10 minutes).";
+}
