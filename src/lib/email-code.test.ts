@@ -37,6 +37,12 @@ describe("email code rules", () => {
     expect(assign).toHaveBeenCalledExactlyOnceWith(role);
     expect(result).toEqual({ target: role === "employer" ? "/setup-company" : "/candidate", returning: false });
   });
+  it("exploring signup creates a job seeker account and lands on /jobs", async () => {
+    const assign = vi.fn().mockResolvedValue(undefined);
+    const result = await signupDestination([], "exploring", assign);
+    expect(assign).toHaveBeenCalledExactlyOnceWith("candidate");
+    expect(result).toEqual({ target: "/jobs", returning: false });
+  });
   it("does not navigate when role assignment fails", async () => {
     await expect(signupDestination([], "employer", async () => { throw new Error("denied"); })).rejects.toThrow("denied");
   });

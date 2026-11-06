@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseLocation, validateJobForm, validateSalary } from "./employer-jobs";
+import { EXPERIENCE, experienceLevelLabel, labelOf, parseLocation, validateJobForm, validateSalary } from "./employer-jobs";
 
 const ok = { title: "Bookkeeper", description: "Keep our books in order for a busy office.", category: "finance", employment: "Full-time", location: "Lakewood, NJ 08701", min: "40000", max: "50000" };
 
