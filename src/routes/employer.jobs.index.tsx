@@ -1,327 +1,171 @@
 import { useEffect, useRef, useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useMutation, useQueries, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
-import { CreditCard, MoreHorizontal, Pause, Pencil, Play, Plus, Send, Sparkles, Star, Trash2, XCircle } from "lucide-react";
+import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { CreditCard, MoreHorizontal, Pause, Pencil, Play, Plus, Search, Send, Sparkles, Star, Trash2, XCircle } from "lucide-react";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/jobsanytime";
-import { SampleTag } from "@/components/jobsanytime/SampleTag";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { TableSkeleton } from "@/components/motion/Skeletons";
 import { cn } from "@/lib/utils";
 import { pageHead } from "@/lib/seo";
-import { fmtDate } from "@/config/plans";
 import { SectionBoundary } from "@/components/ui/section-boundary";
 import { EditJobDialog } from "@/components/employer/EditJobDialog";
 import { WhatsAppIcon } from "@/components/jobsanytime/WhatsAppIcon";
 import { shareJobOnWhatsApp } from "@/lib/share";
-import { AlertTriangle } from "lucide-react";
-import { companyJobTabCounts, deleteJob, getJobById, listCompanyJobs, setJobStatus, submitFreeJob, type EmployerStatusMove } from "@/lib/db/jobs";
+import { deleteJob, getJobById, setJobStatus, submitFreeJob, type EmployerStatusMove } from "@/lib/db/jobs";
 import { DbFriendlyError, friendlyError, JOB_HAS_APPLICANTS } from "@/lib/db/errors";
-import { PAGE_SIZE, type JobStatus } from "@/lib/db/types";
-import { EMPLOYMENT, JOB_STATUS_LABEL, labelOf } from "@/lib/employer-jobs";
-import { startCheckout, type PaidProduct } from "@/lib/payments";
+import { EMPLOYMENT, labelOf } from "@/lib/employer-jobs";
+import { startCheckout } from "@/lib/payments";
 import { JobStatusTracker } from "@/components/employer/JobStatusTracker";
 import { JobPreviewDialog } from "@/components/employer/JobPreviewDialog";
-import { JOB_TABS, type JobTab } from "@/lib/job-progress";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { employerDashboardQuery, employerJobsForPage, employerTabCounts } from "@/lib/db/dashboards";
-import { prescreenBadge, prescreenQuery } from "@/lib/prescreen";
+import { employerDashboardQuery, employerTabCounts } from "@/lib/db/dashboards";
+import { employerJobsPageQuery, jobExpiry, jobPageNumbers, jobPageParams, MANAGE_TABS, type EmployerJobRow as Job, type ManageTab, type ManageSort } from "@/lib/db/employer-jobs-page";
 
 export const Route = createFileRoute("/employer/jobs/")({
   head: () => pageHead("Your jobs", "Manage your job posts and applicants."),
-  loader: ({ context }) => context.queryClient.ensureQueryData(employerDashboardQuery(context.session.userId)),
-  validateSearch: (s: Record<string, unknown>): { payment?: string; session_id?: string; job?: string; highlight?: string } => ({
-    ...(typeof s["highlight"] === "string" ? { highlight: s["highlight"] } : {}),
-    ...(typeof s["payment"] === "string" ? { payment: s["payment"] } : {}),
-    ...(typeof s["session_id"] === "string" ? { session_id: s["session_id"] } : {}),
-    ...(typeof s["job"] === "string" ? { job: s["job"] } : {}),
+  validateSearch: (s: Record<string, unknown>) => ({ ...jobPageParams(s),
+    ...(typeof s.highlight === "string" ? { highlight: s.highlight } : {}),
+    ...(typeof s.payment === "string" ? { payment: s.payment } : {}),
+    ...(typeof s.session_id === "string" ? { session_id: s.session_id } : {}),
+    ...(typeof s.job === "string" ? { job: s.job } : {}),
   }),
+  loaderDeps: ({ search }) => jobPageParams(search),
+  loader: async ({ context, deps }) => {
+    await Promise.all([context.queryClient.ensureQueryData(employerDashboardQuery(context.session.userId)), context.queryClient.ensureQueryData(employerJobsPageQuery(context.session.userId, deps))]);
+  },
+  pendingComponent: () => <TableSkeleton rows={4} />,
   component: EmployerJobs,
 });
-
-const statusClass: Record<JobStatus, string> = {
-  pending_approval: "bg-primary/10 text-primary",
-  expired: "bg-destructive/10 text-destructive",
-  rejected: "bg-destructive/10 text-destructive",
-  active: "bg-match-strong text-match-strong-foreground",
-  paused: "bg-featured/15 text-ink",
-  closed: "bg-muted text-muted-foreground",
-  draft: "border border-dashed border-border text-muted-foreground",
-};
-
-function StatusTag({ s }: { s: JobStatus }) {
-  return <span className={cn("inline-flex whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold", statusClass[s])}>{s === "rejected" ? "Needs changes" : JOB_STATUS_LABEL[s]}</span>;
-}
-
-type Job = Awaited<ReturnType<typeof listCompanyJobs>>["rows"][number];
-const appCount = (j: Job) => (j.applications as unknown as { count: number }[] | null)?.[0]?.count ?? 0;
-const DAY = 86_400_000;
+const LABELS: Record<ManageTab, string> = { live: "Live", in_review: "In review", drafts: "Drafts", needs_changes: "Needs changes", closed: "Closed" };
+const EMPTY: Record<ManageTab, string> = { live: "No live jobs yet.", in_review: "No jobs in review.", drafts: "No drafts. Start a new job post.", needs_changes: "No jobs need changes.", closed: "No closed jobs." };
+const STATUS: Record<Job["status"], string> = { active: "Live", paused: "Paused", pending_approval: "In review", draft: "Draft", rejected: "Needs changes", closed: "Closed", expired: "Closed" };
 
 function EmployerJobs() {
   const { company, session } = Route.useRouteContext();
   const { data: dashboard } = useSuspenseQuery(employerDashboardQuery(session.userId));
-  const qc = useQueryClient();
-  const navigate = useNavigate();
   const search = Route.useSearch();
-  const [page, setPage] = useState(1);
-  const [tab, setTab] = useState<JobTab>(search.highlight ? "In review" : "Live");
+  const params = jobPageParams(search);
+  const { data } = useSuspenseQuery(employerJobsPageQuery(session.userId, params));
+  const qc = useQueryClient();
+  const navigate = useNavigate({ from: Route.fullPath });
+  const [text, setText] = useState(params.q);
   const [highlight, setHighlight] = useState(search.highlight);
   const [preview, setPreview] = useState<string | null>(null);
-  const tabCounts = { data: employerTabCounts(dashboard) };
-  const q = useQuery({ queryKey: ["employer", "jobs", "manage", session.userId, company.id, page, tab], queryFn: () => employerJobsForPage(dashboard, page, tab, company.id) });
-  const highlightedVisible = !!highlight && !!q.data?.rows.some((j) => j.id === highlight);
-  useEffect(() => { if (!highlightedVisible) return; const timer = setTimeout(() => setHighlight(undefined), 3000); return () => clearTimeout(timer); }, [highlightedVisible]);
-  useEffect(() => {
-    if (!highlightedVisible) return;
-    const row = Array.from(document.querySelectorAll<HTMLElement>("[data-paid-job]")).find((el) => el.dataset["paidJob"] === highlight && el.getClientRects().length > 0);
-    row?.scrollIntoView({ block: "center", behavior: "instant" });
-  }, [highlightedVisible, highlight]);
+  const [edit, setEdit] = useState<Job | null>(null);
   const [del, setDel] = useState<Job | null>(null);
   const [delBlocked, setDelBlocked] = useState(false);
-  const [edit, setEdit] = useState<Job | null>(null);
   const [payingId, setPayingId] = useState<string | null>(null);
-  const refresh = () => qc.invalidateQueries({ queryKey: ["employer"] });
-
-  /** Start Stripe checkout for an unpaid standard/featured draft. */
-  const payForJob = async (jobId: string) => {
-    if (payingId) return;
-    setPayingId(jobId);
-    try {
-      const job = await getJobById(jobId);
-      const product = job?.post_type === "featured" ? "featured" : "standard";
-      const url = await startCheckout(jobId, product as PaidProduct, window.location.origin);
-      window.location.assign(url);
-    } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Payment couldn't be started. Please try again.");
-      setPayingId(null);
-    }
-  };
-
-  // Keep existing Stripe return URLs working; result pages own confirmation.
+  const change = (patch: Partial<typeof params>) => void navigate({ search: prev => ({ ...prev, ...patch }) });
+  useEffect(() => { setText(params.q); }, [params.q]);
+  useEffect(() => {
+    if (text === params.q) return;
+    const timer = setTimeout(() => change({ q: text, page: 1 }), 300);
+    return () => clearTimeout(timer);
+  }, [text, params.q]);
+  useEffect(() => {
+    if (!highlight || !data.jobs.some(j => j.id === highlight)) return;
+    document.querySelector(`[data-paid-job="${CSS.escape(highlight)}"]`)?.scrollIntoView({ block: "center", behavior: "instant" });
+    const timer = setTimeout(() => setHighlight(undefined), 3000);
+    return () => clearTimeout(timer);
+  }, [highlight, data.jobs]);
   const handledReturn = useRef(false);
   useEffect(() => {
     if (handledReturn.current || !search.payment) return;
     handledReturn.current = true;
-    if (search.payment === "success") {
-      void navigate({ to: "/employer/payment/success", search: { ...(search.session_id ? { session_id: search.session_id } : {}), ...(search.job ? { job: search.job } : {}) }, replace: true });
-    } else if (search.payment === "canceled") {
-      void navigate({ to: "/employer/payment/canceled", search: search.job ? { job: search.job } : {}, replace: true });
-    } else {
-      void navigate({ to: "/employer/jobs", search: {}, replace: true });
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    if (search.payment === "success") void navigate({ to: "/employer/payment/success", search: { ...(search.session_id ? { session_id: search.session_id } : {}), ...(search.job ? { job: search.job } : {}) }, replace: true });
+    else if (search.payment === "canceled") void navigate({ to: "/employer/payment/canceled", search: search.job ? { job: search.job } : {}, replace: true });
+    else void navigate({ search: { tab: "live", page: 1, q: "", sort: "newest" }, replace: true });
   }, [search.payment]);
-
-  // Per-job applicant totals from the shared applicants query.
-  const counts = new Map<string, { total: number; fresh: number }>();
-  for (const j of dashboard.jobs) counts.set(j.id, { total: j.applicants, fresh: j.applicants_new });
-
+  const refresh = () => qc.invalidateQueries({ queryKey: ["employer"] });
   const move = useMutation({
-    mutationFn: ({ j, to }: { j: Job; to: EmployerStatusMove | "submit" }) => (to === "submit" ? submitFreeJob(j.id) : setJobStatus(j.id, to)),
-    onSuccess: (_d, { j, to }) => {
-      toast.success(to === "paused" ? `${j.title} paused` : to === "active" ? `${j.title} is live again` : to === "closed" ? `${j.title} closed` : to === "submit" ? "Submitted for review" : `${j.title} moved to drafts`);
-      void refresh();
-    },
-    onError: (e) => toast.error(friendlyError(e)),
+    mutationFn: ({ j, to }: { j: Job; to: EmployerStatusMove | "submit" }) => to === "submit" ? submitFreeJob(j.id) : setJobStatus(j.id, to),
+    onSuccess: (_d, { j, to }) => { toast.success(to === "paused" ? `${j.title} paused` : to === "active" ? `${j.title} is live again` : to === "closed" ? `${j.title} closed` : to === "submit" ? "Submitted for review" : `${j.title} moved to drafts`); void refresh(); },
+    onError: e => toast.error(friendlyError(e)),
   });
-  const remove = useMutation({
-    mutationFn: (j: Job) => deleteJob(j.id),
+  const remove = useMutation({ mutationFn: (j: Job) => deleteJob(j.id),
     onSuccess: (_d, j) => { toast.success(`${j.title} deleted`); setDel(null); void refresh(); },
-    onError: (e) => {
-      if (e instanceof DbFriendlyError && e.message === JOB_HAS_APPLICANTS) setDelBlocked(true);
-      else toast.error(friendlyError(e));
-    },
+    onError: e => { if (e instanceof DbFriendlyError && e.message === JOB_HAS_APPLICANTS) setDelBlocked(true); else toast.error(friendlyError(e)); },
   });
-
-  const rows = q.data?.rows ?? [];
-  const interviews = useQueries({ queries: rows.map(j => prescreenQuery(session.userId, j.id)) });
-  const interviewBadges = new Map(rows.map((j, i) => [j.id, interviews[i]?.data ? prescreenBadge(interviews[i].data) : null]));
-  const total = q.data?.total ?? 0;
-  const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
-  const editable = (j: Job) => j.status !== "closed" && j.status !== "expired" && !j.is_demo;
-
-  const appsBtn = (j: Job) => {
-    const c = counts.get(j.id) ?? { total: appCount(j), fresh: 0 };
-    if (!c.total) {
-      return (
-        <Link
-          to="/employer/applicants"
-          search={{ job: j.id }}
-          className="nums inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold text-muted-foreground transition-colors hover:bg-muted hover:text-ink"
-          aria-label={`0 applicants for ${j.title}`}
-        >
-          0 applicants
-        </Link>
-      );
-    }
-    return (
-      <Link
-        to="/employer/applicants"
-        search={{ job: j.id }}
-        className="nums inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary transition-colors hover:bg-primary/20"
-        aria-label={`${c.total} applicants, ${c.fresh} new, for ${j.title}`}
-      >
-        {c.total} applicant{c.total === 1 ? "" : "s"}{c.fresh ? ` · ${c.fresh} new` : ""}
-      </Link>
-    );
+  const payForJob = async (j: Job) => {
+    if (payingId) return;
+    setPayingId(j.id);
+    try {
+      const job = await getJobById(j.id);
+      const url = await startCheckout(j.id, job?.post_type === "featured" ? "featured" : "standard", window.location.origin);
+      window.location.assign(url);
+    } catch (e) { toast.error(friendlyError(e)); setPayingId(null); }
   };
-
-  const expiry = (j: Job) => {
-    if (j.status !== "active" || !j.expires_at) return null;
-    const left = Math.ceil((new Date(j.expires_at).getTime() - Date.now()) / DAY);
-    return (
-      <p className="mt-1 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-        Expires on {fmtDate(new Date(j.expires_at))}
-        {left <= 3 ? <span className="inline-flex items-center gap-1 rounded-full bg-featured/15 px-2 py-0.5 font-semibold text-ink"><AlertTriangle className="size-3" />Expires in {left} day{left === 1 ? "" : "s"}</span> : null}
-      </p>
-    );
+  const counts = employerTabCounts(dashboard);
+  const tabCounts = { live: counts.Live, in_review: counts["In review"], drafts: counts.Drafts, needs_changes: counts["Needs changes"], closed: counts.Closed };
+  const pages = Math.max(1, Math.ceil(data.total / 20));
+  useEffect(() => { if (params.page > pages) change({ page: pages }); }, [params.page, pages]);
+  const unpaid = (j: Job) => j.status === "draft" && ["standard", "featured"].includes(j.post_type) && !j.paid;
+  const closed = (j: Job) => j.expired || j.status === "closed" || j.status === "expired";
+  const actions = (j: Job) => <DropdownMenu>
+    <DropdownMenuTrigger asChild><Button variant="ghost" size="icon" aria-label={`Actions for ${j.title}`}><MoreHorizontal className="size-4" /></Button></DropdownMenuTrigger>
+    <DropdownMenuContent align="end">
+      {j.status === "active" ? <DropdownMenuItem asChild><Link preload={false} to="/jobs/$slug" params={{ slug: j.slug }}>View live job</Link></DropdownMenuItem> : <DropdownMenuItem onClick={() => setPreview(j.id)}>View job</DropdownMenuItem>}
+      <DropdownMenuItem disabled={closed(j)} onClick={() => setEdit(j)}><Pencil className="size-4" />Edit</DropdownMenuItem>
+      <DropdownMenuItem asChild><Link to="/employer/prescreening/$jobId" params={{ jobId: j.id }}>Interview questions</Link></DropdownMenuItem>
+      {j.status === "active" || j.status === "paused" ? <DropdownMenuItem asChild><Link to="/employer/applicants" search={{ job: j.id, view: "suggested" }}><Sparkles className="size-4" />Suggested candidates</Link></DropdownMenuItem> : null}
+      {j.status === "active" ? <DropdownMenuItem onClick={() => move.mutate({ j, to: "paused" })}><Pause className="size-4" />Pause</DropdownMenuItem> : null}
+      {j.status === "paused" ? <DropdownMenuItem onClick={() => move.mutate({ j, to: "active" })}><Play className="size-4" />Resume</DropdownMenuItem> : null}
+      {j.status === "draft" && j.post_type === "free" ? <DropdownMenuItem onClick={() => move.mutate({ j, to: "submit" })}><Send className="size-4" />Submit for review</DropdownMenuItem> : null}
+      {unpaid(j) ? <DropdownMenuItem onClick={() => void payForJob(j)}><CreditCard className="size-4" />Pay &amp; submit</DropdownMenuItem> : null}
+      {j.status === "rejected" && j.paid ? <DropdownMenuItem onClick={() => move.mutate({ j, to: "submit" })}>Resubmit for review (already paid)</DropdownMenuItem> : null}
+      {j.status === "pending_approval" || j.status === "rejected" ? <DropdownMenuItem onClick={() => move.mutate({ j, to: "draft" })}>Move to drafts</DropdownMenuItem> : null}
+      {j.status === "active" ? <DropdownMenuItem onSelect={() => shareJobOnWhatsApp(j, company.name)}><WhatsAppIcon className="text-wa-green" />Share on WhatsApp</DropdownMenuItem> : null}
+      <DropdownMenuSeparator />
+      <DropdownMenuItem disabled={closed(j)} className="text-destructive focus:text-destructive" onClick={() => move.mutate({ j, to: "closed" })}><XCircle className="size-4" />Close</DropdownMenuItem>
+      <DropdownMenuItem className="text-destructive focus:text-destructive" onClick={() => { setDelBlocked(j.applicants > 0); setDel(j); }}><Trash2 className="size-4" />Delete</DropdownMenuItem>
+    </DropdownMenuContent>
+  </DropdownMenu>;
+  const primary = (j: Job) => {
+    if (closed(j) || j.status === "pending_approval") return <Button size="sm" variant="outline" onClick={() => setPreview(j.id)}>View</Button>;
+    if (j.status === "draft" || j.status === "rejected") return <Button size="sm" onClick={() => setEdit(j)}>{j.status === "draft" ? "Continue" : "Fix and resubmit"}</Button>;
+    return <Button asChild size="sm"><Link to="/employer/applicants" search={{ job: j.id }}>View applicants</Link></Button>;
   };
-
-  const actions = (j: Job) => (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" aria-label={`Actions for ${j.title}`}><MoreHorizontal className="size-4" /></Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
-        {j.status === "pending_approval" ? <DropdownMenuItem onClick={() => setPreview(j.id)}>Preview</DropdownMenuItem> : null}
-        <DropdownMenuItem disabled={!editable(j)} onClick={() => setEdit(j)}><Pencil className="size-4" />Edit</DropdownMenuItem>
-        <DropdownMenuItem asChild><Link to="/employer/prescreening/$jobId" params={{ jobId: j.id }}>Interview questions</Link></DropdownMenuItem>
-        {j.status === "active" ? <DropdownMenuItem onClick={() => move.mutate({ j, to: "paused" })}><Pause className="size-4" />Pause</DropdownMenuItem> : null}
-        {j.status === "paused" ? <DropdownMenuItem onClick={() => move.mutate({ j, to: "active" })}><Play className="size-4" />Resume</DropdownMenuItem> : null}
-        {j.status === "draft" && j.post_type === "free" ? <DropdownMenuItem onClick={() => move.mutate({ j, to: "submit" })}><Send className="size-4" />Submit for review</DropdownMenuItem> : null}
-        {unpaidPaidDraft(j) ? <DropdownMenuItem onClick={() => void payForJob(j.id)}><CreditCard className="size-4" />Pay & submit</DropdownMenuItem> : null}
-        {j.status === "rejected" && j.paid_at ? <DropdownMenuItem onClick={() => move.mutate({ j, to: "submit" })}><Send className="size-4" />Resubmit for review (already paid)</DropdownMenuItem> : null}
-        {j.status === "pending_approval" || j.status === "rejected" ? <DropdownMenuItem onClick={() => move.mutate({ j, to: "draft" })}><Pencil className="size-4" />Move to drafts</DropdownMenuItem> : null}
-        {j.status === "active" ? <DropdownMenuItem asChild><Link to="/employer/applicants" search={{ job: j.id, view: "suggested" }}><Sparkles className="size-4" />Suggested candidates</Link></DropdownMenuItem> : null}
-        <DropdownMenuItem asChild><Link to="/employer/recruit"><Sparkles className="size-4" />Find candidates with AI Recruit</Link></DropdownMenuItem>
-        {j.status === "active" ? <DropdownMenuItem onSelect={() => shareJobOnWhatsApp(j, company.name)}><WhatsAppIcon className="text-wa-green" />Share on WhatsApp</DropdownMenuItem> : null}
-        <DropdownMenuSeparator />
-        <DropdownMenuItem disabled={j.status === "closed" || j.status === "expired"} className="text-destructive focus:text-destructive" onClick={() => move.mutate({ j, to: "closed" })}><XCircle className="size-4" />Close</DropdownMenuItem>
-        <DropdownMenuItem className="text-destructive focus:text-destructive" onClick={() => { setDelBlocked(appCount(j) > 0); setDel(j); }}><Trash2 className="size-4" />Delete</DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
-  );
-
-  const unpaidPaidDraft = (j: Job) => j.status === "draft" && (j.post_type === "standard" || j.post_type === "featured") && !j.paid_at;
-
-  const title = (j: Job) => (
-    <div className="min-w-0">
-      <p className="flex flex-wrap items-center gap-2 font-semibold text-ink">
-        {j.title}
-        {j.post_type === "featured" ? <span className="inline-flex items-center gap-1 rounded-full bg-featured/15 px-2 py-0.5 text-[11px] font-semibold text-ink"><Star className="size-3 fill-featured text-featured" />Featured</span> : null}
-        {j.paid_at && (j.post_type === "standard" || j.post_type === "featured") ? (
-          <span className="inline-flex items-center gap-1 rounded-full bg-match-strong px-2 py-0.5 text-[11px] font-semibold text-match-strong-foreground">Paid · {j.post_type === "featured" ? "Featured" : "Standard"}</span>
-        ) : null}
-        {j.is_demo ? <SampleTag /> : null}
-        {interviewBadges.get(j.id) ? <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-semibold text-muted-foreground">{interviewBadges.get(j.id)}</span> : null}
-      </p>
-      <p className="text-xs text-muted-foreground">{j.city}, {j.state} · {labelOf(EMPLOYMENT, j.employment_type)} · Created {fmtDate(new Date(j.created_at))}</p>
-      <div className="mt-2"><JobStatusTracker compact job={j} applicants={counts.get(j.id)?.total ?? appCount(j)} onEdit={() => setEdit(j)} /></div>
-      {j.status === "pending_approval" ? <Button variant="link" size="sm" className="px-0" onClick={() => setPreview(j.id)}>Preview</Button> : null}
-      {unpaidPaidDraft(j) ? (
-        <p className="mt-2 flex flex-wrap items-center gap-2">
-          <Button size="sm" loading={payingId === j.id} loadingText="Opening secure checkout…" onClick={() => void payForJob(j.id)}>
-            <CreditCard className="size-4" />Pay & submit
-          </Button>
-          <span className="text-xs text-muted-foreground">Goes live after payment and review.</span>
-        </p>
-      ) : null}
-      {expiry(j)}
+  return <div className="mx-auto max-w-6xl space-y-5">
+    <PageHeader title="Your jobs" description={`${counts.Live} live · ${Object.values(counts).reduce((a, b) => a + b, 0)} total`} action={<Button asChild><Link to="/employer/jobs/new"><Plus className="size-4" />Post a job</Link></Button>} />
+    <div className="flex flex-col gap-3 sm:flex-row">
+      <div className="relative min-w-0 flex-1"><Search className="pointer-events-none absolute left-3 top-3 size-4 text-muted-foreground" /><Input aria-label="Search your jobs" placeholder="Search your jobs" value={text} onChange={e => setText(e.target.value)} className="pl-9" /></div>
+      <Select value={params.sort} onValueChange={v => change({ sort: v as ManageSort, page: 1 })}><SelectTrigger aria-label="Sort jobs" className="w-full sm:w-48"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="newest">Newest</SelectItem><SelectItem value="applicants">Most applicants</SelectItem><SelectItem value="expiring">Expiring soon</SelectItem></SelectContent></Select>
     </div>
-  );
-
-  return (
-    <div className="mx-auto max-w-6xl space-y-6">
-      <PageHeader
-        title="Your jobs"
-        description={tabCounts.data ? `${tabCounts.data.Live} live or paused · ${Object.values(tabCounts.data).reduce((a, b) => a + b, 0)} total` : "Loading your jobs…"}
-        action={<Button asChild variant="outline"><Link to="/employer/jobs/new"><Plus className="size-4" />New job</Link></Button>}
-      />
-      <Tabs value={tab} onValueChange={(v) => { if (JOB_TABS.includes(v as JobTab)) { setTab(v as JobTab); setPage(1); } }}><TabsList className="flex h-auto w-full flex-wrap justify-start gap-1">{JOB_TABS.map((t) => <TabsTrigger key={t} value={t}>{t} <span className="nums ml-1 text-xs">{tabCounts.data?.[t] ?? "—"}</span></TabsTrigger>)}</TabsList></Tabs>
-
-      {q.isLoading ? <TableSkeleton rows={4} /> : q.isError ? (
-        <div role="alert" className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">
-          {friendlyError(q.error)} <Button size="sm" variant="outline" className="ml-2" onClick={() => void q.refetch()}>Try again</Button>
-        </div>
-      ) : !rows.length ? (
-        <div className="rounded-xl border border-dashed border-border bg-surface p-8 text-center">
-          <p className="font-semibold text-ink">No jobs in {tab.toLowerCase()}</p>
-          <Button asChild className="mt-4"><Link to="/employer/jobs/new">Post your job free</Link></Button>
-        </div>
-      ) : (
-        <>
-          <div className="hidden overflow-hidden rounded-xl border border-border bg-surface md:block">
-            <table className="w-full text-left text-sm">
-              <thead className="border-b border-border bg-background text-xs uppercase tracking-wide text-muted-foreground">
-                <tr>
-                  <th className="px-5 py-3 font-semibold">Job</th>
-                  <th className="px-3 py-3 font-semibold">Status</th>
-                  <th className="px-3 py-3 text-right font-semibold">Applicants</th>
-                  <th className="px-3 py-3"><span className="sr-only">Actions</span></th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border">
-                {rows.map((j) => (
-                  <tr data-paid-job={j.id} key={j.id} className={cn(j.status === "closed" && "opacity-60", highlight === j.id && "bg-primary/5 ring-2 ring-primary/20")}>
-                    <td className="px-5 py-4">{title(j)}</td>
-                    <td className="px-3 py-4"><StatusTag s={j.status} /></td>
-                    <td className="px-3 py-4 text-right">{appsBtn(j)}</td>
-                    <td className="px-3 py-4 text-right">{actions(j)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <ul className="space-y-3 md:hidden">
-            {rows.map((j) => (
-              <li data-paid-job={j.id} key={j.id} className={cn("rounded-xl border border-border bg-surface p-4", j.status === "closed" && "opacity-60", highlight === j.id && "bg-primary/5 ring-2 ring-primary/20")}>
-                <div className="flex items-start justify-between gap-2">{title(j)}{actions(j)}</div>
-                <div className="mt-3 flex items-center justify-between">
-                  <StatusTag s={j.status} />
-                  {appsBtn(j)}
-                </div>
-              </li>
-            ))}
-          </ul>
-          {pages > 1 ? (
-            <div className="flex items-center justify-between text-sm">
-              <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage(page - 1)}>Previous</Button>
-              <span className="nums text-muted-foreground">Page {page} of {pages}</span>
-              <Button variant="outline" size="sm" disabled={page >= pages} onClick={() => setPage(page + 1)}>Next</Button>
+    <Tabs value={params.tab} onValueChange={v => change({ tab: v as ManageTab, page: 1 })}><TabsList className="flex h-auto w-full flex-wrap justify-start gap-1">{MANAGE_TABS.map(t => <TabsTrigger key={t} value={t}>{LABELS[t]} <span className="nums ml-1 text-xs">{tabCounts[t]}</span></TabsTrigger>)}</TabsList></Tabs>
+    {!data.jobs.length ? <div className="border-y border-border py-12 text-center"><p className="font-semibold text-ink">{params.q ? "No jobs match your search." : EMPTY[params.tab]}</p>{params.q ? <Button variant="link" onClick={() => { setText(""); change({ q: "", page: 1 }); }}>Clear search</Button> : <Button asChild variant="link" className="mt-2"><Link to="/employer/jobs/new">Post a job</Link></Button>}</div> : <>
+      <ul className="space-y-3">{data.jobs.map(j => {
+        const expiry = jobExpiry(j);
+        return <li key={j.id} data-paid-job={j.id} className={cn("rounded-lg border border-border bg-surface p-4 sm:p-5", highlight === j.id && "ring-2 ring-primary/30")}>
+          <div className="grid min-w-0 gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(240px,auto)_auto] xl:items-center">
+            <div className="min-w-0">
+              <div className="flex items-start justify-between gap-3"><Link to="/employer/applicants" search={{ job: j.id }} className="break-words font-semibold text-ink hover:text-primary">{j.title}</Link><StatusPill job={j} className="xl:hidden" /></div>
+              <div className="mt-2 flex flex-wrap gap-1.5 text-[11px] font-semibold">
+                <span className={cn("inline-flex items-center gap-1 rounded bg-muted px-2 py-0.5 text-muted-foreground", j.post_type === "featured" && "bg-featured/15 text-ink")}>{j.post_type === "featured" ? <><Star className="size-3 fill-featured text-featured" />Featured</> : j.post_type === "free" ? "Free" : "Standard"}</span>
+                {j.interview_mode !== "off" ? <span className="rounded bg-muted px-2 py-0.5 text-muted-foreground">{j.interview_mode === "ai" ? `AI interview · ${j.interviews_done} done` : "Written questions"}</span> : null}
+                {j.status === "paused" ? <span className="rounded bg-muted px-2 py-0.5 text-muted-foreground">Paused</span> : null}
+              </div>
+              <p className={cn("mt-2 text-xs leading-relaxed text-muted-foreground", expiry.urgent && "text-warning")}>{[j.city, j.state].filter(Boolean).join(", ")} · {labelOf(EMPLOYMENT, j.employment_type)}{expiry.text ? ` · ${expiry.text}` : ""}</p>
             </div>
-          ) : null}
-        </>
-      )}
-
-      <SectionBoundary label="edit job">
-        <JobPreviewDialog jobId={preview} onClose={() => setPreview(null)} />
-        <EditJobDialog job={edit} onClose={() => setEdit(null)} />
-      </SectionBoundary>
-      <AlertDialog open={!!del} onOpenChange={(v) => { if (!v) { setDel(null); setDelBlocked(false); } }}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>{delBlocked ? "This job has applicants" : "Delete this job?"}</AlertDialogTitle>
-            <AlertDialogDescription>
-              {delBlocked ? "It can't be deleted, so applicants keep their history. You can close it instead — it stops taking applications." : "This can't be undone. Applicants will no longer see it."}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            {delBlocked ? (
-              <Button variant="destructive" disabled={del?.status === "closed"} onClick={() => { if (del) move.mutate({ j: del, to: "closed" }); setDel(null); setDelBlocked(false); }}>
-                {del?.status === "closed" ? "Already closed" : "Close job"}
-              </Button>
-            ) : (
-              <AlertDialogAction className="bg-destructive text-destructive-foreground hover:bg-destructive/90" disabled={remove.isPending}
-                onClick={(e) => { e.preventDefault(); if (del) remove.mutate(del); }}>
-                {remove.isPending ? "Deleting…" : "Delete job"}
-              </AlertDialogAction>
-            )}
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
-    </div>
-  );
+            <div className="flex flex-wrap gap-x-5 gap-y-2 sm:gap-x-7"><Stat label="Applicants" value={j.applicants} extra={j.applicants_new ? `+${j.applicants_new} new` : undefined} />{j.waiting > 0 ? <Stat label="Waiting 7+ days" value={j.waiting} warning /> : null}{j.interview_mode !== "off" ? <Stat label="Interviews" value={j.interviews_done} /> : null}</div>
+            <div className="flex items-center justify-between gap-2 xl:flex-col xl:items-end"><StatusPill job={j} className="hidden xl:inline-flex" /><div className="flex items-center gap-2">{primary(j)}{actions(j)}</div></div>
+          </div>
+          {["draft", "pending_approval", "rejected"].includes(j.status) ? <div className="mt-4 border-t border-border pt-3"><JobStatusTracker compact stepsOnly job={{ ...j, paid_at: j.paid ? j.created_at : null }} />{j.status === "rejected" && j.rejection_reason ? <p className="mt-2 whitespace-pre-line text-sm text-destructive">{j.rejection_reason}</p> : null}{unpaid(j) ? <Button size="sm" variant="link" className="mt-1 px-0" loading={payingId === j.id} onClick={() => void payForJob(j)}><CreditCard className="size-4" />Pay &amp; submit</Button> : null}</div> : null}
+        </li>;
+      })}</ul>
+      <div className="flex flex-col items-center justify-between gap-3 text-sm sm:flex-row"><p className="nums text-muted-foreground">Showing {data.offset + 1}–{data.offset + data.jobs.length} of {data.total}</p><nav aria-label="Job pages" className="flex flex-wrap items-center justify-center gap-1"><Button size="sm" variant="outline" disabled={params.page <= 1} onClick={() => change({ page: params.page - 1 })}>Previous</Button>{jobPageNumbers(params.page, pages).map((n, i, ns) => <span key={n} className="flex items-center gap-1">{i > 0 && n > (ns[i - 1] ?? 0) + 1 ? <span className="px-1 text-muted-foreground">…</span> : null}<Button size="sm" variant={n === params.page ? "default" : "ghost"} aria-current={n === params.page ? "page" : undefined} onClick={() => change({ page: n })}>{n}</Button></span>)}<Button size="sm" variant="outline" disabled={params.page >= pages} onClick={() => change({ page: params.page + 1 })}>Next</Button></nav></div>
+    </>}
+    <SectionBoundary label="edit job"><JobPreviewDialog jobId={preview} onClose={() => setPreview(null)} /><EditJobDialog job={edit} onClose={() => setEdit(null)} /></SectionBoundary>
+    <AlertDialog open={!!del} onOpenChange={v => { if (!v) { setDel(null); setDelBlocked(false); } }}><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>{delBlocked ? "This job has applicants" : "Delete this job?"}</AlertDialogTitle><AlertDialogDescription>{delBlocked ? "It can't be deleted, so applicants keep their history. You can close it instead — it stops taking applications." : "This can't be undone. Applicants will no longer see it."}</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel>{delBlocked ? <Button variant="destructive" disabled={del?.status === "closed"} onClick={() => { if (del) move.mutate({ j: del, to: "closed" }); setDel(null); setDelBlocked(false); }}>Close job</Button> : <AlertDialogAction className="bg-destructive text-destructive-foreground hover:bg-destructive/90" disabled={remove.isPending} onClick={e => { e.preventDefault(); if (del) remove.mutate(del); }}>{remove.isPending ? "Deleting…" : "Delete job"}</AlertDialogAction>}</AlertDialogFooter></AlertDialogContent></AlertDialog>
+  </div>;
+}
+function Stat({ label, value, extra, warning }: { label: string; value: number; extra?: string; warning?: boolean }) {
+  return <div className={cn("min-w-0", warning && "text-warning")}><p className={cn("text-[11px] text-muted-foreground", warning && "text-warning")}>{label}</p><p className="nums mt-0.5 flex flex-wrap items-baseline gap-1.5 text-lg font-semibold">{value}{extra ? <span className="text-xs font-medium text-primary">{extra}</span> : null}</p></div>;
+}
+function StatusPill({ job, className }: { job: Job; className?: string }) {
+  return <span className={cn("inline-flex shrink-0 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold", job.status === "active" && !job.expired ? "bg-match-strong text-match-strong-foreground" : job.status === "rejected" ? "bg-destructive/10 text-destructive" : job.status === "pending_approval" ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground", className)}>{job.expired ? "Closed" : STATUS[job.status]}</span>;
 }
