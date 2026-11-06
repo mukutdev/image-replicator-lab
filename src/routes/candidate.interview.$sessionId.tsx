@@ -373,7 +373,7 @@ function AiInterview({ sessionId, p, company, title, userId }: { sessionId: stri
     }
   };
 
-  const reviewQ = useQuery({ ...myPrescreenQuery(userId, p.session_id ? "" : ""), queryKey: ["candidate", "interview-review", userId, sessionId], queryFn: async () => { const row = await getInterviewSession(sessionId); if (!row) return p; const { getMyPrescreen } = await import("@/lib/prescreen"); return getMyPrescreen(row.application_id); }, enabled: !current });
+  const reviewQ = useQuery({ queryKey: ["candidate", "interview-review", userId, sessionId], queryFn: async () => { const row = await getInterviewSession(sessionId); if (!row) return p; const { getMyPrescreen } = await import("@/lib/prescreen"); return getMyPrescreen(row.application_id); }, enabled: !current });
   const submit = useMutation({
     mutationFn: () => submitPrescreen(sessionId),
     onSuccess: () => {
