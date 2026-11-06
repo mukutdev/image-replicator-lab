@@ -16,6 +16,7 @@ import { ResumeUploadBox } from "@/components/jobsanytime/ResumeUploadBox";
 import { PAUSED_MESSAGE, useSessionInfo } from "@/lib/auth";
 import { applyToJob } from "@/lib/db/applications";
 import { DbFriendlyError, friendlyError } from "@/lib/db/errors";
+import { findInterviewSession, getPublicPrescreen } from "@/lib/prescreen";
 import { getMyCandidateProfile, getMyProfile, updateMyProfile, upsertMyCandidateProfile } from "@/lib/db/profiles";
 import { useFormDraft } from "@/hooks/use-form-draft";
 import { HelpTip } from "./HelpTip";
@@ -42,6 +43,7 @@ export function ApplyDialog({ open, onOpenChange, jobId, jobTitle, company, onAp
   });
   const [err, setErr] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
+  const [interviewSessionId, setInterviewSessionId] = useState<string | null>(null);
   const [name, setName] = useState<string | null>(null); // null = not initialized from profile yet
   const [phone, setPhone] = useState<string | null>(null);
   const [share, setShare] = useState<boolean | null>(null);
@@ -68,7 +70,18 @@ export function ApplyDialog({ open, onOpenChange, jobId, jobTitle, company, onAp
       }
       return applyToJob(jobId, note);
     },
-    onSuccess: () => { noteDraft.clear(); setNote(""); setSent(true); toast.success(`Application sent to ${company}`); onApplied(); void qc.invalidateQueries({ queryKey: ["candidate"] }); },
+    onSuccess: (app) => {
+      noteDraft.clear(); setNote(""); setSent(true); toast.success(`Application sent to ${company}`); onApplied(); void qc.invalidateQueries({ queryKey: ["candidate"] });
+      // If this job has an interview, offer it as the next step.
+      void (async () => {
+        try {
+          const pre = await getPublicPrescreen(jobId);
+          if (pre.mode === "off") return;
+          const sessionId = await findInterviewSession(app.id);
+          if (sessionId) setInterviewSessionId(sessionId);
+        } catch { /* the interview prompt is optional; the link also shows on Applications */ }
+      })();
+    },
     onError: (e) => {
       const msg = e instanceof DbFriendlyError ? e.message : friendlyError(e);
       setErr(msg);
@@ -100,8 +113,15 @@ export function ApplyDialog({ open, onOpenChange, jobId, jobTitle, company, onAp
             <AnimatedCheck size={56} className="mx-auto text-primary" />
             <DialogTitle className="mt-4 text-xl">Application sent to {company}</DialogTitle>
             <DialogDescription className="mt-1">You can follow its status in My applications.</DialogDescription>
+            {interviewSessionId ? (
+              <div className="mt-5 rounded-xl border border-primary/30 bg-primary/5 p-4">
+                <p className="font-semibold text-ink">Next step: a short interview</p>
+                <p className="mt-1 text-sm text-muted-foreground">{company} asks every applicant a few short questions.</p>
+                <Button asChild className="mt-3 w-full"><Link to="/candidate/interview/$sessionId" params={{ sessionId: interviewSessionId }}>Start</Link></Button>
+              </div>
+            ) : null}
             <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:justify-center">
-              <Button asChild><Link to="/candidate/applications">View my applications</Link></Button>
+              <Button asChild variant={interviewSessionId ? "outline" : "default"}><Link to="/candidate/applications">View my applications</Link></Button>
               <Button variant="outline" onClick={() => onOpenChange(false)}>Back to job</Button>
             </div>
           </div>
