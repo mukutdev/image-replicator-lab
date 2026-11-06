@@ -8,7 +8,7 @@ import { PageHeader, StatTile } from "@/components/jobsanytime";
 import { Button } from "@/components/ui/button";
 import { employerDashboardQuery } from "@/lib/db/dashboards";
 import { jobMatchesQuery } from "@/lib/matching";
-import { APPLICATION_STATUS_LABEL } from "@/lib/employer-jobs";
+import { EMPLOYER_STATUS_LABEL as APPLICATION_STATUS_LABEL } from "@/lib/employer-jobs";
 import { pageHead } from "@/lib/seo";
 import { useQuery } from "@tanstack/react-query";
 import { listEmployerApplicants } from "@/lib/db/applications";

@@ -6,7 +6,6 @@ import { Check, ChevronLeft, ChevronRight, Copy, Mail, MapPin, MessageSquare, Ph
 import { toast } from "sonner";
 import { initialsOf } from "@/components/jobsanytime/PoolCandidateCard";
 import { ResumeViewer } from "@/components/employer/ResumeViewer";
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
@@ -15,15 +14,16 @@ import { startConversation } from "@/lib/messaging";
 import { getCandidateProfileForEmployer } from "@/lib/db/profiles";
 import { friendlyError } from "@/lib/db/errors";
 import type { ApplicationStatus } from "@/lib/db/types";
-import { APPLICATION_STATUS_CLASS, APPLICATION_STATUS_LABEL, APPLICATION_STATUSES } from "@/lib/employer-jobs";
+import { EMPLOYER_STATUS_LABEL, NEXT_STEP, statusConfirmCopy } from "@/lib/employer-jobs";
+import { StatusConfirmDialog } from "@/components/employer/StatusConfirmDialog";
 import { TimeAgo } from "@/components/ui/time-ago";
 import { cn } from "@/lib/utils";
 import { NotFitDialog } from "@/components/employer/NotFitDialog";
 import { feedbackQuery, reasonLabel } from "@/lib/feedback";
 import { applicantInterviewText, getApplicantInterview } from "@/lib/prescreen";
 
-/** Statuses that email the candidate, so they need a confirm step. */
-const NOTIFIES: Set<ApplicationStatus> = new Set(["interview", "hired"]);
+/** The main pipeline, in order. Not a fit sits outside it. */
+const STEPS: ApplicationStatus[] = ["applied", "reviewed", "interview", "hired"];
 
 interface Props {
   /** The visible (filtered) list, in display order — Prev/Next move through it. */
@@ -53,7 +53,7 @@ export function ApplicantPanel({ applicants, currentId, onSelect, onClose, onVie
   const m = useMutation({
     mutationFn: ({ id, status }: { id: string; status: ApplicationStatus }) => setApplicationStatus(id, status),
     onSuccess: (_d, { status }) => {
-      toast.success(`Marked as ${APPLICATION_STATUS_LABEL[status]}`);
+      toast.success(`Moved to ${EMPLOYER_STATUS_LABEL[status]}`);
       void qc.invalidateQueries({ queryKey: ["employer"] });
     },
     onError: (e) => toast.error(friendlyError(e)),
@@ -88,7 +88,7 @@ export function ApplicantPanel({ applicants, currentId, onSelect, onClose, onVie
   const pick = (s: ApplicationStatus) => {
     if (!current || s === current.status || m.isPending) return;
     if (s === "not_a_fit") setNotFitId(current.application_id);
-    else if (NOTIFIES.has(s)) setConfirm(s);
+    else if (statusConfirmCopy(s, "")) setConfirm(s);
     else m.mutate({ id: current.application_id, status: s });
   };
 
@@ -159,10 +159,7 @@ export function ApplicantPanel({ applicants, currentId, onSelect, onClose, onVie
                     ) : null}
                     {!current.candidate_email && !current.candidate_phone ? (
                       <div className="rounded-lg bg-background p-3">
-                        <p className="text-xs text-muted-foreground">Contact details are private — message them on JobsAnytime.</p>
-                        <Button variant="outline" size="sm" className="mt-2" disabled={message.isPending} onClick={() => message.mutate()}>
-                          <MessageSquare className="size-4" />Message
-                        </Button>
+                        <p className="text-xs text-muted-foreground">Contact details are private — use Message at the top to reach them on JobsAnytime.</p>
                       </div>
                     ) : null}
                     {current.city || current.state ? (
@@ -180,7 +177,7 @@ export function ApplicantPanel({ applicants, currentId, onSelect, onClose, onVie
                   ) : null}
                   {interview ? (
                     <div className="rounded-lg bg-background p-3 text-sm">
-                      <p className="font-medium text-ink">Interview</p>
+                      <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Screening result</p>
                       {(() => {
                         const t = applicantInterviewText(interview.status);
                         return t.ready ? (
@@ -194,26 +191,35 @@ export function ApplicantPanel({ applicants, currentId, onSelect, onClose, onVie
 
                   <div>
                     <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Status</p>
-                    <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="Application status">
-                      {APPLICATION_STATUSES.map((s) => (
-                        <Button
-                          variant="ghost"
-                          key={s}
-                          type="button"
-                          disabled={m.isPending}
-                          aria-pressed={shownStatus === s}
-                          onClick={() => pick(s)}
-                          className={cn(
-                            "inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-semibold ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60",
-                            APPLICATION_STATUS_CLASS[s],
-                            shownStatus === s ? "ring-2 ring-ink/40" : "opacity-70 hover:opacity-100",
-                          )}
-                        >
-                          {shownStatus === s ? <Check className="size-3" aria-hidden /> : null}
-                          {APPLICATION_STATUS_LABEL[s]}
-                        </Button>
-                      ))}
-                    </div>
+                    <ol className="mt-2 flex flex-wrap items-center gap-1" aria-label="Application status">
+                      {STEPS.map((s, i) => {
+                        const at = shownStatus ? STEPS.indexOf(shownStatus) : -1;
+                        const done = at >= 0 && i < at;
+                        const here = shownStatus === s;
+                        return (
+                          <li key={s} className="flex items-center gap-1">
+                            {i > 0 ? <ChevronRight className="size-3.5 text-muted-foreground" aria-hidden /> : null}
+                            <Button variant="ghost" type="button" disabled={m.isPending} aria-current={here ? "step" : undefined} onClick={() => pick(s)}
+                              className={cn("h-auto inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-semibold disabled:opacity-60",
+                                here ? "bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground" : done ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground hover:text-ink")}>
+                              {done || here ? <Check className="size-3" aria-hidden /> : null}
+                              {EMPLOYER_STATUS_LABEL[s]}
+                            </Button>
+                          </li>
+                        );
+                      })}
+                    </ol>
+                    {shownStatus === "not_a_fit" ? (
+                      <p className="mt-2 text-sm font-semibold text-destructive">Marked Not a fit</p>
+                    ) : (
+                      <Button variant="link" type="button" className="mt-1 h-auto p-0 text-sm text-destructive" disabled={m.isPending} onClick={() => pick("not_a_fit")}>Not a fit</Button>
+                    )}
+                    {shownStatus && NEXT_STEP[shownStatus] ? (
+                      <div className="mt-3 rounded-lg bg-background p-3">
+                        <Button size="sm" disabled={m.isPending} onClick={() => pick(NEXT_STEP[shownStatus]!.to)}>{NEXT_STEP[shownStatus]!.label}</Button>
+                        <p className="mt-1.5 text-xs text-muted-foreground">{NEXT_STEP[shownStatus]!.explain}</p>
+                      </div>
+                    ) : null}
                     {feedback ? (
                       <div className="mt-3 rounded-lg bg-background p-3 text-sm">
                         <p className="font-medium text-ink">Not a fit: {reasonLabel(feedback.reason)}</p>
@@ -240,27 +246,12 @@ export function ApplicantPanel({ applicants, currentId, onSelect, onClose, onVie
 
       <NotFitDialog applicationId={notFitId} candidateName={current?.candidate_name} onClose={() => setNotFitId(null)} />
 
-      <AlertDialog open={!!confirm} onOpenChange={(v) => !v && setConfirm(null)}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Mark as {confirm ? APPLICATION_STATUS_LABEL[confirm] : ""}?</AlertDialogTitle>
-            <AlertDialogDescription>The job seeker will be emailed about this update.</AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction
-              disabled={m.isPending}
-              onClick={(e) => {
-                e.preventDefault();
-                if (current && confirm) m.mutate({ id: current.application_id, status: confirm });
-                setConfirm(null);
-              }}
-            >
-              {m.isPending ? "Saving…" : "Confirm"}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <StatusConfirmDialog
+        request={confirm && current ? { status: confirm, name: displayName(current.candidate_name, "this applicant") } : null}
+        pending={m.isPending}
+        onCancel={() => setConfirm(null)}
+        onConfirm={() => { if (current && confirm) m.mutate({ id: current.application_id, status: confirm }); setConfirm(null); }}
+      />
     </>
   );
 }
