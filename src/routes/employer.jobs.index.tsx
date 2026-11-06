@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { createFileRoute, Link, useNavigate, useRouter } from "@tanstack/react-router";
-import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { CreditCard, MoreHorizontal, Pause, Pencil, Play, Plus, Search, Send, Sparkles, Star, Trash2, XCircle } from "lucide-react";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/jobsanytime";
@@ -24,7 +24,7 @@ import { JobStatusTracker } from "@/components/employer/JobStatusTracker";
 import { JobPreviewDialog } from "@/components/employer/JobPreviewDialog";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { employerDashboardQuery, employerTabCounts } from "@/lib/db/dashboards";
-import { employerJobsPageQuery, jobExpiry, jobPageNumbers, jobPageParams, MANAGE_TABS, type EmployerJobRow as Job, type ManageTab, type ManageSort } from "@/lib/db/employer-jobs-page";
+import { employerJobsPageQuery, jobClosedDatesQuery, jobExpiry, jobPageNumbers, jobPageParams, MANAGE_TABS, type EmployerJobRow as Job, type ManageTab, type ManageSort } from "@/lib/db/employer-jobs-page";
 
 export const Route = createFileRoute("/employer/jobs/")({
   head: () => pageHead("Your jobs", "Manage your job posts and applicants."),
@@ -36,7 +36,9 @@ export const Route = createFileRoute("/employer/jobs/")({
   }),
   loaderDeps: ({ search }) => jobPageParams(search),
   loader: async ({ context, deps }) => {
-    await Promise.all([context.queryClient.ensureQueryData(employerDashboardQuery(context.session.userId)), context.queryClient.ensureQueryData(employerJobsPageQuery(context.session.userId, deps))]);
+    const [, page] = await Promise.all([context.queryClient.ensureQueryData(employerDashboardQuery(context.session.userId)), context.queryClient.ensureQueryData(employerJobsPageQuery(context.session.userId, deps))]);
+    const closedIds = page.jobs.filter(j => j.status === "closed").map(j => j.id);
+    if (closedIds.length) await context.queryClient.ensureQueryData(jobClosedDatesQuery(context.session.userId, closedIds));
   },
   errorComponent: JobsError,
   notFoundComponent: () => <p>No jobs found.</p>,
@@ -54,6 +56,8 @@ function EmployerJobs() {
   const search = Route.useSearch();
   const params = jobPageParams(search);
   const { data } = useSuspenseQuery(employerJobsPageQuery(session.userId, params));
+  const closedIds = useMemo(() => data.jobs.filter(j => j.status === "closed").map(j => j.id), [data.jobs]);
+  const { data: closedDates } = useQuery(jobClosedDatesQuery(session.userId, closedIds));
   const qc = useQueryClient();
   const navigate = useNavigate({ from: Route.fullPath });
   const [text, setText] = useState(params.q);
@@ -142,7 +146,7 @@ function EmployerJobs() {
     <Tabs value={params.tab} onValueChange={v => change({ tab: v as ManageTab, page: 1 })}><TabsList className="flex h-auto w-full flex-wrap justify-start gap-1">{MANAGE_TABS.map(t => <TabsTrigger key={t} value={t}>{LABELS[t]} <span className="nums ml-1 text-xs">{tabCounts[t]}</span></TabsTrigger>)}</TabsList></Tabs>
     {!data.jobs.length ? <div className="border-y border-border py-12 text-center"><p className="font-semibold text-ink">{params.q ? "No jobs match your search." : EMPTY[params.tab]}</p>{params.q ? <Button variant="link" onClick={() => { setText(""); change({ q: "", page: 1 }); }}>Clear search</Button> : <Button asChild variant="link" className="mt-2"><Link to="/employer/jobs/new">Post a job</Link></Button>}</div> : <>
       <ul className="space-y-3">{data.jobs.map(j => {
-        const expiry = jobExpiry(j);
+        const expiry = jobExpiry({ ...j, closed_at: closedDates?.[j.id] ?? null });
         return <li key={j.id} data-paid-job={j.id} className={cn("rounded-lg border border-border bg-surface p-4 sm:p-5", highlight === j.id && "ring-2 ring-primary/30")}>
           <div className="grid min-w-0 gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(240px,auto)_auto] xl:items-center">
             <div className="min-w-0">
