@@ -1,4 +1,10 @@
 ## 2026-11-06
+- "Not a fit" now opens a reason dialog (optional shared note, wording check)
+- Applicant detail shows the saved reason and whether it was shared
+- "Waiting 7+ days" badge, filter and dashboard count
+- Job seekers see "Not selected" with any shared reason
+
+## 2026-11-06
 - Job seekers can no longer start chats; Message employer buttons removed
 - Employers can close and reopen chats; seekers see why they can't reply
 - Closed tag in the message list, updates live
