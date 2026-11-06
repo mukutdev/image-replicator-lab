@@ -1,10 +1,10 @@
-import { displayName } from "@/lib/display-name";
+import { ApplicantAvatar } from "@/components/employer/ApplicantAvatar";
+import { applicantName as displayName } from "@/lib/applicant-name";
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, ChevronLeft, ChevronRight, Copy, Mail, MapPin, MessageSquare, Phone } from "lucide-react";
 import { toast } from "sonner";
-import { initialsOf } from "@/components/jobsanytime/PoolCandidateCard";
 import { ResumeViewer } from "@/components/employer/ResumeViewer";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -121,7 +121,7 @@ export function ApplicantPanel({ applicants, currentId, onSelect, onClose, onVie
               <SheetHeader className="text-left">
                 <div className="flex items-center justify-between gap-3 pr-8">
                   <SheetTitle className="flex items-center gap-3">
-                    <Avatar className="size-10"><AvatarFallback className="bg-ink text-xs font-semibold text-ink-foreground">{initialsOf(displayName(current.candidate_name))}</AvatarFallback></Avatar>
+                    <ApplicantAvatar name={current.candidate_name} />
                     {displayName(current.candidate_name)}
                   </SheetTitle>
                   <div className="flex items-center gap-1">
@@ -255,7 +255,7 @@ export function ApplicantPanel({ applicants, currentId, onSelect, onClose, onVie
       <NotFitDialog applicationId={notFitId} candidateName={current?.candidate_name} onClose={() => setNotFitId(null)} />
 
       <StatusConfirmDialog
-        request={confirm && current ? { status: confirm, name: displayName(current.candidate_name, "this applicant") } : null}
+        request={confirm && current ? { status: confirm, name: displayName(current.candidate_name) } : null}
         pending={m.isPending}
         onCancel={() => setConfirm(null)}
         onConfirm={() => { if (current && confirm) m.mutate({ id: current.application_id, status: confirm }); setConfirm(null); }}

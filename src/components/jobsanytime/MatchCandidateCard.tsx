@@ -1,7 +1,8 @@
+import { ApplicantAvatar } from "@/components/employer/ApplicantAvatar";
+import { applicantName as displayName } from "@/lib/applicant-name";
 import type { ReactNode } from "react";
 import { GraduationCap, MapPin } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { initialsOf } from "@/components/jobsanytime/PoolCandidateCard";
 import { MatchBadge } from "@/components/jobsanytime/MatchBadge";
 import type { CandidateCardExtras, MatchedCandidate } from "@/lib/matching";
 
@@ -29,15 +30,13 @@ export function MatchCandidateCard({ candidate, showTier = false, maxReasons = M
     <article className="rounded-xl border border-border bg-surface p-4 sm:p-5">
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
-          <Avatar className="size-11 shrink-0">
-            <AvatarFallback className="bg-ink text-sm font-semibold text-ink-foreground">{initialsOf(c.display_name)}</AvatarFallback>
-          </Avatar>
+          <ApplicantAvatar name={displayName(c.display_name)} className="size-11" />
           <div className="min-w-0">
             <p className="flex items-center gap-2 truncate font-semibold text-ink">
               {onView ? (
-                <button type="button" onClick={onView} className="truncate text-left hover:text-primary hover:underline">{c.display_name}</button>
+                <button type="button" onClick={onView} className="truncate text-left hover:text-primary hover:underline">{displayName(c.display_name)}</button>
               ) : (
-                <span className="truncate">{c.display_name}</span>
+                <span className="truncate">{displayName(c.display_name)}</span>
               )}
               {extras?.recently_active ? (
                 <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-match-strong px-2 py-0.5 text-[11px] font-semibold text-match-strong-foreground">

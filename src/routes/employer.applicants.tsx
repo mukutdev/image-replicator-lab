@@ -1,4 +1,5 @@
-import { displayName } from "@/lib/display-name";
+import { applicantName as displayName } from "@/lib/applicant-name";
+import { ApplicantAvatar } from "@/components/employer/ApplicantAvatar";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { GraduationCap, MoreHorizontal, Search, UsersRound, X } from "lucide-react";
@@ -9,10 +10,8 @@ import { setApplicationStatus } from "@/lib/db/applications";
 import { startConversation } from "@/lib/messaging";
 import { StatusConfirmDialog } from "@/components/employer/StatusConfirmDialog";
 import { PageHeader } from "@/components/jobsanytime";
-import { initialsOf } from "@/components/jobsanytime/PoolCandidateCard";
 import { ApplicantPanel } from "@/components/employer/ApplicantPanel";
 import { TableSkeleton } from "@/components/motion/Skeletons";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { SectionBoundary } from "@/components/ui/section-boundary";
@@ -249,53 +248,30 @@ function EmployerApplicants() {
         ) : (
           <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-surface">
             {filtered.map((a) => {
-              const name = displayName(a.candidate_name, "Name not added");
+              const name = displayName(a.candidate_name);
               const where = [a.job_title, [a.city, a.state].filter(Boolean).join(", ")].filter(Boolean).join(" · ");
               const step = NEXT_STEP[a.status];
               const busy = move.isPending && move.variables?.id === a.application_id;
               return (
-              <li key={a.application_id} className="flex items-center gap-2 pr-2 sm:pr-3">
-                <Button
-                  variant="ghost"
-                  type="button"
-                  onClick={() => setSearch({ app: a.application_id })}
-                  className="grid h-auto min-h-16 w-full min-w-0 flex-1 grid-cols-[minmax(0,1fr)_auto] items-center gap-3 whitespace-normal rounded-none px-4 py-3 text-left transition-colors hover:bg-background sm:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_auto_auto] sm:px-5"
-                >
-                  <span className="flex min-w-0 items-center gap-3">
-                    <Avatar className="size-10 shrink-0"><AvatarFallback className="bg-ink text-xs font-semibold text-ink-foreground">{initialsOf(displayName(a.candidate_name))}</AvatarFallback></Avatar>
-                    <span className="min-w-0">
-                      <span className="flex items-center gap-2 truncate font-semibold text-ink">
-                        <span className={cn("truncate", name === "Name not added" && "font-normal italic text-muted-foreground")}>{name}</span>
-                        {extras.get(a.candidate_id)?.recently_active ? (
-                          <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-match-strong px-2 py-0.5 text-[11px] font-semibold text-match-strong-foreground">
-                            <span className="size-1.5 rounded-full bg-current" aria-hidden />Active
-                          </span>
-                        ) : null}
-                      </span>
-                      {where ? <span className="block truncate text-xs text-muted-foreground sm:hidden">{where}</span> : null}
-                      {extras.get(a.candidate_id)?.education_level ? (
-                        <span className="mt-0.5 flex items-center gap-1 truncate text-xs text-muted-foreground"><GraduationCap className="size-3 shrink-0" aria-hidden />{extras.get(a.candidate_id)?.education_level}</span>
-                      ) : null}
+              <li key={a.application_id} className="grid grid-cols-1 gap-3 p-4 lg:grid-cols-[35%_30%_10%_10%_15%] lg:gap-0 lg:px-3">
+                <Button variant="ghost" onClick={() => setSearch({ app: a.application_id })} className="h-auto min-w-0 justify-start gap-3 whitespace-normal p-0 pr-2 text-left">
+                  <ApplicantAvatar name={a.candidate_name} />
+                  <span className="min-w-0"><span className="block truncate font-semibold text-ink" title={name}>{name}</span>
+                    <span className="mt-1 flex flex-wrap gap-1">
+                      {extras.get(a.candidate_id)?.recently_active ? <span className="rounded-full bg-match-strong px-2 py-0.5 text-[11px] text-match-strong-foreground">Active</span> : null}
+                      {isWaiting(a) ? <span className="rounded-full bg-warning/15 px-2 py-0.5 text-[11px] text-ink">Waiting {WAITING_DAYS}+ days</span> : null}
                     </span>
-                  </span>
-                  <span className="hidden min-w-0 sm:block">
-                    {where ? <span className="block truncate text-sm text-foreground">{where}</span> : null}
-                  </span>
-                  <TimeAgo iso={a.applied_at} className="nums hidden whitespace-nowrap text-xs text-muted-foreground sm:block" />
-                  <span className="flex items-center gap-2">
-                    {isWaiting(a) ? <span className="whitespace-nowrap rounded-full bg-warning/15 px-2.5 py-0.5 text-xs font-semibold text-ink">Waiting {WAITING_DAYS}+ days</span> : null}
-                    <span className={cn("whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold", APPLICATION_STATUS_CLASS[a.status])}>{EMPLOYER_STATUS_LABEL[a.status]}</span>
+                    {extras.get(a.candidate_id)?.education_level ? <span className="mt-1 flex min-w-0 items-center gap-1 text-xs text-muted-foreground"><GraduationCap className="size-3 shrink-0" /><span className="truncate" title={extras.get(a.candidate_id)?.education_level ?? undefined}>{extras.get(a.candidate_id)?.education_level}</span></span> : null}
                   </span>
                 </Button>
-                {step ? (
-                  <Button type="button" size="sm" variant="outline" className="hidden h-8 shrink-0 sm:inline-flex" disabled={busy} onClick={() => nextStep(a.application_id, step.to, displayName(a.candidate_name, "this applicant"))}>
-                    {step.label}
-                  </Button>
-                ) : null}
+                <div className="min-w-0 self-center pr-2"><p className="truncate text-sm text-foreground" title={a.job_title}>{a.job_title}</p><p className="truncate text-xs text-muted-foreground" title={where}>{[a.city, a.state].filter(Boolean).join(", ")}</p></div>
+                <TimeAgo iso={a.applied_at} className="nums min-w-0 self-center truncate text-xs text-muted-foreground" />
+                <div className="min-w-0 self-center pr-1"><span title={EMPLOYER_STATUS_LABEL[a.status]} className={cn("inline-block max-w-full truncate rounded-full px-2 py-0.5 text-xs font-semibold", APPLICATION_STATUS_CLASS[a.status])}>{EMPLOYER_STATUS_LABEL[a.status]}</span></div>
+                <div className="flex min-w-0 items-center justify-end gap-1">
+                {step ? <Button type="button" size="sm" variant="outline" className="min-h-11 min-w-0 flex-1 px-1 text-xs" title={step.label} disabled={busy} onClick={() => nextStep(a.application_id, step.to, displayName(a.candidate_name))}><span className="truncate">{step.label}</span></Button> : null}
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild><Button variant="ghost" size="icon" className="shrink-0" aria-label={`More actions for ${name}`}><MoreHorizontal className="size-4" /></Button></DropdownMenuTrigger>
                   <DropdownMenuContent align="end">
-                    {step ? <DropdownMenuItem className="sm:hidden" onClick={() => nextStep(a.application_id, step.to, displayName(a.candidate_name, "this applicant"))}>{step.label}</DropdownMenuItem> : null}
                     <DropdownMenuItem onClick={() => setSearch({ app: a.application_id })}>View profile</DropdownMenuItem>
                     <DropdownMenuItem disabled={message.isPending} onClick={() => message.mutate({ candidate: a.candidate_id, job: a.job_id })}>Message</DropdownMenuItem>
                     {a.status !== "not_a_fit" && a.status !== "hired" ? (
@@ -303,6 +279,7 @@ function EmployerApplicants() {
                     ) : null}
                   </DropdownMenuContent>
                 </DropdownMenu>
+                </div>
               </li>
               );
             })}
