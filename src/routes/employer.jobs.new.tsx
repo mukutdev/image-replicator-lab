@@ -22,7 +22,9 @@ import { useQueryClient } from "@tanstack/react-query";
 import { RichTextEditor } from "@/components/jobsanytime/RichTextEditor";
 import { RichDescription } from "@/components/jobsanytime/RichDescription";
 import { htmlToText } from "@/lib/rich-text";
-import { createJob, hasOpenFreePost } from "@/lib/db/jobs";
+import { createJob, getJobById, hasOpenFreePost, listCompanyJobTitles } from "@/lib/db/jobs";
+import { FAIR_HIRING_NOTE, findFairHiringIssues } from "@/lib/fair-hiring";
+import { labelOf } from "@/lib/employer-jobs";
 import { DbFriendlyError, friendlyError } from "@/lib/db/errors";
 import type { PostType } from "@/lib/db/types";
 import { ARRANGEMENT, composeDescription, EMPLOYMENT, locationFields, PAID_DRAFT, SUBMITTED_FOR_REVIEW, validateJobForm, type JobFormErrors } from "@/lib/employer-jobs";
@@ -47,7 +49,7 @@ interface Draft {
 const emptyDraft: Draft = { title: "", category: "", location: "", min: "", max: "", job_type: "Full-time", work_mode: "On-site", description: "", responsibilities: "", requirements: "", benefits: "" };
 
 const steps = ["Describe", "Review details", "Preview", "Choose plan"];
-type SavedJobForm = { step: number; prompt: string; d: Draft; boost: boolean; cat?: CategoryValue | undefined; alts: CategoryValue[]; aiPick?: CategoryValue | undefined; otherDesc: string; rawTitle: string; period: SalaryPeriod; checkout: CheckoutDraft; notices?: string[]; separateLists?: boolean };
+type SavedJobForm = { step: number; prompt: string; d: Draft; boost: boolean; cat?: CategoryValue | undefined; alts: CategoryValue[]; aiPick?: CategoryValue | undefined; otherDesc: string; rawTitle: string; period: SalaryPeriod; checkout: CheckoutDraft; notices?: string[]; separateLists?: boolean; manual?: boolean };
 const defaultCheckout: CheckoutDraft = { method: "free", plan: null, hideSalary: false, agree: false };
 
 function NewJob() {
@@ -66,17 +68,23 @@ function NewJob() {
   const [genError, setGenError] = useState("");
   const [notices, setNotices] = useState<string[]>([]);
   const [separateLists, setSeparateLists] = useState(false);
+  const [manual, setManual] = useState(false);
+  const [catTouched, setCatTouched] = useState(false);
+  const [pastJobs, setPastJobs] = useState<{ id: string; title: string; created_at: string }[] | null>(null);
+  const [showPast, setShowPast] = useState(false);
+  const [copying, setCopying] = useState("");
   const navigate = useNavigate();
   const { company, session } = Route.useRouteContext();
   const [checkout, setCheckout] = useState<CheckoutDraft>(defaultCheckout);
-  const snapshot: SavedJobForm = { step, prompt, d, boost, cat, alts, aiPick, otherDesc, rawTitle, period, checkout, notices, separateLists };
+  const snapshot: SavedJobForm = { step, prompt, d, boost, cat, alts, aiPick, otherDesc, rawTitle, period, checkout, notices, separateLists, manual };
   const restore = (s: SavedJobForm) => {
     setStep(Math.max(0, Math.min(3, s.step))); setPrompt(s.prompt); setD(s.d); setBoost(s.boost);
     setCat(s.cat); setAlts(s.alts); setAiPick(s.aiPick); setOtherDesc(s.otherDesc); setRawTitle(s.rawTitle); setPeriod(s.period); setCheckout(s.checkout ?? defaultCheckout);
+    setManual(!!s.manual); setCatTouched(false);
     setNotices(s.notices ?? []); setSeparateLists(s.separateLists ?? !!(s.d.responsibilities.trim() || s.d.requirements.trim() || s.d.benefits.trim()));
   };
   const autosave = useFormDraft({ storageKey: `ja:draft:post-job:${session.userId}`, value: snapshot, onRestore: restore,
-    onReset: () => { restore({ step: 0, prompt: "", d: emptyDraft, boost: false, alts: [], otherDesc: "", rawTitle: "", period: "year", checkout: defaultCheckout, notices: [], separateLists: false }); setErrs({}); setGenError(""); },
+    onReset: () => { restore({ step: 0, prompt: "", d: emptyDraft, boost: false, alts: [], otherDesc: "", rawTitle: "", period: "year", checkout: defaultCheckout, notices: [], separateLists: false, manual: false }); setErrs({}); setGenError(""); },
   });
   const qc = useQueryClient();
   const [errs, setErrs] = useState<JobFormErrors>({});
@@ -85,7 +93,46 @@ function NewJob() {
   const salaryErrors = salaryTouched ? validateSalary(d.min, d.max, selectedType) : {};
   const [freeBlocked, setFreeBlocked] = useState(false);
   const warmed = useRef(false);
-  useEffect(() => { if (warmed.current) return; warmed.current = true; warmUpJobWriter(); }, []);
+  // Warm the AI writer only once the employer starts describing the job, so the manual paths send no AI request.
+  const warmUp = () => { if (warmed.current) return; warmed.current = true; warmUpJobWriter(); };
+  // Manual path: free keyword category suggestion from the title (no AI).
+  useEffect(() => {
+    if (!manual || catTouched || step !== 1) return;
+    const t = setTimeout(() => {
+      if (d.title.trim().length < 3) return;
+      const hits = suggestCategories(d.title, htmlToText(d.description));
+      const toV = (h: (typeof hits)[number]) => ({ category: h.category.slug, sub: h.sub?.slug });
+      const top = hits[0] ? toV(hits[0]) : undefined;
+      setCat(top); setAiPick(top); setAlts(hits.slice(1, 3).map(toV));
+    }, 500);
+    return () => clearTimeout(t);
+  }, [manual, catTouched, step, d.title, d.description]);
+  const fairIssues = step === 1 ? findFairHiringIssues(d.title, htmlToText(d.description)) : [];
+  const startManual = () => {
+    const next: SavedJobForm = { ...snapshot, step: 1, d: emptyDraft, cat: undefined, aiPick: undefined, alts: [], otherDesc: "", rawTitle: "", period: "year", notices: [], separateLists: false, manual: true };
+    restore(next); setErrs({}); setGenError("");
+    autosave.saveNow(next);
+  };
+  const openPast = () => {
+    setShowPast((v) => !v);
+    if (pastJobs === null) void listCompanyJobTitles(company.id).then(setPastJobs).catch(() => { setPastJobs([]); toast.error("We couldn't load your past jobs. Please try again."); });
+  };
+  const copyJob = async (id: string) => {
+    setCopying(id);
+    try {
+      const j = await getJobById(id);
+      if (!j) throw new Error();
+      const draft: Draft = { ...emptyDraft, title: `${j.title} (copy)`.slice(0, 120), description: j.description ?? "",
+        location: [j.address, j.city, `${j.state}${j.zip ? ` ${j.zip}` : ""}`].filter(Boolean).join(", "),
+        min: j.salary_min != null ? String(j.salary_min) : "", max: j.salary_max != null ? String(j.salary_max) : "",
+        job_type: labelOf(EMPLOYMENT, j.employment_type), work_mode: labelOf(ARRANGEMENT, j.work_arrangement) };
+      const c = j.category_slug ? { category: j.category_slug, sub: j.subcategory_slug ?? undefined } : undefined;
+      const next: SavedJobForm = { ...snapshot, step: 1, d: draft, cat: c, aiPick: undefined, alts: [], otherDesc: "", rawTitle: "", period: (j.salary_period ?? "year") as SalaryPeriod, notices: [], separateLists: false, manual: true };
+      restore(next); setCatTouched(true); setErrs({}); setGenError("");
+      autosave.saveNow(next);
+    } catch { toast.error("We couldn't copy that job. Please try again."); }
+    finally { setCopying(""); }
+  };
   useEffect(() => { if (step === 3) void hasOpenFreePost(company.id).then(setFreeBlocked).catch(() => {}); }, [step, company.id]);
   const form = () => ({ title: d.title, description: d.description, category: cat?.category ?? "", employment: d.job_type, location: d.location, min: d.min, max: d.max });
   const toPreview = () => {
@@ -223,7 +270,7 @@ function NewJob() {
               <Label htmlFor="describe" className="text-base font-semibold text-ink">Describe the job in your own words</Label>
               <p className="mt-1 text-sm text-muted-foreground">What will they do, where, what hours, and roughly what it pays. Messy notes are fine.</p>
               <div className="relative mt-4">
-              <BufferedTextarea id="describe" rows={8} maxLength={3000} value={prompt} disabled={loading} onValueChange={(v) => { setPrompt(v); setGenError(""); }} className="text-base"
+              <BufferedTextarea id="describe" rows={8} maxLength={3000} value={prompt} disabled={loading} onFocus={warmUp} onValueChange={(v) => { setPrompt(v); setGenError(""); }} className="text-base"
                 placeholder="e.g. Need a friendly salesperson for our Lakewood furniture showroom, full time, Sundays required, around $50–60k plus commission…" />
               {loading ? (
                 <div className="absolute inset-0 flex items-center justify-center rounded-md bg-surface/90 p-4">
@@ -236,13 +283,29 @@ function NewJob() {
                 <button type="button" disabled={loading} className="text-sm text-primary hover:underline disabled:opacity-50" onClick={() => setPrompt("Need a friendly salesperson for our Lakewood furniture showroom, full time, Sundays required, around $50-60k plus commission. Closed Shabbos.")}>Use an example</button>
                 <Button size="lg" onClick={() => void generate()} loading={loading} loadingText="Writing your job post…" disabled={prompt.trim().length < 10}><Sparkles className="size-4" />Generate from description</Button>
               </div>
+              <div className="mt-5 flex flex-col items-start gap-2 border-t border-border pt-4 text-sm">
+                <button type="button" disabled={loading} className="text-primary hover:underline disabled:opacity-50" onClick={startManual}>I already have a job post – fill it in myself</button>
+                <button type="button" disabled={loading} className="text-primary hover:underline disabled:opacity-50" aria-expanded={showPast} onClick={openPast}>Copy a previous job</button>
+                {showPast ? (
+                  pastJobs === null ? <p className="text-muted-foreground">Loading your jobs…</p>
+                  : pastJobs.length === 0 ? <p className="text-muted-foreground">You haven't posted any jobs yet.</p>
+                  : <ul className="w-full divide-y divide-border rounded-lg border border-border">
+                      {pastJobs.map((j) => (
+                        <li key={j.id}><button type="button" disabled={!!copying} onClick={() => void copyJob(j.id)} className="flex w-full items-center justify-between gap-3 px-3 py-2 text-left hover:bg-muted disabled:opacity-50">
+                          <span className="min-w-0 truncate font-medium text-ink">{j.title}</span>
+                          <span className="shrink-0 text-xs text-muted-foreground">{copying === j.id ? "Copying…" : new Date(j.created_at).toLocaleDateString()}</span>
+                        </button></li>
+                      ))}
+                    </ul>
+                ) : null}
+              </div>
             </>
         </section>
       ) : null}
 
       {step === 1 ? (
         <section className={cn("space-y-5 rounded-xl border border-border bg-surface p-5 sm:p-6", flash && "animate-pop ring-2 ring-primary/40")}>
-          <p className="flex items-center gap-2 rounded-lg bg-primary/5 px-3 py-2 text-sm text-ink"><Sparkles className="size-4 text-primary" />Generated from your description. Edit anything below.</p>
+          <p className="flex items-center gap-2 rounded-lg bg-primary/5 px-3 py-2 text-sm text-ink"><Sparkles className="size-4 text-primary" />{manual ? "Fill in your job details below. AI is only used if you click a rewrite button." : "Generated from your description. Edit anything below."}</p>
           {notices.length ? <section className="space-y-2 rounded-lg border border-primary/15 bg-primary/5 px-3 py-3" aria-labelledby="ai-adjustments">
             <h2 id="ai-adjustments" className="text-sm font-semibold text-ink">What we adjusted</h2>
             <ul className="space-y-1.5">{notices.map((notice, i) => <li key={i} className="flex items-start gap-2 text-sm text-foreground"><Check className="mt-0.5 size-3.5 shrink-0 text-primary" /><span className="min-w-0 break-words">{notice}</span></li>)}</ul>
@@ -255,7 +318,7 @@ function NewJob() {
             {aiPick ? (
               <div className="rounded-lg border border-primary/30 bg-primary/5 p-3 text-sm sm:col-span-2">
                 <p className="flex flex-wrap items-center gap-1.5 text-ink">
-                  <Sparkles className="size-4 text-primary" aria-hidden />AI suggested: <span className="font-semibold">{categoryLabel(aiPick.category, aiPick.sub)}</span>
+                  <Sparkles className="size-4 text-primary" aria-hidden />{manual ? "Suggested:" : "AI suggested:"} <span className="font-semibold">{categoryLabel(aiPick.category, aiPick.sub)}</span>
                   <span className="text-muted-foreground">·</span>
                   <button type="button" className="font-medium text-primary hover:underline" onClick={() => document.getElementById("job-category")?.click()}>Change</button>
                 </p>
@@ -263,14 +326,14 @@ function NewJob() {
                   <div className="mt-2 flex flex-wrap gap-2">
                     <span className="text-xs text-muted-foreground">Or:</span>
                     {alts.map((a) => (
-                      <button key={a.category + a.sub} type="button" onClick={() => setCat(a)} className={cn("rounded-full border px-2.5 py-0.5 text-xs", cat?.sub === a.sub && cat?.category === a.category ? "border-primary bg-primary/10 text-ink" : "border-border bg-surface text-ink hover:border-primary")}>{categoryLabel(a.category, a.sub)}</button>
+                      <button key={a.category + a.sub} type="button" onClick={() => { setCat(a); setCatTouched(true); }} className={cn("rounded-full border px-2.5 py-0.5 text-xs", cat?.sub === a.sub && cat?.category === a.category ? "border-primary bg-primary/10 text-ink" : "border-border bg-surface text-ink hover:border-primary")}>{categoryLabel(a.category, a.sub)}</button>
                     ))}
                   </div>
                 ) : null}
               </div>
             ) : null}
             <Field label="Category (required) › Subcategory (recommended)" className="sm:col-span-2">
-              <CategoryPicker id="job-category" value={cat} onChange={setCat} />
+              <CategoryPicker id="job-category" value={cat} onChange={(v) => { setCat(v); setCatTouched(true); }} />
               {cat && !cat.sub ? <span className="text-xs text-muted-foreground">Adding a subcategory helps the right people find this job.</span> : null}
             </Field>
             {cat?.category === OTHER_SLUG ? (
@@ -294,6 +357,12 @@ function NewJob() {
             <Field label="Requirements (optional, one per line)"><BufferedTextarea rows={4} value={d.requirements} onValueChange={set("requirements")} /></Field>
             <Field label="Benefits (optional, one per line)"><BufferedTextarea rows={4} value={d.benefits} onValueChange={set("benefits")} /></Field>
           </div> : null}
+          {fairIssues.length ? (
+            <div role="status" className="rounded-lg border border-warning/40 bg-warning/10 px-3 py-3 text-sm text-ink">
+              <p className="font-medium">{FAIR_HIRING_NOTE}</p>
+              <p className="mt-2 flex flex-wrap gap-1.5">{fairIssues.map((p) => <mark key={p} className="rounded bg-warning/30 px-1.5 py-0.5 text-ink">{p}</mark>)}</p>
+            </div>
+          ) : null}
           <div className="flex justify-between">
             <Button variant="outline" onClick={() => setStep(0)}>Back</Button>
             <Button disabled={!cat} onClick={toPreview}>Preview job</Button>
