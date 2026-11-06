@@ -235,3 +235,99 @@ export function firstPendingStep(p: MyPrescreen): PendingStep | null {
   }
   return null;
 }
+
+// ---------- Employer results, compare and candidate tips (part C) ----------
+
+const scorecardEntry = z.object({
+  requirement: z.string(),
+  rating: z.enum(["strong", "partial", "not_shown"]),
+  evidence: z.string().nullable().default(null),
+});
+const resultAnswer = z.object({
+  id: z.string(), question_id: z.string().nullable(), follow_up_of: z.string().nullable(),
+  prompt: z.string(), media_path: z.string().nullable(), duration_sec: z.number().nullable(),
+  written_text: z.string().nullable(), transcript: z.string().nullable(),
+});
+/** One row of the employer_prescreen_results RPC. */
+export const prescreenResultSchema = z.object({
+  session_id: z.string(), application_id: z.string(), candidate_id: z.string(), candidate_name: z.string(),
+  status: z.string(), mode: z.string(), media: z.string().nullable(), submitted_at: z.string().nullable(),
+  summary: z.string().nullable(), scorecard: z.array(scorecardEntry).default([]), answers: z.array(resultAnswer).default([]),
+});
+export type PrescreenResult = z.infer<typeof prescreenResultSchema>;
+export type ScorecardEntry = z.infer<typeof scorecardEntry>;
+
+export async function getPrescreenResults(jobId: string): Promise<PrescreenResult[]> {
+  const { data, error } = await supabase.rpc("employer_prescreen_results", { _job_id: jobId });
+  if (error) throw new Error(error.message);
+  return z.array(prescreenResultSchema).parse(data ?? []);
+}
+export function prescreenResultsQuery(userId: string, jobId: string) {
+  return queryOptions({ queryKey: ["employer", "prescreen-results", userId, jobId], queryFn: () => getPrescreenResults(jobId) });
+}
+
+export const RESULT_STATUS: Record<string, { label: string; className: string }> = {
+  invited: { label: "Invited", className: "bg-muted text-ink" },
+  in_progress: { label: "In progress", className: "bg-muted text-ink" },
+  submitted: { label: "Reviewing…", className: "bg-primary/10 text-primary" },
+  processed: { label: "Ready", className: "bg-match-strong text-match-strong-foreground" },
+  failed: { label: "Summary not available", className: "bg-destructive/10 text-destructive" },
+};
+export function resultStatusChip(status: string) {
+  return RESULT_STATUS[status] ?? RESULT_STATUS["invited"]!;
+}
+
+/** Ready first, then Reviewing, In progress, Invited; failed last. */
+const STATUS_ORDER = ["processed", "submitted", "in_progress", "invited", "failed"];
+export function sortResults(rows: PrescreenResult[]): PrescreenResult[] {
+  return [...rows].sort((a, b) => STATUS_ORDER.indexOf(a.status) - STATUS_ORDER.indexOf(b.status));
+}
+
+/** Mini scorecard for list cards, e.g. "3 Strong · 1 Partial · 2 Not shown". */
+export function scorecardCounts(scorecard: ScorecardEntry[]): string {
+  const c: Record<ScorecardEntry["rating"], number> = { strong: 0, partial: 0, not_shown: 0 };
+  for (const e of scorecard) c[e.rating]++;
+  const parts: string[] = [];
+  if (c.strong) parts.push(`${c.strong} Strong`);
+  if (c.partial) parts.push(`${c.partial} Partial`);
+  if (c.not_shown) parts.push(`${c.not_shown} Not shown`);
+  return parts.join(" · ");
+}
+
+export const RATING_CHIP: Record<ScorecardEntry["rating"], { label: string; className: string }> = {
+  strong: { label: "Strong", className: "bg-match-strong text-match-strong-foreground" },
+  partial: { label: "Partial", className: "bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200" },
+  not_shown: { label: "Not shown", className: "bg-muted text-muted-foreground" },
+};
+
+/** Fresh 10-minute signed URL for one recorded answer, made when the employer opens it. */
+export async function getInterviewMediaUrl(mediaPath: string): Promise<string> {
+  const { data, error } = await supabase.storage.from("interviews").createSignedUrl(mediaPath, 600);
+  if (error) throw new Error(error.message);
+  return data.signedUrl;
+}
+
+/** The applicant's interview session, for the applicants panel line. */
+export async function getApplicantInterview(applicationId: string): Promise<{ id: string; status: string } | null> {
+  const { data, error } = await supabase.from("prescreen_sessions").select("id, status").eq("application_id", applicationId).maybeSingle();
+  if (error) return null;
+  return data;
+}
+export function applicantInterviewText(status: string): { text: string; ready: boolean } {
+  if (status === "processed") return { text: "Ready – view answers", ready: true };
+  if (status === "submitted") return { text: "Reviewing…", ready: false };
+  return { text: "Not done yet", ready: false };
+}
+
+const debriefSchema = z.object({
+  strengths: z.array(z.string()).default([]),
+  improve: z.array(z.string()).default([]),
+  next_time: z.string().default(""),
+});
+export type PrescreenDebrief = z.infer<typeof debriefSchema>;
+/** Tips for the job seeker after a "Not selected" with an interview; null when none is available. */
+export async function getMyPrescreenDebrief(applicationId: string): Promise<PrescreenDebrief | null> {
+  const { data, error } = await supabase.rpc("my_prescreen_debrief", { _application_id: applicationId });
+  if (error || data == null) return null;
+  return debriefSchema.parse(data);
+}
