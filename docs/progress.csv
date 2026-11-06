@@ -183,3 +183,4 @@ S-933,Shared components,Safe names and name settings,—,Implemented,2026-11-03,
 Live-testing bug fixes (forms, messages, matches, billing),Functional,2026-11-03,Frontend only
 Security headers,src/server.ts,Built,2026-11-06,Only on jobsanytime domains
 184,Employer,Post a job – manual & copy paths,/employer/jobs/new,Functional,2026-11-06,"Manual post, copy previous job, fair-hiring note, clean paste"
+185,Messaging,"Close/reopen conversations, employer-first replies","/employer/messages, /candidate/messages",Functional,2026-11-06,Seeker message buttons removed
