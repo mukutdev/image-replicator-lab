@@ -280,7 +280,11 @@ export function resultStatusChip(status: string) {
 /** Ready first, then Reviewing, In progress, Invited; failed last. */
 const STATUS_ORDER = ["processed", "submitted", "in_progress", "invited", "failed"];
 export function sortResults(rows: PrescreenResult[]): PrescreenResult[] {
-  return [...rows].sort((a, b) => STATUS_ORDER.indexOf(a.status) - STATUS_ORDER.indexOf(b.status));
+  return [...rows].sort((a, b) => {
+    const status = STATUS_ORDER.indexOf(a.status) - STATUS_ORDER.indexOf(b.status);
+    if (status || a.status !== "processed") return status;
+    return b.scorecard.filter(e => e.rating === "strong").length - a.scorecard.filter(e => e.rating === "strong").length;
+  });
 }
 
 /** Mini scorecard for list cards, e.g. "3 Strong · 1 Partial · 2 Not shown". */
