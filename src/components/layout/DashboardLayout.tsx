@@ -2,12 +2,13 @@ import { Fragment } from "react";
 import { SHOW_UPCOMING } from "@/config/features";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Link, type LinkProps } from "@tanstack/react-router";
-import { Bell, Loader2, LogOut, Plus, Settings } from "lucide-react";
+import { Loader2, LogOut, Plus, Settings } from "lucide-react";
 import { PageTransition } from "@/components/motion/Motion";
 import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
+import { NotificationBell } from "@/components/notifications/NotificationBell";
 import { BrandLogo } from "@/components/layout/BrandLogo";
 
 export interface DashboardNavItem {
@@ -29,8 +30,8 @@ interface DashboardLayoutProps {
   notice?: ReactNode;
   onSignOut?: (() => void) | undefined;
   signingOut?: boolean | undefined;
-  notificationCount?: number;
-  notificationTo?: NonNullable<LinkProps["to"]>;
+  /** Signed-in user; shows the live notification bell. */
+  userId?: string;
   settingsTo?: NonNullable<LinkProps["to"]>;
   children: ReactNode;
 }
@@ -52,8 +53,7 @@ export function DashboardLayout({
   notice,
   onSignOut,
   signingOut,
-  notificationCount = 0,
-  notificationTo,
+  userId,
   settingsTo,
   children,
 }: DashboardLayoutProps) {
@@ -112,20 +112,7 @@ export function DashboardLayout({
           </div>
           <div className="flex items-center gap-3">
             {settingsTo ? <Button asChild variant="ghost" size="icon" className="size-11" title="Account settings"><Link to={settingsTo} aria-label="Account settings"><Settings className="size-5" /></Link></Button> : null}
-            {notificationTo ? <Button
-              variant="ghost" size="icon" asChild={!!notificationTo}
-              aria-label="Notifications"
-              className="relative rounded-lg p-2 text-muted-foreground hover:bg-muted hover:text-ink"
-            >
-              {notificationTo ? <Link to={notificationTo} aria-label="Notifications"><Bell className="size-5" aria-hidden />{notificationCount > 0 ? <span className="nums absolute -right-0.5 -top-0.5 flex size-4 items-center justify-center rounded-full bg-primary text-[10px] font-semibold text-primary-foreground">{notificationCount}</span> : null}</Link> : <>
-              <Bell className="size-5" aria-hidden />
-              {notificationCount > 0 ? (
-                <span className="nums absolute -right-0.5 -top-0.5 flex size-4 items-center justify-center rounded-full bg-primary text-[10px] font-semibold text-primary-foreground">
-                  {notificationCount}
-                </span>
-              ) : null}
-              </>}
-            </Button> : null}
+            {userId ? <NotificationBell userId={userId} /> : null}
             <DropdownMenu><DropdownMenuTrigger asChild><Button variant="ghost" className="h-auto min-w-0 p-1" aria-label="User menu"><div className="flex items-center gap-2">
               <Avatar className="size-9">
                 <AvatarFallback className="bg-ink text-xs font-semibold text-ink-foreground">

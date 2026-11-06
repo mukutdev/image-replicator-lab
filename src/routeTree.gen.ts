@@ -20,6 +20,7 @@ import { Route as HelpRouteImport } from './routes/help'
 import { Route as JobsRouteImport } from './routes/jobs'
 import { Route as LocationsRouteImport } from './routes/locations'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as NotificationsRouteImport } from './routes/notifications'
 import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SetupCompanyRouteImport } from './routes/setup-company'
@@ -138,6 +139,11 @@ const LocationsRoute = LocationsRouteImport.update({
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NotificationsRoute = NotificationsRouteImport.update({
+  id: '/notifications',
+  path: '/notifications',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PricingRoute = PricingRouteImport.update({
@@ -476,6 +482,7 @@ export interface FileRoutesByFullPath {
   '/jobs': typeof JobsRouteWithChildren
   '/locations': typeof LocationsRoute
   '/login': typeof LoginRoute
+  '/notifications': typeof NotificationsRoute
   '/pricing': typeof PricingRoute
   '/reset-password': typeof ResetPasswordRoute
   '/setup-company': typeof SetupCompanyRoute
@@ -549,6 +556,7 @@ export interface FileRoutesByTo {
   '/help': typeof HelpRoute
   '/locations': typeof LocationsRoute
   '/login': typeof LoginRoute
+  '/notifications': typeof NotificationsRoute
   '/pricing': typeof PricingRoute
   '/reset-password': typeof ResetPasswordRoute
   '/setup-company': typeof SetupCompanyRoute
@@ -627,6 +635,7 @@ export interface FileRoutesById {
   '/jobs': typeof JobsRouteWithChildren
   '/locations': typeof LocationsRoute
   '/login': typeof LoginRoute
+  '/notifications': typeof NotificationsRoute
   '/pricing': typeof PricingRoute
   '/reset-password': typeof ResetPasswordRoute
   '/setup-company': typeof SetupCompanyRoute
@@ -706,6 +715,7 @@ export interface FileRouteTypes {
     | '/jobs'
     | '/locations'
     | '/login'
+    | '/notifications'
     | '/pricing'
     | '/reset-password'
     | '/setup-company'
@@ -779,6 +789,7 @@ export interface FileRouteTypes {
     | '/help'
     | '/locations'
     | '/login'
+    | '/notifications'
     | '/pricing'
     | '/reset-password'
     | '/setup-company'
@@ -856,6 +867,7 @@ export interface FileRouteTypes {
     | '/jobs'
     | '/locations'
     | '/login'
+    | '/notifications'
     | '/pricing'
     | '/reset-password'
     | '/setup-company'
@@ -934,6 +946,7 @@ export interface RootRouteChildren {
   JobsRoute: typeof JobsRouteWithChildren
   LocationsRoute: typeof LocationsRoute
   LoginRoute: typeof LoginRoute
+  NotificationsRoute: typeof NotificationsRoute
   PricingRoute: typeof PricingRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   SetupCompanyRoute: typeof SetupCompanyRoute
@@ -1021,6 +1034,13 @@ declare module '@tanstack/react-router' {
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/notifications': {
+      id: '/notifications'
+      path: '/notifications'
+      fullPath: '/notifications'
+      preLoaderRoute: typeof NotificationsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/pricing': {
@@ -1634,6 +1654,7 @@ const rootRouteChildren: RootRouteChildren = {
   JobsRoute: JobsRouteWithChildren,
   LocationsRoute: LocationsRoute,
   LoginRoute: LoginRoute,
+  NotificationsRoute: NotificationsRoute,
   PricingRoute: PricingRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   SetupCompanyRoute: SetupCompanyRoute,

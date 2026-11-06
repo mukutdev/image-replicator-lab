@@ -115,12 +115,3 @@ export interface Message {
   read: boolean;
 }
 
-
-export interface Notification {
-  id: string;
-  title: string;
-  body: string;
-  kind: "match" | "application" | "message" | "system";
-  read: boolean;
-  created_at: string;
-}

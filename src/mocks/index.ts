@@ -5,7 +5,6 @@ export * from "./candidates";
 export * from "./matches";
 export * from "./applications";
 export * from "./messages";
-export * from "./notifications";
 export * from "./format";
 export * from "./candidate-portal";
 export * from "./employer-portal";
