@@ -1,3 +1,8 @@
+# Interview results, compare and tips (part C)
+- [x] Results tab with status order, mini scorecards and 15s polling; detail sheet with signed-URL players; compare 2-3; applicants panel line; seeker debrief tips.
+- [x] Tests and tracking documentation.
+- [ ] Signed-in results/compare/debrief readback: external unmanaged Supabase session unavailable.
+
 # Candidate interview page (part B)
 - [x] Session route, written mode with drafts, AI intro/device check/consent, recorder with retakes/follow-ups/resume, done screen.
 - [x] Applications interview links and post-apply Start prompt; tests and tracking docs.
