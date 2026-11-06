@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2026-11-06
+- Job form fields: parent updates deferred so fast typing never blocks; blur/Enter flush full text
 - Job page structured data escaped against script injection (safeJsonLd)
 - Company logo upload: PNG, JPG, WebP only (SVG removed)
 - Security headers on jobsanytime domains only
