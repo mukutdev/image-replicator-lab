@@ -1,7 +1,7 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
 const { rpc, invoke } = vi.hoisted(() => ({ rpc: vi.fn(), invoke: vi.fn() }));
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { rpc, functions: { invoke } } }));
-import { firstPendingStep, getJobPrescreen, getMyPrescreen, getPublicPrescreen, interviewLinkLabel, mediaExt, myPrescreenSchema, prescreenInputSchema, prescreenBadge, publicPrescreenText, saveJobPrescreen, suggestQuestions, INTERVIEW_MAX_BYTES } from "./prescreen";
+import { applicantInterviewText, firstPendingStep, getJobPrescreen, getMyPrescreen, getPublicPrescreen, interviewLinkLabel, mediaExt, myPrescreenSchema, prescreenInputSchema, prescreenBadge, prescreenResultSchema, publicPrescreenText, resultStatusChip, saveJobPrescreen, scorecardCounts, sortResults, suggestQuestions, INTERVIEW_MAX_BYTES } from "./prescreen";
 import { findFairHiringIssues } from "./fair-hiring";
 const form = { mode: "written" as const, media: "choose" as const, required: false, follow_ups: true, questions: [{ text: "Tell us about your experience.", required: true }] };
 beforeEach(() => { vi.resetAllMocks(); });
@@ -105,5 +105,37 @@ describe("candidate interview page", () => {
   });
   it("caps recordings at 25 MB", () => {
     expect(INTERVIEW_MAX_BYTES).toBe(25 * 1024 * 1024);
+  });
+});
+
+describe("employer results and compare", () => {
+  const row = (status: string, name = "A") => prescreenResultSchema.parse({
+    session_id: `s-${name}`, application_id: "app", candidate_id: "cand", candidate_name: name,
+    status, mode: "ai", media: "voice", submitted_at: null, summary: null, scorecard: [], answers: [],
+  });
+  it("orders Ready, Reviewing, In progress, Invited, failed last", () => {
+    const sorted = sortResults([row("invited", "I"), row("failed", "F"), row("processed", "R"), row("submitted", "S"), row("in_progress", "P")]);
+    expect(sorted.map((r) => r.status)).toEqual(["processed", "submitted", "in_progress", "invited", "failed"]);
+  });
+  it("maps statuses to the agreed chip labels", () => {
+    expect(resultStatusChip("invited").label).toBe("Invited");
+    expect(resultStatusChip("in_progress").label).toBe("In progress");
+    expect(resultStatusChip("submitted").label).toBe("Reviewing…");
+    expect(resultStatusChip("processed").label).toBe("Ready");
+    expect(resultStatusChip("failed").label).toBe("Summary not available");
+  });
+  it("builds the mini scorecard counts", () => {
+    expect(scorecardCounts([
+      { requirement: "a", rating: "strong", evidence: null },
+      { requirement: "b", rating: "strong", evidence: null },
+      { requirement: "c", rating: "partial", evidence: null },
+      { requirement: "d", rating: "not_shown", evidence: null },
+    ])).toBe("2 Strong · 1 Partial · 1 Not shown");
+    expect(scorecardCounts([])).toBe("");
+  });
+  it("maps the applicants panel interview line", () => {
+    expect(applicantInterviewText("processed")).toEqual({ text: "Ready – view answers", ready: true });
+    expect(applicantInterviewText("submitted")).toEqual({ text: "Reviewing…", ready: false });
+    expect(applicantInterviewText("invited")).toEqual({ text: "Not done yet", ready: false });
   });
 });

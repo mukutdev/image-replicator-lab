@@ -1,3 +1,9 @@
+## 2026-11-06 — Interview results, compare and tips (part C)
+- Results tab on /employer/prescreening/$jobId: status-ordered cards, mini scorecards, 15s refresh while reviewing.
+- Detail sheet: summary, scorecard table, answers with signed-URL players, transcripts, follow-ups, Open applicant / Message / Not a fit.
+- Compare 2–3 ready interviews side by side (stacked on mobile); applicants panel shows the interview line; job seekers get "Tips from your interview" after Not selected.
+- 4 new tests; full suite: 268 pass; signed-in readback unverified (external Supabase).
+
 ## 2026-11-06 — Candidate interview page (part B)
 - New /candidate/interview/$sessionId page (replaces the $jobId placeholder): written answers with drafts, AI voice/video recorder with device check, consent, retakes, follow-ups and resume.
 - Applications page shows Interview: Start/Continue/Done links; post-apply success offers the interview when the job has one.
