@@ -146,7 +146,7 @@ function EmployerJobs() {
     <Tabs value={params.tab} onValueChange={v => change({ tab: v as ManageTab, page: 1 })}><TabsList className="flex h-auto w-full flex-wrap justify-start gap-1">{MANAGE_TABS.map(t => <TabsTrigger key={t} value={t}>{LABELS[t]} <span className="nums ml-1 text-xs">{tabCounts[t]}</span></TabsTrigger>)}</TabsList></Tabs>
     {!data.jobs.length ? <div className="border-y border-border py-12 text-center"><p className="font-semibold text-ink">{params.q ? "No jobs match your search." : EMPTY[params.tab]}</p>{params.q ? <Button variant="link" onClick={() => { setText(""); change({ q: "", page: 1 }); }}>Clear search</Button> : <Button asChild variant="link" className="mt-2"><Link to="/employer/jobs/new">Post a job</Link></Button>}</div> : <>
       <ul className="space-y-3">{data.jobs.map(j => {
-        const expiry = jobExpiry({ ...j, closed_at: closedDates?.[j.id] });
+        const expiry = jobExpiry({ ...j, closed_at: closedDates?.[j.id] ?? null });
         return <li key={j.id} data-paid-job={j.id} className={cn("rounded-lg border border-border bg-surface p-4 sm:p-5", highlight === j.id && "ring-2 ring-primary/30")}>
           <div className="grid min-w-0 gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(240px,auto)_auto] xl:items-center">
             <div className="min-w-0">
