@@ -1,3 +1,4 @@
+import { InterviewReminder } from "@/components/candidate/InterviewReminder";
 import { SHOW_UPCOMING } from "@/config/features";
 import { GetStartedChecklist } from "@/components/jobsanytime/GetStartedChecklist";
 import { seekerChecklist } from "@/lib/get-started";
@@ -26,6 +27,7 @@ function CandidateDashboard() {
   const newInvites = invites.data ? newInviteCount(invites.data) : 0;
   return <div className="mx-auto max-w-5xl space-y-8">
     <PageHeader title={d.name?.trim() ? `Welcome back, ${d.name.trim()}` : "Welcome back"} />
+    <InterviewReminder userId={session.userId} />
     <GetStartedChecklist userId={session.userId} role="job-seeker" items={seekerChecklist(d)} />
     {newInvites > 0 ? (
       <Link to="/candidate/invites" className="flex items-center gap-3 rounded-xl border border-primary/30 bg-primary/5 p-4 transition-colors hover:bg-primary/10">

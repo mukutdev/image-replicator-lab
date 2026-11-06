@@ -1,3 +1,4 @@
+import { InterviewReminder } from "@/components/candidate/InterviewReminder";
 import { APPLICATION_STATUS_LABEL } from "@/lib/employer-jobs";
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -110,6 +111,7 @@ function ApplicationsPage() {
     <div className="mx-auto max-w-5xl space-y-6">
       <PageHeader title="Applications" description="Status updates as soon as the employer changes it." />
 
+      <InterviewReminder userId={session.userId} />
       {q.isLoading ? <TableSkeleton rows={4} /> : q.isError ? (
         <p role="alert" className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">{friendlyError(q.error)}</p>
       ) : !rows.length ? (

@@ -1,7 +1,7 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, useRef } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { FileText, Mic, Video } from "lucide-react";
+import { FileText, Mic, Video, ChevronLeft, ChevronRight } from "lucide-react";
 import { toast } from "sonner";
 import { EmptyState } from "@/components/jobsanytime";
 import { NotFitDialog } from "@/components/employer/NotFitDialog";
@@ -10,6 +10,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import { TableSkeleton } from "@/components/motion/Skeletons";
+import { PLAYBACK_SPEEDS, transcriptSegments } from "@/lib/interview-presentation";
 import { cn } from "@/lib/utils";
 import { startConversation } from "@/lib/messaging";
 import {
@@ -30,30 +31,28 @@ function ModeIcon({ mode, media }: { mode: string; media: string | null }) {
 }
 
 /** One recorded or written answer; the signed URL is created only when the detail is open. */
-function AnswerMedia({ path, kind }: { path: string; kind: "voice" | "video" }) {
-  const q = useQuery({ queryKey: ["interview-media", path], queryFn: () => getInterviewMediaUrl(path), staleTime: 9 * 60_000 });
+function AnswerMedia({ path, kind, userId }: { path: string; kind: "voice" | "video"; userId: string }) {
+  const ref = useRef<HTMLMediaElement | null>(null);
+  const [speed, setSpeed] = useState<number>(1);
+  const q = useQuery({ queryKey: ["employer", "interview-media", userId, path], queryFn: () => getInterviewMediaUrl(path), staleTime: 9 * 60_000 });
   if (q.isLoading) return <Skeleton className="h-10 w-full" />;
   if (q.isError || !q.data) return <p role="alert" className="text-xs text-destructive">Couldn't load the recording.</p>;
-  return kind === "video" ? (
-    <video src={q.data} controls playsInline className="w-full rounded-lg border border-border" />
-  ) : (
-    <audio src={q.data} controls className="w-full" />
-  );
+  return <div className="space-y-2">{kind === "video" ? <video ref={v => { ref.current = v; }} src={q.data} controls playsInline className="w-full rounded-lg border border-border" /> : <audio ref={v => { ref.current = v; }} src={q.data} controls className="w-full" />}<div role="group" aria-label="Playback speed" className="flex gap-1">{PLAYBACK_SPEEDS.map(rate => <Button key={rate} variant={speed === rate ? "secondary" : "ghost"} size="sm" aria-pressed={speed === rate} onClick={() => { setSpeed(rate); if (ref.current) ref.current.playbackRate = rate; }}>{rate}x</Button>)}</div></div>;
 }
 
-function AnswerBlock({ answer, kind, followUp }: { answer: PrescreenResult["answers"][number]; kind: "voice" | "video"; followUp?: boolean }) {
+function AnswerBlock({ answer, kind, followUp, quotes, userId }: { answer: PrescreenResult["answers"][number]; kind: "voice" | "video"; followUp?: boolean; quotes: string[]; userId: string }) {
   const [showTranscript, setShowTranscript] = useState(false);
   return (
     <div className={cn("space-y-2", followUp && "ml-4 border-l-2 border-border pl-4")}>
       <p className="text-sm font-semibold text-ink">{followUp ? "Follow-up: " : ""}{answer.prompt}</p>
-      {answer.media_path ? <AnswerMedia path={answer.media_path} kind={kind} /> : null}
+      {answer.media_path ? <AnswerMedia key={answer.id} path={answer.media_path} kind={kind} userId={userId} /> : null}
       {answer.written_text ? <p className="whitespace-pre-line rounded-lg bg-background p-3 text-sm text-foreground">{answer.written_text}</p> : null}
       {answer.transcript ? (
         <div>
           <Button variant="ghost" size="sm" className="px-0 text-xs" onClick={() => setShowTranscript((v) => !v)}>
             {showTranscript ? "Hide transcript" : "Transcript"}
           </Button>
-          {showTranscript ? <p className="whitespace-pre-line rounded-lg bg-background p-3 text-sm text-foreground">{answer.transcript}</p> : null}
+          {showTranscript ? <p className="whitespace-pre-line rounded-lg bg-background p-3 text-sm text-foreground">{transcriptSegments(answer.transcript, quotes).map((part, i) => part.highlighted ? <mark key={i} className="rounded bg-featured/25 text-ink">{part.text}</mark> : <span key={i}>{part.text}</span>)}</p> : null}
         </div>
       ) : null}
     </div>
@@ -164,7 +163,7 @@ export function PrescreenResults({ jobId, userId, openSessionId }: { jobId: stri
                   onCheckedChange={(v) => toggle(r.session_id, v === true)}
                 />
               ) : null}
-              <button type="button" className="min-w-0 flex-1 text-left" onClick={() => setOpenId(r.session_id)}>
+              <Button variant="ghost" className="h-auto min-w-0 flex-1 flex-col items-stretch whitespace-normal p-0 text-left hover:bg-transparent" onClick={() => setOpenId(r.session_id)}>
                 <span className="flex flex-wrap items-center gap-2">
                   <span className="font-semibold text-ink">{r.candidate_name}</span>
                   <span className={cn("rounded-full px-2.5 py-0.5 text-xs font-semibold", chip.className)}>{chip.label}</span>
@@ -174,7 +173,8 @@ export function PrescreenResults({ jobId, userId, openSessionId }: { jobId: stri
                   {r.submitted_at ? <span className="nums">{fmtDate(r.submitted_at)}</span> : null}
                   {mini ? <span className="nums">{mini}</span> : null}
                 </span>
-              </button>
+                {selectable ? <RatingBar scorecard={r.scorecard} /> : null}
+              </Button>
             </li>
           );
         })}
@@ -185,7 +185,7 @@ export function PrescreenResults({ jobId, userId, openSessionId }: { jobId: stri
           {current ? (
             <>
               <SheetHeader className="text-left">
-                <SheetTitle>{current.candidate_name}</SheetTitle>
+                <div className="flex items-center justify-between gap-3 pr-8"><SheetTitle>{current.candidate_name}</SheetTitle><div className="flex gap-1"><Button variant="ghost" size="icon" aria-label="Previous interview" title="Previous interview" disabled={rows.findIndex(r => r.session_id === current.session_id) <= 0} onClick={() => { const prev = rows[rows.findIndex(r => r.session_id === current.session_id) - 1]; if (prev) setOpenId(prev.session_id); }}><ChevronLeft /></Button><Button variant="ghost" size="icon" aria-label="Next interview" title="Next interview" disabled={rows.findIndex(r => r.session_id === current.session_id) >= rows.length - 1} onClick={() => { const next = rows[rows.findIndex(r => r.session_id === current.session_id) + 1]; if (next) setOpenId(next.session_id); }}><ChevronRight /></Button></div></div>
                 <SheetDescription className="flex items-center gap-2">
                   <ModeIcon mode={current.mode} media={current.media} />
                   {current.submitted_at ? fmtDate(current.submitted_at) : "Not submitted yet"}
@@ -234,9 +234,9 @@ export function PrescreenResults({ jobId, userId, openSessionId }: { jobId: stri
                     <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Answers</p>
                     {current.answers.filter((a) => !a.follow_up_of).map((a) => (
                       <div key={a.id} className="space-y-3">
-                        <AnswerBlock answer={a} kind={current.media === "video" ? "video" : "voice"} />
+                        <AnswerBlock key={a.id} userId={userId} quotes={current.scorecard.flatMap(e => e.evidence ? [e.evidence] : [])} answer={a} kind={current.media === "video" ? "video" : "voice"} />
                         {current.answers.filter((f) => f.follow_up_of === a.id).map((f) => (
-                          <AnswerBlock key={f.id} answer={f} kind={current.media === "video" ? "video" : "voice"} followUp />
+                          <AnswerBlock key={f.id} userId={userId} quotes={current.scorecard.flatMap(e => e.evidence ? [e.evidence] : [])} answer={f} kind={current.media === "video" ? "video" : "voice"} followUp />
                         ))}
                       </div>
                     ))}
@@ -255,4 +255,9 @@ export function PrescreenResults({ jobId, userId, openSessionId }: { jobId: stri
       />
     </div>
   );
+}
+
+function RatingBar({ scorecard }: { scorecard: PrescreenResult["scorecard"] }) {
+  if (!scorecard.length) return null;
+  return <span role="img" aria-label={scorecardCounts(scorecard)} className="mt-2 flex h-1.5 w-32 overflow-hidden rounded-full bg-muted">{["strong", "partial", "not_shown"].flatMap(rating => scorecard.filter(e => e.rating === rating).map((e, i) => <span key={`${rating}-${i}`} className={cn("flex-1", e.rating === "strong" ? "bg-emerald" : e.rating === "partial" ? "bg-warning" : "bg-muted-foreground/35")} />))}</span>;
 }

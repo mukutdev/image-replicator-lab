@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { Mic, Square, RotateCcw, Play } from "lucide-react";
+import { recordingTime, RECORD_COUNTDOWN } from "@/lib/interview-presentation";
+import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-
-const fmtTime = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 
 function pickMime(kind: "voice" | "video"): string {
   const candidates = kind === "video"
@@ -20,7 +20,12 @@ export function AnswerRecorder({ stream, kind, maxSeconds, retakes, saving, onUs
   saving: boolean;
   onUse: (blob: Blob, seconds: number) => void;
 }) {
-  const [phase, setPhase] = useState<"idle" | "recording" | "review">("idle");
+  const [phase, setPhase] = useState<"idle" | "countdown" | "recording" | "review">("idle");
+  const [countdown, setCountdown] = useState(RECORD_COUNTDOWN);
+  const countdownRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const live = useRef(true);
+  const urlRef = useRef<string | null>(null);
+  const [recordError, setRecordError] = useState<string | null>(null);
   const [seconds, setSeconds] = useState(0);
   const [retakesLeft, setRetakesLeft] = useState(retakes);
   const [blobUrl, setBlobUrl] = useState<string | null>(null);
@@ -48,13 +53,30 @@ export function AnswerRecorder({ stream, kind, maxSeconds, retakes, saving, onUs
       if (timerRef.current) { clearInterval(timerRef.current); timerRef.current = null; }
       const blob = new Blob(chunksRef.current, { type: rec.mimeType || (kind === "video" ? "video/webm" : "audio/webm") });
       blobRef.current = blob;
-      setBlobUrl((old) => { if (old) URL.revokeObjectURL(old); return URL.createObjectURL(blob); });
+      if (!live.current) return;
+      setBlobUrl((old) => { if (old) URL.revokeObjectURL(old); const url = URL.createObjectURL(blob); urlRef.current = url; return url; });
       setPhase("review");
     };
     rec.start();
     setSeconds(0);
     setPhase("recording");
     timerRef.current = setInterval(() => setSeconds((s) => s + 1), 1000);
+  };
+
+  const beginCountdown = () => {
+    setRecordError(null);
+    setCountdown(RECORD_COUNTDOWN);
+    setPhase("countdown");
+    let left = RECORD_COUNTDOWN;
+    countdownRef.current = setInterval(() => {
+      left--;
+      if (left > 0) setCountdown(left);
+      else {
+        if (countdownRef.current) clearInterval(countdownRef.current);
+        countdownRef.current = null;
+        try { start(); } catch { setPhase("idle"); setRecordError("Couldn't start recording. Please check your microphone and try again."); }
+      }
+    }, 1000);
   };
 
   // Auto-stop at the time limit.
@@ -64,12 +86,14 @@ export function AnswerRecorder({ stream, kind, maxSeconds, retakes, saving, onUs
   }, [seconds, phase, maxSeconds]);
 
   // Stop everything when leaving the page.
-  useEffect(() => () => {
+  useEffect(() => { live.current = true; return () => {
+    live.current = false;
+    if (countdownRef.current) clearInterval(countdownRef.current);
     if (timerRef.current) clearInterval(timerRef.current);
     if (recorderRef.current && recorderRef.current.state !== "inactive") recorderRef.current.stop();
-    if (blobUrl) URL.revokeObjectURL(blobUrl);
+    if (urlRef.current) URL.revokeObjectURL(urlRef.current);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }; }, []);
 
   // Live camera preview while recording video.
   useEffect(() => {
@@ -88,6 +112,7 @@ export function AnswerRecorder({ stream, kind, maxSeconds, retakes, saving, onUs
     setPhase("idle");
   };
 
+  const clock = recordingTime(seconds, maxSeconds);
   return (
     <div className="space-y-4">
       {kind === "video" && phase === "recording" ? (
@@ -101,22 +126,18 @@ export function AnswerRecorder({ stream, kind, maxSeconds, retakes, saving, onUs
         )
       ) : null}
 
-      {phase === "idle" ? (
-        <Button size="lg" className="h-14 w-full text-base" onClick={start} disabled={saving}>
-          <Mic className="size-5" aria-hidden />Start recording
-        </Button>
-      ) : null}
-
-      {phase === "recording" ? (
-        <div className="space-y-3">
-          <p className="nums text-center text-2xl font-semibold tabular-nums text-ink" role="timer">
-            {fmtTime(seconds)} <span className="text-sm font-normal text-muted-foreground">/ {fmtTime(maxSeconds)}</span>
-          </p>
-          <Button size="lg" variant="outline" className="h-14 w-full text-base" onClick={stop}>
-            <Square className="size-5" aria-hidden />Stop
+      {phase !== "review" ? <div className="sticky bottom-24 z-20 flex flex-col items-center gap-3 border-t border-border bg-background/95 py-5 backdrop-blur sm:static sm:border-0 sm:bg-transparent">
+        <div className="relative flex size-36 items-center justify-center">
+          {phase === "recording" ? <svg viewBox="0 0 144 144" className={cn("pointer-events-none absolute inset-0 size-36 -rotate-90 text-destructive", clock.urgent && "text-warning")} aria-hidden><circle cx="72" cy="72" r="67" fill="none" stroke="currentColor" strokeWidth="3" pathLength="100" strokeDasharray={`${(clock.remaining / maxSeconds) * 100} 100`} /></svg> : null}
+          <Button variant={phase === "recording" ? "destructive" : "default"} className="size-28 rounded-full p-0" aria-label={phase === "recording" ? "Stop recording" : phase === "countdown" ? `Recording in ${countdown}` : "Tap to record"} disabled={saving || phase === "countdown"} onClick={phase === "recording" ? stop : beginCountdown}>
+            {phase === "countdown" ? <span className="nums text-4xl" role="status">{countdown}</span> : phase === "recording" ? <Square className="size-7" /> : <Mic className="size-7" />}
           </Button>
         </div>
-      ) : null}
+        <p className={cn("nums text-center text-xl font-semibold text-ink", phase === "recording" && clock.urgent && "text-warning")} role={phase === "recording" ? "timer" : "status"}>{phase === "recording" ? clock.label : phase === "countdown" ? "Get ready…" : "Tap to record"}</p>
+        {phase === "recording" ? <p className="text-xs text-muted-foreground">Stop</p> : null}
+      </div> : null}
+      {recordError ? <p role="alert" className="text-sm text-destructive">{recordError}</p> : null}
+      {saving ? <div role="status" className="space-y-2"><div role="progressbar" aria-label="Uploading answer" className="h-1.5 overflow-hidden rounded-full bg-primary/15"><div className="h-full w-2/3 animate-pulse rounded-full bg-primary motion-reduce:animate-none" /></div><p className="text-center text-xs text-muted-foreground">Uploading your answer…</p></div> : null}
 
       {phase === "review" ? (
         <div className="flex flex-col gap-2 sm:flex-row">
@@ -124,7 +145,7 @@ export function AnswerRecorder({ stream, kind, maxSeconds, retakes, saving, onUs
             <Play className="size-5" aria-hidden />Use this answer
           </Button>
           <Button size="lg" variant="outline" className="h-14 flex-1 text-base" onClick={retake} disabled={saving || retakesLeft <= 0}>
-            <RotateCcw className="size-5" aria-hidden />Retake ({retakesLeft} left)
+            <RotateCcw className="size-5" aria-hidden />Record again ({retakesLeft} left)
           </Button>
         </div>
       ) : null}

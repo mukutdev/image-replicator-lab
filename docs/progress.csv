@@ -9,9 +9,9 @@ P-007,Public site,For employers,/employers,Static UI,2026-11-03,Clear labels and
 P-008,Auth,Signup with role choice,/signup,Implemented,2026-11-02,Full name email and role; shared six-digit code; password optional; session backup
 P-009,Auth,Login,/login,Implemented,2026-11-02,Default email code; password fallback; shared role redirects; real email flow unverified
 P-010,Auth,Forgot password,/forgot-password,Static UI,2026-10-31,"Confirmation screen; no email sent; Full name required, saved to profile after email confirmation"
-P-011,Candidate,Dashboard,/candidate,Functional,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
+P-011,Candidate,Dashboard,/candidate,Implemented,2026-11-06,Unfinished-interview reminder from real sessions; signed-in readback unverified
 P-012,Candidate,Your Matches,/candidate/matches,Functional,2026-11-02,Card-only lists; five-minute shared RPC counts; 150ms serial detail intent; signed-out flow 8 requests; account UI unverified
-P-013,Candidate,Applications,/candidate/applications,Implemented,2026-11-06,Closed job title links and Job closed label; candidate-only detail read; signed-in readback unverified
+P-013,Candidate,Applications,/candidate/applications,Implemented,2026-11-06,Closed-job links and unfinished-interview reminder; signed-in readback unverified
 P-014,Candidate,Saved jobs,/candidate/saved,Functional,2026-11-02,Card-only lists; five-minute shared RPC counts; 150ms serial detail intent; signed-out flow 8 requests; account UI unverified
 P-015,Candidate,Resume and visibility,/candidate/resume,Functional,2026-11-02,Real resume uploads; resume reading live via resume-parse; builder still Coming soon
 P-016,Candidate,Job alerts,/candidate/alerts,Functional,2026-11-02,User-scoped alerts cache
@@ -91,8 +91,8 @@ P-089,Admin,WhatsApp status columns + filters,/admin/alerts,Not started,2026-11-
 P-090,Employer,AI Recruit: criteria chips + found summary + review/select + outreach,/employer/recruit,Not started,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 P-091,Employer,Recruit replies in Messages with pipeline stages,/employer/messages,Not started,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 P-092,Employer,Find candidates with AI Recruit from a job,/employer/jobs,Functional,2026-10-15,Job menu + applicants panel
-P-093,Employer,Prescreening setup + credits + review + compare,/employer/prescreening/$jobId,Implemented,2026-11-06,Real setup, results, detail and compare; signed-in readback unverified
-P-094,Candidate,Step-by-step AI interview (voice/video),/candidate/interview/$sessionId,Implemented,2026-11-06,Real session/written/AI recorder flows; Applications links and post-apply prompt; signed-in readback unverified
+P-093,Employer,Prescreening setup + credits + review + compare,/employer/prescreening/$jobId,Implemented,2026-11-06,Results polish; Strong-first ordering bars speeds quote highlights and navigation; signed-in readback unverified
+P-094,Candidate,Step-by-step AI interview (voice/video),/candidate/interview/$sessionId,Implemented,2026-11-06,Polished preparation recorder review and success; fixture desktop/mobile checks; signed-in upload/submit unverified
 P-095,Admin,Prescreening settings + usage + interviews,/admin/prescreening,Functional,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 P-096,Candidate,Shared alert preferences (categories + locations),/candidate/whatsapp + /candidate/alerts,Not started,2026-11-02,Removed
 P-097,Employer,Post a job: Free / Standard / Featured / pack credit / monthly plan,/employer/jobs/new,Functional,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
@@ -195,3 +195,4 @@ Not a fit row button,Employer,Functional,2026-11-06,Opens reason dialog from app
 P-193,Employer,Interview email redirect,/employer/interviews,Implemented,2026-11-06,Job query redirects to interview setup
 P-194,Shared components,Interview setup validation,src/lib/prescreen.test.ts,Verified,2026-11-06,Question limits and RPC/error contracts; 10 tests
 P-195,Employer,Paginated job management,src/lib/db/employer-jobs-page.ts,Verified,2026-11-06,20-row RPC contract and expiry boundary tests
+P-196,Candidate,Interview reminders and review,Interview + dashboard + Applications,Implemented,2026-11-06,Existing private session and answer reads; no backend changes

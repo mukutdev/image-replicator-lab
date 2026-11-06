@@ -117,6 +117,11 @@ describe("employer results and compare", () => {
     const sorted = sortResults([row("invited", "I"), row("failed", "F"), row("processed", "R"), row("submitted", "S"), row("in_progress", "P")]);
     expect(sorted.map((r) => r.status)).toEqual(["processed", "submitted", "in_progress", "invited", "failed"]);
   });
+  it("orders Ready interviews by most Strong ratings and keeps ties stable", () => {
+    const low = { ...row("processed", "L"), scorecard: [{ requirement: "A", rating: "strong" as const, evidence: null }] };
+    const high = { ...row("processed", "H"), scorecard: [...low.scorecard, { requirement: "B", rating: "strong" as const, evidence: null }] };
+    expect(sortResults([low, high, row("submitted", "S")]).map(r => r.candidate_name)).toEqual(["H", "L", "S"]);
+  });
   it("maps statuses to the agreed chip labels", () => {
     expect(resultStatusChip("invited").label).toBe("Invited");
     expect(resultStatusChip("in_progress").label).toBe("In progress");

@@ -1,3 +1,10 @@
+# Interview experience polish
+- [x] Candidate preparation, countdown recorder, review and success screens.
+- [x] Interview reminders; employer rating bars, playback speeds, quote highlights and detail navigation.
+- [x] Tests, fixture desktop/mobile and simulated recorder/results checks, tracking.
+- [ ] Real signed-in upload/submit readback: external unmanaged Supabase session unavailable.
+- [ ] Automatic interview-link email: no existing backend email-link action; Copy link is available.
+
 # Your jobs redesign
 - [x] Paginated employer_jobs_page reader, compact cards, URL search/sort/tabs/pages, loading and empty states.
 - [x] Applied closed-job labels and candidate-only detail fallback; 275 tests; isolated desktop/375px search/sort checks; tracking.
