@@ -1,7 +1,7 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
 const { rpc, invoke } = vi.hoisted(() => ({ rpc: vi.fn(), invoke: vi.fn() }));
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { rpc, functions: { invoke } } }));
-import { firstPendingStep, getJobPrescreen, getMyPrescreen, getPublicPrescreen, interviewLinkLabel, mediaExt, myPrescreenSchema, prescreenInputSchema, prescreenBadge, publicPrescreenText, saveJobPrescreen, suggestQuestions, INTERVIEW_MAX_BYTES } from "./prescreen";
+import { applicantInterviewText, firstPendingStep, getJobPrescreen, getMyPrescreen, getPublicPrescreen, interviewLinkLabel, mediaExt, myPrescreenSchema, prescreenInputSchema, prescreenBadge, prescreenResultSchema, publicPrescreenText, resultStatusChip, saveJobPrescreen, scorecardCounts, sortResults, suggestQuestions, INTERVIEW_MAX_BYTES } from "./prescreen";
 import { findFairHiringIssues } from "./fair-hiring";
 const form = { mode: "written" as const, media: "choose" as const, required: false, follow_ups: true, questions: [{ text: "Tell us about your experience.", required: true }] };
 beforeEach(() => { vi.resetAllMocks(); });
