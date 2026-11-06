@@ -30,5 +30,5 @@ export function highlightParts(text: string, phrases: string[]): { text: string;
   if (!phrases.length || !text) return [{ text, hit: false }];
   const esc = phrases.map((p) => p.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+"));
   const re = new RegExp(`(${esc.join("|")})`, "gi");
-  return text.split(re).filter(Boolean).map((t) => ({ text: t, hit: re.test(t) && (re.lastIndex = 0, true) }));
+  return text.split(re).map((t, i) => ({ text: t, hit: i % 2 === 1 })).filter((p) => p.text);
 }
