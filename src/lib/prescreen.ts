@@ -18,7 +18,7 @@ export const prescreenInputSchema = z.object({
   if (v.mode !== "off" && v.questions.length < 1) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["questions"], message: "Add at least one question." });
 });
 export type PrescreenInput = z.infer<typeof prescreenInputSchema>;
-export const publicPrescreenSchema = z.object({ mode, questions: z.number(), full: z.boolean() });
+export const publicPrescreenSchema = z.object({ mode, questions: z.number().default(0), full: z.boolean().default(false) });
 export type PublicPrescreen = z.infer<typeof publicPrescreenSchema>;
 
 export async function getJobPrescreen(jobId: string): Promise<JobPrescreen> {
@@ -55,7 +55,7 @@ export async function suggestQuestions(jobId: string): Promise<string[]> {
 export async function getPublicPrescreen(jobId: string) {
   const { data, error } = await supabase.rpc("public_job_prescreen", { _job_id: jobId });
   if (error) throw new Error(error.message);
-  return publicPrescreenSchema.parse(data);
+  return publicPrescreenSchema.parse(data ?? { mode: "off" });
 }
 export function publicPrescreenQuery(jobId: string) {
   return queryOptions({ queryKey: ["public-prescreen", jobId], queryFn: () => getPublicPrescreen(jobId) });

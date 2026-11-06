@@ -36,3 +36,4 @@
 
 - Dashboard checklists derive completion from existing RPC payloads; only user-scoped dismissal and suggested-list visits are stored locally, never account data or query caches.
 - Shared displayName rejects email fallbacks; Help and account settings share the public support contact configuration.
+- Interview setup uses validated prescreen RPCs in src/lib/prescreen.ts, with user/job-scoped private caches and a separate public summary; AI suggestions run only on explicit request to avoid mock data or background AI costs.

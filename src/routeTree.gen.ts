@@ -66,6 +66,7 @@ import { Route as EmployerBillingRouteImport } from './routes/employer.billing'
 import { Route as EmployerCandidatesRouteImport } from './routes/employer.candidates'
 import { Route as EmployerClientsRouteImport } from './routes/employer.clients'
 import { Route as EmployerCompanyRouteImport } from './routes/employer.company'
+import { Route as EmployerInterviewsRouteImport } from './routes/employer.interviews'
 import { Route as EmployerMatchesRouteImport } from './routes/employer.matches'
 import { Route as EmployerMessagesRouteImport } from './routes/employer.messages'
 import { Route as EmployerRecruitRouteImport } from './routes/employer.recruit'
@@ -369,6 +370,11 @@ const EmployerCompanyRoute = EmployerCompanyRouteImport.update({
   path: '/company',
   getParentRoute: () => EmployerRoute,
 } as any)
+const EmployerInterviewsRoute = EmployerInterviewsRouteImport.update({
+  id: '/interviews',
+  path: '/interviews',
+  getParentRoute: () => EmployerRoute,
+} as any)
 const EmployerMatchesRoute = EmployerMatchesRouteImport.update({
   id: '/matches',
   path: '/matches',
@@ -512,6 +518,7 @@ export interface FileRoutesByFullPath {
   '/employer/candidates': typeof EmployerCandidatesRoute
   '/employer/clients': typeof EmployerClientsRoute
   '/employer/company': typeof EmployerCompanyRoute
+  '/employer/interviews': typeof EmployerInterviewsRoute
   '/employer/matches': typeof EmployerMatchesRoute
   '/employer/messages': typeof EmployerMessagesRoute
   '/employer/recruit': typeof EmployerRecruitRoute
@@ -584,6 +591,7 @@ export interface FileRoutesByTo {
   '/employer/candidates': typeof EmployerCandidatesRoute
   '/employer/clients': typeof EmployerClientsRoute
   '/employer/company': typeof EmployerCompanyRoute
+  '/employer/interviews': typeof EmployerInterviewsRoute
   '/employer/matches': typeof EmployerMatchesRoute
   '/employer/messages': typeof EmployerMessagesRoute
   '/employer/recruit': typeof EmployerRecruitRoute
@@ -661,6 +669,7 @@ export interface FileRoutesById {
   '/employer/candidates': typeof EmployerCandidatesRoute
   '/employer/clients': typeof EmployerClientsRoute
   '/employer/company': typeof EmployerCompanyRoute
+  '/employer/interviews': typeof EmployerInterviewsRoute
   '/employer/matches': typeof EmployerMatchesRoute
   '/employer/messages': typeof EmployerMessagesRoute
   '/employer/recruit': typeof EmployerRecruitRoute
@@ -739,6 +748,7 @@ export interface FileRouteTypes {
     | '/employer/candidates'
     | '/employer/clients'
     | '/employer/company'
+    | '/employer/interviews'
     | '/employer/matches'
     | '/employer/messages'
     | '/employer/recruit'
@@ -811,6 +821,7 @@ export interface FileRouteTypes {
     | '/employer/candidates'
     | '/employer/clients'
     | '/employer/company'
+    | '/employer/interviews'
     | '/employer/matches'
     | '/employer/messages'
     | '/employer/recruit'
@@ -887,6 +898,7 @@ export interface FileRouteTypes {
     | '/employer/candidates'
     | '/employer/clients'
     | '/employer/company'
+    | '/employer/interviews'
     | '/employer/matches'
     | '/employer/messages'
     | '/employer/recruit'
@@ -1332,6 +1344,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EmployerCompanyRouteImport
       parentRoute: typeof EmployerRoute
     }
+    '/employer/interviews': {
+      id: '/employer/interviews'
+      path: '/interviews'
+      fullPath: '/employer/interviews'
+      preLoaderRoute: typeof EmployerInterviewsRouteImport
+      parentRoute: typeof EmployerRoute
+    }
     '/employer/matches': {
       id: '/employer/matches'
       path: '/matches'
@@ -1544,6 +1563,7 @@ interface EmployerRouteChildren {
   EmployerCandidatesRoute: typeof EmployerCandidatesRoute
   EmployerClientsRoute: typeof EmployerClientsRoute
   EmployerCompanyRoute: typeof EmployerCompanyRoute
+  EmployerInterviewsRoute: typeof EmployerInterviewsRoute
   EmployerMatchesRoute: typeof EmployerMatchesRoute
   EmployerMessagesRoute: typeof EmployerMessagesRoute
   EmployerRecruitRoute: typeof EmployerRecruitRoute
@@ -1564,6 +1584,7 @@ const EmployerRouteChildren: EmployerRouteChildren = {
   EmployerCandidatesRoute: EmployerCandidatesRoute,
   EmployerClientsRoute: EmployerClientsRoute,
   EmployerCompanyRoute: EmployerCompanyRoute,
+  EmployerInterviewsRoute: EmployerInterviewsRoute,
   EmployerMatchesRoute: EmployerMatchesRoute,
   EmployerMessagesRoute: EmployerMessagesRoute,
   EmployerRecruitRoute: EmployerRecruitRoute,

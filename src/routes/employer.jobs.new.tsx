@@ -182,28 +182,29 @@ function NewJob() {
         if (created) await saveAppEmail(created.id);
         autosave.clear();
         toast.success("Saved as draft");
-        return { done: { title: "Saved as draft", text: PAID_DRAFT } };
+        return { done: { title: "Saved as draft", text: PAID_DRAFT, ...(created ? { jobId: created.id } : {}) } };
       }
       if (freeBlocked) {
         const created = await createJob(values, { asDraft: true });
         if (created) await saveAppEmail(created.id);
         autosave.clear();
         toast.message(blockedMsg);
-        return { done: { title: "Saved as draft", text: `${blockedMsg} Your post was saved as a draft.` } };
+        return { done: { title: "Saved as draft", text: `${blockedMsg} Your post was saved as a draft.`, ...(created ? { jobId: created.id } : {}) } };
       }
+      let postedJobId: string | undefined;
       try {
         const created = await createJob(values);
-        if (created) await saveAppEmail(created.id);
+        if (created) { postedJobId = created.id; await saveAppEmail(created.id); }
       } catch (err) {
         if (!(err instanceof DbFriendlyError) || err.message !== blockedMsg) throw err;
         const created = await createJob(values, { asDraft: true });
         if (created) await saveAppEmail(created.id);
         autosave.clear();
-        return { done: { title: "Saved as draft", text: `${blockedMsg} Your post was saved as a draft.` } };
+        return { done: { title: "Saved as draft", text: `${blockedMsg} Your post was saved as a draft.`, ...(created ? { jobId: created.id } : {}) } };
       }
       autosave.clear();
       toast.success(SUBMITTED_FOR_REVIEW);
-      return { done: { title: SUBMITTED_FOR_REVIEW, text: "We'll check your post and put it live soon. It stays up for 30 days once approved." } };
+      return { done: { title: SUBMITTED_FOR_REVIEW, text: "We'll check your post and put it live soon. It stays up for 30 days once approved.", ...(postedJobId ? { jobId: postedJobId } : {}) } };
     } catch (err) {
       toast.error(friendlyError(err));
       return null;

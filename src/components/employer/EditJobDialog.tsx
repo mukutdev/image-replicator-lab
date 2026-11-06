@@ -1,4 +1,5 @@
 import { BufferedInput } from "@/components/jobsanytime/BufferedField";
+import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { useFormDraft } from "@/hooks/use-form-draft";
 import { DraftNotice } from "@/components/jobsanytime/DraftNotice";
@@ -28,6 +29,7 @@ export function EditJobDialog({ job, onClose }: { job: { id: string; title: stri
   return job ? <EditJobForm key={job.id} job={job} onClose={onClose} /> : null;
 }
 function EditJobForm({ job, onClose }: { job: { id: string; title: string }; onClose: () => void }) {
+  const navigate = useNavigate();
   const qc = useQueryClient();
   const { data: session } = useSessionInfo();
   const q = useQuery({ queryKey: ["employer", "job", session?.userId, job.id], queryFn: () => getJobById(job.id), enabled: !!session });
@@ -117,6 +119,12 @@ function EditJobForm({ job, onClose }: { job: { id: string; title: string }; onC
         </DialogHeader>
         {q.data ? <JobStatusTracker job={q.data} onEdit={() => document.getElementById("ej-title")?.focus()} /> : null}
         <DraftNotice timestamp={autosave.restoredAt} onDiscard={autosave.discard} />
+        <Button variant="link" className="justify-start px-0" onClick={() => {
+          if (!autosave.confirmClose()) return;
+          if (f) autosave.saveNow(f);
+          onClose();
+          void navigate({ to: "/employer/prescreening/$jobId", params: { jobId: job.id } });
+        }}>Set up interview questions</Button>
         {!f ? (
           q.isError ? <p role="alert" className="text-sm text-destructive">{friendlyError(q.error)}</p> : <div className="space-y-3">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-10 w-full" />)}</div>
         ) : (

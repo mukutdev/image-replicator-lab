@@ -13,10 +13,11 @@ import type { PostType } from "@/lib/db/types";
 import { PAYMENTS_TEST_MODE, startCheckout, TEST_MODE_NOTICE, type PaidProduct } from "@/lib/payments";
 import { SHOW_UPCOMING } from "@/config/features";
 import { HelpTip } from "@/components/jobsanytime/HelpTip";
+import { InterviewSetupCard } from "@/components/employer/InterviewSetupCard";
 
 type Method = PostingMethod;
 export type CheckoutDraft = { method: Method; plan: MonthlyPlanId | null; hideSalary: boolean; agree: boolean };
-export type CheckoutResult = { title: string; text: string };
+export type CheckoutResult = { title: string; text: string; jobId?: string };
 /** `done` shows the success panel (free / coming-soon methods); `jobId` continues to Stripe checkout. */
 export type SubmitOutcome = { done?: CheckoutResult; jobId?: string };
 
@@ -73,12 +74,12 @@ export function PostingCheckout({ hasSalary, freeBlocked, onSubmit, onDone, onBa
 
   if (done) {
     return (
-      <section className="mx-auto max-w-md rounded-xl border border-border bg-surface p-6 text-center">
+      <div className="mx-auto max-w-md space-y-4"><section className="rounded-xl border border-border bg-surface p-6 text-center">
         <CheckCircle2 className="mx-auto size-10 text-match-strong-foreground" />
         <h2 className="mt-3 text-xl font-bold text-ink">{done.title}</h2>
         <p className="mt-1 text-sm text-muted-foreground">{done.text}</p>
         <Button className="mt-4 w-full" onClick={onDone}>Go to your jobs</Button>
-      </section>
+      </section>{done.jobId ? <InterviewSetupCard jobId={done.jobId} /> : null}</div>
     );
   }
 

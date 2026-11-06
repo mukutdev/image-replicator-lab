@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useMutation, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { useMutation, useQueries, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { CreditCard, MoreHorizontal, Pause, Pencil, Play, Plus, Send, Sparkles, Star, Trash2, XCircle } from "lucide-react";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/jobsanytime";
@@ -27,6 +27,7 @@ import { JobPreviewDialog } from "@/components/employer/JobPreviewDialog";
 import { JOB_TABS, type JobTab } from "@/lib/job-progress";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { employerDashboardQuery, employerJobsForPage, employerTabCounts } from "@/lib/db/dashboards";
+import { prescreenBadge, prescreenQuery } from "@/lib/prescreen";
 
 export const Route = createFileRoute("/employer/jobs/")({
   head: () => pageHead("Your jobs", "Manage your job posts and applicants."),
@@ -135,6 +136,8 @@ function EmployerJobs() {
   });
 
   const rows = q.data?.rows ?? [];
+  const interviews = useQueries({ queries: rows.map(j => prescreenQuery(session.userId, j.id)) });
+  const interviewBadges = new Map(rows.map((j, i) => [j.id, interviews[i]?.data ? prescreenBadge(interviews[i].data) : null]));
   const total = q.data?.total ?? 0;
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const editable = (j: Job) => j.status !== "closed" && j.status !== "expired" && !j.is_demo;
@@ -184,6 +187,7 @@ function EmployerJobs() {
       <DropdownMenuContent align="end">
         {j.status === "pending_approval" ? <DropdownMenuItem onClick={() => setPreview(j.id)}>Preview</DropdownMenuItem> : null}
         <DropdownMenuItem disabled={!editable(j)} onClick={() => setEdit(j)}><Pencil className="size-4" />Edit</DropdownMenuItem>
+        <DropdownMenuItem asChild><Link to="/employer/prescreening/$jobId" params={{ jobId: j.id }}>Interview questions</Link></DropdownMenuItem>
         {j.status === "active" ? <DropdownMenuItem onClick={() => move.mutate({ j, to: "paused" })}><Pause className="size-4" />Pause</DropdownMenuItem> : null}
         {j.status === "paused" ? <DropdownMenuItem onClick={() => move.mutate({ j, to: "active" })}><Play className="size-4" />Resume</DropdownMenuItem> : null}
         {j.status === "draft" && j.post_type === "free" ? <DropdownMenuItem onClick={() => move.mutate({ j, to: "submit" })}><Send className="size-4" />Submit for review</DropdownMenuItem> : null}
@@ -211,6 +215,7 @@ function EmployerJobs() {
           <span className="inline-flex items-center gap-1 rounded-full bg-match-strong px-2 py-0.5 text-[11px] font-semibold text-match-strong-foreground">Paid · {j.post_type === "featured" ? "Featured" : "Standard"}</span>
         ) : null}
         {j.is_demo ? <SampleTag /> : null}
+        {interviewBadges.get(j.id) ? <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-semibold text-muted-foreground">{interviewBadges.get(j.id)}</span> : null}
       </p>
       <p className="text-xs text-muted-foreground">{j.city}, {j.state} · {labelOf(EMPLOYMENT, j.employment_type)} · Created {fmtDate(new Date(j.created_at))}</p>
       <div className="mt-2"><JobStatusTracker compact job={j} applicants={counts.get(j.id)?.total ?? appCount(j)} onEdit={() => setEdit(j)} /></div>
