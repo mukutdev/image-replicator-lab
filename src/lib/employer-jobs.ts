@@ -31,6 +31,38 @@ export const APPLICATION_STATUS_CLASS: Record<ApplicationStatus, string> = {
 
 export const APPLICATION_STATUSES = Object.keys(APPLICATION_STATUS_LABEL) as ApplicationStatus[];
 
+/** Employer-facing pipeline names (database values stay the same). */
+export const EMPLOYER_STATUS_LABEL: Record<ApplicationStatus, string> = {
+  applied: "New",
+  reviewed: "Shortlisted",
+  interview: "Interview",
+  hired: "Hired",
+  not_a_fit: "Not a fit",
+};
+
+/** One grey hint line per pipeline tab. */
+export const STAGE_HINT: Partial<Record<ApplicationStatus, string>> = {
+  applied: "Review new applicants and shortlist the ones you like.",
+  reviewed: "Message them or invite them to interview.",
+  interview: "Talk to them, then mark Hired or Not a fit.",
+  hired: "Finished. Candidates were notified by email.",
+  not_a_fit: "Finished. Candidates were notified by email.",
+};
+
+/** The recommended next move for each stage. */
+export const NEXT_STEP: Partial<Record<ApplicationStatus, { to: ApplicationStatus; label: string; explain: string }>> = {
+  applied: { to: "reviewed", label: "Shortlist", explain: "Keep this applicant on your shortlist so you can message them next." },
+  reviewed: { to: "interview", label: "Invite to interview", explain: "They get an email that you want to interview them." },
+  interview: { to: "hired", label: "Mark hired", explain: "This tells them they got the job and sends them an email." },
+};
+
+/** Moves that email the candidate need a confirmation first. */
+export function statusConfirmCopy(status: ApplicationStatus, name: string): { title: string; body: string } | null {
+  if (status === "hired") return { title: `Mark ${name} as hired?`, body: `This tells ${name} they got the job and sends them an email.` };
+  if (status === "interview") return { title: `Move ${name} to Interview?`, body: `${name} gets an email that you want to interview them.` };
+  return null;
+}
+
 export const EMPLOYMENT: Record<string, EmploymentType> = {
   "Full-time": "full_time", "Part-time": "part_time", Temporary: "temporary", Contract: "contract", Internship: "internship",
 };
