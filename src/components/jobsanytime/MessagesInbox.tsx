@@ -143,6 +143,7 @@ function Thread({ conv, side, userId, onBack }: { conv: Conversation; side: Inbo
   const msgsQ = useQuery(messagesQuery(conv.id));
   const [text, setText] = useState("");
   const [notFitOpen, setNotFitOpen] = useState(false);
+  const [confirmStatus, setConfirmStatus] = useState<ApplicationStatus | null>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const messages = msgsQ.data ?? [];
@@ -296,6 +297,8 @@ function Thread({ conv, side, userId, onBack }: { conv: Conversation; side: Inbo
           </DropdownMenu>
         ) : null}
       </header>
+      <StatusConfirmDialog request={confirmStatus ? { status: confirmStatus, name: conv.other_name || "this applicant" } : null} pending={status.isPending}
+        onCancel={() => setConfirmStatus(null)} onConfirm={() => { if (confirmStatus) status.mutate(confirmStatus); setConfirmStatus(null); }} />
       <NotFitDialog applicationId={notFitOpen ? conv.application_id ?? null : null} candidateName={conv.other_name} onClose={() => setNotFitOpen(false)} />
 
       <div ref={scrollRef} className="flex-1 space-y-3 overflow-y-auto bg-background p-4">

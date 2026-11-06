@@ -94,6 +94,7 @@ function EmployerJobs() {
     onSuccess: (_d, { j, to }) => { toast.success(to === "paused" ? `${j.title} paused` : to === "active" ? `${j.title} is live again` : to === "closed" ? `${j.title} closed` : to === "submit" ? "Submitted for review" : `${j.title} moved to drafts`); void refresh(); },
     onError: e => toast.error(friendlyError(e)),
   });
+  const [ask, setAsk] = useState<{ j: Job; to: "paused" | "closed" } | null>(null);
   const remove = useMutation({ mutationFn: (j: Job) => deleteJob(j.id),
     onSuccess: (_d, j) => { toast.success(`${j.title} deleted`); setDel(null); void refresh(); },
     onError: e => { if (e instanceof DbFriendlyError && e.message === JOB_HAS_APPLICANTS) setDelBlocked(true); else toast.error(friendlyError(e)); },
@@ -120,7 +121,7 @@ function EmployerJobs() {
       <DropdownMenuItem disabled={closed(j)} onClick={() => setEdit(j)}><Pencil className="size-4" />Edit</DropdownMenuItem>
       <DropdownMenuItem asChild><Link to="/employer/prescreening/$jobId" params={{ jobId: j.id }}>Interview questions</Link></DropdownMenuItem>
       {j.status === "active" || j.status === "paused" ? <DropdownMenuItem asChild><Link to="/employer/applicants" search={{ job: j.id, view: "suggested" }}><Sparkles className="size-4" />Suggested candidates</Link></DropdownMenuItem> : null}
-      {j.status === "active" ? <DropdownMenuItem onClick={() => move.mutate({ j, to: "paused" })}><Pause className="size-4" />Pause</DropdownMenuItem> : null}
+      {j.status === "active" ? <DropdownMenuItem onClick={() => setAsk({ j, to: "paused" })}><Pause className="size-4" />Pause</DropdownMenuItem> : null}
       {j.status === "paused" ? <DropdownMenuItem onClick={() => move.mutate({ j, to: "active" })}><Play className="size-4" />Resume</DropdownMenuItem> : null}
       {j.status === "draft" && j.post_type === "free" ? <DropdownMenuItem onClick={() => move.mutate({ j, to: "submit" })}><Send className="size-4" />Submit for review</DropdownMenuItem> : null}
       {unpaid(j) ? <DropdownMenuItem onClick={() => void payForJob(j)}><CreditCard className="size-4" />Pay &amp; submit</DropdownMenuItem> : null}
@@ -128,7 +129,7 @@ function EmployerJobs() {
       {j.status === "pending_approval" || j.status === "rejected" ? <DropdownMenuItem onClick={() => move.mutate({ j, to: "draft" })}>Move to drafts</DropdownMenuItem> : null}
       {j.status === "active" ? <DropdownMenuItem onSelect={() => void getJobById(j.id).then(job => { if (job) shareJobOnWhatsApp(job, company.name); }).catch(e => toast.error(friendlyError(e)))}><WhatsAppIcon className="text-wa-green" />Share on WhatsApp</DropdownMenuItem> : null}
       <DropdownMenuSeparator />
-      <DropdownMenuItem disabled={closed(j)} className="text-destructive focus:text-destructive" onClick={() => move.mutate({ j, to: "closed" })}><XCircle className="size-4" />Close</DropdownMenuItem>
+      <DropdownMenuItem disabled={closed(j)} className="text-destructive focus:text-destructive" onClick={() => setAsk({ j, to: "closed" })}><XCircle className="size-4" />Close</DropdownMenuItem>
       <DropdownMenuItem className="text-destructive focus:text-destructive" onClick={() => { setDelBlocked(j.applicants > 0); setDel(j); }}><Trash2 className="size-4" />Delete</DropdownMenuItem>
     </DropdownMenuContent>
   </DropdownMenu>;
@@ -167,6 +168,7 @@ function EmployerJobs() {
       <div className="flex flex-col items-center justify-between gap-3 text-sm sm:flex-row"><p className="nums text-muted-foreground">Showing {data.offset + 1}–{data.offset + data.jobs.length} of {data.total}</p><nav aria-label="Job pages" className="flex flex-wrap items-center justify-center gap-1"><Button size="sm" variant="outline" disabled={params.page <= 1} onClick={() => change({ page: params.page - 1 })}>Previous</Button>{jobPageNumbers(params.page, pages).map((n, i, ns) => <span key={n} className="flex items-center gap-1">{i > 0 && n > (ns[i - 1] ?? 0) + 1 ? <span className="px-1 text-muted-foreground">…</span> : null}<Button size="sm" variant={n === params.page ? "default" : "ghost"} aria-current={n === params.page ? "page" : undefined} onClick={() => change({ page: n })}>{n}</Button></span>)}<Button size="sm" variant="outline" disabled={params.page >= pages} onClick={() => change({ page: params.page + 1 })}>Next</Button></nav></div>
     </>}
     <SectionBoundary label="edit job"><JobPreviewDialog jobId={preview} onClose={() => setPreview(null)} /><EditJobDialog job={edit} onClose={() => setEdit(null)} /></SectionBoundary>
+    <AlertDialog open={!!ask} onOpenChange={v => { if (!v) setAsk(null); }}><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>{ask?.to === "closed" ? "Close this job?" : "Pause this job?"}</AlertDialogTitle><AlertDialogDescription>{ask?.to === "closed" ? "It stops taking applications and is removed from job search. Applicants keep their history." : "It's hidden from job seekers until you resume it."}</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction className={ask?.to === "closed" ? "bg-destructive text-destructive-foreground hover:bg-destructive/90" : undefined} onClick={() => { if (ask) move.mutate(ask); setAsk(null); }}>{ask?.to === "closed" ? "Close job" : "Pause job"}</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
     <AlertDialog open={!!del} onOpenChange={v => { if (!v) { setDel(null); setDelBlocked(false); } }}><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>{delBlocked ? "This job has applicants" : "Delete this job?"}</AlertDialogTitle><AlertDialogDescription>{delBlocked ? "It can't be deleted, so applicants keep their history. You can close it instead — it stops taking applications." : "This can't be undone. Applicants will no longer see it."}</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel>{delBlocked ? <Button variant="destructive" disabled={del?.status === "closed"} onClick={() => { if (del) move.mutate({ j: del, to: "closed" }); setDel(null); setDelBlocked(false); }}>Close job</Button> : <AlertDialogAction className="bg-destructive text-destructive-foreground hover:bg-destructive/90" disabled={remove.isPending} onClick={e => { e.preventDefault(); if (del) remove.mutate(del); }}>{remove.isPending ? "Deleting…" : "Delete job"}</AlertDialogAction>}</AlertDialogFooter></AlertDialogContent></AlertDialog>
   </div>;
 }
