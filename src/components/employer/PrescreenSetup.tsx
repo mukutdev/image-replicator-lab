@@ -32,7 +32,7 @@ export function PrescreenSetup({ initial, jobId, hasApplicants }: { initial: Job
     onError: (e) => toast.error(e.message),
   });
   const suggest = useMutation({ mutationFn: () => suggestQuestions(jobId),
-    onSuccess: (questions) => { update({ questions: questions.map(text => ({ text, required: true })) }); setErrors({}); },
+    onSuccess: (questions) => { toast.success("Questions suggested — edit them before saving"); update({ questions: questions.map(text => ({ text, required: true })) }); setErrors({}); },
     onError: (e) => toast.error(e.message),
   });
   const busy = save.isPending || suggest.isPending;

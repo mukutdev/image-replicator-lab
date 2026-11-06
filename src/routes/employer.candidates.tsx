@@ -130,7 +130,7 @@ function CandidateSearch({ userId }: { userId: string }) {
 
       {search.isLoading ? <TableSkeleton rows={4} /> : search.isError ? (
         <div role="alert" className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">
-          {search.error instanceof Error ? search.error.message : "Something went wrong. Please try again."}
+          {search.error instanceof Error ? search.error.message : "That didn't go through. Check your connection and try again."}
           <Button size="sm" variant="outline" className="ml-2" onClick={() => void search.refetch()}>Try again</Button>
         </div>
       ) : !rows.length ? (
