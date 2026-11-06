@@ -61,7 +61,7 @@ function AnswerBlock({ answer, kind, followUp }: { answer: PrescreenResult["answ
 }
 
 /** The Results tab: interview list, detail sheet, and side-by-side compare. */
-export function PrescreenResults({ jobId, userId, openSessionId }: { jobId: string; userId: string; openSessionId?: string }) {
+export function PrescreenResults({ jobId, userId, openSessionId }: { jobId: string; userId: string; openSessionId?: string | undefined }) {
   const qc = useQueryClient();
   const navigate = useNavigate();
   const q = useQuery({
