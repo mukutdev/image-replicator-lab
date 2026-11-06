@@ -24,7 +24,7 @@ import { JobStatusTracker } from "@/components/employer/JobStatusTracker";
 import { JobPreviewDialog } from "@/components/employer/JobPreviewDialog";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { employerDashboardQuery, employerTabCounts } from "@/lib/db/dashboards";
-import { employerJobsPageQuery, jobExpiry, jobPageNumbers, jobPageParams, MANAGE_TABS, type EmployerJobRow as Job, type ManageTab, type ManageSort } from "@/lib/db/employer-jobs-page";
+import { employerJobsPageQuery, jobClosedDatesQuery, jobExpiry, jobPageNumbers, jobPageParams, MANAGE_TABS, type EmployerJobRow as Job, type ManageTab, type ManageSort } from "@/lib/db/employer-jobs-page";
 
 export const Route = createFileRoute("/employer/jobs/")({
   head: () => pageHead("Your jobs", "Manage your job posts and applicants."),
@@ -36,7 +36,9 @@ export const Route = createFileRoute("/employer/jobs/")({
   }),
   loaderDeps: ({ search }) => jobPageParams(search),
   loader: async ({ context, deps }) => {
-    await Promise.all([context.queryClient.ensureQueryData(employerDashboardQuery(context.session.userId)), context.queryClient.ensureQueryData(employerJobsPageQuery(context.session.userId, deps))]);
+    const [, page] = await Promise.all([context.queryClient.ensureQueryData(employerDashboardQuery(context.session.userId)), context.queryClient.ensureQueryData(employerJobsPageQuery(context.session.userId, deps))]);
+    const closedIds = page.jobs.filter(j => j.status === "closed").map(j => j.id);
+    if (closedIds.length) await context.queryClient.ensureQueryData(jobClosedDatesQuery(context.session.userId, closedIds));
   },
   errorComponent: JobsError,
   notFoundComponent: () => <p>No jobs found.</p>,
