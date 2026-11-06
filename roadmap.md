@@ -1,7 +1,7 @@
 # Employer presentation polish
-- [ ] Applicant identity and aligned desktop/mobile rows; sidebar order.
-- [ ] Screening setup cards and aligned comparison matrix.
-- [ ] Real-data attention items and recent applicants; tests and tracking.
+- [x] Applicant identity and aligned desktop/mobile rows; sidebar order.
+- [x] Screening setup cards and aligned comparison matrix.
+- [x] Real-data attention items and recent applicants; 294 tests and tracking; fixture layout checks.
 - [ ] Signed-in readback: external unmanaged Supabase session unavailable.
 
 # Interview experience polish

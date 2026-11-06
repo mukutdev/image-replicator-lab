@@ -2,7 +2,6 @@ import { ApplicantAvatar } from "@/components/employer/ApplicantAvatar";
 import { applicantName as displayName } from "@/lib/applicant-name";
 import type { ReactNode } from "react";
 import { GraduationCap, MapPin } from "lucide-react";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { MatchBadge } from "@/components/jobsanytime/MatchBadge";
 import type { CandidateCardExtras, MatchedCandidate } from "@/lib/matching";
 

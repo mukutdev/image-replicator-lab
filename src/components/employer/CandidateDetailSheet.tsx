@@ -3,7 +3,6 @@ import { applicantName as displayName } from "@/lib/applicant-name";
 import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { ChevronLeft, ChevronRight, GraduationCap, MapPin } from "lucide-react";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { MatchBadge } from "@/components/jobsanytime/MatchBadge";

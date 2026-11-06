@@ -6,7 +6,6 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, ChevronLeft, ChevronRight, Copy, Mail, MapPin, MessageSquare, Phone } from "lucide-react";
 import { toast } from "sonner";
 import { ResumeViewer } from "@/components/employer/ResumeViewer";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { setApplicationStatus, type EmployerApplicant } from "@/lib/db/applications";
