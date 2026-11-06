@@ -38,7 +38,7 @@ export function NotFitDialog({ applicationId, candidateName, onClose, onDone }: 
       onDone?.();
       onClose();
     },
-    onError: (e) => toast.error(e instanceof Error ? e.message : "Something went wrong. Please try again."),
+    onError: (e) => toast.error(e instanceof Error ? e.message : "That didn't go through. Check your connection and try again."),
   });
 
   const issues = share ? findFairHiringIssues(note) : [];

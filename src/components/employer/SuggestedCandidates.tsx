@@ -31,7 +31,7 @@ export function SuggestedCandidates({ jobId, userId, jobStatus, postType }: { jo
   const message = useMutation({
     mutationFn: (candidateId: string) => startConversation(candidateId, jobId),
     onSuccess: (id) => void navigate({ to: "/employer/messages", search: { c: id } }),
-    onError: (e) => toast.error(e instanceof Error ? e.message : "Something went wrong. Please try again."),
+    onError: (e) => toast.error(e instanceof Error ? e.message : "That didn't go through. Check your connection and try again."),
   });
 
   if (jobStatus !== "active") {
@@ -47,7 +47,7 @@ export function SuggestedCandidates({ jobId, userId, jobStatus, postType }: { jo
   if (q.isError) {
     return (
       <div role="alert" className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">
-        {q.error instanceof Error ? q.error.message : "Something went wrong. Please try again."}
+        {q.error instanceof Error ? q.error.message : "That didn't go through. Check your connection and try again."}
         <Button size="sm" variant="outline" className="ml-2" onClick={() => void q.refetch()}>Try again</Button>
       </div>
     );

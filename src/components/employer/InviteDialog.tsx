@@ -50,7 +50,7 @@ export function InviteDialog({
       reset();
       onClose();
     },
-    onError: (e) => setError(e instanceof Error ? e.message : "Something went wrong. Please try again."),
+    onError: (e) => setError(e instanceof Error ? e.message : "That didn't go through. Check your connection and try again."),
   });
 
   return (

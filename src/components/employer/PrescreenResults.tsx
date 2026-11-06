@@ -76,7 +76,7 @@ export function PrescreenResults({ jobId, userId, openSessionId }: { jobId: stri
   const [notFit, setNotFit] = useState<PrescreenResult | null>(null);
   const recommend = useMutation({
     mutationFn: (ids: string[]) => compareInterviews(jobId, ids),
-    onError: (e) => toast.error(e instanceof Error ? e.message : "Something went wrong. Please try again."),
+    onError: (e) => toast.error(e instanceof Error ? e.message : "That didn't go through. Check your connection and try again."),
   });
 
   const current = rows.find((r) => r.session_id === openId) ?? null;
@@ -84,7 +84,7 @@ export function PrescreenResults({ jobId, userId, openSessionId }: { jobId: stri
   const message = useMutation({
     mutationFn: (r: PrescreenResult) => startConversation(r.candidate_id, jobId),
     onSuccess: (id) => void navigate({ to: "/employer/messages", search: { c: id } }),
-    onError: (e) => toast.error(e instanceof Error ? e.message : "Something went wrong. Please try again."),
+    onError: (e) => toast.error(e instanceof Error ? e.message : "That didn't go through. Check your connection and try again."),
   });
 
   const toggle = (sessionId: string, on: boolean) => {

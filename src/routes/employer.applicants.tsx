@@ -96,7 +96,7 @@ function EmployerApplicants() {
   const message = useMutation({
     mutationFn: ({ candidate, job }: { candidate: string; job: string }) => startConversation(candidate, job),
     onSuccess: (id) => void navigate({ to: "/employer/messages", search: { c: id } }),
-    onError: (e) => toast.error(e instanceof Error ? e.message : "Something went wrong. Please try again."),
+    onError: (e) => toast.error(e instanceof Error ? e.message : "That didn't go through. Check your connection and try again."),
   });
   const nextStep = (id: string, status: ApplicationStatus, name: string) => {
     if (statusConfirmCopy(status, name)) setAsk({ id, status, name });
@@ -323,9 +323,6 @@ function EmployerApplicants() {
         />
       </SectionBoundary>
 
-      <p className="text-xs text-muted-foreground">
-        Looking for one job? Filter from <Link to="/employer/jobs" className="font-medium text-primary hover:underline">Your jobs</Link>.
-      </p>
       </>
       )}
     </div>

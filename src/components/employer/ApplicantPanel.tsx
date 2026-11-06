@@ -68,7 +68,7 @@ export function ApplicantPanel({ applicants, currentId, onSelect, onClose, onVie
   const message = useMutation({
     mutationFn: () => startConversation(current!.candidate_id, current!.job_id),
     onSuccess: (id) => void navigate({ to: "/employer/messages", search: { c: id } }),
-    onError: (e) => toast.error(e instanceof Error ? e.message : "Something went wrong. Please try again."),
+    onError: (e) => toast.error(e instanceof Error ? e.message : "That didn't go through. Check your connection and try again."),
   });
 
   // Viewing is separate from the candidate's application status.

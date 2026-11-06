@@ -110,11 +110,11 @@ export function MessagesInbox({ side, userId, initialId }: { side: InboxSide; us
                   className={cn("flex w-full gap-3 px-4 py-3 text-left transition-colors hover:bg-background", c.id === activeId && "bg-primary/5")}
                 >
                   <Avatar className="size-10 shrink-0">
-                    <AvatarFallback className="bg-ink text-xs font-semibold text-ink-foreground">{initialsOf(displayName(c.other_name, side === "employer" ? "Job seeker" : "Employer"))}</AvatarFallback>
+                    <AvatarFallback className="bg-ink text-xs font-semibold text-ink-foreground">{initialsOf(displayName(c.other_name, side === "employer" ? "Name not added" : "Employer"))}</AvatarFallback>
                   </Avatar>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-baseline justify-between gap-2">
-                      <p className={cn("flex min-w-0 items-center gap-1.5 text-sm text-ink", c.unread ? "font-bold" : "font-semibold")}><span className="truncate">{displayName(c.other_name, side === "employer" ? "Job seeker" : "Employer")}</span>{c.closed ? <span className="shrink-0 rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">Closed</span> : null}</p>
+                      <p className={cn("flex min-w-0 items-center gap-1.5 text-sm text-ink", c.unread ? "font-bold" : "font-semibold")}><span className="truncate">{displayName(c.other_name, side === "employer" ? "Name not added" : "Employer")}</span>{c.closed ? <span className="shrink-0 rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">Closed</span> : null}</p>
                       <TimeAgo iso={c.last_message_at} className="nums shrink-0 text-xs text-muted-foreground" />
                     </div>
                     {c.job_title ? <p className="truncate text-xs text-muted-foreground">{c.job_title}</p> : null}
@@ -241,10 +241,10 @@ function Thread({ conv, side, userId, onBack }: { conv: Conversation; side: Inbo
           <ArrowLeft className="size-5" />
         </button>
         <Avatar className="size-10 shrink-0">
-          <AvatarFallback className="bg-ink text-xs font-semibold text-ink-foreground">{initialsOf(displayName(conv.other_name, side === "employer" ? "Job seeker" : "Employer"))}</AvatarFallback>
+          <AvatarFallback className="bg-ink text-xs font-semibold text-ink-foreground">{initialsOf(displayName(conv.other_name, side === "employer" ? "Name not added" : "Employer"))}</AvatarFallback>
         </Avatar>
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-semibold text-ink">{displayName(conv.other_name, side === "employer" ? "Job seeker" : "Employer")}</p>
+          <p className="truncate text-sm font-semibold text-ink">{displayName(conv.other_name, side === "employer" ? "Name not added" : "Employer")}</p>
           <p className="truncate text-xs text-muted-foreground">
             {conv.other_subtitle ? `${conv.other_subtitle} · ` : ""}
             {side === "employer" && conv.job_id ? (

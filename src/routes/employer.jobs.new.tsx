@@ -37,7 +37,7 @@ import { AI_GENERIC_ERROR, AiWriterMessage, generateJobPost, toFormFields, valid
 import { AiProgress, AI_GENERATE_STEPS } from "@/components/jobsanytime/AiProgress";
 
 export const Route = createFileRoute("/employer/jobs/new")({
-  head: () => pageHead("Post a new job", "Describe the role in your own words and let AI write the job post."),
+  head: () => pageHead("Post a job", "Describe the role in your own words and let AI write the job post."),
   component: NewJob,
 });
 
