@@ -1,7 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Briefcase, Check, Mic, Video, Volume2 } from "lucide-react";
+import { Briefcase, Check, Mic, Video, Volume2, Clock, Headphones, MessageCircle, Lightbulb, Copy } from "lucide-react";
+import { motion } from "framer-motion";
+import { toast } from "sonner";
+import { InterviewSteps } from "@/components/candidate/InterviewSteps";
+import { InterviewReview } from "@/components/candidate/InterviewReview";
 import { EmptyState, PageHeader } from "@/components/jobsanytime";
 import { AnswerRecorder } from "@/components/candidate/AnswerRecorder";
 import { Button } from "@/components/ui/button";
@@ -51,8 +55,8 @@ function InterviewPage() {
   const s = sessionQ.data;
   const preQ = useQuery({ ...myPrescreenQuery(session.userId, s?.application_id ?? ""), enabled: !!s });
   const jobQ = useQuery({
-    queryKey: ["candidate", "interview-job", s?.application_id],
-    queryFn: () => getInterviewJob(s!.application_id),
+    queryKey: ["candidate", "interview-job", session.userId, s?.application_id],
+    queryFn: () => s ? getInterviewJob(s.application_id) : Promise.resolve(null),
     enabled: !!s,
   });
 
@@ -82,10 +86,10 @@ function InterviewPage() {
 function DoneScreen({ company }: { company: string }) {
   return (
     <div className="mx-auto max-w-2xl py-10 text-center">
-      <span className="mx-auto flex size-14 items-center justify-center rounded-full bg-primary/10 text-primary"><Check className="size-7" aria-hidden /></span>
+      <motion.span initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 0.25 }} className="mx-auto flex size-16 items-center justify-center rounded-full bg-match-strong text-match-strong-foreground"><Check className="size-8" aria-hidden /></motion.span>
       <h1 className="mt-4 text-2xl font-bold text-ink">Thanks!</h1>
-      <p className="mt-2 text-muted-foreground">{company} will review your answers. We'll email you with any update.</p>
-      <Button asChild className="mt-6"><Link to="/candidate/applications">Back to my applications</Link></Button>
+      <p className="mt-2 text-muted-foreground">{company} will review your answers.</p>
+      <div className="mt-6 flex flex-col justify-center gap-2 sm:flex-row"><Button asChild><Link to="/candidate/applications">Back to my applications</Link></Button><Button asChild variant="outline"><Link to="/jobs">Browse jobs</Link></Button></div>
     </div>
   );
 }
@@ -132,6 +136,7 @@ function WrittenInterview({ sessionId, p, company, title, userId }: { sessionId:
 
   return (
     <div className="mx-auto max-w-2xl space-y-6">
+      <InterviewSteps step={2} />
       <PageHeader title="A few short questions" description={`${company} · ${title}`} />
       <div className="space-y-5">
         {p.questions.map((q, i) => (
@@ -154,6 +159,7 @@ function WrittenInterview({ sessionId, p, company, title, userId }: { sessionId:
       </div>
       <p className="text-xs text-muted-foreground" role="status">{draft.status}</p>
       {err ? <p role="alert" className="rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive">{err}</p> : null}
+      <p className="text-center text-xs text-muted-foreground">You can’t change answers after submitting.</p>
       <Button size="lg" className="h-14 w-full text-base" loading={submit.isPending} loadingText="Sending…" onClick={() => { setErr(null); submit.mutate(); }}>
         Submit answers
       </Button>
@@ -163,7 +169,7 @@ function WrittenInterview({ sessionId, p, company, title, userId }: { sessionId:
 
 // ---------- AI interview: intro + device check ----------
 
-type DeviceState = "idle" | "checking" | "ok" | "denied" | "unsupported";
+type DeviceState = "idle" | "checking" | "ok" | "denied" | "missing" | "unsupported";
 
 function AiIntro({ sessionId, p, company, title, userId }: { sessionId: string; p: MyPrescreen; company: string; title: string; userId: string }) {
   const qc = useQueryClient();
@@ -185,6 +191,7 @@ function AiIntro({ sessionId, p, company, title, userId }: { sessionId: string; 
     audioCtxRef.current = null;
   };
   useEffect(() => stopDevices, []);
+  useEffect(() => { if (device === "ok" && choice === "video" && videoRef.current && streamRef.current) { videoRef.current.srcObject = streamRef.current; void videoRef.current.play().catch(() => {}); } }, [device, choice]);
 
   const checkDevices = async () => {
     if (typeof MediaRecorder === "undefined") { setDevice("unsupported"); return; }
@@ -215,8 +222,8 @@ function AiIntro({ sessionId, p, company, title, userId }: { sessionId: string; 
       };
       tick();
       setDevice("ok");
-    } catch {
-      setDevice("denied");
+    } catch (e) {
+      setDevice(e instanceof DOMException && (e.name === "NotFoundError" || e.name === "DevicesNotFoundError") ? "missing" : "denied");
     }
   };
 
@@ -242,33 +249,37 @@ function AiIntro({ sessionId, p, company, title, userId }: { sessionId: string; 
 
   return (
     <div className="mx-auto max-w-2xl space-y-6">
-      <PageHeader title="A short interview" description={`${company} · ${title}`} />
-      <div className="rounded-xl border border-border bg-surface p-5">
-        <p className="text-ink">This takes about {PRESCREEN.totalMinutes} minutes: {p.question_count} {p.question_count === 1 ? "question" : "questions"}, up to 2 minutes each, with 1 retake per question.</p>
+      <InterviewSteps step={1} />
+      <div className="rounded-lg border border-border bg-surface p-5 sm:p-6">
+        <p className="text-sm font-medium text-primary">{company}</p>
+        <h1 className="mt-1 text-2xl font-bold text-ink">{title}</h1>
+        <p className="mt-4 flex flex-wrap items-center gap-2 text-sm text-muted-foreground"><Clock className="size-4" />About {PRESCREEN.totalMinutes} minutes · {p.question_count} {p.question_count === 1 ? "question" : "questions"}</p>
+        <p className="mt-1 text-xs text-muted-foreground">Up to 2 minutes each · 1 retake per question</p>
       </div>
+      <ul className="space-y-3 text-sm text-foreground">{[[Headphones, "Find a quiet spot"], [MessageCircle, "Speak naturally – there are no trick questions"], [Lightbulb, "Give a real example if you can"]].map(([Icon, tip]) => { const TipIcon = Icon as typeof Headphones; return <li key={String(tip)} className="flex items-center gap-3"><TipIcon className="size-5 shrink-0 text-primary" />{String(tip)}</li>; })}</ul>
 
       {p.media_choice === "choose" ? (
         <div className="space-y-2">
           <Label className="text-base font-semibold text-ink">How do you want to answer?</Label>
           <RadioGroup value={choice} onValueChange={(v) => { setChoice(v as "voice" | "video"); setDevice("idle"); stopDevices(); }} className="grid gap-2 sm:grid-cols-2">
-            <Label htmlFor="m-voice" className="flex cursor-pointer items-center gap-3 rounded-xl border border-border bg-surface p-4 has-checked:border-primary has-checked:bg-primary/5">
-              <RadioGroupItem value="voice" id="m-voice" /><Mic className="size-5 text-primary" aria-hidden />Voice only
+            <Label htmlFor="m-voice" className="flex cursor-pointer items-center gap-3 min-h-24 rounded-lg border border-border bg-surface p-5 has-checked:border-primary has-checked:bg-primary/5">
+              <RadioGroupItem value="voice" id="m-voice" /><Mic className="size-5 text-primary" aria-hidden />Voice
             </Label>
-            <Label htmlFor="m-video" className="flex cursor-pointer items-center gap-3 rounded-xl border border-border bg-surface p-4 has-checked:border-primary has-checked:bg-primary/5">
+            <Label htmlFor="m-video" className="flex cursor-pointer items-center gap-3 min-h-24 rounded-lg border border-border bg-surface p-5 has-checked:border-primary has-checked:bg-primary/5">
               <RadioGroupItem value="video" id="m-video" /><Video className="size-5 text-primary" aria-hidden />Video
             </Label>
           </RadioGroup>
         </div>
       ) : (
-        <p className="flex items-center gap-2 text-sm text-muted-foreground">
+        <p className="flex min-h-24 items-center gap-3 rounded-lg border border-primary bg-primary/5 p-5 font-semibold text-primary">
           {choice === "video" ? <Video className="size-4" aria-hidden /> : <Mic className="size-4" aria-hidden />}
-          This interview is {choice === "video" ? "on video" : "voice only"}.
+          {choice === "video" ? "Video" : "Voice"}
         </p>
       )}
 
-      <div className="space-y-3 rounded-xl border border-border bg-surface p-5">
+      <div className="space-y-3 border-y border-border py-5">
         <p className="font-semibold text-ink">Check your {choice === "video" ? "camera and mic" : "mic"}</p>
-        {device === "unsupported" ? (
+        {device === "missing" ? <DeviceFallback /> : device === "unsupported" ? (
           <p role="alert" className="text-sm text-destructive">Please use Chrome, Edge, Firefox or Safari on a phone or computer with a microphone.</p>
         ) : device === "denied" ? (
           <p role="alert" className="text-sm text-destructive">
@@ -291,14 +302,14 @@ function AiIntro({ sessionId, p, company, title, userId }: { sessionId: string; 
         ) : null}
       </div>
 
-      <label className="flex items-start gap-3 rounded-xl border border-border bg-surface p-4 text-sm text-ink">
+      <label className="flex items-start gap-3 text-sm text-ink">
         <Checkbox checked={consent} onCheckedChange={(v) => setConsent(v === true)} className="mt-0.5" />
         I agree that my answers are recorded and shared with {company} for this job. Recordings are deleted after {PRESCREEN.retentionDays} days.
       </label>
 
       {err ? <p role="alert" className="rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive">{err}</p> : null}
       <Button size="lg" className="h-14 w-full text-base" disabled={!consent || device !== "ok"} loading={start.isPending} loadingText="Starting…" onClick={() => { setErr(null); start.mutate(); }}>
-        Start interview
+        I’m ready
       </Button>
     </div>
   );
@@ -362,6 +373,7 @@ function AiInterview({ sessionId, p, company, title, userId }: { sessionId: stri
     }
   };
 
+  const reviewQ = useQuery({ ...myPrescreenQuery(userId, p.session_id ? "" : ""), queryKey: ["candidate", "interview-review", userId, sessionId], queryFn: async () => { const row = await getInterviewSession(sessionId); if (!row) return p; const { getMyPrescreen } = await import("@/lib/prescreen"); return getMyPrescreen(row.application_id); }, enabled: !current });
   const submit = useMutation({
     mutationFn: () => submitPrescreen(sessionId),
     onSuccess: () => {
@@ -384,18 +396,19 @@ function AiInterview({ sessionId, p, company, title, userId }: { sessionId: stri
 
   return (
     <div className="mx-auto max-w-2xl space-y-6">
-      <PageHeader title="A short interview" description={`${company} · ${title}`} />
+      <InterviewSteps step={current ? 2 : 3} />
+      <p className="text-center text-sm text-muted-foreground">{company} · {title}</p>
       {current ? (
         <>
-          <div className="space-y-2">
+          <div className="space-y-3 text-center">
             <p className="nums text-sm text-muted-foreground">Question {current.questionIndex + 1} of {p.questions.length}</p>
-            <Progress value={((current.questionIndex + (current.followUpOf ? 1 : 0)) / p.questions.length) * 100} />
+            <Progress className="h-1" value={((current.questionIndex + (current.followUpOf ? 1 : 0)) / p.questions.length) * 100} />
           </div>
-          <div className="rounded-xl border border-border bg-surface p-5">
-            {current.followUpOf ? <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-primary">Follow-up question</p> : null}
-            <p className="text-xl font-semibold leading-snug text-ink">{current.prompt}</p>
-            <Button variant="ghost" size="sm" className="mt-2" onClick={() => readAloud(current.prompt)}>
-              <Volume2 className="size-4" aria-hidden />Read aloud
+          <div className={current.followUpOf ? "rounded-lg border border-border bg-surface p-5 text-center" : "py-5 text-center"}>
+            {current.followUpOf ? <><p className="text-xs font-semibold text-primary">Quick follow-up</p><p className="mb-3 mt-1 text-xs text-muted-foreground">Based on what you said</p></> : null}
+            <p className="text-2xl font-semibold leading-snug text-ink">{current.prompt}</p>
+            <Button variant="ghost" size="icon" aria-label="Read aloud" title="Read aloud" className="mt-3" onClick={() => readAloud(current.prompt)}>
+              <Volume2 className="size-4" aria-hidden />
             </Button>
           </div>
           {waitingAi ? (
@@ -425,7 +438,9 @@ function AiInterview({ sessionId, p, company, title, userId }: { sessionId: stri
         </>
       ) : (
         <div className="space-y-4 text-center">
-          <p className="text-ink">You've answered everything. Send your interview when you're ready.</p>
+          <h1 className="text-2xl font-bold text-ink">Review &amp; submit</h1>
+          {reviewQ.isLoading ? <Skeleton className="h-24 w-full" /> : <InterviewReview userId={userId} sessionId={sessionId} p={reviewQ.data ?? p} />}
+          <p className="text-xs text-muted-foreground">You can’t change answers after submitting.</p>
           {submitErr ? <p role="alert" className="rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive">{submitErr}</p> : null}
           <Button size="lg" className="h-14 w-full text-base" loading={submit.isPending} loadingText="Sending…" onClick={() => { setSubmitErr(null); submit.mutate(); }}>
             Submit interview
@@ -434,4 +449,8 @@ function AiInterview({ sessionId, p, company, title, userId }: { sessionId: stri
       )}
     </div>
   );
+}
+
+function DeviceFallback() {
+  return <div role="alert" className="space-y-3 rounded-lg border border-border bg-muted/50 p-4"><p className="font-semibold text-ink">We can’t find a microphone or camera.</p><p className="text-sm text-muted-foreground">Try your phone: copy this interview link and open it there.</p><Button variant="outline" size="sm" onClick={() => { void navigator.clipboard.writeText(window.location.href).then(() => toast.success("Interview link copied")).catch(() => toast.error("Couldn't copy the link.")); }}><Copy className="size-4" />Copy link</Button></div>;
 }
