@@ -1,11 +1,10 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { MailOpen } from "lucide-react";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/jobsanytime";
 import { Button } from "@/components/ui/button";
 import { declineJobInvite, INVITE_STATUS_LABEL, myInvitesQuery, type JobInvite } from "@/lib/matching";
-import { seekerStartConversation } from "@/lib/messaging";
 import { pageHead } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 
@@ -27,13 +26,6 @@ function CandidateInvites() {
   const { session } = Route.useRouteContext();
   const { data: invites } = useSuspenseQuery(myInvitesQuery(session.userId));
   const qc = useQueryClient();
-  const navigate = useNavigate();
-
-  const message = useMutation({
-    mutationFn: (jobId: string) => seekerStartConversation(jobId),
-    onSuccess: (id) => void navigate({ to: "/candidate/messages", search: { c: id } }),
-    onError: (e) => toast.error(e instanceof Error ? e.message : "Something went wrong. Please try again."),
-  });
 
   const decline = useMutation({
     mutationFn: (id: string) => declineJobInvite(id),
@@ -92,9 +84,6 @@ function CandidateInvites() {
                       Not interested
                     </Button>
                   ) : null}
-                  <Button size="sm" variant="ghost" disabled={message.isPending} onClick={() => message.mutate(inv.job_id)}>
-                    Message employer
-                  </Button>
                 </div>
               </li>
             );

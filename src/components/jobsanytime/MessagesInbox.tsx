@@ -27,6 +27,7 @@ import {
   previewText,
   sendMessage,
   setConversationBlocked,
+  setConversationClosed,
   timeLabel,
   type ChatMessage,
   type Conversation,
@@ -111,7 +112,7 @@ export function MessagesInbox({ side, userId, initialId }: { side: InboxSide; us
                   </Avatar>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-baseline justify-between gap-2">
-                      <p className={cn("truncate text-sm text-ink", c.unread ? "font-bold" : "font-semibold")}>{displayName(c.other_name, side === "employer" ? "Job seeker" : "Employer")}</p>
+                      <p className={cn("flex min-w-0 items-center gap-1.5 text-sm text-ink", c.unread ? "font-bold" : "font-semibold")}><span className="truncate">{displayName(c.other_name, side === "employer" ? "Job seeker" : "Employer")}</span>{c.closed ? <span className="shrink-0 rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">Closed</span> : null}</p>
                       <TimeAgo iso={c.last_message_at} className="nums shrink-0 text-xs text-muted-foreground" />
                     </div>
                     {c.job_title ? <p className="truncate text-xs text-muted-foreground">{c.job_title}</p> : null}
@@ -152,6 +153,10 @@ function Thread({ conv, side, userId, onBack }: { conv: Conversation; side: Inbo
         void qc.invalidateQueries({ queryKey: ["conversations", userId] });
         // Already reading this thread — mark it read right away.
         void markConversationRead(conv.id).catch(() => undefined);
+      })
+      // Closed / reopened (and other changes) update the open chat live.
+      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "conversations", filter: `id=eq.${conv.id}` }, () => {
+        void qc.invalidateQueries({ queryKey: ["conversations", userId] });
       })
       .subscribe();
     return () => {
@@ -204,9 +209,19 @@ function Thread({ conv, side, userId, onBack }: { conv: Conversation; side: Inbo
     onError: (e) => toast.error(errText(e)),
   });
 
+  const close = useMutation({
+    mutationFn: (closed: boolean) => setConversationClosed(conv.id, closed),
+    onSuccess: (_d, closed) => {
+      toast.success(closed ? "Conversation closed" : "Conversation reopened");
+      void qc.invalidateQueries({ queryKey: ["conversations", userId] });
+    },
+    onError: (e) => toast.error(errText(e)),
+  });
+  const seekerLocked = side === "candidate" && (conv.closed || !conv.can_reply);
+
   const submit = () => {
     const t = text.trim().slice(0, MESSAGE_MAX);
-    if (!t || send.isPending || conv.blocked) return;
+    if (!t || send.isPending || conv.blocked || seekerLocked) return;
     send.mutate(t);
     setText("");
     requestAnimationFrame(() => inputRef.current?.focus());
@@ -252,6 +267,18 @@ function Thread({ conv, side, userId, onBack }: { conv: Conversation; side: Inbo
               ))}
             </SelectContent>
           </Select>
+        ) : null}
+        {side === "employer" && !conv.closed ? (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="icon" aria-label="Conversation options"><MoreVertical className="size-4" /></Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem disabled={close.isPending} onClick={() => { if (window.confirm("Close this chat? The job seeker won't be able to message you.")) close.mutate(true); }}>
+                Close conversation
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         ) : null}
         {side === "candidate" ? (
           <DropdownMenu>
@@ -308,7 +335,18 @@ function Thread({ conv, side, userId, onBack }: { conv: Conversation; side: Inbo
           <p className="rounded-lg bg-muted px-3 py-2.5 text-sm text-muted-foreground">
             {side === "employer" ? "This job seeker is not accepting messages." : "You blocked this employer. Unblock them to send messages."}
           </p>
+        ) : seekerLocked ? (
+          <p className="rounded-lg bg-muted px-3 py-2.5 text-sm text-muted-foreground">
+            {conv.closed ? "The employer closed this conversation." : "You can reply once the employer messages you."}
+          </p>
         ) : (
+          <>
+          {side === "employer" && conv.closed ? (
+            <p className="mb-2 rounded-lg bg-muted px-3 py-2 text-sm text-muted-foreground">
+              You closed this chat. Send a message to reopen it.{" "}
+              <button type="button" disabled={close.isPending} onClick={() => close.mutate(false)} className="font-medium text-primary hover:underline disabled:opacity-50">Reopen</button>
+            </p>
+          ) : null}
           <form
             className="flex items-end gap-2"
             onSubmit={(e) => {
@@ -339,6 +377,7 @@ function Thread({ conv, side, userId, onBack }: { conv: Conversation; side: Inbo
               <Send className="size-4" />
             </Button>
           </form>
+          </>
         )}
         {side === "candidate" ? (
           <p className="mt-2 text-xs text-muted-foreground">Never share your SSN, bank details or passwords. Employers on JobsAnytime never ask you to pay.</p>

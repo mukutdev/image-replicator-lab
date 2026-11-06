@@ -21,6 +21,8 @@ const conversationSchema = z.object({
   unread: z.boolean().optional().default(false),
   blocked: z.boolean().optional().default(false),
   can_see_full: z.boolean().optional().default(false),
+  closed: z.boolean().optional().default(false),
+  can_reply: z.boolean().optional().default(true),
 });
 export type Conversation = z.infer<typeof conversationSchema>;
 
@@ -101,6 +103,11 @@ export async function seekerStartConversation(jobId: string): Promise<string> {
 
 export async function setConversationBlocked(conversationId: string, blocked: boolean): Promise<void> {
   const { error } = await supabase.rpc("set_conversation_blocked", { _conversation_id: conversationId, _blocked: blocked });
+  if (error) raise(error);
+}
+
+export async function setConversationClosed(conversationId: string, closed: boolean): Promise<void> {
+  const { error } = await supabase.rpc("set_conversation_closed", { _conversation_id: conversationId, _closed: closed });
   if (error) raise(error);
 }
 
