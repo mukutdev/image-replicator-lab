@@ -2,7 +2,8 @@
 - Real written and AI interview setup; question editor and explicit AI suggestions.
 - Job actions and badges; edit and post/payment completion links.
 - Public interview details and full-spot notice; Results remains a placeholder.
-- 54 related tests pass; authenticated save/readback unavailable.
+- 54 related tests pass; public desktop/phone checked; authenticated save/readback unavailable.
+- Full suite: 252 pass; existing WhatsApp test expects the previously empty number.
 
 ## 2026-11-06
 - Not a fit: applicant refreshes right after Send update.
