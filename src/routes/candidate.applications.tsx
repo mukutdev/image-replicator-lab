@@ -137,7 +137,7 @@ function ApplicationsPage() {
                       <span className="flex items-center gap-2"><DbCompanyLogo name={a.job?.company?.name ?? "?"} url={a.job?.company?.logo_url} />{a.job?.company?.name}</span>
                     </td>
                     <td className="nums px-5 py-4 text-muted-foreground">{fmt(a.created_at)}</td>
-                    <td className="px-5 py-4"><Pill s={a.status} /><InterviewLink s={ivFor(a.id)} /><SeekerFeedback f={fbFor(a.id)} /></td>
+                    <td className="px-5 py-4"><Pill s={a.status} /><InterviewLink s={ivFor(a.id)} /><SeekerFeedback f={fbFor(a.id)} /><InterviewTips applicationId={a.id} show={a.status === "not_a_fit" && !!ivFor(a.id)} /></td>
                   </tr>
                 ))}
               </tbody>
@@ -156,6 +156,7 @@ function ApplicationsPage() {
                 </div>
                 <InterviewLink s={ivFor(a.id)} />
                 <SeekerFeedback f={fbFor(a.id)} />
+                <InterviewTips applicationId={a.id} show={a.status === "not_a_fit" && !!ivFor(a.id)} />
               </li>
             ))}
           </ul>
