@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate, useRouter, type SearchSchemaInput } from "@tanstack/react-router";
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { CreditCard, MoreHorizontal, Pause, Pencil, Play, Plus, Search, Send, Sparkles, Star, Trash2, XCircle } from "lucide-react";
 import { toast } from "sonner";
@@ -28,16 +28,19 @@ import { employerJobsPageQuery, jobExpiry, jobPageNumbers, jobPageParams, MANAGE
 
 export const Route = createFileRoute("/employer/jobs/")({
   head: () => pageHead("Your jobs", "Manage your job posts and applicants."),
-  validateSearch: (s: Record<string, unknown>) => ({ ...jobPageParams(s),
-    ...(typeof s.highlight === "string" ? { highlight: s.highlight } : {}),
-    ...(typeof s.payment === "string" ? { payment: s.payment } : {}),
-    ...(typeof s.session_id === "string" ? { session_id: s.session_id } : {}),
-    ...(typeof s.job === "string" ? { job: s.job } : {}),
+  validateSearch: (s: Record<string, unknown> & SearchSchemaInput) => ({ ...jobPageParams(s),
+    ...(typeof s["highlight"] === "string" ? { highlight: s["highlight"] } : {}),
+    ...(typeof s["payment"] === "string" ? { payment: s["payment"] } : {}),
+    ...(typeof s["session_id"] === "string" ? { session_id: s["session_id"] } : {}),
+    ...(typeof s["job"] === "string" ? { job: s["job"] } : {}),
   }),
   loaderDeps: ({ search }) => jobPageParams(search),
   loader: async ({ context, deps }) => {
     await Promise.all([context.queryClient.ensureQueryData(employerDashboardQuery(context.session.userId)), context.queryClient.ensureQueryData(employerJobsPageQuery(context.session.userId, deps))]);
   },
+  errorComponent: JobsError,
+  notFoundComponent: () => <p>No jobs found.</p>,
+  pendingMs: 0,
   pendingComponent: () => <TableSkeleton rows={4} />,
   component: EmployerJobs,
 });
@@ -119,7 +122,7 @@ function EmployerJobs() {
       {unpaid(j) ? <DropdownMenuItem onClick={() => void payForJob(j)}><CreditCard className="size-4" />Pay &amp; submit</DropdownMenuItem> : null}
       {j.status === "rejected" && j.paid ? <DropdownMenuItem onClick={() => move.mutate({ j, to: "submit" })}>Resubmit for review (already paid)</DropdownMenuItem> : null}
       {j.status === "pending_approval" || j.status === "rejected" ? <DropdownMenuItem onClick={() => move.mutate({ j, to: "draft" })}>Move to drafts</DropdownMenuItem> : null}
-      {j.status === "active" ? <DropdownMenuItem onSelect={() => shareJobOnWhatsApp(j, company.name)}><WhatsAppIcon className="text-wa-green" />Share on WhatsApp</DropdownMenuItem> : null}
+      {j.status === "active" ? <DropdownMenuItem onSelect={() => void getJobById(j.id).then(job => { if (job) shareJobOnWhatsApp(job, company.name); }).catch(e => toast.error(friendlyError(e)))}><WhatsAppIcon className="text-wa-green" />Share on WhatsApp</DropdownMenuItem> : null}
       <DropdownMenuSeparator />
       <DropdownMenuItem disabled={closed(j)} className="text-destructive focus:text-destructive" onClick={() => move.mutate({ j, to: "closed" })}><XCircle className="size-4" />Close</DropdownMenuItem>
       <DropdownMenuItem className="text-destructive focus:text-destructive" onClick={() => { setDelBlocked(j.applicants > 0); setDel(j); }}><Trash2 className="size-4" />Delete</DropdownMenuItem>
@@ -163,9 +166,14 @@ function EmployerJobs() {
     <AlertDialog open={!!del} onOpenChange={v => { if (!v) { setDel(null); setDelBlocked(false); } }}><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>{delBlocked ? "This job has applicants" : "Delete this job?"}</AlertDialogTitle><AlertDialogDescription>{delBlocked ? "It can't be deleted, so applicants keep their history. You can close it instead — it stops taking applications." : "This can't be undone. Applicants will no longer see it."}</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel>{delBlocked ? <Button variant="destructive" disabled={del?.status === "closed"} onClick={() => { if (del) move.mutate({ j: del, to: "closed" }); setDel(null); setDelBlocked(false); }}>Close job</Button> : <AlertDialogAction className="bg-destructive text-destructive-foreground hover:bg-destructive/90" disabled={remove.isPending} onClick={e => { e.preventDefault(); if (del) remove.mutate(del); }}>{remove.isPending ? "Deleting…" : "Delete job"}</AlertDialogAction>}</AlertDialogFooter></AlertDialogContent></AlertDialog>
   </div>;
 }
-function Stat({ label, value, extra, warning }: { label: string; value: number; extra?: string; warning?: boolean }) {
+function Stat({ label, value, extra, warning }: { label: string; value: number; extra?: string | undefined; warning?: boolean }) {
   return <div className={cn("min-w-0", warning && "text-warning")}><p className={cn("text-[11px] text-muted-foreground", warning && "text-warning")}>{label}</p><p className="nums mt-0.5 flex flex-wrap items-baseline gap-1.5 text-lg font-semibold">{value}{extra ? <span className="text-xs font-medium text-primary">{extra}</span> : null}</p></div>;
 }
 function StatusPill({ job, className }: { job: Job; className?: string }) {
   return <span className={cn("inline-flex shrink-0 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold", job.status === "active" && !job.expired ? "bg-match-strong text-match-strong-foreground" : job.status === "rejected" ? "bg-destructive/10 text-destructive" : job.status === "pending_approval" ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground", className)}>{job.expired ? "Closed" : STATUS[job.status]}</span>;
+}
+
+function JobsError({ error }: { error: Error }) {
+  const router = useRouter();
+  return <div role="alert" className="space-y-3 text-sm text-destructive"><p>{friendlyError(error)}</p><Button variant="outline" onClick={() => void router.invalidate()}>Try again</Button></div>;
 }

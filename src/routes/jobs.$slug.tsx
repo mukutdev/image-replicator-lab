@@ -12,7 +12,9 @@ import { JobAlertBox } from "@/components/jobsanytime/JobAlertBox";
 import { DbCompanyLogo, FeaturedBadge, PublicJobCard } from "@/components/jobsanytime/PublicJobCard";
 import { SampleTag } from "@/components/jobsanytime/SampleTag";
 import { Button } from "@/components/ui/button";
-import { type PublicJob } from "@/lib/db/jobs";
+import { type PublicJob, type PublicJobDetail } from "@/lib/db/jobs";
+import { getAppliedJob } from "@/lib/applied-job";
+import { TableSkeleton } from "@/components/motion/Skeletons";
 import { cachedRelatedJobs } from "@/lib/related-jobs";
 import { hasApplied } from "@/lib/db/applications";
 import { rememberReturnTo, useSessionInfo } from "@/lib/auth";
@@ -74,6 +76,11 @@ function JobDetailRoute() {
 }
 
 function JobNotFound() {
+  const { slug } = Route.useParams();
+  const { data: session } = useSessionInfo();
+  const appliedJob = useQuery({ queryKey: ["candidate", "applied-job", session?.userId, slug], queryFn: () => getAppliedJob(slug), enabled: !!session?.roles.includes("candidate") });
+  if (appliedJob.isLoading) return <TableSkeleton rows={4} />;
+  if (appliedJob.data) return <JobDetail jobOverride={appliedJob.data} />;
   return (
     <div className="mx-auto max-w-xl px-4 py-24 text-center">
       <h1 className="text-2xl font-bold text-ink">This job is no longer available</h1>
@@ -92,9 +99,10 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-function JobDetail() {
+function JobDetail({ jobOverride }: { jobOverride?: PublicJobDetail } = {}) {
   const { slug } = Route.useParams();
-  const { data: job } = useSuspenseQuery(jobQuery(slug));
+  const { data: publicJob } = useSuspenseQuery(jobQuery(slug));
+  const job = jobOverride ?? publicJob;
   const { data: session } = useSessionInfo();
   const navigate = useNavigate();
   const { href } = useLocation();
@@ -124,10 +132,12 @@ function JobDetail() {
   const level = experienceLevelLabel(job.experience_level);
   const isApplied = justApplied || !!applied.data;
   // The server also blocks applying without a resume; this explains it up front.
-  const needsResume = !!job.require_resume && isCandidate && !!myProfile.data && !myProfile.data.resume_path;
+  const jobClosed = job.status !== "active";
+  const needsResume = !jobClosed && !!job.require_resume && isCandidate && !!myProfile.data && !myProfile.data.resume_path;
 
   const share = sharePayload(job, company?.name ?? "JobsAnytime", currentOrigin());
   const onApply = () => {
+    if (jobClosed) return;
     if (!session) {
       rememberReturnTo(href);
       void navigate({ to: "/login", search: { redirect: href } });
@@ -176,8 +186,8 @@ function JobDetail() {
                 <Button asChild variant="link" className="h-auto px-0"><Link to="/candidate/profile">Upload resume</Link></Button>
               </div>
             ) : (
-              <Button size="lg" disabled={isApplied} onClick={onApply} className="h-12 flex-1 bg-primary px-8 text-primary-foreground hover:bg-primary-hover lg:flex-none">
-                {isApplied ? <><Check className="size-4" aria-hidden />Applied</> : "Apply now"}
+              <Button size="lg" disabled={jobClosed || isApplied} onClick={onApply} className="h-12 flex-1 bg-primary px-8 text-primary-foreground hover:bg-primary-hover lg:flex-none">
+                {jobClosed ? "Job closed" : isApplied ? <><Check className="size-4" aria-hidden />Applied</> : "Apply now"}
               </Button>
             )}
             {!job.is_demo && session ? (
@@ -203,8 +213,8 @@ function JobDetail() {
                 <Button asChild size="lg" className="h-12 bg-primary text-primary-foreground hover:bg-primary-hover"><Link to="/candidate/profile">Upload resume</Link></Button>
               </div>
             ) : (
-              <Button size="lg" disabled={isApplied} onClick={onApply} className="h-12 w-full bg-primary text-primary-foreground hover:bg-primary-hover">
-                {isApplied ? <><Check className="size-4" aria-hidden />Applied</> : "Apply now"}
+              <Button size="lg" disabled={jobClosed || isApplied} onClick={onApply} className="h-12 w-full bg-primary text-primary-foreground hover:bg-primary-hover">
+                {jobClosed ? "Job closed" : isApplied ? <><Check className="size-4" aria-hidden />Applied</> : "Apply now"}
               </Button>
             )}
           </div>
