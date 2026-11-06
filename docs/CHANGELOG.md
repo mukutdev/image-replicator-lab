@@ -1,3 +1,8 @@
+## 2026-11-06 — WhatsApp chat button tests
+- WhatsApp number is set on purpose; the stale "no number" assertion was removed.
+- New button test: shows when a number is set, hidden when empty (config mocked).
+- Full suite: 256 pass.
+
 ## 2026-11-06 — Employer interview setup
 - Real written and AI interview setup; question editor and explicit AI suggestions.
 - Job actions and badges; edit and post/payment completion links.
