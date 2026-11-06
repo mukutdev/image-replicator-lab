@@ -73,8 +73,7 @@ function EmployerShell() {
       userName={displayName(session.fullName, company.name)}
       userRole={company.name}
       settingsTo="/employer/settings"
-      {...(count !== undefined ? { notificationCount: count } : {})}
-      notificationTo="/employer/applicants"
+      userId={session.userId}
       primaryAction={session.suspended ? undefined : { to: "/employer/jobs/new", label: "Post new job" }}
       onSignOut={signOut} signingOut={signingOut}
       notice={<>{session.suspended ? <PausedNotice /> : null}<NameNotice name={session.fullName} settingsTo="/employer/settings" /></>}

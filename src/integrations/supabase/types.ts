@@ -719,6 +719,39 @@ export type Database = {
         }
         Relationships: []
       }
+      notifications: {
+        Row: {
+          body: string | null
+          created_at: string
+          id: string
+          kind: string
+          link: string | null
+          read_at: string | null
+          title: string
+          user_id: string
+        }
+        Insert: {
+          body?: string | null
+          created_at?: string
+          id?: string
+          kind: string
+          link?: string | null
+          read_at?: string | null
+          title: string
+          user_id: string
+        }
+        Update: {
+          body?: string | null
+          created_at?: string
+          id?: string
+          kind?: string
+          link?: string | null
+          read_at?: string | null
+          title?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       payments: {
         Row: {
           amount_cents: number
@@ -1292,6 +1325,7 @@ export type Database = {
         Args: { _conversation_id: string }
         Returns: undefined
       }
+      mark_notifications_read: { Args: { _ids?: string[] }; Returns: number }
       my_conversations: {
         Args: never
         Returns: {
@@ -1341,6 +1375,18 @@ export type Database = {
           message: string
           state: string
           status: string
+        }[]
+      }
+      my_notifications: {
+        Args: { _before?: string; _limit?: number }
+        Returns: {
+          body: string
+          created_at: string
+          id: string
+          kind: string
+          link: string
+          read: boolean
+          title: string
         }[]
       }
       my_prescreen: { Args: { _application_id: string }; Returns: Json }
@@ -1429,6 +1475,7 @@ export type Database = {
         Returns: Json
       }
       submit_prescreen: { Args: { _session_id: string }; Returns: Json }
+      unread_notification_count: { Args: never; Returns: number }
       unsubscribe_job_alert: { Args: { _token: string }; Returns: Json }
       update_my_job_alert: {
         Args: { _frequency?: string; _id: string; _unsubscribe?: boolean }

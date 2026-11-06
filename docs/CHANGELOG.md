@@ -1,6 +1,11 @@
 ## 2026-11-06 — Sign-in fix
 - Sign-in no longer shows "Couldn't open your account" when it succeeded (retry once, then home).
 
+## 2026-11-06 — Notifications
+- Bell with live unread badge (9+) in every dashboard top bar; popover (sheet on mobile) with last 10.
+- New /notifications page with All/Unread tabs, Load more and Mark all as read.
+- Removed old sample notifications.
+
 ## 2026-11-06 — Closed job dates
 - Closed and expired jobs show "Closed on {date}" in the grey meta line instead of "Expires … (N days left)".
 - Expired jobs use their expiry date; closed jobs use the job's last-changed date.

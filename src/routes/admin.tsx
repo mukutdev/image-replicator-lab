@@ -39,7 +39,7 @@ function AdminShell() {
   const { session } = Route.useRouteContext();
   const { signOut, signingOut } = useSignOut();
   return (
-    <DashboardLayout title="Admin console" navItems={visibleNavigation(navItems)} userName={displayName(session.fullName, "Admin")}
+    <DashboardLayout userId={session.userId} title="Admin console" navItems={visibleNavigation(navItems)} userName={displayName(session.fullName, "Admin")}
       userRole="Platform admin" settingsTo="/admin/settings" onSignOut={signOut} signingOut={signingOut} notice={<>{session.suspended ? <PausedNotice /> : null}<NameNotice name={session.fullName} settingsTo="/admin/settings" /></>}>
       <Outlet />
     </DashboardLayout>
