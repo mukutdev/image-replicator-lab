@@ -1,7 +1,7 @@
 # Employer interview setup (part A)
-- [ ] Real setup RPCs, question editor and explicit AI suggestions; Results placeholder and email redirect.
-- [ ] Job actions/badges, edit/completion links and public interview information.
-- [ ] Tests and tracking documentation.
+- [x] Real setup RPCs, question editor and explicit AI suggestions; Results placeholder and email redirect.
+- [x] Job actions/badges, edit/completion links and public interview information.
+- [x] Tests and tracking documentation.
 - [ ] Signed-in save/readback and AI suggestion: external unmanaged Supabase session unavailable.
 
 # User-friendliness pass

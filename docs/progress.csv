@@ -1,7 +1,7 @@
 ID,Area,Feature,Route,Status,Last updated,Notes
 P-001,Public site,Home page,/,Functional,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 P-002,Public site,Job search,/jobs,Functional,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
-P-003,Public site,Job detail,/jobs/$slug,Functional,2026-11-02,Card-only lists; five-minute shared RPC counts; 150ms serial detail intent; signed-out flow 8 requests; account UI unverified
+P-003,Public site,Job detail,/jobs/$slug,Implemented,2026-11-06,Public interview summary from existing RPC; signed-in flow unverified
 P-004,Public site,Jobs by location,/jobs/location/$slug,Functional,2026-11-02,Card-only lists; five-minute shared RPC counts; 150ms serial detail intent; signed-out flow 8 requests; account UI unverified
 P-005,Public site,All locations,/locations,Functional,2026-11-02,Card-only lists; five-minute shared RPC counts; 150ms serial detail intent; signed-out flow 8 requests; account UI unverified
 P-006,Public site,Company profile,/companies/$slug,Functional,2026-10-30,Company and its live jobs from database
@@ -19,8 +19,8 @@ P-017,Candidate,WhatsApp verification,/candidate/whatsapp,Not started,2026-11-03
 P-018,Candidate,Messages,/candidate/messages,Functional,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 P-019,Candidate,Profile,/candidate/profile,Functional,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 P-020,Employer,Dashboard,/employer,Functional,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
-P-021,Employer,Your jobs,/employer/jobs,Functional,2026-11-02,Dashboard counts plus paginated detail read; no all-applicants fetch; embedded counts only beyond RPC cap
-P-022,Employer,AI job creator,/employer/jobs/new,Functional,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
+P-021,Employer,Your jobs,/employer/jobs,Implemented,2026-11-06,Interview questions action and real mode/completed badges
+P-022,Employer,AI job creator,/employer/jobs/new,Implemented,2026-11-06,Post completion carries job ID for optional interview setup
 P-023,Employer,Posting checkout,/employer/jobs/new,Functional,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 P-024,Employer,AI matches,/employer/matches,Implemented,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 P-025,Employer,AI candidate search,/employer/candidates,Implemented,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
@@ -91,7 +91,7 @@ P-089,Admin,WhatsApp status columns + filters,/admin/alerts,Not started,2026-11-
 P-090,Employer,AI Recruit: criteria chips + found summary + review/select + outreach,/employer/recruit,Not started,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 P-091,Employer,Recruit replies in Messages with pipeline stages,/employer/messages,Not started,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 P-092,Employer,Find candidates with AI Recruit from a job,/employer/jobs,Functional,2026-10-15,Job menu + applicants panel
-P-093,Employer,Prescreening setup + credits + review + compare,/employer/prescreening/$jobId,Not started,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
+P-093,Employer,Prescreening setup + credits + review + compare,/employer/prescreening/$jobId,Implemented,2026-11-06,Real setup RPCs and AI suggestions; Results placeholder; signed-in readback unverified
 P-094,Candidate,Step-by-step AI interview (voice/video),/candidate/interview/$jobId,Not started,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 P-095,Admin,Prescreening settings + usage + interviews,/admin/prescreening,Functional,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 P-096,Candidate,Shared alert preferences (categories + locations),/candidate/whatsapp + /candidate/alerts,Not started,2026-11-02,Removed
@@ -112,7 +112,7 @@ P-110,Design system,Page transitions + sign-up step indicator,—,Functional,202
 P-111,Shared components,Success moments and sign-out toast,—,Functional,2026-10-30,Envelope icon; 600ms check; lands on home
 P-112,Shared components,Loading skeletons and toast style,—,Functional,2026-10-31,Route-shaped synchronous skeletons including initial private routes; responsive toasts retained
 P-113,Auth,Password rule on settings and reset,/candidate/settings + /employer/settings + /admin/settings + /reset-password,Implemented,2026-11-02,Optional password uses eight characters with letters and numbers; signup no password
-P-114,Employer,Edit job dialog,/employer/jobs,Functional,2026-10-31,Shared job status tracker; autosave and AI undo; successful save clears draft
+P-114,Employer,Edit job dialog,/employer/jobs,Implemented,2026-11-06,Interview setup link preserves the current edit draft
 P-115,Public site,Category & location job pages on database,/jobs/category/$slug + /jobs/location/$slug,Functional,2026-10-30,Live jobs
 P-116,Candidate,Real one-tap Apply,/jobs/$slug,Functional,2026-10-31,Saved profile + resume; note autosaved per user/job and cleared after applying
 P-117,Admin,Jobs approval queue + all jobs on database,/admin/jobs,Functional,2026-10-30,Approve / Reject with reason / Close / Delete; search; status + sample filters
@@ -143,7 +143,7 @@ P-130,Admin,Paid badges in job review,/admin/jobs + /admin,Functional,2026-10-31
 P-131,Public site,Featured badge and featured-first ordering,/jobs + job page + home,Functional,2026-10-31,Featured badge on cards and job page; featured sorts above standard/free in lists and home
 P-132,Employer,Hidden salary in edit form,/employer/jobs,Functional,2026-10-31,job_hidden_salary prefills paid hidden-salary jobs; public pages show Salary not disclosed
 P-133,Shared components,Unsaved form recovery,/employer/jobs/new + /employer/jobs + /jobs/$slug,2026-11-06,"500ms text-only autosave; 7-day expiry; restore/discard; fields keep own text while typing, flush on blur/Enter",500ms text-only autosave; 7-day expiry; restore/discard; five AI undo versions; pending-save warnings; storage failures handled
-P-134,Employer,Payment success receipt,/employer/payment/success,Functional,2026-11-02,Receipt print control labeled Print receipt
+P-134,Employer,Payment success receipt,/employer/payment/success,Implemented,2026-11-06,Optional interview setup card after confirmed payment
 P-135,Employer,Payment canceled,/employer/payment/canceled,Functional,2026-10-31,Neutral no-charge state; restart checkout using saved job plan
 P-136,Shared components,Job status tracker,/employer/jobs + /employer/payment/success,Functional,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 P-137,Employer,Private review preview,/employer/jobs,Functional,2026-10-31,Read-only in-review preview with sanitized description and salary display
@@ -192,3 +192,5 @@ Not a fit row button,Employer,Functional,2026-11-06,Opens reason dialog from app
 190,Auth,Just exploring signup option,/signup,Functional,2026-11-06,Seeker account straight to /jobs
 191,Public,WhatsApp chat button,src/config/contact.ts,Functional,2026-11-06,Hidden until WHATSAPP_NUMBER is set
 192,Apply,Resume-required gate,/jobs/$slug,Functional,2026-11-06,Upload resume link replaces Apply
+P-193,Employer,Interview email redirect,/employer/interviews,Implemented,2026-11-06,Job query redirects to interview setup
+P-194,Shared components,Interview setup validation,src/lib/prescreen.test.ts,Verified,2026-11-06,Question limits and RPC/error contracts; 10 tests
