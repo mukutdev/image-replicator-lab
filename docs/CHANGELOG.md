@@ -1,6 +1,12 @@
 ## 2026-11-06 — Sign-in fix
 - Sign-in no longer shows "Couldn't open your account" when it succeeded (retry once, then home).
 
+## 2026-11-06 — Applicants clarity
+- Pipeline names New/Shortlisted/Interview/Hired/Not a fit with tabs, counts and hints.
+- Rows: next-step button and menu; panel stepper with recommended next step.
+- Confirms before Interview, Hired, pausing/closing a job and removing a question.
+- Dismissible 3-step guide and clearer empty states.
+
 ## 2026-11-06 — Notifications
 - Bell with live unread badge (9+) in every dashboard top bar; popover (sheet on mobile) with last 10.
 - New /notifications page with All/Unread tabs, Load more and Mark all as read.

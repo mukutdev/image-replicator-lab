@@ -16,7 +16,8 @@ import { TableSkeleton } from "@/components/motion/Skeletons";
 import { TimeAgo } from "@/components/ui/time-ago";
 import { setApplicationStatus } from "@/lib/db/applications";
 import type { ApplicationStatus } from "@/lib/db/types";
-import { APPLICATION_STATUS_LABEL, APPLICATION_STATUSES } from "@/lib/employer-jobs";
+import { EMPLOYER_STATUS_LABEL as APPLICATION_STATUS_LABEL, APPLICATION_STATUSES, statusConfirmCopy } from "@/lib/employer-jobs";
+import { StatusConfirmDialog } from "@/components/employer/StatusConfirmDialog";
 import {
   conversationsQuery,
   dayLabel,
@@ -142,6 +143,7 @@ function Thread({ conv, side, userId, onBack }: { conv: Conversation; side: Inbo
   const msgsQ = useQuery(messagesQuery(conv.id));
   const [text, setText] = useState("");
   const [notFitOpen, setNotFitOpen] = useState(false);
+  const [confirmStatus, setConfirmStatus] = useState<ApplicationStatus | null>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const messages = msgsQ.data ?? [];
@@ -259,7 +261,7 @@ function Thread({ conv, side, userId, onBack }: { conv: Conversation; side: Inbo
           </p>
         </div>
         {side === "employer" && conv.application_id ? (
-          <Select value={appStatus ?? "applied"} onValueChange={(v) => { if (v === "not_a_fit") setNotFitOpen(true); else status.mutate(v as ApplicationStatus); }} disabled={status.isPending}>
+          <Select value={appStatus ?? "applied"} onValueChange={(v) => { if (v === "not_a_fit") setNotFitOpen(true); else if (statusConfirmCopy(v as ApplicationStatus, "")) setConfirmStatus(v as ApplicationStatus); else status.mutate(v as ApplicationStatus); }} disabled={status.isPending}>
             <SelectTrigger className="h-9 w-36 shrink-0" aria-label="Application status">
               <SelectValue placeholder="Status" />
             </SelectTrigger>
@@ -295,6 +297,8 @@ function Thread({ conv, side, userId, onBack }: { conv: Conversation; side: Inbo
           </DropdownMenu>
         ) : null}
       </header>
+      <StatusConfirmDialog request={confirmStatus ? { status: confirmStatus, name: conv.other_name || "this applicant" } : null} pending={status.isPending}
+        onCancel={() => setConfirmStatus(null)} onConfirm={() => { if (confirmStatus) status.mutate(confirmStatus); setConfirmStatus(null); }} />
       <NotFitDialog applicationId={notFitOpen ? conv.application_id ?? null : null} candidateName={conv.other_name} onClose={() => setNotFitOpen(false)} />
 
       <div ref={scrollRef} className="flex-1 space-y-3 overflow-y-auto bg-background p-4">
