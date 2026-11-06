@@ -75,6 +75,7 @@ export function ApplyDialog({ open, onOpenChange, jobId, jobTitle, company, onAp
       // If this job has an interview, offer it as the next step.
       void (async () => {
         try {
+          if (!app?.id) return;
           const pre = await getPublicPrescreen(jobId);
           if (pre.mode === "off") return;
           const sessionId = await findInterviewSession(app.id);

@@ -178,7 +178,7 @@ export async function saveMediaAnswer(sessionId: string, questionId: string | nu
     _session_id: sessionId,
     // The RPC takes null for follow-up answers; the generated type marks it required.
     _question_id: questionId as string,
-    _follow_up_of: followUpOf ?? undefined,
+    ...(followUpOf ? { _follow_up_of: followUpOf } : {}),
     _media_path: path,
     _duration_sec: Math.round(durationSec),
   });
@@ -226,6 +226,7 @@ export interface PendingStep {
 export function firstPendingStep(p: MyPrescreen): PendingStep | null {
   for (let i = 0; i < p.questions.length; i++) {
     const q = p.questions[i];
+    if (!q) continue;
     const answer = p.answers.find((a) => a.question_id === q.id);
     if (!answer) return { questionIndex: i, questionId: q.id, required: q.required, prompt: q.text, followUpOf: null };
     if (answer.follow_up_prompt && !p.answers.some((a) => a.follow_up_of === answer.id)) {

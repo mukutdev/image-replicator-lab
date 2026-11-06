@@ -330,11 +330,9 @@ function AiInterview({ sessionId, p, company, title, userId }: { sessionId: stri
 
   const advance = (from: PendingStep) => {
     const next = from.questionIndex + 1;
-    if (next >= p.questions.length) setCurrent(null);
-    else {
-      const q = p.questions[next];
-      setCurrent({ questionIndex: next, questionId: q.id, required: q.required, prompt: q.text, followUpOf: null });
-    }
+    const q = p.questions[next];
+    if (!q) setCurrent(null);
+    else setCurrent({ questionIndex: next, questionId: q.id, required: q.required, prompt: q.text, followUpOf: null });
   };
 
   const save = async (blob: Blob, seconds: number) => {
