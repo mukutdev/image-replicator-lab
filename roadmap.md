@@ -1,3 +1,9 @@
+# Employer presentation polish
+- [ ] Applicant identity and aligned desktop/mobile rows; sidebar order.
+- [ ] Screening setup cards and aligned comparison matrix.
+- [ ] Real-data attention items and recent applicants; tests and tracking.
+- [ ] Signed-in readback: external unmanaged Supabase session unavailable.
+
 # Interview experience polish
 - [x] Candidate preparation, countdown recorder, review and success screens.
 - [x] Interview reminders; employer rating bars, playback speeds, quote highlights and detail navigation.
