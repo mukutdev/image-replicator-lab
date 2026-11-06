@@ -15,12 +15,10 @@ describe("safeJsonLd", () => {
 
 describe("sign-out storage", () => {
   it("removes every ja:draft: key", () => {
-    const store = new Map<string, string>([["ja:draft:post-job:a", "1"], ["ja:draft:other", "2"], ["keep", "3"]]);
-    const ls = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => store.set(k, v), removeItem: (k: string) => store.delete(k) };
-    Object.defineProperty(ls, "keys", { enumerable: false, value: () => [...store.keys()] });
-    const proxy = new Proxy(ls, { ownKeys: () => [...store.keys()], getOwnPropertyDescriptor: (_t, k) => store.has(k as string) ? { enumerable: true, configurable: true, value: store.get(k as string) } : undefined });
-    (globalThis as { localStorage?: unknown }).localStorage = proxy;
+    const store: Record<string, string> = { "ja:draft:post-job:a": "1", "ja:draft:other": "2", keep: "3" };
+    Object.defineProperty(store, "removeItem", { enumerable: false, value: (k: string) => { delete store[k]; } });
+    (globalThis as { localStorage?: unknown }).localStorage = store;
     clearUserLocalStorage();
-    expect([...store.keys()]).toEqual(["keep"]);
+    expect(Object.keys(store)).toEqual(["keep"]);
   });
 });
