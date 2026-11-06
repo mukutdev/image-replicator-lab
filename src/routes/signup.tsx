@@ -8,7 +8,7 @@ import { AuthField, AuthLayout, emailOk } from "@/components/layout/AuthLayout";
 import { Button } from "@/components/ui/button";
 import { pageHead } from "@/lib/seo";
 import { supabase } from "@/integrations/supabase/client";
-import { sessionInfoQuery, sessionQueryKey, takeReturnTo } from "@/lib/auth";
+import { loadSignedInInfo, sessionQueryKey, takeReturnTo } from "@/lib/auth";
 import { setMyRole, updateMyProfile } from "@/lib/db/profiles";
 import { EmailCodeStep } from "@/components/auth/EmailCodeStep";
 import { CODE_RESEND_SECONDS, clearPendingSignup, readPendingSignup, savePendingSignup, signupDestination, takeSignupEmail, type SignupRole } from "@/lib/email-code";
@@ -40,8 +40,8 @@ function SignupPage() {
     if (error) throw error;
   };
   const finish = async (user: User) => {
-    const info = await qc.fetchQuery(sessionInfoQuery(user.id));
-    if (!info || info.userId !== user.id) throw new Error("Account details unavailable");
+    const info = await loadSignedInInfo(qc, user.id);
+    if (!info) { await navigate({ to: "/" } as never); return; }
     const result = await signupDestination(info.roles, role, async chosen => {
       await updateMyProfile({ full_name: f.name.trim() });
       await setMyRole(chosen);

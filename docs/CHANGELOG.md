@@ -1,3 +1,6 @@
+## 2026-11-06 — Sign-in fix
+- Sign-in no longer shows "Couldn't open your account" when it succeeded (retry once, then home).
+
 ## 2026-11-06 — Closed job dates
 - Closed and expired jobs show "Closed on {date}" in the grey meta line instead of "Expires … (N days left)".
 - Expired jobs use their expiry date; closed jobs use the job's last-changed date.

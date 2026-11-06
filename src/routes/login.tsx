@@ -6,7 +6,7 @@ import { AuthField, AuthLayout, emailOk } from "@/components/layout/AuthLayout";
 import { Button } from "@/components/ui/button";
 import { pageHead } from "@/lib/seo";
 import { supabase } from "@/integrations/supabase/client";
-import { friendlyAuthError, sessionInfoQuery } from "@/lib/auth";
+import { friendlyAuthError, loadSignedInInfo } from "@/lib/auth";
 import { EmailCodeStep } from "@/components/auth/EmailCodeStep";
 import { CODE_RESEND_SECONDS, loginDestination, missingAccount, rememberSignupEmail } from "@/lib/email-code";
 import { authSession } from "@/lib/auth-session";
@@ -33,8 +33,9 @@ function LoginPage() {
   const [notFound, setNotFound] = useState(false);
 
   const finish = async (user: User) => {
-    const info = await qc.fetchQuery(sessionInfoQuery(user.id));
-    await navigate({ to: loginDestination(info?.roles ?? [], search.redirect) } as never);
+    const info = await loadSignedInInfo(qc, user.id);
+    if (!info) { await navigate({ to: "/" } as never); return; }
+    await navigate({ to: loginDestination(info.roles, search.redirect) } as never);
   };
   const sendCode = async () => {
     const { error } = await supabase.auth.signInWithOtp({ email: email.trim(), options: { shouldCreateUser: false } });
