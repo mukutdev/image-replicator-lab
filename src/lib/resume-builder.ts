@@ -1,0 +1,142 @@
+import { z } from "zod";
+import { queryOptions } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import type { Json } from "@/integrations/supabase/types";
+
+const str = z.string().nullish().transform((v) => v ?? "");
+const strList = z.array(z.string()).nullish().transform((v) => v ?? []);
+
+export const experienceSchema = z.object({
+  title: str, company: str, location: str, start: str, end: str,
+  current: z.boolean().nullish().transform((v) => !!v),
+  bullets: strList,
+});
+export const educationSchema = z.object({ school: str, degree: str, field: str, start: str, end: str, notes: str });
+
+export const contentSchema = z.object({
+  name: str, headline: str, email: str, phone: str, location: str,
+  links: strList, summary: str,
+  experience: z.array(experienceSchema).nullish().transform((v) => v ?? []),
+  education: z.array(educationSchema).nullish().transform((v) => v ?? []),
+  skills: strList, languages: strList, certifications: strList,
+});
+export type ResumeContent = z.infer<typeof contentSchema>;
+export type ResumeJob = ResumeContent["experience"][number];
+export type ResumeSchool = ResumeContent["education"][number];
+
+export const builderSchema = z.object({
+  saved: z.boolean().nullish().transform((v) => !!v),
+  content: contentSchema.nullish().transform((v) => v ?? emptyContent()),
+  pdf_ready: z.boolean().nullish().transform((v) => !!v),
+  pdf_at: z.string().nullish().transform((v) => v ?? null),
+  updated_at: z.string().nullish().transform((v) => v ?? null),
+  is_profile_resume: z.boolean().nullish().transform((v) => !!v),
+  from_upload: z.boolean().nullish().transform((v) => !!v),
+});
+export type ResumeBuilder = z.infer<typeof builderSchema>;
+
+export const SUMMARY_MAX = 1500;
+export const BULLET_MAX = 300;
+export const MAX_JOBS = 10;
+export const MAX_LINKS = 3;
+
+export function emptyContent(): ResumeContent {
+  return { name: "", headline: "", email: "", phone: "", location: "", links: [], summary: "", experience: [], education: [], skills: [], languages: [], certifications: [] };
+}
+export const emptyJob = (): ResumeJob => ({ title: "", company: "", location: "", start: "", end: "", current: false, bullets: [] });
+export const emptySchool = (): ResumeSchool => ({ school: "", degree: "", field: "", start: "", end: "", notes: "" });
+
+/** Which first screen to show. */
+export function startMode(b: Pick<ResumeBuilder, "saved" | "content" | "from_upload">): "choose" | "upload" | "editor" {
+  if (b.saved) return "editor";
+  const empty = b.content.experience.length === 0 && !b.content.summary.trim();
+  if (!empty) return b.from_upload ? "upload" : "editor";
+  return b.from_upload ? "upload" : "choose";
+}
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+export function formatResumeDate(d: string): string {
+  const m = /^(\d{4})(?:-(\d{2}))?$/.exec(d.trim());
+  if (!m) return d.trim();
+  const mi = m[2] ? Number(m[2]) - 1 : -1;
+  return mi >= 0 && mi < 12 ? `${MONTHS[mi]} ${m[1]}` : m[1];
+}
+export function formatRange(start: string, end: string, current: boolean): string {
+  const s = formatResumeDate(start);
+  const e = current ? "Present" : formatResumeDate(end);
+  return s && e ? `${s} – ${e}` : s || e;
+}
+
+/** "near" when 90%+ of the limit is used, "over" past the limit. */
+export function charState(len: number, max: number): "ok" | "near" | "over" {
+  return len > max ? "over" : len >= max * 0.9 ? "near" : "ok";
+}
+
+export function moveItem<T>(list: T[], from: number, to: number): T[] {
+  if (to < 0 || to >= list.length) return list;
+  const next = list.slice();
+  const [it] = next.splice(from, 1);
+  next.splice(to, 0, it);
+  return next;
+}
+
+export const resumeBuilderQuery = (userId: string | undefined) => queryOptions({
+  queryKey: ["resume-builder", userId],
+  enabled: !!userId,
+  staleTime: 0,
+  queryFn: async () => {
+    const { data, error } = await supabase.rpc("my_resume_builder");
+    if (error) throw new Error(error.message);
+    return builderSchema.parse(data ?? {});
+  },
+});
+
+export async function saveResume(content: ResumeContent) {
+  const { data, error } = await supabase.rpc("save_resume_builder", { _content: content as unknown as Json });
+  if (error) throw new Error(error.message);
+  const d = (data ?? {}) as { ok?: boolean; message?: string; content?: unknown; updated_at?: string };
+  if (d.ok === false) throw new Error(d.message ?? "Couldn't save. Please try again.");
+  return { content: contentSchema.parse(d.content ?? content), updated_at: d.updated_at ?? new Date().toISOString() };
+}
+
+async function invokeErrorMessage(error: unknown): Promise<string> {
+  const ctx = (error as { context?: Response } | null)?.context;
+  if (ctx && typeof ctx.clone === "function") {
+    try {
+      const body = (await ctx.clone().json()) as { message?: string; error?: string };
+      if (body.message || body.error) return (body.message ?? body.error)!;
+    } catch { /* ignore */ }
+  }
+  const msg = (error as { message?: string } | null)?.message;
+  return msg && msg !== "Edge Function returned a non-2xx status code" ? msg : "Something went wrong. Please try again.";
+}
+
+async function callBuilder<T>(body: Record<string, unknown>): Promise<T> {
+  const { data, error } = await supabase.functions.invoke("resume-builder", { body });
+  if (error) throw new Error(await invokeErrorMessage(error));
+  const d = (data ?? {}) as { ok?: boolean; message?: string };
+  if (d.ok === false) throw new Error(d.message ?? "Something went wrong. Please try again.");
+  return data as T;
+}
+
+export interface DraftAnswers {
+  target_title: string; location: string; about: string;
+  jobs: { title: string; company: string; location: string; start: string; end: string; current: boolean; notes: string }[];
+  education: { school: string; degree: string; field: string; end: string }[];
+  skills: string; languages: string; certifications: string;
+}
+
+export async function draftResume(answers: DraftAnswers) {
+  const d = await callBuilder<{ content: unknown }>({ action: "draft", answers });
+  return contentSchema.parse(d.content ?? {});
+}
+
+export type ImproveTarget = "all" | "summary" | "headline" | "skills" | "experience";
+export async function improveResume(target: ImproveTarget, content: ResumeContent, index?: number) {
+  const d = await callBuilder<{ content: unknown; tips?: string[] }>({ action: "improve", target, content, ...(index != null ? { index } : {}) });
+  return { content: contentSchema.parse(d.content ?? content), tips: Array.isArray(d.tips) ? d.tips.filter((t) => typeof t === "string") : [] };
+}
+
+export async function exportResumePdf(useAsProfile: boolean) {
+  return callBuilder<{ url: string; file_name?: string; is_profile_resume?: boolean; dropped_characters?: number | boolean }>({ action: "export_pdf", use_as_profile: useAsProfile });
+}
