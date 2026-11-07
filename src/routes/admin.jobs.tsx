@@ -15,7 +15,7 @@ import { REJECTION_REASONS } from "@/lib/job-review";
 
 export const Route = createFileRoute("/admin/jobs")({
   head: () => pageHead("Admin · Jobs", "Every job post across Jewish communities nationwide."),
-  validateSearch: (s: Record<string, unknown>): { status?: string } => (typeof s["status"] === "string" ? { status: s["status"] === "pending" ? "pending_approval" : s["status"] } : {}),
+  validateSearch: (s: Record<string, unknown>): { status?: string; job?: string } => ({ ...(typeof s["status"] === "string" ? { status: s["status"] === "pending" ? "pending_approval" : s["status"] } : {}), ...(typeof s["job"] === "string" ? { job: s["job"] } : {}) }),
   component: Page,
 });
 
@@ -50,8 +50,8 @@ function Page() {
 
   const queue = useQuery({ queryKey: ["admin", "jobs", "queue", session.userId], queryFn: () => searchJobsForAdmin({ status: "pending_approval" }) });
   const all = useQuery({
-    queryKey: ["admin", "jobs", "list", session.userId, q, status, sample, page],
-    queryFn: () => searchJobsForAdmin({ q, status: status as JobStatus | "", sample: sample as "" | "sample" | "real", page }),
+    queryKey: ["admin", "jobs", "list", session.userId, q, status, sample, page, initial.job],
+    queryFn: () => searchJobsForAdmin({ q, status: status as JobStatus | "", sample: sample as "" | "sample" | "real", page, ...(initial.job ? { jobId: initial.job } : {}) }),
   });
 
   const approve = async (j: Job) => {
