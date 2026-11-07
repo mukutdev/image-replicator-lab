@@ -310,7 +310,7 @@ input, textarea, [contenteditable="true"] { cursor: text; }
 }
 
 /* Candidate workspace tap targets, scoped so other workspaces keep their design. */
-.candidate-workspace button:not([role="switch"]),
+.candidate-workspace button:not([role="switch"]):not([role="checkbox"]):not([role="radio"]),
 .candidate-workspace a[role="button"],
 .candidate-workspace [role="tab"],
 .candidate-workspace input:not([type="checkbox"]):not([type="radio"]),
@@ -319,6 +319,6 @@ input, textarea, [contenteditable="true"] { cursor: text; }
 .candidate-workspace main button { max-width: 100%; white-space: normal; }
 
 .admin-workspace main { min-width: 0; }
-.admin-workspace main button:not([role="switch"]) { min-height: 44px; max-width: 100%; white-space: normal; }
+.admin-workspace main button:not([role="switch"]):not([role="checkbox"]):not([role="radio"]) { min-height: 44px; max-width: 100%; white-space: normal; }
 .admin-workspace main input { min-height: 44px; }
 .admin-workspace a[href="/admin"] .nums { background-color: var(--destructive); color: var(--destructive-foreground); }
