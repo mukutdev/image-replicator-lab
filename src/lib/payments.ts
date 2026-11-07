@@ -2,7 +2,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { unwrap } from "@/lib/db/errors";
 import { z } from "zod";
 
-export type PaidProduct = "standard" | "featured";
+export type PaidProduct = "standard" | "featured" | "credits";
 
 /** Flip to false when Stripe goes live — removes the test-card notice. */
 export const PAYMENTS_TEST_MODE = true;
@@ -22,10 +22,10 @@ export class PaymentsError extends Error {
 type InvokeFn = (body: Record<string, unknown>) => Promise<{ data: unknown; error: unknown; response?: Response }>;
 export const PAYMENT_SUPPORT_EMAIL = "support@jobsanytime.ai";
 export const receiptSchema = z.object({
-  job_id: z.string().optional(), job_title: z.string(), product: z.enum(["standard", "featured"]),
+  job_id: z.string().nullable().optional(), job_title: z.string().nullable().default(null), product: z.enum(["standard", "featured", "credits"]),
   date: z.string(), reference: z.string(), amount_cents: z.number().nonnegative(),
   currency: z.string().default("USD"), email: z.string().optional(), test_mode: z.boolean().default(false),
-  job: z.object({ id: z.string(), title: z.string(), slug: z.string(), status: z.string(), expires_at: z.string().nullable().optional() }).optional(),
+  job: z.object({ id: z.string(), title: z.string(), slug: z.string(), status: z.string(), expires_at: z.string().nullable().optional() }).nullable().optional(),
 });
 export type PaymentReceipt = z.infer<typeof receiptSchema>;
 export function parsePaymentReceipt(raw: unknown): PaymentReceipt {
@@ -36,7 +36,7 @@ export function parsePaymentReceipt(raw: unknown): PaymentReceipt {
   if (!parsed.success) throw new PaymentsError("Your payment is confirmed, but the receipt isn't ready yet. Please retry shortly.");
   return parsed.data;
 }
-export function receiptPlan(product: PaidProduct): string { return `${product === "featured" ? "Featured" : "Standard"} job post · 30 days`; }
+export function receiptPlan(product: PaidProduct): string { return product === "credits" ? "Interview credit" : `${product === "featured" ? "Featured" : "Standard"} job post · 30 days`; }
 
 const defaultInvoke: InvokeFn = (body) => supabase.functions.invoke("payments", { body });
 
