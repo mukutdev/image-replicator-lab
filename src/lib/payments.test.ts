@@ -90,6 +90,11 @@ describe("receipt", () => {
   });
   it("does not invent a receipt if fields are missing", () => { expect(() => parsePaymentReceipt({ reference: "JA-123" })).toThrow(/receipt isn't ready/); });
   it("labels the purchased plan for thirty days", () => { expect(receiptPlan("featured")).toBe("Featured job post · 30 days"); expect(receiptPlan("standard")).toBe("Standard job post · 30 days"); });
+  it("parses a credit receipt with no job and labels it Interview credit", () => {
+    const receipt = parsePaymentReceipt({ product: "credits", amount_cents: 2500, paid_at: "2026-11-07T10:00:00Z", stripe_session_id: "cs_credit_1", job: null, livemode: false });
+    expect(receipt.product).toBe("credits"); expect(receipt.job_title).toBeNull(); expect(receipt.job).toBeNull(); expect(receipt.reference).toBe("cs_credit_1");
+    expect(receiptPlan("credits")).toBe("Interview credit");
+  });
 });
 
 describe("confirm response classification", () => {

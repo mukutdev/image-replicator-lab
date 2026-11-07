@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { creditBlocked, creditExplainer, creditWhat, customCreditError, customCreditHint, interviewEstimate, limitCents, signedCents } from "./credits";
+import { creditBlocked, creditExplainer, creditUsedFor, creditWhat, customCreditError, customCreditHint, interviewEstimate, limitCents, signedCents } from "./credits";
 
 describe("interview credit", () => {
   it("builds the explainer from server numbers", () => {
