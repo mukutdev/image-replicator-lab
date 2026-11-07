@@ -64,7 +64,7 @@ P-062,Design system,"JobsAnytime branding, icons, share image",—,Static UI,202
 P-063,Employer,"Job statuses, expiry and Renew",/employer/jobs,Functional,2026-10-30,Real statuses incl. Not approved with reason; Renew removed until payments
 P-064,Employer,Team page,/employer/team,Static UI,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 P-065,Employer,Billing states and demo toggle,/employer/billing,Not started,2026-10-31,Removed
-P-066,Employer,Invoice receipt page,/employer/receipt/$invoiceId,Functional,2026-11-07,Printable receipt by recorded Stripe session; credit receipts and friendly error state added; RLS-protected payment read
+P-066,Employer,Invoice receipt page,/employer/receipt/$invoiceId,Functional,2026-11-07,Job and credit receipts use confirmation email reference; raw session IDs never displayed; account readback unverified
 P-067,Employer,Feature this job add-on,/employer/jobs/new,Functional,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 P-068,Candidate,Phone and email privacy switch,/candidate/resume,Implemented,2026-11-07,Privacy switches remain in Profile & resume; real readback unverified
 P-069,Candidate,Companies that contacted me,/candidate/contacts,Static UI,2026-10-15,Removed (postponed for launch; code kept)

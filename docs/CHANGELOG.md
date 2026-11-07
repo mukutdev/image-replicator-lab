@@ -1,3 +1,7 @@
+## 2026-11-07 — Receipt reference (UX-17b)
+- Job-post and credit receipts use the short reference from payment confirmation, matching the email.
+- Raw Stripe session IDs are rejected as display references; no SQL changes.
+
 ## 2026-11-07 — Notification read / unread (UX-17)
 - Shared per-row read/unread icon buttons in the bell and full list; touch and keyboard controls.
 - Optimistic rows and badge with failure rollback; mark-all and cross-tab refresh.
