@@ -2,8 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
-  AlertTriangle, Archive, Bell, CheckCircle2, Clock, CreditCard, Mail, MessageSquare, Mic, User, type LucideIcon,
-} from "lucide-react";
+  AlertTriangle, Archive, Bell, CheckCircle2, Clock, CreditCard, Mail, MessageSquare, Mic, User, type LucideIcon, Wallet } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -22,6 +21,7 @@ export function kindIcon(kind: string): LucideIcon {
   const k = kind.toLowerCase();
   if (k.includes("applicant") || k.includes("application")) return User;
   if (k.includes("message")) return MessageSquare;
+  if (k.includes("credit")) return Wallet;
   if (k.includes("interview") || k.includes("prescreen")) return Mic;
   if (k.includes("approved")) return CheckCircle2;
   if (k.includes("change") || k.includes("reject")) return AlertTriangle;

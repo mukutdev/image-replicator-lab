@@ -356,6 +356,74 @@ export type Database = {
           },
         ]
       }
+      interview_credit_ledger: {
+        Row: {
+          amount_cents: number
+          company_id: string
+          created_at: string
+          created_by: string | null
+          id: string
+          job_id: string | null
+          kind: string
+          note: string | null
+          payment_id: string | null
+          session_id: string | null
+        }
+        Insert: {
+          amount_cents: number
+          company_id: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          job_id?: string | null
+          kind: string
+          note?: string | null
+          payment_id?: string | null
+          session_id?: string | null
+        }
+        Update: {
+          amount_cents?: number
+          company_id?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          job_id?: string | null
+          kind?: string
+          note?: string | null
+          payment_id?: string | null
+          session_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "interview_credit_ledger_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "interview_credit_ledger_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "interview_credit_ledger_payment_id_fkey"
+            columns: ["payment_id"]
+            isOneToOne: false
+            referencedRelation: "payments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "interview_credit_ledger_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "prescreen_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       job_alert_deliveries: {
         Row: {
           alert_id: string
@@ -531,6 +599,7 @@ export type Database = {
         Row: {
           created_at: string
           created_by: string | null
+          extra_limit_cents: number | null
           follow_ups: boolean
           job_id: string
           media: string
@@ -541,6 +610,7 @@ export type Database = {
         Insert: {
           created_at?: string
           created_by?: string | null
+          extra_limit_cents?: number | null
           follow_ups?: boolean
           job_id: string
           media?: string
@@ -551,6 +621,7 @@ export type Database = {
         Update: {
           created_at?: string
           created_by?: string | null
+          extra_limit_cents?: number | null
           follow_ups?: boolean
           job_id?: string
           media?: string
@@ -899,6 +970,7 @@ export type Database = {
           follow_up_of: string | null
           follow_up_prompt: string | null
           id: string
+          media_deleted_at: string | null
           media_path: string | null
           prompt: string
           question_id: string | null
@@ -914,6 +986,7 @@ export type Database = {
           follow_up_of?: string | null
           follow_up_prompt?: string | null
           id?: string
+          media_deleted_at?: string | null
           media_path?: string | null
           prompt: string
           question_id?: string | null
@@ -929,6 +1002,7 @@ export type Database = {
           follow_up_of?: string | null
           follow_up_prompt?: string | null
           id?: string
+          media_deleted_at?: string | null
           media_path?: string | null
           prompt?: string
           question_id?: string | null
@@ -1187,6 +1261,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_adjust_credits: {
+        Args: { _cents: number; _company_id: string; _note: string }
+        Returns: Json
+      }
       admin_alerts_overview: { Args: { _limit?: number }; Returns: Json }
       admin_approve_job: { Args: { _job_id: string }; Returns: undefined }
       admin_attention: { Args: never; Returns: Json }
@@ -1413,6 +1491,7 @@ export type Database = {
           updated_at: string
         }[]
       }
+      employer_credits: { Args: { _company_id?: string }; Returns: Json }
       employer_dashboard: { Args: never; Returns: Json }
       employer_get_prescreen: { Args: { _job_id: string }; Returns: Json }
       employer_job_matches: {
@@ -1529,6 +1608,10 @@ export type Database = {
           years_experience: number
         }[]
       }
+      employer_set_prescreen_limit: {
+        Args: { _job_id: string; _limit_cents: number }
+        Returns: Json
+      }
       expire_jobs: { Args: never; Returns: number }
       fulfill_job_payment: {
         Args: {
@@ -1630,6 +1713,13 @@ export type Database = {
       prescreen_finalized: { Args: { _session_id: string }; Returns: undefined }
       public_job_counts: { Args: never; Returns: Json }
       public_job_prescreen: { Args: { _job_id: string }; Returns: Json }
+      retention_due_recordings: {
+        Args: { _limit?: number }
+        Returns: {
+          path: string
+        }[]
+      }
+      retention_mark_deleted: { Args: { _paths: string[] }; Returns: number }
       save_embedding: {
         Args: {
           _hash: string

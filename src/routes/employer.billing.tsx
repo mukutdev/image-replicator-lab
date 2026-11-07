@@ -8,10 +8,15 @@ import { cn } from "@/lib/utils";
 import { pageHead } from "@/lib/seo";
 import { fmtDate } from "@/config/plans";
 import { friendlyError } from "@/lib/db/errors";
+import { InterviewCreditCard } from "@/components/employer/InterviewCreditCard";
 import { formatCents, listPayments, PAYMENT_STATUS_CLASS, paymentProductLabel, paymentStatusLabel, type PaymentRow } from "@/lib/payments";
 
 export const Route = createFileRoute("/employer/billing")({
   head: () => pageHead("Billing", "Your payments for job posts."),
+  validateSearch: (s: Record<string, unknown>): { credits?: string; session_id?: string } => ({
+    ...(typeof s["credits"] === "string" ? { credits: s["credits"] } : {}),
+    ...(typeof s["session_id"] === "string" ? { session_id: s["session_id"] } : {}),
+  }),
   component: Billing,
 });
 
@@ -25,15 +30,17 @@ function StatusPill({ status }: { status: string }) {
 
 function Billing() {
   const { session } = Route.useRouteContext();
+  const search = Route.useSearch();
   const q = useQuery({ queryKey: ["employer", "billing", session.userId], queryFn: listPayments });
   const rows = q.data ?? [];
 
-  const jobTitle = (p: PaymentRow) => (p.job as unknown as { title: string } | null)?.title ?? "—";
+  const jobTitle = (p: PaymentRow) => (p.product === "credits" ? null : p.job as unknown as { title: string } | null)?.title ?? "—";
   const receiptButton = (p: PaymentRow) => p.status === "paid" && p.stripe_session_id ? <Button asChild variant="outline" size="sm"><Link to="/employer/receipt/$invoiceId" params={{ invoiceId: p.stripe_session_id }}><ReceiptText className="size-4" />Receipt</Link></Button> : null;
 
   return (
     <div className="mx-auto max-w-4xl space-y-6">
       <PageHeader title="Billing" description="Your payments for job posts." />
+      <InterviewCreditCard userId={session.userId} search={search} />
       {q.isLoading ? <TableSkeleton rows={3} /> : q.isError ? (
         <div role="alert" className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">
           {friendlyError(q.error)} <Button size="sm" variant="outline" className="ml-2" onClick={() => void q.refetch()}>Try again</Button>

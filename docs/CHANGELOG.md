@@ -1,3 +1,9 @@
+## 2026-11-07 — Interview credit + 90-day recordings (UX-16)
+- Billing: Interview credit card, packs to Stripe, return confirmation, credit history.
+- Screening setup: usage bar, low-credit warning, per-job spending limit, 90-day note.
+- Results show "Recording deleted after 90 days"; full interview spots show the full screen.
+- Admin: Interview credit pricing group and employer credit adjustment; credit notification icon.
+
 ## 2026-11-07 — Admin polish (UX-15b)
 - Pricing change fallback and singular/plural admin counts.
 - Screening mode labels and minute/second review duration.

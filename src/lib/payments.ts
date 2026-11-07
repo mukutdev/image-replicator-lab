@@ -145,7 +145,7 @@ export async function getHiddenSalary(jobId: string): Promise<{ salary_min: numb
   return rows?.[0] ?? null;
 }
 
-export const PAYMENT_PRODUCT_LABEL: Record<string, string> = {
+export const PAYMENT_PRODUCT_LABEL: Record<string, string> = { credits: "Interview credit",
   standard: "Standard post",
   featured: "Featured post",
   pack: "3-post pack",
