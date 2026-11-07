@@ -1,3 +1,10 @@
+## 2026-11-07 — Admin real data (UX-15)
+- Database categories and prices refresh the shared config; checkout shows its recorded amount.
+- Real category editor, per-price confirmation/saves and price history replace fake edits.
+- Attention card/sidebar badge; System health retry/dismiss and reviewed message tabs.
+- Enabled Featured jobs, Job alerts and Candidate screening; Markets remains read-only.
+- Real public reads verified; 375/768/1280px simulated admin checks pass; real signed-in actions unverified.
+
 ## 2026-11-07 — Job seeker workspace polish
 - Grouped menu; unified Profile & resume with section navigation and changed-only Save changes.
 - One checklist-based profile ring; current next steps and clickable dashboard totals.

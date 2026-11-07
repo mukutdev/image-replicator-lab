@@ -1,8 +1,9 @@
 # Admin real data (UX-15)
-- [ ] Live public categories and prices; reactive config and checkout amount.
-- [ ] Real category/pricing editors and history; attention card/sidebar badge.
-- [ ] Health and reviewed messages; activate Featured/Alerts/Screening; read-only markets.
-- [ ] Tests, mobile checks and tracking; real account checks depend on external session access.
+- [x] Live public categories and prices; reactive config and checkout amount; real public reads verified.
+- [x] Real category/pricing editors and history; attention card/sidebar badge.
+- [x] Health and reviewed messages; activate Featured/Alerts/Screening; read-only markets.
+- [x] Tests, 375/768/1280px simulated admin checks and tracking.
+- [ ] Real signed-in admin save/retry/readback: external unmanaged Supabase session unavailable.
 
 # Job seeker workspace polish
 - [x] Group navigation and merge Profile & resume; changed-only save and alert list-first form.
