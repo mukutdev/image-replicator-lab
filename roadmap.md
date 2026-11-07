@@ -1,3 +1,9 @@
+# Admin real data (UX-15)
+- [ ] Live public categories and prices; reactive config and checkout amount.
+- [ ] Real category/pricing editors and history; attention card/sidebar badge.
+- [ ] Health and reviewed messages; activate Featured/Alerts/Screening; read-only markets.
+- [ ] Tests, mobile checks and tracking; real account checks depend on external session access.
+
 # Job seeker workspace polish
 - [x] Group navigation and merge Profile & resume; changed-only save and alert list-first form.
 - [x] Dashboard profile progress and truthful next steps; shared actionable job cards.
