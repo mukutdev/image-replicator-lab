@@ -1,7 +1,8 @@
 # Admin polish (UX-15b)
 - [x] Pricing history fallback; singular/plural counts; screening mode and duration.
 - [x] Row-scoped sensitive message masking/reveal; compact email errors and test label.
-- [ ] Tests and 375/1280px simulated checks; tracking.
+- [x] 317 tests and 375/1280px simulated checks; tracking.
+- [ ] Real-account verification: external unmanaged Supabase session unavailable.
 
 # Admin real data (UX-15)
 - [x] Live public categories and prices; reactive config and checkout amount; real public reads verified.

@@ -46,3 +46,5 @@
 - Candidate job lists share CandidateJobCard and session-scoped batch application membership; dashboard progress derives from the same checklist and next steps use existing private reads, never persisted account records.
 - Public category and price RPC reads update stable reactive config exports after hydration; allow-list them as public but never persist them, preserving SSR fallback and identity isolation.
 - Admin operations use the existing typed client with exact RPC error text and user-keyed private queries; shared action locking and list states prevent duplicate writes and misleading saves.
+
+- Admin presentation transforms live in pure admin-display helpers; mask only rendered messages and keep reveal state page-local so records and caches remain unchanged.
