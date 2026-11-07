@@ -19,6 +19,8 @@ export const contentSchema = z.object({
   experience: z.array(experienceSchema).nullish().transform((v) => v ?? []),
   education: z.array(educationSchema).nullish().transform((v) => v ?? []),
   skills: strList, languages: strList, certifications: strList,
+  template: z.enum(["classic", "modern", "executive"]).catch("classic"),
+  accent: z.enum(["blue", "teal", "green", "navy", "burgundy", "charcoal"]).catch("blue"),
 });
 export type ResumeContent = z.infer<typeof contentSchema>;
 export type ResumeJob = ResumeContent["experience"][number];
@@ -42,7 +44,7 @@ export const MAX_JOBS = 10;
 export const MAX_LINKS = 3;
 
 export function emptyContent(): ResumeContent {
-  return { name: "", headline: "", email: "", phone: "", location: "", links: [], summary: "", experience: [], education: [], skills: [], languages: [], certifications: [] };
+  return { name: "", headline: "", email: "", phone: "", location: "", links: [], summary: "", experience: [], education: [], skills: [], languages: [], certifications: [], template: "classic", accent: "blue" };
 }
 export const emptyJob = (): ResumeJob => ({ title: "", company: "", location: "", start: "", end: "", current: false, bullets: [] });
 export const emptySchool = (): ResumeSchool => ({ school: "", degree: "", field: "", start: "", end: "", notes: "" });

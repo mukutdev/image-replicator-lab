@@ -1,3 +1,6 @@
+## 2026-11-07 — Resume template/accent kept on save
+- Resume content now keeps template (classic/modern/executive) and accent color; unknown values fall back to classic/blue.
+
 ## 2026-11-07 — Fix stretched checkbox icon
 - Candidate/admin 44px tap-target rule no longer stretches checkbox and radio buttons (broken "Use as my resume" box on Resume builder).
 
