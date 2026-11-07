@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { TableSkeleton } from "@/components/motion/Skeletons";
 import { fmtDate } from "@/config/plans";
 import { confirmPayment, formatCents } from "@/lib/payments";
-import { creditExplainer, creditsQuery, creditWhat, signedCents, startCreditCheckout } from "@/lib/credits";
+import { creditExplainer, creditsQuery, creditWhat, customCreditError, interviewEstimate, signedCents, startCreditCheckout, startCustomCreditCheckout } from "@/lib/credits";
 import { cn } from "@/lib/utils";
 
 export function InterviewCreditCard({ userId, search }: { userId: string; search: { credits?: string; session_id?: string } }) {
@@ -15,6 +15,8 @@ export function InterviewCreditCard({ userId, search }: { userId: string; search
   const qc = useQueryClient();
   const navigate = useNavigate();
   const [pending, setPending] = useState<string | null>(null);
+  const [customOpen, setCustomOpen] = useState(false);
+  const [customDollars, setCustomDollars] = useState("");
   const handled = useRef(false);
 
   useEffect(() => {
@@ -33,6 +35,12 @@ export function InterviewCreditCard({ userId, search }: { userId: string; search
   const buy = async (key: string) => {
     setPending(key);
     try { window.location.href = await startCreditCheckout(key, window.location.origin); }
+    catch (e) { toast.error(e instanceof Error ? e.message : "Payment couldn't be started. Please try again."); setPending(null); }
+  };
+
+  const buyCustom = async (cents: number) => {
+    setPending("custom");
+    try { window.location.href = await startCustomCreditCheckout(cents, window.location.origin); }
     catch (e) { toast.error(e instanceof Error ? e.message : "Payment couldn't be started. Please try again."); setPending(null); }
   };
 
