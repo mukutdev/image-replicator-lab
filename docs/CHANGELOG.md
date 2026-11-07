@@ -1,3 +1,8 @@
+## 2026-11-07 — Notification read / unread (UX-17)
+- Shared per-row read/unread icon buttons in the bell and full list; touch and keyboard controls.
+- Optimistic rows and badge with failure rollback; mark-all and cross-tab refresh.
+- Bell tooltip hidden while open; 336 tests and simulated 375/1280 checks pass; no SQL changes.
+
 ## 2026-11-07 — Credit spending view + low-credit alert (UX-16d)
 - Interview credit card gains Overview / Spending / History tabs with 30-day spend, paid interviews and total added stats.
 - Spending tab lists per-job voice/video counts and amounts; History shows balance-after, 20 rows + Show more, and a CSV download.

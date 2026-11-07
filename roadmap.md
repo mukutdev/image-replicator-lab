@@ -1,6 +1,6 @@
 # Notification read / unread (UX-17)
-- [ ] Shared row controls, optimistic lists/count with rollback, mark-all and cross-tab refresh.
-- [ ] Tests and 375px touch / 1280px browser checks; tracking.
+- [x] Shared row controls, optimistic lists/count with rollback, mark-all and cross-tab refresh.
+- [x] 336 tests and 375px touch / 1280px simulated browser checks; tracking.
 - [ ] Real-account RPC readback: external unmanaged Supabase session unavailable.
 
 # Credit spending + low-credit alert (UX-16d)
