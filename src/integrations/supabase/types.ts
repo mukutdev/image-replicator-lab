@@ -213,6 +213,33 @@ export type Database = {
         }
         Relationships: []
       }
+      candidate_resumes: {
+        Row: {
+          content: Json
+          created_at: string
+          pdf_at: string | null
+          pdf_path: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          content?: Json
+          created_at?: string
+          pdf_at?: string | null
+          pdf_path?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          content?: Json
+          created_at?: string
+          pdf_at?: string | null
+          pdf_path?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       companies: {
         Row: {
           about: string | null
@@ -1714,10 +1741,21 @@ export type Database = {
       }
       my_prescreen: { Args: { _application_id: string }; Returns: Json }
       my_prescreen_debrief: { Args: { _application_id: string }; Returns: Json }
+      my_resume_builder: { Args: never; Returns: Json }
       my_unread_messages: { Args: never; Returns: number }
       prescreen_finalized: { Args: { _session_id: string }; Returns: undefined }
       public_job_counts: { Args: never; Returns: Json }
       public_job_prescreen: { Args: { _job_id: string }; Returns: Json }
+      resume_builder_mark_pdf: {
+        Args: {
+          _p: Json
+          _path: string
+          _text: string
+          _use_as_profile: boolean
+          _user_id: string
+        }
+        Returns: undefined
+      }
       retention_due_recordings: {
         Args: { _limit?: number }
         Returns: {
@@ -1750,6 +1788,7 @@ export type Database = {
         }
         Returns: string
       }
+      save_resume_builder: { Args: { _content: Json }; Returns: Json }
       seeker_dashboard: { Args: never; Returns: Json }
       seeker_job_matches: {
         Args: { _limit?: number }

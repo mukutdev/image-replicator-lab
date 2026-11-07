@@ -1,6 +1,521 @@
-import { createFileRoute, redirect } from "@tanstack/react-router";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { createFileRoute } from "@tanstack/react-router";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Download, FileText, Loader2, PenLine, Plus, Sparkles, Trash2, X } from "lucide-react";
+import { toast } from "sonner";
+import { PageHeader } from "@/components/jobsanytime";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
+import { Textarea } from "@/components/ui/textarea";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Skeleton } from "@/components/ui/skeleton";
 import { pageHead } from "@/lib/seo";
+import { getMyCandidateProfile } from "@/lib/db/profiles";
+import {
+  BULLET_MAX, MAX_JOBS, MAX_LINKS, SUMMARY_MAX, charState, draftResume, emptyJob, emptySchool, exportResumePdf, formatRange, formatResumeDate,
+  improveResume, moveItem, resumeBuilderQuery, saveResume, startMode, type DraftAnswers, type ImproveTarget, type ResumeBuilder, type ResumeContent,
+} from "@/lib/resume-builder";
+
 export const Route = createFileRoute("/candidate/resume")({
-  head: () => pageHead("Profile & resume", "Manage your resume in your job seeker profile."),
-  beforeLoad: () => { throw redirect({ to: "/candidate/profile", hash: "resume", replace: true }); },
+  head: () => pageHead("Resume builder", "Write a clear resume with AI help, edit it and download it as a PDF."),
+  component: ResumeBuilderPage,
 });
+
+const PRIVACY_NOTE = "Leave out personal details like age, family or religion. Employers don't need them.";
+
+function ResumeBuilderPage() {
+  const { session } = Route.useRouteContext();
+  const userId = session?.userId;
+  const q = useQuery(resumeBuilderQuery(userId));
+  const hasResume = useQuery({ queryKey: ["resume-builder-has-resume", userId], enabled: !!userId, queryFn: async () => !!(await getMyCandidateProfile())?.resume_path });
+  return (
+    <div className="space-y-6">
+      <PageHeader title="Resume builder" description="Answer a few questions or start from blank. Edit, improve and download your resume as a PDF." />
+      {q.isError ? (
+        <div className="rounded-xl border border-border bg-card p-6 text-center">
+          <p className="font-medium text-ink">We couldn't load your resume.</p>
+          <p className="mt-1 text-sm text-muted-foreground">{q.error.message}</p>
+          <Button className="mt-4 min-h-11" onClick={() => q.refetch()} disabled={q.isFetching}>{q.isFetching ? <Loader2 className="size-4 animate-spin" /> : null}Retry</Button>
+        </div>
+      ) : !q.data || hasResume.isPending ? (
+        <div className="grid gap-6 lg:grid-cols-2"><div className="space-y-3"><Skeleton className="h-10 w-1/2" /><Skeleton className="h-32" /><Skeleton className="h-48" /></div><Skeleton className="h-[480px]" /></div>
+      ) : (
+        <Builder key={userId} initial={q.data} hasResume={!!hasResume.data || q.data.is_profile_resume} userId={userId!} />
+      )}
+    </div>
+  );
+}
+
+function Builder({ initial, hasResume, userId }: { initial: ResumeBuilder; hasResume: boolean; userId: string }) {
+  const first = startMode(initial);
+  const [mode, setMode] = useState<"choose" | "guided" | "editor">(first === "choose" ? "choose" : "editor");
+  const [content, setContent] = useState<ResumeContent>(initial.content);
+  const [unsaved, setUnsaved] = useState(!initial.saved);
+  const [saving, setSaving] = useState(false);
+  const [savedAt, setSavedAt] = useState<string | null>(initial.updated_at);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const [meta, setMeta] = useState({ pdf_at: initial.pdf_at, is_profile_resume: initial.is_profile_resume });
+  const qc = useQueryClient();
+
+  const latest = useRef(content);
+  const pending = useRef(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const inflight = useRef<Promise<boolean> | null>(null);
+
+  const flush = useCallback(async (): Promise<boolean> => {
+    if (timer.current) { clearTimeout(timer.current); timer.current = null; }
+    if (inflight.current) await inflight.current;
+    if (!pending.current) return true;
+    pending.current = false;
+    const sent = latest.current;
+    setSaving(true);
+    const p = saveResume(sent).then((r) => {
+      setSavedAt(r.updated_at); setUnsaved(false); setSaveError(null);
+      if (latest.current === sent) { latest.current = r.content; setContent(r.content); }
+      qc.setQueryData(resumeBuilderQuery(userId).queryKey, (old: ResumeBuilder | undefined) => old ? { ...old, saved: true, content: r.content, updated_at: r.updated_at } : old);
+      return true;
+    }).catch((e: Error) => { pending.current = true; setSaveError(e.message); return false; }).finally(() => { setSaving(false); inflight.current = null; });
+    inflight.current = p;
+    return p;
+  }, [qc, userId]);
+
+  const update = useCallback((next: ResumeContent, opts?: { save?: boolean }) => {
+    latest.current = next;
+    setContent(next);
+    if (opts?.save === false) { setUnsaved(true); return; }
+    pending.current = true;
+    setUnsaved(true);
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = setTimeout(() => { void flush(); }, 1500);
+  }, [flush]);
+
+  useEffect(() => {
+    const onLeave = (e: BeforeUnloadEvent) => { if (pending.current) { void flush(); e.preventDefault(); } };
+    window.addEventListener("beforeunload", onLeave);
+    return () => { window.removeEventListener("beforeunload", onLeave); if (pending.current) void flush(); };
+  }, [flush]);
+
+  if (mode === "choose") {
+    return (
+      <div className="grid gap-4 sm:grid-cols-2">
+        <button type="button" onClick={() => setMode("guided")} className="rounded-xl border border-border bg-card p-6 text-left transition-colors hover:border-primary focus-visible:outline-2 focus-visible:outline-primary">
+          <Sparkles className="size-6 text-primary" />
+          <p className="mt-3 text-lg font-semibold text-ink">Answer a few questions</p>
+          <p className="mt-1 text-sm text-muted-foreground">Tell us about your work in your own words. AI writes your resume.</p>
+        </button>
+        <button type="button" onClick={() => setMode("editor")} className="rounded-xl border border-border bg-card p-6 text-left transition-colors hover:border-primary focus-visible:outline-2 focus-visible:outline-primary">
+          <PenLine className="size-6 text-primary" />
+          <p className="mt-3 text-lg font-semibold text-ink">Start from blank</p>
+          <p className="mt-1 text-sm text-muted-foreground">Fill in each section yourself. You can still use Improve later.</p>
+        </button>
+        <p className="text-xs text-muted-foreground sm:col-span-2">{PRIVACY_NOTE}</p>
+      </div>
+    );
+  }
+  if (mode === "guided") {
+    return <Guided onCancel={() => setMode("choose")} onDone={(c) => { update(c, { save: false }); pending.current = true; setMode("editor"); }} />;
+  }
+  return (
+    <Editor
+      content={content} update={update} flush={flush} unsaved={unsaved} saving={saving} savedAt={savedAt} saveError={saveError}
+      fromUpload={first === "upload" && !initial.saved} hasResume={hasResume} meta={meta}
+      onExported={(m) => { setMeta(m); void qc.invalidateQueries({ queryKey: resumeBuilderQuery(userId).queryKey }); void qc.invalidateQueries({ queryKey: ["resume-builder-has-resume", userId] }); }}
+    />
+  );
+}
+
+/* ---------------- Guided questions ---------------- */
+
+type GJob = DraftAnswers["jobs"][number];
+const blankGJob = (): GJob => ({ title: "", company: "", location: "", start: "", end: "", current: false, notes: "" });
+
+function Guided({ onCancel, onDone }: { onCancel: () => void; onDone: (c: ResumeContent) => void }) {
+  const [step, setStep] = useState(0);
+  const [a, setA] = useState<DraftAnswers>({ target_title: "", location: "", about: "", jobs: [blankGJob()], education: [{ school: "", degree: "", field: "", end: "" }], skills: "", languages: "", certifications: "" });
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const set = (p: Partial<DraftAnswers>) => setA((x) => ({ ...x, ...p }));
+  const setJob = (i: number, p: Partial<GJob>) => set({ jobs: a.jobs.map((j, k) => (k === i ? { ...j, ...p } : j)) });
+  const steps = ["Job you want", "Your jobs", "School", "Skills", "Write"];
+
+  const write = async () => {
+    if (busy) return;
+    setBusy(true); setErr(null);
+    try {
+      const answers: DraftAnswers = {
+        ...a,
+        jobs: a.jobs.filter((j) => j.title.trim() || j.company.trim() || j.notes.trim()).map((j) => ({ ...j, end: j.current ? "" : j.end })),
+        education: a.education.filter((e) => e.school.trim() || e.degree.trim()),
+      };
+      onDone(await draftResume(answers));
+    } catch (e) { setErr((e as Error).message); toast.error((e as Error).message); } finally { setBusy(false); }
+  };
+
+  if (busy) {
+    return (
+      <div className="flex flex-col items-center rounded-xl border border-border bg-card p-10 text-center" role="status" aria-live="polite">
+        <Loader2 className="size-8 animate-spin text-primary" />
+        <p className="mt-4 text-lg font-semibold text-ink">Writing your resume… about 10 seconds</p>
+        <p className="mt-1 text-sm text-muted-foreground">You can edit everything once it's ready.</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mx-auto max-w-2xl rounded-xl border border-border bg-card p-5 sm:p-6">
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex gap-1.5" aria-label={`Step ${step + 1} of ${steps.length}`}>
+          {steps.map((s, i) => <span key={s} className={`size-2.5 rounded-full ${i <= step ? "bg-primary" : "bg-muted"}`} />)}
+        </div>
+        <span className="text-xs text-muted-foreground">Step {step + 1} of {steps.length}</span>
+      </div>
+
+      <div className="mt-5 space-y-4">
+        {step === 0 ? (
+          <>
+            <h2 className="text-xl font-semibold text-ink">What job do you want?</h2>
+            <Field label="Job title"><Input value={a.target_title} onChange={(e) => set({ target_title: e.target.value })} placeholder="e.g. Office manager" maxLength={120} /></Field>
+            <Field label="City"><Input value={a.location} onChange={(e) => set({ location: e.target.value })} placeholder="e.g. Lakewood, NJ" maxLength={80} /></Field>
+            <Field label="Anything else about you? (optional)"><Textarea value={a.about} onChange={(e) => set({ about: e.target.value })} rows={3} maxLength={1000} placeholder="What you're good at, what you're looking for" /></Field>
+          </>
+        ) : null}
+        {step === 1 ? (
+          <>
+            <h2 className="text-xl font-semibold text-ink">Your jobs, newest first</h2>
+            {a.jobs.map((j, i) => (
+              <div key={i} className="space-y-3 rounded-lg border border-border p-4">
+                <div className="flex items-center justify-between"><p className="text-sm font-semibold text-ink">Job {i + 1}</p>
+                  {a.jobs.length > 1 ? <Button variant="ghost" size="sm" className="min-h-11" onClick={() => set({ jobs: a.jobs.filter((_, k) => k !== i) })}><Trash2 className="size-4" />Remove</Button> : null}</div>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <Field label="Job title"><Input value={j.title} onChange={(e) => setJob(i, { title: e.target.value })} maxLength={120} /></Field>
+                  <Field label="Company"><Input value={j.company} onChange={(e) => setJob(i, { company: e.target.value })} maxLength={120} /></Field>
+                  <Field label="City"><Input value={j.location} onChange={(e) => setJob(i, { location: e.target.value })} maxLength={80} /></Field>
+                  <Field label="Started"><Input type="month" value={j.start} onChange={(e) => setJob(i, { start: e.target.value })} /></Field>
+                  {!j.current ? <Field label="Ended"><Input type="month" value={j.end} onChange={(e) => setJob(i, { end: e.target.value })} /></Field> : null}
+                  <label className="flex min-h-11 items-center gap-2 text-sm"><Switch checked={j.current} onCheckedChange={(v) => setJob(i, { current: v })} />I work here now</label>
+                </div>
+                <Field label="What did you do there? Just write it in your own words"><Textarea rows={3} value={j.notes} onChange={(e) => setJob(i, { notes: e.target.value })} maxLength={2000} /></Field>
+              </div>
+            ))}
+            {a.jobs.length < MAX_JOBS ? <Button variant="outline" className="min-h-11" onClick={() => set({ jobs: [...a.jobs, blankGJob()] })}><Plus className="size-4" />Add another job</Button> : <p className="text-xs text-muted-foreground">You can add up to {MAX_JOBS} jobs.</p>}
+          </>
+        ) : null}
+        {step === 2 ? (
+          <>
+            <h2 className="text-xl font-semibold text-ink">School or training <span className="text-base font-normal text-muted-foreground">(optional)</span></h2>
+            {a.education.map((ed, i) => (
+              <div key={i} className="grid gap-3 rounded-lg border border-border p-4 sm:grid-cols-2">
+                <Field label="School or program"><Input value={ed.school} onChange={(e) => set({ education: a.education.map((x, k) => (k === i ? { ...x, school: e.target.value } : x)) })} maxLength={120} /></Field>
+                <Field label="Degree or certificate"><Input value={ed.degree} onChange={(e) => set({ education: a.education.map((x, k) => (k === i ? { ...x, degree: e.target.value } : x)) })} maxLength={120} /></Field>
+                <Field label="Field of study"><Input value={ed.field} onChange={(e) => set({ education: a.education.map((x, k) => (k === i ? { ...x, field: e.target.value } : x)) })} maxLength={120} /></Field>
+                <Field label="Finished (year)"><Input inputMode="numeric" value={ed.end} onChange={(e) => set({ education: a.education.map((x, k) => (k === i ? { ...x, end: e.target.value.replace(/\D/g, "").slice(0, 4) } : x)) })} placeholder="2020" /></Field>
+              </div>
+            ))}
+            {a.education.length < 5 ? <Button variant="outline" className="min-h-11" onClick={() => set({ education: [...a.education, { school: "", degree: "", field: "", end: "" }] })}><Plus className="size-4" />Add another</Button> : null}
+          </>
+        ) : null}
+        {step === 3 ? (
+          <>
+            <h2 className="text-xl font-semibold text-ink">Skills, languages and certificates</h2>
+            <Field label="Skills"><Textarea rows={2} value={a.skills} onChange={(e) => set({ skills: e.target.value })} placeholder="e.g. QuickBooks, customer service, scheduling" maxLength={1000} /></Field>
+            <Field label="Languages"><Input value={a.languages} onChange={(e) => set({ languages: e.target.value })} placeholder="e.g. English, Yiddish" maxLength={300} /></Field>
+            <Field label="Certificates"><Input value={a.certifications} onChange={(e) => set({ certifications: e.target.value })} placeholder="e.g. CPR, Food handler" maxLength={500} /></Field>
+          </>
+        ) : null}
+        {step === 4 ? (
+          <>
+            <h2 className="text-xl font-semibold text-ink">Ready to write your resume</h2>
+            <p className="text-sm text-muted-foreground">We'll turn your answers into a clear resume. You can change anything afterwards. Nothing is saved until you edit or save it.</p>
+            {err ? <p className="text-sm text-destructive" role="alert">{err}</p> : null}
+            <Button className="min-h-11" onClick={write} disabled={busy}><Sparkles className="size-4" />Write my resume</Button>
+          </>
+        ) : null}
+        <p className="text-xs text-muted-foreground">{PRIVACY_NOTE}</p>
+      </div>
+
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-4">
+        <Button variant="ghost" className="min-h-11" onClick={() => (step === 0 ? onCancel() : setStep(step - 1))}><ArrowLeft className="size-4" />Back</Button>
+        <div className="flex gap-2">
+          {step === 1 || step === 2 ? <Button variant="ghost" className="min-h-11" onClick={() => { if (step === 1) set({ jobs: [blankGJob()] }); else set({ education: [] }); setStep(step + 1); }}>Skip</Button> : null}
+          {step < 4 ? <Button className="min-h-11" onClick={() => setStep(step + 1)}>Next<ArrowRight className="size-4" /></Button> : null}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ---------------- Editor ---------------- */
+
+interface Review { target: ImproveTarget; index?: number | undefined; before: ResumeContent; after: ResumeContent; tips: string[] }
+
+function sectionText(c: ResumeContent, target: ImproveTarget, index?: number): string {
+  if (target === "summary") return c.summary;
+  if (target === "headline") return c.headline;
+  if (target === "skills") return c.skills.join(" • ");
+  if (target === "experience") { const j = c.experience[index ?? 0]; return j ? [`${j.title} · ${j.company}`, ...j.bullets.map((b) => `• ${b}`)].join("\n") : ""; }
+  return [c.headline, c.summary, ...c.experience.flatMap((j) => [`${j.title} · ${j.company}`, ...j.bullets.map((b) => `• ${b}`)]), c.skills.join(" • ")].filter(Boolean).join("\n");
+}
+
+function Editor({ content, update, flush, unsaved, saving, savedAt, saveError, fromUpload, hasResume, meta, onExported }: {
+  content: ResumeContent; update: (c: ResumeContent, o?: { save?: boolean }) => void; flush: () => Promise<boolean>;
+  unsaved: boolean; saving: boolean; savedAt: string | null; saveError: string | null; fromUpload: boolean; hasResume: boolean;
+  meta: { pdf_at: string | null; is_profile_resume: boolean }; onExported: (m: { pdf_at: string | null; is_profile_resume: boolean }) => void;
+}) {
+  const [view, setView] = useState<"edit" | "preview">("edit");
+  const [improving, setImproving] = useState<string | null>(null);
+  const [review, setReview] = useState<Review | null>(null);
+  const [tips, setTips] = useState<string[]>([]);
+  const [useAsProfile, setUseAsProfile] = useState(!hasResume);
+  const [exporting, setExporting] = useState(false);
+  const [dropped, setDropped] = useState(false);
+  const c = content;
+  const set = (p: Partial<ResumeContent>) => update({ ...c, ...p });
+  const setJob = (i: number, p: Partial<ResumeContent["experience"][number]>) => set({ experience: c.experience.map((j, k) => (k === i ? { ...j, ...p } : j)) });
+  const setSchool = (i: number, p: Partial<ResumeContent["education"][number]>) => set({ education: c.education.map((j, k) => (k === i ? { ...j, ...p } : j)) });
+
+  const improve = async (target: ImproveTarget, index?: number) => {
+    if (improving) return;
+    const key = `${target}:${index ?? ""}`;
+    setImproving(key);
+    try {
+      const before = c;
+      const r = await improveResume(target, before, index);
+      update(r.content);
+      setReview({ target, index, before, after: r.content, tips: r.tips });
+      setTips(r.tips);
+    } catch (e) { toast.error((e as Error).message); } finally { setImproving(null); }
+  };
+
+  const download = async () => {
+    if (exporting) return;
+    if (!c.name.trim()) { toast.error("Add your name before downloading."); return; }
+    setExporting(true);
+    try {
+      const ok = await flush();
+      if (!ok) { toast.error("Your latest changes couldn't be saved. Please try again."); return; }
+      const r = await exportResumePdf(useAsProfile);
+      if (r.url) window.open(r.url, "_blank", "noopener");
+      toast.success("Your resume is ready", r.is_profile_resume ? { description: "Employers you apply to will see this resume." } : undefined);
+      setDropped(!!r.dropped_characters);
+      onExported({ pdf_at: new Date().toISOString(), is_profile_resume: !!r.is_profile_resume });
+    } catch (e) { toast.error((e as Error).message); } finally { setExporting(false); }
+  };
+
+  const ImproveBtn = ({ target, index, label = "Improve" }: { target: ImproveTarget; index?: number | undefined; label?: string }) => {
+    const key = `${target}:${index ?? ""}`;
+    return (
+      <Button type="button" variant="ghost" size="sm" className="min-h-11 text-primary" disabled={!!improving} onClick={() => improve(target, index)}>
+        {improving === key ? <Loader2 className="size-4 animate-spin" /> : <Sparkles className="size-4" />}{label}
+      </Button>
+    );
+  };
+
+  const status = saving ? "Saving…" : saveError ? saveError : savedAt && !unsaved ? `Saved ${new Date(savedAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}` : null;
+
+  return (
+    <div className="space-y-4">
+      {fromUpload ? <p className="rounded-lg border border-primary/30 bg-primary/5 p-3 text-sm text-ink">Your uploaded resume is filled in, review it.</p> : null}
+
+      <div className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-card p-4">
+        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2 text-sm">
+          {unsaved && !saving ? <span className="rounded-full bg-warning/15 px-2 py-0.5 text-xs font-medium text-ink">Unsaved</span> : null}
+          {meta.is_profile_resume ? <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">Current resume</span> : null}
+          {status ? <span className={saveError && !saving ? "text-destructive" : "text-muted-foreground"} aria-live="polite">{status}</span> : null}
+          {unsaved && !saving ? <Button variant="link" className="h-auto min-h-11 px-1" onClick={() => { void flush(); }}>Save now</Button> : null}
+          {meta.pdf_at ? <span className="text-muted-foreground">Last downloaded {new Date(meta.pdf_at).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}</span> : null}
+        </div>
+        <ImproveBtn target="all" label="Improve whole resume" />
+        <label className="flex min-h-11 items-center gap-2 text-sm"><Checkbox checked={useAsProfile} onCheckedChange={(v) => setUseAsProfile(v === true)} />Use as my resume when I apply</label>
+        <Button className="min-h-11" onClick={download} disabled={exporting}>{exporting ? <Loader2 className="size-4 animate-spin" /> : <Download className="size-4" />}Download PDF</Button>
+      </div>
+
+      {dropped ? <p className="rounded-lg border border-border bg-muted p-3 text-sm text-ink">Some letters (like Hebrew) can't be printed in the PDF and were left out. Please write those parts in English.</p> : null}
+
+      {review ? (
+        <div className="rounded-xl border border-primary/40 bg-card p-4" role="region" aria-label="Review changes">
+          <p className="font-semibold text-ink">Review the changes</p>
+          <div className="mt-3 grid gap-3 md:grid-cols-2">
+            <div><p className="text-xs font-semibold uppercase text-muted-foreground">Before</p><p className="mt-1 whitespace-pre-wrap rounded-lg bg-muted p-3 text-sm text-ink">{sectionText(review.before, review.target, review.index) || "—"}</p></div>
+            <div><p className="text-xs font-semibold uppercase text-primary">After</p><p className="mt-1 whitespace-pre-wrap rounded-lg bg-primary/5 p-3 text-sm text-ink">{sectionText(review.after, review.target, review.index) || "—"}</p></div>
+          </div>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <Button className="min-h-11" onClick={() => setReview(null)}>Keep changes</Button>
+            <Button variant="outline" className="min-h-11" onClick={() => { update(review.before); setReview(null); }}>Undo</Button>
+          </div>
+        </div>
+      ) : null}
+
+      {tips.length ? (
+        <div className="rounded-xl border border-border bg-muted/50 p-4">
+          <div className="flex items-start justify-between gap-2"><p className="font-semibold text-ink">Ideas to make it stronger</p><Button variant="ghost" size="icon" className="size-11" aria-label="Hide ideas" onClick={() => setTips([])}><X className="size-4" /></Button></div>
+          <ul className="mt-1 list-disc space-y-1 pl-5 text-sm text-ink">{tips.map((t, i) => <li key={i}>{t}</li>)}</ul>
+        </div>
+      ) : null}
+
+      <div className="flex rounded-lg border border-border p-1 lg:hidden" role="tablist">
+        {(["edit", "preview"] as const).map((v) => <button key={v} role="tab" aria-selected={view === v} onClick={() => setView(v)} className={`min-h-11 flex-1 rounded-md text-sm font-medium ${view === v ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}>{v === "edit" ? "Edit" : "Preview"}</button>)}
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        <div className={`space-y-4 ${view === "preview" ? "hidden lg:block" : ""}`}>
+          <Section title="Contact" action={<ImproveBtn target="headline" />}>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Field label="Full name *" error={!c.name.trim() ? "Name is required" : undefined}><Input value={c.name} onChange={(e) => set({ name: e.target.value })} maxLength={80} aria-required /></Field>
+              <Field label="Headline"><Input value={c.headline} onChange={(e) => set({ headline: e.target.value })} maxLength={160} placeholder="e.g. Experienced bookkeeper" /></Field>
+              <Field label="Email"><Input type="email" value={c.email} onChange={(e) => set({ email: e.target.value })} maxLength={120} /></Field>
+              <Field label="Phone"><Input type="tel" inputMode="tel" value={c.phone} onChange={(e) => set({ phone: e.target.value })} maxLength={30} /></Field>
+              <Field label="City"><Input value={c.location} onChange={(e) => set({ location: e.target.value })} maxLength={80} /></Field>
+            </div>
+            <div className="mt-3 space-y-2">
+              <Label>Links (up to {MAX_LINKS})</Label>
+              {c.links.map((l, i) => (
+                <div key={i} className="flex gap-2"><Input value={l} onChange={(e) => set({ links: c.links.map((x, k) => (k === i ? e.target.value : x)) })} placeholder="linkedin.com/in/…" maxLength={200} />
+                  <Button variant="ghost" size="icon" className="size-11 shrink-0" aria-label="Remove link" onClick={() => set({ links: c.links.filter((_, k) => k !== i) })}><Trash2 className="size-4" /></Button></div>
+              ))}
+              {c.links.length < MAX_LINKS ? <Button variant="outline" size="sm" className="min-h-11" onClick={() => set({ links: [...c.links, ""] })}><Plus className="size-4" />Add link</Button> : null}
+            </div>
+            <p className="mt-3 text-xs text-muted-foreground">{PRIVACY_NOTE}</p>
+          </Section>
+
+          <Section title="Summary" action={<ImproveBtn target="summary" />}>
+            <Textarea rows={5} value={c.summary} onChange={(e) => set({ summary: e.target.value })} maxLength={SUMMARY_MAX + 200} placeholder="Two or three sentences about your experience and what you're good at." />
+            <Counter len={c.summary.length} max={SUMMARY_MAX} />
+          </Section>
+
+          <Section title="Experience" action={c.experience.length < MAX_JOBS ? <Button variant="ghost" size="sm" className="min-h-11" onClick={() => set({ experience: [...c.experience, emptyJob()] })}><Plus className="size-4" />Add job</Button> : null}>
+            {c.experience.length === 0 ? <p className="text-sm text-muted-foreground">No jobs yet. Add your most recent job first.</p> : null}
+            <div className="space-y-4">
+              {c.experience.map((j, i) => (
+                <div key={i} className="space-y-3 rounded-lg border border-border p-3">
+                  <div className="flex flex-wrap items-center justify-between gap-1">
+                    <p className="text-sm font-semibold text-ink">{j.title || `Job ${i + 1}`}</p>
+                    <div className="flex flex-wrap items-center">
+                      <ImproveBtn target="experience" index={i} />
+                      <Button variant="ghost" size="icon" className="size-11" aria-label="Move up" disabled={i === 0} onClick={() => set({ experience: moveItem(c.experience, i, i - 1) })}><ArrowUp className="size-4" /></Button>
+                      <Button variant="ghost" size="icon" className="size-11" aria-label="Move down" disabled={i === c.experience.length - 1} onClick={() => set({ experience: moveItem(c.experience, i, i + 1) })}><ArrowDown className="size-4" /></Button>
+                      <Button variant="ghost" size="icon" className="size-11" aria-label="Remove job" onClick={() => set({ experience: c.experience.filter((_, k) => k !== i) })}><Trash2 className="size-4" /></Button>
+                    </div>
+                  </div>
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <Field label="Job title"><Input value={j.title} onChange={(e) => setJob(i, { title: e.target.value })} maxLength={120} /></Field>
+                    <Field label="Company"><Input value={j.company} onChange={(e) => setJob(i, { company: e.target.value })} maxLength={120} /></Field>
+                    <Field label="City"><Input value={j.location} onChange={(e) => setJob(i, { location: e.target.value })} maxLength={80} /></Field>
+                    <Field label="Started"><Input type="month" value={j.start} onChange={(e) => setJob(i, { start: e.target.value })} /></Field>
+                    {!j.current ? <Field label="Ended"><Input type="month" value={j.end} onChange={(e) => setJob(i, { end: e.target.value })} /></Field> : null}
+                    <label className="flex min-h-11 items-center gap-2 text-sm"><Switch checked={j.current} onCheckedChange={(v) => setJob(i, { current: v, end: v ? "" : j.end })} />I work here now</label>
+                  </div>
+                  <div className="space-y-2">
+                    <Label>What you did</Label>
+                    {j.bullets.map((b, k) => (
+                      <div key={k}>
+                        <div className="flex gap-2">
+                          <Textarea rows={2} value={b} onChange={(e) => setJob(i, { bullets: j.bullets.map((x, n) => (n === k ? e.target.value : x)) })} maxLength={BULLET_MAX + 50} />
+                          <Button variant="ghost" size="icon" className="size-11 shrink-0" aria-label="Remove line" onClick={() => setJob(i, { bullets: j.bullets.filter((_, n) => n !== k) })}><Trash2 className="size-4" /></Button>
+                        </div>
+                        <Counter len={b.length} max={BULLET_MAX} />
+                      </div>
+                    ))}
+                    <Button variant="outline" size="sm" className="min-h-11" onClick={() => setJob(i, { bullets: [...j.bullets, ""] })}><Plus className="size-4" />Add line</Button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </Section>
+
+          <Section title="Education" action={<Button variant="ghost" size="sm" className="min-h-11" onClick={() => set({ education: [...c.education, emptySchool()] })}><Plus className="size-4" />Add school</Button>}>
+            {c.education.length === 0 ? <p className="text-sm text-muted-foreground">Optional. Add a school, course or training.</p> : null}
+            <div className="space-y-3">
+              {c.education.map((ed, i) => (
+                <div key={i} className="grid gap-3 rounded-lg border border-border p-3 sm:grid-cols-2">
+                  <Field label="School or program"><Input value={ed.school} onChange={(e) => setSchool(i, { school: e.target.value })} maxLength={120} /></Field>
+                  <Field label="Degree or certificate"><Input value={ed.degree} onChange={(e) => setSchool(i, { degree: e.target.value })} maxLength={120} /></Field>
+                  <Field label="Field"><Input value={ed.field} onChange={(e) => setSchool(i, { field: e.target.value })} maxLength={120} /></Field>
+                  <Field label="Finished (year)"><Input inputMode="numeric" value={ed.end} onChange={(e) => setSchool(i, { end: e.target.value.replace(/[^\d-]/g, "").slice(0, 7) })} placeholder="2020" /></Field>
+                  <div className="sm:col-span-2"><Button variant="ghost" size="sm" className="min-h-11" onClick={() => set({ education: c.education.filter((_, k) => k !== i) })}><Trash2 className="size-4" />Remove</Button></div>
+                </div>
+              ))}
+            </div>
+          </Section>
+
+          <Section title="Skills" action={<ImproveBtn target="skills" />}><Chips values={c.skills} onChange={(v) => set({ skills: v })} placeholder="Type a skill and press Enter" /></Section>
+          <Section title="Languages"><Chips values={c.languages} onChange={(v) => set({ languages: v })} placeholder="e.g. Yiddish" /></Section>
+          <Section title="Certifications"><Chips values={c.certifications} onChange={(v) => set({ certifications: v })} placeholder="e.g. CPR" /></Section>
+        </div>
+
+        <div className={`${view === "edit" ? "hidden lg:block" : ""}`}>
+          <div className="lg:sticky lg:top-20"><ResumePreview c={c} /></div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Section({ title, action, children }: { title: string; action?: ReactNode; children: ReactNode }) {
+  return (
+    <section className="rounded-xl border border-border bg-card p-4">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><h2 className="font-semibold text-ink">{title}</h2>{action}</div>
+      {children}
+    </section>
+  );
+}
+
+function Field({ label, error, children }: { label: string; error?: string | undefined; children: ReactNode }) {
+  return <div className="space-y-1.5"><Label className="text-sm">{label}</Label>{children}{error ? <p className="text-xs text-destructive">{error}</p> : null}</div>;
+}
+
+function Counter({ len, max }: { len: number; max: number }) {
+  const s = charState(len, max);
+  return <p className={`mt-1 text-right text-xs ${s === "over" ? "text-destructive" : s === "near" ? "text-warning" : "text-muted-foreground"}`}>{len.toLocaleString()} / {max.toLocaleString()}</p>;
+}
+
+function Chips({ values, onChange, placeholder }: { values: string[]; onChange: (v: string[]) => void; placeholder: string }) {
+  const [draft, setDraft] = useState("");
+  const add = () => {
+    const parts = draft.split(",").map((s) => s.trim()).filter(Boolean).filter((s) => !values.some((v) => v.toLowerCase() === s.toLowerCase()));
+    if (parts.length) onChange([...values, ...parts]);
+    setDraft("");
+  };
+  return (
+    <div>
+      {values.length ? <div className="mb-2 flex flex-wrap gap-2">{values.map((v, i) => (
+        <span key={`${v}-${i}`} className="inline-flex items-center gap-1 rounded-full bg-primary/10 py-1 pl-3 pr-1 text-sm text-ink">{v}
+          <button type="button" aria-label={`Remove ${v}`} className="flex size-7 items-center justify-center rounded-full hover:bg-primary/20" onClick={() => onChange(values.filter((_, k) => k !== i))}><X className="size-3.5" /></button></span>
+      ))}</div> : null}
+      <div className="flex gap-2">
+        <Input value={draft} onChange={(e) => setDraft(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === ",") { e.preventDefault(); add(); } }} onBlur={add} placeholder={placeholder} maxLength={80} />
+        <Button type="button" variant="outline" className="min-h-11 shrink-0" onClick={add} disabled={!draft.trim()}>Add</Button>
+      </div>
+    </div>
+  );
+}
+
+function ResumePreview({ c }: { c: ResumeContent }) {
+  const contact = [c.email, c.phone, c.location, ...c.links].filter((s) => s.trim());
+  const Title = ({ children }: { children: ReactNode }) => <h3 className="mb-2 mt-5 border-b border-primary/40 pb-1 text-[11px] font-semibold uppercase tracking-wider text-primary">{children}</h3>;
+  const empty = !c.name && !c.summary && !c.experience.length;
+  return (
+    <article aria-label="Resume preview" className="min-h-[480px] rounded-xl border border-border bg-card p-6 text-sm text-ink shadow-sm sm:p-8">
+      {empty ? <div className="flex h-full flex-col items-center justify-center py-20 text-center text-muted-foreground"><FileText className="size-8" /><p className="mt-2">Your resume preview appears here as you type.</p></div> : null}
+      {c.name ? <h2 className="text-2xl font-bold leading-tight">{c.name}</h2> : null}
+      {c.headline ? <p className="mt-1 font-medium text-primary">{c.headline}</p> : null}
+      {contact.length ? <p className="mt-1 break-words text-xs text-muted-foreground">{contact.join("  |  ")}</p> : null}
+      {c.summary ? <><Title>Summary</Title><p className="whitespace-pre-wrap leading-relaxed">{c.summary}</p></> : null}
+      {c.experience.length ? <><Title>Experience</Title><div className="space-y-3">{c.experience.map((j, i) => (
+        <div key={i}>
+          <div className="flex flex-wrap justify-between gap-x-3"><p className="font-bold">{j.title}</p><p className="text-xs text-muted-foreground">{formatRange(j.start, j.end, j.current)}</p></div>
+          {j.company || j.location ? <p className="text-xs text-muted-foreground">{[j.company, j.location].filter(Boolean).join(" · ")}</p> : null}
+          {j.bullets.some((b) => b.trim()) ? <ul className="mt-1 list-disc space-y-0.5 pl-5">{j.bullets.filter((b) => b.trim()).map((b, k) => <li key={k}>{b}</li>)}</ul> : null}
+        </div>
+      ))}</div></> : null}
+      {c.education.length ? <><Title>Education</Title><div className="space-y-2">{c.education.map((e, i) => (
+        <div key={i}><div className="flex flex-wrap justify-between gap-x-3"><p className="font-bold">{e.school}</p><p className="text-xs text-muted-foreground">{formatRange(e.start, e.end, false) || formatResumeDate(e.end)}</p></div>
+          {e.degree || e.field ? <p className="text-xs text-muted-foreground">{[e.degree, e.field].filter(Boolean).join(" · ")}</p> : null}</div>
+      ))}</div></> : null}
+      {c.skills.length ? <><Title>Skills</Title><p>{c.skills.join(" • ")}</p></> : null}
+      {c.languages.length ? <><Title>Languages</Title><p>{c.languages.join(" • ")}</p></> : null}
+      {c.certifications.length ? <><Title>Certifications</Title><p>{c.certifications.join(" • ")}</p></> : null}
+    </article>
+  );
+}
