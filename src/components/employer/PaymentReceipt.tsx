@@ -1,12 +1,20 @@
-import { Check, Circle, Printer, LockKeyhole } from "lucide-react";
+import { Check, Circle, Printer, LockKeyhole, Wallet } from "lucide-react";
 import { motion, useReducedMotion } from "framer-motion";
 import { Link } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { formatCents, receiptPlan, type PaymentReceipt as Receipt } from "@/lib/payments";
+import { creditsQuery } from "@/lib/credits";
 import { JobStatusTracker } from "@/components/employer/JobStatusTracker";
 
-export function PaymentReceipt({ receipt }: { receipt: Receipt }) {
+export function PaymentReceipt({ receipt, userId }: { receipt: Receipt; userId: string }) {
   const reduced = useReducedMotion();
+  const isCredit = receipt.product === "credits";
+  const credits = useQuery({ ...creditsQuery(userId), enabled: isCredit });
+  const rows: [string, string][] = isCredit
+    ? [["Item", "Interview credit"]]
+    : [["Job", receipt.job_title ?? "—"], ["Plan", receiptPlan(receipt.product)]];
+  rows.push(["Date", new Date(receipt.date).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })], ["Reference", receipt.reference], ["Total paid", `${formatCents(receipt.amount_cents)} ${receipt.currency.toUpperCase()}`]);
   return <article id="payment-receipt" className="mx-auto w-full max-w-xl rounded-lg border border-border bg-surface p-5 shadow-card-hover sm:p-8">
     <header className="text-center">
       <div className="mx-auto mb-4 flex size-14 items-center justify-center rounded-full bg-match-strong text-match-strong-foreground">
@@ -16,21 +24,40 @@ export function PaymentReceipt({ receipt }: { receipt: Receipt }) {
       </div>
       <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">JobsAnytime · Receipt</p>
       <h1 className="text-2xl font-bold text-ink">Payment successful</h1>
-      <p className="mt-2 text-sm text-muted-foreground">Thank you! Your job post is paid.</p>
+      <p className="mt-2 text-sm text-muted-foreground">{isCredit ? "Thank you! Your interview credit was added." : "Thank you! Your job post is paid."}</p>
     </header>
     <dl className="my-6 divide-y divide-border border-y border-border text-sm">
-      {[["Job", receipt.job_title], ["Plan", receiptPlan(receipt.product)], ["Date", new Date(receipt.date).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })], ["Reference", receipt.reference], ["Total paid", `${formatCents(receipt.amount_cents)} ${receipt.currency.toUpperCase()}`]].map(([label, value]) =>
+      {rows.map(([label, value]) =>
         <div key={label} className="grid grid-cols-[90px_1fr] gap-4 py-3"><dt className="text-muted-foreground">{label}</dt><dd className={`min-w-0 break-words text-right text-ink ${label === "Total paid" ? "text-lg font-bold nums" : "font-medium"}`}>{value}</dd></div>)}
     </dl>
-    <section className="space-y-3">
-      <h2 className="text-sm font-semibold">What happens next</h2>
-      <JobStatusTracker job={{ status: receipt.job?.status ?? "pending_approval", post_type: receipt.product, paid_at: receipt.date, expires_at: receipt.job?.expires_at ?? null, slug: receipt.job?.slug }} />
-    </section>
+    {isCredit ? (
+      <section className="flex items-start gap-3 rounded-lg border border-border bg-background p-4">
+        <Wallet className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />
+        <div className="text-sm">
+          <p className="text-ink">Your credit is ready to use. It covers voice and video interviews after each paid post's 30 included interviews.</p>
+          {credits.data ? <p className="nums mt-1 font-semibold text-ink">Balance: {formatCents(credits.data.balance_cents)}</p> : null}
+        </div>
+      </section>
+    ) : (
+      <section className="space-y-3">
+        <h2 className="text-sm font-semibold">What happens next</h2>
+        <JobStatusTracker job={{ status: receipt.job?.status ?? "pending_approval", post_type: receipt.product, paid_at: receipt.date, expires_at: receipt.job?.expires_at ?? null, slug: receipt.job?.slug }} />
+      </section>
+    )}
     <p className="mt-6 flex items-start gap-2 text-xs text-muted-foreground"><LockKeyhole className="size-4 shrink-0" /><span className="break-words">Secure payment processed by Stripe.{receipt.email ? ` A receipt was sent to ${receipt.email}.` : ""}</span></p>
     {receipt.test_mode ? <p className="mt-3 text-xs text-muted-foreground">Test payment: no real money was charged.</p> : null}
     <div className="receipt-actions mt-6 grid gap-2 sm:grid-cols-2">
-      <Button asChild><Link to="/employer/jobs" search={receipt.job_id ? { highlight: receipt.job_id } : {}}>View my jobs</Link></Button>
-      <Button variant="outline" asChild><Link to="/employer/jobs/new">Post another job</Link></Button>
+      {isCredit ? (
+        <>
+          <Button asChild><Link to="/employer/billing">Back to billing</Link></Button>
+          <Button variant="outline" asChild><Link to="/employer/jobs">Set up interviews</Link></Button>
+        </>
+      ) : (
+        <>
+          <Button asChild><Link to="/employer/jobs" search={receipt.job_id ? { highlight: receipt.job_id } : {}}>View my jobs</Link></Button>
+          <Button variant="outline" asChild><Link to="/employer/jobs/new">Post another job</Link></Button>
+        </>
+      )}
       <Button variant="ghost" className="sm:col-span-2" onClick={() => window.print()}><Printer className="size-4" />Print receipt</Button>
     </div>
   </article>;

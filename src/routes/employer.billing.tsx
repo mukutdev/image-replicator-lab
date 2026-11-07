@@ -12,7 +12,7 @@ import { InterviewCreditCard } from "@/components/employer/InterviewCreditCard";
 import { formatCents, listPayments, PAYMENT_STATUS_CLASS, paymentProductLabel, paymentStatusLabel, type PaymentRow } from "@/lib/payments";
 
 export const Route = createFileRoute("/employer/billing")({
-  head: () => pageHead("Billing", "Your payments for job posts."),
+  head: () => pageHead("Billing", "Your payments and interview credit."),
   validateSearch: (s: Record<string, unknown>): { credits?: string; session_id?: string } => ({
     ...(typeof s["credits"] === "string" ? { credits: s["credits"] } : {}),
     ...(typeof s["session_id"] === "string" ? { session_id: s["session_id"] } : {}),
@@ -34,12 +34,12 @@ function Billing() {
   const q = useQuery({ queryKey: ["employer", "billing", session.userId], queryFn: listPayments });
   const rows = q.data ?? [];
 
-  const jobTitle = (p: PaymentRow) => (p.product === "credits" ? null : p.job as unknown as { title: string } | null)?.title ?? "—";
+  const jobTitle = (p: PaymentRow) => p.product === "credits" ? "Added to interview credit" : (p.job as unknown as { title: string } | null)?.title ?? "—";
   const receiptButton = (p: PaymentRow) => p.status === "paid" && p.stripe_session_id ? <Button asChild variant="outline" size="sm"><Link to="/employer/receipt/$invoiceId" params={{ invoiceId: p.stripe_session_id }}><ReceiptText className="size-4" />Receipt</Link></Button> : null;
 
   return (
     <div className="mx-auto max-w-4xl space-y-6">
-      <PageHeader title="Billing" description="Your payments for job posts." />
+      <PageHeader title="Billing" description="Your payments and interview credit." />
       <InterviewCreditCard userId={session.userId} search={search} />
       {q.isLoading ? <TableSkeleton rows={3} /> : q.isError ? (
         <div role="alert" className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">
@@ -59,7 +59,7 @@ function Billing() {
               <thead className="border-b border-border bg-background text-xs uppercase tracking-wide text-muted-foreground">
                 <tr>
                   <th className="px-5 py-3 font-semibold">Date</th>
-                  <th className="px-3 py-3 font-semibold">Job</th>
+                  <th className="px-3 py-3 font-semibold">Details</th>
                   <th className="px-3 py-3 font-semibold">Product</th>
                   <th className="nums px-3 py-3 text-right font-semibold">Amount</th>
                   <th className="px-3 py-3 font-semibold">Status</th>

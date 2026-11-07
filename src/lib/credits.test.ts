@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { creditBlocked, creditExplainer, creditWhat, customCreditError, customCreditHint, interviewEstimate, limitCents, signedCents } from "./credits";
+import { creditBlocked, creditExplainer, creditUsedFor, creditWhat, customCreditError, customCreditHint, interviewEstimate, limitCents, signedCents } from "./credits";
 
 describe("interview credit", () => {
   it("builds the explainer from server numbers", () => {
@@ -36,5 +36,12 @@ describe("interview credit", () => {
     expect(interviewEstimate(2500, { price_voice_cents: 50, price_video_cents: 100 })).toBe("≈ 50 voice or 25 video interviews");
     expect(interviewEstimate(1999, { price_voice_cents: 50, price_video_cents: 100 })).toBe("≈ 39 voice or 19 video interviews");
     expect(interviewEstimate(40, { price_voice_cents: 50, price_video_cents: 100 })).toBeNull();
+  });
+  it("labels the Used for cell without bare dashes", () => {
+    expect(creditUsedFor({ kind: "usage", job_id: "j1", job_title: "Bookkeeper", stripe_session_id: null })).toEqual({ label: "Bookkeeper", jobId: "j1", sessionId: null });
+    expect(creditUsedFor({ kind: "topup", job_id: null, job_title: null, stripe_session_id: "cs_1" })).toEqual({ label: "Card payment", jobId: null, sessionId: "cs_1" });
+    expect(creditUsedFor({ kind: "topup", job_id: null, job_title: null, stripe_session_id: null })).toEqual({ label: "Card payment", jobId: null, sessionId: null });
+    expect(creditUsedFor({ kind: "adjustment", job_id: null, job_title: null, stripe_session_id: null })).toEqual({ label: "By JobsAnytime support", jobId: null, sessionId: null });
+    expect(creditUsedFor({ kind: "other", job_id: null, job_title: null, stripe_session_id: null })).toEqual({ label: "Account credit", jobId: null, sessionId: null });
   });
 });

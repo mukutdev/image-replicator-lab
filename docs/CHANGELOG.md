@@ -1,3 +1,9 @@
+## 2026-11-07 — Credit receipt + Billing wording (UX-16c)
+- Receipts accept product "credits" with no job; credit receipt shows Interview credit rows, balance and billing/jobs buttons.
+- Receipt route has a friendly error state with Back to billing instead of the global crash page.
+- Billing subtitle "Your payments and interview credit."; payments "Job" column renamed "Details"; credit rows read "Added to interview credit".
+- Credit history "Job" renamed "Used for": usage links the job, topups show "Card payment" + Receipt link, adjustments "By JobsAnytime support"; stacked cards on mobile.
+
 ## 2026-11-07 — Custom credit amount on Billing (UX-16b)
 - "Other amount" option on the Interview credit card with whole-dollar input and server min/max hint.
 - Live "≈ N voice or M video interviews" estimate; red hint and disabled button when out of range.
