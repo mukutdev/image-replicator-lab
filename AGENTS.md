@@ -48,3 +48,4 @@
 - Admin operations use the existing typed client with exact RPC error text and user-keyed private queries; shared action locking and list states prevent duplicate writes and misleading saves.
 
 - Admin presentation transforms live in pure admin-display helpers; mask only rendered messages and keep reveal state page-local so records and caches remain unchanged.
+- Notification read state uses shared user-scoped optimistic mutations with cache snapshots and cross-tab invalidation, keeping bell and paginated lists consistent without persisting private data.

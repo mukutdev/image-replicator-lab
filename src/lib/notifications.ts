@@ -39,6 +39,11 @@ export async function markNotificationsRead(ids: string[] | null): Promise<void>
   if (error) throw new Error(friendlyError(error));
 }
 
+export async function markNotificationsUnread(ids: string[]): Promise<void> {
+  const { error } = await rpc("mark_notifications_unread", { _ids: ids });
+  if (error) throw new Error(friendlyError(error));
+}
+
 export const notifKeys = {
   all: (userId: string) => ["notifications", userId] as const,
   count: (userId: string) => ["notifications", userId, "count"] as const,
@@ -48,15 +53,14 @@ export const notifKeys = {
 export const unreadCountQuery = (userId: string) => ({ queryKey: notifKeys.count(userId), queryFn: unreadNotificationCount, staleTime: 30_000 });
 export const recentNotificationsQuery = (userId: string) => ({ queryKey: notifKeys.recent(userId), queryFn: () => listNotifications(10), staleTime: 30_000 });
 
-/** Optimistically mark items read in every cached list and drop the badge. */
-export function applyReadLocally(qc: QueryClient, userId: string, ids: string[] | null) {
-  let dropped = 0;
+/** Update all loaded pages once per ID, even when the recent list overlaps them. */
+export function applyReadLocally(qc: QueryClient, userId: string, ids: string[] | null, read = true) {
+  const changed = new Set<string>();
   const mark = (n: AppNotification) => {
-    if (n.read || (ids && !ids.includes(n.id))) return n;
-    return { ...n, read: true };
+    if (n.read === read || (ids && !ids.includes(n.id))) return n;
+    changed.add(n.id);
+    return { ...n, read };
   };
-  const recent = qc.getQueryData<AppNotification[]>(notifKeys.recent(userId));
-  if (ids) dropped = ids.filter((id) => recent?.some((n) => n.id === id && !n.read)).length || ids.length;
   qc.setQueriesData<unknown>({ queryKey: notifKeys.all(userId) }, (old: unknown) => {
     if (Array.isArray(old)) return (old as AppNotification[]).map(mark);
     if (old && typeof old === "object" && "pages" in old) {
@@ -65,5 +69,13 @@ export function applyReadLocally(qc: QueryClient, userId: string, ids: string[] 
     }
     return old;
   });
-  qc.setQueryData<number>(notifKeys.count(userId), (c) => (ids === null ? 0 : Math.max(0, (c ?? 0) - dropped)));
+  qc.setQueryData<number>(notifKeys.count(userId), (c) => (ids === null && read ? 0 : c === undefined ? undefined : Math.max(0, c + (read ? -changed.size : changed.size))));
+}
+
+export function snapshotNotifications(qc: QueryClient, userId: string) {
+  return qc.getQueriesData({ queryKey: notifKeys.all(userId) });
+}
+
+export function restoreNotifications(qc: QueryClient, snapshot: ReturnType<typeof snapshotNotifications>) {
+  for (const [key, data] of snapshot) qc.setQueryData(key, data);
 }
