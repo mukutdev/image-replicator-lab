@@ -15,7 +15,7 @@ import { pageHead } from "@/lib/seo";
 import { getMyCandidateProfile } from "@/lib/db/profiles";
 import {
   BULLET_MAX, MAX_JOBS, MAX_LINKS, SUMMARY_MAX, charState, draftResume, emptyJob, emptySchool, exportResumePdf, formatRange, formatResumeDate,
-  improveResume, moveItem, resumeBuilderQuery, saveResume, startMode, type DraftAnswers, type ImproveTarget, type ResumeBuilder, type ResumeContent,
+  improveResume, isMonthValue, moveItem, resumeBuilderQuery, saveResume, startMode, type DraftAnswers, type ImproveTarget, type ResumeBuilder, type ResumeContent,
 } from "@/lib/resume-builder";
 
 export const Route = createFileRoute("/candidate/resume")({
@@ -115,7 +115,7 @@ function Builder({ initial, hasResume, userId }: { initial: ResumeBuilder; hasRe
     );
   }
   if (mode === "guided") {
-    return <Guided onCancel={() => setMode("choose")} onDone={(c) => { update(c, { save: false }); pending.current = true; setMode("editor"); }} />;
+    return <Guided onCancel={() => setMode("choose")} onDone={(c) => { update(c); void flush(); setMode("editor"); }} />;
   }
   return (
     <Editor
@@ -192,8 +192,8 @@ function Guided({ onCancel, onDone }: { onCancel: () => void; onDone: (c: Resume
                   <Field label="Job title"><Input value={j.title} onChange={(e) => setJob(i, { title: e.target.value })} maxLength={120} /></Field>
                   <Field label="Company"><Input value={j.company} onChange={(e) => setJob(i, { company: e.target.value })} maxLength={120} /></Field>
                   <Field label="City"><Input value={j.location} onChange={(e) => setJob(i, { location: e.target.value })} maxLength={80} /></Field>
-                  <Field label="Started"><Input type="month" value={j.start} onChange={(e) => setJob(i, { start: e.target.value })} /></Field>
-                  {!j.current ? <Field label="Ended"><Input type="month" value={j.end} onChange={(e) => setJob(i, { end: e.target.value })} /></Field> : null}
+                  <Field label="Started"><DateInput value={j.start} onChange={(v) => setJob(i, { start: v })} /></Field>
+                  {!j.current ? <Field label="Ended"><DateInput value={j.end} onChange={(v) => setJob(i, { end: v })} /></Field> : null}
                   <label className="flex min-h-11 items-center gap-2 text-sm"><Switch checked={j.current} onCheckedChange={(v) => setJob(i, { current: v })} />I work here now</label>
                 </div>
                 <Field label="What did you do there? Just write it in your own words"><Textarea rows={3} value={j.notes} onChange={(e) => setJob(i, { notes: e.target.value })} maxLength={2000} /></Field>
@@ -227,7 +227,7 @@ function Guided({ onCancel, onDone }: { onCancel: () => void; onDone: (c: Resume
         {step === 4 ? (
           <>
             <h2 className="text-xl font-semibold text-ink">Ready to write your resume</h2>
-            <p className="text-sm text-muted-foreground">We'll turn your answers into a clear resume. You can change anything afterwards. Nothing is saved until you edit or save it.</p>
+            <p className="text-sm text-muted-foreground">We'll turn your answers into a clear resume. You can change anything afterwards. We'll save it to your account so you don't lose it.</p>
             {err ? <p className="text-sm text-destructive" role="alert">{err}</p> : null}
             <Button className="min-h-11" onClick={write} disabled={busy}><Sparkles className="size-4" />Write my resume</Button>
           </>
@@ -296,8 +296,8 @@ function Editor({ content, update, flush, unsaved, saving, savedAt, saveError, f
       const ok = await flush();
       if (!ok) { toast.error("Your latest changes couldn't be saved. Please try again."); return; }
       const r = await exportResumePdf(useAsProfile);
-      if (r.url) window.open(r.url, "_blank", "noopener");
-      toast.success("Your resume is ready", r.is_profile_resume ? { description: "Employers you apply to will see this resume." } : undefined);
+      if (!r.url) { toast.info("Your PDF is ready. Click Download again if it didn't start."); } else { window.location.assign(r.url); }
+      if (r.url) toast.success("Your resume is ready", r.is_profile_resume ? { description: "Employers you apply to will see this resume." } : undefined);
       setDropped(!!r.dropped_characters);
       onExported({ pdf_at: new Date().toISOString(), is_profile_resume: !!r.is_profile_resume });
     } catch (e) { toast.error((e as Error).message); } finally { setExporting(false); }
@@ -402,8 +402,8 @@ function Editor({ content, update, flush, unsaved, saving, savedAt, saveError, f
                     <Field label="Job title"><Input value={j.title} onChange={(e) => setJob(i, { title: e.target.value })} maxLength={120} /></Field>
                     <Field label="Company"><Input value={j.company} onChange={(e) => setJob(i, { company: e.target.value })} maxLength={120} /></Field>
                     <Field label="City"><Input value={j.location} onChange={(e) => setJob(i, { location: e.target.value })} maxLength={80} /></Field>
-                    <Field label="Started"><Input type="month" value={j.start} onChange={(e) => setJob(i, { start: e.target.value })} /></Field>
-                    {!j.current ? <Field label="Ended"><Input type="month" value={j.end} onChange={(e) => setJob(i, { end: e.target.value })} /></Field> : null}
+                    <Field label="Started"><DateInput value={j.start} onChange={(v) => setJob(i, { start: v })} /></Field>
+                    {!j.current ? <Field label="Ended"><DateInput value={j.end} onChange={(v) => setJob(i, { end: v })} /></Field> : null}
                     <label className="flex min-h-11 items-center gap-2 text-sm"><Switch checked={j.current} onCheckedChange={(v) => setJob(i, { current: v, end: v ? "" : j.end })} />I work here now</label>
                   </div>
                   <div className="space-y-2">
@@ -509,13 +509,28 @@ function ResumePreview({ c }: { c: ResumeContent }) {
           {j.bullets.some((b) => b.trim()) ? <ul className="mt-1 list-disc space-y-0.5 pl-5">{j.bullets.filter((b) => b.trim()).map((b, k) => <li key={k}>{b}</li>)}</ul> : null}
         </div>
       ))}</div></> : null}
-      {c.education.length ? <><Title>Education</Title><div className="space-y-2">{c.education.map((e, i) => (
-        <div key={i}><div className="flex flex-wrap justify-between gap-x-3"><p className="font-bold">{e.school}</p><p className="text-xs text-muted-foreground">{formatRange(e.start, e.end, false) || formatResumeDate(e.end)}</p></div>
-          {e.degree || e.field ? <p className="text-xs text-muted-foreground">{[e.degree, e.field].filter(Boolean).join(" · ")}</p> : null}</div>
-      ))}</div></> : null}
+      {c.education.length ? <><Title>Education</Title><div className="space-y-2">{c.education.map((e, i) => {
+        const deg = [e.degree, e.field].filter((x) => x.trim()).join(", ");
+        return (
+          <div key={i}><div className="flex flex-wrap justify-between gap-x-3"><p className="font-bold">{deg || e.school}</p><p className="text-xs text-muted-foreground">{formatRange(e.start, e.end, false) || formatResumeDate(e.end)}</p></div>
+            {deg && e.school ? <p className="text-xs text-muted-foreground">{e.school}</p> : null}</div>
+        );
+      })}</div></> : null}
       {c.skills.length ? <><Title>Skills</Title><p>{c.skills.join(" • ")}</p></> : null}
       {c.languages.length ? <><Title>Languages</Title><p>{c.languages.join(" • ")}</p></> : null}
       {c.certifications.length ? <><Title>Certifications</Title><p>{c.certifications.join(" • ")}</p></> : null}
     </article>
+  );
+}
+
+/** Month picker for "YYYY-MM"/empty; free text for anything else so existing dates are never changed. */
+function DateInput({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  const [text, setText] = useState(() => !!value && !isMonthValue(value));
+  if (!text) return <Input type="month" value={value} onChange={(e) => onChange(e.target.value)} />;
+  return (
+    <div>
+      <Input value={value} onChange={(e) => onChange(e.target.value)} maxLength={40} />
+      <Button type="button" variant="link" className="h-auto min-h-11 px-0 text-xs" onClick={() => { setText(false); onChange(""); }}>Pick a month instead</Button>
+    </div>
   );
 }
