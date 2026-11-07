@@ -54,8 +54,9 @@ function InterviewLink({ s }: { s: { id: string; status: string } | undefined })
 
 /** Plain-text tips after a "Not selected" with an interview; hidden when the server has none. */
 function InterviewTips({ applicationId, show }: { applicationId: string; show: boolean }) {
+  const { session } = Route.useRouteContext();
   const q = useQuery({
-    queryKey: ["candidate", "interview-debrief", applicationId],
+    queryKey: ["candidate", "interview-debrief", session.userId, applicationId],
     queryFn: () => getMyPrescreenDebrief(applicationId),
     enabled: show,
   });

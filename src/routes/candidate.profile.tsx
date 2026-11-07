@@ -76,7 +76,7 @@ function ProfilePage() {
   const q = useQuery({ queryKey: [...profileKey, session.userId], queryFn: async () => { const [p, c] = await Promise.all([getMyProfile(), getMyCandidateProfile()]); return { p, c }; } });
   if (q.isLoading) return <div className="mx-auto max-w-3xl space-y-4">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-40 w-full rounded-xl" />)}</div>;
   if (q.isError) return <p role="alert" className="mx-auto max-w-3xl rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">{friendlyError(q.error)}</p>;
-  if (!q.data) return null;
+  if (!q.data) return <div className="space-y-3"><p className="text-muted-foreground">Your profile could not be loaded.</p><Button onClick={() => void q.refetch()}>Try again</Button></div>;
   return <ProfileForm data={q.data} />;
 }
 
@@ -258,7 +258,7 @@ function ProfileForm({ data }: { data: { p: Awaited<ReturnType<typeof getMyProfi
           <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-muted text-ink">{visible ? <Eye className="size-4" /> : <EyeOff className="size-4" />}</span>
           <div className="flex-1">
             <Label htmlFor="visible" className="text-sm font-semibold text-ink">Let employers find me</Label><HelpTip text="Employers can find your first name and last initial, headline, city, skills and work history. Your full name and resume are shared when you apply." />
-            <p className="text-sm text-muted-foreground">{visible ? "Employers can find you and invite you to apply. They see your first name and last initial, headline, city, skills and work history. Your full name, contact details and resume are shared only when you apply." : "Only employers you apply to can see your profile."}</p>
+            <p className="text-sm text-muted-foreground">{visible ? "Employers can find your profile and invite you to apply." : "Only employers you apply to can see your profile."}</p>
           </div>
           <Switch id="visible" checked={visible} onCheckedChange={setVisible} />
         </div>
