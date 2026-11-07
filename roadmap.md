@@ -1,3 +1,8 @@
+# Credit receipt + Billing wording (UX-16c)
+- [x] Credit receipts parse and render (no job rows, balance box, billing/jobs buttons); friendly receipt error state.
+- [x] Billing subtitle, Details column, "Added to interview credit"; Used for history labels and mobile cards; tests and tracking.
+- [ ] Signed-in credit/job receipt readback: external unmanaged Supabase session unavailable.
+
 # Custom credit amount (UX-16b)
 - [x] "Other amount" with whole-dollar input, server min/max hint, live interview estimate, amount_cents checkout.
 - [x] Desktop row / mobile 2×2 grid layout; 322 tests and tracking.
