@@ -1,18 +1,20 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useIsMutating, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
-  AlertTriangle, Archive, Bell, CheckCircle2, Clock, CreditCard, Mail, MessageSquare, Mic, User, type LucideIcon, Wallet } from "lucide-react";
+  AlertTriangle, Archive, Bell, CheckCheck, CheckCircle2, Clock, CreditCard, Mail, MessageSquare, Mic, User, type LucideIcon, Wallet } from "lucide-react";
+import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import { TimeAgo } from "@/components/ui/time-ago";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { cn } from "@/lib/utils";
 import {
-  applyReadLocally, badgeLabel, markNotificationsRead, notifKeys, recentNotificationsQuery, unreadCountQuery,
+  applyReadLocally, badgeLabel, markNotificationsRead, markNotificationsUnread, notifKeys, recentNotificationsQuery, unreadCountQuery, snapshotNotifications, restoreNotifications,
   type AppNotification,
 } from "@/lib/notifications";
 
@@ -41,33 +43,71 @@ export function useNotificationsRealtime(userId: string) {
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "notifications", filter: `user_id=eq.${userId}` }, () => {
         void qc.invalidateQueries({ queryKey: notifKeys.all(userId) });
       })
+      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "notifications", filter: `user_id=eq.${userId}` }, () => {
+        void qc.invalidateQueries({ queryKey: notifKeys.all(userId) });
+      })
       .subscribe();
-    return () => { void supabase.removeChannel(channel); };
+    const sync = typeof BroadcastChannel === "undefined" ? null : new BroadcastChannel(`notifications-${userId}`);
+    if (sync) sync.onmessage = () => { void qc.invalidateQueries({ queryKey: notifKeys.all(userId) }); };
+    return () => { sync?.close(); void supabase.removeChannel(channel); };
   }, [userId, qc]);
 }
 
-export function useMarkRead(userId: string) {
+export function useMarkRead(userId: string, read = true) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (ids: string[] | null) => markNotificationsRead(ids),
-    onMutate: (ids) => applyReadLocally(qc, userId, ids),
+    mutationKey: [...notifKeys.all(userId), "update"],
+    mutationFn: (ids: string[] | null) => read ? markNotificationsRead(ids) : markNotificationsUnread(ids ?? []),
+    onMutate: async (ids) => {
+      await qc.cancelQueries({ queryKey: notifKeys.all(userId) });
+      const snapshot = snapshotNotifications(qc, userId);
+      applyReadLocally(qc, userId, ids, read);
+      return snapshot;
+    },
+    onError: (_error, _ids, snapshot) => {
+      if (snapshot) restoreNotifications(qc, snapshot);
+      toast.error("Couldn't update. Please try again.");
+    },
+    onSuccess: () => {
+      if (typeof BroadcastChannel !== "undefined") {
+        const sync = new BroadcastChannel(`notifications-${userId}`);
+        sync.postMessage("updated");
+        sync.close();
+      }
+    },
     onSettled: () => qc.invalidateQueries({ queryKey: notifKeys.all(userId) }),
   });
 }
 
-export function NotificationItem({ n, onOpen }: { n: AppNotification; onOpen: (n: AppNotification) => void }) {
+export function NotificationItem({ n, onOpen, userId }: { n: AppNotification; onOpen: (n: AppNotification) => void; userId: string }) {
   const Icon = kindIcon(n.kind);
+  const markRead = useMarkRead(userId);
+  const markUnread = useMarkRead(userId, false);
+  const updating = useIsMutating({ mutationKey: [...notifKeys.all(userId), "update"] }) > 0;
+  const actionLabel = n.read ? "Mark as unread" : "Mark as read";
+  const ActionIcon = n.read ? Mail : CheckCheck;
   return (
-    <button type="button" onClick={() => onOpen(n)}
-      className={cn("flex w-full items-start gap-3 px-4 py-3 text-left transition-colors hover:bg-muted", !n.read && "bg-primary/10")}>
+    <div className={cn("group relative flex w-full items-start text-left transition-colors hover:bg-muted", !n.read && "bg-primary/10")}>
+    <Button type="button" variant="ghost" disabled={updating} onClick={() => onOpen(n)}
+      className="h-auto min-w-0 flex-1 items-start justify-start gap-3 whitespace-normal rounded-none px-4 py-3 text-left font-normal">
       <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground"><Icon className="size-4" aria-hidden /></span>
       <span className="min-w-0 flex-1">
         <span className="block text-sm font-semibold text-ink">{n.title}</span>
         {n.body ? <span className="mt-0.5 block text-sm text-muted-foreground">{n.body}</span> : null}
         <TimeAgo iso={n.created_at} className="mt-1 block text-xs text-muted-foreground" />
       </span>
-      {!n.read ? <span className="mt-2 size-2.5 shrink-0 rounded-full bg-primary" aria-label="Unread" /> : null}
-    </button>
+    </Button>
+    <span className="relative mr-3 mt-3 flex size-8 shrink-0 items-center justify-center">
+      {!n.read ? <span className="pointer-events-none absolute size-2.5 rounded-full bg-primary group-hover:opacity-0 group-focus-within:opacity-0 [@media(hover:none)]:opacity-0" aria-label="Unread" /> : null}
+      <TooltipProvider delayDuration={300}><Tooltip><TooltipTrigger asChild>
+        <Button type="button" variant="ghost" size="icon" aria-label={actionLabel} disabled={updating}
+          className={cn("size-8 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100", n.read ? "text-muted-foreground" : "text-primary")}
+          onClick={(event) => { event.stopPropagation(); (n.read ? markUnread : markRead).mutate([n.id]); }}>
+          <ActionIcon className="size-4" aria-hidden />
+        </Button>
+      </TooltipTrigger><TooltipContent>{actionLabel}</TooltipContent></Tooltip></TooltipProvider>
+    </span>
+    </div>
   );
 }
 
@@ -87,14 +127,16 @@ export function useOpenNotification(userId: string, after?: () => void) {
 function Panel({ userId, onClose }: { userId: string; onClose: () => void }) {
   const list = useQuery(recentNotificationsQuery(userId));
   const mark = useMarkRead(userId);
+  const count = useQuery(unreadCountQuery(userId));
+  const updating = useIsMutating({ mutationKey: [...notifKeys.all(userId), "update"] }) > 0;
   const open = useOpenNotification(userId, onClose);
   const items = list.data ?? [];
   return (
     <div className="flex h-full max-h-[inherit] flex-col">
       <div className="flex items-center justify-between border-b border-border px-4 py-3">
         <h2 className="font-semibold text-ink">Notifications</h2>
-        <button type="button" className="text-sm font-medium text-primary hover:underline disabled:opacity-50"
-          disabled={!items.some((n) => !n.read)} onClick={() => mark.mutate(null)}>Mark all as read</button>
+        <Button type="button" variant="link" className="h-auto p-0 text-sm"
+          disabled={!count.data || updating} onClick={() => mark.mutate(null)}>Mark all as read</Button>
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto">
         {list.isPending ? (
@@ -104,7 +146,7 @@ function Panel({ userId, onClose }: { userId: string; onClose: () => void }) {
         ) : items.length === 0 ? (
           <p className="p-8 text-center text-sm text-muted-foreground">You're all caught up.</p>
         ) : (
-          <div className="divide-y divide-border">{items.map((n) => <NotificationItem key={n.id} n={n} onOpen={open} />)}</div>
+          <div className="divide-y divide-border">{items.map((n) => <NotificationItem key={n.id} n={n} onOpen={open} userId={userId} />)}</div>
         )}
       </div>
       <div className="border-t border-border p-2 text-center">
@@ -116,6 +158,7 @@ function Panel({ userId, onClose }: { userId: string; onClose: () => void }) {
 
 export function NotificationBell({ userId }: { userId: string }) {
   const [open, setOpen] = useState(false);
+  const [tooltipOpen, setTooltipOpen] = useState(false);
   const isMobile = useIsMobile();
   const count = useQuery(unreadCountQuery(userId));
   useNotificationsRealtime(userId);
@@ -130,7 +173,9 @@ export function NotificationBell({ userId }: { userId: string }) {
   if (isMobile) {
     return (
       <>
-        {trigger}
+        <TooltipProvider delayDuration={300}><Tooltip open={!open && tooltipOpen} onOpenChange={setTooltipOpen}>
+          <TooltipTrigger asChild>{trigger}</TooltipTrigger><TooltipContent>Notifications</TooltipContent>
+        </Tooltip></TooltipProvider>
         <Sheet open={open} onOpenChange={setOpen}>
           <SheetContent side="right" className="w-full p-0 sm:max-w-full">
             <SheetTitle className="sr-only">Notifications</SheetTitle>
@@ -142,7 +187,10 @@ export function NotificationBell({ userId }: { userId: string }) {
   }
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>{trigger}</PopoverTrigger>
+      <TooltipProvider delayDuration={300}><Tooltip open={!open && tooltipOpen} onOpenChange={setTooltipOpen}>
+        <TooltipTrigger asChild><PopoverTrigger asChild>{trigger}</PopoverTrigger></TooltipTrigger>
+        <TooltipContent>Notifications</TooltipContent>
+      </Tooltip></TooltipProvider>
       <PopoverContent align="end" className="w-[360px] max-h-[70vh] overflow-hidden p-0">
         <Panel userId={userId} onClose={() => setOpen(false)} />
       </PopoverContent>

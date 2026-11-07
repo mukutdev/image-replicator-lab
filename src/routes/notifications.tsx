@@ -1,13 +1,13 @@
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useInfiniteQuery } from "@tanstack/react-query";
+import { useInfiniteQuery, useIsMutating, useQuery } from "@tanstack/react-query";
 import { ArrowLeft } from "lucide-react";
 import { BrandLogo } from "@/components/layout/BrandLogo";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { NotificationItem, useMarkRead, useNotificationsRealtime, useOpenNotification } from "@/components/notifications/NotificationBell";
 import { homeFor, requireSignedIn } from "@/lib/auth";
-import { listNotifications, notifKeys } from "@/lib/notifications";
+import { listNotifications, notifKeys, unreadCountQuery } from "@/lib/notifications";
 import { pageHead } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 
@@ -26,6 +26,8 @@ function NotificationsPage() {
   const [tab, setTab] = useState<"all" | "unread">("all");
   useNotificationsRealtime(userId);
   const mark = useMarkRead(userId);
+  const count = useQuery(unreadCountQuery(userId));
+  const updating = useIsMutating({ mutationKey: [...notifKeys.all(userId), "update"] }) > 0;
   const open = useOpenNotification(userId);
   const q = useInfiniteQuery({
     queryKey: [...notifKeys.all(userId), "page"],
@@ -46,8 +48,8 @@ function NotificationsPage() {
       <main className="mx-auto max-w-2xl px-4 py-8">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h1 className="text-2xl font-semibold text-ink">Notifications</h1>
-          <button type="button" className="text-sm font-medium text-primary hover:underline disabled:opacity-50"
-            disabled={!all.some((n) => !n.read)} onClick={() => mark.mutate(null)}>Mark all as read</button>
+          <Button type="button" variant="link" className="h-auto p-0 text-sm"
+            disabled={!count.data || updating} onClick={() => mark.mutate(null)}>Mark all as read</Button>
         </div>
         <div className="mt-4 inline-flex rounded-lg border border-border bg-surface p-1" role="tablist">
           {(["all", "unread"] as const).map((t) => (
@@ -65,7 +67,7 @@ function NotificationsPage() {
           ) : items.length === 0 ? (
             <p className="p-8 text-center text-sm text-muted-foreground">You're all caught up.</p>
           ) : (
-            <div className="divide-y divide-border">{items.map((n) => <NotificationItem key={n.id} n={n} onOpen={open} />)}</div>
+            <div className="divide-y divide-border">{items.map((n) => <NotificationItem key={n.id} n={n} onOpen={open} userId={userId} />)}</div>
           )}
         </div>
         {q.hasNextPage ? (

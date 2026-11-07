@@ -132,7 +132,7 @@ export function DashboardLayout({
           </div>
           <div className="flex items-center gap-3">
             {settingsTo ? <Hint text="Account settings"><Button asChild variant="ghost" size="icon" className="size-11"><Link to={settingsTo} aria-label="Account settings"><Settings className="size-5" aria-hidden /></Link></Button></Hint> : null}
-            {userId ? <Hint text="Notifications"><span className="inline-flex"><NotificationBell userId={userId} /></span></Hint> : null}
+            {userId ? <NotificationBell userId={userId} /> : null}
             <DropdownMenu><DropdownMenuTrigger asChild><Button variant="ghost" className="h-auto min-h-11 min-w-11 p-1" aria-label="User menu"><div className="flex items-center gap-2">
               <Avatar className="size-9">
                 <AvatarFallback className="bg-ink text-xs font-semibold text-ink-foreground">

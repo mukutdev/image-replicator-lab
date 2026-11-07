@@ -1,3 +1,8 @@
+# Notification read / unread (UX-17)
+- [x] Shared row controls, optimistic lists/count with rollback, mark-all and cross-tab refresh.
+- [x] 336 tests and 375px touch / 1280px simulated browser checks; tracking.
+- [ ] Real-account RPC readback: external unmanaged Supabase session unavailable.
+
 # Credit spending + low-credit alert (UX-16d)
 - [x] Overview/Spending/History tabs, stats, per-job spending, balance-after, Show more, CSV download.
 - [x] Low-credit alert setting and amber banner on Billing + dashboard; tests and tracking.
