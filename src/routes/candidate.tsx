@@ -52,7 +52,7 @@ function CandidateShell() {
     ...(n.to === "/candidate/messages" && unread.data ? { badge: unread.data } : {}),
   }));
   return (
-    <DashboardLayout userId={session.userId} title="Job seeker workspace" navItems={items} userName={displayName(session.fullName)}
+    <DashboardLayout className="candidate-workspace" userId={session.userId} title="Job seeker workspace" navItems={items} userName={displayName(session.fullName)}
       userRole="Job seeker" settingsTo="/candidate/settings" onSignOut={signOut} signingOut={signingOut} notice={<>{session.suspended ? <PausedNotice /> : null}<NameNotice name={session.fullName} settingsTo="/candidate/settings" /></>}>
       <Outlet />
     </DashboardLayout>

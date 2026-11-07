@@ -10,6 +10,6 @@ export function profileProgress(items: ChecklistItem[]) {
   return { percent: Math.round(items.filter(i => i.done).length / items.length * 100), open: items.filter(i => !i.done) };
 }
 export const matchReasons = (reasons: string[]) => reasons.filter(Boolean).slice(0, 2);
-export function replyConversation<T extends { job_id?: string | null; application_id?: string | null; can_reply: boolean; closed: boolean; blocked: boolean }>(rows: T[], jobId: string, applicationId: string) {
+export function replyConversation<T extends { job_id?: string | null | undefined; application_id?: string | null | undefined; can_reply: boolean; closed: boolean; blocked: boolean }>(rows: T[], jobId: string, applicationId: string) {
   return rows.find(c => (c.application_id === applicationId || c.job_id === jobId) && c.can_reply && !c.closed && !c.blocked);
 }
