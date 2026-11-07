@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { charState, emptyContent, formatRange, moveItem, startMode } from "./resume-builder";
+import { charState, isMonthValue, emptyContent, formatRange, moveItem, startMode } from "./resume-builder";
 
 describe("resume builder", () => {
   it("shows the two choices for a new empty resume", () => expect(startMode({ saved: false, content: emptyContent(), from_upload: false })).toBe("choose"));
@@ -9,4 +9,5 @@ describe("resume builder", () => {
   it("formats year-only ranges", () => expect(formatRange("2018", "2020-06", false)).toBe("2018 – Jun 2020"));
   it("turns amber near the bullet limit", () => { expect(charState(270, 300)).toBe("near"); expect(charState(100, 300)).toBe("ok"); expect(charState(301, 300)).toBe("over"); });
   it("reorders jobs", () => expect(moveItem(["a", "b", "c"], 2, 1)).toEqual(["a", "c", "b"]));
+  it("keeps year-only dates as text", () => { expect(isMonthValue("2021")).toBe(false); expect(isMonthValue("2019 (expected)")).toBe(false); expect(isMonthValue("2021-03")).toBe(true); expect(isMonthValue("")).toBe(true); });
 });

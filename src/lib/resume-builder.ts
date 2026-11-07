@@ -54,6 +54,9 @@ export function startMode(b: Pick<ResumeBuilder, "saved" | "content" | "from_upl
   return b.from_upload ? "upload" : "choose";
 }
 
+/** True for "" or "YYYY-MM" (what a month picker can show). */
+export const isMonthValue = (v: string) => v === "" || /^\d{4}-\d{2}$/.test(v);
+
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 export function formatResumeDate(d: string): string {
   const m = /^(\d{4})(?:-(\d{2}))?$/.exec(d.trim());
