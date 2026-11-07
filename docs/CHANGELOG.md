@@ -2,6 +2,11 @@
 - Job-post and credit receipts use the short reference from payment confirmation, matching the email.
 - Raw Stripe session IDs are rejected as display references; no SQL changes.
 
+## 2026-11-07 — UX-18 Resume builder
+- New Resume builder page at /candidate/resume (replaces redirect), added to job seeker menu.
+- Guided AI questions or blank start; editor with live preview, Improve buttons, before/after review and tips.
+- 1.5s autosave, PDF download with "Use as my resume" option, Hebrew note, Current resume badge.
+
 ## 2026-11-07 — Notification read / unread (UX-17)
 - Shared per-row read/unread icon buttons in the bell and full list; touch and keyboard controls.
 - Optimistic rows and badge with failure rollback; mark-all and cross-tab refresh.
