@@ -74,7 +74,7 @@ export async function attentionCounts() {
   return { pendingJobs: pending.count ?? 0, newUsersToday: users.count ?? 0, applicationsToday: apps.count ?? 0 };
 }
 
-export type AdminJobFilters = { q?: string; status?: JobStatus | ""; sample?: "" | "sample" | "real"; page?: number };
+export type AdminJobFilters = { q?: string; status?: JobStatus | ""; sample?: "" | "sample" | "real"; page?: number; jobId?: string };
 export async function searchJobsForAdmin(f: AdminJobFilters = {}) {
   const { from, to } = pageRange(f.page ?? 1);
   let q = supabase
@@ -83,6 +83,7 @@ export async function searchJobsForAdmin(f: AdminJobFilters = {}) {
     .order("created_at", { ascending: false })
     .range(from, to);
   if (f.status) q = q.eq("status", f.status);
+  if (f.jobId) q = q.eq("id", uuid.parse(f.jobId));
   if (f.sample === "sample") q = q.eq("is_demo", true);
   if (f.sample === "real") q = q.eq("is_demo", false);
   if (f.q?.trim()) q = q.ilike("title", like(f.q));

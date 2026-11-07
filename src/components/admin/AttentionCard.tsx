@@ -1,0 +1,9 @@
+import { useQuery } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
+import { CheckCircle2 } from "lucide-react";
+import { attentionQuery } from "@/lib/admin-rpc";
+import { ListState, timeAgo, useAdminId } from "./LiveAdmin";
+export function AttentionCard() {
+ const query = useQuery(attentionQuery(useAdminId()));
+ return <section className="rounded-lg border border-border bg-surface p-4"><h2 className="flex items-center gap-2 font-semibold text-ink">Needs attention{query.data && <span className="rounded-full bg-destructive px-2 py-0.5 text-xs text-destructive-foreground">{query.data.total}</span>}</h2><ListState loading={query.isLoading} error={query.error} retry={query.refetch} />{query.data && (query.data.total === 0 ? <p className="mt-4 flex items-center gap-2 text-sm text-match-strong-foreground"><CheckCircle2 className="size-5" />All clear. Nothing needs you right now.</p> : <ul className="mt-3 divide-y divide-border">{query.data.items.filter(i => i.count > 0).map(i => <li key={i.key} className="flex flex-wrap items-center gap-3 py-3"><span className={`size-2 shrink-0 rounded-full ${i.severity === "high" ? "bg-destructive" : i.severity === "medium" ? "bg-warning" : "bg-muted-foreground"}`} /><div className="min-w-0 flex-1"><p className="text-sm font-medium">{i.label} · {i.count}</p>{i.oldest_at && <p className="text-xs text-muted-foreground">oldest {timeAgo(i.oldest_at)}</p>}</div>{i.key === "jobs_pending" || i.key === "jobs_expiring" ? <Link to="/admin/jobs" search={{ status: i.key === "jobs_pending" ? "pending_approval" : "active" }} className="text-sm font-medium text-primary">Review</Link> : i.key === "flagged_messages" ? <Link to="/admin/messages" className="text-sm font-medium text-primary">Review</Link> : <Link to="/admin/health" className="text-sm font-medium text-primary">Review</Link>}</li>)}</ul>)}</section>;
+}

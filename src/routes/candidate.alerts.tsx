@@ -13,7 +13,7 @@ import {
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { pageHead } from "@/lib/seo";
-import { activeCategories, categoryBySlug } from "@/config/categories";
+import { activeCategories, categoryBySlug, useCategories } from "@/config/categories";
 import { markets } from "@/mocks/markets";
 import { useSessionInfo } from "@/lib/auth";
 import { createJobAlert, myJobAlerts, updateMyJobAlert, type AlertFrequency, type JobAlertRow } from "@/lib/db/alerts";
@@ -27,6 +27,7 @@ export const Route = createFileRoute("/candidate/alerts")({
 const alertsQueryKey = ["my-job-alerts"] as const;
 
 function AlertsPage() {
+  useCategories();
   const session = useSessionInfo();
   const queryClient = useQueryClient();
   const alerts = useQuery({ queryKey: [...alertsQueryKey, session.data?.userId], queryFn: myJobAlerts });
@@ -123,6 +124,7 @@ function AlertsPage() {
 }
 
 function CreateAlertCard({ email, onCreated }: { email: string; onCreated: () => void }) {
+  useCategories();
   const [category, setCategory] = useState("");
   const [sub, setSub] = useState("");
   const [market, setMarket] = useState("");

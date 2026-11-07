@@ -14,7 +14,6 @@ import { cn } from "@/lib/utils";
 import { pageHead } from "@/lib/seo";
 import { CategoryPicker, type CategoryValue } from "@/components/jobsanytime";
 import { categoryLabel, OTHER_SLUG, professionalTitle, suggestCategories } from "@/config/categories";
-import { reportOtherDescription } from "@/lib/category-admin";
 import { PostingCheckout, type SubmitOutcome, type CheckoutDraft } from "@/components/employer/PostingCheckout";
 import { useFormDraft } from "@/hooks/use-form-draft";
 import { BufferedInput, BufferedTextarea } from "@/components/jobsanytime/BufferedField";
@@ -144,7 +143,6 @@ function NewJob() {
     if (cat?.category === OTHER_SLUG && !otherDesc.trim()) e.category = "Describe the job type";
     setErrs(e);
     if (Object.keys(e).length) { toast.error(Object.values(e)[0] ?? "Check the job details."); return; }
-    if (cat?.category === OTHER_SLUG) reportOtherDescription(otherDesc);
     setStep(2);
   };
   const submit = async ({ postType, hideSalary }: { postType: PostType; hideSalary: boolean }): Promise<SubmitOutcome | null> => {

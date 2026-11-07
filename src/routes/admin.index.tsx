@@ -19,6 +19,7 @@ import { categoryName } from "@/config/categories";
 import { pageHead } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 import { REJECTION_REASONS } from "@/lib/job-review";
+import { AttentionCard } from "@/components/admin/AttentionCard";
 
 export const Route = createFileRoute("/admin/")({
   head: () => pageHead("Admin overview", "Platform health for JobsAnytime: jobs, applications and members."),
@@ -109,6 +110,7 @@ function Overview() {
 
       {q.isError && <p role="alert" className="rounded-lg border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive">Couldn't load the dashboard. {q.error instanceof Error ? q.error.message : ""}</p>}
 
+      <AttentionCard />
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {!d ? Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-[104px] rounded-xl" />) : (
           <>

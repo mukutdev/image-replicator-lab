@@ -1,43 +1,18 @@
+import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { PageHeader } from "@/components/jobsanytime";
-import { DataList, fmtDateTime } from "@/components/admin/AdminKit";
+import { DataList, fmtDateTime, fmtDate } from "@/components/admin/AdminKit";
+import { ListState, useAdminAction } from "@/components/admin/LiveAdmin";
+import { Button } from "@/components/ui/button";
 import { flaggedMessagesQuery } from "@/lib/messaging";
+import { adminRpc } from "@/lib/admin-rpc";
 import { pageHead } from "@/lib/seo";
-
-export const Route = createFileRoute("/admin/messages")({
-  head: () => pageHead("Admin · Message moderation", "Messages flagged for possibly sensitive content."),
-  component: Page,
-});
-
+export const Route = createFileRoute("/admin/messages")({ head: () => pageHead("Admin · Message moderation", "Review messages flagged for possibly sensitive content."), component: Page });
 function Page() {
-  const { session } = Route.useRouteContext();
-  const list = useQuery(flaggedMessagesQuery(session.userId));
-  return (
-    <div className="space-y-4">
-      <PageHeader title="Flagged messages" description="Messages that may contain sensitive information, newest first." />
-      <DataList
-        rows={list.data ?? []}
-        rowKey={(r) => r.message_id}
-        loading={list.isLoading}
-        error={list.error}
-        empty="No flagged messages."
-        cols={[
-          { label: "When", className: "nums whitespace-nowrap", render: (r) => fmtDateTime(r.created_at) },
-          {
-            label: "Reason",
-            render: (r) => (
-              <span className="inline-flex whitespace-nowrap rounded-full bg-amber-500/15 px-2.5 py-0.5 text-xs font-semibold text-amber-700 dark:text-amber-400">
-                {r.flag_reason || "Sensitive info"}
-              </span>
-            ),
-          },
-          { label: "Company", render: (r) => r.company_name || "—" },
-          { label: "Job seeker", render: (r) => r.candidate_email || "—" },
-          { label: "Sent by", render: (r) => <span className="whitespace-nowrap">{r.sender_side === "employer" ? "Employer" : "Job seeker"}</span> },
-          { label: "Message", render: (r) => <span className="whitespace-pre-line text-xs text-muted-foreground">{r.body}</span> },
-        ]}
-      />
-    </div>
-  );
+ const {session}=Route.useRouteContext(),[status,setStatus]=useState<"open"|"reviewed"|"all">("open"),action=useAdminAction();
+ const list=useQuery(flaggedMessagesQuery(session.userId,status));
+ const all=useQuery(flaggedMessagesQuery(session.userId,"all"));
+ const counts={open:all.data?.filter(r=>!r.reviewed_at).length,reviewed:all.data?.filter(r=>!!r.reviewed_at).length,all:all.data?.length};
+ return <div className="space-y-4"><PageHeader title="Flagged messages" description="Messages that may contain sensitive information, newest first." /><div role="tablist" className="flex gap-2">{(["open","reviewed","all"] as const).map(s=><Button key={s} role="tab" aria-selected={s===status} variant={s===status?"default":"outline"} onClick={()=>setStatus(s)}>{s[0]?.toUpperCase()}{s.slice(1)} {counts[s]===undefined?"…":counts[s]}</Button>)}</div><ListState loading={list.isLoading} error={list.error} retry={list.refetch} />{list.data&&<DataList rows={list.data} rowKey={r=>r.message_id} empty="No flagged messages." cols={[{label:"When",render:r=>fmtDateTime(r.created_at)},{label:"Reason",render:r=><span className="rounded bg-warning/15 px-2 py-1 text-xs text-ink">{r.flag_reason||"Sensitive info"}</span>},{label:"Company",render:r=>r.company_name||"—"},{label:"Job seeker",className:"break-all",render:r=>r.candidate_email||"—"},{label:"Sent by",render:r=>r.sender_side==="employer"?"Employer":"Job seeker"},{label:"Message",render:r=><span className="whitespace-pre-line break-words text-xs text-muted-foreground">{r.body}</span>},{label:"Review",render:r=>r.reviewed_at?`Reviewed ${fmtDate(r.reviewed_at)}`:"Open"}]} actions={r=>!r.reviewed_at?<Button loading={action.pending} disabled={action.pending} onClick={()=>void action.run(()=>adminRpc("admin_dismiss",{_kind:"flagged_message",_ref_id:r.message_id}),"Marked reviewed.").catch(()=>{})}>Mark reviewed</Button>:null} />}</div>;
 }

@@ -16,7 +16,7 @@ import {
 } from "@/components/ui/drawer";
 import { cn } from "@/lib/utils";
 import { markets } from "@/mocks/markets";
-import { activeCategories, categoryBySlug } from "@/config/categories";
+import { activeCategories, categoryBySlug, useCategories } from "@/config/categories";
 
 export interface JobFilters {
   /** Category slug ("" = all) */
@@ -95,6 +95,7 @@ function Group({ title, children, first }: { title: string; children: ReactNode;
 }
 
 function FilterBody({ value, onChange, facets }: Pick<FilterPanelProps, "value" | "onChange" | "facets">) {
+  useCategories();
   const toggle = (key: ListKey, v: string) => {
     const list = value[key];
     onChange({ ...value, [key]: list.includes(v) ? list.filter((x) => x !== v) : [...list, v] });

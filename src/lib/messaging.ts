@@ -45,6 +45,7 @@ const flaggedSchema = z.object({
   candidate_email: z.string().nullable().optional(),
   body: z.string(),
   flag_reason: z.string().nullable().optional(),
+  reviewed_at: z.string().nullable().optional(),
 });
 export type FlaggedMessage = z.infer<typeof flaggedSchema>;
 
@@ -111,8 +112,8 @@ export async function setConversationClosed(conversationId: string, closed: bool
   if (error) raise(error);
 }
 
-export async function getFlaggedMessages(limit = 100): Promise<FlaggedMessage[]> {
-  const { data, error } = await supabase.rpc("admin_flagged_messages", { _limit: limit });
+export async function getFlaggedMessages(limit = 100, status: "open" | "reviewed" | "all" = "open"): Promise<FlaggedMessage[]> {
+  const { data, error } = await supabase.rpc("admin_flagged_messages", { _limit: limit, _status: status });
   if (error) raise(error);
   return z.array(flaggedSchema).parse(data ?? []);
 }
@@ -126,8 +127,8 @@ export const messagesQuery = (conversationId: string) =>
 export const unreadMessagesQuery = (userId: string) =>
   queryOptions({ queryKey: ["unread-messages", userId], queryFn: getUnreadMessages, refetchInterval: 60_000 });
 
-export const flaggedMessagesQuery = (userId: string) =>
-  queryOptions({ queryKey: ["admin", "flagged-messages", userId], queryFn: () => getFlaggedMessages() });
+export const flaggedMessagesQuery = (userId: string, status: "open" | "reviewed" | "all" = "open") =>
+  queryOptions({ queryKey: ["admin", "flagged-messages", userId, status], queryFn: () => getFlaggedMessages(100, status) });
 
 /** List-row preview: "You: …" when the last message was mine. */
 export function previewText(c: Pick<Conversation, "last_message_preview" | "last_from_me">): string {

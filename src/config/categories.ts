@@ -5,8 +5,15 @@
 import {
   Baby, BookOpen, Briefcase, Building2, Calculator, Car, ChefHat, ClipboardList, Code2, Factory, FlaskConical,
   Hammer, HandHeart, Headphones, HeartPulse, Home, Landmark, Megaphone, MoreHorizontal, Music, Palette, Ruler,
-  Scale, ShoppingBag, Sparkle, Stethoscope, TrendingUp, Truck, Users, GraduationCap, type LucideIcon,
+  Scale, ShoppingBag, Sparkle, Stethoscope, TrendingUp, Truck, Users, GraduationCap, Dog, PawPrint, Wrench, Plane, Shirt, Leaf, Camera, Globe, type LucideIcon,
 } from "lucide-react";
+import { useSyncExternalStore } from "react";
+import { queryOptions, type QueryClient } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { z } from "zod";
+
+export const ICONS: Record<string, LucideIcon> = { Baby, BookOpen, Briefcase, Building2, Calculator, Car, ChefHat, ClipboardList, Code2, Factory, FlaskConical, Hammer, HandHeart, Headphones, HeartPulse, Home, Landmark, Megaphone, MoreHorizontal, Music, Palette, Ruler, Scale, ShoppingBag, Sparkle, Stethoscope, TrendingUp, Truck, Users, GraduationCap, Dog, PawPrint, Wrench, Plane, Shirt, Leaf, Camera, Globe };
+export const categoryIcon = (name: string) => ICONS[name] ?? Briefcase;
 
 export interface Subcategory { id: string; slug: string; name: string; keywords: string[] }
 export interface Category {
@@ -132,7 +139,7 @@ const raw: Raw[] = [
 
 export const OTHER_SLUG = "other";
 
-/** Seed list. Admin edits work on a copy at runtime (mock). */
+/** Stable first-paint/SSR fallback; public database rows replace contents in place. */
 export const categories: Category[] = raw.map(([name, icon, popular, kw, subs], i) => {
   const slug = slugify(name);
   return {
@@ -183,7 +190,7 @@ export function suggestCategories(title: string, description = "", limit = 3): C
         if (re.test(t)) score += 3 * k.split(" ").length;
         if (re.test(d)) score += k.split(" ").length;
       }
-      for (const k of c.keywords) if (new RegExp(`\\b${k}`, "i").test(t + d)) score += 0.5;
+      for (const k of c.keywords) if (new RegExp(`\\b${k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`, "i").test(t + d)) score += 0.5;
       if (score > 0) hits.push({ category: c, sub, score });
     }
   }
@@ -204,3 +211,23 @@ export function professionalTitle(input: string) {
 }
 
 export { slugify as categorySlugify };
+
+export const categoryTreeSchema = z.array(z.object({ slug: z.string(), name: z.string(), icon: z.string(), keywords: z.array(z.string()), popular: z.boolean(), sort_order: z.number(), subcategories: z.array(z.object({ slug: z.string(), name: z.string(), keywords: z.array(z.string()) })) }));
+let version = 0;
+const listeners = new Set<() => void>();
+export function applyCategoryTree(rows: z.infer<typeof categoryTreeSchema>) {
+  categories.splice(0, categories.length, ...rows.map(row => ({ id: row.slug, slug: row.slug, name: row.name, icon: categoryIcon(row.icon), keywords: row.keywords, popular: row.popular, sortOrder: row.sort_order, active: true, subcategories: row.subcategories.map(s => ({ ...s, id: `${row.slug}_${s.slug}` })) })));
+  version++; listeners.forEach(f => f());
+}
+export function useCategories() {
+  useSyncExternalStore(f => { listeners.add(f); return () => { listeners.delete(f); }; }, () => version, () => 0);
+  return categories;
+}
+export const categoriesQuery = () => queryOptions({ queryKey: ["public", "category-tree"], staleTime: 600_000, queryFn: async () => {
+  const { data, error } = await supabase.rpc("category_tree");
+  if (error) throw new Error(error.message);
+  const rows = categoryTreeSchema.parse(data);
+  applyCategoryTree(rows);
+  return rows;
+} });
+export async function loadCategories(queryClient: QueryClient) { await queryClient.fetchQuery(categoriesQuery()); }

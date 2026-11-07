@@ -6,7 +6,7 @@ export const PUBLIC_CACHE_MAX_AGE = 30 * 60_000;
 export const PUBLIC_CACHE_KEY = "ja:public-query-cache:v4";
 const publicKeys = new Set(["public-jobs", "public-job", "public-facets", "home-jobs"]);
 export function isPersistableQuery(key: QueryKey) { return publicKeys.has(String(key[0])); }
-export function isPublicQuery(key: QueryKey) { return isPersistableQuery(key) || key[0] === "public-company"; }
+export function isPublicQuery(key: QueryKey) { return isPersistableQuery(key) || key[0] === "public-company" || (key[0] === "public" && ["category-tree", "prices"].includes(String(key[1]))); }
 export const queryDefaults = { staleTime: QUERY_STALE_MS, gcTime: QUERY_GC_MS, refetchOnWindowFocus: false };
 
 /** List placeholders only; a detail must never show the previous record. */

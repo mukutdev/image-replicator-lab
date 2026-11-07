@@ -4,7 +4,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { cn } from "@/lib/utils";
-import { categoryLabel, searchCategories } from "@/config/categories";
+import { categoryLabel, searchCategories, useCategories } from "@/config/categories";
 
 export interface CategoryValue { category: string; sub?: string | undefined }
 
@@ -17,6 +17,7 @@ interface Props {
 
 /** Searchable, grouped category › subcategory picker. Full-screen sheet on phones. */
 export function CategoryPicker({ value, onChange, placeholder = "Search categories, e.g. showroom", id }: Props) {
+  useCategories();
   const [open, setOpen] = useState(false);
   const mobile = useIsMobile();
   const trigger = (
@@ -58,12 +59,13 @@ export function CategoryPicker({ value, onChange, placeholder = "Search categori
 }
 
 function PickerList({ value, onPick, placeholder, className }: { value?: CategoryValue | undefined; onPick: (v: CategoryValue) => void; placeholder: string; className?: string }) {
+  useCategories();
   const [q, setQ] = useState("");
-  const groups = useMemo(() => {
+  const groups = (() => {
     const map = new Map<string, ReturnType<typeof searchCategories>>();
     for (const h of searchCategories(q)) map.set(h.category.slug, [...(map.get(h.category.slug) ?? []), h]);
     return [...map.values()];
-  }, [q]);
+  })();
   return (
     <div className="flex min-h-0 flex-col">
       <label className="flex items-center gap-2 border-b border-border px-3 py-2.5">
@@ -73,7 +75,8 @@ function PickerList({ value, onPick, placeholder, className }: { value?: Categor
       <div className={cn("overflow-y-auto p-1", className)}>
         {groups.length === 0 ? <p className="p-4 text-center text-sm text-muted-foreground">No category found. Try "Other".</p> : null}
         {groups.map((hits) => {
-          const c = hits[0]!.category;
+          const c = hits[0]?.category;
+          if (!c) return null;
           return (
             <div key={c.slug} className="py-1">
               <p className="flex items-center gap-2 px-2 py-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground"><c.icon className="size-3.5" aria-hidden />{c.name}</p>

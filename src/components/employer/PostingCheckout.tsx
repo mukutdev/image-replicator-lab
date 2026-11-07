@@ -10,7 +10,7 @@ import { PAID_DRAFT } from "@/lib/employer-jobs";
 export { postTypeFor } from "@/lib/employer-launch";
 import { canHideSalary, findPlan, money, usePricing, type MonthlyPlanId, type PostTier } from "@/config/plans";
 import type { PostType } from "@/lib/db/types";
-import { PAYMENTS_TEST_MODE, startCheckout, TEST_MODE_NOTICE, type PaidProduct } from "@/lib/payments";
+import { PAYMENTS_TEST_MODE, startCheckout, TEST_MODE_NOTICE, formatCents, type PaidProduct } from "@/lib/payments";
 import { SHOW_UPCOMING } from "@/config/features";
 import { HelpTip } from "@/components/jobsanytime/HelpTip";
 import { InterviewSetupCard } from "@/components/employer/InterviewSetupCard";
@@ -52,6 +52,7 @@ export function PostingCheckout({ hasSalary, freeBlocked, onSubmit, onDone, onBa
 
   const livePaid = method === "standard" || method === "featured";
   const [paying, setPaying] = useState(false);
+  const [redirectAmount, setRedirectAmount] = useState<number | null>(null);
   const pay = async () => {
     if (paying) return;
     setPaying(true);
@@ -60,7 +61,8 @@ export function PostingCheckout({ hasSalary, freeBlocked, onSubmit, onDone, onBa
       if (!r) { setPaying(false); return; }
       if (r.jobId) {
         // Paid post saved as draft → open Stripe checkout.
-        const url = await startCheckout(r.jobId, method as PaidProduct, window.location.origin);
+        const url = await startCheckout(r.jobId, method as PaidProduct, window.location.origin, undefined, setRedirectAmount);
+        await new Promise(resolve => setTimeout(resolve, 300));
         window.location.assign(url);
         return; // keep the spinner while the browser navigates away
       }
@@ -151,7 +153,7 @@ export function PostingCheckout({ hasSalary, freeBlocked, onSubmit, onDone, onBa
             <Checkbox id="agree" checked={agree} onCheckedChange={(v) => setAgree(v === true)} className="mt-0.5" />
             I agree to the terms
           </label>
-          <Button size="lg" className="mt-4 w-full" disabled={!agree} loading={paying} loadingText={livePaid ? "Opening secure checkout…" : "Saving…"} onClick={() => void pay()}>
+          <Button size="lg" className="mt-4 w-full" disabled={!agree} loading={paying} loadingText={redirectAmount !== null ? `Redirecting to payment · ${formatCents(redirectAmount)}` : livePaid ? "Opening secure checkout…" : "Saving…"} onClick={() => void pay()}>
             {method === "free" && !freeBlocked ? "Submit for review" : livePaid ? <><CreditCard className="size-4" />Continue to secure payment</> : <><CreditCard className="size-4" />Save as draft</>}
           </Button>
           {livePaid && PAYMENTS_TEST_MODE ? <p className="mt-2 rounded-lg bg-muted px-3 py-2 text-center text-xs text-muted-foreground">{TEST_MODE_NOTICE}</p> : null}

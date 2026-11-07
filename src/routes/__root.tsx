@@ -22,6 +22,9 @@ import { NavigationFeedback } from "@/components/navigation/NavigationFeedback";
 import { startPublicPersistence } from "@/lib/query-cache";
 import { SEO_INDEXING } from "@/config/seo";
 import figtreeFont from "@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2?url";
+import { loadCategories, useCategories } from "@/config/categories";
+import { loadPrices } from "@/config/plans";
+import { toast } from "sonner";
 
 function NotFoundComponent() {
   return (
@@ -159,9 +162,16 @@ function RootShell({ children }: { children: ReactNode }) {
 }
 
 function RootComponent() {
+  useCategories();
   const { queryClient } = Route.useRouteContext();
   const router = useRouter();
   const hydrated = useHydrated();
+  useEffect(() => {
+    if (!hydrated) return;
+    const showError = (e: unknown) => toast.error(e instanceof Error ? e.message : "Couldn't load site settings.");
+    void loadCategories(queryClient).catch(showError);
+    void loadPrices(queryClient).catch(showError);
+  }, [queryClient, hydrated]);
   useEffect(() => {
     if (!hydrated) return;
     // Let selectively hydrated route subtrees finish before restoring cached records.

@@ -4,6 +4,8 @@
  * Same prices for companies and recruiting agencies.
  */
 import { useSyncExternalStore } from "react";
+import { queryOptions, type QueryClient } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
 
 export const PERIOD_DAYS = 30;
 
@@ -71,14 +73,35 @@ export type Pricing = typeof PRICING;
 /* ---- live edits from Admin → Pricing ---- */
 let version = 0;
 const subs = new Set<() => void>();
-export function updatePricing(fn: (p: Pricing) => void) { fn(PRICING); version++; subs.forEach((f) => f()); }
+export function applyPrices(rows: { key: string; cents: number }[]) {
+  for (const { key, cents } of rows) {
+    const price = cents / 100;
+    if (!Number.isFinite(price) || price < 0) continue;
+    if (key === "post_standard") PRICING.posts.standard.price = price;
+    else if (key === "post_featured") PRICING.posts.featured.price = price;
+    else if (key === "pack_3") PRICING.pack.price = price;
+    else if (key === "addon_featured_upgrade") PRICING.addOns.featuredUpgrade = price;
+    else if (key === "addon_whatsapp_round") PRICING.addOns.extraWhatsAppRound = price;
+    else if (key === "extra_video_5") PRICING.extraVideo.price = price;
+    else if (key === "overage_voice") PRICING.overflow.voice = price;
+    else if (key === "overage_video") PRICING.overflow.video = price;
+    else { const plan = PRICING.monthly.find(p => p.id === key); if (plan) plan.price = price; }
+  }
+  version++; subs.forEach(f => f());
+}
+export const publicPricesQuery = () => queryOptions({ queryKey: ["public", "prices"], staleTime: 600_000, queryFn: async () => {
+  const { data, error } = await supabase.from("price_settings").select("key,label,cents,kind,charged_at_checkout,note,sort_order");
+  if (error) throw new Error(error.message);
+  applyPrices(data ?? []); return data ?? [];
+} });
+export async function loadPrices(queryClient: QueryClient) { await queryClient.fetchQuery(publicPricesQuery()); }
 export function usePricing() {
   useSyncExternalStore((f) => { subs.add(f); return () => subs.delete(f); }, () => version, () => version);
   return PRICING;
 }
 
 export const postProduct = (t: PostTier) => PRICING.posts[t];
-export const findPlan = (id: MonthlyPlanId) => PRICING.monthly.find((p) => p.id === id)!;
+export const findPlan = (id: MonthlyPlanId) => { const plan = PRICING.monthly.find(p => p.id === id); if (!plan) throw new Error("Plan not found"); return plan; };
 export const planPrice = (id: MonthlyPlanId) => findPlan(id).price;
 export const packPerPost = () => Math.round((PRICING.pack.price / PRICING.pack.posts) * 100) / 100;
 /** Candidate search + contacting is unlocked ONLY on Recruiter Agency. */

@@ -317,3 +317,8 @@ input, textarea, [contenteditable="true"] { cursor: text; }
 .candidate-workspace select { min-height: 44px; }
 .candidate-workspace main { min-width: 0; }
 .candidate-workspace main button { max-width: 100%; white-space: normal; }
+
+.admin-workspace main { min-width: 0; }
+.admin-workspace main button:not([role="switch"]) { min-height: 44px; max-width: 100%; white-space: normal; }
+.admin-workspace main input { min-height: 44px; }
+.admin-workspace a[href="/admin"] .nums { background-color: var(--destructive); color: var(--destructive-foreground); }

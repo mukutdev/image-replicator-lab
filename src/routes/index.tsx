@@ -21,7 +21,7 @@ import {
   Check,
   LocateFixed,
 } from "lucide-react";
-import { popularCategories } from "@/config/categories";
+import { popularCategories, useCategories } from "@/config/categories";
 import { PublicLayout } from "@/components/layout/PublicLayout";
 import { Button } from "@/components/ui/button";
 import { alertDestination, jobCount } from "@/lib/audit-behavior";
@@ -54,6 +54,7 @@ const popular = ["Sales", "Office Admin", "Driver", "Bookkeeper", "Warehouse", "
 
 
 function Home() {
+  useCategories();
   const { data: session } = useSessionInfo();
   const [area, setArea] = useArea();
   const navigate = useNavigate();

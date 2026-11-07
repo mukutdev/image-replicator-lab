@@ -9,6 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { TableSkeleton } from "@/components/motion/Skeletons";
 import { PAGE_SIZE } from "@/lib/db/types";
+import { useQueryClient } from "@tanstack/react-query";
 
 export const ALL = "__all";
 
@@ -40,13 +41,14 @@ export function DataList<T>({ rows, cols, rowKey, loading, error, empty, actions
   rows: T[]; cols: Col<T>[]; rowKey: (r: T) => string; loading?: boolean; error?: unknown; empty: string; actions?: (r: T) => ReactNode;
 }) {
   const router = useRouter();
+  const qc = useQueryClient();
   if (loading) return <TableSkeleton />;
-  if (error) return <p className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">{friendlyError(error, "This list couldn't be loaded. Please try again.")} <Button variant="outline" size="sm" onClick={() => void router.invalidate()}>Try again</Button></p>;
+  if (error) return <p className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">{error instanceof Error ? error.message : friendlyError(error, "This list couldn't be loaded. Please try again.")} <Button variant="outline" size="sm" onClick={() => { void qc.invalidateQueries({ queryKey: ["admin"] }); void router.invalidate(); }}>Retry</Button></p>;
   if (!rows.length) return <p className="rounded-xl border border-border bg-surface p-6 text-center text-sm text-muted-foreground">{empty} <Link to="/admin" className="font-medium text-primary">Back to overview</Link></p>;
   return (
     <>
-      <div className="hidden overflow-hidden rounded-xl border border-border bg-surface md:block">
-        <table className="w-full text-sm">
+      <div className="hidden overflow-hidden rounded-xl border border-border bg-surface sm:block">
+        <table className="w-full table-fixed break-words text-sm">
           <thead className="bg-background text-left text-xs text-muted-foreground">
             <tr>{cols.map((c) => <th key={c.label} className="px-3 py-2 font-medium">{c.label}</th>)}{actions ? <th className="px-3 py-2" /> : null}</tr>
           </thead>
@@ -54,13 +56,13 @@ export function DataList<T>({ rows, cols, rowKey, loading, error, empty, actions
             {rows.map((r) => (
               <tr key={rowKey(r)} className="align-top">
                 {cols.map((c) => <td key={c.label} className={`px-3 py-2.5 ${c.className ?? ""}`}>{c.render(r)}</td>)}
-                {actions ? <td className="px-3 py-2"><div className="flex justify-end gap-1.5">{actions(r)}</div></td> : null}
+                {actions ? <td className="px-3 py-2"><div className="flex flex-wrap justify-end gap-1.5">{actions(r)}</div></td> : null}
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-      <ul className="space-y-2 md:hidden">
+      <ul className="space-y-2 sm:hidden">
         {rows.map((r) => (
           <li key={rowKey(r)} className="rounded-xl border border-border bg-surface p-3 text-sm">
             <dl className="space-y-1.5">
