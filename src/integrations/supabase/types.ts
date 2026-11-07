@@ -1648,6 +1648,7 @@ export type Database = {
         Returns: undefined
       }
       mark_notifications_read: { Args: { _ids?: string[] }; Returns: number }
+      mark_notifications_unread: { Args: { _ids: string[] }; Returns: number }
       my_conversations: {
         Args: never
         Returns: {
