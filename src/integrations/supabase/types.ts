@@ -16,21 +16,36 @@ export type Database = {
     Tables: {
       ai_usage: {
         Row: {
+          cached: boolean
+          cost_usd: number | null
           created_at: string
           id: string
           kind: string
+          model: string | null
+          tokens_in: number | null
+          tokens_out: number | null
           user_id: string | null
         }
         Insert: {
+          cached?: boolean
+          cost_usd?: number | null
           created_at?: string
           id?: string
           kind: string
+          model?: string | null
+          tokens_in?: number | null
+          tokens_out?: number | null
           user_id?: string | null
         }
         Update: {
+          cached?: boolean
+          cost_usd?: number | null
           created_at?: string
           id?: string
           kind?: string
+          model?: string | null
+          tokens_in?: number | null
+          tokens_out?: number | null
           user_id?: string | null
         }
         Relationships: []
@@ -1746,6 +1761,14 @@ export type Database = {
       prescreen_finalized: { Args: { _session_id: string }; Returns: undefined }
       public_job_counts: { Args: never; Returns: Json }
       public_job_prescreen: { Args: { _job_id: string }; Returns: Json }
+      resume_ai_cache_get: {
+        Args: { _key: string; _user_id: string }
+        Returns: Json
+      }
+      resume_ai_cache_put: {
+        Args: { _key: string; _result: Json; _user_id: string }
+        Returns: undefined
+      }
       resume_builder_mark_pdf: {
         Args: {
           _p: Json
