@@ -1,3 +1,10 @@
+## 2026-11-07 — Admin polish (UX-15b)
+- Pricing change fallback and singular/plural admin counts.
+- Screening mode labels and minute/second review duration.
+- Sensitive message numbers masked by default with row-only Show/Hide.
+- Email errors limited to two lines with full tooltip; Test email label.
+- 317 tests and 375/1280px simulated checks pass; no database changes; real-account checks unavailable.
+
 ## 2026-11-07 — Admin real data (UX-15)
 - Database categories and prices refresh the shared config; checkout shows its recorded amount.
 - Real category editor, per-price confirmation/saves and price history replace fake edits.

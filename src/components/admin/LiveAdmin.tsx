@@ -25,7 +25,7 @@ export function ListState({ loading, error, retry }: { loading: boolean; error: 
   return null;
 }
 export const readableKind = (s: string) => ({ application_created: "New applicant", message_created: "New message", job_approved: "Job approved", interview_invited: "Interview invite" }[s] ?? s.replace(/_/g, " ").replace(/^./, c => c.toUpperCase()));
-export function StatTiles({ values }: { values: Record<string, number> }) {
+export function StatTiles({ values }: { values: Record<string, number | string> }) {
   return <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">{Object.entries(values).map(([label, count]) => <div key={label} className="rounded-lg border border-border bg-surface p-4"><p className="text-xs text-muted-foreground">{label}</p><p className="mt-2 text-2xl font-semibold text-ink tabular-nums">{count}</p></div>)}</div>;
 }
 export const timeAgo = (s: string) => { const days = Math.max(0, Math.floor((Date.now() - new Date(s).getTime()) / 86400000)); return days === 0 ? "today" : `${days} ${days === 1 ? "day" : "days"} ago`; };

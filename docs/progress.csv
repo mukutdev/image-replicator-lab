@@ -34,15 +34,15 @@ P-032,Admin,Employers,/admin/employers,Functional,2026-11-02,Admin user keys inc
 P-033,Admin,Jobs,/admin/jobs,Implemented,2026-11-07,Status and specific-job URL filters; health Open job supports approval
 P-034,Admin,Applications,/admin/applications,Functional,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 P-035,Admin,Subscriptions,/admin/subscriptions,Not started,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
-P-036,Admin,Featured jobs,/admin/featured,Implemented,2026-11-07,Real admin_featured_jobs; Show ended and applicant activity
+P-036,Admin,Featured jobs,/admin/featured,Implemented,2026-11-07,Featured jobs remaining-day count uses singular/plural
 P-037,Admin,Alerts & opt-ins,/admin/alerts,Implemented,2026-11-07,Real email alerts overview; totals category bars and searchable list
 P-038,Admin,AI content,/admin/ai-content,Not started,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 P-039,Admin,Reports,/admin/reports,Not started,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
-P-040,Admin,Messages moderation,/admin/messages,Implemented,2026-11-07,Open Reviewed All tabs; exact RPC errors; Mark reviewed action
+P-040,Admin,Messages moderation,/admin/messages,Implemented,2026-11-07,Sensitive number masking and row-only Show/Hide; simulated 375/1280px checks pass
 P-041,Admin,Sensitive information,/admin/sensitive,Not started,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 P-042,Admin,Audit log,/admin/audit-log,Functional,2026-11-02,User-scoped audit keys; no old page placeholders
-P-043,Admin,Pricing,/admin/pricing,Implemented,2026-11-07,Database prices; per-row confirmed Save; read-only allowances and history
-P-044,Admin,Markets,/admin/markets,Implemented,2026-11-07,Read-only market list; loading error Retry states; no fake controls
+P-043,Admin,Pricing,/admin/pricing,Implemented,2026-11-07,Not changed yet unless date and editor exist; existing prices and saves unchanged
+P-044,Admin,Markets,/admin/markets,Implemented,2026-11-07,Read-only markets with singular/plural live-job counts
 P-045,Admin,Analytics,/admin/analytics,Not started,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 P-046,Shared components,Public layout header/footer,—,Functional,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 P-047,Shared components,Dashboard layout and sidebars,—,Implemented,2026-11-07,Admin Overview red attention badge and enabled real-data pages
@@ -79,7 +79,7 @@ P-077,Employer,Searchable category picker + AI suggestion,/employer/jobs/new,Fun
 P-078,Public site,Category and subcategory job filters,/jobs,Functional,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 P-079,Public site,All categories page,/categories,Functional,2026-11-02,Card-only lists; five-minute shared RPC counts; 150ms serial detail intent; signed-out flow 8 requests; account UI unverified
 P-080,Public site,Category landing pages,/jobs/category/$slug/$sub,Functional,2026-11-02,Card-only lists; five-minute shared RPC counts; 150ms serial detail intent; signed-out flow 8 requests; account UI unverified
-P-081,Admin,Categories manager,/admin/categories,Implemented,2026-11-07,Real category CRUD visibility popular order and hide/delete confirmations
+P-081,Admin,Categories manager,/admin/categories,Implemented,2026-11-07,Correct singular/plural category and subcategory counts; simulated phone/desktop checks pass
 P-082,Candidate,Preferred categories,/candidate/profile,Functional,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 P-083,Public site,Pricing page,/pricing,Implemented,2026-11-06,Applicant fallback identity in matching/search cards
 P-084,Employer,Clients page (agencies),/employer/clients,Not started,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
@@ -93,7 +93,7 @@ P-091,Employer,Recruit replies in Messages with pipeline stages,/employer/messag
 P-092,Employer,Find candidates with AI Recruit from a job,/employer/jobs,Functional,2026-10-15,Job menu + applicants panel
 P-093,Employer,Prescreening setup + credits + review + compare,/employer/prescreening/$jobId,Implemented,2026-11-06,Selectable screening cards; sticky save; aligned matrix; compact evidence and summaries; fixture checks; real readback unverified
 P-094,Candidate,Step-by-step AI interview (voice/video),/candidate/interview/$sessionId,Implemented,2026-11-06,Polished preparation recorder review and success; fixture desktop/mobile checks; signed-in upload/submit unverified
-P-095,Admin,Prescreening settings + usage + interviews,/admin/prescreening,Implemented,2026-11-07,Real screening usage and status overview; no answers or recordings
+P-095,Admin,Prescreening settings + usage + interviews,/admin/prescreening,Implemented,2026-11-07,One mode label; Average review time in minutes/seconds or dash when empty
 P-096,Candidate,Shared alert preferences (categories + locations),/candidate/whatsapp + /candidate/alerts,Not started,2026-11-02,Removed
 P-097,Employer,Post a job: Free / Standard / Featured / pack credit / monthly plan,/employer/jobs/new,Functional,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 P-098,Shared components,"Testimonials (hidden, kept for later)",—,Not started,2026-11-02,Removed
@@ -203,5 +203,6 @@ P-197,Employer dashboard polish,Done,2026-11-06,Wording tooltips names contrast
 P-200,Employer,Employer presentation polish,Dashboard Applicants Screening,Implemented,2026-11-06,294 tests; phone/tablet fixture checks; real signed-in readback unavailable
 P-201,Candidate,Workspace polish,/candidate,Implemented,2026-11-07,375/768px fixture checks; profile save and resume redirect verified in simulation; no backend changes
 P-202,Candidate,Alert pause,/candidate/alerts,Blocked,2026-11-07,Existing RPC only supports frequency and unsubscribe; requires backend support
-P-203,Admin,System health,/admin/health,Implemented,2026-11-07,Existing RPCs for payments failed emails and reviews; explicit retry/dismiss; real actions unverified
+P-203,Admin,System health,/admin/health,Implemented,2026-11-07,Two-line email errors with full tooltip; Test email label; existing actions unchanged
 P-204,Shared components,Live categories and prices,Whole site,Verified public reads,2026-11-07,Allowed public columns and stable config exports; 375/768/1280px simulated admin flows; no schema changes
+P-205,Admin,Admin display and privacy polish,Admin pages,Implemented,2026-11-07,317 tests; 375/1280px simulated checks; real-account checks unavailable; no database changes
