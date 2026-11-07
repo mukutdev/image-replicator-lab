@@ -1,3 +1,8 @@
+# Credit spending + low-credit alert (UX-16d)
+- [x] Overview/Spending/History tabs, stats, per-job spending, balance-after, Show more, CSV download.
+- [x] Low-credit alert setting and amber banner on Billing + dashboard; tests and tracking.
+- [ ] Signed-in credit data readback: external unmanaged Supabase session unavailable.
+
 # Credit receipt + Billing wording (UX-16c)
 - [x] Credit receipts parse and render (no job rows, balance box, billing/jobs buttons); friendly receipt error state.
 - [x] Billing subtitle, Details column, "Added to interview credit"; Used for history labels and mobile cards; tests and tracking.

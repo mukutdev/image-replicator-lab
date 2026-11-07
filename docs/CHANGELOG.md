@@ -1,3 +1,8 @@
+## 2026-11-07 — Credit spending view + low-credit alert (UX-16d)
+- Interview credit card gains Overview / Spending / History tabs with 30-day spend, paid interviews and total added stats.
+- Spending tab lists per-job voice/video counts and amounts; History shows balance-after, 20 rows + Show more, and a CSV download.
+- Low-credit email alert setting (whole dollars, off = 0) and amber low-balance banner on Billing and the employer dashboard.
+
 ## 2026-11-07 — Credit receipt + Billing wording (UX-16c)
 - Receipts accept product "credits" with no job; credit receipt shows Interview credit rows, balance and billing/jobs buttons.
 - Receipt route has a friendly error state with Back to billing instead of the global crash page.
