@@ -20,6 +20,7 @@ import { pageHead } from "@/lib/seo";
 import { useQuery } from "@tanstack/react-query";
 import { listEmployerApplicants } from "@/lib/db/applications";
 import { isWaiting } from "@/lib/feedback";
+import { LowCreditBanner } from "@/components/employer/InterviewCreditCard";
 export const Route = createFileRoute("/employer/")({
   head: () => pageHead("Employer dashboard", "Your jobs and real applicant activity at a glance."),
   loader: ({ context }) => context.queryClient.ensureQueryData(employerDashboardQuery(context.session.userId)),
@@ -45,6 +46,7 @@ function EmployerDashboard() {
   const needsAttention = d.counts.applicants_new > 0 || waitingCount > 0 || readyCount > 0 || (unreadQ.data ?? 0) > 0 || d.counts.needs_changes > 0 || !!expires;
   const suggestedTotal = new Set(matchCounts.flatMap((q) => (q.data ?? []).map((c) => c.candidate_id))).size;
   return <div className="mx-auto max-w-6xl space-y-8"><PageHeader title={d.name?.trim() ? `Welcome back, ${d.name.trim()}` : "Welcome back"} description="Hiring overview" />
+    <LowCreditBanner userId={session.userId} />
     <GetStartedChecklist userId={session.userId} role="employer" items={employerChecklist({ ...d, companies: d.companies.map(c => c.id === company.id ? { ...c, logo_url: company.logo_url, about: company.about } : c) }, checkedMatches)} />
     <section className="grid grid-cols-2 gap-3 lg:grid-cols-5"><StatTile label="Live jobs" value={d.counts.live} icon={Briefcase} /><StatTile label="In review" value={d.counts.in_review} icon={Clock} /><StatTile label="Applications" value={d.counts.applicants} icon={FileText} /><StatTile label="New applicants" value={d.counts.applicants_new} icon={Users} /><StatTile label="Interviews" value={d.counts.interviews} icon={CalendarCheck} /></section>
     {needsAttention ? <section className="rounded-lg border border-warning/30 bg-warning/5 p-4"><h2 className="font-semibold text-ink">Needs your attention</h2><ul className="mt-2 divide-y divide-border">

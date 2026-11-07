@@ -206,4 +206,4 @@ P-202,Candidate,Alert pause,/candidate/alerts,Blocked,2026-11-07,Existing RPC on
 P-203,Admin,System health,/admin/health,Implemented,2026-11-07,Two-line email errors with full tooltip; Test email label; existing actions unchanged
 P-204,Shared components,Live categories and prices,Whole site,Verified public reads,2026-11-07,Allowed public columns and stable config exports; 375/768/1280px simulated admin flows; no schema changes
 P-205,Admin,Admin display and privacy polish,Admin pages,Implemented,2026-11-07,317 tests; 375/1280px simulated checks; real-account checks unavailable; no database changes
-P-206,Employer,Interview credit and 90-day recordings,/employer/billing,Implemented,2026-11-07,Custom amount + credit receipt + wording; 324 tests; typecheck clean; signed-in checkout and 375/1280px checks unverified; no database changes
+P-206,Employer,Interview credit and 90-day recordings,/employer/billing,Implemented,2026-11-07,Custom amount, credit receipt, spending/history tabs, low-credit alert + banner; 329 tests; typecheck clean; signed-in checks unverified; no database changes

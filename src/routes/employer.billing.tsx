@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 import { pageHead } from "@/lib/seo";
 import { fmtDate } from "@/config/plans";
 import { friendlyError } from "@/lib/db/errors";
-import { InterviewCreditCard } from "@/components/employer/InterviewCreditCard";
+import { InterviewCreditCard, LowCreditBanner } from "@/components/employer/InterviewCreditCard";
 import { formatCents, listPayments, PAYMENT_STATUS_CLASS, paymentProductLabel, paymentStatusLabel, type PaymentRow } from "@/lib/payments";
 
 export const Route = createFileRoute("/employer/billing")({
@@ -40,6 +40,7 @@ function Billing() {
   return (
     <div className="mx-auto max-w-4xl space-y-6">
       <PageHeader title="Billing" description="Your payments and interview credit." />
+      <LowCreditBanner userId={session.userId} />
       <InterviewCreditCard userId={session.userId} search={search} />
       {q.isLoading ? <TableSkeleton rows={3} /> : q.isError ? (
         <div role="alert" className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">
