@@ -1,3 +1,4 @@
+import { CandidateJobCard } from "@/components/candidate/CandidateJobCard";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Sparkles } from "lucide-react";
@@ -39,42 +40,9 @@ function MatchesPage() {
         <EmptyState icon={Sparkles} title="No matches yet" description="New jobs for you will appear here." action={<Button asChild><Link to="/jobs">Browse all jobs</Link></Button>} />
       ) : (
         <div className="grid gap-3 md:grid-cols-2">
-          {matches.map((job) => <MatchJobCard key={job.id} job={job} />)}
+          {matches.map((job) => <CandidateJobCard key={job.id} job={job} userId={session.userId} />)}
         </div>
       )}
-    </div>
-  );
-}
-
-function MatchJobCard({ job }: { job: SeekerJobMatch }) {
-  const salary = salaryVisible(job) ? formatSalary(job) : null;
-  const place = [job.city, job.state].filter(Boolean).join(", ");
-  return (
-    <div className="relative min-w-0 rounded-lg border border-border bg-surface p-4 hover:border-primary">
-      <div className="flex items-start justify-between gap-2">
-        <h3 className="font-semibold text-ink">
-          <Link to="/jobs/$slug" params={{ slug: job.slug }} className="after:absolute after:inset-0 hover:underline">{job.title}</Link>
-        </h3>
-        <div className="flex shrink-0 items-center gap-1.5">
-          {job.post_type === "featured" ? <FeaturedBadge /> : null}
-          <SaveJobButton jobId={job.id} title={job.title} initialSaved={job.saved} />
-        </div>
-      </div>
-      <p className="mt-2 text-sm text-muted-foreground">{job.company}{place ? ` · ${place}` : ""}</p>
-      {salary ? <p className="nums mt-1 text-sm font-medium text-ink">{salary}</p> : null}
-      {job.tier ? (
-        <div className="relative z-10 mt-3 inline-flex">
-          <MatchBadge tier={job.tier} reasons={job.reasons} />
-        </div>
-      ) : null}
-      {job.reasons.length ? (
-        <div className="mt-2 flex flex-wrap gap-1.5">
-          {job.reasons.slice(0, MAX_REASONS).map((r) => (
-            <span key={r} className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-medium text-primary">{r}</span>
-          ))}
-        </div>
-      ) : null}
-      <p className="mt-3 text-xs text-muted-foreground">{postedAgo(job.published_at ?? null)}</p>
     </div>
   );
 }
