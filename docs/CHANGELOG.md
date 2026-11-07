@@ -1,6 +1,12 @@
 ## 2026-11-07 — Fix stretched checkbox icon
 - Candidate/admin 44px tap-target rule no longer stretches checkbox and radio buttons (broken "Use as my resume" box on Resume builder).
 
+## 2026-11-07 — UX-19b Resume AI suggestions review
+- Improve results are proposals until accepted; nothing autosaves before a decision.
+- New "AI suggestions" drawer with word-level track changes, per-section Accept/Reject/Undo, Accept all/Reject all and a close confirmation.
+- Live preview highlights proposed text; tips get "Go to section" links.
+- AI uses left chip, cached note, and Improve buttons disabled at 0 uses.
+
 ## 2026-11-07 — Receipt reference (UX-17b)
 - Job-post and credit receipts use the short reference from payment confirmation, matching the email.
 - Raw Stripe session IDs are rejected as display references; no SQL changes.
