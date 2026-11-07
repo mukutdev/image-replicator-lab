@@ -1,7 +1,7 @@
 import { SHOW_UPCOMING } from "@/config/features";
 import { HelpTip } from "@/components/jobsanytime/HelpTip";
 import { useState, type ReactNode } from "react";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { z } from "zod";
@@ -27,7 +27,7 @@ import { categoryLabel } from "@/config/categories";
 
 
 export const Route = createFileRoute("/candidate/profile")({
-  head: () => pageHead("Your profile", "Personal details, work preferences and privacy settings."),
+  head: () => pageHead("Profile & resume", "Personal details, work preferences and privacy settings."),
   component: ProfilePage,
 });
 
@@ -76,7 +76,7 @@ function ProfilePage() {
   const q = useQuery({ queryKey: [...profileKey, session.userId], queryFn: async () => { const [p, c] = await Promise.all([getMyProfile(), getMyCandidateProfile()]); return { p, c }; } });
   if (q.isLoading) return <div className="mx-auto max-w-3xl space-y-4">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-40 w-full rounded-xl" />)}</div>;
   if (q.isError) return <p role="alert" className="mx-auto max-w-3xl rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">{friendlyError(q.error)}</p>;
-  if (!q.data) return null;
+  if (!q.data) return <div className="space-y-3"><p className="text-muted-foreground">Your profile could not be loaded.</p><Button onClick={() => void q.refetch()}>Try again</Button></div>;
   return <ProfileForm data={q.data} />;
 }
 
@@ -99,6 +99,10 @@ function ProfileForm({ data }: { data: { p: Awaited<ReturnType<typeof getMyProfi
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [prefCats, setPreferredCategories] = useState<CategoryValue[]>((c?.preferred_categories ?? []).map(toPref));
   const [visible, setVisible] = useState(!!c?.visible_to_employers);
+  const [resumeHeadline, setResumeHeadline] = useState(c?.resume_parsed_at ? c.headline ?? "" : "");
+  const snapshot = JSON.stringify({ form, share, es: cleanExperienceSkills(es), prefCats, visible });
+  const [saved, setSaved] = useState(snapshot);
+  const changed = snapshot !== saved;
 
   const runParse = async () => {
     setParsing(true);
@@ -108,6 +112,7 @@ function ProfileForm({ data }: { data: { p: Awaited<ReturnType<typeof getMyProfi
       const fresh = await getMyCandidateProfile();
       setEs(toExperienceSkills(fresh));
       setParsedBanner(true);
+      setResumeHeadline(result.headline ?? fresh?.headline ?? "");
       setForm((f) => (f.headline ? f : { ...f, headline: result.headline ?? fresh?.headline ?? f.headline }));
       void qc.invalidateQueries({ queryKey: ["candidate"] });
       toast.success("Resume read — check the details below.");
@@ -148,6 +153,7 @@ function ProfileForm({ data }: { data: { p: Awaited<ReturnType<typeof getMyProfi
         visible_to_employers: visible, share_contact: share,
         ...cleanExperienceSkills(es),
       });
+      setSaved(snapshot);
       toast.success("Profile saved");
       void qc.invalidateQueries({ queryKey: ["candidate"] });
       void qc.invalidateQueries({ queryKey: ["session-info"] });
@@ -172,10 +178,13 @@ function ProfileForm({ data }: { data: { p: Awaited<ReturnType<typeof getMyProfi
     : null;
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
-      <PageHeader title="Your profile" description="The better we know you, the better your matches." />
+    <div className="mx-auto max-w-5xl space-y-6 candidate-profile">
+      <PageHeader title="Profile & resume" />
+      <div className="grid items-start gap-6 md:grid-cols-[170px_minmax(0,1fr)]">
+      <nav aria-label="Profile sections" className="sticky top-16 z-20 flex flex-wrap gap-1 bg-background py-2 md:flex-col">{([["personal", "Personal"], ["resume", "Resume"], ["experience", "Experience & skills"], ["preferences", "Job preferences"], ["privacy", "Privacy"]] as const).map(([id, label]) => <Button key={id} asChild variant="ghost" className="min-h-11 justify-start"><Link to="/candidate/profile" hash={id}>{label}</Link></Button>)}</nav>
+      <div className="min-w-0 space-y-6">
 
-      <Card title="Personal details">
+      <Card id="personal" title="Personal">
         <div className="grid gap-4 sm:grid-cols-2">
           {f("name", "Full name")}
           <div className="space-y-1.5"><Label htmlFor="email">Email</Label><Input id="email" value={form.email} disabled /><p className="text-xs text-muted-foreground">Your sign-in email.</p></div>
@@ -184,11 +193,13 @@ function ProfileForm({ data }: { data: { p: Awaited<ReturnType<typeof getMyProfi
         </div>
         <div className="mt-4 space-y-1.5">
           <Label htmlFor="headline">Headline</Label>
+          <p className="text-xs text-muted-foreground">e.g. Bookkeeper with 9 years in property management</p>
           <Textarea id="headline" rows={2} maxLength={160} value={form.headline} onChange={(e) => setForm({ ...form, headline: e.target.value })} />
+          {resumeHeadline ? <Button variant="link" className="min-h-11 h-auto whitespace-normal px-0 text-left" onClick={() => setForm(f => ({ ...f, headline: resumeHeadline }))}>Use the headline from my resume</Button> : null}
         </div>
       </Card>
 
-      <Card title="Resume">
+      <Card id="resume" title="Resume">
         {resume ? (
           <div className="space-y-3">
             <p className="flex items-center gap-2 text-sm text-ink"><FileText className="size-4 text-primary" />{resumeName(resume)} on file</p>
@@ -206,7 +217,7 @@ function ProfileForm({ data }: { data: { p: Awaited<ReturnType<typeof getMyProfi
             ) : null}
             <div className="flex flex-wrap items-center gap-3">
               <ResumeUploadBox label="Replace" compact onUploaded={onResume} disabled={parsing} />
-              <button type="button" className="text-xs font-medium text-primary hover:underline disabled:opacity-50" disabled={parsing} onClick={() => void runParse()}>
+              <button type="button" className="min-h-11 text-xs font-medium text-primary hover:underline disabled:opacity-50" disabled={parsing} onClick={() => void runParse()}>
                 Read my resume again
               </button>
             </div>
@@ -220,16 +231,16 @@ function ProfileForm({ data }: { data: { p: Awaited<ReturnType<typeof getMyProfi
         <p className="mt-2 text-xs text-muted-foreground">PDF or Word (.docx), up to 5 MB. Only employers you apply to can open it.</p>
       </Card>
 
-      <ExperienceSkillsCard value={es} onChange={setEs} showParsedBanner={parsedBanner} />
+      <div id="experience" className="scroll-mt-36"><ExperienceSkillsCard value={es} onChange={setEs} showParsedBanner={parsedBanner} /></div>
 
-      <Card title="Work preferences">
+      <Card id="preferences" title="Job preferences">
         <div className="space-y-5">
           <div className="space-y-2">
             <Label>Preferred categories</Label>
             <CategoryPicker value={undefined} onChange={(v) => { if (!prefCats.some((p) => p.category === v.category && p.sub === v.sub)) setPreferredCategories([...prefCats, v]); }} />
             <div className="flex flex-wrap gap-2">
               {prefCats.map((p) => (
-                <button key={p.category + (p.sub ?? "")} type="button" onClick={() => setPreferredCategories(prefCats.filter((x) => x !== p))} className="inline-flex items-center gap-1 rounded-full border border-primary/40 bg-primary/5 px-3 py-1 text-xs font-medium text-ink hover:border-primary">
+                <button key={p.category + (p.sub ?? "")} type="button" onClick={() => setPreferredCategories(prefCats.filter((x) => x !== p))} className="inline-flex items-center gap-1 rounded-full border border-primary/40 bg-primary/5 min-h-11 px-3 py-1 text-xs font-medium text-ink hover:border-primary">
                   {categoryLabel(p.category, p.sub)}<span aria-label="Remove">×</span>
                 </button>
               ))}
@@ -242,12 +253,12 @@ function ProfileForm({ data }: { data: { p: Awaited<ReturnType<typeof getMyProfi
 
       <Card title="Alert channels"><p className="text-sm text-muted-foreground">Email alerts are managed in Job alerts.{SHOW_UPCOMING ? " WhatsApp alerts coming soon." : ""}</p></Card>
 
-      <Card title="Privacy">
+      <Card id="privacy" title="Privacy">
         <div className="flex items-start gap-3">
           <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-muted text-ink">{visible ? <Eye className="size-4" /> : <EyeOff className="size-4" />}</span>
           <div className="flex-1">
             <Label htmlFor="visible" className="text-sm font-semibold text-ink">Let employers find me</Label><HelpTip text="Employers can find your first name and last initial, headline, city, skills and work history. Your full name and resume are shared when you apply." />
-            <p className="text-sm text-muted-foreground">{visible ? "Employers can find you and invite you to apply. They see your first name and last initial, headline, city, skills and work history. Your full name, contact details and resume are shared only when you apply." : "Only employers you apply to can see your profile."}</p>
+            <p className="text-sm text-muted-foreground">{visible ? "Employers can find your profile and invite you to apply." : "Only employers you apply to can see your profile."}</p>
           </div>
           <Switch id="visible" checked={visible} onCheckedChange={setVisible} />
         </div>
@@ -260,15 +271,16 @@ function ProfileForm({ data }: { data: { p: Awaited<ReturnType<typeof getMyProfi
         </div>
       </Card>
 
-      <div className="flex justify-end"><Button size="lg" loading={saving} loadingText="Saving…" onClick={() => void save()}>Save profile</Button></div>
+      </div></div>
+      {changed ? <div className="sticky bottom-20 z-20 flex flex-wrap items-center justify-between gap-3 border border-border bg-surface p-3 shadow-sm lg:bottom-4"><p className="text-sm text-muted-foreground">Unsaved changes</p><Button className="min-h-11" loading={saving} loadingText="Saving…" onClick={() => void save()}>Save changes</Button></div> : null}
     </div>
   );
 }
 
 
-function Card({ title, children }: { title: string; children: ReactNode }) {
+function Card({ id, title, children }: { id?: string; title: string; children: ReactNode }) {
   return (
-    <section className="rounded-xl border border-border bg-surface p-5">
+    <section id={id} className="scroll-mt-36 border-t border-border py-5">
       <h2 className="mb-4 text-base font-semibold text-ink">{title}</h2>
       {children}
     </section>

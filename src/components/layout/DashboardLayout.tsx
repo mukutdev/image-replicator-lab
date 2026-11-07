@@ -36,6 +36,7 @@ interface DashboardLayoutProps {
   /** Signed-in user; shows the live notification bell. */
   userId?: string;
   settingsTo?: NonNullable<LinkProps["to"]>;
+  className?: string;
   children: ReactNode;
 }
 
@@ -71,10 +72,11 @@ export function DashboardLayout({
   signingOut,
   userId,
   settingsTo,
+  className,
   children,
 }: DashboardLayoutProps) {
   return (
-    <div className="min-h-screen bg-background lg:flex">
+    <div className={`min-h-screen bg-background lg:flex ${className ?? ""}`}>
       {/* Desktop sidebar */}
       <aside className="hidden w-64 shrink-0 flex-col bg-sidebar px-4 py-6 lg:flex">
         <Link to="/" className="px-2" aria-label="JobsAnytime home">

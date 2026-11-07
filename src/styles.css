@@ -308,3 +308,12 @@ input, textarea, [contenteditable="true"] { cursor: text; }
   body:has(#payment-receipt) #payment-receipt { position: absolute; top: 0; left: 0; width: 100%; max-width: none; margin: 0; border: none; box-shadow: none; background: var(--surface); }
   body:has(#payment-receipt) #payment-receipt .receipt-actions, body:has(#payment-receipt) #payment-receipt .receipt-actions * { display: none; }
 }
+
+/* Candidate workspace tap targets, scoped so other workspaces keep their design. */
+.candidate-workspace button:not([role="switch"]),
+.candidate-workspace a[role="button"],
+.candidate-workspace [role="tab"],
+.candidate-workspace input:not([type="checkbox"]):not([type="radio"]),
+.candidate-workspace select { min-height: 44px; }
+.candidate-workspace main { min-width: 0; }
+.candidate-workspace main button { max-width: 100%; white-space: normal; }

@@ -1,3 +1,11 @@
+# Job seeker workspace polish
+- [x] Group navigation and merge Profile & resume; changed-only save and alert list-first form.
+- [x] Dashboard profile progress and truthful next steps; shared actionable job cards.
+- [x] Application cards, filters and safe actions; applied invites and decline confirmation.
+- [x] Tests, 375px/768px fixture checks and tracking.
+- [ ] Alert Pause: existing update_my_job_alert supports frequency/unsubscribe only; backend changes prohibited.
+- [ ] Real signed-in readback: external unmanaged Supabase session unavailable.
+
 # Employer presentation polish
 - [x] Applicant identity and aligned desktop/mobile rows; sidebar order.
 - [x] Screening setup cards and aligned comparison matrix.

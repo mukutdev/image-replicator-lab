@@ -23,7 +23,7 @@ beforeEach(() => { state.calls = []; state.user = "11111111-1111-4111-8111-11111
 describe("own saved jobs", () => {
   it("reads saved cards without descriptions", async () => {
     await listMySavedJobs();
-    expect(state.calls).toContainEqual(["select", `job_id, created_at, job:jobs!inner(${JOB_CARD_COLS})`]);
+    expect(state.calls).toContainEqual(["select", `job_id, created_at, job:jobs!inner(${JOB_CARD_COLS},status)`]);
     expect(JOB_CARD_COLS).not.toContain("description");
   });
   it("inserts job_id and current session user_id", async () => {

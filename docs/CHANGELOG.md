@@ -1,3 +1,10 @@
+## 2026-11-07 — Job seeker workspace polish
+- Grouped menu; unified Profile & resume with section navigation and changed-only Save changes.
+- One checklist-based profile ring; current next steps and clickable dashboard totals.
+- Shared job cards with salary, two real reasons, Save/View actions and applied labels.
+- Application cards/timeline/filters; confirmed withdrawal/decline; applied invites; collapsed interview tips.
+- 375/768px fixture checks pass; real signed-in readback unavailable; alert Pause needs backend support.
+
 ## 2026-11-06 — Employer presentation polish
 - Applicant fallback names/person avatars; aligned desktop columns and stacked mobile rows.
 - Screening type/media cards; Options switches; numbered questions; sticky Save changes and breadcrumb.

@@ -1,3 +1,5 @@
+import { CategoryPicker } from "@/components/jobsanytime/CategoryPicker";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -28,13 +30,14 @@ function AlertsPage() {
   const session = useSessionInfo();
   const queryClient = useQueryClient();
   const alerts = useQuery({ queryKey: [...alertsQueryKey, session.data?.userId], queryFn: myJobAlerts });
+  const [creating, setCreating] = useState(false);
   const [removing, setRemoving] = useState<JobAlertRow | null>(null);
 
   const refresh = () => queryClient.invalidateQueries({ queryKey: alertsQueryKey });
 
   const frequency = useMutation({
     mutationFn: ({ id, freq }: { id: string; freq: AlertFrequency }) => updateMyJobAlert(id, { frequency: freq }),
-    onSuccess: () => refresh(),
+    onSuccess: () => { toast.success("Alert frequency updated"); void refresh(); },
     onError: (err) => toast.error(friendlyError(err)),
   });
 
@@ -52,7 +55,7 @@ function AlertsPage() {
     <div className="mx-auto max-w-3xl space-y-6">
       <PageHeader title="Job alerts" description="New matching jobs sent to your email." />
 
-      <CreateAlertCard email={session.data?.email ?? ""} onCreated={refresh} />
+      <div className="flex justify-end"><Button className="min-h-11" onClick={() => setCreating(true)}>Create alert</Button></div>
 
       {alerts.isLoading ? (
         <div className="space-y-3">{[0, 1].map((i) => <div key={i} className="h-24 animate-pulse rounded-xl border border-border bg-surface" />)}</div>
@@ -61,7 +64,7 @@ function AlertsPage() {
       ) : alerts.data?.length ? (
         <ul className="space-y-3">
           {alerts.data.map((a) => (
-            <li key={a.id} className="rounded-xl border border-border bg-surface p-5">
+            <li key={a.id} className="min-w-0 space-y-3">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <p className="font-semibold text-ink">{a.label}</p>
@@ -93,8 +96,10 @@ function AlertsPage() {
           ))}
         </ul>
       ) : (
-        <EmptyState icon={Bell} title="No alerts yet" description="Get new jobs by email the moment they're posted." />
+        <EmptyState icon={Bell} title="No alerts yet" description="Get new jobs by email the moment they're posted." action={<Button className="min-h-11" onClick={() => setCreating(true)}>Create alert</Button>} />
       )}
+
+      <Dialog open={creating} onOpenChange={setCreating}><DialogContent className="max-h-[90dvh] overflow-y-auto"><DialogHeader><DialogTitle>Create alert</DialogTitle></DialogHeader><CreateAlertCard email={session.data?.email ?? ""} onCreated={() => { void refresh(); setCreating(false); }} /></DialogContent></Dialog>
 
       <AlertDialog open={!!removing} onOpenChange={(open) => !open && setRemoving(null)}>
         <AlertDialogContent>
@@ -156,23 +161,10 @@ function CreateAlertCard({ email, onCreated }: { email: string; onCreated: () =>
   const selectClass = "h-11 w-full rounded-lg border border-border bg-background px-3 text-sm text-ink outline-none focus:border-primary";
 
   return (
-    <form onSubmit={submit} className="rounded-xl border border-border bg-surface p-5">
+    <form onSubmit={submit} className="min-w-0 space-y-3">
       <h2 className="text-base font-semibold text-ink">Create alert</h2>
       <div className="mt-4 grid gap-3 sm:grid-cols-2">
-        <label className="block">
-          <span className="mb-1 block text-xs font-medium text-muted-foreground">Category</span>
-          <select value={category} onChange={(e) => { setCategory(e.target.value); setSub(""); }} className={selectClass} aria-label="Alert category">
-            <option value="">All categories</option>
-            {activeCategories().map((c) => <option key={c.slug} value={c.slug}>{c.name}</option>)}
-          </select>
-        </label>
-        <label className="block">
-          <span className="mb-1 block text-xs font-medium text-muted-foreground">Subcategory (optional)</span>
-          <select value={sub} onChange={(e) => setSub(e.target.value)} disabled={!subs.length} className={selectClass} aria-label="Alert subcategory">
-            <option value="">All in this category</option>
-            {subs.map((s) => <option key={s.slug} value={s.slug}>{s.name}</option>)}
-          </select>
-        </label>
+        <div className="space-y-1 sm:col-span-2"><p className="text-xs font-medium text-muted-foreground">Category</p><CategoryPicker value={category ? { category, sub } : undefined} onChange={v => { setCategory(v.category); setSub(v.sub ?? ""); }} />{category ? <Button variant="link" className="min-h-11" onClick={() => { setCategory(""); setSub(""); }}>Use all categories</Button> : null}</div>
         <label className="block">
           <span className="mb-1 block text-xs font-medium text-muted-foreground">Location</span>
           <select value={market} onChange={(e) => setMarket(e.target.value)} className={selectClass} aria-label="Alert location">
@@ -189,7 +181,7 @@ function CreateAlertCard({ email, onCreated }: { email: string; onCreated: () =>
         </label>
       </div>
       <div className="mt-4 flex justify-end">
-        <Button type="submit" disabled={busy} className="bg-primary text-primary-foreground hover:bg-primary-hover">
+        <Button type="submit" disabled={busy} className="min-h-11">
           {busy ? "Creating…" : "Create alert"}
         </Button>
       </div>
