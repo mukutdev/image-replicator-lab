@@ -1,3 +1,8 @@
+# Admin polish (UX-15b)
+- [x] Pricing history fallback; singular/plural counts; screening mode and duration.
+- [x] Row-scoped sensitive message masking/reveal; compact email errors and test label.
+- [ ] Tests and 375/1280px simulated checks; tracking.
+
 # Admin real data (UX-15)
 - [x] Live public categories and prices; reactive config and checkout amount; real public reads verified.
 - [x] Real category/pricing editors and history; attention card/sidebar badge.
