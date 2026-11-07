@@ -9,15 +9,15 @@ P-007,Public site,For employers,/employers,Static UI,2026-11-03,Clear labels and
 P-008,Auth,Signup with role choice,/signup,Implemented,2026-11-02,Full name email and role; shared six-digit code; password optional; session backup
 P-009,Auth,Login,/login,Implemented,2026-11-06,Default email code; password fallback; session info retried once then home; real email flow unverified
 P-010,Auth,Forgot password,/forgot-password,Static UI,2026-10-31,"Confirmation screen; no email sent; Full name required, saved to profile after email confirmation"
-P-011,Candidate,Dashboard,/candidate,Implemented,2026-11-06,Unfinished-interview reminder from real sessions; signed-in readback unverified
-P-012,Candidate,Your Matches,/candidate/matches,Functional,2026-11-02,Card-only lists; five-minute shared RPC counts; 150ms serial detail intent; signed-out flow 8 requests; account UI unverified
-P-013,Candidate,Applications,/candidate/applications,Implemented,2026-11-06,Closed-job links and unfinished-interview reminder; signed-in readback unverified
-P-014,Candidate,Saved jobs,/candidate/saved,Functional,2026-11-02,Card-only lists; five-minute shared RPC counts; 150ms serial detail intent; signed-out flow 8 requests; account UI unverified
-P-015,Candidate,Resume and visibility,/candidate/resume,Functional,2026-11-02,Real resume uploads; resume reading live via resume-parse; builder still Coming soon
-P-016,Candidate,Job alerts,/candidate/alerts,Functional,2026-11-02,User-scoped alerts cache
+P-011,Candidate,Dashboard,/candidate,Implemented,2026-11-07,Checklist-based profile ring; true next steps; clickable totals; four actionable jobs; real readback unverified
+P-012,Candidate,Your Matches,/candidate/matches,Implemented,2026-11-07,Shared candidate cards; disclosed salary fallback; two real reasons; applied labels; real readback unverified
+P-013,Candidate,Applications,/candidate/applications,Implemented,2026-11-07,Cards and stage timeline; server-scoped All Active Closed; confirmed withdrawal; reply-only Message; real readback unverified
+P-014,Candidate,Saved jobs,/candidate/saved,Implemented,2026-11-07,Shared candidate cards; saved status and real match reasons; closed-job label; real readback unverified
+P-015,Candidate,Resume and visibility,/candidate/resume,Implemented,2026-11-07,Legacy URL redirects to Profile & resume at #resume; real readback unverified
+P-016,Candidate,Job alerts,/candidate/alerts,Implemented,2026-11-07,Alerts first; create dialog with searchable category picker; Pause unavailable in backend; real readback unverified
 P-017,Candidate,WhatsApp verification,/candidate/whatsapp,Not started,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 P-018,Candidate,Messages,/candidate/messages,Functional,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
-P-019,Candidate,Profile,/candidate/profile,Functional,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
+P-019,Candidate,Profile,/candidate/profile,Implemented,2026-11-07,Profile & resume sections; sticky navigation; changed-only save; resume headline action; real readback unverified
 P-020,Employer,Dashboard,/employer,Implemented,2026-11-06,Current attention items; linked totals; recent applicant grid; 375/768px fixture checks; real readback unverified
 P-021,Employer,Your jobs,/employer/jobs,Implemented,2026-11-06,Compact cards; 20-row RPC; URL controls; closed jobs show Closed on date; desktop/375px fixture checks pass; real signed-in readback unverified
 P-022,Employer,AI job creator,/employer/jobs/new,Implemented,2026-11-06,Post completion carries job ID for optional interview setup
@@ -45,9 +45,9 @@ P-043,Admin,Pricing,/admin/pricing,Functional,2026-10-30,Every price and limit e
 P-044,Admin,Markets,/admin/markets,Functional,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 P-045,Admin,Analytics,/admin/analytics,Not started,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 P-046,Shared components,Public layout header/footer,—,Functional,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
-P-047,Shared components,Dashboard layout and sidebars,—,Implemented,2026-11-06,Employer Messages follows Applicants; Account heading; no backend changes
+P-047,Shared components,Dashboard layout and sidebars,—,Implemented,2026-11-07,Candidate Find jobs My applications Me groups; employer navigation preserved; real readback unverified
 P-048,Shared components,Auth split layout,—,Static UI,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
-P-049,Shared components,"Job, candidate, match cards",—,Static UI,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
+P-049,Shared components,"Job, candidate, match cards",—,Implemented,2026-11-07,Candidate shared cards with Save feedback; public/employer cards unchanged; real readback unverified
 P-050,Shared components,Filter panel,—,Functional,2026-10-11,Markets grouped by state
 P-051,Shared components,Location autocomplete,—,Functional,2026-10-11,"Mock suggestions, auto-maps market"
 P-052,Shared components,Upgrade and reason dialogs,—,Static UI,2026-10-11,Reusable modals
@@ -66,7 +66,7 @@ P-064,Employer,Team page,/employer/team,Static UI,2026-11-03,Clear labels and he
 P-065,Employer,Billing states and demo toggle,/employer/billing,Not started,2026-10-31,Removed
 P-066,Employer,Invoice receipt page,/employer/receipt/$invoiceId,Functional,2026-11-02,Printable receipt by recorded Stripe session; RLS-protected payment read
 P-067,Employer,Feature this job add-on,/employer/jobs/new,Functional,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
-P-068,Candidate,Phone and email privacy switch,/candidate/resume,Static UI,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
+P-068,Candidate,Phone and email privacy switch,/candidate/resume,Implemented,2026-11-07,Privacy switches remain in Profile & resume; real readback unverified
 P-069,Candidate,Companies that contacted me,/candidate/contacts,Static UI,2026-10-15,Removed (postponed for launch; code kept)
 P-070,Admin,Candidate access log,/admin/candidate-access,Functional,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 P-071,Admin,Employer usage vs plan limits,/admin/employers,Static UI,2026-10-30,Usage: active posts and interviews vs plan
@@ -168,17 +168,17 @@ S-918,Auth,Shared email-code verification,/login + /signup,Implemented,2026-11-0
 S-919,Candidate,Optional password settings,/candidate/settings,Implemented,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 S-920,Employer,Optional password settings,/employer/settings,Implemented,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 S-921,Admin,Optional password settings,/admin/settings,Implemented,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
-S-922,Candidate,Resume parsing,/candidate/profile,Implemented,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
+S-922,Candidate,Resume parsing,/candidate/profile,Implemented,2026-11-07,Unified resume section; explicit parsed headline action; existing upload/read flow preserved; real readback unverified
 S-923,Employer,Applicant parsed profile,/employer/applicants,Implemented,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 S-924,Employer,Suggested candidates tab,/employer/applicants?job=…&view=suggested,Implemented,2026-11-02,Live jobs only; match score/reasons; free-post upgrade note; invite dialog
-S-925,Candidate,Invites page,/candidate/invites,Implemented,2026-11-02,my_job_invites list; apply/decline; nav badge and dashboard banner for new invites
+S-925,Candidate,Invites page,/candidate/invites,Implemented,2026-11-07,Already-applied label and View application; decline confirmation; real readback unverified
 S-926,Employer,AI candidate matches page,/employer/matches,Implemented,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 S-927,Employer,Match tiers,/employer/applicants?view=suggested,Implemented,2026-11-03,Tier badges replace % scores; reason chips max 4; server order kept
-S-928,Candidate,Jobs for you page,/candidate/matches,Implemented,2026-11-03,seeker_job_matches with tier badges and reason chips; resume banner when profile empty; signed-in flow unverified
+S-928,Candidate,Jobs for you page,/candidate/matches,Implemented,2026-11-07,Shared job cards with two real reasons and View & apply; real readback unverified
 S-929,Employer,AI candidate search,/employer/candidates,Implemented,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 S-930,Public site,Help FAQs,/help,Implemented,2026-11-03,Role FAQs and support contact; 375px checked
 S-931,Shared components,Launch visibility,—,Implemented,2026-11-03,SHOW_UPCOMING false; grouped admin menu; dashboard return links
-S-932,Shared components,Get-started checklists,/candidate + /employer,Implemented,2026-11-03,Real dashboard values; existing company read; visibility requires dashboard field; signed-in unverified
+S-932,Shared components,Get-started checklists,/candidate + /employer,Implemented,2026-11-07,Candidate unified five-step profile progress; employer checklist unchanged; real readback unverified
 S-933,Shared components,Safe names and name settings,—,Implemented,2026-11-03,No email identity fallback; name banner and settings form
 Live-testing bug fixes (forms, messages, matches, billing),Functional,2026-11-03,Frontend only
 Security headers,src/server.ts,Built,2026-11-06,Only on jobsanytime domains
@@ -201,3 +201,5 @@ P-198,Applicants self-explanatory pass,Done,2026-11-06,New pipeline names/tabs/h
 P-199,Candidate screening rename + AI compare recommendation,Done,2026-11-06,Explainer card; plan labels; Save on change; Add screening links; Get AI recommendation
 P-197,Employer dashboard polish,Done,2026-11-06,Wording tooltips names contrast
 P-200,Employer,Employer presentation polish,Dashboard Applicants Screening,Implemented,2026-11-06,294 tests; phone/tablet fixture checks; real signed-in readback unavailable
+P-201,Candidate,Workspace polish,/candidate,Implemented,2026-11-07,375/768px fixture checks; profile save and resume redirect verified in simulation; no backend changes
+P-202,Candidate,Alert pause,/candidate/alerts,Blocked,2026-11-07,Existing RPC only supports frequency and unsubscribe; requires backend support
