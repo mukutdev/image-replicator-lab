@@ -57,7 +57,37 @@ export function InterviewCreditCard({ userId, search }: { userId: string; search
           <p className="mt-1 text-sm text-muted-foreground">{creditExplainer(c)}</p>
         </div>
       </div>
-      {c.packs.length ? <div className="flex flex-wrap gap-2">{c.packs.map(p => <Button key={p.key} variant="outline" className="min-h-11" loading={pending === p.key} loadingText="Opening…" disabled={!!pending} onClick={() => void buy(p.key)}>Add {formatCents(p.cents).replace(/\.00$/, "")}</Button>)}</div> : null}
+      {c.packs.length ? (() => {
+        const customErr = customCreditError(customDollars, c);
+        const customCents = Number(customDollars) * 100;
+        const estimate = !customErr && customDollars.trim() !== "" ? interviewEstimate(customCents, c) : null;
+        return (
+          <div className="space-y-2">
+            <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+              {c.packs.map(p => <Button key={p.key} variant="outline" className="min-h-11" loading={pending === p.key} loadingText="Opening…" disabled={!!pending} onClick={() => void buy(p.key)}>Add {formatCents(p.cents).replace(/\.00$/, "")}</Button>)}
+              <Button variant="outline" className="min-h-11" disabled={!!pending} aria-expanded={customOpen} onClick={() => setCustomOpen(o => !o)}>Other amount</Button>
+            </div>
+            {customOpen ? (
+              <div className="space-y-1.5">
+                <div className="flex gap-2">
+                  <div className="relative">
+                    <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground" aria-hidden>$</span>
+                    <input
+                      type="number" inputMode="numeric" min={1} step={1} value={customDollars}
+                      onChange={e => setCustomDollars(e.target.value)}
+                      aria-label="Custom credit amount in dollars" aria-invalid={!!customErr}
+                      className="min-h-11 w-32 rounded-md border border-border bg-background pl-7 pr-3 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-primary"
+                    />
+                  </div>
+                  <Button className="min-h-11" loading={pending === "custom"} loadingText="Opening…" disabled={!!pending || !!customErr || customDollars.trim() === ""} onClick={() => void buyCustom(customCents)}>Add credit</Button>
+                </div>
+                {customErr ? <p role="alert" className="text-xs text-destructive">{customErr}</p> : null}
+                {estimate ? <p className="text-xs text-muted-foreground">{estimate}</p> : null}
+              </div>
+            ) : null}
+          </div>
+        );
+      })() : null}
       <div>
         <h3 className="mb-2 text-sm font-semibold text-ink">Credit history</h3>
         {!c.history.length ? <p className="rounded-lg border border-dashed border-border p-4 text-center text-sm text-muted-foreground">No credit activity yet.</p> : (
