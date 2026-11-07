@@ -43,3 +43,4 @@
 - Interview presentation shares step/reminder/review helpers and pure countdown/quote rules; media review reads existing RLS-protected answers and creates signed playback links only on click, preserving submission and recording APIs.
 
 - Employer identity uses applicantName and ApplicantAvatar without altering candidate/admin labels; screening compare lives in a shared matrix component to align requirement rows.
+- Candidate job lists share CandidateJobCard and session-scoped batch application membership; dashboard progress derives from the same checklist and next steps use existing private reads, never persisted account records.
