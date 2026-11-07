@@ -12,6 +12,10 @@ import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Skeleton } from "@/components/ui/skeleton";
 import { pageHead } from "@/lib/seo";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { ResumeSuggestions, type Proposal } from "@/components/candidate/ResumeSuggestions";
+import { applyPart, suggestionParts, tipTarget, type Decision } from "@/lib/resume-suggestions";
 import { getMyCandidateProfile } from "@/lib/db/profiles";
 import {
   BULLET_MAX, MAX_JOBS, MAX_LINKS, SUMMARY_MAX, charState, draftResume, emptyJob, emptySchool, exportResumePdf, formatRange, formatResumeDate,
@@ -120,7 +124,7 @@ function Builder({ initial, hasResume, userId }: { initial: ResumeBuilder; hasRe
   return (
     <Editor
       content={content} update={update} flush={flush} unsaved={unsaved} saving={saving} savedAt={savedAt} saveError={saveError}
-      fromUpload={first === "upload" && !initial.saved} hasResume={hasResume} meta={meta}
+      fromUpload={first === "upload" && !initial.saved} hasResume={hasResume} meta={meta} initialAiLeft={initial.ai_left}
       onExported={(m) => { setMeta(m); void qc.invalidateQueries({ queryKey: resumeBuilderQuery(userId).queryKey }); void qc.invalidateQueries({ queryKey: ["resume-builder-has-resume", userId] }); }}
     />
   );
@@ -248,25 +252,18 @@ function Guided({ onCancel, onDone }: { onCancel: () => void; onDone: (c: Resume
 
 /* ---------------- Editor ---------------- */
 
-interface Review { target: ImproveTarget; index?: number | undefined; before: ResumeContent; after: ResumeContent; tips: string[] }
-
-function sectionText(c: ResumeContent, target: ImproveTarget, index?: number): string {
-  if (target === "summary") return c.summary;
-  if (target === "headline") return c.headline;
-  if (target === "skills") return c.skills.join(" • ");
-  if (target === "experience") { const j = c.experience[index ?? 0]; return j ? [`${j.title} · ${j.company}`, ...j.bullets.map((b) => `• ${b}`)].join("\n") : ""; }
-  return [c.headline, c.summary, ...c.experience.flatMap((j) => [`${j.title} · ${j.company}`, ...j.bullets.map((b) => `• ${b}`)]), c.skills.join(" • ")].filter(Boolean).join("\n");
-}
-
-function Editor({ content, update, flush, unsaved, saving, savedAt, saveError, fromUpload, hasResume, meta, onExported }: {
+function Editor({ content, update, flush, unsaved, saving, savedAt, saveError, fromUpload, hasResume, meta, onExported, initialAiLeft }: {
   content: ResumeContent; update: (c: ResumeContent, o?: { save?: boolean }) => void; flush: () => Promise<boolean>;
   unsaved: boolean; saving: boolean; savedAt: string | null; saveError: string | null; fromUpload: boolean; hasResume: boolean;
-  meta: { pdf_at: string | null; is_profile_resume: boolean }; onExported: (m: { pdf_at: string | null; is_profile_resume: boolean }) => void;
+  meta: { pdf_at: string | null; is_profile_resume: boolean }; onExported: (m: { pdf_at: string | null; is_profile_resume: boolean }) => void; initialAiLeft: number | null;
 }) {
   const [view, setView] = useState<"edit" | "preview">("edit");
   const [improving, setImproving] = useState<string | null>(null);
-  const [review, setReview] = useState<Review | null>(null);
-  const [tips, setTips] = useState<string[]>([]);
+  const [proposal, setProposal] = useState<Proposal | null>(null);
+  const [decisions, setDecisions] = useState<Record<string, Decision>>({});
+  const [confirmClose, setConfirmClose] = useState(false);
+  const [aiLeft, setAiLeft] = useState<number | null>(initialAiLeft);
+  const scrollTo = useRef<string | null | undefined>(undefined);
   const [useAsProfile, setUseAsProfile] = useState(!hasResume);
   const [exporting, setExporting] = useState(false);
   const [dropped, setDropped] = useState(false);
@@ -282,11 +279,40 @@ function Editor({ content, update, flush, unsaved, saving, savedAt, saveError, f
     try {
       const before = c;
       const r = await improveResume(target, before, index);
-      update(r.content);
-      setReview({ target, index, before, after: r.content, tips: r.tips });
-      setTips(r.tips);
+      if (r.ai_left != null) setAiLeft(r.ai_left);
+      // Proposal only: nothing is applied or saved until accepted.
+      setDecisions({});
+      setProposal({ before, after: r.content, parts: suggestionParts(before, r.content, target, index), tips: r.tips, cached: r.cached });
     } catch (e) { toast.error((e as Error).message); } finally { setImproving(null); }
   };
+
+  const undecidedKeys = proposal ? proposal.parts.filter((x) => x.changed && !decisions[x.key]).map((x) => x.key) : [];
+  const decide = (key: string, d: Decision | null) => {
+    if (!proposal) return;
+    const prev = decisions[key];
+    if (d === "accepted") update(applyPart(c, proposal.after, key));
+    if (d === null && prev === "accepted") update(applyPart(c, proposal.before, key));
+    setDecisions((m) => { const n = { ...m }; if (d) n[key] = d; else delete n[key]; return n; });
+  };
+  const acceptAll = () => {
+    if (!proposal || !undecidedKeys.length) return;
+    update(undecidedKeys.reduce((acc, k) => applyPart(acc, proposal.after, k), c));
+    setDecisions((m) => ({ ...m, ...Object.fromEntries(undecidedKeys.map((k) => [k, "accepted" as const])) }));
+  };
+  const rejectAll = () => setDecisions((m) => ({ ...m, ...Object.fromEntries(undecidedKeys.map((k) => [k, "rejected" as const])) }));
+  const finishClose = () => {
+    setProposal(null); setDecisions({}); setConfirmClose(false);
+    const target = scrollTo.current; scrollTo.current = undefined;
+    if (target === undefined) return;
+    setView("edit");
+    window.setTimeout(() => {
+      const el = target ? document.getElementById(target) : null;
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); else window.scrollTo({ top: 0, behavior: "smooth" });
+    }, 250);
+  };
+  const requestClose = () => { if (undecidedKeys.length) setConfirmClose(true); else finishClose(); };
+  const previewContent = proposal ? undecidedKeys.reduce((acc, k) => applyPart(acc, proposal.after, k), c) : c;
+  const highlight = new Set(undecidedKeys);
 
   const download = async () => {
     if (exporting) return;
@@ -305,10 +331,16 @@ function Editor({ content, update, flush, unsaved, saving, savedAt, saveError, f
 
   const ImproveBtn = ({ target, index, label = "Improve" }: { target: ImproveTarget; index?: number | undefined; label?: string }) => {
     const key = `${target}:${index ?? ""}`;
-    return (
-      <Button type="button" variant="ghost" size="sm" className="min-h-11 text-primary" disabled={!!improving} onClick={() => improve(target, index)}>
+    const out = aiLeft === 0;
+    const btn = (
+      <Button type="button" variant="ghost" size="sm" className="min-h-11 text-primary" disabled={!!improving || out} aria-busy={improving === key} onClick={() => improve(target, index)}>
         {improving === key ? <Loader2 className="size-4 animate-spin" /> : <Sparkles className="size-4" />}{label}
       </Button>
+    );
+    if (!out) return btn;
+    return (
+      <TooltipProvider><Tooltip><TooltipTrigger asChild><span tabIndex={0} className="inline-flex">{btn}</span></TooltipTrigger>
+        <TooltipContent>You've used today's AI help. It's back tomorrow.</TooltipContent></Tooltip></TooltipProvider>
     );
   };
 
@@ -326,6 +358,7 @@ function Editor({ content, update, flush, unsaved, saving, savedAt, saveError, f
           {unsaved && !saving ? <Button variant="link" className="h-auto min-h-11 px-1" onClick={() => { void flush(); }}>Save now</Button> : null}
           {meta.pdf_at ? <span className="text-muted-foreground">Last downloaded {new Date(meta.pdf_at).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}</span> : null}
         </div>
+        {aiLeft != null ? <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-ink">{aiLeft} AI {aiLeft === 1 ? "use" : "uses"} left</span> : null}
         <ImproveBtn target="all" label="Improve whole resume" />
         <label className="flex min-h-11 items-center gap-2 text-sm"><Checkbox checked={useAsProfile} onCheckedChange={(v) => setUseAsProfile(v === true)} />Use as my resume when I apply</label>
         <Button className="min-h-11" onClick={download} disabled={exporting}>{exporting ? <Loader2 className="size-4 animate-spin" /> : <Download className="size-4" />}Download PDF</Button>
@@ -333,26 +366,18 @@ function Editor({ content, update, flush, unsaved, saving, savedAt, saveError, f
 
       {dropped ? <p className="rounded-lg border border-border bg-muted p-3 text-sm text-ink">Some letters (like Hebrew) can't be printed in the PDF and were left out. Please write those parts in English.</p> : null}
 
-      {review ? (
-        <div className="rounded-xl border border-primary/40 bg-card p-4" role="region" aria-label="Review changes">
-          <p className="font-semibold text-ink">Review the changes</p>
-          <div className="mt-3 grid gap-3 md:grid-cols-2">
-            <div><p className="text-xs font-semibold uppercase text-muted-foreground">Before</p><p className="mt-1 whitespace-pre-wrap rounded-lg bg-muted p-3 text-sm text-ink">{sectionText(review.before, review.target, review.index) || "—"}</p></div>
-            <div><p className="text-xs font-semibold uppercase text-primary">After</p><p className="mt-1 whitespace-pre-wrap rounded-lg bg-primary/5 p-3 text-sm text-ink">{sectionText(review.after, review.target, review.index) || "—"}</p></div>
-          </div>
-          <div className="mt-3 flex flex-wrap gap-2">
-            <Button className="min-h-11" onClick={() => setReview(null)}>Keep changes</Button>
-            <Button variant="outline" className="min-h-11" onClick={() => { update(review.before); setReview(null); }}>Undo</Button>
-          </div>
-        </div>
-      ) : null}
-
-      {tips.length ? (
-        <div className="rounded-xl border border-border bg-muted/50 p-4">
-          <div className="flex items-start justify-between gap-2"><p className="font-semibold text-ink">Ideas to make it stronger</p><Button variant="ghost" size="icon" className="size-11" aria-label="Hide ideas" onClick={() => setTips([])}><X className="size-4" /></Button></div>
-          <ul className="mt-1 list-disc space-y-1 pl-5 text-sm text-ink">{tips.map((t, i) => <li key={i}>{t}</li>)}</ul>
-        </div>
-      ) : null}
+      <ResumeSuggestions proposal={proposal} decisions={decisions} onDecide={decide} onAcceptAll={acceptAll} onRejectAll={rejectAll} onRequestClose={requestClose}
+        onGoTo={(tip) => { scrollTo.current = tipTarget(tip, c); requestClose(); }} />
+      <AlertDialog open={confirmClose} onOpenChange={(o) => { if (!o) { setConfirmClose(false); scrollTo.current = undefined; } }}>
+        <AlertDialogContent>
+          <AlertDialogHeader><AlertDialogTitle>Keep the remaining suggestions?</AlertDialogTitle>
+            <AlertDialogDescription>{undecidedKeys.length} {undecidedKeys.length === 1 ? "suggestion hasn't" : "suggestions haven't"} been accepted or rejected yet.</AlertDialogDescription></AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel className="min-h-11" onClick={(e) => { e.preventDefault(); finishClose(); }}>Discard them</AlertDialogCancel>
+            <AlertDialogAction className="min-h-11" onClick={() => { acceptAll(); finishClose(); }}>Accept them</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       <div className="flex rounded-lg border border-border p-1 lg:hidden" role="tablist">
         {(["edit", "preview"] as const).map((v) => <button key={v} role="tab" aria-selected={view === v} onClick={() => setView(v)} className={`min-h-11 flex-1 rounded-md text-sm font-medium ${view === v ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}>{v === "edit" ? "Edit" : "Preview"}</button>)}
@@ -360,7 +385,7 @@ function Editor({ content, update, flush, unsaved, saving, savedAt, saveError, f
 
       <div className="grid gap-6 lg:grid-cols-2">
         <div className={`space-y-4 ${view === "preview" ? "hidden lg:block" : ""}`}>
-          <Section title="Contact" action={<ImproveBtn target="headline" />}>
+          <Section id="resume-contact" title="Contact" action={<ImproveBtn target="headline" />}>
             <div className="grid gap-3 sm:grid-cols-2">
               <Field label="Full name *" error={!c.name.trim() ? "Name is required" : undefined}><Input value={c.name} onChange={(e) => set({ name: e.target.value })} maxLength={80} aria-required /></Field>
               <Field label="Headline"><Input value={c.headline} onChange={(e) => set({ headline: e.target.value })} maxLength={160} placeholder="e.g. Experienced bookkeeper" /></Field>
@@ -379,16 +404,16 @@ function Editor({ content, update, flush, unsaved, saving, savedAt, saveError, f
             <p className="mt-3 text-xs text-muted-foreground">{PRIVACY_NOTE}</p>
           </Section>
 
-          <Section title="Summary" action={<ImproveBtn target="summary" />}>
+          <Section id="resume-summary" title="Summary" action={<ImproveBtn target="summary" />}>
             <Textarea rows={5} value={c.summary} onChange={(e) => set({ summary: e.target.value })} maxLength={SUMMARY_MAX + 200} placeholder="Two or three sentences about your experience and what you're good at." />
             <Counter len={c.summary.length} max={SUMMARY_MAX} />
           </Section>
 
-          <Section title="Experience" action={c.experience.length < MAX_JOBS ? <Button variant="ghost" size="sm" className="min-h-11" onClick={() => set({ experience: [...c.experience, emptyJob()] })}><Plus className="size-4" />Add job</Button> : null}>
+          <Section id="resume-experience" title="Experience" action={c.experience.length < MAX_JOBS ? <Button variant="ghost" size="sm" className="min-h-11" onClick={() => set({ experience: [...c.experience, emptyJob()] })}><Plus className="size-4" />Add job</Button> : null}>
             {c.experience.length === 0 ? <p className="text-sm text-muted-foreground">No jobs yet. Add your most recent job first.</p> : null}
             <div className="space-y-4">
               {c.experience.map((j, i) => (
-                <div key={i} className="space-y-3 rounded-lg border border-border p-3">
+                <div key={i} id={`resume-job-${i}`} className="scroll-mt-20 space-y-3 rounded-lg border border-border p-3">
                   <div className="flex flex-wrap items-center justify-between gap-1">
                     <p className="text-sm font-semibold text-ink">{j.title || `Job ${i + 1}`}</p>
                     <div className="flex flex-wrap items-center">
@@ -424,7 +449,7 @@ function Editor({ content, update, flush, unsaved, saving, savedAt, saveError, f
             </div>
           </Section>
 
-          <Section title="Education" action={<Button variant="ghost" size="sm" className="min-h-11" onClick={() => set({ education: [...c.education, emptySchool()] })}><Plus className="size-4" />Add school</Button>}>
+          <Section id="resume-education" title="Education" action={<Button variant="ghost" size="sm" className="min-h-11" onClick={() => set({ education: [...c.education, emptySchool()] })}><Plus className="size-4" />Add school</Button>}>
             {c.education.length === 0 ? <p className="text-sm text-muted-foreground">Optional. Add a school, course or training.</p> : null}
             <div className="space-y-3">
               {c.education.map((ed, i) => (
@@ -439,22 +464,22 @@ function Editor({ content, update, flush, unsaved, saving, savedAt, saveError, f
             </div>
           </Section>
 
-          <Section title="Skills" action={<ImproveBtn target="skills" />}><Chips values={c.skills} onChange={(v) => set({ skills: v })} placeholder="Type a skill and press Enter" /></Section>
-          <Section title="Languages"><Chips values={c.languages} onChange={(v) => set({ languages: v })} placeholder="e.g. Yiddish" /></Section>
-          <Section title="Certifications"><Chips values={c.certifications} onChange={(v) => set({ certifications: v })} placeholder="e.g. CPR" /></Section>
+          <Section id="resume-skills" title="Skills" action={<ImproveBtn target="skills" />}><Chips values={c.skills} onChange={(v) => set({ skills: v })} placeholder="Type a skill and press Enter" /></Section>
+          <Section id="resume-languages" title="Languages"><Chips values={c.languages} onChange={(v) => set({ languages: v })} placeholder="e.g. Yiddish" /></Section>
+          <Section id="resume-certifications" title="Certifications"><Chips values={c.certifications} onChange={(v) => set({ certifications: v })} placeholder="e.g. CPR" /></Section>
         </div>
 
         <div className={`${view === "edit" ? "hidden lg:block" : ""}`}>
-          <div className="lg:sticky lg:top-20"><ResumePreview c={c} /></div>
+          <div className="lg:sticky lg:top-20"><ResumePreview c={previewContent} highlight={highlight} /></div>
         </div>
       </div>
     </div>
   );
 }
 
-function Section({ title, action, children }: { title: string; action?: ReactNode; children: ReactNode }) {
+function Section({ id, title, action, children }: { id?: string; title: string; action?: ReactNode; children: ReactNode }) {
   return (
-    <section className="rounded-xl border border-border bg-card p-4">
+    <section id={id} className="scroll-mt-20 rounded-xl border border-border bg-card p-4">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><h2 className="font-semibold text-ink">{title}</h2>{action}</div>
       {children}
     </section>
@@ -491,7 +516,8 @@ function Chips({ values, onChange, placeholder }: { values: string[]; onChange: 
   );
 }
 
-function ResumePreview({ c }: { c: ResumeContent }) {
+function ResumePreview({ c, highlight }: { c: ResumeContent; highlight?: Set<string> }) {
+  const hl = (key: string, node: ReactNode) => (highlight?.has(key) ? <mark className="rounded-sm bg-proposal text-inherit">{node}</mark> : node);
   const contact = [c.email, c.phone, c.location, ...c.links].filter((s) => s.trim());
   const Title = ({ children }: { children: ReactNode }) => <h3 className="mb-2 mt-5 border-b border-primary/40 pb-1 text-[11px] font-semibold uppercase tracking-wider text-primary">{children}</h3>;
   const empty = !c.name && !c.summary && !c.experience.length;
@@ -499,14 +525,14 @@ function ResumePreview({ c }: { c: ResumeContent }) {
     <article aria-label="Resume preview" className="min-h-[480px] rounded-xl border border-border bg-card p-6 text-sm text-ink shadow-sm sm:p-8">
       {empty ? <div className="flex h-full flex-col items-center justify-center py-20 text-center text-muted-foreground"><FileText className="size-8" /><p className="mt-2">Your resume preview appears here as you type.</p></div> : null}
       {c.name ? <h2 className="text-2xl font-bold leading-tight">{c.name}</h2> : null}
-      {c.headline ? <p className="mt-1 font-medium text-primary">{c.headline}</p> : null}
+      {c.headline ? <p className="mt-1 font-medium text-primary">{hl("headline", c.headline)}</p> : null}
       {contact.length ? <p className="mt-1 break-words text-xs text-muted-foreground">{contact.join("  |  ")}</p> : null}
-      {c.summary ? <><Title>Summary</Title><p className="whitespace-pre-wrap leading-relaxed">{c.summary}</p></> : null}
+      {c.summary ? <><Title>Summary</Title><p className="whitespace-pre-wrap leading-relaxed">{hl("summary", c.summary)}</p></> : null}
       {c.experience.length ? <><Title>Experience</Title><div className="space-y-3">{c.experience.map((j, i) => (
         <div key={i}>
           <div className="flex flex-wrap justify-between gap-x-3"><p className="font-bold">{j.title}</p><p className="text-xs text-muted-foreground">{formatRange(j.start, j.end, j.current)}</p></div>
           {j.company || j.location ? <p className="text-xs text-muted-foreground">{[j.company, j.location].filter(Boolean).join(" · ")}</p> : null}
-          {j.bullets.some((b) => b.trim()) ? <ul className="mt-1 list-disc space-y-0.5 pl-5">{j.bullets.filter((b) => b.trim()).map((b, k) => <li key={k}>{b}</li>)}</ul> : null}
+          {j.bullets.some((b) => b.trim()) ? <ul className="mt-1 list-disc space-y-0.5 pl-5">{j.bullets.filter((b) => b.trim()).map((b, k) => <li key={k}>{hl(`job:${i}`, b)}</li>)}</ul> : null}
         </div>
       ))}</div></> : null}
       {c.education.length ? <><Title>Education</Title><div className="space-y-2">{c.education.map((e, i) => {
@@ -516,7 +542,7 @@ function ResumePreview({ c }: { c: ResumeContent }) {
             {deg && e.school ? <p className="text-xs text-muted-foreground">{e.school}</p> : null}</div>
         );
       })}</div></> : null}
-      {c.skills.length ? <><Title>Skills</Title><p>{c.skills.join(" • ")}</p></> : null}
+      {c.skills.length ? <><Title>Skills</Title><p>{hl("skills", c.skills.join(" • "))}</p></> : null}
       {c.languages.length ? <><Title>Languages</Title><p>{c.languages.join(" • ")}</p></> : null}
       {c.certifications.length ? <><Title>Certifications</Title><p>{c.certifications.join(" • ")}</p></> : null}
     </article>
