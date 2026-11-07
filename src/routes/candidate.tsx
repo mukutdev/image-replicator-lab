@@ -25,15 +25,13 @@ import { unreadMessagesQuery } from "@/lib/messaging";
 
 const navItems: DashboardNavItem[] = [
   { to: "/candidate", label: "Dashboard", icon: LayoutDashboard },
-  { to: "/candidate/matches", label: "Jobs for you", icon: Sparkles },
-  { to: "/candidate/invites", label: "Invites", icon: MailOpen },
-  { to: "/candidate/applications", label: "Applications", icon: FileText },
-  { to: "/candidate/saved", label: "Saved jobs", icon: Bookmark },
-  { to: "/candidate/resume", label: "Resume", icon: ScrollText },
-  { to: "/candidate/alerts", label: "Job alerts", icon: Bell },
-  { to: "/candidate/whatsapp", label: "WhatsApp alerts", icon: MessageCircle, soon: true },
-  { to: "/candidate/messages", label: "Messages", icon: MessageSquare },
-  { to: "/candidate/profile", label: "Profile", icon: User },
+  { to: "/candidate/matches", label: "Jobs for you", icon: Sparkles, section: "Find jobs" },
+  { to: "/candidate/saved", label: "Saved jobs", icon: Bookmark, section: "Find jobs" },
+  { to: "/candidate/alerts", label: "Job alerts", icon: Bell, section: "Find jobs" },
+  { to: "/candidate/applications", label: "Applications", icon: FileText, section: "My applications" },
+  { to: "/candidate/invites", label: "Invites", icon: MailOpen, section: "My applications" },
+  { to: "/candidate/messages", label: "Messages", icon: MessageSquare, section: "My applications" },
+  { to: "/candidate/profile", label: "Profile & resume", icon: User, section: "Me" },
 ];
 
 export const Route = createFileRoute("/candidate")({

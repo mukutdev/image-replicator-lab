@@ -52,18 +52,34 @@ export async function applyToJob(jobId: string, note?: string) {
   );
 }
 
-export async function listMyApplications(page = 1) {
+export async function listMyApplications(page = 1, filter: "all" | "active" | "closed" = "all") {
   const u = { user: await sessionUser() };
   if (!u.user) return { rows: [], total: 0 };
   const { from, to } = pageRange(page);
-  const res = await supabase
+  let query = supabase
     .from("applications")
-    .select("id, status, note, created_at, job:jobs(id, slug, title, city, state, status, company:companies(name, slug, logo_url))", { count: "exact" })
-    .eq("candidate_id", u.user.id)
+    .select("id, status, note, created_at, job:jobs!inner(id, slug, title, city, state, status, company:companies(name, slug, logo_url))", { count: "exact" })
+    .eq("candidate_id", u.user.id).eq("job.is_demo", false);
+  if (filter === "active") query = query.eq("job.status", "active").in("status", ["applied", "reviewed", "interview"]);
+  if (filter === "closed") query = query.or("status.in.(hired,not_a_fit),job.status.neq.active");
+  const res = await query
     .order("created_at", { ascending: false })
     .range(from, to);
   return { rows: unwrap(res) ?? [], total: res.count ?? 0 };
 }
+
+/** Batch membership is private, session scoped and shared by candidate cards/invites. */
+export async function listMyAppliedJobs() {
+  const user = await sessionUser();
+  if (!user) return [];
+  const rows: { id: string; job_id: string }[] = [];
+  for (let start = 0; ; start += 1000) {
+    const batch = unwrap(await supabase.from("applications").select("id, job_id").eq("candidate_id", user.id).order("id").range(start, start + 999)) ?? [];
+    rows.push(...batch);
+    if (batch.length < 1000) return rows;
+  }
+}
+export const appliedJobsQuery = (userId: string) => ({ queryKey: ["candidate", "applied-jobs", userId], queryFn: listMyAppliedJobs });
 
 export async function hasApplied(jobId: string) {
   const u = { user: await sessionUser() };
