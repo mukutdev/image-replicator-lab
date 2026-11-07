@@ -64,7 +64,7 @@ P-062,Design system,"JobsAnytime branding, icons, share image",—,Static UI,202
 P-063,Employer,"Job statuses, expiry and Renew",/employer/jobs,Functional,2026-10-30,Real statuses incl. Not approved with reason; Renew removed until payments
 P-064,Employer,Team page,/employer/team,Static UI,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 P-065,Employer,Billing states and demo toggle,/employer/billing,Not started,2026-10-31,Removed
-P-066,Employer,Invoice receipt page,/employer/receipt/$invoiceId,Functional,2026-11-02,Printable receipt by recorded Stripe session; RLS-protected payment read
+P-066,Employer,Invoice receipt page,/employer/receipt/$invoiceId,Functional,2026-11-07,Printable receipt by recorded Stripe session; credit receipts and friendly error state added; RLS-protected payment read
 P-067,Employer,Feature this job add-on,/employer/jobs/new,Functional,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 P-068,Candidate,Phone and email privacy switch,/candidate/resume,Implemented,2026-11-07,Privacy switches remain in Profile & resume; real readback unverified
 P-069,Candidate,Companies that contacted me,/candidate/contacts,Static UI,2026-10-15,Removed (postponed for launch; code kept)
@@ -138,7 +138,7 @@ P-125,Shared components,Upload & AI feedback,site-wide,Functional,2026-10-31,"XH
 P-126,Shared components,Real employer notification count,/employer,Functional,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 P-127,Employer,Paid job posts via Stripe checkout (test mode),/employer/jobs/new + /employer/jobs,Functional,2026-10-31,Legacy return URLs redirect to result pages; six attempts every 2s; canceled draft keeps saved plan
 P-128,Employer,Pay & submit and Paid badges,/employer/jobs,Functional,2026-10-31,Needs changes reason banner; Edit & resubmit; paid jobs keep payment
-P-129,Employer,Billing payments list,/employer/billing,Functional,2026-11-02,Real payment rows link to printable receipts using stored payment values
+P-129,Employer,Billing payments list,/employer/billing,Functional,2026-11-07,Real payment rows link to printable receipts; Details column; credit rows read Added to interview credit
 P-130,Admin,Paid badges in job review,/admin/jobs + /admin,Functional,2026-10-31,Shared paid plan badges; editable rejection reason chips max 500; confirmed Close permanently
 P-131,Public site,Featured badge and featured-first ordering,/jobs + job page + home,Functional,2026-10-31,Featured badge on cards and job page; featured sorts above standard/free in lists and home
 P-132,Employer,Hidden salary in edit form,/employer/jobs,Functional,2026-10-31,job_hidden_salary prefills paid hidden-salary jobs; public pages show Salary not disclosed
