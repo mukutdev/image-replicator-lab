@@ -53,6 +53,6 @@ export function limitCents(dollars: string): number | null {
   const n = Number(dollars);
   return dollars.trim() === "" || !Number.isFinite(n) || n < 0 ? null : Math.round(n * 100);
 }
-export function creditBlocked(p: { used: number; allowance: number; balance_cents?: number; price_voice_cents?: number }) {
+export function creditBlocked(p: { used: number; allowance: number; balance_cents?: number | undefined; price_voice_cents?: number | undefined }) {
   return p.used >= p.allowance && (p.balance_cents ?? 0) < (p.price_voice_cents ?? 0);
 }
