@@ -32,6 +32,7 @@ const navItems: DashboardNavItem[] = [
   { to: "/candidate/invites", label: "Invites", icon: MailOpen, section: "My applications" },
   { to: "/candidate/messages", label: "Messages", icon: MessageSquare, section: "My applications" },
   { to: "/candidate/profile", label: "Profile & resume", icon: User, section: "Me" },
+  { to: "/candidate/resume", label: "Resume builder", icon: ScrollText, section: "Me" },
 ];
 
 export const Route = createFileRoute("/candidate")({

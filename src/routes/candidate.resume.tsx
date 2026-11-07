@@ -12,7 +12,6 @@ import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Skeleton } from "@/components/ui/skeleton";
 import { pageHead } from "@/lib/seo";
-import { useSessionInfo } from "@/lib/auth";
 import { getMyCandidateProfile } from "@/lib/db/profiles";
 import {
   BULLET_MAX, MAX_JOBS, MAX_LINKS, SUMMARY_MAX, charState, draftResume, emptyJob, emptySchool, exportResumePdf, formatRange, formatResumeDate,
@@ -27,7 +26,7 @@ export const Route = createFileRoute("/candidate/resume")({
 const PRIVACY_NOTE = "Leave out personal details like age, family or religion. Employers don't need them.";
 
 function ResumeBuilderPage() {
-  const { session } = useSessionInfo();
+  const { session } = Route.useRouteContext();
   const userId = session?.userId;
   const q = useQuery(resumeBuilderQuery(userId));
   const hasResume = useQuery({ queryKey: ["resume-builder-has-resume", userId], enabled: !!userId, queryFn: async () => !!(await getMyCandidateProfile())?.resume_path });
