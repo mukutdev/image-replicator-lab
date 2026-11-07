@@ -60,7 +60,8 @@ export async function startCustomCreditCheckout(amountCents: number, origin: str
 
 /** Hint text for the custom amount input, from server min/max. */
 export function customCreditHint(c: Pick<Credits, "custom_min_cents" | "custom_max_cents">) {
-  return `Enter ${shortMoney(c.custom_min_cents)} to ${shortMoney(c.custom_max_cents)}`;
+  const money = (cents: number) => cents % 100 === 0 ? `$${(cents / 100).toLocaleString("en-US")}` : formatCents(cents);
+  return `Enter ${money(c.custom_min_cents)} to ${money(c.custom_max_cents)}`;
 }
 
 /** Error text when the custom amount is out of range or not whole dollars; null when valid or empty. */
