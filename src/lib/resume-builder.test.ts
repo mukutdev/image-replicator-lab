@@ -11,3 +11,11 @@ describe("resume builder", () => {
   it("reorders jobs", () => expect(moveItem(["a", "b", "c"], 2, 1)).toEqual(["a", "c", "b"]));
   it("keeps year-only dates as text", () => { expect(isMonthValue("2021")).toBe(false); expect(isMonthValue("2019 (expected)")).toBe(false); expect(isMonthValue("2021-03")).toBe(true); expect(isMonthValue("")).toBe(true); });
 });
+
+describe("resume look settings", () => {
+  it("keeps template and accent, falls back when missing or unknown", async () => {
+    const { contentSchema } = await import("./resume-builder");
+    expect(contentSchema.parse({ template: "modern", accent: "teal" })).toMatchObject({ template: "modern", accent: "teal" });
+    expect(contentSchema.parse({ template: "fancy" })).toMatchObject({ template: "classic", accent: "blue" });
+  });
+});
