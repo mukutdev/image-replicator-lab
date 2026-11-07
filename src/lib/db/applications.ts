@@ -60,8 +60,8 @@ export async function listMyApplications(page = 1, filter: "all" | "active" | "c
     .from("applications")
     .select("id, status, note, created_at, job:jobs!inner(id, slug, title, city, state, status, company:companies(name, slug, logo_url))", { count: "exact" })
     .eq("candidate_id", u.user.id).eq("job.is_demo", false);
-  if (filter === "active") query = query.eq("job.status", "active").in("status", ["applied", "reviewed", "interview"]);
-  if (filter === "closed") query = query.or("status.in.(hired,not_a_fit),job.status.neq.active");
+  if (filter === "active") query = query.eq("job.status", "active");
+  if (filter === "closed") query = query.neq("job.status", "active");
   const res = await query
     .order("created_at", { ascending: false })
     .range(from, to);
