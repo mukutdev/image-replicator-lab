@@ -1,3 +1,8 @@
+# Custom credit amount (UX-16b)
+- [x] "Other amount" with whole-dollar input, server min/max hint, live interview estimate, amount_cents checkout.
+- [x] Desktop row / mobile 2×2 grid layout; 322 tests and tracking.
+- [ ] Signed-in billing visual check at 375/1280px: external unmanaged Supabase session unavailable.
+
 # Admin polish (UX-15b)
 - [x] Pricing history fallback; singular/plural counts; screening mode and duration.
 - [x] Row-scoped sensitive message masking/reveal; compact email errors and test label.

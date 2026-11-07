@@ -9,6 +9,8 @@ export const creditsSchema = z.object({
   price_voice_cents: z.number().default(0),
   price_video_cents: z.number().default(0),
   included_per_post: z.number().default(0),
+  custom_min_cents: z.number().default(1000),
+  custom_max_cents: z.number().default(100000),
   packs: z.array(z.object({ key: z.string(), label: z.string(), cents: z.number() })).default([]),
   history: z.array(z.object({
     id: z.string(), created_at: z.string(), kind: z.string(), amount_cents: z.number(),
@@ -46,6 +48,36 @@ export async function startCreditCheckout(pack: string, origin: string): Promise
   const url = (data as { url?: string } | null)?.url;
   if (!url) throw new PaymentsError(String((data as { message?: string } | null)?.message ?? "Payment couldn't be started. Please try again."));
   return url;
+}
+
+export async function startCustomCreditCheckout(amountCents: number, origin: string): Promise<string> {
+  const { data, error } = await supabase.functions.invoke("payments", { body: { action: "create_credit_checkout", amount_cents: amountCents, origin } });
+  if (error) throw new PaymentsError(await paymentErrorMessage(error));
+  const url = (data as { url?: string } | null)?.url;
+  if (!url) throw new PaymentsError(String((data as { message?: string } | null)?.message ?? "Payment couldn't be started. Please try again."));
+  return url;
+}
+
+/** Hint text for the custom amount input, from server min/max. */
+export function customCreditHint(c: Pick<Credits, "custom_min_cents" | "custom_max_cents">) {
+  const money = (cents: number) => cents % 100 === 0 ? `$${(cents / 100).toLocaleString("en-US")}` : formatCents(cents);
+  return `Enter ${money(c.custom_min_cents)} to ${money(c.custom_max_cents)}`;
+}
+
+/** Error text when the custom amount is out of range or not whole dollars; null when valid or empty. */
+export function customCreditError(dollars: string, c: Pick<Credits, "custom_min_cents" | "custom_max_cents">): string | null {
+  if (dollars.trim() === "") return null;
+  const n = Number(dollars);
+  if (!Number.isInteger(n) || n * 100 < c.custom_min_cents || n * 100 > c.custom_max_cents) return customCreditHint(c);
+  return null;
+}
+
+/** "≈ 50 voice or 25 video interviews" from server per-interview prices, rounded down. */
+export function interviewEstimate(cents: number, c: Pick<Credits, "price_voice_cents" | "price_video_cents">): string | null {
+  const voice = c.price_voice_cents > 0 ? Math.floor(cents / c.price_voice_cents) : 0;
+  const video = c.price_video_cents > 0 ? Math.floor(cents / c.price_video_cents) : 0;
+  if (voice <= 0 && video <= 0) return null;
+  return `≈ ${voice} voice or ${video} video interviews`;
 }
 
 /** Parse "Up to $___" input; null when empty or invalid. */

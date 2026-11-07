@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { TableSkeleton } from "@/components/motion/Skeletons";
 import { fmtDate } from "@/config/plans";
 import { confirmPayment, formatCents } from "@/lib/payments";
-import { creditExplainer, creditsQuery, creditWhat, signedCents, startCreditCheckout } from "@/lib/credits";
+import { creditExplainer, creditsQuery, creditWhat, customCreditError, interviewEstimate, signedCents, startCreditCheckout, startCustomCreditCheckout } from "@/lib/credits";
 import { cn } from "@/lib/utils";
 
 export function InterviewCreditCard({ userId, search }: { userId: string; search: { credits?: string; session_id?: string } }) {
@@ -15,6 +15,8 @@ export function InterviewCreditCard({ userId, search }: { userId: string; search
   const qc = useQueryClient();
   const navigate = useNavigate();
   const [pending, setPending] = useState<string | null>(null);
+  const [customOpen, setCustomOpen] = useState(false);
+  const [customDollars, setCustomDollars] = useState("");
   const handled = useRef(false);
 
   useEffect(() => {
@@ -36,6 +38,12 @@ export function InterviewCreditCard({ userId, search }: { userId: string; search
     catch (e) { toast.error(e instanceof Error ? e.message : "Payment couldn't be started. Please try again."); setPending(null); }
   };
 
+  const buyCustom = async (cents: number) => {
+    setPending("custom");
+    try { window.location.href = await startCustomCreditCheckout(cents, window.location.origin); }
+    catch (e) { toast.error(e instanceof Error ? e.message : "Payment couldn't be started. Please try again."); setPending(null); }
+  };
+
   if (q.isLoading) return <TableSkeleton rows={2} />;
   if (q.isError || !q.data) return <div role="alert" className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">{q.error instanceof Error ? q.error.message : "Interview credit couldn't be loaded."} <Button size="sm" variant="outline" className="ml-2" onClick={() => void q.refetch()}>Try again</Button></div>;
   const c = q.data;
@@ -49,7 +57,37 @@ export function InterviewCreditCard({ userId, search }: { userId: string; search
           <p className="mt-1 text-sm text-muted-foreground">{creditExplainer(c)}</p>
         </div>
       </div>
-      {c.packs.length ? <div className="flex flex-wrap gap-2">{c.packs.map(p => <Button key={p.key} variant="outline" className="min-h-11" loading={pending === p.key} loadingText="Opening…" disabled={!!pending} onClick={() => void buy(p.key)}>Add {formatCents(p.cents).replace(/\.00$/, "")}</Button>)}</div> : null}
+      {c.packs.length ? (() => {
+        const customErr = customCreditError(customDollars, c);
+        const customCents = Number(customDollars) * 100;
+        const estimate = !customErr && customDollars.trim() !== "" ? interviewEstimate(customCents, c) : null;
+        return (
+          <div className="space-y-2">
+            <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+              {c.packs.map(p => <Button key={p.key} variant="outline" className="min-h-11" loading={pending === p.key} loadingText="Opening…" disabled={!!pending} onClick={() => void buy(p.key)}>Add {formatCents(p.cents).replace(/\.00$/, "")}</Button>)}
+              <Button variant="outline" className="min-h-11" disabled={!!pending} aria-expanded={customOpen} onClick={() => setCustomOpen(o => !o)}>Other amount</Button>
+            </div>
+            {customOpen ? (
+              <div className="space-y-1.5">
+                <div className="flex gap-2">
+                  <div className="relative">
+                    <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground" aria-hidden>$</span>
+                    <input
+                      type="number" inputMode="numeric" min={1} step={1} value={customDollars}
+                      onChange={e => setCustomDollars(e.target.value)}
+                      aria-label="Custom credit amount in dollars" aria-invalid={!!customErr}
+                      className="min-h-11 w-32 rounded-md border border-border bg-background pl-7 pr-3 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-primary"
+                    />
+                  </div>
+                  <Button className="min-h-11" loading={pending === "custom"} loadingText="Opening…" disabled={!!pending || !!customErr || customDollars.trim() === ""} onClick={() => void buyCustom(customCents)}>Add credit</Button>
+                </div>
+                {customErr ? <p role="alert" className="text-xs text-destructive">{customErr}</p> : null}
+                {estimate ? <p className="text-xs text-muted-foreground">{estimate}</p> : null}
+              </div>
+            ) : null}
+          </div>
+        );
+      })() : null}
       <div>
         <h3 className="mb-2 text-sm font-semibold text-ink">Credit history</h3>
         {!c.history.length ? <p className="rounded-lg border border-dashed border-border p-4 text-center text-sm text-muted-foreground">No credit activity yet.</p> : (

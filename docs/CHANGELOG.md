@@ -1,3 +1,9 @@
+## 2026-11-07 — Custom credit amount on Billing (UX-16b)
+- "Other amount" option on the Interview credit card with whole-dollar input and server min/max hint.
+- Live "≈ N voice or M video interviews" estimate; red hint and disabled button when out of range.
+- Custom checkout calls create_credit_checkout with amount_cents (no pack); same pending/error/return handling.
+- One row on desktop, 2×2 grid with full-width input on mobile.
+
 ## 2026-11-07 — Interview credit + 90-day recordings (UX-16)
 - Billing: Interview credit card, packs to Stripe, return confirmation, credit history.
 - Screening setup: usage bar, low-credit warning, per-job spending limit, 90-day note.
