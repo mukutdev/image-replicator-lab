@@ -1,4 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+vi.mock("@/integrations/supabase/client", () => ({ supabase: { from: vi.fn(), functions: { invoke: vi.fn() } } }));
+import { supabase } from "@/integrations/supabase/client";
 import {
   confirmPayment,
   formatCents,
@@ -11,6 +13,7 @@ import {
   parsePaymentReceipt,
   receiptPlan,
   confirmPaymentReceipt,
+  paidSessionReceipt,
 } from "./payments";
 
 const ok = (data: unknown) => Promise.resolve({ data, error: null });
@@ -91,9 +94,25 @@ describe("receipt", () => {
   it("does not invent a receipt if fields are missing", () => { expect(() => parsePaymentReceipt({ reference: "JA-123" })).toThrow(/receipt isn't ready/); });
   it("labels the purchased plan for thirty days", () => { expect(receiptPlan("featured")).toBe("Featured job post · 30 days"); expect(receiptPlan("standard")).toBe("Standard job post · 30 days"); });
   it("parses a credit receipt with no job and labels it Interview credit", () => {
-    const receipt = parsePaymentReceipt({ product: "credits", amount_cents: 2500, paid_at: "2026-11-07T10:00:00Z", reference: "cs_credit_1", job: null, livemode: false });
-    expect(receipt.product).toBe("credits"); expect(receipt.job_title).toBeNull(); expect(receipt.job).toBeNull(); expect(receipt.reference).toBe("cs_credit_1");
+    const receipt = parsePaymentReceipt({ product: "credits", amount_cents: 2500, paid_at: "2026-11-07T10:00:00Z", reference: "AB12CD34EF", job: null, livemode: false });
+    expect(receipt.product).toBe("credits"); expect(receipt.job_title).toBeNull(); expect(receipt.job).toBeNull(); expect(receipt.reference).toBe("AB12CD34EF");
     expect(receiptPlan("credits")).toBe("Interview credit");
+  });
+});
+
+describe("recorded receipt reference", () => {
+  it.each(["featured", "credits"])("uses the confirmation email reference for %s receipts", async (product) => {
+    const maybeSingle = vi.fn().mockResolvedValue({ data: { status: "paid" }, error: null });
+    const eq = vi.fn().mockReturnValue({ maybeSingle });
+    vi.mocked(supabase.from).mockReturnValue({ select: vi.fn().mockReturnValue({ eq }) } as never);
+    const invoke = vi.fn().mockResolvedValue({ data: { ok: true, receipt: { product, date: "2026-11-07", reference: "AB12CD34EF", amount_cents: 2500 } }, error: null });
+    const receipt = await paidSessionReceipt("cs_test_private_session", { invoke });
+    expect(receipt?.reference).toBe("AB12CD34EF");
+    expect(invoke).toHaveBeenCalledWith({ action: "confirm", session_id: "cs_test_private_session" });
+    expect(JSON.stringify(receipt)).not.toContain("cs_test_private_session");
+  });
+  it("never accepts a raw session ID as a display reference", () => {
+    expect(() => parsePaymentReceipt({ product: "credits", date: "2026-11-07", reference: "cs_test_private_session", amount_cents: 2500 })).toThrow(/receipt isn't ready/);
   });
 });
 

@@ -23,7 +23,7 @@ type InvokeFn = (body: Record<string, unknown>) => Promise<{ data: unknown; erro
 export const PAYMENT_SUPPORT_EMAIL = "support@jobsanytime.ai";
 export const receiptSchema = z.object({
   job_id: z.string().nullable().optional(), job_title: z.string().nullable().default(null), product: z.enum(["standard", "featured", "credits"]),
-  date: z.string(), reference: z.string(), amount_cents: z.number().nonnegative(),
+  date: z.string(), reference: z.string().min(1).refine((value) => !value.startsWith("cs_"), "A receipt reference is required"), amount_cents: z.number().nonnegative(),
   currency: z.string().default("USD"), email: z.string().optional(), test_mode: z.boolean().default(false),
   job: z.object({ id: z.string(), title: z.string(), slug: z.string(), status: z.string(), expires_at: z.string().nullable().optional() }).nullable().optional(),
 });
@@ -108,12 +108,12 @@ export async function confirmPayment(
   throw new PaymentsError(PAYMENT_PENDING);
 }
 
-export async function paidSessionReceipt(sessionId: string): Promise<PaymentReceipt | null> {
+export async function paidSessionReceipt(sessionId: string, opts: { invoke?: InvokeFn } = {}): Promise<PaymentReceipt | null> {
   const state = unwrap(await supabase.from("payments").select("status").eq("stripe_session_id", sessionId).maybeSingle());
   if (state?.status !== "paid") return null;
-  const payment = unwrap(await supabase.from("payments").select("job_id, product, amount_cents, currency, status, paid_at, created_at, livemode, stripe_session_id, job:jobs(id,title,slug,status,expires_at)").eq("stripe_session_id", sessionId).maybeSingle());
-  if (!payment) return null;
-  return parsePaymentReceipt({ ...payment, reference: payment.stripe_session_id, test_mode: !payment.livemode });
+  // The confirmation receipt owns the email's reference; never derive it from a session ID.
+  const data = await confirmPayment(sessionId, opts);
+  return parsePaymentReceipt((data as { receipt?: unknown } | null)?.receipt);
 }
 export async function confirmPaymentReceipt(sessionId: string, opts: { invoke?: InvokeFn; delay?: (ms: number) => Promise<void>; fallback?: (id: string) => Promise<PaymentReceipt | null> } = {}): Promise<PaymentReceipt> {
   try {
