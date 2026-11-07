@@ -1,13 +1,12 @@
-import { createFileRoute, notFound } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { CategoryJobs } from "@/components/jobsanytime";
 import { pageHead } from "@/lib/seo";
-import { categoryBySlug } from "@/config/categories";
+import { categoryBySlug, useCategories } from "@/config/categories";
 
 export const Route = createFileRoute("/jobs/category/$slug/")({
   loader: ({ params }) => {
     const category = categoryBySlug(params.slug);
-    if (!category) throw notFound();
-    return { slug: category.slug, name: category.name };
+    return { slug: params.slug, name: category?.name ?? params.slug };
   },
   head: ({ loaderData }) =>
     loaderData ? pageHead(`${loaderData.name} jobs`, `Open ${loaderData.name.toLowerCase()} jobs across Jewish communities nationwide.`) : { meta: [{ title: "Category not found — JobsAnytime" }, { name: "robots", content: "noindex" }] },
@@ -15,6 +14,9 @@ export const Route = createFileRoute("/jobs/category/$slug/")({
 });
 
 function Page() {
+  useCategories();
   const { slug } = Route.useLoaderData();
-  return <CategoryJobs category={categoryBySlug(slug)!} />;
+  const category = categoryBySlug(slug);
+  if (!category) return <p className="p-8 text-muted-foreground">This category is unavailable.</p>;
+  return <CategoryJobs category={category} />;
 }

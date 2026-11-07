@@ -116,3 +116,9 @@ describe("labels", () => {
     expect(paymentStatusLabel("weird")).toBe("weird");
   });
 });
+
+it("checkout reports its recorded amount instead of current config", async () => {
+ let cents: number | undefined;
+ await startCheckout("job-1", "standard", "https://x.test", async () => ({ data: { url: "https://checkout.stripe.com/session", amount_cents: 9235 }, error: null }), amount => { cents = amount; });
+ expect(cents).toBe(9235);
+});
