@@ -43,6 +43,15 @@ export function creditWhat(e: Pick<CreditEntry, "kind" | "note">) {
 }
 export const signedCents = (cents: number) => `${cents < 0 ? "−" : "+"}${formatCents(Math.abs(cents))}`;
 
+/** "Used for" cell content for a credit history row; never a bare dash. */
+export function creditUsedFor(e: Pick<CreditEntry, "kind" | "job_id" | "job_title" | "stripe_session_id">): { label: string; jobId: string | null; sessionId: string | null } {
+  if (e.kind === "usage") return { label: e.job_title || "Interview", jobId: e.job_id, sessionId: null };
+  if (e.kind === "topup") return { label: "Card payment", jobId: null, sessionId: e.stripe_session_id };
+  if (e.kind === "adjustment") return { label: "By JobsAnytime support", jobId: null, sessionId: null };
+  if (e.kind === "refund") return { label: "Card refund", jobId: null, sessionId: e.stripe_session_id };
+  return { label: "Account credit", jobId: null, sessionId: null };
+}
+
 export async function startCreditCheckout(pack: string, origin: string): Promise<string> {
   const { data, error } = await supabase.functions.invoke("payments", { body: { action: "create_credit_checkout", pack, origin } });
   if (error) throw new PaymentsError(await paymentErrorMessage(error));

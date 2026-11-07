@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { TableSkeleton } from "@/components/motion/Skeletons";
 import { fmtDate } from "@/config/plans";
 import { confirmPayment, formatCents } from "@/lib/payments";
-import { creditExplainer, creditsQuery, creditWhat, customCreditError, interviewEstimate, signedCents, startCreditCheckout, startCustomCreditCheckout } from "@/lib/credits";
+import { creditExplainer, creditsQuery, creditUsedFor, creditWhat, customCreditError, interviewEstimate, signedCents, startCreditCheckout, startCustomCreditCheckout } from "@/lib/credits";
 import { cn } from "@/lib/utils";
 
 export function InterviewCreditCard({ userId, search }: { userId: string; search: { credits?: string; session_id?: string } }) {
