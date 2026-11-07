@@ -56,11 +56,13 @@ export async function paymentErrorMessage(error: unknown): Promise<string> {
 }
 
 /** Start Stripe checkout for a paid job post; returns the URL to redirect to. */
-export async function startCheckout(jobId: string, product: PaidProduct, origin: string, invoke: InvokeFn = defaultInvoke): Promise<string> {
+export async function startCheckout(jobId: string, product: PaidProduct, origin: string, invoke: InvokeFn = defaultInvoke, onAmount?: (cents: number) => void): Promise<string> {
   const { data, error } = await invoke({ action: "create_checkout", job_id: jobId, product, origin });
   if (error) throw new PaymentsError(await paymentErrorMessage(error));
   const url = (data as { url?: string } | null)?.url;
   if (!url) throw new PaymentsError("Payment couldn't be started. Please try again.");
+  const amount = (data as { amount_cents?: number } | null)?.amount_cents;
+  if (typeof amount === "number" && Number.isFinite(amount)) onAmount?.(amount);
   return url;
 }
 
