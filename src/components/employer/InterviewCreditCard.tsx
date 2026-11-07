@@ -91,19 +91,43 @@ export function InterviewCreditCard({ userId, search }: { userId: string; search
       <div>
         <h3 className="mb-2 text-sm font-semibold text-ink">Credit history</h3>
         {!c.history.length ? <p className="rounded-lg border border-dashed border-border p-4 text-center text-sm text-muted-foreground">No credit activity yet.</p> : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="border-b border-border text-xs uppercase tracking-wide text-muted-foreground"><tr><th className="py-2 pr-3 font-semibold">Date</th><th className="px-3 py-2 font-semibold">What</th><th className="px-3 py-2 text-right font-semibold">Amount</th><th className="py-2 pl-3 font-semibold">Job</th></tr></thead>
-              <tbody className="divide-y divide-border">
-                {c.history.map(e => <tr key={e.id}>
-                  <td className="nums whitespace-nowrap py-2.5 pr-3 text-muted-foreground">{fmtDate(new Date(e.created_at))}</td>
-                  <td className="px-3 py-2.5 text-ink">{creditWhat(e)}</td>
-                  <td className={cn("nums whitespace-nowrap px-3 py-2.5 text-right font-semibold", e.amount_cents < 0 ? "text-destructive" : "text-match-strong-foreground")}>{signedCents(e.amount_cents)}</td>
-                  <td className="py-2.5 pl-3">{e.job_id ? <Link to="/employer/prescreening/$jobId" params={{ jobId: e.job_id }} className="text-primary hover:underline">{e.job_title || "View job"}</Link> : "—"}</td>
-                </tr>)}
-              </tbody>
-            </table>
-          </div>
+          <>
+            <div className="hidden overflow-x-auto sm:block">
+              <table className="w-full text-left text-sm">
+                <thead className="border-b border-border text-xs uppercase tracking-wide text-muted-foreground"><tr><th className="py-2 pr-3 font-semibold">Date</th><th className="px-3 py-2 font-semibold">What</th><th className="px-3 py-2 text-right font-semibold">Amount</th><th className="py-2 pl-3 font-semibold">Used for</th></tr></thead>
+                <tbody className="divide-y divide-border">
+                  {c.history.map(e => {
+                    const used = creditUsedFor(e);
+                    return <tr key={e.id}>
+                      <td className="nums whitespace-nowrap py-2.5 pr-3 text-muted-foreground">{fmtDate(new Date(e.created_at))}</td>
+                      <td className="px-3 py-2.5 text-ink">{creditWhat(e)}</td>
+                      <td className={cn("nums whitespace-nowrap px-3 py-2.5 text-right font-semibold", e.amount_cents < 0 ? "text-destructive" : "text-match-strong-foreground")}>{signedCents(e.amount_cents)}</td>
+                      <td className="py-2.5 pl-3">
+                        {used.jobId ? <Link to="/employer/prescreening/$jobId" params={{ jobId: used.jobId }} className="text-primary hover:underline">{used.label}</Link> : used.label}
+                        {used.sessionId ? <> <Link to="/employer/receipt/$invoiceId" params={{ invoiceId: used.sessionId }} className="text-xs text-primary hover:underline">Receipt</Link></> : null}
+                      </td>
+                    </tr>;
+                  })}
+                </tbody>
+              </table>
+            </div>
+            <ul className="space-y-3 sm:hidden">
+              {c.history.map(e => {
+                const used = creditUsedFor(e);
+                return <li key={e.id} className="rounded-lg border border-border p-3 text-sm">
+                  <div className="flex items-start justify-between gap-2">
+                    <p className="font-medium text-ink">{creditWhat(e)}</p>
+                    <p className={cn("nums whitespace-nowrap font-semibold", e.amount_cents < 0 ? "text-destructive" : "text-match-strong-foreground")}>{signedCents(e.amount_cents)}</p>
+                  </div>
+                  <p className="nums mt-1 text-xs text-muted-foreground">{fmtDate(new Date(e.created_at))}</p>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    Used for: {used.jobId ? <Link to="/employer/prescreening/$jobId" params={{ jobId: used.jobId }} className="text-primary hover:underline">{used.label}</Link> : used.label}
+                    {used.sessionId ? <> · <Link to="/employer/receipt/$invoiceId" params={{ invoiceId: used.sessionId }} className="text-primary hover:underline">Receipt</Link></> : null}
+                  </p>
+                </li>;
+              })}
+            </ul>
+          </>
         )}
       </div>
     </section>
