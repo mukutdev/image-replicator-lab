@@ -440,6 +440,42 @@ export type Database = {
         }
         Relationships: []
       }
+      job_categories: {
+        Row: {
+          active: boolean
+          created_at: string
+          icon: string
+          keywords: string[]
+          name: string
+          popular: boolean
+          slug: string
+          sort_order: number
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          created_at?: string
+          icon?: string
+          keywords?: string[]
+          name: string
+          popular?: boolean
+          slug: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          icon?: string
+          keywords?: string[]
+          name?: string
+          popular?: boolean
+          slug?: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       job_invites: {
         Row: {
           candidate_id: string
@@ -529,6 +565,47 @@ export type Database = {
             isOneToOne: true
             referencedRelation: "jobs"
             referencedColumns: ["id"]
+          },
+        ]
+      }
+      job_subcategories: {
+        Row: {
+          active: boolean
+          category_slug: string
+          created_at: string
+          keywords: string[]
+          name: string
+          slug: string
+          sort_order: number
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          category_slug: string
+          created_at?: string
+          keywords?: string[]
+          name: string
+          slug: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          category_slug?: string
+          created_at?: string
+          keywords?: string[]
+          name?: string
+          slug?: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "job_subcategories_category_slug_fkey"
+            columns: ["category_slug"]
+            isOneToOne: false
+            referencedRelation: "job_categories"
+            referencedColumns: ["slug"]
           },
         ]
       }
@@ -992,6 +1069,42 @@ export type Database = {
           },
         ]
       }
+      price_settings: {
+        Row: {
+          cents: number
+          charged_at_checkout: boolean
+          key: string
+          kind: string
+          label: string
+          note: string | null
+          sort_order: number
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          cents: number
+          charged_at_checkout?: boolean
+          key: string
+          kind: string
+          label: string
+          note?: string | null
+          sort_order?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          cents?: number
+          charged_at_checkout?: boolean
+          key?: string
+          kind?: string
+          label?: string
+          note?: string | null
+          sort_order?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           created_at: string
@@ -1074,7 +1187,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_alerts_overview: { Args: { _limit?: number }; Returns: Json }
       admin_approve_job: { Args: { _job_id: string }; Returns: undefined }
+      admin_attention: { Args: never; Returns: Json }
+      admin_category_tree: { Args: never; Returns: Json }
       admin_close_job: {
         Args: { _job_id: string; _reason?: string }
         Returns: undefined
@@ -1083,10 +1199,56 @@ export type Database = {
         Args: { _days?: number; _include_demo?: boolean }
         Returns: Json
       }
+      admin_delete_category: {
+        Args: { _slug: string; _sub_slug?: string }
+        Returns: undefined
+      }
       admin_delete_demo_data: { Args: never; Returns: Json }
       admin_demo_data_counts: { Args: never; Returns: Json }
-      admin_flagged_messages: {
+      admin_dismiss: {
+        Args: { _kind: string; _ref_id: string }
+        Returns: undefined
+      }
+      admin_failed_emails: {
         Args: { _limit?: number }
+        Returns: {
+          attempts: number
+          created_at: string
+          error: string
+          id: string
+          kind: string
+        }[]
+      }
+      admin_failed_reviews: {
+        Args: { _limit?: number }
+        Returns: {
+          candidate_name: string
+          company_name: string
+          error: string
+          job_id: string
+          job_title: string
+          session_id: string
+          status: string
+          submitted_at: string
+        }[]
+      }
+      admin_featured_jobs: {
+        Args: { _include_ended?: boolean }
+        Returns: {
+          applications: number
+          applications_7d: number
+          company: string
+          expires_at: string
+          job_id: string
+          paid_at: string
+          published_at: string
+          slug: string
+          status: string
+          title: string
+        }[]
+      }
+      admin_flagged_messages: {
+        Args: { _limit?: number; _status?: string }
         Returns: {
           body: string
           candidate_email: string
@@ -1095,17 +1257,89 @@ export type Database = {
           created_at: string
           flag_reason: string
           message_id: string
+          reviewed_at: string
           sender_email: string
           sender_side: string
+        }[]
+      }
+      admin_prescreen_overview: { Args: { _limit?: number }; Returns: Json }
+      admin_price_history: {
+        Args: { _limit?: number }
+        Returns: {
+          changed_by: string
+          created_at: string
+          from_cents: number
+          key: string
+          label: string
+          to_cents: number
+        }[]
+      }
+      admin_prices: {
+        Args: never
+        Returns: {
+          cents: number
+          charged_at_checkout: boolean
+          key: string
+          kind: string
+          label: string
+          note: string
+          sort_order: number
+          updated_at: string
+          updated_by_name: string
         }[]
       }
       admin_reject_job: {
         Args: { _job_id: string; _reason: string }
         Returns: undefined
       }
+      admin_reorder_categories: {
+        Args: { _slugs: string[] }
+        Returns: undefined
+      }
+      admin_reorder_subcategories: {
+        Args: { _category_slug: string; _slugs: string[] }
+        Returns: undefined
+      }
+      admin_retry_email: { Args: { _queue_id: string }; Returns: Json }
+      admin_retry_review: { Args: { _session_id: string }; Returns: Json }
+      admin_save_category: {
+        Args: {
+          _active?: boolean
+          _icon?: string
+          _keywords?: string[]
+          _name?: string
+          _popular?: boolean
+          _slug: string
+        }
+        Returns: Json
+      }
+      admin_save_subcategory: {
+        Args: {
+          _active?: boolean
+          _category_slug: string
+          _keywords?: string[]
+          _name?: string
+          _slug: string
+        }
+        Returns: Json
+      }
+      admin_set_price: { Args: { _cents: number; _key: string }; Returns: Json }
       admin_set_suspended: {
         Args: { _suspended: boolean; _user_id: string }
         Returns: undefined
+      }
+      admin_stuck_payments: {
+        Args: never
+        Returns: {
+          amount_cents: number
+          company: string
+          job_id: string
+          job_title: string
+          paid_at: string
+          payment_id: string
+          product: string
+          reference: string
+        }[]
       }
       can_search_candidates: { Args: never; Returns: boolean }
       candidate_card_extras: {
@@ -1116,6 +1350,7 @@ export type Database = {
           recently_active: boolean
         }[]
       }
+      category_tree: { Args: never; Returns: Json }
       confirm_job_alert: { Args: { _token: string }; Returns: Json }
       consume_ops_key: {
         Args: { _key: string; _purpose: string }
