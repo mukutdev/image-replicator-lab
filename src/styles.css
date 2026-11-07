@@ -41,6 +41,11 @@
   --color-primary: var(--primary);
   --color-accent-cyan: var(--accent-cyan);
   --color-warning: var(--warning);
+  --color-diff-add: var(--diff-add);
+  --color-diff-add-foreground: var(--diff-add-foreground);
+  --color-diff-del: var(--diff-del);
+  --color-diff-del-foreground: var(--diff-del-foreground);
+  --color-proposal: var(--proposal);
   --color-wa-bg: var(--wa-bg);
   --color-wa-header: var(--wa-header);
   --color-wa-bubble: var(--wa-bubble);
@@ -112,6 +117,11 @@
   --primary-hover: oklch(0.566 0.086 219.6);
   --primary-foreground: oklch(1 0 0);
   --warning: oklch(0.72 0.17 55);
+  --diff-add: oklch(0.94 0.06 150);
+  --diff-add-foreground: oklch(0.38 0.12 150);
+  --diff-del: oklch(0.94 0.04 25);
+  --diff-del-foreground: oklch(0.5 0.19 27);
+  --proposal: oklch(0.96 0.08 95);
   --accent-cyan: oklch(0.735 0.093 216.3);
   --hero-gradient: linear-gradient(135deg, oklch(0.97 0.012 220), oklch(0.985 0.005 220) 50%, oklch(0.94 0.03 210));
   --text-gradient: linear-gradient(90deg, var(--primary), var(--accent-cyan));
@@ -169,6 +179,11 @@
 }
 
 .dark {
+  --diff-add: oklch(0.32 0.07 150);
+  --diff-add-foreground: oklch(0.88 0.1 150);
+  --diff-del: oklch(0.32 0.07 25);
+  --diff-del-foreground: oklch(0.85 0.1 25);
+  --proposal: oklch(0.4 0.08 95);
   --background: oklch(0.2101 0.0318 264.66);
   --foreground: oklch(0.9789 0.0029 264.54);
   --ink: oklch(0.2 0.04 265);
