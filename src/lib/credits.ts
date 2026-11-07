@@ -15,6 +15,7 @@ export const creditsSchema = z.object({
   history: z.array(z.object({
     id: z.string(), created_at: z.string(), kind: z.string(), amount_cents: z.number(),
     note: z.string().nullable().default(null), job_id: z.string().nullable().default(null), job_title: z.string().nullable().default(null),
+    stripe_session_id: z.string().nullable().default(null),
   })).default([]),
 });
 export type Credits = z.infer<typeof creditsSchema>;
