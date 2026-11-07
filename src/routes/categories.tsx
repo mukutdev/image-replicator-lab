@@ -4,7 +4,7 @@ import { PublicLayout } from "@/components/layout/PublicLayout";
 import { pageHead } from "@/lib/seo";
 import { useQuery } from "@tanstack/react-query";
 import { listLiveFacets } from "@/lib/db/jobs";
-import { activeCategories } from "@/config/categories";
+import { activeCategories, useCategories } from "@/config/categories";
 
 export const Route = createFileRoute("/categories")({
   head: () => pageHead("All job categories", "Browse every JobsAnytime job category and subcategory, from office and retail to Jewish education."),
@@ -12,6 +12,7 @@ export const Route = createFileRoute("/categories")({
 });
 
 function CategoriesPage() {
+  useCategories();
   const cats = activeCategories();
   const facets = useQuery({ queryKey: ["public-facets"], queryFn: listLiveFacets });
   return (

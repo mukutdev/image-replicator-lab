@@ -14,7 +14,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { AI_SEARCH_MIN_CHARS, candidateCardExtrasQuery, candidateFindQuery, canSearchQuery, extrasByCandidate, SEARCH_PAGE_SIZE, type MatchedCandidate } from "@/lib/matching";
 import { employerDashboardQuery } from "@/lib/db/dashboards";
 import { markets } from "@/mocks/markets";
-import { categories } from "@/config/categories";
+import { categories, useCategories } from "@/config/categories";
 import { pageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/employer/candidates")({
@@ -49,6 +49,7 @@ function EmployerCandidates() {
 }
 
 function CandidateSearch({ userId }: { userId: string }) {
+  useCategories();
   const { data: dashboard } = useSuspenseQuery(employerDashboardQuery(userId));
   const liveJobs = dashboard.jobs.filter((j) => j.status === "active").map((j) => ({ id: j.id, title: j.title }));
 
