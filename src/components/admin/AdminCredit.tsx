@@ -11,7 +11,7 @@ import { adminRpc } from "@/lib/admin-rpc";
 import { formatCents } from "@/lib/payments";
 
 /** Company interview-credit balance with an admin adjustment (amount → reason → confirm). */
-export function AdminCredit({ userId, companyId }: { userId?: string; companyId: string }) {
+export function AdminCredit({ userId, companyId }: { userId: string | undefined; companyId: string }) {
   const qc = useQueryClient();
   const key = ["admin", "credits", userId, companyId];
   const q = useQuery({ queryKey: key, queryFn: () => getCredits(companyId) });
