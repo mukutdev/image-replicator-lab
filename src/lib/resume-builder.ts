@@ -32,6 +32,7 @@ export const builderSchema = z.object({
   updated_at: z.string().nullish().transform((v) => v ?? null),
   is_profile_resume: z.boolean().nullish().transform((v) => !!v),
   from_upload: z.boolean().nullish().transform((v) => !!v),
+  ai_left: z.number().nullish().transform((v) => v ?? null),
 });
 export type ResumeBuilder = z.infer<typeof builderSchema>;
 
@@ -136,8 +137,13 @@ export async function draftResume(answers: DraftAnswers) {
 
 export type ImproveTarget = "all" | "summary" | "headline" | "skills" | "experience";
 export async function improveResume(target: ImproveTarget, content: ResumeContent, index?: number) {
-  const d = await callBuilder<{ content: unknown; tips?: string[] }>({ action: "improve", target, content, ...(index != null ? { index } : {}) });
-  return { content: contentSchema.parse(d.content ?? content), tips: Array.isArray(d.tips) ? d.tips.filter((t) => typeof t === "string") : [] };
+  const d = await callBuilder<{ content: unknown; tips?: string[]; ai_left?: number; cached?: boolean }>({ action: "improve", target, content, ...(index != null ? { index } : {}) });
+  return {
+    content: contentSchema.parse(d.content ?? content),
+    tips: Array.isArray(d.tips) ? d.tips.filter((t) => typeof t === "string") : [],
+    ai_left: typeof d.ai_left === "number" ? d.ai_left : null,
+    cached: d.cached === true,
+  };
 }
 
 export async function exportResumePdf(useAsProfile: boolean) {
