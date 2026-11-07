@@ -21,31 +21,31 @@ P-019,Candidate,Profile,/candidate/profile,Implemented,2026-11-07,Profile & resu
 P-020,Employer,Dashboard,/employer,Implemented,2026-11-06,Current attention items; linked totals; recent applicant grid; 375/768px fixture checks; real readback unverified
 P-021,Employer,Your jobs,/employer/jobs,Implemented,2026-11-06,Compact cards; 20-row RPC; URL controls; closed jobs show Closed on date; desktop/375px fixture checks pass; real signed-in readback unverified
 P-022,Employer,AI job creator,/employer/jobs/new,Implemented,2026-11-06,Post completion carries job ID for optional interview setup
-P-023,Employer,Posting checkout,/employer/jobs/new,Functional,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
+P-023,Employer,Posting checkout,/employer/jobs/new,Implemented,2026-11-07,Redirecting step displays create_checkout amount_cents
 P-024,Employer,AI matches,/employer/matches,Implemented,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 P-025,Employer,AI candidate search,/employer/candidates,Implemented,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 P-026,Employer,Messages,/employer/messages,Implemented,2026-11-06,Employer unnamed contacts use Applicant and person avatar
 P-027,Employer,Recruit campaigns,/employer/recruit,Not started,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 P-028,Employer,Company profile,/employer/company,Functional,2026-11-02,User/company scoped jobs preview cache
 P-029,Employer,Billing,/employer/billing,Functional,2026-11-02,User-scoped billing cache
-P-030,Admin,Overview,/admin,Functional,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
+P-030,Admin,Overview,/admin,Implemented,2026-11-07,Real admin_attention card and badge; minute/focus refresh; real account actions unverified
 P-031,Admin,Candidates,/admin/candidates,Functional,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 P-032,Admin,Employers,/admin/employers,Functional,2026-11-02,Admin user keys include signed-in user and role; no cross-route placeholders
-P-033,Admin,Jobs,/admin/jobs,Functional,2026-11-02,User-scoped queue/list keys; unknown totals skeleton; no old-row placeholders
+P-033,Admin,Jobs,/admin/jobs,Implemented,2026-11-07,Status and specific-job URL filters; health Open job supports approval
 P-034,Admin,Applications,/admin/applications,Functional,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 P-035,Admin,Subscriptions,/admin/subscriptions,Not started,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
-P-036,Admin,Featured jobs,/admin/featured,Not started,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
-P-037,Admin,Alerts & opt-ins,/admin/alerts,Not started,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
+P-036,Admin,Featured jobs,/admin/featured,Implemented,2026-11-07,Real admin_featured_jobs; Show ended and applicant activity
+P-037,Admin,Alerts & opt-ins,/admin/alerts,Implemented,2026-11-07,Real email alerts overview; totals category bars and searchable list
 P-038,Admin,AI content,/admin/ai-content,Not started,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 P-039,Admin,Reports,/admin/reports,Not started,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
-P-040,Admin,Messages moderation,/admin/messages,Functional,2026-11-03,Real admin_flagged_messages table; empty state
+P-040,Admin,Messages moderation,/admin/messages,Implemented,2026-11-07,Open Reviewed All tabs; exact RPC errors; Mark reviewed action
 P-041,Admin,Sensitive information,/admin/sensitive,Not started,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 P-042,Admin,Audit log,/admin/audit-log,Functional,2026-11-02,User-scoped audit keys; no old page placeholders
-P-043,Admin,Pricing,/admin/pricing,Functional,2026-10-30,Every price and limit editable live (resets on reload)
-P-044,Admin,Markets,/admin/markets,Functional,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
+P-043,Admin,Pricing,/admin/pricing,Implemented,2026-11-07,Database prices; per-row confirmed Save; read-only allowances and history
+P-044,Admin,Markets,/admin/markets,Implemented,2026-11-07,Read-only market list; loading error Retry states; no fake controls
 P-045,Admin,Analytics,/admin/analytics,Not started,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 P-046,Shared components,Public layout header/footer,—,Functional,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
-P-047,Shared components,Dashboard layout and sidebars,—,Implemented,2026-11-07,Candidate Find jobs My applications Me groups; employer navigation preserved; real readback unverified
+P-047,Shared components,Dashboard layout and sidebars,—,Implemented,2026-11-07,Admin Overview red attention badge and enabled real-data pages
 P-048,Shared components,Auth split layout,—,Static UI,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 P-049,Shared components,"Job, candidate, match cards",—,Implemented,2026-11-07,Candidate shared cards with Save feedback; public/employer cards unchanged; real readback unverified
 P-050,Shared components,Filter panel,—,Functional,2026-10-11,Markets grouped by state
@@ -56,7 +56,7 @@ P-054,Design system,shadcn UI components,—,Static UI,2026-10-11,Themed base co
 P-055,Mock data,"Jobs, companies, candidates",—,Retained offline,2026-11-02,Legacy fixtures retained for tests; no record-backed content routes import them
 P-056,Mock data,Portal and moderation data,—,Retained offline,2026-11-02,Legacy portal fixtures disconnected from content routes
 P-057,Mock data,Markets list,—,Functional,2026-10-11,"80 markets with address matching, tested"
-P-058,Mock data,Pricing rules,—,Functional,2026-10-30,Oct 24 price ladder in config/plans.ts; tests updated
+P-058,Mock data,Pricing rules,—,Implemented,2026-11-07,Database cent amounts patch config fallback; no in-memory admin writes
 P-059,Candidate,One-tap apply flow,/jobs/$slug,Static UI,2026-10-11,"Profile, resume, note, success screen"
 P-060,Employer,Applicants per job,/employer/jobs,Functional,2026-11-02,Viewing never changes status; page-local Viewed dot; counts follow selected job
 P-061,Shared components,Phone layout pass (375px),—,Static UI,2026-10-11,"Tables stack as cards, dialogs fit"
@@ -74,26 +74,26 @@ P-072,Admin,Pending approval filter and Reject,/admin/jobs,Static UI,2026-10-11,
 P-073,Public site,Jobs near you location bar,/,Functional,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 P-074,Public site,Featured jobs near area,/,Functional,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 P-075,Shared components,Compact job card,/jobs,Functional,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
-P-076,Mock data,Central category config (31 categories),-,Functional,2026-10-15,One list; all jobs remapped to category + subcategory
+P-076,Mock data,Central category config (31 categories),-,Implemented,2026-11-07,Database category_tree with in-place reactive config and SSR fallback
 P-077,Employer,Searchable category picker + AI suggestion,/employer/jobs/new,Functional,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 P-078,Public site,Category and subcategory job filters,/jobs,Functional,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 P-079,Public site,All categories page,/categories,Functional,2026-11-02,Card-only lists; five-minute shared RPC counts; 150ms serial detail intent; signed-out flow 8 requests; account UI unverified
 P-080,Public site,Category landing pages,/jobs/category/$slug/$sub,Functional,2026-11-02,Card-only lists; five-minute shared RPC counts; 150ms serial detail intent; signed-out flow 8 requests; account UI unverified
-P-081,Admin,Categories manager,/admin/categories,Functional,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
+P-081,Admin,Categories manager,/admin/categories,Implemented,2026-11-07,Real category CRUD visibility popular order and hide/delete confirmations
 P-082,Candidate,Preferred categories,/candidate/profile,Functional,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 P-083,Public site,Pricing page,/pricing,Implemented,2026-11-06,Applicant fallback identity in matching/search cards
 P-084,Employer,Clients page (agencies),/employer/clients,Not started,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 P-085,Employer,Post credits and daily-post counters,/employer,Not started,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
-P-086,Mock data,Central plans config,—,Functional,2026-10-15,Only source of prices; tested
+P-086,Mock data,Central plans config,—,Implemented,2026-11-07,Public database prices loaded with reactive config fallback
 P-087,Candidate,WhatsApp message-us-first activation + preferences,/candidate/whatsapp,Not started,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 P-088,Candidate,Alert channels (Email/WhatsApp/SMS soon),/candidate/profile,Not started,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
-P-089,Admin,WhatsApp status columns + filters,/admin/alerts,Not started,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
+P-089,Admin,WhatsApp status columns + filters,/admin/alerts,Implemented,2026-11-07,Removed
 P-090,Employer,AI Recruit: criteria chips + found summary + review/select + outreach,/employer/recruit,Not started,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 P-091,Employer,Recruit replies in Messages with pipeline stages,/employer/messages,Not started,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 P-092,Employer,Find candidates with AI Recruit from a job,/employer/jobs,Functional,2026-10-15,Job menu + applicants panel
 P-093,Employer,Prescreening setup + credits + review + compare,/employer/prescreening/$jobId,Implemented,2026-11-06,Selectable screening cards; sticky save; aligned matrix; compact evidence and summaries; fixture checks; real readback unverified
 P-094,Candidate,Step-by-step AI interview (voice/video),/candidate/interview/$sessionId,Implemented,2026-11-06,Polished preparation recorder review and success; fixture desktop/mobile checks; signed-in upload/submit unverified
-P-095,Admin,Prescreening settings + usage + interviews,/admin/prescreening,Functional,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
+P-095,Admin,Prescreening settings + usage + interviews,/admin/prescreening,Implemented,2026-11-07,Real screening usage and status overview; no answers or recordings
 P-096,Candidate,Shared alert preferences (categories + locations),/candidate/whatsapp + /candidate/alerts,Not started,2026-11-02,Removed
 P-097,Employer,Post a job: Free / Standard / Featured / pack credit / monthly plan,/employer/jobs/new,Functional,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 P-098,Shared components,"Testimonials (hidden, kept for later)",—,Not started,2026-11-02,Removed
@@ -119,7 +119,7 @@ P-117,Admin,Jobs approval queue + all jobs on database,/admin/jobs,Functional,20
 P-118,Admin,Candidates & Employers on database,/admin/candidates + /admin/employers,Functional,2026-10-30,Search; details drawer; Suspend / Unsuspend
 P-119,Admin,Applications on database,/admin/applications,Functional,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 P-120,Admin,Audit log on database,/admin/audit-log,Functional,2026-10-30,Read-only; filter by action type
-P-121,Admin,Sample data card + real Needs attention,/admin,Functional,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
+P-121,Admin,Sample data card + real Needs attention,/admin,Implemented,2026-11-07,Real operational attention RPC; existing sample controls unchanged
 P-122,Shared components,Public pages request approved columns only,/jobs + /companies/$slug,Functional,2026-10-30,No owner_id / created_by / *
 P-123,Employer,60-second resume links,/employer/jobs,Functional,2026-11-02,Click-only fresh 60-second resume links; no pre-generated or cached URLs
 P-HOME-JOBS,Public site,Home featured jobs from database,/,Functional,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
@@ -203,3 +203,5 @@ P-197,Employer dashboard polish,Done,2026-11-06,Wording tooltips names contrast
 P-200,Employer,Employer presentation polish,Dashboard Applicants Screening,Implemented,2026-11-06,294 tests; phone/tablet fixture checks; real signed-in readback unavailable
 P-201,Candidate,Workspace polish,/candidate,Implemented,2026-11-07,375/768px fixture checks; profile save and resume redirect verified in simulation; no backend changes
 P-202,Candidate,Alert pause,/candidate/alerts,Blocked,2026-11-07,Existing RPC only supports frequency and unsubscribe; requires backend support
+P-203,Admin,System health,/admin/health,Implemented,2026-11-07,Existing RPCs for payments failed emails and reviews; explicit retry/dismiss; real actions unverified
+P-204,Shared components,Live categories and prices,Whole site,Verified public reads,2026-11-07,Allowed public columns and stable config exports; 375/768/1280px simulated admin flows; no schema changes
