@@ -1,8 +1,15 @@
 import { describe, expect, it, vi } from "vitest";
 import { QueryClient } from "@tanstack/react-query";
-import { configureListCaches, connectRelatedInvalidation, currentQueryData, sameListPlaceholder, isPersistableQuery, PUBLIC_CACHE_KEY, PUBLIC_CACHE_MAX_AGE, queryDefaults, startPublicPersistence } from "./query-cache";
+import { configureListCaches, connectRelatedInvalidation, currentQueryData, sameListPlaceholder, isPersistableQuery, isPublicQuery, PUBLIC_CACHE_KEY, PUBLIC_CACHE_MAX_AGE, queryDefaults, startPublicPersistence } from "./query-cache";
 
 describe("navigation cache rules", () => {
+  it("keeps public live settings across identity changes without persisting them", () => {
+    for (const key of [["public", "category-tree"], ["public", "prices"]]) {
+      expect(isPublicQuery(key)).toBe(true);
+      expect(isPersistableQuery(key)).toBe(false);
+    }
+    expect(isPublicQuery(["public", "account"])).toBe(false);
+  });
   it("uses 60 seconds fresh, 10 minutes retained and no window-focus refetch", () => {
     expect(queryDefaults).toEqual({ staleTime: 60_000, gcTime: 600_000, refetchOnWindowFocus: false });
   });
