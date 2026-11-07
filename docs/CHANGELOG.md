@@ -1,3 +1,6 @@
+## 2026-11-07 — Smaller resume chips
+- Skills, Languages and Certifications chips in the Resume builder are smaller.
+
 ## 2026-11-07 — Resume template/accent kept on save
 - Resume content now keeps template (classic/modern/executive) and accent color; unknown values fall back to classic/blue.
 

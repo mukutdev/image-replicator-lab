@@ -504,9 +504,9 @@ function Chips({ values, onChange, placeholder }: { values: string[]; onChange: 
   };
   return (
     <div>
-      {values.length ? <div className="mb-2 flex flex-wrap gap-2">{values.map((v, i) => (
-        <span key={`${v}-${i}`} className="inline-flex items-center gap-1 rounded-full bg-primary/10 py-1 pl-3 pr-1 text-sm text-ink">{v}
-          <button type="button" aria-label={`Remove ${v}`} className="flex size-7 items-center justify-center rounded-full hover:bg-primary/20" onClick={() => onChange(values.filter((_, k) => k !== i))}><X className="size-3.5" /></button></span>
+      {values.length ? <div className="mb-2 flex flex-wrap gap-1.5">{values.map((v, i) => (
+        <span key={`${v}-${i}`} className="inline-flex items-center gap-0.5 rounded-full bg-primary/10 py-0.5 pl-2.5 pr-0.5 text-xs text-ink">{v}
+          <button type="button" aria-label={`Remove ${v}`} className="flex size-5 min-h-0! items-center justify-center rounded-full hover:bg-primary/20" onClick={() => onChange(values.filter((_, k) => k !== i))}><X className="size-3" /></button></span>
       ))}</div> : null}
       <div className="flex gap-2">
         <Input value={draft} onChange={(e) => setDraft(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === ",") { e.preventDefault(); add(); } }} onBlur={add} placeholder={placeholder} maxLength={80} />
