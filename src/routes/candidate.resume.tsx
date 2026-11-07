@@ -248,7 +248,7 @@ function Guided({ onCancel, onDone }: { onCancel: () => void; onDone: (c: Resume
 
 /* ---------------- Editor ---------------- */
 
-interface Review { target: ImproveTarget; index?: number; before: ResumeContent; after: ResumeContent; tips: string[] }
+interface Review { target: ImproveTarget; index?: number | undefined; before: ResumeContent; after: ResumeContent; tips: string[] }
 
 function sectionText(c: ResumeContent, target: ImproveTarget, index?: number): string {
   if (target === "summary") return c.summary;
@@ -303,7 +303,7 @@ function Editor({ content, update, flush, unsaved, saving, savedAt, saveError, f
     } catch (e) { toast.error((e as Error).message); } finally { setExporting(false); }
   };
 
-  const ImproveBtn = ({ target, index, label = "Improve" }: { target: ImproveTarget; index?: number; label?: string }) => {
+  const ImproveBtn = ({ target, index, label = "Improve" }: { target: ImproveTarget; index?: number | undefined; label?: string }) => {
     const key = `${target}:${index ?? ""}`;
     return (
       <Button type="button" variant="ghost" size="sm" className="min-h-11 text-primary" disabled={!!improving} onClick={() => improve(target, index)}>
@@ -461,7 +461,7 @@ function Section({ title, action, children }: { title: string; action?: ReactNod
   );
 }
 
-function Field({ label, error, children }: { label: string; error?: string; children: ReactNode }) {
+function Field({ label, error, children }: { label: string; error?: string | undefined; children: ReactNode }) {
   return <div className="space-y-1.5"><Label className="text-sm">{label}</Label>{children}{error ? <p className="text-xs text-destructive">{error}</p> : null}</div>;
 }
 

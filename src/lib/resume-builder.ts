@@ -59,7 +59,7 @@ export function formatResumeDate(d: string): string {
   const m = /^(\d{4})(?:-(\d{2}))?$/.exec(d.trim());
   if (!m) return d.trim();
   const mi = m[2] ? Number(m[2]) - 1 : -1;
-  return mi >= 0 && mi < 12 ? `${MONTHS[mi]} ${m[1]}` : m[1];
+  return mi >= 0 && mi < 12 ? `${MONTHS[mi]} ${m[1]}` : (m[1] ?? "");
 }
 export function formatRange(start: string, end: string, current: boolean): string {
   const s = formatResumeDate(start);
@@ -76,7 +76,7 @@ export function moveItem<T>(list: T[], from: number, to: number): T[] {
   if (to < 0 || to >= list.length) return list;
   const next = list.slice();
   const [it] = next.splice(from, 1);
-  next.splice(to, 0, it);
+  next.splice(to, 0, it as T);
   return next;
 }
 
