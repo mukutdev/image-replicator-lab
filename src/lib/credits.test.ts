@@ -18,4 +18,23 @@ describe("interview credit", () => {
     expect(creditBlocked({ used: 30, allowance: 30, balance_cents: 50, price_voice_cents: 50 })).toBe(false);
     expect(creditBlocked({ used: 29, allowance: 30, balance_cents: 0, price_voice_cents: 50 })).toBe(false);
   });
+  it("builds the custom amount hint from server min/max", () => {
+    expect(customCreditHint({ custom_min_cents: 1000, custom_max_cents: 100000 })).toBe("Enter $10 to $1,000");
+  });
+  it("validates the custom amount as whole dollars within server range", () => {
+    const range = { custom_min_cents: 1000, custom_max_cents: 100000 };
+    expect(customCreditError("", range)).toBeNull();
+    expect(customCreditError("25", range)).toBeNull();
+    expect(customCreditError("10", range)).toBeNull();
+    expect(customCreditError("1000", range)).toBeNull();
+    expect(customCreditError("9", range)).toBe("Enter $10 to $1,000");
+    expect(customCreditError("1001", range)).toBe("Enter $10 to $1,000");
+    expect(customCreditError("10.5", range)).toBe("Enter $10 to $1,000");
+    expect(customCreditError("abc", range)).toBe("Enter $10 to $1,000");
+  });
+  it("estimates interviews from server prices, rounded down", () => {
+    expect(interviewEstimate(2500, { price_voice_cents: 50, price_video_cents: 100 })).toBe("≈ 50 voice or 25 video interviews");
+    expect(interviewEstimate(1999, { price_voice_cents: 50, price_video_cents: 100 })).toBe("≈ 39 voice or 19 video interviews");
+    expect(interviewEstimate(40, { price_voice_cents: 50, price_video_cents: 100 })).toBeNull();
+  });
 });
