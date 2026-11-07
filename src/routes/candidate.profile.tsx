@@ -99,7 +99,7 @@ function ProfileForm({ data }: { data: { p: Awaited<ReturnType<typeof getMyProfi
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [prefCats, setPreferredCategories] = useState<CategoryValue[]>((c?.preferred_categories ?? []).map(toPref));
   const [visible, setVisible] = useState(!!c?.visible_to_employers);
-  const [resumeHeadline, setResumeHeadline] = useState(c?.resume_parse_status === "done" ? c.headline ?? "" : "");
+  const [resumeHeadline, setResumeHeadline] = useState(c?.resume_parsed_at ? c.headline ?? "" : "");
   const snapshot = JSON.stringify({ form, share, es: cleanExperienceSkills(es), prefCats, visible });
   const [saved, setSaved] = useState(snapshot);
   const changed = snapshot !== saved;
@@ -181,7 +181,7 @@ function ProfileForm({ data }: { data: { p: Awaited<ReturnType<typeof getMyProfi
     <div className="mx-auto max-w-5xl space-y-6 candidate-profile">
       <PageHeader title="Profile & resume" />
       <div className="grid items-start gap-6 md:grid-cols-[170px_minmax(0,1fr)]">
-      <nav aria-label="Profile sections" className="sticky top-16 z-20 flex flex-wrap gap-1 bg-background py-2 md:flex-col">{[["personal", "Personal"], ["resume", "Resume"], ["experience", "Experience & skills"], ["preferences", "Job preferences"], ["privacy", "Privacy"]].map(([id, label]) => <Button key={id} asChild variant="ghost" className="min-h-11 justify-start"><Link to="/candidate/profile" hash={id}>{label}</Link></Button>)}</nav>
+      <nav aria-label="Profile sections" className="sticky top-16 z-20 flex flex-wrap gap-1 bg-background py-2 md:flex-col">{([["personal", "Personal"], ["resume", "Resume"], ["experience", "Experience & skills"], ["preferences", "Job preferences"], ["privacy", "Privacy"]] as const).map(([id, label]) => <Button key={id} asChild variant="ghost" className="min-h-11 justify-start"><Link to="/candidate/profile" hash={id}>{label}</Link></Button>)}</nav>
       <div className="min-w-0 space-y-6">
 
       <Card id="personal" title="Personal">

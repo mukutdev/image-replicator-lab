@@ -24,7 +24,7 @@ export async function listMySavedJobs(page = 1) {
   const userId = await currentUserId();
   const { from, to } = pageRange(page);
   const response = await supabase.from("saved_jobs")
-    .select(`job_id, created_at, job:jobs!inner(${JOB_CARD_COLS})`, { count: "exact" })
+    .select(`job_id, created_at, job:jobs!inner(${JOB_CARD_COLS},status)`, { count: "exact" })
     .eq("user_id", userId).eq("job.is_demo", false).order("created_at", { ascending: false }).range(from, to);
   return { rows: unwrap(response) ?? [], total: response.count ?? 0 };
 }

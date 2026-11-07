@@ -68,13 +68,13 @@ function InterviewTips({ applicationId, show }: { applicationId: string; show: b
         <div>
           <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">What went well</p>
           <ul className="list-disc pl-4 text-foreground">{d.strengths.map((s, i) => <li key={i}>{s}</li>)}</ul>
-        </details>
+        </div>
       ) : null}
       {d.improve.length ? (
         <div>
           <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Try next time</p>
           <ul className="list-disc pl-4 text-foreground">{d.improve.map((s, i) => <li key={i}>{s}</li>)}</ul>
-        </details>
+        </div>
       ) : null}
       {d.next_time ? <p className="italic text-muted-foreground">{d.next_time}</p> : null}
     </details>
