@@ -7,6 +7,7 @@ import { PageHeader } from "@/components/jobsanytime";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { listUsersByRole, setSuspended, userDetails, type AdminUser } from "@/lib/db/admin";
+import { AdminCredit } from "./AdminCredit";
 import { ConfirmDialog, DataList, FilterSelect, fmtDate, Pager, SearchBox } from "./AdminKit";
 
 type Role = "candidate" | "employer";
@@ -70,6 +71,7 @@ export function AdminUsers({ role }: { role: Role }) {
                 <Item k="Type" v={details.data.company ? (details.data.company.account_type === "agency" ? "Recruiting agency" : "Company") : "—"} />
                 <Item k="Location" v={[details.data.company?.city, details.data.company?.state].filter(Boolean).join(", ") || "—"} />
                 <Item k="Jobs" v={details.data.jobs} />
+                {details.data.company ? <Item k="Credit" v={<AdminCredit userId={session?.userId} companyId={details.data.company.id} />} /> : null}
               </>
             ) : null}
           </dl>
