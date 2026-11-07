@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
-  AlertTriangle, Archive, Bell, CheckCircle2, Clock, CreditCard, Mail, MessageSquare, Mic, User, type LucideIcon,, Wallet } from "lucide-react";
+  AlertTriangle, Archive, Bell, CheckCircle2, Clock, CreditCard, Mail, MessageSquare, Mic, User, type LucideIcon, Wallet } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
