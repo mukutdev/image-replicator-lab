@@ -49,7 +49,7 @@ function AnswerBlock({ answer, kind, followUp, quotes, userId }: { answer: Presc
   return (
     <div className={cn("space-y-2", followUp && "ml-4 border-l-2 border-border pl-4")}>
       <p className="text-sm font-semibold text-ink">{followUp ? "Follow-up: " : ""}{answer.prompt}</p>
-      {answer.media_path ? <AnswerMedia key={answer.id} path={answer.media_path} kind={kind} userId={userId} /> : null}
+      {answer.media_deleted ? <p className="text-xs text-muted-foreground">Recording deleted after 90 days. Transcript below.</p> : answer.media_path ? <AnswerMedia key={answer.id} path={answer.media_path} kind={kind} userId={userId} /> : null}
       {answer.written_text ? <p className="whitespace-pre-line rounded-lg bg-background p-3 text-sm text-foreground">{answer.written_text}</p> : null}
       {answer.transcript ? (
         <div>

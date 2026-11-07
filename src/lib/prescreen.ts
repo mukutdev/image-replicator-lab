@@ -9,6 +9,8 @@ export const prescreenSchema = z.object({
   mode, media: media.nullable().transform(v => v ?? "choose"), required: z.boolean(), follow_ups: z.boolean(),
   questions: z.array(z.object({ id: z.string().optional(), text: z.string(), required: z.boolean() })),
   allowance: z.number(), used: z.number(), completed: z.number(),
+  balance_cents: z.number().optional(), extra_limit_cents: z.number().nullable().optional(), extra_spent_cents: z.number().optional(),
+  price_voice_cents: z.number().optional(), price_video_cents: z.number().optional(),
 });
 export type JobPrescreen = z.infer<typeof prescreenSchema>;
 export const prescreenInputSchema = z.object({
@@ -159,8 +161,9 @@ function rpcFailure(data: unknown): string | null {
 export async function startPrescreen(sessionId: string, chosenMedia: "voice" | "video", consent: boolean) {
   const { data, error } = await supabase.rpc("start_prescreen", { _session_id: sessionId, _media: chosenMedia, _consent: consent });
   if (error) throw new Error(error.message);
-  const msg = rpcFailure(data); if (msg) throw new Error(msg);
-  return data;
+  // ok:false means no interview spot (allowance/credit); the application itself stands.
+  const msg = rpcFailure(data); if (msg) return { full: true as const, message: msg };
+  return { full: false as const, data };
 }
 export async function submitPrescreen(sessionId: string) {
   const { data, error } = await supabase.rpc("submit_prescreen", { _session_id: sessionId });
@@ -246,7 +249,7 @@ const scorecardEntry = z.object({
 const resultAnswer = z.object({
   id: z.string(), question_id: z.string().nullable(), follow_up_of: z.string().nullable(),
   prompt: z.string(), media_path: z.string().nullable(), duration_sec: z.number().nullable(),
-  written_text: z.string().nullable(), transcript: z.string().nullable(),
+  written_text: z.string().nullable(), transcript: z.string().nullable(), media_deleted: z.boolean().default(false),
 });
 /** One row of the employer_prescreen_results RPC. */
 export const prescreenResultSchema = z.object({

@@ -229,17 +229,19 @@ function AiIntro({ sessionId, p, company, title, userId }: { sessionId: string; 
     }
   };
 
+  const [full, setFull] = useState(false);
   const start = useMutation({
     mutationFn: () => startPrescreen(sessionId, choice, true),
-    onSuccess: () => {
+    onSuccess: (r) => {
       stopDevices();
+      if (r.full) { setFull(true); return; }
       void qc.invalidateQueries({ queryKey: ["candidate", "interview", userId] });
       void qc.invalidateQueries({ queryKey: ["candidate", "interview-session", userId] });
     },
     onError: (e) => setErr(e instanceof Error ? e.message : "Something went wrong. Please try again."),
   });
 
-  if (p.full) {
+  if (p.full || full) {
     return (
       <div className="mx-auto max-w-2xl py-10 text-center">
         <h1 className="text-2xl font-bold text-ink">Interview spots are full right now</h1>
