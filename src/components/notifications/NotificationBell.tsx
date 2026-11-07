@@ -164,18 +164,18 @@ export function NotificationBell({ userId }: { userId: string }) {
   useNotificationsRealtime(userId);
   const label = badgeLabel(count.data);
   const trigger = (
-    <TooltipProvider delayDuration={300}><Tooltip open={!open && tooltipOpen} onOpenChange={setTooltipOpen}><TooltipTrigger asChild>
     <Button variant="ghost" size="icon" aria-label={label ? `Notifications, ${label} unread` : "Notifications"}
       className="relative size-11 rounded-lg p-2 text-muted-foreground hover:bg-muted hover:text-ink" onClick={isMobile ? () => setOpen(true) : undefined}>
       <Bell className="size-5" aria-hidden />
       {label ? <span className="nums absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-semibold text-destructive-foreground">{label}</span> : null}
     </Button>
-    </TooltipTrigger><TooltipContent>Notifications</TooltipContent></Tooltip></TooltipProvider>
   );
   if (isMobile) {
     return (
       <>
-        {trigger}
+        <TooltipProvider delayDuration={300}><Tooltip open={!open && tooltipOpen} onOpenChange={setTooltipOpen}>
+          <TooltipTrigger asChild>{trigger}</TooltipTrigger><TooltipContent>Notifications</TooltipContent>
+        </Tooltip></TooltipProvider>
         <Sheet open={open} onOpenChange={setOpen}>
           <SheetContent side="right" className="w-full p-0 sm:max-w-full">
             <SheetTitle className="sr-only">Notifications</SheetTitle>
@@ -187,7 +187,10 @@ export function NotificationBell({ userId }: { userId: string }) {
   }
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>{trigger}</PopoverTrigger>
+      <TooltipProvider delayDuration={300}><Tooltip open={!open && tooltipOpen} onOpenChange={setTooltipOpen}>
+        <TooltipTrigger asChild><PopoverTrigger asChild>{trigger}</PopoverTrigger></TooltipTrigger>
+        <TooltipContent>Notifications</TooltipContent>
+      </Tooltip></TooltipProvider>
       <PopoverContent align="end" className="w-[360px] max-h-[70vh] overflow-hidden p-0">
         <Panel userId={userId} onClose={() => setOpen(false)} />
       </PopoverContent>
