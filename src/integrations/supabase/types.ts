@@ -1608,6 +1608,10 @@ export type Database = {
           years_experience: number
         }[]
       }
+      employer_set_credit_alert: {
+        Args: { _cents: number; _company_id?: string }
+        Returns: Json
+      }
       employer_set_prescreen_limit: {
         Args: { _job_id: string; _limit_cents: number }
         Returns: Json
