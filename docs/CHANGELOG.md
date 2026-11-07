@@ -2,6 +2,11 @@
 - Job-post and credit receipts use the short reference from payment confirmation, matching the email.
 - Raw Stripe session IDs are rejected as display references; no SQL changes.
 
+## 2026-11-07 — UX-18b Resume builder fixes
+- AI draft saves right away; download no longer opens a pop-up.
+- Year-only job dates stay as text with "Pick a month instead".
+- Preview Education shows degree in bold, school in grey.
+
 ## 2026-11-07 — UX-18 Resume builder
 - New Resume builder page at /candidate/resume (replaces redirect), added to job seeker menu.
 - Guided AI questions or blank start; editor with live preview, Improve buttons, before/after review and tips.
