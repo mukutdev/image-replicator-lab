@@ -1,3 +1,6 @@
+## 2026-11-07 — Fix stretched checkbox icon
+- Candidate/admin 44px tap-target rule no longer stretches checkbox and radio buttons (broken "Use as my resume" box on Resume builder).
+
 ## 2026-11-07 — Receipt reference (UX-17b)
 - Job-post and credit receipts use the short reference from payment confirmation, matching the email.
 - Raw Stripe session IDs are rejected as display references; no SQL changes.
