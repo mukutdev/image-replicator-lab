@@ -190,7 +190,7 @@ export function suggestCategories(title: string, description = "", limit = 3): C
         if (re.test(t)) score += 3 * k.split(" ").length;
         if (re.test(d)) score += k.split(" ").length;
       }
-      for (const k of c.keywords) if (new RegExp(`\\b${k}`, "i").test(t + d)) score += 0.5;
+      for (const k of c.keywords) if (new RegExp(`\\b${k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`, "i").test(t + d)) score += 0.5;
       if (score > 0) hits.push({ category: c, sub, score });
     }
   }

@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { QueryClient } from "@tanstack/react-query";
-const rpc=vi.hoisted(()=>vi.fn()),select=vi.hoisted(()=>vi.fn());
+const rpc=vi.hoisted(()=>vi.fn());
+const select=vi.hoisted(()=>vi.fn());
 vi.mock("@/integrations/supabase/client",()=>({supabase:{rpc,from:vi.fn(()=>({select}))}}));
 import { categories, applyCategoryTree, categoryIcon, ICONS, loadCategories } from "./categories";
 import { PRICING, applyPrices, loadPrices } from "./plans";

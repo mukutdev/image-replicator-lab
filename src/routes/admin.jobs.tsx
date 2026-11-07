@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -42,6 +42,7 @@ function Page() {
   const [q, setQ] = useState("");
   const initial = Route.useSearch();
   const [status, setStatus] = useState(initial.status ?? "");
+  useEffect(() => { setStatus(initial.status ?? ""); setPage(1); }, [initial.status, initial.job]);
   const [sample, setSample] = useState("");
   const [page, setPage] = useState(1);
   const [act, setAct] = useState<Act>(null);
@@ -101,6 +102,7 @@ function Page() {
           ]}
           actions={(j) => (
             <>
+              {j.status === "pending_approval" && <Button size="sm" loading={approving === j.id} disabled={approving !== null} onClick={() => approve(j)}>Approve</Button>}
               {!["closed", "expired"].includes(j.status) ? <Button size="sm" variant="outline" className="h-7" onClick={() => setAct({ kind: "close", job: j })}>Close</Button> : null}
               <Button size="sm" variant="ghost" className="h-7 text-destructive" onClick={() => setAct({ kind: "delete", job: j })}>Delete</Button>
             </>
