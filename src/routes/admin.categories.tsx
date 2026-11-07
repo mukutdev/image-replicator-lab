@@ -1,119 +1,70 @@
-import { SHOW_UPCOMING } from "@/config/features";
-import { jobCount } from "@/lib/audit-behavior";
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { ArrowDown, ArrowUp, Eye, EyeOff, Plus, Star, Tag } from "lucide-react";
-import { toast } from "sonner";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { ArrowDown, ArrowUp, ChevronDown, Plus, Star, Trash2, X } from "lucide-react";
 import { PageHeader } from "@/components/jobsanytime";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
-import { cn } from "@/lib/utils";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { ConfirmDialog } from "@/components/admin/AdminKit";
+import { ListState, useAdminAction, useAdminId } from "@/components/admin/LiveAdmin";
+import { adminCategoriesQuery, adminRpc, reorder, type AdminCategory } from "@/lib/admin-rpc";
+import { categoryIcon, ICONS, loadCategories } from "@/config/categories";
 import { pageHead } from "@/lib/seo";
-import { useQuery } from "@tanstack/react-query";
-import { listLiveFacets } from "@/lib/db/jobs";
-import type { Category } from "@/config/categories";
-import { logAction } from "@/lib/audit-log";
-import {
-  addCategory, addSubcategory, moveCategory, otherDescriptions, promoteOther, sortedAll,
-  updateCategory, updateSubcategory, useCategoryVersion,
-} from "@/lib/category-admin";
+import { cn } from "@/lib/utils";
 
-export const Route = createFileRoute("/admin/categories")({
-  head: () => pageHead("Admin · Categories", "Add, rename, reorder, hide and feature job categories and subcategories."),
-  component: AdminCategories,
-});
-
-const kwList = (s: string) => s.split(",").map((k) => k.trim().toLowerCase()).filter(Boolean);
-
-function AdminCategories() {
-  useCategoryVersion();
-  const all = sortedAll();
-  const popularCount = all.filter((c) => c.popular && c.active).length;
-  const [newName, setNewName] = useState("");
-  const [promoteTo, setPromoteTo] = useState<Record<string, string>>({});
-
-  return (
-    <div className="mx-auto max-w-5xl space-y-6">
-      <PageHeader title="Categories" description="One list used by the whole site. Hiding never deletes jobs, and links stay the same after a rename." />
-
-      <section className="flex flex-col gap-2 rounded-xl border border-border bg-surface p-4 sm:flex-row sm:items-center">
-        <Input placeholder="New category name" value={newName} maxLength={60} onChange={(e) => setNewName(e.target.value)} />
-        <Button onClick={() => {
-          if (addCategory(newName.trim(), Tag)) { logAction("Added category", "Content", newName.trim()); toast.success(`Added ${newName.trim()}`); setNewName(""); }
-          else toast.error("Enter a new, unique name");
-        }}><Plus className="size-4" />Add category</Button>
-      </section>
-
-      <p className="nums text-sm text-muted-foreground">{popularCount} of 12 popular slots used · {all.length} categories</p>
-
-      <ul className="space-y-2">
-        {all.map((c, i) => (
-          <CategoryRow key={c.id} c={c} first={i === 0} last={i === all.length - 1} popularFull={popularCount >= 12} />
-        ))}
-      </ul>
-
-      {SHOW_UPCOMING ? <p className="text-sm text-muted-foreground">Employer “Other” description reporting is coming soon.</p> : null}
-    </div>
-  );
+export const Route = createFileRoute("/admin/categories")({ head: () => pageHead("Admin · Categories", "Manage the live categories used by posting, job search and alerts."), component: Page });
+type Sub = AdminCategory["subcategories"][number];
+type Edit = { category?: AdminCategory; sub?: Sub; subcategory: boolean };
+function Page() {
+  const id = useAdminId(), qc = useQueryClient(), options = adminCategoriesQuery(id), tree = useQuery(options), action = useAdminAction();
+  const [search, setSearch] = useState(""), [hidden, setHidden] = useState(false), [expanded, setExpanded] = useState<string[]>([]), [edit, setEdit] = useState<Edit | null>(null);
+  const [confirm, setConfirm] = useState<{ title: string; description: string; action: () => Promise<unknown> } | null>(null);
+  const refresh = async () => { await qc.invalidateQueries({ queryKey: options.queryKey }); await qc.invalidateQueries({ queryKey: ["public", "category-tree"] }); await loadCategories(qc); };
+  const run = async (fn: () => Promise<unknown>, message = "Category updated.") => { await action.run(async () => { await fn(); await refresh(); }, message); };
+  const toggleVisible = (c: AdminCategory, s?: Sub) => {
+    const row = s ?? c;
+    const fn = () => s ? adminRpc("admin_save_subcategory", { _category_slug: c.slug, _slug: s.slug, _active: !s.active }) : adminRpc("admin_save_category", { _slug: c.slug, _active: !c.active });
+    if (row.active) setConfirm({ title: `Hide ${row.name}?`, description: `It disappears from posting, search filters and alert sign-up. The ${row.jobs_live} live jobs stay online.`, action: fn });
+    else void run(fn).catch(() => {});
+  };
+  const move = async (c: AdminCategory, direction: -1 | 1, s?: Sub) => {
+    if (action.pending || !tree.data) return;
+    await qc.cancelQueries({ queryKey: options.queryKey });
+    const previous = qc.getQueryData(options.queryKey) ?? tree.data;
+    const next = s ? previous.map(row => row.slug === c.slug ? { ...row, subcategories: reorder(row.subcategories, row.subcategories.findIndex(x => x.slug === s.slug), direction) } : row) : reorder(previous, previous.findIndex(row => row.slug === c.slug), direction);
+    qc.setQueryData(options.queryKey, next);
+    try { await run(() => s ? adminRpc("admin_reorder_subcategories", { _category_slug: c.slug, _slugs: next.find(x => x.slug === c.slug)?.subcategories.map(x => x.slug) ?? [] }) : adminRpc("admin_reorder_categories", { _slugs: next.map(x => x.slug) })); }
+    catch { qc.setQueryData(options.queryKey, previous); }
+  };
+  const deleteRow = (c: AdminCategory, s?: Sub) => setConfirm({ title: `Delete ${s?.name ?? c.name}?`, description: "This cannot be undone. Items in use must be hidden instead.", action: () => adminRpc("admin_delete_category", { _slug: c.slug, ...(s ? { _sub_slug: s.slug } : {}) }) });
+  const rows = (tree.data ?? []).filter(c => (hidden || c.active) && [c.name, ...c.subcategories.map(s => s.name)].some(n => n.toLowerCase().includes(search.toLowerCase())));
+  return <div className="space-y-5">
+    <PageHeader title="Categories" description="Changes apply right away to posting, job search filters and job alerts." />
+    <div className="flex flex-wrap items-center gap-3"><Input className="min-w-0 flex-1" placeholder="Search categories" aria-label="Search categories" value={search} onChange={e => setSearch(e.target.value)} /><label className="flex items-center gap-2 text-sm"><Switch checked={hidden} onCheckedChange={setHidden} />Show hidden</label><Button onClick={() => setEdit({ subcategory: false })}><Plus className="size-4" />Add category</Button></div>
+    <ListState loading={tree.isLoading} error={tree.error} retry={tree.refetch} />
+    {!tree.isLoading && !tree.error && !rows.length && <p className="py-8 text-center text-muted-foreground">No categories match your search.</p>}
+    <ul className="space-y-3">{rows.map(c => { const Icon = categoryIcon(c.icon), index = tree.data?.findIndex(x => x.slug === c.slug) ?? 0; return <li key={c.slug} className={cn("rounded-lg border border-border bg-surface", !c.active && "bg-muted text-muted-foreground")}>
+      <div className="flex flex-wrap items-center gap-3 p-4"><Icon className="size-5 text-primary" /><Button variant="ghost" className="h-auto min-w-0 flex-1 justify-start whitespace-normal text-left" onClick={() => setExpanded(v => v.includes(c.slug) ? v.filter(x => x !== c.slug) : [...v, c.slug])}><span><span className="block font-semibold">{c.name} {!c.active && <span className="text-xs font-normal">Hidden</span>}</span><span className="block text-xs text-muted-foreground">{c.jobs_live} live jobs · {c.alerts} alerts</span></span><ChevronDown className="size-4 shrink-0" /></Button>
+      <Button variant="ghost" size="icon" title="Popular" aria-label={`Popular: ${c.name}`} aria-pressed={c.popular} disabled={action.pending} onClick={() => void run(() => adminRpc("admin_save_category", { _slug: c.slug, _popular: !c.popular })).catch(() => {})}><Star className={cn("size-4", c.popular && "fill-featured text-featured")} /></Button>
+      <label className="flex items-center gap-2 text-xs"><Switch checked={c.active} disabled={action.pending} aria-label={`Visible: ${c.name}`} onCheckedChange={() => toggleVisible(c)} />Visible</label>
+      <Button variant="ghost" size="icon" aria-label={`Move ${c.name} up`} disabled={action.pending || index === 0} onClick={() => void move(c, -1)}><ArrowUp className="size-4" /></Button><Button variant="ghost" size="icon" aria-label={`Move ${c.name} down`} disabled={action.pending || index === (tree.data?.length ?? 0) - 1} onClick={() => void move(c, 1)}><ArrowDown className="size-4" /></Button>
+      <Button variant="outline" disabled={action.pending} onClick={() => setEdit({ category: c, subcategory: false })}>Edit</Button>{c.jobs_total === 0 && <Button variant="ghost" size="icon" aria-label={`Delete ${c.name}`} disabled={action.pending} onClick={() => deleteRow(c)}><Trash2 className="size-4" /></Button>}</div>
+      {expanded.includes(c.slug) && <div className="border-t border-border p-4"><ul className="divide-y divide-border">{c.subcategories.map((s, i) => (!hidden && !s.active) ? null : <li key={s.slug} className={cn("flex flex-wrap items-center gap-2 py-3", !s.active && "text-muted-foreground")}><div className="min-w-0 flex-1"><p className="text-sm font-medium">{s.name} {!s.active && <span className="rounded bg-muted px-2 text-xs">Hidden</span>}</p><p className="text-xs text-muted-foreground">{s.jobs_live} live jobs</p></div><label className="flex items-center gap-2 text-xs"><Switch aria-label={`Visible: ${s.name}`} checked={s.active} disabled={action.pending} onCheckedChange={() => toggleVisible(c, s)} />Visible</label><Button size="icon" variant="ghost" aria-label={`Move ${s.name} up`} disabled={action.pending || i === 0} onClick={() => void move(c, -1, s)}><ArrowUp className="size-4" /></Button><Button size="icon" variant="ghost" aria-label={`Move ${s.name} down`} disabled={action.pending || i === c.subcategories.length - 1} onClick={() => void move(c, 1, s)}><ArrowDown className="size-4" /></Button><Button variant="outline" disabled={action.pending} onClick={() => setEdit({ category: c, sub: s, subcategory: true })}>Edit</Button>{s.jobs_total === 0 && <Button variant="ghost" aria-label={`Delete ${s.name}`} disabled={action.pending} onClick={() => deleteRow(c, s)}><Trash2 className="size-4" />Delete</Button>}</li>)}</ul><Button variant="outline" className="mt-3" onClick={() => setEdit({ category: c, subcategory: true })}><Plus className="size-4" />Add subcategory</Button></div>}
+    </li>; })}</ul>
+    {edit && <Editor edit={edit} pending={action.pending} close={() => setEdit(null)} save={async args => { await run(args, "Saved."); setEdit(null); }} />}
+    <ConfirmDialog open={!!confirm} onOpenChange={open => { if (!open) setConfirm(null); }} title={confirm?.title ?? "Confirm"} description={confirm?.description} confirmLabel="Confirm" onConfirm={async () => { if (confirm) await run(confirm.action); }} />
+  </div>;
 }
-
-function CategoryRow({ c, first, last, popularFull }: { c: Category; first: boolean; last: boolean; popularFull: boolean }) {
-  const [name, setName] = useState(c.name);
-  const [kw, setKw] = useState(c.keywords.join(", "));
-  const [newSub, setNewSub] = useState("");
-  const facets = useQuery({ queryKey: ["public-facets"], queryFn: listLiveFacets });
-  const count = facets.data?.categories[c.slug] ?? undefined;
-  return (
-    <li className={cn("rounded-xl border border-border bg-surface", !c.active && "opacity-60")}>
-      <Collapsible>
-        <div className="flex flex-wrap items-center gap-2 p-3">
-          <span className="flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary"><c.icon className="size-4" aria-hidden /></span>
-          <CollapsibleTrigger className="min-w-0 flex-1 text-left">
-            <p className="truncate font-semibold text-ink">{c.name}</p>
-            <p className="nums text-xs text-muted-foreground">/{c.slug} · {c.subcategories.length} subcategories · {jobCount(count)}{c.active ? "" : " · Hidden"}</p>
-          </CollapsibleTrigger>
-          <div className="flex items-center gap-1">
-            <Button size="icon" variant="ghost" aria-label="Move up" disabled={first} onClick={() => moveCategory(c.id, -1)}><ArrowUp className="size-4" /></Button>
-            <Button size="icon" variant="ghost" aria-label="Move down" disabled={last} onClick={() => moveCategory(c.id, 1)}><ArrowDown className="size-4" /></Button>
-            <Button size="icon" variant="ghost" aria-label={c.popular ? "Remove from popular" : "Mark popular"} disabled={!c.popular && popularFull}
-              onClick={() => updateCategory(c.id, { popular: !c.popular })}><Star className={cn("size-4", c.popular && "fill-featured text-featured")} /></Button>
-            <Button size="icon" variant="ghost" aria-label={c.active ? "Hide" : "Show"} onClick={() => { updateCategory(c.id, { active: !c.active }); logAction(c.active ? "Showed category" : "Hid category", "Content", c.name); }}>
-              {c.active ? <Eye className="size-4" /> : <EyeOff className="size-4" />}
-            </Button>
-          </div>
-        </div>
-        <CollapsibleContent className="space-y-4 border-t border-border p-4">
-          <div className="grid gap-3 sm:grid-cols-2">
-            <label className="space-y-1 text-sm"><span className="text-muted-foreground">Name</span><Input value={name} maxLength={60} onChange={(e) => setName(e.target.value)} onBlur={() => name.trim() && name !== c.name && (updateCategory(c.id, { name: name.trim() }), logAction("Renamed category", "Content", name.trim()))} /></label>
-            <label className="space-y-1 text-sm"><span className="text-muted-foreground">Keywords (comma separated)</span><Input value={kw} onChange={(e) => setKw(e.target.value)} onBlur={() => updateCategory(c.id, { keywords: kwList(kw) })} /></label>
-          </div>
-          <ul className="space-y-2">
-            {c.subcategories.map((s) => <SubRow key={s.id} catId={c.id} sub={s} />)}
-          </ul>
-          <div className="flex gap-2">
-            <Input placeholder="New subcategory" value={newSub} maxLength={60} onChange={(e) => setNewSub(e.target.value)} />
-            <Button variant="outline" onClick={() => { if (addSubcategory(c.id, newSub.trim())) { toast.success("Subcategory added"); setNewSub(""); } else toast.error("Enter a new, unique name"); }}>Add</Button>
-          </div>
-          <label className="flex items-center gap-2 text-sm text-muted-foreground"><Switch checked={c.active} onCheckedChange={(v) => updateCategory(c.id, { active: v })} />Visible on the site (hiding keeps all jobs)</label>
-        </CollapsibleContent>
-      </Collapsible>
-    </li>
-  );
-}
-
-function SubRow({ catId, sub }: { catId: string; sub: Category["subcategories"][number] }) {
-  const [name, setName] = useState(sub.name);
-  const [kw, setKw] = useState(sub.keywords.join(", "));
-  const facets = useQuery({ queryKey: ["public-facets"], queryFn: listLiveFacets });
-  const category = sortedAll().find((c) => c.id === catId);
-  const count = category ? facets.data?.subs[`${category.slug}/${sub.slug}`] ?? undefined : undefined;
-  return (
-    <li className="grid gap-2 rounded-lg bg-background p-3 sm:grid-cols-[1fr_2fr_auto] sm:items-center">
-      <Input aria-label="Subcategory name" value={name} onChange={(e) => setName(e.target.value)} onBlur={() => name.trim() && updateSubcategory(catId, sub.id, { name: name.trim() })} />
-      <Input aria-label="Keywords" value={kw} onChange={(e) => setKw(e.target.value)} onBlur={() => updateSubcategory(catId, sub.id, { keywords: kwList(kw) })} />
-      <span className="nums text-xs text-muted-foreground">{jobCount(count)}</span>
-    </li>
-  );
+function Editor({ edit, pending, close, save }: { edit: Edit; pending: boolean; close: () => void; save: (fn: () => Promise<unknown>) => Promise<void> }) {
+  const existing = edit.subcategory ? edit.sub : edit.category;
+  const [name, setName] = useState(existing?.name ?? ""), [icon, setIcon] = useState(edit.category?.icon ?? "Briefcase"), [keywords, setKeywords] = useState(existing?.keywords ?? []), [keyword, setKeyword] = useState(""), [popular, setPopular] = useState(false);
+  const addKeyword = () => { const next = keyword.trim(); if (next) setKeywords(v => [...new Set([...v, next])]); setKeyword(""); };
+  return <Dialog open onOpenChange={o => { if (!o && !pending) close(); }}><DialogContent className="max-h-[90dvh] overflow-y-auto"><DialogHeader><DialogTitle>{existing ? "Edit" : "Add"} {edit.subcategory ? "subcategory" : "category"}</DialogTitle><DialogDescription>{existing ? "Renaming keeps every existing job and alert in this category." : "Choose a name and keywords."}</DialogDescription></DialogHeader><label className="space-y-1 text-sm">Name<Input value={name} onChange={e => setName(e.target.value)} maxLength={120} /></label>
+    {!edit.subcategory && <div><p className="mb-2 text-sm">Icon</p><div className="grid grid-cols-6 gap-1">{Object.entries(ICONS).map(([key, Icon]) => <Button key={key} size="icon" variant={icon === key ? "default" : "outline"} aria-label={key} title={key} onClick={() => setIcon(key)}><Icon className="size-5" /></Button>)}</div></div>}
+    <div><p className="mb-2 text-sm">Keywords</p><div className="flex flex-wrap gap-2">{keywords.map(k => <Button key={k} variant="secondary" size="sm" onClick={() => setKeywords(v => v.filter(x => x !== k))}>{k}<X className="size-3" /></Button>)}</div><div className="mt-2 flex gap-2"><Input aria-label="Add keyword" value={keyword} onChange={e => setKeyword(e.target.value)} onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); addKeyword(); } }} /><Button variant="outline" onClick={addKeyword}>Add</Button></div></div>
+    {!existing && !edit.subcategory && <label className="flex items-center gap-2 text-sm"><Switch checked={popular} onCheckedChange={setPopular} />Popular</label>}
+    <Button loading={pending} disabled={!name.trim()} onClick={() => { const kws = [...new Set([...keywords, ...keyword.split(",").map(k => k.trim()).filter(Boolean)])]; void save(() => edit.subcategory ? adminRpc("admin_save_subcategory", { _category_slug: edit.category?.slug ?? "", _slug: (edit.sub?.slug ?? null) as unknown as string, _name: name.trim(), _keywords: kws }) : adminRpc("admin_save_category", { _slug: (edit.category?.slug ?? null) as unknown as string, _name: name.trim(), _icon: icon, _keywords: kws, ...(!existing ? { _popular: popular } : {}) })).catch(() => {}); }}>Save</Button>
+  </DialogContent></Dialog>;
 }

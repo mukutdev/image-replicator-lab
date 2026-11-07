@@ -1,58 +1,26 @@
+import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { Info } from "lucide-react";
-import type { ReactNode } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { PageHeader } from "@/components/jobsanytime";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { ConfirmDialog, fmtDate } from "@/components/admin/AdminKit";
+import { ListState, useAdminAction, useAdminId } from "@/components/admin/LiveAdmin";
+import { adminPricesQuery, priceHistoryQuery, adminRpc, dollarsToCents } from "@/lib/admin-rpc";
+import { loadPrices, usePricing } from "@/config/plans";
+import { formatCents } from "@/lib/payments";
 import { pageHead } from "@/lib/seo";
-import { updatePricing, usePricing, type Pricing } from "@/config/plans";
-
-export const Route = createFileRoute("/admin/pricing")({
-  head: () => pageHead("Admin · Pricing", "Per-post prices, the 3-post pack, monthly plans, add-ons and interview allowances."),
-  component: AdminPricing,
-});
-
-function Num({ id, label, value, onChange, step = 1 }: { id: string; label: string; value: number; onChange: (n: number) => void; step?: number }) {
-  return (
-    <div className="space-y-1.5">
-      <Label htmlFor={id} className="text-sm">{label}</Label>
-      <Input id={id} type="number" min={0} step={step} className="nums" value={value} onChange={(e) => onChange(Math.max(0, Number(e.target.value) || 0))} />
-    </div>
-  );
+export const Route = createFileRoute("/admin/pricing")({ head: () => pageHead("Admin · Pricing", "Live prices and the recorded history of pricing changes."), component: Page });
+type Price = Awaited<ReturnType<typeof adminRpc<"admin_prices">>>[number];
+const group = (r: Price) => r.key.startsWith("post_") ? "Job posts" : r.key === "pack_3" ? "Packs" : ["employer_monthly", "recruiter_pro", "recruiter_agency"].includes(r.key) ? "Monthly plans" : r.key.startsWith("addon_") ? "Add-ons" : "Extra interviews";
+function Page() {
+ const id = useAdminId(), prices = useQuery(adminPricesQuery(id)), history = useQuery(priceHistoryQuery(id));
+ return <div className="mx-auto max-w-4xl space-y-6"><PageHeader title="Pricing" description="Live prices. Plan features and interview allowances are read-only." /><ListState loading={prices.isLoading} error={prices.error} retry={prices.refetch} />{["Job posts", "Packs", "Monthly plans", "Add-ons", "Extra interviews"].map(kind => { const rows = (prices.data ?? []).filter(r => group(r) === kind).sort((a,b) => a.sort_order-b.sort_order); return !rows.length ? null : <section key={kind}><h2 className="mb-3 font-semibold text-ink">{kind}</h2><div className="divide-y divide-border border-y border-border">{rows.map(r => <PriceRow key={`${r.key}-${r.cents}`} row={r} />)}</div></section>; })}{prices.data?.length === 0 && <p className="text-muted-foreground">No prices are configured.</p>}<section><h2 className="mb-3 font-semibold text-ink">Recent changes</h2><ListState loading={history.isLoading} error={history.error} retry={history.refetch} /><ul className="divide-y divide-border">{history.data?.map((r,i) => <li key={`${r.created_at}-${r.key}-${i}`} className="py-3 text-sm"><p>{r.label}: {formatCents(r.from_cents)} → {formatCents(r.to_cents)}</p><p className="text-xs text-muted-foreground">{fmtDate(r.created_at)} · {r.changed_by || "Admin"}</p></li>)}</ul>{history.data?.length === 0 && <p className="text-sm text-muted-foreground">No price changes yet.</p>}</section></div>;
 }
-function Card({ title, children }: { title: string; children: ReactNode }) {
-  return <section className="rounded-xl border border-border bg-surface p-5 sm:p-6"><h2 className="font-semibold text-ink">{title}</h2><div className="mt-4 grid gap-4 sm:grid-cols-2">{children}</div></section>;
-}
-
-function AdminPricing() {
-  const p = usePricing();
-  const up = (fn: (x: Pricing) => void) => updatePricing(fn);
-  return (
-    <div className="mx-auto max-w-3xl space-y-6">
-      <PageHeader title="Pricing" description="Every price and limit on the site comes from here. Same prices for companies and agencies." />
-      <Card title="Per post">
-        <Num id="std" label="Standard post ($)" value={p.posts.standard.price} onChange={(n) => up((x) => { x.posts.standard.price = n; })} />
-        <Num id="feat" label="Featured post ($)" value={p.posts.featured.price} onChange={(n) => up((x) => { x.posts.featured.price = n; })} />
-        <Num id="int" label="Interviews included per paid post" value={p.posts.standard.interviews} onChange={(n) => up((x) => { x.posts.standard.interviews = n; x.posts.featured.interviews = n; })} />
-        <Num id="free-res" label="Free post: matched resumes unlocked" value={p.freeUnlockedResumes} onChange={(n) => up((x) => { x.freeUnlockedResumes = n; })} />
-        <Num id="pack" label={`${p.pack.name} ($)`} value={p.pack.price} onChange={(n) => up((x) => { x.pack.price = n; })} />
-      </Card>
-      <Card title="Monthly plans">
-        {p.monthly.map((m, i) => (
-          <div key={m.id} className="space-y-3 rounded-lg border border-border p-3 sm:col-span-2 sm:grid sm:grid-cols-2 sm:gap-3 sm:space-y-0">
-            <p className="font-medium text-ink sm:col-span-2">{m.name}</p>
-            <Num id={`${m.id}-p`} label="Price ($/month)" value={m.price} onChange={(n) => up((x) => { x.monthly[i]!.price = n; })} />
-            <Num id={`${m.id}-i`} label="Interviews / month" value={m.interviews} onChange={(n) => up((x) => { x.monthly[i]!.interviews = n; })} />
-          </div>
-        ))}
-      </Card>
-      <Card title="Add-ons and overflow">
-        <Num id="fu" label="Featured upgrade on a live post ($)" value={p.addOns.featuredUpgrade} onChange={(n) => up((x) => { x.addOns.featuredUpgrade = n; })} />
-        <Num id="wa" label="Extra WhatsApp round ($)" value={p.addOns.extraWhatsAppRound} onChange={(n) => up((x) => { x.addOns.extraWhatsAppRound = n; })} />
-        <Num id="ov" label="Overflow voice interview ($)" step={0.1} value={p.overflow.voice} onChange={(n) => up((x) => { x.overflow.voice = n; })} />
-        <Num id="ovv" label="Overflow video interview ($)" step={0.1} value={p.overflow.video} onChange={(n) => up((x) => { x.overflow.video = n; })} />
-      </Card>
-      <p className="flex gap-2 rounded-lg border border-border bg-background p-4 text-sm text-muted-foreground"><Info className="mt-0.5 size-4 shrink-0" />Changes show across the site right away (preview only — they reset on reload). Candidate search and contacting stay limited to Recruiter Agency.</p>
-    </div>
-  );
+function PriceRow({ row }: { row: Price }) {
+ const p = usePricing(), qc = useQueryClient(), action = useAdminAction(), [value,setValue] = useState((row.cents/100).toFixed(2)), [confirm,setConfirm] = useState(false);
+ const dollars = Number(value), valid = value.trim() !== "" && Number.isFinite(dollars) && dollars >= 0, changed = valid && Math.round(dollars*100) !== row.cents;
+ const includes = row.key === "post_standard" ? p.posts.standard.includes : row.key === "post_featured" ? p.posts.featured.includes : row.key === "pack_3" ? ["3 Standard posts · never expires"] : p.monthly.find(x => x.id === row.key)?.includes ?? (row.key === "extra_video_5" ? ["5 extra video interviews"] : []);
+ const save = () => action.run(async () => { await adminRpc("admin_set_price", { _key: row.key, _cents: dollarsToCents(value) }); await qc.invalidateQueries({ queryKey: ["public", "prices"] }); await loadPrices(qc); }, "Price saved.");
+ return <div className="flex flex-wrap items-start justify-between gap-4 py-4"><div className="min-w-0 flex-1"><h3 className="font-medium text-ink">{row.label}</h3><p className="mt-1 text-sm text-muted-foreground">{row.note}</p><span className={`mt-2 inline-block rounded px-2 py-1 text-xs ${row.charged_at_checkout ? "bg-match-strong text-match-strong-foreground" : "bg-muted text-muted-foreground"}`}>{row.charged_at_checkout ? "Charged at checkout" : "Shown on pricing page"}</span><p className="mt-2 text-xs text-muted-foreground">Last changed {fmtDate(row.updated_at)} by {row.updated_by_name || "Admin"}</p>{includes.length > 0 && <p className="mt-2 text-xs text-muted-foreground">{includes.join(" · ")}</p>}</div><div className="flex items-center gap-2"><label className="flex items-center gap-1 text-sm">$<Input className="w-28 tabular-nums" aria-label={`${row.label} dollars`} type="number" min="0" step="0.01" value={value} onChange={e => setValue(e.target.value)} disabled={action.pending} /></label><Button loading={action.pending} disabled={!changed} onClick={() => row.charged_at_checkout ? setConfirm(true) : void save().catch(() => {})}>Save</Button></div><ConfirmDialog open={confirm} onOpenChange={setConfirm} title="Confirm price change" description={`New employers will pay ${formatCents(Math.round(dollars*100))} for a ${row.label} from now on. Checkouts already started keep the old price.`} confirmLabel="Save price" onConfirm={save} /></div>;
 }
