@@ -207,6 +207,6 @@ P-203,Admin,System health,/admin/health,Implemented,2026-11-07,Two-line email er
 P-204,Shared components,Live categories and prices,Whole site,Verified public reads,2026-11-07,Allowed public columns and stable config exports; 375/768/1280px simulated admin flows; no schema changes
 P-205,Admin,Admin display and privacy polish,Admin pages,Implemented,2026-11-07,317 tests; 375/1280px simulated checks; real-account checks unavailable; no database changes
 P-206,Employer,Interview credit and 90-day recordings,/employer/billing,Implemented,2026-11-07,Custom amount, credit receipt, spending/history tabs, low-credit alert + banner; 329 tests; typecheck clean; signed-in checks unverified; no database changes
-P-207,Candidate,AI resume builder,/candidate/resume,Implemented,2026-11-07,"UX-18b fixes; guided AI draft, editor + preview, improve/review, autosave, PDF export; 7 tests; signed-in checks unverified"; template+accent kept on save
+P-207,Candidate,AI resume builder,/candidate/resume,Implemented,2026-11-07,"UX-18b fixes; guided AI draft, editor + preview, improve/review, autosave, PDF export; 7 tests; signed-in checks unverified; template+accent kept on save"
 P-208,Candidate,Stretched checkbox fix,/candidate/resume,Implemented,2026-11-07,Tap-target CSS excluded checkbox/radio roles; verified 16px checkbox and 44px buttons via browser check
 P-209,Job seeker,AI suggestions review (resume builder),/candidate/resume,Done,2026-11-07,UX-19b track-changes drawer; signed-in check pending
