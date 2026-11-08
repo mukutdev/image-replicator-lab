@@ -20,7 +20,9 @@ export const contentSchema = z.object({
   education: z.array(educationSchema).nullish().transform((v) => v ?? []),
   skills: strList, languages: strList, certifications: strList,
   template: z.enum(["classic", "modern", "executive"]).catch("classic"),
-  accent: z.enum(["blue", "teal", "green", "navy", "burgundy", "charcoal"]).catch("blue"),
+  accent: z.union([z.enum(["blue", "teal", "green", "navy", "burgundy", "charcoal"]), z.string().regex(/^#[0-9a-fA-F]{6}$/)]).catch("blue"),
+  font: z.enum(["helvetica", "times", "inter", "lato", "merriweather", "source-serif"]).nullable().catch(null),
+  fit_one_page: z.boolean().catch(true),
 });
 export type ResumeContent = z.infer<typeof contentSchema>;
 export type ResumeJob = ResumeContent["experience"][number];
@@ -44,7 +46,7 @@ export const MAX_JOBS = 10;
 export const MAX_LINKS = 3;
 
 export function emptyContent(): ResumeContent {
-  return { name: "", headline: "", email: "", phone: "", location: "", links: [], summary: "", experience: [], education: [], skills: [], languages: [], certifications: [], template: "classic", accent: "blue" };
+  return { name: "", headline: "", email: "", phone: "", location: "", links: [], summary: "", experience: [], education: [], skills: [], languages: [], certifications: [], template: "classic", accent: "blue", font: null, fit_one_page: true };
 }
 export const emptyJob = (): ResumeJob => ({ title: "", company: "", location: "", start: "", end: "", current: false, bullets: [] });
 export const emptySchool = (): ResumeSchool => ({ school: "", degree: "", field: "", start: "", end: "", notes: "" });
@@ -120,7 +122,7 @@ async function invokeErrorMessage(error: unknown): Promise<string> {
 
 async function callBuilder<T>(body: Record<string, unknown>): Promise<T> {
   const { data, error } = await supabase.functions.invoke("resume-builder", { body });
-  if (error) throw new Error(await invokeErrorMessage(error));
+  if (error) throw Object.assign(new Error(await invokeErrorMessage(error)), { status: (error as { context?: Response }).context?.status });
   const d = (data ?? {}) as { ok?: boolean; message?: string };
   if (d.ok === false) throw new Error(d.message ?? "Something went wrong. Please try again.");
   return data as T;
@@ -151,4 +153,30 @@ export async function improveResume(target: ImproveTarget, content: ResumeConten
 
 export async function exportResumePdf(useAsProfile: boolean) {
   return callBuilder<{ url: string; file_name?: string; is_profile_resume?: boolean; dropped_characters?: number | boolean; ai_left?: number }>({ action: "export_pdf", use_as_profile: useAsProfile });
+}
+
+export const pdfPreviewSchema = z.object({ pdf_base64: z.string().min(1), pages: z.number().int().min(1), scale: z.number().positive(), dropped_characters: z.boolean() });
+export type ResumePdfPreview = z.infer<typeof pdfPreviewSchema>;
+export async function previewResumePdf(content: ResumeContent): Promise<ResumePdfPreview> {
+  return pdfPreviewSchema.parse(await callBuilder({ action: "preview_pdf", content }));
+}
+
+export const ACCENT_HEX = { blue: "#1D4ED8", teal: "#0F766E", green: "#15803D", navy: "#1E3A8A", burgundy: "#9F1239", charcoal: "#334155" } as const;
+export function accentHex(accent: ResumeContent["accent"]) {
+  const original = /^#[0-9a-fA-F]{6}$/.test(accent) ? accent : ACCENT_HEX[accent as keyof typeof ACCENT_HEX] ?? ACCENT_HEX.blue;
+  let rgb = [1, 3, 5].map((i) => parseInt(original.slice(i, i + 2), 16));
+  for (let i = 0; i < 20; i++) {
+    const linear = rgb.map((v) => { const s = v / 255; return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4; });
+    const luminance = (linear[0] ?? 0) * 0.2126 + (linear[1] ?? 0) * 0.7152 + (linear[2] ?? 0) * 0.0722;
+    if (1.05 / (luminance + 0.05) >= 3) break;
+    rgb = rgb.map((v) => Math.round(v * 0.9));
+  }
+  const hex = `#${rgb.map((v) => v.toString(16).padStart(2, "0")).join("").toUpperCase()}`;
+  return { hex, darkened: hex.toLowerCase() !== original.toLowerCase() };
+}
+
+export const previewDesignKey = (c: ResumeContent) => JSON.stringify([c.template, c.font, c.accent, c.fit_one_page]);
+export function pdfPageStatus(pages: number, scale: number, fit: boolean) {
+  if (pages === 1) return scale < 1 ? `Fits on 1 page · text at ${Math.round(scale * 100)}%` : "1 page";
+  return `${pages} pages${fit ? " · Too long for one page. Shorten a few lines, or turn off Fit on one page." : ""}`;
 }

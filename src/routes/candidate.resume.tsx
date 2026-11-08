@@ -10,7 +10,9 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { PaperPreview, ResumeStrengthCard, TemplatePicker } from "@/components/candidate/ResumePresentation";
+import { ResumeStrengthCard } from "@/components/candidate/ResumePresentation";
+import { ResumeDesignPicker } from "@/components/candidate/ResumeDesignPicker";
+import { ResumePdfPreview } from "@/components/candidate/ResumePdfPreview";
 import { ResumeBulletList, ResumeSectionNav } from "@/components/candidate/ResumeEditorControls";
 import { Skeleton } from "@/components/ui/skeleton";
 import { pageHead } from "@/lib/seo";
@@ -382,7 +384,7 @@ function Editor({ content, update, flush, unsaved, saving, savedAt, saveError, f
             {saveError && !saving ? <Button variant="link" className="min-h-11 px-1 text-destructive" onClick={() => void flush()}>· Retry</Button> : null}
             {aiLeft != null ? <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-1 text-xs font-medium text-ink"><Sparkles className="size-3" />{aiLeft} AI {aiLeft === 1 ? "use" : "uses"} left today</span> : null}
           </div>
-          <TemplatePicker content={c} onChange={set} />
+          <ResumeDesignPicker content={c} onChange={set} />
           <div className="resume-toolbar-actions flex flex-wrap items-center gap-2">
             <ImproveBtn target="all" label="Improve whole resume" />
             <div className="flex shrink-0">
@@ -505,7 +507,7 @@ function Editor({ content, update, flush, unsaved, saving, savedAt, saveError, f
         </div>
 
         <div className={`resume-preview-column min-w-0 ${view === "edit" ? "hidden lg:block" : ""}`}>
-          <PaperPreview content={previewContent} highlight={highlight} />
+          <ResumePdfPreview content={c} proposalContent={previewContent} highlight={highlight} onDropped={setDropped} />
         </div>
       </div>
     </div>

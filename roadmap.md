@@ -1,3 +1,9 @@
+# UX-19d real PDF preview
+- [x] Real PDF canvas preview with debounce, retry, page status and continuous AI proposal sheet.
+- [x] Design controls for fonts, custom colour and one-page fit; preserve autosave and download.
+- [x] 34 targeted tests; isolated 375/1440px PDF rendering and Design checks; public-page lazy PDF loading checked; tracking updated.
+- [ ] Real-account server PDF readback: external unmanaged Supabase session unavailable.
+
 # Sitewide pill visibility
 - [x] Stronger shared text-pill borders and fills; distinct selected resume shortcuts.
 - [x] Isolated resume navigation at 375/1440px and live public jobs at 375/1280px: no horizontal overflow; preview clean.
