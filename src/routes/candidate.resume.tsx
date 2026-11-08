@@ -20,7 +20,7 @@ import { ResumeSuggestions, type Proposal } from "@/components/candidate/ResumeS
 import { applyPart, suggestionParts, tipTarget, type Decision } from "@/lib/resume-suggestions";
 import { getMyCandidateProfile } from "@/lib/db/profiles";
 import {
-  BULLET_MAX, MAX_JOBS, MAX_LINKS, SUMMARY_MAX, charState, draftResume, emptyJob, emptySchool, exportResumePdf, formatRange, formatResumeDate,
+  MAX_JOBS, MAX_LINKS, SUMMARY_MAX, charState, draftResume, emptyJob, emptySchool, exportResumePdf, formatRange, formatResumeDate,
   improveResume, isMonthValue, moveItem, resumeBuilderQuery, saveResume, startMode, type DraftAnswers, type ImproveTarget, type ResumeBuilder, type ResumeContent,
 } from "@/lib/resume-builder";
 

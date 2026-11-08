@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { Check, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -38,7 +38,12 @@ export function ResumeSectionNav({ content, onGoTo }: { content: ResumeContent; 
     return () => { resize.disconnect(); cancelAnimationFrame(frame); window.removeEventListener("scroll", scroll); window.removeEventListener("resize", scroll); };
   }, []);
   useEffect(() => {
-    nav.current?.querySelector<HTMLElement>('[aria-current="location"]')?.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "instant" });
+    const el = nav.current;
+    const pill = el?.querySelector<HTMLElement>('[aria-current="location"]');
+    if (!el || !pill) return;
+    const left = pill.offsetLeft;
+    if (left < el.scrollLeft) el.scrollTo({ left, behavior: "instant" });
+    else if (left + pill.offsetWidth > el.scrollLeft + el.clientWidth) el.scrollTo({ left: left + pill.offsetWidth - el.clientWidth, behavior: "instant" });
   }, [active]);
   return <nav ref={nav} className="resume-section-nav" aria-label="Resume sections">
     {sections.map(([id, label]) => <Button key={id} variant="ghost" size="sm" aria-current={active === id ? "location" : undefined}
@@ -48,19 +53,19 @@ export function ResumeSectionNav({ content, onGoTo }: { content: ResumeContent; 
 }
 
 export function ResumeBulletList({ bullets, onChange }: { bullets: string[]; onChange: (bullets: string[]) => void }) {
+  const id = useId();
   const refs = useRef<Array<HTMLTextAreaElement | null>>([]);
   const [focus, setFocus] = useState<number | null>(null);
   useLayoutEffect(() => {
     const inputs = refs.current.filter((el): el is HTMLTextAreaElement => !!el);
     const grow = () => inputs.forEach((el) => { el.style.height = "0px"; el.style.height = `${el.scrollHeight + 2}px`; });
     grow();
-    const resize = new ResizeObserver(grow);
     // Observe width only: textarea height changes must not retrigger the observer.
     const parent = inputs[0]?.parentElement;
     let width = parent?.clientWidth;
     const widthObserver = new ResizeObserver(() => { if (parent?.clientWidth !== width) { width = parent?.clientWidth; grow(); } });
     if (parent) widthObserver.observe(parent);
-    return () => { resize.disconnect(); widthObserver.disconnect(); };
+    return () => { widthObserver.disconnect(); };
   }, [bullets]);
   useLayoutEffect(() => {
     if (focus == null) return;
@@ -75,7 +80,7 @@ export function ResumeBulletList({ bullets, onChange }: { bullets: string[]; onC
     return <div key={index} className="resume-bullet group">
       <div className="flex items-start gap-2">
         <Textarea ref={(el) => { refs.current[index] = el; }} rows={1} className="resume-bullet-input min-h-11 resize-none overflow-hidden py-2.5"
-          aria-label={`Bullet ${index + 1}`} aria-describedby={state !== "hidden" ? `bullet-counter-${index}` : undefined} value={b} maxLength={BULLET_MAX + 50}
+          aria-label={`Bullet ${index + 1}`} aria-describedby={state !== "hidden" ? `${id}-bullet-counter-${index}` : undefined} value={b} maxLength={BULLET_MAX + 50}
           onChange={(e) => onChange(bullets.map((v, i) => i === index ? e.target.value : v))}
           onKeyDown={(e) => {
             if (e.nativeEvent.isComposing) return;
@@ -84,7 +89,7 @@ export function ResumeBulletList({ bullets, onChange }: { bullets: string[]; onC
           }} />
         <Button variant="ghost" size="icon" className="resume-bullet-delete size-11 shrink-0" aria-label={`Remove bullet ${index + 1}`} onClick={() => remove(index)}><Trash2 className="size-4" /></Button>
       </div>
-      {state !== "hidden" ? <p id={`bullet-counter-${index}`} className={`mt-1 text-right text-xs ${state === "over" ? "text-destructive" : "text-warning"}`}>{b.length} / {BULLET_MAX}</p> : null}
+      {state !== "hidden" ? <p id={`${id}-bullet-counter-${index}`} className={`mt-1 text-right text-xs ${state === "over" ? "text-destructive" : "text-warning"}`}>{b.length} / {BULLET_MAX}</p> : null}
     </div>;
   })}</>;
 }
