@@ -1,3 +1,7 @@
+## 2026-11-08 — Compact resume shortcuts
+- Resume section shortcuts are shorter with wider side padding and 8px corners instead of fully round ends.
+- Selected colors and navigation behavior remain unchanged.
+
 ## 2026-11-08 — Noticeable pills across the site
 - Text pills have clearer borders, subtle depth and stronger neutral fills; status colors stay intact.
 - Resume shortcuts all look like pills, with a distinct teal selected state.

@@ -311,7 +311,7 @@
   background-color: var(--pill-background);
   color: var(--foreground);
 }
-.resume-section-nav button { border: 1px solid var(--pill-border); box-shadow: var(--pill-shadow); }
+.resume-section-nav button { height: 32px; min-height: 32px !important; padding: 0 12px; border-radius: 8px; border: 1px solid var(--pill-border); box-shadow: var(--pill-shadow); }
 :where(a, button).rounded-full:not(:disabled):not([class*="size-"]):is(.text-xs, .text-sm):hover {
   border-color: var(--primary-hover);
   box-shadow: 0 0 0 1px var(--pill-border);
