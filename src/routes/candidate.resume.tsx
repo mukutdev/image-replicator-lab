@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Download, FileText, Loader2, PenLine, Plus, Sparkles, Trash2, X } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ChevronDown, Download, Loader2, PenLine, Plus, Sparkles, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/jobsanytime";
 import { Button } from "@/components/ui/button";
@@ -9,7 +9,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
-import { Checkbox } from "@/components/ui/checkbox";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { PaperPreview, ResumeStrengthCard, TemplatePicker } from "@/components/candidate/ResumePresentation";
 import { Skeleton } from "@/components/ui/skeleton";
 import { pageHead } from "@/lib/seo";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
@@ -36,23 +37,23 @@ function ResumeBuilderPage() {
   const hasResume = useQuery({ queryKey: ["resume-builder-has-resume", userId], enabled: !!userId, queryFn: async () => !!(await getMyCandidateProfile())?.resume_path });
   return (
     <div className="space-y-6">
-      <PageHeader title="Resume builder" description="Answer a few questions or start from blank. Edit, improve and download your resume as a PDF." />
+      <PageHeader title="Resume builder" description="Make your experience stand out." />
       {q.isError ? (
         <div className="rounded-xl border border-border bg-card p-6 text-center">
           <p className="font-medium text-ink">We couldn't load your resume.</p>
           <p className="mt-1 text-sm text-muted-foreground">{q.error.message}</p>
           <Button className="mt-4 min-h-11" onClick={() => q.refetch()} disabled={q.isFetching}>{q.isFetching ? <Loader2 className="size-4 animate-spin" /> : null}Retry</Button>
         </div>
-      ) : !q.data || hasResume.isPending ? (
+      ) : !q.data || hasResume.isPending || !userId ? (
         <div className="grid gap-6 lg:grid-cols-2"><div className="space-y-3"><Skeleton className="h-10 w-1/2" /><Skeleton className="h-32" /><Skeleton className="h-48" /></div><Skeleton className="h-[480px]" /></div>
       ) : (
-        <Builder key={userId} initial={q.data} hasResume={!!hasResume.data || q.data.is_profile_resume} userId={userId!} />
+        <Builder key={userId} initial={q.data} hasResume={!!hasResume.data || q.data.is_profile_resume} userId={userId} />
       )}
     </div>
   );
 }
 
-function Builder({ initial, hasResume, userId }: { initial: ResumeBuilder; hasResume: boolean; userId: string }) {
+export function Builder({ initial, hasResume, userId }: { initial: ResumeBuilder; hasResume: boolean; userId: string }) {
   const first = startMode(initial);
   const [mode, setMode] = useState<"choose" | "guided" | "editor">(first === "choose" ? "choose" : "editor");
   const [content, setContent] = useState<ResumeContent>(initial.content);
@@ -119,12 +120,12 @@ function Builder({ initial, hasResume, userId }: { initial: ResumeBuilder; hasRe
     );
   }
   if (mode === "guided") {
-    return <Guided onCancel={() => setMode("choose")} onDone={(c) => { update(c); void flush(); setMode("editor"); }} />;
+    return <Guided onCancel={() => setMode("choose")} onDone={(c, aiLeft) => { if (aiLeft != null) qc.setQueryData(resumeBuilderQuery(userId).queryKey, (old: ResumeBuilder | undefined) => old ? { ...old, ai_left: aiLeft } : old); update(c); void flush(); setMode("editor"); }} />;
   }
   return (
     <Editor
       content={content} update={update} flush={flush} unsaved={unsaved} saving={saving} savedAt={savedAt} saveError={saveError}
-      fromUpload={first === "upload" && !initial.saved} hasResume={hasResume} meta={meta} initialAiLeft={initial.ai_left}
+      fromUpload={first === "upload" && !initial.saved} hasResume={hasResume} meta={meta} initialAiLeft={qc.getQueryData<ResumeBuilder>(resumeBuilderQuery(userId).queryKey)?.ai_left ?? initial.ai_left}
       onExported={(m) => { setMeta(m); void qc.invalidateQueries({ queryKey: resumeBuilderQuery(userId).queryKey }); void qc.invalidateQueries({ queryKey: ["resume-builder-has-resume", userId] }); }}
     />
   );
@@ -135,7 +136,7 @@ function Builder({ initial, hasResume, userId }: { initial: ResumeBuilder; hasRe
 type GJob = DraftAnswers["jobs"][number];
 const blankGJob = (): GJob => ({ title: "", company: "", location: "", start: "", end: "", current: false, notes: "" });
 
-function Guided({ onCancel, onDone }: { onCancel: () => void; onDone: (c: ResumeContent) => void }) {
+function Guided({ onCancel, onDone }: { onCancel: () => void; onDone: (c: ResumeContent, aiLeft?: number | null) => void }) {
   const [step, setStep] = useState(0);
   const [a, setA] = useState<DraftAnswers>({ target_title: "", location: "", about: "", jobs: [blankGJob()], education: [{ school: "", degree: "", field: "", end: "" }], skills: "", languages: "", certifications: "" });
   const [busy, setBusy] = useState(false);
@@ -153,7 +154,8 @@ function Guided({ onCancel, onDone }: { onCancel: () => void; onDone: (c: Resume
         jobs: a.jobs.filter((j) => j.title.trim() || j.company.trim() || j.notes.trim()).map((j) => ({ ...j, end: j.current ? "" : j.end })),
         education: a.education.filter((e) => e.school.trim() || e.degree.trim()),
       };
-      onDone(await draftResume(answers));
+      const r = await draftResume(answers);
+      onDone(r.content, r.ai_left);
     } catch (e) { setErr((e as Error).message); toast.error((e as Error).message); } finally { setBusy(false); }
   };
 
@@ -267,13 +269,33 @@ function Editor({ content, update, flush, unsaved, saving, savedAt, saveError, f
   const [useAsProfile, setUseAsProfile] = useState(!hasResume);
   const [exporting, setExporting] = useState(false);
   const [dropped, setDropped] = useState(false);
+  const toolbarRef = useRef<HTMLDivElement>(null);
+  const editorRef = useRef<HTMLDivElement>(null);
+  const [scrolled, setScrolled] = useState(false);
+  const [openJobs, setOpenJobs] = useState<Set<number>>(() => new Set(content.experience.length ? [0] : []));
+  const [openSchools, setOpenSchools] = useState<Set<number>>(() => new Set(content.education.length ? [0] : []));
+  useEffect(() => {
+    const bar = toolbarRef.current; const wrapper = editorRef.current;
+    if (!bar || !wrapper) return;
+    const observe = new ResizeObserver(() => wrapper.style.setProperty("--resume-preview-top", `${64 + bar.offsetHeight + 16}px`));
+    observe.observe(bar);
+    const scroll = () => setScrolled(bar.getBoundingClientRect().top <= 65);
+    window.addEventListener("scroll", scroll, { passive: true });
+    return () => { observe.disconnect(); window.removeEventListener("scroll", scroll); };
+  }, []);
+  const goTo = (id: string) => {
+    setView("edit");
+    if (id === "resume-experience") setOpenJobs(new Set(content.experience.map((_, i) => i)));
+    window.setTimeout(() => { const section = document.getElementById(id); section?.dispatchEvent(new Event("resume-expand")); section?.scrollIntoView({ behavior: "smooth", block: "start" }); }, 50);
+  };
+  const toggle = (i: number, setter: typeof setOpenJobs) => setter((old) => { const next = new Set(old); if (next.has(i)) next.delete(i); else next.add(i); return next; });
   const c = content;
   const set = (p: Partial<ResumeContent>) => update({ ...c, ...p });
   const setJob = (i: number, p: Partial<ResumeContent["experience"][number]>) => set({ experience: c.experience.map((j, k) => (k === i ? { ...j, ...p } : j)) });
   const setSchool = (i: number, p: Partial<ResumeContent["education"][number]>) => set({ education: c.education.map((j, k) => (k === i ? { ...j, ...p } : j)) });
 
   const improve = async (target: ImproveTarget, index?: number) => {
-    if (improving) return;
+    if (improving || proposal || aiLeft === 0) return;
     const key = `${target}:${index ?? ""}`;
     setImproving(key);
     try {
@@ -307,6 +329,7 @@ function Editor({ content, update, flush, unsaved, saving, savedAt, saveError, f
     setView("edit");
     window.setTimeout(() => {
       const el = target ? document.getElementById(target) : null;
+      if (target?.startsWith("resume-job-")) setOpenJobs((old) => new Set([...old, Number(target.slice(11))]));
       if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); else window.scrollTo({ top: 0, behavior: "smooth" });
     }, 250);
   };
@@ -322,6 +345,7 @@ function Editor({ content, update, flush, unsaved, saving, savedAt, saveError, f
       const ok = await flush();
       if (!ok) { toast.error("Your latest changes couldn't be saved. Please try again."); return; }
       const r = await exportResumePdf(useAsProfile);
+      if (r.ai_left != null) setAiLeft(r.ai_left);
       if (!r.url) { toast.info("Your PDF is ready. Click Download again if it didn't start."); } else { window.location.assign(r.url); }
       if (r.url) toast.success("Your resume is ready", r.is_profile_resume ? { description: "Employers you apply to will see this resume." } : undefined);
       setDropped(!!r.dropped_characters);
@@ -333,7 +357,7 @@ function Editor({ content, update, flush, unsaved, saving, savedAt, saveError, f
     const key = `${target}:${index ?? ""}`;
     const out = aiLeft === 0;
     const btn = (
-      <Button type="button" variant="ghost" size="sm" className="min-h-11 text-primary" disabled={!!improving || out} aria-busy={improving === key} onClick={() => improve(target, index)}>
+      <Button type="button" variant={target === "all" ? "secondary" : "ghost"} size="sm" className="min-h-11 text-primary" disabled={!!improving || !!proposal || out} aria-busy={improving === key} onClick={() => improve(target, index)}>
         {improving === key ? <Loader2 className="size-4 animate-spin" /> : <Sparkles className="size-4" />}{label}
       </Button>
     );
@@ -344,25 +368,35 @@ function Editor({ content, update, flush, unsaved, saving, savedAt, saveError, f
     );
   };
 
-  const status = saving ? "Saving…" : saveError ? saveError : savedAt && !unsaved ? `Saved ${new Date(savedAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}` : null;
+  const status = saving ? "Saving…" : saveError ? "Couldn't save" : savedAt && !unsaved ? `Saved ${new Date(savedAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}` : "Unsaved";
 
   return (
-    <div className="space-y-4">
+    <div ref={editorRef} className="space-y-4">
       {fromUpload ? <p className="rounded-lg border border-primary/30 bg-primary/5 p-3 text-sm text-ink">Your uploaded resume is filled in, review it.</p> : null}
 
-      <div className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-card p-4">
-        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2 text-sm">
-          {unsaved && !saving ? <span className="rounded-full bg-warning/15 px-2 py-0.5 text-xs font-medium text-ink">Unsaved</span> : null}
-          {meta.is_profile_resume ? <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">Current resume</span> : null}
-          {status ? <span className={saveError && !saving ? "text-destructive" : "text-muted-foreground"} aria-live="polite">{status}</span> : null}
-          {unsaved && !saving ? <Button variant="link" className="h-auto min-h-11 px-1" onClick={() => { void flush(); }}>Save now</Button> : null}
-          {meta.pdf_at ? <span className="text-muted-foreground">Last downloaded {new Date(meta.pdf_at).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}</span> : null}
+      <div ref={toolbarRef} className="resume-toolbar" data-scrolled={scrolled}>
+        <div className="resume-toolbar-inner flex flex-wrap items-center justify-between gap-2 xl:gap-4">
+          <div className="resume-save-status flex min-w-0 flex-wrap items-center gap-2 text-xs xl:flex-1">
+            <span className={saveError && !saving ? "text-destructive" : "text-muted-foreground"} aria-live="polite">{status}</span>
+            {saveError && !saving ? <Button variant="link" className="min-h-11 px-1 text-destructive" onClick={() => void flush()}>· Retry</Button> : null}
+            {aiLeft != null ? <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-1 text-xs font-medium text-ink"><Sparkles className="size-3" />{aiLeft} AI {aiLeft === 1 ? "use" : "uses"} left today</span> : null}
+          </div>
+          <TemplatePicker content={c} onChange={set} />
+          <div className="resume-toolbar-actions flex flex-wrap items-center gap-2">
+            <ImproveBtn target="all" label="Improve whole resume" />
+            <div className="flex shrink-0">
+              <Button className="min-h-11 rounded-r-none" onClick={download} disabled={exporting}>{exporting ? <Loader2 className="size-4 animate-spin" /> : <Download className="size-4" />}Download PDF</Button>
+              <Popover><PopoverTrigger asChild><Button className="min-h-11 w-11 rounded-l-none border-l border-primary-foreground/30 px-0" aria-label="Download options" disabled={exporting}><ChevronDown /></Button></PopoverTrigger>
+                <PopoverContent align="end" className="w-80 max-w-[calc(100vw-32px)] rounded-xl">
+                  <label className="flex items-center justify-between gap-3 text-sm font-medium"><span>Use as my resume when I apply</span><Switch checked={useAsProfile} onCheckedChange={setUseAsProfile} /></label>
+                  <p className="mt-2 text-xs text-muted-foreground">Employers you apply to will see this resume.</p>
+                </PopoverContent>
+              </Popover>
+            </div>
+          </div>
         </div>
-        {aiLeft != null ? <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-ink">{aiLeft} AI {aiLeft === 1 ? "use" : "uses"} left</span> : null}
-        <ImproveBtn target="all" label="Improve whole resume" />
-        <label className="flex min-h-11 items-center gap-2 text-sm"><Checkbox checked={useAsProfile} onCheckedChange={(v) => setUseAsProfile(v === true)} />Use as my resume when I apply</label>
-        <Button className="min-h-11" onClick={download} disabled={exporting}>{exporting ? <Loader2 className="size-4 animate-spin" /> : <Download className="size-4" />}Download PDF</Button>
       </div>
+      {meta.is_profile_resume || meta.pdf_at ? <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">{meta.is_profile_resume ? <span className="rounded-full bg-primary/10 px-2 py-1 font-medium text-primary">Current resume</span> : null}{meta.pdf_at ? <span>Last downloaded {new Date(meta.pdf_at).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}</span> : null}</div> : null}
 
       {dropped ? <p className="rounded-lg border border-border bg-muted p-3 text-sm text-ink">Some letters (like Hebrew) can't be printed in the PDF and were left out. Please write those parts in English.</p> : null}
 
@@ -379,12 +413,13 @@ function Editor({ content, update, flush, unsaved, saving, savedAt, saveError, f
         </AlertDialogContent>
       </AlertDialog>
 
-      <div className="flex rounded-lg border border-border p-1 lg:hidden" role="tablist">
-        {(["edit", "preview"] as const).map((v) => <button key={v} role="tab" aria-selected={view === v} onClick={() => setView(v)} className={`min-h-11 flex-1 rounded-md text-sm font-medium ${view === v ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}>{v === "edit" ? "Edit" : "Preview"}</button>)}
+      <div className="flex rounded-lg border border-border bg-surface p-1 lg:hidden" role="tablist" aria-label="Resume view">
+        {(["edit", "preview"] as const).map((v) => <Button variant="ghost" key={v} role="tab" aria-selected={view === v} onClick={() => setView(v)} className={`min-h-11 flex-1 rounded-md text-sm font-medium ${view === v ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}>{v === "edit" ? "Edit" : "Preview"}</Button>)}
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-2">
-        <div className={`space-y-4 ${view === "preview" ? "hidden lg:block" : ""}`}>
+      <div className="resume-editor-layout">
+        <div className={`min-w-0 space-y-4 ${view === "preview" ? "hidden lg:block" : ""}`}>
+          <ResumeStrengthCard content={c} onGoTo={goTo} />
           <Section id="resume-contact" title="Contact" action={<ImproveBtn target="headline" />}>
             <div className="grid gap-3 sm:grid-cols-2">
               <Field label="Full name *" error={!c.name.trim() ? "Name is required" : undefined}><Input value={c.name} onChange={(e) => set({ name: e.target.value })} maxLength={80} aria-required /></Field>
@@ -409,20 +444,21 @@ function Editor({ content, update, flush, unsaved, saving, savedAt, saveError, f
             <Counter len={c.summary.length} max={SUMMARY_MAX} />
           </Section>
 
-          <Section id="resume-experience" title="Experience" action={c.experience.length < MAX_JOBS ? <Button variant="ghost" size="sm" className="min-h-11" onClick={() => set({ experience: [...c.experience, emptyJob()] })}><Plus className="size-4" />Add job</Button> : null}>
+          <Section id="resume-experience" title="Experience" action={c.experience.length < MAX_JOBS ? <Button variant="ghost" size="sm" className="min-h-11" onClick={() => { setOpenJobs((old) => new Set([...old, c.experience.length])); set({ experience: [...c.experience, emptyJob()] }); }}><Plus className="size-4" />Add job</Button> : null}>
             {c.experience.length === 0 ? <p className="text-sm text-muted-foreground">No jobs yet. Add your most recent job first.</p> : null}
             <div className="space-y-4">
               {c.experience.map((j, i) => (
-                <div key={i} id={`resume-job-${i}`} className="scroll-mt-20 space-y-3 rounded-lg border border-border p-3">
+                <div key={i} id={`resume-job-${i}`} className="resume-section p-3">
                   <div className="flex flex-wrap items-center justify-between gap-1">
-                    <p className="text-sm font-semibold text-ink">{j.title || `Job ${i + 1}`}</p>
+                    <Button variant="ghost" className="h-auto min-h-11 min-w-0 flex-1 justify-start px-0 text-left" aria-expanded={openJobs.has(i)} aria-controls={`job-fields-${i}`} onClick={() => toggle(i, setOpenJobs)}><ChevronDown className={openJobs.has(i) ? "rotate-180" : ""} /><span className="min-w-0"><span className="block text-sm font-semibold text-ink">{j.title || `Job ${i + 1}`}</span><span className="block text-xs font-normal text-muted-foreground">{[j.company, formatRange(j.start, j.end, j.current)].filter(Boolean).join(" · ")}</span></span></Button>
                     <div className="flex flex-wrap items-center">
                       <ImproveBtn target="experience" index={i} />
-                      <Button variant="ghost" size="icon" className="size-11" aria-label="Move up" disabled={i === 0} onClick={() => set({ experience: moveItem(c.experience, i, i - 1) })}><ArrowUp className="size-4" /></Button>
-                      <Button variant="ghost" size="icon" className="size-11" aria-label="Move down" disabled={i === c.experience.length - 1} onClick={() => set({ experience: moveItem(c.experience, i, i + 1) })}><ArrowDown className="size-4" /></Button>
-                      <Button variant="ghost" size="icon" className="size-11" aria-label="Remove job" onClick={() => set({ experience: c.experience.filter((_, k) => k !== i) })}><Trash2 className="size-4" /></Button>
+                      <Button variant="ghost" size="icon" className="size-11" aria-label="Move up" disabled={i === 0} onClick={() => { setOpenJobs(new Set([i - 1])); set({ experience: moveItem(c.experience, i, i - 1) }); }}><ArrowUp className="size-4" /></Button>
+                      <Button variant="ghost" size="icon" className="size-11" aria-label="Move down" disabled={i === c.experience.length - 1} onClick={() => { setOpenJobs(new Set([i + 1])); set({ experience: moveItem(c.experience, i, i + 1) }); }}><ArrowDown className="size-4" /></Button>
+                      <Button variant="ghost" size="icon" className="size-11" aria-label="Remove job" onClick={() => { setOpenJobs(new Set()); set({ experience: c.experience.filter((_, k) => k !== i) }); }}><Trash2 className="size-4" /></Button>
                     </div>
                   </div>
+                  {openJobs.has(i) ? <div id={`job-fields-${i}`} className="mt-3 space-y-3">
                   <div className="grid gap-3 sm:grid-cols-2">
                     <Field label="Job title"><Input value={j.title} onChange={(e) => setJob(i, { title: e.target.value })} maxLength={120} /></Field>
                     <Field label="Company"><Input value={j.company} onChange={(e) => setJob(i, { company: e.target.value })} maxLength={120} /></Field>
@@ -444,21 +480,26 @@ function Editor({ content, update, flush, unsaved, saving, savedAt, saveError, f
                     ))}
                     <Button variant="outline" size="sm" className="min-h-11" onClick={() => setJob(i, { bullets: [...j.bullets, ""] })}><Plus className="size-4" />Add line</Button>
                   </div>
+                  </div> : null}
                 </div>
               ))}
             </div>
           </Section>
 
-          <Section id="resume-education" title="Education" action={<Button variant="ghost" size="sm" className="min-h-11" onClick={() => set({ education: [...c.education, emptySchool()] })}><Plus className="size-4" />Add school</Button>}>
+          <Section id="resume-education" title="Education" action={<Button variant="ghost" size="sm" className="min-h-11" onClick={() => { setOpenSchools((old) => new Set([...old, c.education.length])); set({ education: [...c.education, emptySchool()] }); }}><Plus className="size-4" />Add school</Button>}>
             {c.education.length === 0 ? <p className="text-sm text-muted-foreground">Optional. Add a school, course or training.</p> : null}
             <div className="space-y-3">
               {c.education.map((ed, i) => (
-                <div key={i} className="grid gap-3 rounded-lg border border-border p-3 sm:grid-cols-2">
+                <div key={i} className="rounded-xl border border-border p-3">
+                  <Button variant="ghost" className="h-auto min-h-11 w-full justify-start px-0 text-left" aria-expanded={openSchools.has(i)} aria-controls={`school-fields-${i}`} onClick={() => toggle(i, setOpenSchools)}><ChevronDown className={openSchools.has(i) ? "rotate-180" : ""} /><span><span className="block font-semibold">{ed.school || `School ${i + 1}`}</span><span className="block text-xs font-normal text-muted-foreground">{[ed.degree, formatRange(ed.start, ed.end, false)].filter(Boolean).join(" · ")}</span></span></Button>
+                  {openSchools.has(i) ? <div id={`school-fields-${i}`} className="mt-3 grid gap-3 sm:grid-cols-2">
                   <Field label="School or program"><Input value={ed.school} onChange={(e) => setSchool(i, { school: e.target.value })} maxLength={120} /></Field>
                   <Field label="Degree or certificate"><Input value={ed.degree} onChange={(e) => setSchool(i, { degree: e.target.value })} maxLength={120} /></Field>
                   <Field label="Field"><Input value={ed.field} onChange={(e) => setSchool(i, { field: e.target.value })} maxLength={120} /></Field>
-                  <Field label="Finished (year)"><Input inputMode="numeric" value={ed.end} onChange={(e) => setSchool(i, { end: e.target.value.replace(/[^\d-]/g, "").slice(0, 7) })} placeholder="2020" /></Field>
-                  <div className="sm:col-span-2"><Button variant="ghost" size="sm" className="min-h-11" onClick={() => set({ education: c.education.filter((_, k) => k !== i) })}><Trash2 className="size-4" />Remove</Button></div>
+                  <Field label="Started"><DateInput value={ed.start} onChange={(v) => setSchool(i, { start: v })} /></Field>
+                  <Field label="Ended"><DateInput value={ed.end} onChange={(v) => setSchool(i, { end: v })} /></Field>
+                  <div className="sm:col-span-2"><Button variant="ghost" size="sm" className="min-h-11" onClick={() => { setOpenSchools(new Set()); set({ education: c.education.filter((_, k) => k !== i) }); }}><Trash2 className="size-4" />Remove</Button></div>
+                  </div> : null}
                 </div>
               ))}
             </div>
@@ -469,8 +510,8 @@ function Editor({ content, update, flush, unsaved, saving, savedAt, saveError, f
           <Section id="resume-certifications" title="Certifications"><Chips values={c.certifications} onChange={(v) => set({ certifications: v })} placeholder="e.g. CPR" /></Section>
         </div>
 
-        <div className={`${view === "edit" ? "hidden lg:block" : ""}`}>
-          <div className="lg:sticky lg:top-20"><ResumePreview c={previewContent} highlight={highlight} /></div>
+        <div className={`resume-preview-column min-w-0 ${view === "edit" ? "hidden lg:block" : ""}`}>
+          <PaperPreview content={previewContent} highlight={highlight} />
         </div>
       </div>
     </div>
@@ -478,10 +519,13 @@ function Editor({ content, update, flush, unsaved, saving, savedAt, saveError, f
 }
 
 function Section({ id, title, action, children }: { id?: string; title: string; action?: ReactNode; children: ReactNode }) {
+  const [open, setOpen] = useState(true);
+  const ref = useRef<HTMLElement>(null);
+  useEffect(() => { const el = ref.current; if (!el) return; const expand = () => setOpen(true); el.addEventListener("resume-expand", expand); return () => el.removeEventListener("resume-expand", expand); }, []);
   return (
-    <section id={id} className="scroll-mt-20 rounded-xl border border-border bg-card p-4">
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><h2 className="font-semibold text-ink">{title}</h2>{action}</div>
-      {children}
+    <section ref={ref} id={id} className="resume-section p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2"><Button variant="ghost" className="min-h-11 justify-start px-0" aria-expanded={open} aria-controls={`${id}-fields`} onClick={() => setOpen(!open)}><ChevronDown className={open ? "rotate-180" : ""} /><span className="font-semibold text-ink">{title}</span></Button>{action}</div>
+      <div id={`${id}-fields`} className={open ? "mt-3" : "hidden"}>{children}</div>
     </section>
   );
 }
@@ -516,47 +560,14 @@ function Chips({ values, onChange, placeholder }: { values: string[]; onChange: 
   );
 }
 
-function ResumePreview({ c, highlight }: { c: ResumeContent; highlight?: Set<string> }) {
-  const hl = (key: string, node: ReactNode) => (highlight?.has(key) ? <mark className="rounded-sm bg-proposal text-inherit">{node}</mark> : node);
-  const contact = [c.email, c.phone, c.location, ...c.links].filter((s) => s.trim());
-  const Title = ({ children }: { children: ReactNode }) => <h3 className="mb-2 mt-5 border-b border-primary/40 pb-1 text-[11px] font-semibold uppercase tracking-wider text-primary">{children}</h3>;
-  const empty = !c.name && !c.summary && !c.experience.length;
-  return (
-    <article aria-label="Resume preview" className="min-h-[480px] rounded-xl border border-border bg-card p-6 text-sm text-ink shadow-sm sm:p-8">
-      {empty ? <div className="flex h-full flex-col items-center justify-center py-20 text-center text-muted-foreground"><FileText className="size-8" /><p className="mt-2">Your resume preview appears here as you type.</p></div> : null}
-      {c.name ? <h2 className="text-2xl font-bold leading-tight">{c.name}</h2> : null}
-      {c.headline ? <p className="mt-1 font-medium text-primary">{hl("headline", c.headline)}</p> : null}
-      {contact.length ? <p className="mt-1 break-words text-xs text-muted-foreground">{contact.join("  |  ")}</p> : null}
-      {c.summary ? <><Title>Summary</Title><p className="whitespace-pre-wrap leading-relaxed">{hl("summary", c.summary)}</p></> : null}
-      {c.experience.length ? <><Title>Experience</Title><div className="space-y-3">{c.experience.map((j, i) => (
-        <div key={i}>
-          <div className="flex flex-wrap justify-between gap-x-3"><p className="font-bold">{j.title}</p><p className="text-xs text-muted-foreground">{formatRange(j.start, j.end, j.current)}</p></div>
-          {j.company || j.location ? <p className="text-xs text-muted-foreground">{[j.company, j.location].filter(Boolean).join(" · ")}</p> : null}
-          {j.bullets.some((b) => b.trim()) ? <ul className="mt-1 list-disc space-y-0.5 pl-5">{j.bullets.filter((b) => b.trim()).map((b, k) => <li key={k}>{hl(`job:${i}`, b)}</li>)}</ul> : null}
-        </div>
-      ))}</div></> : null}
-      {c.education.length ? <><Title>Education</Title><div className="space-y-2">{c.education.map((e, i) => {
-        const deg = [e.degree, e.field].filter((x) => x.trim()).join(", ");
-        return (
-          <div key={i}><div className="flex flex-wrap justify-between gap-x-3"><p className="font-bold">{deg || e.school}</p><p className="text-xs text-muted-foreground">{formatRange(e.start, e.end, false) || formatResumeDate(e.end)}</p></div>
-            {deg && e.school ? <p className="text-xs text-muted-foreground">{e.school}</p> : null}</div>
-        );
-      })}</div></> : null}
-      {c.skills.length ? <><Title>Skills</Title><p>{hl("skills", c.skills.join(" • "))}</p></> : null}
-      {c.languages.length ? <><Title>Languages</Title><p>{c.languages.join(" • ")}</p></> : null}
-      {c.certifications.length ? <><Title>Certifications</Title><p>{c.certifications.join(" • ")}</p></> : null}
-    </article>
-  );
-}
-
 /** Month picker for "YYYY-MM"/empty; free text for anything else so existing dates are never changed. */
 function DateInput({ value, onChange }: { value: string; onChange: (v: string) => void }) {
-  const [text, setText] = useState(() => !!value && !isMonthValue(value));
+  const text = !!value && !isMonthValue(value);
   if (!text) return <Input type="month" value={value} onChange={(e) => onChange(e.target.value)} />;
   return (
     <div>
       <Input value={value} onChange={(e) => onChange(e.target.value)} maxLength={40} />
-      <Button type="button" variant="link" className="h-auto min-h-11 px-0 text-xs" onClick={() => { setText(false); onChange(""); }}>Pick a month instead</Button>
+      <Button type="button" variant="link" className="h-auto min-h-11 px-0 text-xs" onClick={() => { onChange(""); }}>Pick a month instead</Button>
     </div>
   );
 }

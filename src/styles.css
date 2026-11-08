@@ -337,3 +337,100 @@ input, textarea, [contenteditable="true"] { cursor: text; }
 .admin-workspace main button:not([role="switch"]):not([role="checkbox"]):not([role="radio"]) { min-height: 44px; max-width: 100%; white-space: normal; }
 .admin-workspace main input { min-height: 44px; }
 .admin-workspace a[href="/admin"] .nums { background-color: var(--destructive); color: var(--destructive-foreground); }
+
+/* Resume templates share the PDF's paper palette independently of dashboard theme. */
+:root {
+  --resume-blue: #1D4ED8;
+  --resume-teal: #0F766E;
+  --resume-green: #15803D;
+  --resume-navy: #1E3A8A;
+  --resume-burgundy: #9F1239;
+  --resume-charcoal: #334155;
+  --resume-paper: #ffffff;
+  --resume-ink: #17202b;
+  --resume-muted: #647080;
+  --resume-rule: #dce1e7;
+  --resume-paper-shadow: 0 4px 24px color-mix(in srgb, var(--resume-ink) 12%, transparent);
+}
+.resume-accent-blue { --resume-accent: var(--resume-blue); }
+.resume-accent-teal { --resume-accent: var(--resume-teal); }
+.resume-accent-green { --resume-accent: var(--resume-green); }
+.resume-accent-navy { --resume-accent: var(--resume-navy); }
+.resume-accent-burgundy { --resume-accent: var(--resume-burgundy); }
+.resume-accent-charcoal { --resume-accent: var(--resume-charcoal); }
+.resume-toolbar { position: sticky; top: 64px; z-index: 20; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px 16px; }
+.resume-toolbar[data-scrolled="true"] { box-shadow: var(--shadow-card-hover); }
+.resume-preview-panel { position: sticky; top: var(--resume-preview-top, 160px); height: calc(100dvh - var(--resume-preview-top, 160px) - 24px); min-height: 360px; display: flex; flex-direction: column; }
+.paper-viewport { flex: 1; min-height: 0; overflow: auto; background: var(--muted); border-radius: 12px; padding: 16px; }
+.paper-scaled-frame { position: relative; margin: 0 auto; }
+.paper-scale { position: absolute; inset: 0 auto auto 0; width: 816px; transform-origin: top left; }
+.resume-paper { --resume-accent: var(--resume-blue); width: 816px; min-height: 1056px; background: var(--resume-paper); color: var(--resume-ink); box-shadow: var(--resume-paper-shadow); font-family: Helvetica, Arial, sans-serif; font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; letter-spacing: 0; }
+.resume-paper.resume-accent-blue { --resume-accent: var(--resume-blue); }
+.resume-paper.resume-accent-teal { --resume-accent: var(--resume-teal); }
+.resume-paper.resume-accent-green { --resume-accent: var(--resume-green); }
+.resume-paper.resume-accent-navy { --resume-accent: var(--resume-navy); }
+.resume-paper.resume-accent-burgundy { --resume-accent: var(--resume-burgundy); }
+.resume-paper.resume-accent-charcoal { --resume-accent: var(--resume-charcoal); }
+.resume-classic, .resume-executive { padding: 48px; }
+.resume-paper h2, .resume-paper h3 { letter-spacing: 0; color: var(--resume-ink); }
+.paper-header h2 { font-size: 29.333px; line-height: 1.2; font-weight: 700; }
+.paper-headline { margin-top: 6px; color: var(--resume-accent); font-size: 16px; }
+.paper-contact { color: var(--resume-muted); font-size: 12px; margin-top: 6px; }
+.paper-section-title { font-size: 12px; font-weight: 700; text-transform: uppercase; color: var(--resume-accent)!important; border-bottom: 1px solid var(--resume-rule); margin: 24px 0 10px; padding-bottom: 5px; }
+.paper-summary { white-space: pre-wrap; }
+.paper-entries { display: flex; flex-direction: column; gap: 16px; }
+.paper-entry { break-inside: avoid; }
+.paper-row { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+.paper-date { font-size: 12px; color: var(--resume-muted); flex-shrink: 0; }
+.paper-meta { font-size: 12px; color: var(--resume-muted); margin-top: 2px; }
+.paper-bullets { list-style: disc; padding-left: 18px; margin-top: 6px; }
+.paper-bullets li { margin-top: 3px; }
+.paper-empty { padding: 80px 32px; text-align: center; color: var(--resume-muted); }
+.paper-empty svg { margin: 0 auto 16px; }
+.resume-modern .paper-header { min-height: 137px; background: var(--resume-accent); padding: 32px 40px; }
+.resume-modern .paper-header h2 { font-size: 32px; color: var(--resume-paper); }
+.resume-modern .paper-headline { color: var(--resume-paper); }
+.resume-modern .paper-body { display: grid; grid-template-columns: 32% 68%; min-height: 919px; }
+.resume-modern .paper-sidebar { background: color-mix(in srgb, var(--resume-accent) 8%, var(--resume-paper)); padding: 8px 24px 32px; }
+.resume-modern .paper-main { padding: 8px 32px 32px; }
+.resume-modern .paper-section-title { border-color: var(--resume-accent); }
+.resume-modern .paper-row { flex-wrap: wrap; gap: 4px 8px; }
+.paper-contacts { font-size: 12px; display: flex; flex-direction: column; gap: 8px; }
+.resume-executive { font-family: Georgia, "Times New Roman", serif; }
+.resume-executive .paper-header { text-align: center; border-bottom: 4px double var(--resume-accent); padding-bottom: 16px; }
+.resume-executive .paper-headline { font-style: italic; }
+.resume-executive .paper-section-title { color: var(--resume-ink)!important; border-color: var(--resume-accent); }
+.resume-executive .paper-bullets { list-style: none; padding-left: 16px; }
+.resume-executive .paper-bullets li::before { content: "–"; position: absolute; margin-left: -16px; }
+.resume-mini { --resume-accent: var(--resume-blue); display: block; width: 24px; height: 31px; background: var(--resume-paper); border: 1px solid var(--resume-rule); padding: 3px; overflow: hidden; box-shadow: var(--shadow-card-hover); }
+.resume-look .resume-mini { width: 68px; height: 88px; padding: 6px; }
+.mini-heading { display: block; width: 70%; height: 3px; margin-bottom: 3px; background: var(--resume-accent); }
+.mini-body { display: flex; gap: 3px; }
+.mini-lines { display: flex; flex: 1; flex-direction: column; gap: 4px; }
+.mini-lines i { height: 2px; background: var(--resume-rule); }
+.mini-lines i:nth-child(2n) { width: 70%; }
+.resume-mini-modern { padding: 0!important; }
+.resume-mini-modern .mini-heading { width: 100%; height: 20%; }
+.resume-mini-modern .mini-side { width: 32%; min-height: 60px; background: color-mix(in srgb, var(--resume-accent) 8%, var(--resume-paper)); }
+.resume-mini-modern .mini-lines { padding: 4px; }
+.resume-mini-executive .mini-heading { margin: 0 auto 6px; }
+.resume-mini-executive .mini-body { border-top: 3px double var(--resume-accent); padding-top: 4px; }
+.resume-swatch { background: var(--resume-accent)!important; color: var(--resume-paper)!important; }
+.resume-editor-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; align-items: start; }
+.resume-section { scroll-margin-top: calc(var(--resume-preview-top, 160px) + 16px); border: 1px solid var(--border); border-radius: 12px; background: var(--card); }
+@media (min-width: 1024px) { .resume-editor-layout { grid-template-columns: minmax(0, 560px) minmax(0, 1fr); } }
+@media (max-width: 767px) { .resume-toolbar { padding: 8px; } .resume-preview-panel { position: relative; top: auto; height: calc(100dvh - 290px); } }
+.resume-preview-column { position: sticky; top: var(--resume-preview-top, 160px); }
+.resume-preview-column .resume-preview-panel { position: relative; top: auto; }
+.paper-page-clip { width: 816px; height: 1056px; overflow: hidden; transform-origin: top left; background: var(--resume-paper); }
+.paper-scaled-frame { margin-bottom: 16px; box-shadow: var(--resume-paper-shadow); }
+.resume-preview-column .paper-viewport { padding-bottom: 0; }
+@media (max-width: 1023px) { .resume-preview-column { position: relative; top: auto; } }
+@media (max-width: 767px) {
+  .resume-toolbar-inner { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+  .resume-save-status { flex-direction: column; align-items: flex-start; gap: 4px; }
+  .resume-toolbar-actions { grid-column: 1 / -1; display: flex; flex-wrap: nowrap; gap: 6px; }
+  .resume-toolbar-actions > button { flex: 1; padding-left: 4px; padding-right: 4px; font-size: 11px; }
+  .resume-toolbar-actions > div > button:first-child { padding-left: 8px; padding-right: 8px; font-size: 12px; }
+  .resume-toolbar-actions > div > button:last-child { width: 36px; }
+}

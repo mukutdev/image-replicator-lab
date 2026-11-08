@@ -49,3 +49,4 @@
 
 - Admin presentation transforms live in pure admin-display helpers; mask only rendered messages and keep reveal state page-local so records and caches remain unchanged.
 - Notification read state uses shared user-scoped optimistic mutations with cache snapshots and cross-tab invalidation, keeping bell and paginated lists consistent without persisting private data.
+- Resume presentation and strength rules live in browser-safe shared modules; template preview uses fixed paper geometry and measured scaling so typing cannot shift the editor layout.
