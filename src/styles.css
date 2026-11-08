@@ -290,14 +290,14 @@
 @media (prefers-reduced-motion: reduce) { .skeleton-shimmer { animation: none; background-image: none; } }
 /* Text pills only: leave avatars, icon buttons, dots and progress bars unchanged. */
 :root {
-  --pill-background: color-mix(in oklch, var(--primary) 12%, var(--surface));
-  --pill-border: color-mix(in oklch, var(--primary) 38%, var(--border));
+  --pill-background: color-mix(in oklab, var(--primary) 12%, var(--surface));
+  --pill-border: color-mix(in oklab, var(--primary) 38%, var(--border));
   --pill-selected: oklch(0.43 0.075 219.5);
   --pill-selected-foreground: oklch(1 0 0);
-  --pill-shadow: 0 1px 2px color-mix(in oklch, var(--foreground) 9%, transparent);
+  --pill-shadow: 0 1px 2px color-mix(in oklab, var(--foreground) 9%, transparent);
 }
 .dark {
-  --pill-background: color-mix(in oklch, var(--primary) 20%, var(--surface));
+  --pill-background: color-mix(in oklab, var(--primary) 20%, var(--surface));
   --pill-selected: oklch(0.77 0.09 219.5);
   --pill-selected-foreground: oklch(0.2 0.035 220);
 }
@@ -311,6 +311,7 @@
   background-color: var(--pill-background);
   color: var(--foreground);
 }
+.resume-section-nav button { border: 1px solid var(--pill-border); box-shadow: var(--pill-shadow); }
 :where(a, button).rounded-full:not(:disabled):not([class*="size-"]):is(.text-xs, .text-sm):hover {
   border-color: var(--primary-hover);
   box-shadow: 0 0 0 1px var(--pill-border);
