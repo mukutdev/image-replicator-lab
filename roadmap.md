@@ -1,3 +1,7 @@
+# Sitewide pill visibility
+- [x] Stronger shared text-pill borders and fills; distinct selected resume shortcuts.
+- [ ] Verify desktop/mobile rendering and preview errors.
+
 # UX-19c resume editor leftovers
 - [x] Sticky section navigation with completion checks and active-section tracking.
 - [x] Compact auto-growing bullets with keyboard insertion/deletion and threshold counters.

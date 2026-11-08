@@ -288,8 +288,40 @@
   animation: ja-shimmer 1.3s ease-in-out infinite;
 }
 @media (prefers-reduced-motion: reduce) { .skeleton-shimmer { animation: none; background-image: none; } }
-/* Pills and chips: smooth color changes */
-[data-slot="badge"], .pill { transition: color 200ms ease-out, background-color 200ms ease-out, border-color 200ms ease-out; }
+/* Text pills only: leave avatars, icon buttons, dots and progress bars unchanged. */
+:root {
+  --pill-background: color-mix(in oklch, var(--primary) 12%, var(--surface));
+  --pill-border: color-mix(in oklch, var(--primary) 38%, var(--border));
+  --pill-selected: oklch(0.43 0.075 219.5);
+  --pill-selected-foreground: oklch(1 0 0);
+  --pill-shadow: 0 1px 2px color-mix(in oklch, var(--foreground) 9%, transparent);
+}
+.dark {
+  --pill-background: color-mix(in oklch, var(--primary) 20%, var(--surface));
+  --pill-selected: oklch(0.77 0.09 219.5);
+  --pill-selected-foreground: oklch(0.2 0.035 220);
+}
+:is([data-slot="badge"], .pill, :where(span, a, button, div).rounded-full:is(.text-xs, .text-sm, [class*="text-["]):not([class*="size-"]):not([class*="w-"]):not([role="switch"])) {
+  border: 1px solid var(--pill-border);
+  box-shadow: var(--pill-shadow);
+  font-weight: 600;
+  transition: color 160ms ease-out, background-color 160ms ease-out, border-color 160ms ease-out;
+}
+:where(span, a, button).rounded-full:is(.text-xs, .text-sm, [class*="text-["]):not([class*="size-"]):not([class*="w-"]):is(.bg-muted, .bg-background, .bg-surface, .text-muted-foreground), .resume-section-nav button {
+  background-color: var(--pill-background);
+  color: var(--foreground);
+}
+:where(a, button).rounded-full:not(:disabled):not([class*="size-"]):is(.text-xs, .text-sm):hover {
+  border-color: var(--primary-hover);
+  box-shadow: 0 0 0 1px var(--pill-border);
+}
+.resume-section-nav button[aria-current="location"], .pill[aria-pressed="true"], .pill[aria-selected="true"] {
+  background-color: var(--pill-selected);
+  color: var(--pill-selected-foreground);
+  border-color: var(--pill-selected);
+}
+.resume-section-nav button[aria-current="location"] svg { color: inherit; }
+@media (prefers-reduced-motion: reduce) { [data-slot="badge"], .pill, .resume-section-nav button { transition: none; } }
 
 /* Job description rich text (editor + display) */
 .rich-text { line-height: 1.65; }
@@ -418,7 +450,7 @@ input, textarea, [contenteditable="true"] { cursor: text; }
 .resume-swatch { background: var(--resume-accent)!important; color: var(--resume-paper)!important; }
 .resume-editor-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; align-items: start; }
 .resume-section { scroll-margin-top: calc(var(--resume-preview-top, 160px) + var(--resume-nav-height, 52px) + 16px); border: 1px solid var(--border); border-radius: 12px; background: var(--card); }
-.resume-section-nav { position: sticky; top: var(--resume-preview-top, 160px); z-index: 15; display: flex; gap: 2px; overflow-x: auto; padding: 4px 0; background: var(--background); scrollbar-width: none; }
+.resume-section-nav { position: sticky; top: var(--resume-preview-top, 160px); z-index: 15; display: flex; gap: 6px; overflow-x: auto; padding: 4px 0; background: var(--background); scrollbar-width: none; }
 .resume-section-nav::-webkit-scrollbar { display: none; }
 .resume-bullet-input { line-height: 1.4; }
 .resume-bullet-delete { opacity: 0; }

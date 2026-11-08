@@ -1,3 +1,8 @@
+## 2026-11-08 — Noticeable pills across the site
+- Text pills have clearer borders, subtle depth and stronger neutral fills; status colors stay intact.
+- Resume shortcuts all look like pills, with a distinct teal selected state.
+- Avatars, circular icon buttons and progress indicators remain unchanged.
+
 ## 2026-11-08 — UX-19c Resume editor shortcuts and bullets
 - Sticky section shortcuts show completion checks and track the section in view.
 - Bullets grow from one line; Enter adds a line and empty Backspace returns to the previous bullet.
