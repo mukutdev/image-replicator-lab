@@ -25,9 +25,13 @@ export function ResumeSectionNav({ content, onGoTo }: { content: ResumeContent; 
     const update = () => {
       const line = el.getBoundingClientRect().bottom + 24;
       let current: string = sections[0][0];
+      let closest = Infinity;
       for (const [id] of sections) {
         const section = document.getElementById(id);
-        if (section && section.getBoundingClientRect().top <= line) current = id;
+        if (!section) continue;
+        const bounds = section.getBoundingClientRect();
+        const distance = bounds.top <= line && bounds.bottom > line ? 0 : Math.abs(bounds.top - line);
+        if (distance < closest) { closest = distance; current = id; }
       }
       setActive(current);
     };
