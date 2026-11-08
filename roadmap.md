@@ -1,3 +1,8 @@
+# UX-19a and pinned dashboard sidebar
+- [ ] Complete resume UI: waiting for the full UX-19a brief, which is absent from the available history/uploads.
+- [x] Pin the shared dashboard sidebar including logo and menu, with viewport-height internal scrolling.
+- [ ] Verify sidebar scroll behavior and update tracking.
+
 # Notification read / unread (UX-17)
 - [x] Shared row controls, optimistic lists/count with rollback, mark-all and cross-tab refresh.
 - [x] 336 tests and 375px touch / 1280px simulated browser checks; tracking.
