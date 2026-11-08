@@ -34,7 +34,7 @@ export function ResumeStrengthCard({ content, onGoTo }: { content: ResumeContent
   </section>;
 }
 
-export function ResumePaper({ c, highlight }: { c: ResumeContent; highlight?: Set<string> }) {
+export function ResumePaper({ c, highlight }: { c: ResumeContent; highlight?: Set<string> | undefined }) {
   const hl = (key: string, node: ReactNode) => highlight?.has(key) ? <mark className="rounded-sm bg-proposal text-inherit">{node}</mark> : node;
   const contact = [c.email, c.phone, c.location, ...c.links].filter((s) => s.trim());
   const modern = c.template === "modern";
@@ -58,7 +58,7 @@ export function ResumePaper({ c, highlight }: { c: ResumeContent; highlight?: Se
   </article>;
 }
 
-export function PaperPreview({ content, highlight }: { content: ResumeContent; highlight?: Set<string> }) {
+export function PaperPreview({ content, highlight }: { content: ResumeContent; highlight?: Set<string> | undefined }) {
   const [zoom, setZoom] = useState<"fit" | "100">("fit");
   const [size, setSize] = useState({ width: 0, height: 1056 });
   const [page, setPage] = useState(1);
