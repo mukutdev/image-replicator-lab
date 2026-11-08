@@ -1,7 +1,7 @@
 # UX-19d real PDF preview
-- [ ] Real PDF canvas preview with debounce, retry, page status and continuous AI proposal sheet.
-- [ ] Design controls for fonts, custom colour and one-page fit; preserve autosave and download.
-- [ ] Targeted rules tests and desktop/mobile checks; update tracking.
+- [x] Real PDF canvas preview with debounce, retry, page status and continuous AI proposal sheet.
+- [x] Design controls for fonts, custom colour and one-page fit; preserve autosave and download.
+- [x] 34 targeted tests; isolated 375/1440px PDF rendering and Design checks; public-page lazy PDF loading checked; tracking updated.
 - [ ] Real-account server PDF readback: external unmanaged Supabase session unavailable.
 
 # Sitewide pill visibility
