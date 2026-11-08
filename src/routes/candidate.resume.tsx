@@ -11,6 +11,7 @@ import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { PaperPreview, ResumeStrengthCard, TemplatePicker } from "@/components/candidate/ResumePresentation";
+import { ResumeBulletList, ResumeSectionNav } from "@/components/candidate/ResumeEditorControls";
 import { Skeleton } from "@/components/ui/skeleton";
 import { pageHead } from "@/lib/seo";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
@@ -19,7 +20,7 @@ import { ResumeSuggestions, type Proposal } from "@/components/candidate/ResumeS
 import { applyPart, suggestionParts, tipTarget, type Decision } from "@/lib/resume-suggestions";
 import { getMyCandidateProfile } from "@/lib/db/profiles";
 import {
-  BULLET_MAX, MAX_JOBS, MAX_LINKS, SUMMARY_MAX, charState, draftResume, emptyJob, emptySchool, exportResumePdf, formatRange, formatResumeDate,
+  MAX_JOBS, MAX_LINKS, SUMMARY_MAX, charState, draftResume, emptyJob, emptySchool, exportResumePdf, formatRange, formatResumeDate,
   improveResume, isMonthValue, moveItem, resumeBuilderQuery, saveResume, startMode, type DraftAnswers, type ImproveTarget, type ResumeBuilder, type ResumeContent,
 } from "@/lib/resume-builder";
 
@@ -286,7 +287,7 @@ function Editor({ content, update, flush, unsaved, saving, savedAt, saveError, f
   const goTo = (id: string) => {
     setView("edit");
     if (id === "resume-experience") setOpenJobs(new Set(content.experience.map((_, i) => i)));
-    window.setTimeout(() => { const section = document.getElementById(id); section?.dispatchEvent(new Event("resume-expand")); section?.scrollIntoView({ behavior: "smooth", block: "start" }); }, 50);
+    window.setTimeout(() => { const section = document.getElementById(id); section?.dispatchEvent(new Event("resume-expand")); section?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "start" }); }, 50);
   };
   const toggle = (i: number, setter: typeof setOpenJobs) => setter((old) => { const next = new Set(old); if (next.has(i)) next.delete(i); else next.add(i); return next; });
   const c = content;
@@ -371,7 +372,7 @@ function Editor({ content, update, flush, unsaved, saving, savedAt, saveError, f
   const status = saving ? "Saving…" : saveError ? "Couldn't save" : savedAt && !unsaved ? `Saved ${new Date(savedAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}` : "Unsaved";
 
   return (
-    <div ref={editorRef} className="space-y-4">
+    <div ref={editorRef} className="resume-editor-root space-y-4">
       {fromUpload ? <p className="rounded-lg border border-primary/30 bg-primary/5 p-3 text-sm text-ink">Your uploaded resume is filled in, review it.</p> : null}
 
       <div ref={toolbarRef} className="resume-toolbar" data-scrolled={scrolled}>
@@ -419,6 +420,7 @@ function Editor({ content, update, flush, unsaved, saving, savedAt, saveError, f
 
       <div className="resume-editor-layout">
         <div className={`min-w-0 space-y-4 ${view === "preview" ? "hidden lg:block" : ""}`}>
+          <ResumeSectionNav content={c} onGoTo={goTo} />
           <ResumeStrengthCard content={c} onGoTo={goTo} />
           <Section id="resume-contact" title="Contact" action={<ImproveBtn target="headline" />}>
             <div className="grid gap-3 sm:grid-cols-2">
@@ -469,15 +471,7 @@ function Editor({ content, update, flush, unsaved, saving, savedAt, saveError, f
                   </div>
                   <div className="space-y-2">
                     <Label>What you did</Label>
-                    {j.bullets.map((b, k) => (
-                      <div key={k}>
-                        <div className="flex gap-2">
-                          <Textarea rows={2} value={b} onChange={(e) => setJob(i, { bullets: j.bullets.map((x, n) => (n === k ? e.target.value : x)) })} maxLength={BULLET_MAX + 50} />
-                          <Button variant="ghost" size="icon" className="size-11 shrink-0" aria-label="Remove line" onClick={() => setJob(i, { bullets: j.bullets.filter((_, n) => n !== k) })}><Trash2 className="size-4" /></Button>
-                        </div>
-                        <Counter len={b.length} max={BULLET_MAX} />
-                      </div>
-                    ))}
+                    <ResumeBulletList bullets={j.bullets} onChange={(bullets) => setJob(i, { bullets })} />
                     <Button variant="outline" size="sm" className="min-h-11" onClick={() => setJob(i, { bullets: [...j.bullets, ""] })}><Plus className="size-4" />Add line</Button>
                   </div>
                   </div> : null}
