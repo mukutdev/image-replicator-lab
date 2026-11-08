@@ -385,12 +385,6 @@ input, textarea, [contenteditable="true"] { cursor: text; }
   --resume-rule: #dce1e7;
   --resume-paper-shadow: 0 4px 24px color-mix(in srgb, var(--resume-ink) 12%, transparent);
 }
-.resume-accent-blue { --resume-accent: var(--resume-blue); }
-.resume-accent-teal { --resume-accent: var(--resume-teal); }
-.resume-accent-green { --resume-accent: var(--resume-green); }
-.resume-accent-navy { --resume-accent: var(--resume-navy); }
-.resume-accent-burgundy { --resume-accent: var(--resume-burgundy); }
-.resume-accent-charcoal { --resume-accent: var(--resume-charcoal); }
 .resume-toolbar { position: sticky; top: 64px; z-index: 20; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px 16px; }
 .resume-toolbar[data-scrolled="true"] { box-shadow: var(--shadow-card-hover); }
 .resume-preview-panel { position: sticky; top: var(--resume-preview-top, 160px); height: calc(100dvh - var(--resume-preview-top, 160px) - 24px); min-height: 360px; display: flex; flex-direction: column; }
@@ -398,12 +392,18 @@ input, textarea, [contenteditable="true"] { cursor: text; }
 .paper-scaled-frame { position: relative; margin: 0 auto; }
 .paper-scale { position: absolute; inset: 0 auto auto 0; width: 816px; transform-origin: top left; }
 .resume-paper { --resume-accent: var(--resume-blue); width: 816px; min-height: 1056px; background: var(--resume-paper); color: var(--resume-ink); box-shadow: var(--resume-paper-shadow); font-family: Helvetica, Arial, sans-serif; font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; letter-spacing: 0; }
-.resume-paper.resume-accent-blue { --resume-accent: var(--resume-blue); }
-.resume-paper.resume-accent-teal { --resume-accent: var(--resume-teal); }
-.resume-paper.resume-accent-green { --resume-accent: var(--resume-green); }
-.resume-paper.resume-accent-navy { --resume-accent: var(--resume-navy); }
-.resume-paper.resume-accent-burgundy { --resume-accent: var(--resume-burgundy); }
-.resume-paper.resume-accent-charcoal { --resume-accent: var(--resume-charcoal); }
+.resume-font-helvetica { font-family: Helvetica, Arial, sans-serif; }
+.resume-font-times { font-family: "Times New Roman", Times, serif; }
+.resume-font-inter { font-family: Inter, Helvetica, Arial, sans-serif; }
+.resume-font-lato { font-family: Lato, Helvetica, Arial, sans-serif; }
+.resume-font-merriweather { font-family: Merriweather, Georgia, serif; }
+.resume-font-source-serif { font-family: "Source Serif 4", Georgia, serif; }
+.resume-paper.resume-font-helvetica { font-family: Helvetica, Arial, sans-serif; }
+.resume-paper.resume-font-times { font-family: "Times New Roman", Times, serif; }
+.resume-paper.resume-font-inter { font-family: Inter, Helvetica, Arial, sans-serif; }
+.resume-paper.resume-font-lato { font-family: Lato, Helvetica, Arial, sans-serif; }
+.resume-paper.resume-font-merriweather { font-family: Merriweather, Georgia, serif; }
+.resume-paper.resume-font-source-serif { font-family: "Source Serif 4", Georgia, serif; }
 .resume-classic, .resume-executive { padding: 48px; }
 .resume-paper h2, .resume-paper h3 { letter-spacing: 0; color: var(--resume-ink); }
 .paper-header h2 { font-size: 29.333px; line-height: 1.2; font-weight: 700; }
@@ -461,7 +461,10 @@ input, textarea, [contenteditable="true"] { cursor: text; }
 @media (max-width: 767px) { .resume-toolbar { padding: 8px; } .resume-preview-panel { position: relative; top: auto; height: calc(100dvh - 290px); } }
 .resume-preview-column { position: sticky; top: var(--resume-preview-top, 160px); }
 .resume-preview-column .resume-preview-panel { position: relative; top: auto; }
-.paper-page-clip { width: 816px; height: 1056px; overflow: hidden; transform-origin: top left; background: var(--resume-paper); }
+.resume-continuous-paper { width: 816px; transform-origin: top left; }
+.resume-pdf-canvas { display: block; margin: 0 auto 16px; background: var(--resume-paper); box-shadow: var(--resume-paper-shadow); }
+:root { --resume-custom-ring: conic-gradient(var(--resume-blue), var(--resume-teal), var(--resume-green), var(--featured), var(--resume-burgundy), var(--resume-blue)); }
+.resume-custom-swatch { background: var(--resume-custom-ring); border: 3px solid var(--surface); box-shadow: 0 0 0 1px var(--border); }
 .paper-scaled-frame { margin-bottom: 16px; box-shadow: var(--resume-paper-shadow); }
 .resume-preview-column .paper-viewport { padding-bottom: 0; }
 @media (max-width: 1023px) { .resume-preview-column { position: relative; top: auto; } }

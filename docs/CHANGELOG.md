@@ -1,3 +1,8 @@
+## 2026-11-08 — UX-19d Real PDF preview and Design
+- Preview renders the existing server PDF with real page counts, debounce and retry; AI proposals stay on a continuous highlighted sheet.
+- Design adds fonts, custom colour with contrast adjustment, and Fit on one page; choices use existing autosave.
+- Server and database unchanged; real-account PDF readback remains unverified.
+
 ## 2026-11-08 — Compact resume shortcuts
 - Resume section shortcuts are shorter with wider side padding and 8px corners instead of fully round ends.
 - Selected colors and navigation behavior remain unchanged.
