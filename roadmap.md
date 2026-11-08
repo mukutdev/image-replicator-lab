@@ -1,5 +1,6 @@
 # UX-19a and pinned dashboard sidebar
-- [ ] Complete resume UI: waiting for the full UX-19a brief, which is absent from the available history/uploads.
+- [ ] Complete UX-19a toolbar, template/accent picker, Download menu, paper preview/zoom, collapsible sections and strength card using the supplied brief.
+- [ ] Test strength rules and check 375px, 768px and 1440px layouts in isolation; real account checks remain unavailable.
 - [x] Pin the shared dashboard sidebar including logo and menu, with viewport-height internal scrolling.
 - [x] Verify sidebar scroll behavior and update tracking; isolated shared layout remains pinned after 1200px scroll.
 
