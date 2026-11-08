@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import type { PDFDocumentProxy, RenderTask } from "pdfjs-dist";
-import workerUrl from "pdfjs-dist/legacy/build/pdf.worker.min.mjs?url";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { pdfPageStatus, previewDesignKey, previewResumePdf, type ResumeContent, type ResumePdfPreview } from "@/lib/resume-builder";
@@ -68,7 +67,7 @@ export function ResumePdfPreview({ content, proposalContent, highlight, onDroppe
       try {
         const response = await previewResumePdf(content);
         if (!current()) return;
-        const library = await import("pdfjs-dist/legacy/build/pdf.mjs");
+        const [library, { default: workerUrl }] = await Promise.all([import("pdfjs-dist/legacy/build/pdf.mjs"), import("@/lib/resume-pdf-worker")]);
         library.GlobalWorkerOptions.workerSrc = workerUrl;
         const bytes = Uint8Array.from(atob(response.pdf_base64), (c) => c.charCodeAt(0));
         const loading = library.getDocument({ data: bytes });
