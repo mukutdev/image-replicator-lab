@@ -420,3 +420,17 @@ input, textarea, [contenteditable="true"] { cursor: text; }
 .resume-section { scroll-margin-top: calc(var(--resume-preview-top, 160px) + 16px); border: 1px solid var(--border); border-radius: 12px; background: var(--card); }
 @media (min-width: 1024px) { .resume-editor-layout { grid-template-columns: minmax(0, 560px) minmax(0, 1fr); } }
 @media (max-width: 767px) { .resume-toolbar { padding: 8px; } .resume-preview-panel { position: relative; top: auto; height: calc(100dvh - 290px); } }
+.resume-preview-column { position: sticky; top: var(--resume-preview-top, 160px); }
+.resume-preview-column .resume-preview-panel { position: relative; top: auto; }
+.paper-page-clip { width: 816px; height: 1056px; overflow: hidden; transform-origin: top left; background: var(--resume-paper); }
+.paper-scaled-frame { margin-bottom: 16px; box-shadow: var(--resume-paper-shadow); }
+.resume-preview-column .paper-viewport { padding-bottom: 0; }
+@media (max-width: 1023px) { .resume-preview-column { position: relative; top: auto; } }
+@media (max-width: 767px) {
+  .resume-toolbar-inner { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+  .resume-save-status { flex-direction: column; align-items: flex-start; gap: 4px; }
+  .resume-toolbar-actions { grid-column: 1 / -1; display: flex; flex-wrap: nowrap; gap: 6px; }
+  .resume-toolbar-actions > button { flex: 1; padding-left: 4px; padding-right: 4px; font-size: 11px; }
+  .resume-toolbar-actions > div > button:first-child { padding-left: 8px; padding-right: 8px; font-size: 12px; }
+  .resume-toolbar-actions > div > button:last-child { width: 36px; }
+}
