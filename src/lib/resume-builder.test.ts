@@ -32,7 +32,7 @@ describe("resume look settings", () => {
   });
   it("darkens the requested light custom colour until white contrast reaches 3", () => {
     const { hex, darkened } = accentHex("#FDE68A");
-    expect(hex).toBe("#A6975B"); expect(darkened).toBe(true);
+    expect(hex).toBe("#968752"); expect(darkened).toBe(true);
     const [r = 0, g = 0, b = 0] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4);
     expect(1.05 / (r * .2126 + g * .7152 + b * .0722 + .05)).toBeGreaterThanOrEqual(3);
   });

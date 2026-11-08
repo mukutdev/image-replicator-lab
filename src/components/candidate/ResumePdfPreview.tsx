@@ -73,7 +73,7 @@ export function ResumePdfPreview({ content, proposalContent, highlight, onDroppe
         const bytes = Uint8Array.from(atob(response.pdf_base64), (c) => c.charCodeAt(0));
         const loading = library.getDocument({ data: bytes });
         const next = await loading.promise;
-        if (!current()) { void next.destroy(); return; }
+        if (!current()) { void next.loadingTask.destroy(); return; }
         documents.current.add(next);
         setPdf(next); setResult({ ...response, pages: next.numPages, fit: content.fit_one_page }); setPage(1);
         onDroppedRef.current(response.dropped_characters);
@@ -91,9 +91,9 @@ export function ResumePdfPreview({ content, proposalContent, highlight, onDroppe
   }, [content, empty, suggestions, retry]);
   useEffect(() => {
     // Old documents stay alive through the commit so their canvases can finish cleanup.
-    for (const old of documents.current) if (old !== pdf) { documents.current.delete(old); void old.destroy(); }
+    for (const old of documents.current) if (old !== pdf) { documents.current.delete(old); void old.loadingTask.destroy(); }
   }, [pdf]);
-  useEffect(() => () => { for (const doc of documents.current) void doc.destroy(); documents.current.clear(); }, []);
+  useEffect(() => () => { for (const doc of documents.current) void doc.loadingTask.destroy(); documents.current.clear(); }, []);
   const pages = result?.pages ?? 1;
   return <div className="resume-preview-panel">
     <div className="flex flex-wrap items-center justify-between gap-2 pb-3"><div className="flex items-center gap-2"><p className="text-xs font-semibold text-muted-foreground">LIVE PREVIEW</p>{updating && !suggestions ? <span className="pill rounded-md bg-muted px-2 py-1 text-xs" role="status">Updating…</span> : null}</div><div className="flex gap-1 rounded-lg border border-border bg-surface p-1" role="group" aria-label="Preview zoom">{(["fit", "100"] as const).map((z) => <Button key={z} size="sm" variant={zoom === z ? "secondary" : "ghost"} aria-pressed={zoom === z} onClick={() => setZoom(z)} className="min-h-8!">{z === "fit" ? "Fit" : "100%"}</Button>)}</div></div>
