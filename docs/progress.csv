@@ -210,3 +210,5 @@ P-206,Employer,Interview credit and 90-day recordings,/employer/billing,Implemen
 P-207,Candidate,AI resume builder,/candidate/resume,Implemented,2026-11-07,"UX-18b fixes; guided AI draft, editor + preview, improve/review, autosave, PDF export; 7 tests; signed-in checks unverified; template+accent kept on save"
 P-208,Candidate,Stretched checkbox fix,/candidate/resume,Implemented,2026-11-07,Tap-target CSS excluded checkbox/radio roles; verified 16px checkbox and 44px buttons via browser check
 P-209,Job seeker,AI suggestions review (resume builder),/candidate/resume,Done,2026-11-07,UX-19b track-changes drawer; signed-in check pending
+P-210,Shared dashboards,Pinned sidebar,All dashboards,Verified in isolation,2026-11-08,Logo and menu remain at top after 1200px page scroll; viewport-height internal overflow; no backend changes
+P-211,Job seeker,UX-19a resume presentation,/candidate/resume,Blocked,2026-11-08,Full UX-19a brief missing from message history and uploads; awaiting resend
