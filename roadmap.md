@@ -1,3 +1,7 @@
+# Sitewide pill visibility
+- [x] Stronger shared text-pill borders and fills; distinct selected resume shortcuts.
+- [x] Isolated resume navigation at 375/1440px and live public jobs at 375/1280px: no horizontal overflow; preview clean.
+
 # UX-19c resume editor leftovers
 - [x] Sticky section navigation with completion checks and active-section tracking.
 - [x] Compact auto-growing bullets with keyboard insertion/deletion and threshold counters.
