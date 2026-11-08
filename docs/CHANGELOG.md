@@ -1,3 +1,8 @@
+## 2026-11-08 — Pinned dashboard sidebar
+- Logo and menu stay pinned while the page scrolls on every dashboard.
+- Sidebar scrolls internally when its content exceeds the viewport; verified in an isolated browser check.
+- Full UX-19a resume brief is missing; resume UI changes await the brief.
+
 ## 2026-11-07 — Smaller resume chips
 - Skills, Languages and Certifications chips in the Resume builder are smaller.
 

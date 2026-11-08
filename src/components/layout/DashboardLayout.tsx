@@ -78,7 +78,7 @@ export function DashboardLayout({
   return (
     <div className={`min-h-screen bg-background lg:flex ${className ?? ""}`}>
       {/* Desktop sidebar */}
-      <aside className="hidden w-64 shrink-0 flex-col bg-sidebar px-4 py-6 lg:flex">
+      <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 self-start overflow-y-auto flex-col bg-sidebar px-4 py-6 lg:flex">
         <Link to="/" className="px-2" aria-label="JobsAnytime home">
           <BrandLogo variant="dark" className="h-8" />
         </Link>
