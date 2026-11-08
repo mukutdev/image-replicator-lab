@@ -14,7 +14,7 @@ function MiniTemplate({ template }: { template: ResumeContent["template"] }) {
 }
 
 export function TemplatePicker({ content, onChange }: { content: ResumeContent; onChange: (p: Partial<ResumeContent>) => void }) {
-  return <Popover><PopoverTrigger asChild><Button variant="outline" className="min-h-11 gap-2" aria-label="Template"><MiniTemplate template={content.template} />Template<ChevronDown /></Button></PopoverTrigger>
+  return <Popover><PopoverTrigger asChild><Button variant="outline" className={`resume-accent-${content.accent} min-h-11 gap-2`} aria-label="Template"><MiniTemplate template={content.template} />Template<ChevronDown /></Button></PopoverTrigger>
     <PopoverContent align="center" className={`resume-look resume-accent-${content.accent} w-[360px] max-w-[calc(100vw-32px)] rounded-xl p-4`}>
       <h2 className="mb-3 text-sm font-semibold">Choose a template</h2>
       <div className="grid grid-cols-3 gap-2" role="group" aria-label="Resume template">

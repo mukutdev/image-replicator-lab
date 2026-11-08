@@ -1,7 +1,13 @@
+## 2026-11-08 — UX-19a Resume builder redesign
+- Sticky toolbar with save status, AI allowance, template/accent picker and Download options switch.
+- Classic, Modern and Executive paper previews with Fit/100% zoom and page indicators.
+- Collapsible sections/jobs/schools, preserved dates and browser-computed resume strength with next-step links.
+- Existing AI suggestions remain proposal-only; 361 tests pass and isolated 375/768/1440px checks pass.
+- No backend changes; real-account saves/downloads and PDF visual parity remain unverified.
+
 ## 2026-11-08 — Pinned dashboard sidebar
 - Logo and menu stay pinned while the page scrolls on every dashboard.
 - Sidebar scrolls internally when its content exceeds the viewport; verified in an isolated browser check.
-- Full UX-19a resume brief is missing; resume UI changes await the brief.
 
 ## 2026-11-07 — Smaller resume chips
 - Skills, Languages and Certifications chips in the Resume builder are smaller.
