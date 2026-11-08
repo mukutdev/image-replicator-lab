@@ -110,7 +110,8 @@ async function invokeErrorMessage(error: unknown): Promise<string> {
   if (ctx && typeof ctx.clone === "function") {
     try {
       const body = (await ctx.clone().json()) as { message?: string; error?: string };
-      if (body.message || body.error) return (body.message ?? body.error)!;
+      const message = body.message ?? body.error;
+      if (message) return message;
     } catch { /* ignore */ }
   }
   const msg = (error as { message?: string } | null)?.message;
@@ -133,8 +134,8 @@ export interface DraftAnswers {
 }
 
 export async function draftResume(answers: DraftAnswers) {
-  const d = await callBuilder<{ content: unknown }>({ action: "draft", answers });
-  return contentSchema.parse(d.content ?? {});
+  const d = await callBuilder<{ content: unknown; ai_left?: number }>({ action: "draft", answers });
+  return { content: contentSchema.parse(d.content ?? {}), ai_left: typeof d.ai_left === "number" ? d.ai_left : null };
 }
 
 export type ImproveTarget = "all" | "summary" | "headline" | "skills" | "experience";
@@ -149,5 +150,5 @@ export async function improveResume(target: ImproveTarget, content: ResumeConten
 }
 
 export async function exportResumePdf(useAsProfile: boolean) {
-  return callBuilder<{ url: string; file_name?: string; is_profile_resume?: boolean; dropped_characters?: number | boolean }>({ action: "export_pdf", use_as_profile: useAsProfile });
+  return callBuilder<{ url: string; file_name?: string; is_profile_resume?: boolean; dropped_characters?: number | boolean; ai_left?: number }>({ action: "export_pdf", use_as_profile: useAsProfile });
 }
