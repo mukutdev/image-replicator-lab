@@ -75,8 +75,8 @@ export function PaperPreview({ content, highlight }: { content: ResumeContent; h
   const pages = Math.max(1, Math.ceil(size.height / 1056));
   return <div className="resume-preview-panel">
     <div className="flex items-center justify-between gap-2 pb-3"><p className="text-xs font-semibold text-muted-foreground">LIVE PREVIEW</p><div className="flex gap-1 rounded-lg border border-border bg-surface p-1" role="group" aria-label="Preview zoom">{(["fit", "100"] as const).map((z) => <Button key={z} size="sm" variant={zoom === z ? "secondary" : "ghost"} aria-pressed={zoom === z} onClick={() => setZoom(z)} className="min-h-8!">{z === "fit" ? "Fit" : "100%"}</Button>)}</div></div>
-    <div ref={viewport} className="paper-viewport" onScroll={(e) => setPage(Math.min(pages, Math.floor(e.currentTarget.scrollTop / (1056 * scale)) + 1))}>
-      <div className="paper-scaled-frame" style={{ width: 816 * scale, height: size.height * scale }}><div ref={sheet} className="paper-scale" style={{ transform: `scale(${scale})` }}><ResumePaper c={content} highlight={highlight} /></div></div>
+    <div ref={viewport} className="paper-viewport" onScroll={(e) => setPage(Math.min(pages, Math.floor(e.currentTarget.scrollTop / (1056 * scale + 16)) + 1))}>
+      {Array.from({ length: pages }, (_, i) => <div key={i} className="paper-scaled-frame" style={{ width: 816 * scale, height: 1056 * scale }}><div className="paper-page-clip" style={{ transform: `scale(${scale})` }}><div ref={i === 0 ? sheet : undefined} aria-hidden={i > 0 ? true : undefined} style={{ transform: `translateY(${-1056 * i}px)` }}><ResumePaper c={content} highlight={highlight} /></div></div></div>)}
     </div>
     <p className="pt-3 text-center text-xs text-muted-foreground">Page {Math.min(page, pages)} of {pages}</p>
   </div>;

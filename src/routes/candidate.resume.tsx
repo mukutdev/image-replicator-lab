@@ -286,7 +286,7 @@ function Editor({ content, update, flush, unsaved, saving, savedAt, saveError, f
   const goTo = (id: string) => {
     setView("edit");
     if (id === "resume-experience") setOpenJobs(new Set(content.experience.map((_, i) => i)));
-    window.setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
+    window.setTimeout(() => { const section = document.getElementById(id); section?.dispatchEvent(new Event("resume-expand")); section?.scrollIntoView({ behavior: "smooth", block: "start" }); }, 50);
   };
   const toggle = (i: number, setter: typeof setOpenJobs) => setter((old) => { const next = new Set(old); if (next.has(i)) next.delete(i); else next.add(i); return next; });
   const c = content;
@@ -375,14 +375,14 @@ function Editor({ content, update, flush, unsaved, saving, savedAt, saveError, f
       {fromUpload ? <p className="rounded-lg border border-primary/30 bg-primary/5 p-3 text-sm text-ink">Your uploaded resume is filled in, review it.</p> : null}
 
       <div ref={toolbarRef} className="resume-toolbar" data-scrolled={scrolled}>
-        <div className="flex flex-wrap items-center justify-between gap-2 xl:gap-4">
-          <div className="flex min-w-0 flex-wrap items-center gap-2 text-xs xl:flex-1">
+        <div className="resume-toolbar-inner flex flex-wrap items-center justify-between gap-2 xl:gap-4">
+          <div className="resume-save-status flex min-w-0 flex-wrap items-center gap-2 text-xs xl:flex-1">
             <span className={saveError && !saving ? "text-destructive" : "text-muted-foreground"} aria-live="polite">{status}</span>
             {saveError && !saving ? <Button variant="link" className="min-h-11 px-1 text-destructive" onClick={() => void flush()}>· Retry</Button> : null}
             {aiLeft != null ? <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-1 text-xs font-medium text-ink"><Sparkles className="size-3" />{aiLeft} AI {aiLeft === 1 ? "use" : "uses"} left today</span> : null}
           </div>
           <TemplatePicker content={c} onChange={set} />
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="resume-toolbar-actions flex flex-wrap items-center gap-2">
             <ImproveBtn target="all" label="Improve whole resume" />
             <div className="flex shrink-0">
               <Button className="min-h-11 rounded-r-none" onClick={download} disabled={exporting}>{exporting ? <Loader2 className="size-4 animate-spin" /> : <Download className="size-4" />}Download PDF</Button>
@@ -510,7 +510,7 @@ function Editor({ content, update, flush, unsaved, saving, savedAt, saveError, f
           <Section id="resume-certifications" title="Certifications"><Chips values={c.certifications} onChange={(v) => set({ certifications: v })} placeholder="e.g. CPR" /></Section>
         </div>
 
-        <div className={`min-w-0 ${view === "edit" ? "hidden lg:block" : ""}`}>
+        <div className={`resume-preview-column min-w-0 ${view === "edit" ? "hidden lg:block" : ""}`}>
           <PaperPreview content={previewContent} highlight={highlight} />
         </div>
       </div>
@@ -520,8 +520,10 @@ function Editor({ content, update, flush, unsaved, saving, savedAt, saveError, f
 
 function Section({ id, title, action, children }: { id?: string; title: string; action?: ReactNode; children: ReactNode }) {
   const [open, setOpen] = useState(true);
+  const ref = useRef<HTMLElement>(null);
+  useEffect(() => { const el = ref.current; if (!el) return; const expand = () => setOpen(true); el.addEventListener("resume-expand", expand); return () => el.removeEventListener("resume-expand", expand); }, []);
   return (
-    <section id={id} className="resume-section p-4">
+    <section ref={ref} id={id} className="resume-section p-4">
       <div className="flex flex-wrap items-center justify-between gap-2"><Button variant="ghost" className="min-h-11 justify-start px-0" aria-expanded={open} aria-controls={`${id}-fields`} onClick={() => setOpen(!open)}><ChevronDown className={open ? "rotate-180" : ""} /><span className="font-semibold text-ink">{title}</span></Button>{action}</div>
       <div id={`${id}-fields`} className={open ? "mt-3" : "hidden"}>{children}</div>
     </section>
