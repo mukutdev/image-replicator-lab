@@ -1,3 +1,9 @@
+## 2026-11-08 — UX-19c Resume editor shortcuts and bullets
+- Sticky section shortcuts show completion checks and track the section in view.
+- Bullets grow from one line; Enter adds a line and empty Backspace returns to the previous bullet.
+- Counters appear only above 250 characters; delete controls appear on hover/focus or touch.
+- Screens only; no database changes.
+
 ## 2026-11-08 — UX-19a Resume builder redesign
 - Sticky toolbar with save status, AI allowance, template/accent picker and Download options switch.
 - Classic, Modern and Executive paper previews with Fit/100% zoom and page indicators.

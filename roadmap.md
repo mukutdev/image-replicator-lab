@@ -1,3 +1,8 @@
+# UX-19c resume editor leftovers
+- [x] Sticky section navigation with completion checks and active-section tracking.
+- [x] Compact auto-growing bullets with keyboard insertion/deletion and threshold counters.
+- [ ] Run targeted tests and isolated desktop/mobile interaction checks; update tracking.
+
 # UX-19a and pinned dashboard sidebar
 - [x] Complete UX-19a toolbar, template/accent picker, Download menu, paper preview/zoom, collapsible sections and strength card using the supplied brief.
 - [x] 361 tests; isolated 375px, 768px and 1440px layouts; template autosave, sticky preview and proposal-only AI review checked.

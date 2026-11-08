@@ -417,7 +417,13 @@ input, textarea, [contenteditable="true"] { cursor: text; }
 .resume-mini-executive .mini-body { border-top: 3px double var(--resume-accent); padding-top: 4px; }
 .resume-swatch { background: var(--resume-accent)!important; color: var(--resume-paper)!important; }
 .resume-editor-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; align-items: start; }
-.resume-section { scroll-margin-top: calc(var(--resume-preview-top, 160px) + 16px); border: 1px solid var(--border); border-radius: 12px; background: var(--card); }
+.resume-section { scroll-margin-top: calc(var(--resume-preview-top, 160px) + var(--resume-nav-height, 52px) + 16px); border: 1px solid var(--border); border-radius: 12px; background: var(--card); }
+.resume-section-nav { position: sticky; top: var(--resume-preview-top, 160px); z-index: 15; display: flex; gap: 2px; overflow-x: auto; padding: 4px 0; background: var(--background); scrollbar-width: none; }
+.resume-section-nav::-webkit-scrollbar { display: none; }
+.resume-bullet-input { line-height: 1.4; }
+.resume-bullet-delete { opacity: 0; }
+.resume-bullet:hover .resume-bullet-delete, .resume-bullet:focus-within .resume-bullet-delete { opacity: 1; }
+@media (hover: none), (pointer: coarse) { .resume-bullet-delete { opacity: 1; } }
 @media (min-width: 1024px) { .resume-editor-layout { grid-template-columns: minmax(0, 560px) minmax(0, 1fr); } }
 @media (max-width: 767px) { .resume-toolbar { padding: 8px; } .resume-preview-panel { position: relative; top: auto; height: calc(100dvh - 290px); } }
 .resume-preview-column { position: sticky; top: var(--resume-preview-top, 160px); }
