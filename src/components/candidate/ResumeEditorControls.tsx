@@ -30,7 +30,8 @@ export function ResumeSectionNav({ content, onGoTo }: { content: ResumeContent; 
         const section = document.getElementById(id);
         if (!section) continue;
         const bounds = section.getBoundingClientRect();
-        const distance = bounds.top <= line && bounds.bottom > line ? 0 : Math.abs(bounds.top - line);
+        const atEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+        const distance = !atEnd && bounds.top <= line && bounds.bottom > line ? 0 : Math.abs(bounds.top - line);
         if (distance < closest) { closest = distance; current = id; }
       }
       setActive(current);
