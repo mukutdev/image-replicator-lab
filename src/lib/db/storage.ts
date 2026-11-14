@@ -70,8 +70,8 @@ export async function uploadResume(file: File, onProgress?: ProgressFn, signal?:
   return path;
 }
 
-/** 60-second link; request a fresh one on every "Open resume" click. */
-export const RESUME_LINK_SECONDS = 60;
+/** 30-second link; request a fresh one on every "Open resume" click. */
+export const RESUME_LINK_SECONDS = 30;
 export async function resumeSignedUrl(path: string): Promise<string> {
   const result = unwrap(await supabase.storage.from("resumes").createSignedUrl(path, RESUME_LINK_SECONDS));
   if (!result?.signedUrl) throw new DbFriendlyError("Couldn't open the resume. Please try again.");

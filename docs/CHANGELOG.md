@@ -1,3 +1,6 @@
+## 2026-11-14
+- Resume links now expire after 30 seconds.
+
 ## 2026-11-08 — UX-19d Real PDF preview and Design
 - Preview renders the existing server PDF with real page counts, debounce and retry; AI proposals stay on a continuous highlighted sheet.
 - Design adds fonts, custom colour with contrast adjustment, and Fit on one page; choices use existing autosave.
