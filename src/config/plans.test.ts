@@ -28,6 +28,21 @@ describe("JobsAnytime pricing (Oct 24 ladder)", () => {
     expect(canHideSalary("free")).toBe(false);
     expect(canHideSalary("standard")).toBe(true);
   });
+  it("preserves server feature order and clears features when the server returns none", () => {
+    const plan = findPlan("employer_monthly");
+    const before = structuredClone(plan);
+    const row = { key: plan.id, max_active_posts: 5, interviews_included: 100, whatsapp_jobs_per_day: null };
+    try {
+      applyPlans([{ ...row, features: ["second", "first", "second"] }]);
+      expect(plan.includes).toEqual(["second", "first", "second"]);
+      applyPlans([{ ...row, features: [] }]);
+      expect(plan.includes).toEqual([]);
+      applyPlans([{ ...row, features: null }]);
+      expect(plan.includes).toEqual([]);
+    } finally {
+      Object.assign(plan, before);
+    }
+  });
   it("one active free post per employer", () => {
     expect(takeFreePost()).toBe(true);
     expect(canUseFree(getAccount())).toBe(false);

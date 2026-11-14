@@ -52,15 +52,15 @@ export const PRICING = {
   monthly: [
     {
       id: "employer_monthly", name: "Employer Monthly", price: 199, maxActivePosts: 5, whatsappJobsPerDay: null, interviews: 100,
-      includes: ["Up to 5 active posts", "Full distribution on each post", "100 interviews a month, pooled"],
+      includes: [],
     },
     {
       id: "recruiter_pro", name: "Recruiter Pro", price: 399, maxActivePosts: null, whatsappJobsPerDay: 2, interviews: 50,
-      includes: ["Unlimited jobs", "WhatsApp distribution for up to 2 jobs a day", "50 video interviews a month (voice free)", "Resumes emailed as they arrive + dashboard", "Team pages", "ATS connect", "Alert distribution"],
+      includes: [],
     },
     {
       id: "recruiter_agency", name: "Recruiter Agency", price: 799, maxActivePosts: null, whatsappJobsPerDay: 5, interviews: 200,
-      includes: ["Everything in Recruiter Pro", "WhatsApp for up to 5 jobs a day", "200 video interviews a month", "Unlimited team seats with sharing", "Priority placement", "Candidate search + contact unlocks", "Full ATS/API integrations", "Dedicated support"],
+      includes: [],
     },
   ] as MonthlyPlan[],
   /** Recruiter Pro: extra video interviews. */
@@ -83,7 +83,7 @@ export function applyPlans(rows: PlanRow[]) {
     plan.maxActivePosts = r.max_active_posts;
     plan.interviews = r.interviews_included;
     plan.whatsappJobsPerDay = r.whatsapp_jobs_per_day;
-    if (r.features?.length) plan.includes = r.features;
+    plan.includes = r.features ?? [];
   }
   version++; subs.forEach(f => f());
 }

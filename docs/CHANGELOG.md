@@ -1,3 +1,8 @@
+## 2026-11-14 — UX-20b Plan card bullets
+- Monthly plan cards show only the server feature list in its original order.
+- Removed generated bullets and hard-coded monthly feature fallbacks; names and prices unchanged.
+- 22 tests pass; both card lists checked in isolation at 375px with no horizontal overflow.
+
 ## 2026-11-14 — UX-21 Referral screens
 - Referral bonuses on job forms and cards; personal sharing links and 30-day application attribution.
 - My referrals, employer payouts and admin referral controls use existing RPCs.

@@ -60,8 +60,7 @@ export function MonthlyCards({ selected, action }: { selected?: MonthlyPlanId | 
           <h3 className="text-lg font-semibold text-ink">{p.name}</h3>
           <p className="nums mt-2 text-3xl font-bold text-ink">{money(p.price)}<span className="text-sm font-normal text-muted-foreground"> / month</span></p>
           <ul className="mt-4 space-y-2 text-sm text-foreground">
-            {p.includes.map((f) => <Li key={f}>{f}</Li>)}
-            {p.id !== "recruiter_agency" ? <Li muted>No candidate search or contacting</Li> : null}
+            {p.includes.map((f, index) => <Li key={index}>{f}</Li>)}
           </ul>
           <div className="flex-1" />
           <div className="mt-4">{action(p.id)}</div>

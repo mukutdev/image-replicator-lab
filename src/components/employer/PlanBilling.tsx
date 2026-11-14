@@ -147,13 +147,6 @@ function ActivePlan({ plan, userId }: { plan: CurrentPlan; userId: string }) {
   );
 }
 
-export function planOfferLines(p: PlanOffer): string[] {
-  const lines = [p.max_active_posts == null ? "Unlimited posts" : `Up to ${p.max_active_posts} active posts`, `${p.interviews_included} interviews per month`];
-  if (p.voice_free) lines.push("Voice interviews free");
-  if (p.candidate_search) lines.push("Candidate search");
-  return [...lines, ...p.features];
-}
-
 function PlanOffers({ data }: { data: EmployerPlan }) {
   const [chosen, setChosen] = useState<PlanOffer | null>(null);
   const [agree, setAgree] = useState(false);
@@ -174,7 +167,7 @@ function PlanOffers({ data }: { data: EmployerPlan }) {
               <h3 className="text-lg font-semibold text-ink">{p.label}</h3>
               <p className="nums mt-2 text-3xl font-bold text-ink">{dollars(p.price_cents)}<span className="text-sm font-normal text-muted-foreground"> / month</span></p>
               <ul className="mt-4 flex-1 space-y-2 text-sm text-foreground">
-                {planOfferLines(p).map((f) => <li key={f} className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />{f}</li>)}
+                {p.features.map((f, index) => <li key={index} className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />{f}</li>)}
               </ul>
               <Button className="mt-4 w-full" disabled={!data.can_buy_plan} onClick={() => { setAgree(false); setChosen(p); }}>Choose plan</Button>
             </div>
