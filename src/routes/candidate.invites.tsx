@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { PageContainer } from "@/components/app";
 import { useQuery } from "@tanstack/react-query";
 import { appliedJobsQuery } from "@/lib/db/applications";
 import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogCancel } from "@/components/ui/alert-dialog";
@@ -44,7 +45,7 @@ function CandidateInvites() {
   });
 
   return (
-    <div className="mx-auto max-w-3xl space-y-5">
+    <PageContainer size="narrow" className="space-y-5">
       <PageHeader title="Invitations" description="Employers who invited you to apply, newest first." />
 
       {!invites.length ? (
@@ -99,6 +100,6 @@ function CandidateInvites() {
         </ul>
       )}
       <AlertDialog open={!!declining} onOpenChange={open => { if (!open && !decline.isPending) setDeclining(null); }}><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>Decline this invite?</AlertDialogTitle><AlertDialogDescription>You won't be accepting the invitation for {declining?.job_title}.</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel className="min-h-11" disabled={decline.isPending}>Keep invite</AlertDialogCancel><Button variant="destructive" className="min-h-11" loading={decline.isPending} onClick={() => declining && decline.mutate(declining.id)}>Decline</Button></AlertDialogFooter></AlertDialogContent></AlertDialog>
-    </div>
+    </PageContainer>
   );
 }

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { PageContainer } from "@/components/app";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Briefcase, Check, Mic, Video, Volume2, Clock, Headphones, MessageCircle, Lightbulb, Copy } from "lucide-react";
@@ -61,7 +62,7 @@ function InterviewPage() {
   });
 
   if (sessionQ.isLoading || (s && preQ.isLoading)) {
-    return <div className="mx-auto max-w-2xl space-y-4"><Skeleton className="h-8 w-48" /><Skeleton className="h-40 w-full" /><Skeleton className="h-14 w-full" /></div>;
+    return <PageContainer size="narrow" className="space-y-4"><Skeleton className="h-8 w-48" /><Skeleton className="h-40 w-full" /><Skeleton className="h-14 w-full" /></PageContainer>;
   }
   const p = preQ.data;
   if (!s || !p || p.status === "none") {
@@ -71,7 +72,7 @@ function InterviewPage() {
     );
   }
   if (sessionQ.isError || preQ.isError) {
-    return <p role="alert" className="mx-auto max-w-2xl rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">The interview couldn't be loaded. Please try again.</p>;
+    return <PageContainer size="narrow"><p role="alert" className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">The interview couldn't be loaded. Please try again.</p></PageContainer>;
   }
 
   const company = jobQ.data?.company ?? "the employer";
@@ -86,12 +87,11 @@ function InterviewPage() {
 function DoneScreen({ company }: { company: string }) {
   const reduced = useReducedMotion();
   return (
-    <div className="mx-auto max-w-2xl py-10 text-center">
+    <PageContainer size="narrow" className="py-10 text-center">
       <motion.span initial={reduced ? false : { scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 0.25 }} className="mx-auto flex size-16 items-center justify-center rounded-full bg-match-strong text-match-strong-foreground"><Check className="size-8" aria-hidden /></motion.span>
-      <h1 className="mt-4 text-2xl font-bold text-ink">Thanks!</h1>
-      <p className="mt-2 text-muted-foreground">{company} will review your answers.</p>
+      <PageHeader title="Thanks!" description={`${company} will review your answers.`} />
       <div className="mt-6 flex flex-col justify-center gap-2 sm:flex-row"><Button asChild><Link to="/candidate/applications">Back to my applications</Link></Button><Button asChild variant="outline"><Link to="/jobs">Browse jobs</Link></Button></div>
-    </div>
+    </PageContainer>
   );
 }
 
@@ -137,7 +137,7 @@ function WrittenInterview({ sessionId, p, company, title, userId }: { sessionId:
   });
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6">
+    <PageContainer size="narrow">
       <InterviewSteps step={reviewing ? 3 : 2} />
       <PageHeader title={reviewing ? "Review & submit" : "A few short questions"} description={`${company} · ${title}`} />
       {reviewing ? <ul className="divide-y divide-border">{p.questions.map(q => <li key={q.id} className="py-4"><p className="flex items-start gap-2 font-semibold text-ink"><Check className="mt-1 size-4 shrink-0 text-emerald" />{q.text}</p><p className="ml-6 mt-2 whitespace-pre-line text-sm text-foreground">{texts[q.id] || "Skipped"}</p></li>)}</ul> : <div className="space-y-5">
@@ -165,7 +165,7 @@ function WrittenInterview({ sessionId, p, company, title, userId }: { sessionId:
       <Button size="lg" className="h-14 w-full text-base" loading={submit.isPending} loadingText="Sending…" onClick={() => { if (!reviewing) { setReviewing(true); return; } setErr(null); submit.mutate(); }}>
         {reviewing ? "Submit answers" : "Review answers"}
       </Button>
-    </div>
+    </PageContainer>
   );
 }
 
@@ -243,20 +243,18 @@ function AiIntro({ sessionId, p, company, title, userId }: { sessionId: string; 
 
   if (p.full || full) {
     return (
-      <div className="mx-auto max-w-2xl py-10 text-center">
-        <h1 className="text-2xl font-bold text-ink">Interview spots are full right now</h1>
-        <p className="mt-2 text-muted-foreground">Your application was still sent.</p>
+      <PageContainer size="narrow" className="py-10 text-center">
+        <PageHeader title="Interview spots are full right now" description="Your application was still sent." />
         <Button asChild className="mt-6"><Link to="/candidate/applications">Back to my applications</Link></Button>
-      </div>
+      </PageContainer>
     );
   }
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6">
+    <PageContainer size="narrow">
+      <PageHeader title={title} description={company} />
       <InterviewSteps step={1} />
       <div className="rounded-lg border border-border bg-surface p-5 sm:p-6">
-        <p className="text-sm font-medium text-primary">{company}</p>
-        <h1 className="mt-1 text-2xl font-bold text-ink">{title}</h1>
         <p className="mt-4 flex flex-wrap items-center gap-2 text-sm text-muted-foreground"><Clock className="size-4" />About {PRESCREEN.totalMinutes} minutes · {p.question_count} {p.question_count === 1 ? "question" : "questions"}</p>
         <p className="mt-1 text-xs text-muted-foreground">Up to 2 minutes each · 1 retake per question</p>
       </div>
@@ -315,7 +313,7 @@ function AiIntro({ sessionId, p, company, title, userId }: { sessionId: string; 
       <Button size="lg" className="h-14 w-full text-base" disabled={!consent || device !== "ok"} loading={start.isPending} loadingText="Starting…" onClick={() => { setErr(null); start.mutate(); }}>
         I’m ready
       </Button>
-    </div>
+    </PageContainer>
   );
 }
 
@@ -389,19 +387,19 @@ function AiInterview({ sessionId, p, company, title, userId }: { sessionId: stri
 
   if (streamErr) {
     return (
-      <div className="mx-auto max-w-2xl space-y-4">
+      <PageContainer size="narrow" className="space-y-4">
         <PageHeader title="A short interview" description={`${company} · ${title}`} />
         <p role="alert" className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">
           Your browser blocked the {kind === "video" ? "camera or mic" : "mic"}. Click the lock icon in the address bar, allow the {kind === "video" ? "camera and microphone" : "microphone"}, then reload this page.
         </p>
-      </div>
+      </PageContainer>
     );
   }
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6">
+    <PageContainer size="narrow">
+      <PageHeader title={current ? "A short interview" : "Review & submit"} description={`${company} · ${title}`} />
       <InterviewSteps step={current ? 2 : 3} />
-      <p className="text-center text-sm text-muted-foreground">{company} · {title}</p>
       {current ? (
         <>
           <div className="space-y-3 text-center">
@@ -442,7 +440,6 @@ function AiInterview({ sessionId, p, company, title, userId }: { sessionId: stri
         </>
       ) : (
         <div className="space-y-4 text-center">
-          <h1 className="text-2xl font-bold text-ink">Review &amp; submit</h1>
           {reviewQ.isLoading ? <Skeleton className="h-24 w-full" /> : <InterviewReview userId={userId} sessionId={sessionId} p={reviewQ.data ?? p} />}
           <p className="text-xs text-muted-foreground">You can’t change answers after submitting.</p>
           {submitErr ? <p role="alert" className="rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive">{submitErr}</p> : null}
@@ -451,7 +448,7 @@ function AiInterview({ sessionId, p, company, title, userId }: { sessionId: stri
           </Button>
         </div>
       )}
-    </div>
+    </PageContainer>
   );
 }
 

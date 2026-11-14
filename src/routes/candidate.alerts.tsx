@@ -1,4 +1,5 @@
 import { CategoryPicker } from "@/components/jobsanytime/CategoryPicker";
+import { PageContainer } from "@/components/app";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
@@ -61,7 +62,7 @@ function AlertsPage() {
   });
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
+    <PageContainer size="narrow">
       <PageHeader title="Job alerts" description="New matching jobs sent to your email." />
 
       <div className="flex justify-end"><Button className="min-h-11" onClick={() => setCreating(true)}>Create alert</Button></div>
@@ -127,7 +128,7 @@ function AlertsPage() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </div>
+    </PageContainer>
   );
 }
 

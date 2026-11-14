@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { usePublishPageTitle } from "@/components/layout/ShellContext";
 import { cn } from "@/lib/utils";
 
 interface PageHeaderProps {
@@ -14,6 +15,7 @@ interface PageHeaderProps {
 
 /** Every page starts the same way: optional overline, one h1, one supporting line, actions right. */
 export function PageHeader({ title, description, eyebrow, action, actions, className }: PageHeaderProps) {
+  usePublishPageTitle(title);
   const trailing = actions ?? action;
   return (
     <header

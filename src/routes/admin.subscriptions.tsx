@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { PageContainer } from "@/components/app";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { z } from "zod";
@@ -35,7 +36,7 @@ function Page() {
   const q = useQuery({ queryKey: ["admin", "subscriptions", id, tab], enabled: !!id, queryFn: async () => schema.parse(await adminRpc("admin_subscriptions", { _status: tab })) });
   const s = q.data?.summary;
   return (
-    <div className="space-y-5">
+    <PageContainer size="default" className="space-y-5">
       <PageHeader title="Subscriptions" description="Monthly plans and pack posts." />
       {s ? <StatTiles values={{ Active: s.active, "Payment problem": s.past_due, Canceling: s.canceling, "Monthly revenue": formatCents(s.monthly_cents), "Pack posts unused": s.pack_credits_out }} /> : null}
       <div role="tablist" aria-label="Subscription status" className="flex gap-2">
@@ -51,6 +52,6 @@ function Page() {
         { label: "Period ends", render: (r) => fmtDate(r.current_period_end) },
         { label: "Started", render: (r) => fmtDate(r.created_at) },
       ]} /> : null}
-    </div>
+    </PageContainer>
   );
 }

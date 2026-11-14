@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { PageContainer } from "@/components/app";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { PageHeader } from "@/components/jobsanytime";
@@ -21,7 +22,7 @@ function Page() {
   const list = useQuery({ queryKey: ["admin", "applications", session.userId, status, page], queryFn: () => listApplicationsForAdmin({ status, page }) });
   const opts = (Object.keys(APPLICATION_STATUS_LABEL) as ApplicationStatus[]).map((s) => [s, APPLICATION_STATUS_LABEL[s]] as [string, string]);
   return (
-    <div className="space-y-4">
+    <PageContainer size="default" className="space-y-4">
       <PageHeader title="Applications" description={`${list.data ? list.data.total : "…"} total`} />
       <FilterSelect label="Status" value={status} onChange={(v) => { setStatus(v); setPage(1); }} options={opts} />
       <DataList
@@ -35,6 +36,6 @@ function Page() {
         ]}
       />
       <Pager page={page} total={list.data?.total ?? 0} onPage={setPage} />
-    </div>
+    </PageContainer>
   );
 }

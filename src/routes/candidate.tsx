@@ -2,6 +2,7 @@ import { NameNotice } from "@/components/layout/NameNotice";
 import { displayName } from "@/lib/display-name";
 import { visibleNavigation } from "@/config/features";
 import { Building, Gift } from "lucide-react";
+import { Search } from "lucide-react";
 import { createFileRoute, Outlet } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -13,6 +14,7 @@ import {
   MessageCircle,
   MessageSquare,
   ScrollText,
+  Settings,
   Sparkles,
   User,
 } from "lucide-react";
@@ -24,16 +26,17 @@ import { myInvitesQuery, newInviteCount } from "@/lib/matching";
 import { unreadMessagesQuery } from "@/lib/messaging";
 
 export const candidateNavItems: DashboardNavItem[] = [
-  { to: "/candidate", label: "Dashboard", icon: LayoutDashboard },
-  { to: "/candidate/matches", label: "Jobs for you", icon: Sparkles, section: "Find jobs" },
-  { to: "/candidate/saved", label: "Saved jobs", icon: Bookmark, section: "Find jobs" },
-  { to: "/candidate/alerts", label: "Job alerts", icon: Bell, section: "Find jobs" },
-  { to: "/candidate/applications", label: "Applications", icon: FileText, section: "My applications" },
-  { to: "/candidate/invites", label: "Invites", icon: MailOpen, section: "My applications" },
-  { to: "/candidate/messages", label: "Messages", icon: MessageSquare, section: "My applications" },
-  { to: "/candidate/profile", label: "Profile & resume", icon: User, section: "Me" },
-  { to: "/candidate/resume", label: "Resume builder", icon: ScrollText, section: "Me" },
-  { to: "/referrals", label: "Referrals", icon: Gift, section: "Me" },
+  { to: "/candidate", label: "Home", icon: LayoutDashboard },
+  { section: "Find work", to: "/candidate/matches", label: "Jobs for you", icon: Sparkles },
+  { section: "Find work", to: "/candidate/saved", label: "Saved jobs", icon: Bookmark },
+  { section: "Find work", to: "/candidate/applications", label: "Applications", icon: FileText },
+  { section: "Find work", to: "/candidate/invites", label: "Invites", icon: MailOpen },
+  { section: "My profile", to: "/candidate/profile", label: "Profile & resume", icon: User },
+  { section: "My profile", to: "/candidate/resume", label: "Resume builder", icon: ScrollText },
+  { section: "My profile", to: "/candidate/alerts", label: "Job alerts", icon: Bell },
+  { section: "My profile", to: "/referrals", label: "Referrals", icon: Gift },
+  { section: "Account", to: "/candidate/messages", label: "Messages", icon: MessageSquare },
+  { section: "Account", to: "/candidate/settings", label: "Settings", icon: Settings },
 ];
 
 export const Route = createFileRoute("/candidate")({
@@ -54,8 +57,14 @@ function CandidateShell() {
     ...(n.to === "/candidate/messages" && unread.data ? { badge: unread.data } : {}),
   }));
   return (
-    <DashboardLayout className="candidate-workspace" userId={session.userId} title="Job seeker workspace" navItems={items} userName={displayName(session.fullName)}
-      userRole="Job seeker" settingsTo="/candidate/settings" onSignOut={signOut} signingOut={signingOut} notice={<>{session.suspended ? <PausedNotice /> : null}<NameNotice name={session.fullName} settingsTo="/candidate/settings" /></>}>
+    <DashboardLayout className="candidate-workspace" userId={session.userId} workspaceLabel="Job seeker" navItems={items} userName={displayName(session.fullName)}
+      userRole="Job seeker" settingsTo="/candidate/settings"
+      mobileTabs={["/candidate", "/candidate/matches", "/candidate/applications", "/candidate/messages"]}
+      quickActions={[
+        { to: "/candidate/resume", label: "Upload or build a resume", icon: ScrollText },
+        { to: "/jobs", label: "Browse all jobs", icon: Search },
+      ]}
+      onSignOut={signOut} signingOut={signingOut} notice={<>{session.suspended ? <PausedNotice /> : null}<NameNotice name={session.fullName} settingsTo="/candidate/settings" /></>}>
       <Outlet />
     </DashboardLayout>
   );

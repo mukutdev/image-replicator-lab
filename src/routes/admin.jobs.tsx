@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { PageContainer } from "@/components/app";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -63,7 +64,7 @@ function Page() {
   const statusOpts = (Object.keys(JOB_STATUS_LABEL) as JobStatus[]).map((s) => [s, JOB_STATUS_LABEL[s]] as [string, string]);
 
   return (
-    <div className="space-y-6">
+    <PageContainer size="default" className="space-y-6">
       <PageHeader title="Jobs" description={`${all.data ? all.data.total : "…"} total · Every job post across Jewish communities nationwide.`} />
 
       <section className="space-y-2">
@@ -130,6 +131,6 @@ function Page() {
         confirmLabel="Delete" loadingText="Deleting…" destructive
         onConfirm={async () => { if (!act) return; try { await deleteJobAsAdmin(act.job.id); toast.success("Job deleted."); await refresh(); } catch (e) { err(e); throw e; } }}
       />
-    </div>
+    </PageContainer>
   );
 }

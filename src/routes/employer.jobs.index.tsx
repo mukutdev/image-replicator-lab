@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { PageContainer } from "@/components/app";
 import { createFileRoute, Link, useNavigate, useRouter } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { CreditCard, MoreHorizontal, Pause, Pencil, Play, Plus, Search, Send, Sparkles, Star, Trash2, XCircle } from "lucide-react";
@@ -162,7 +163,7 @@ function EmployerJobs() {
     if (j.status === "draft" || j.status === "rejected") return <Button size="sm" onClick={() => setEdit(j)}>{j.status === "draft" ? "Continue" : "Fix and resubmit"}</Button>;
     return <Button asChild size="sm"><Link to="/employer/applicants" search={{ job: j.id }}>View applicants</Link></Button>;
   };
-  return <div className="mx-auto max-w-6xl space-y-5">
+  return <PageContainer size="default" className="space-y-5">
     <PageHeader title="Your jobs" description={`${counts.Live} live · ${Object.values(counts).reduce((a, b) => a + b, 0)} total`} action={<Button asChild><Link to="/employer/jobs/new"><Plus className="size-4" />Post a job</Link></Button>} />
     <div className="flex flex-col gap-3 sm:flex-row">
       <div className="relative min-w-0 flex-1"><Search className="pointer-events-none absolute left-3 top-3 size-4 text-muted-foreground" /><Input aria-label="Search your jobs" placeholder="Search your jobs" value={text} onChange={e => setText(e.target.value)} className="pl-9" /></div>
@@ -206,7 +207,7 @@ function EmployerJobs() {
     <SectionBoundary label="edit job"><JobPreviewDialog jobId={preview} onClose={() => setPreview(null)} /><EditJobDialog job={edit} onClose={() => setEdit(null)} /></SectionBoundary>
     <AlertDialog open={!!ask} onOpenChange={v => { if (!v) setAsk(null); }}><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>{ask?.to === "closed" ? "Close this job?" : "Pause this job?"}</AlertDialogTitle><AlertDialogDescription>{ask?.to === "closed" ? "It stops taking applications and is removed from job search. Applicants keep their history." : "It's hidden from job seekers until you resume it."}</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction className={ask?.to === "closed" ? "bg-destructive text-destructive-foreground hover:bg-destructive/90" : undefined} onClick={() => { if (ask) move.mutate(ask); setAsk(null); }}>{ask?.to === "closed" ? "Close job" : "Pause job"}</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
     <AlertDialog open={!!del} onOpenChange={v => { if (!v) { setDel(null); setDelBlocked(false); } }}><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>{delBlocked ? "This job has applicants" : "Delete this job?"}</AlertDialogTitle><AlertDialogDescription>{delBlocked ? "It can't be deleted, so applicants keep their history. You can close it instead — it stops taking applications." : "This can't be undone. Applicants will no longer see it."}</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel>{delBlocked ? <Button variant="destructive" disabled={del?.status === "closed"} onClick={() => { if (del) move.mutate({ j: del, to: "closed" }); setDel(null); setDelBlocked(false); }}>Close job</Button> : <AlertDialogAction className="bg-destructive text-destructive-foreground hover:bg-destructive/90" disabled={remove.isPending} onClick={e => { e.preventDefault(); if (del) remove.mutate(del); }}>{remove.isPending ? "Deleting…" : "Delete job"}</AlertDialogAction>}</AlertDialogFooter></AlertDialogContent></AlertDialog>
-  </div>;
+  </PageContainer>;
 }
 function Stat({ label, value, extra, warning }: { label: string; value: number; extra?: string | undefined; warning?: boolean }) {
   return <div className={cn("min-w-0", warning && "text-warning")}><p className={cn("text-[11px] text-muted-foreground", warning && "text-warning")}>{label}</p><p className="nums mt-0.5 flex flex-wrap items-baseline gap-1.5 text-lg font-semibold">{value}{extra ? <span className="text-xs font-medium text-primary">{extra}</span> : null}</p></div>;

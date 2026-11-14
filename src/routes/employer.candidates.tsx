@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { PageContainer } from "@/components/app";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { keepPreviousData, useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { Lock, Search, UsersRound } from "lucide-react";
@@ -89,7 +90,7 @@ function CandidateSearch({ userId }: { userId: string }) {
   const resetPage = () => setPage(1);
 
   return (
-    <div className="mx-auto max-w-5xl space-y-5">
+    <PageContainer size="default" className="space-y-5">
       <PageHeader title="Find candidates" description="Search job seekers who chose to be found by employers." />
 
       <form className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto]" onSubmit={(e) => { e.preventDefault(); setDebouncedQ(q.trim()); resetPage(); }} role="search">
@@ -210,6 +211,6 @@ function CandidateSearch({ userId }: { userId: string }) {
           <Button size="sm" variant="ghost" onClick={() => setMessaging(c)}>Message</Button>
         )}
       />
-    </div>
+    </PageContainer>
   );
 }

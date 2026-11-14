@@ -1,3 +1,12 @@
+# UX-31 app shell + navigation
+- [x] White sticky sidebar (248px) with grouped nav, workspace badge, employer Post a job, bottom user card; icon rail 1024-1279 with remembered toggle.
+- [x] Top bar 64px: page title + breadcrumb, Ctrl/Cmd-K command palette, bell, avatar menu; no separate sign-out icon.
+- [x] Nav groups per role (employer / job seeker / admin); hidden features stay hidden.
+- [x] Mobile bottom tabs (4 + More sheet) with safe-area padding; employer floating post button above tabs.
+- [x] Every workspace page inside PageContainer starting with PageHeader; no duplicated workspace text.
+- [x] Skip link, aria-current, lazy palette/sheet; checks at 375, 768, 1280, 1440.
+- [ ] Signed-in workspace readback (real data, chat and resume screens): external unmanaged Supabase session unavailable.
+
 # UX-30 design foundation
 - [x] Token scale: brand 50-800, slate neutrals, soft semantic pairs, radius 8/12/16, shadows, type scale.
 - [x] Core components restyled: button, badge, input/textarea/select, card, tabs, dialog/sheet, toasts.

@@ -1,4 +1,5 @@
 import { SHOW_UPCOMING } from "@/config/features";
+import { PageContainer } from "@/components/app";
 import { HelpTip } from "@/components/jobsanytime/HelpTip";
 import { useState, type ReactNode } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -178,7 +179,7 @@ function ProfileForm({ data }: { data: { p: Awaited<ReturnType<typeof getMyProfi
     : null;
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6 candidate-profile">
+    <PageContainer size="default" className="candidate-profile">
       <PageHeader title="Profile & resume" />
       <div className="grid items-start gap-6 md:grid-cols-[170px_minmax(0,1fr)]">
       <nav aria-label="Profile sections" className="sticky top-16 z-20 flex flex-wrap gap-1 bg-background py-2 md:flex-col">{([["personal", "Personal"], ["resume", "Resume"], ["experience", "Experience & skills"], ["preferences", "Job preferences"], ["privacy", "Privacy"]] as const).map(([id, label]) => <Button key={id} asChild variant="ghost" className="min-h-11 justify-start"><Link to="/candidate/profile" hash={id}>{label}</Link></Button>)}</nav>
@@ -273,7 +274,7 @@ function ProfileForm({ data }: { data: { p: Awaited<ReturnType<typeof getMyProfi
 
       </div></div>
       {changed ? <div className="sticky bottom-20 z-20 flex flex-wrap items-center justify-between gap-3 border border-border bg-surface p-3 shadow-sm lg:bottom-4"><p className="text-sm text-muted-foreground">Unsaved changes</p><Button className="min-h-11" loading={saving} loadingText="Saving…" onClick={() => void save()}>Save changes</Button></div> : null}
-    </div>
+    </PageContainer>
   );
 }
 

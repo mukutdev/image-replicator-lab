@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { PageContainer } from "@/components/app";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { PageHeader } from "@/components/jobsanytime";
@@ -27,7 +28,7 @@ function Page() {
   const [page, setPage] = useState(1);
   const list = useQuery({ queryKey: ["admin", "audit", session.userId, action, page], queryFn: () => listAuditLogWithActors({ action, page }) });
   return (
-    <div className="space-y-4">
+    <PageContainer size="default" className="space-y-4">
       <PageHeader title="Audit log" description="Read-only. Every admin action, newest first." />
       <FilterSelect label="Action" value={action} onChange={(v) => { setAction(v); setPage(1); }} options={ACTIONS} />
       <DataList
@@ -41,6 +42,6 @@ function Page() {
         ]}
       />
       <Pager page={page} total={list.data?.total ?? 0} onPage={setPage} />
-    </div>
+    </PageContainer>
   );
 }

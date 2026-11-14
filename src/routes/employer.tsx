@@ -1,7 +1,7 @@
 import { NameNotice } from "@/components/layout/NameNotice";
 import { displayName } from "@/lib/display-name";
 import { visibleNavigation } from "@/config/features";
-import { Contact, Gift, UsersRound } from "lucide-react";
+import { Contact, Gift, Mic, Plus, Settings, UsersRound } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { employerSoon } from "@/lib/employer-launch";
 import { createFileRoute, Outlet, redirect, useLocation } from "@tanstack/react-router";
@@ -25,16 +25,18 @@ import { DashboardLayout, type DashboardNavItem } from "@/components/layout/Dash
 
 export const employerNavItems: DashboardNavItem[] = [
   { to: "/employer", label: "Dashboard", icon: LayoutDashboard },
-  { to: "/employer/jobs", label: "Your jobs", icon: Briefcase },
-  { to: "/employer/applicants", label: "Applicants", icon: UsersRound },
-  { to: "/employer/messages", label: "Messages", icon: MessageSquare },
-  { section: "Candidates", to: "/employer/matches", label: "Suggested candidates", icon: Sparkles, tooltip: "People who match your live jobs" },
-  { section: "Candidates", to: "/employer/candidates", label: "Find candidates", icon: Search, tooltip: "Search all job seekers" },
+  { section: "Hiring", to: "/employer/jobs", label: "Your jobs", icon: Briefcase },
+  { section: "Hiring", to: "/employer/applicants", label: "Applicants", icon: UsersRound },
+  { section: "Hiring", to: "/employer/interviews", label: "Candidate screening", icon: Mic, tooltip: "Pick a job to open its screening setup" },
+  { section: "Hiring", to: "/employer/messages", label: "Messages", icon: MessageSquare },
+  { section: "Find talent", to: "/employer/matches", label: "Suggested candidates", icon: Sparkles, tooltip: "People who match your live jobs" },
+  { section: "Find talent", to: "/employer/candidates", label: "Find candidates", icon: Search, tooltip: "Search all job seekers" },
+  { section: "Find talent", to: "/employer/recruit", label: "Recruit", icon: Megaphone },
+  { section: "Business", to: "/employer/clients", label: "Clients", icon: Contact },
+  { section: "Business", to: "/employer/referrals", label: "Referral bonuses", icon: Gift },
+  { section: "Business", to: "/employer/billing", label: "Billing", icon: CreditCard },
   { section: "Account", to: "/employer/company", label: "Company profile", icon: Building2 },
-  { section: "Account", to: "/employer/billing", label: "Billing", icon: CreditCard },
-  { section: "Account", to: "/employer/referrals", label: "Referral bonuses", icon: Gift },
-  { section: "Account", to: "/employer/recruit", label: "Recruit", icon: Megaphone },
-  { section: "Account", to: "/employer/clients", label: "Clients", icon: Contact },
+  { section: "Account", to: "/employer/settings", label: "Settings", icon: Settings },
 ];
 
 export const Route = createFileRoute("/employer")({
@@ -69,13 +71,19 @@ function EmployerShell() {
   }));
   return (
     <DashboardLayout
-      title="Employer workspace"
+      workspaceLabel="Employer"
       navItems={items}
       userName={displayName(session.fullName, company.name)}
       userRole={company.name}
       settingsTo="/employer/settings"
       userId={session.userId}
-      primaryAction={session.suspended ? undefined : { to: "/employer/jobs/new", label: "Post a job" }}
+      primaryAction={session.suspended ? undefined : { to: "/employer/jobs/new", label: "Post a job", icon: Plus }}
+      mobileTabs={["/employer", "/employer/jobs", "/employer/applicants", "/employer/messages"]}
+      quickActions={[
+        { to: "/employer/jobs/new", label: "Post a job", icon: Plus },
+        { to: "/employer/candidates", label: "Find candidates", icon: Search },
+        { to: "/employer/recruit", label: "Recruit with AI", icon: Megaphone },
+      ]}
       onSignOut={signOut} signingOut={signingOut}
       notice={<>{session.suspended ? <PausedNotice /> : null}<NameNotice name={session.fullName} settingsTo="/employer/settings" /></>}
     >

@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
 import { Loader2, Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { PageContainer, PageHeader } from "@/components/app";
 import { PaymentReceipt } from "@/components/employer/PaymentReceipt";
 import { InterviewSetupCard } from "@/components/employer/InterviewSetupCard";
 import { confirmPaymentReceipt, listPayments, PAYMENT_SUPPORT_EMAIL } from "@/lib/payments";
@@ -36,8 +37,8 @@ function Success() {
     void qc.invalidateQueries({ queryKey: ["employer", "jobs"] });
     void qc.invalidateQueries({ queryKey: ["employer", "billing"] });
   }, [q.data, session.userId, job, qc]);
-  if (q.isPending) return <div className="mx-auto flex min-h-64 w-full max-w-xl flex-col items-center justify-center gap-4 rounded-lg border border-border bg-surface p-6 text-center" role="status"><Loader2 className="size-8 animate-spin text-emerald motion-reduce:animate-none" /><p>Confirming your payment with Stripe…</p></div>;
-  if (q.isError) return <div className="mx-auto max-w-xl space-y-4 rounded-lg border border-border bg-surface p-6 text-center"><h1 className="text-xl">We couldn't confirm your payment yet.</h1><p className="text-sm text-muted-foreground">If you were charged, it will appear in Billing within a few minutes.</p><div className="flex flex-wrap justify-center gap-2"><Button onClick={() => void q.refetch()} loading={q.isFetching} loadingText="Confirming…">Retry</Button><Button variant="outline" asChild><a href={`mailto:${PAYMENT_SUPPORT_EMAIL}`}><Mail className="size-4" />Contact support</a></Button></div></div>;
+  if (q.isPending) return <PageContainer size="narrow"><div className="flex min-h-64 flex-col items-center justify-center gap-4 rounded-lg border border-border bg-surface p-6 text-center" role="status"><Loader2 className="size-8 animate-spin text-emerald motion-reduce:animate-none" /><p>Confirming your payment with Stripe…</p></div></PageContainer>;
+  if (q.isError) return <PageContainer size="narrow" className="text-center"><div className="space-y-4 rounded-lg border border-border bg-surface p-6"><PageHeader title="We couldn't confirm your payment yet." description="If you were charged, it will appear in Billing within a few minutes." /><div className="flex flex-wrap justify-center gap-2"><Button onClick={() => void q.refetch()} loading={q.isFetching} loadingText="Confirming…">Retry</Button><Button variant="outline" asChild><a href={`mailto:${PAYMENT_SUPPORT_EMAIL}`}><Mail className="size-4" />Contact support</a></Button></div></div></PageContainer>;
   const jobId = q.data.job_id ?? job;
-  return <div className="space-y-6"><PaymentReceipt receipt={q.data} userId={session.userId} fullId={session_id} />{jobId ? <div className="mx-auto max-w-3xl"><InterviewSetupCard jobId={jobId} /></div> : null}</div>;
+  return <PageContainer size="default"><PaymentReceipt receipt={q.data} userId={session.userId} fullId={session_id} />{jobId ? <div className="mx-auto max-w-3xl"><InterviewSetupCard jobId={jobId} /></div> : null}</PageContainer>;
 }

@@ -111,6 +111,7 @@
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
+  --color-surface-hover: var(--surface-hover);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
@@ -255,14 +256,16 @@
   --chart-4: var(--match-potential-foreground);
   --chart-5: var(--ink);
 
-  --sidebar: oklch(0.2393 0.0581 256.66);
-  --sidebar-foreground: oklch(1 0 0);
-  --sidebar-primary: var(--brand-400);
+  /* Workspace menu: white panel, quiet items, brand when active. */
+  --surface-hover: #F2F4F7;
+  --sidebar: var(--surface);
+  --sidebar-foreground: var(--ink-soft);
+  --sidebar-primary: var(--brand-600);
   --sidebar-primary-foreground: oklch(1 0 0);
-  --sidebar-accent: oklch(0.2393 0.0581 256.66 / 60%);
-  --sidebar-accent-foreground: oklch(1 0 0);
-  --sidebar-border: oklch(1 0 0 / 12%);
-  --sidebar-ring: oklch(0.6222 0.1333 162.27);
+  --sidebar-accent: var(--surface-hover);
+  --sidebar-accent-foreground: var(--brand-700);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--brand-500);
 }
 
 .dark {

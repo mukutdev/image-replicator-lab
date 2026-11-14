@@ -1,3 +1,10 @@
+## 2026-11-14 — UX-31 App shell and navigation
+- White sticky 248px workspace sidebar with grouped menus, workspace badge, employer Post a job and a bottom account card; collapses to a 72px icon rail and remembers the choice.
+- 64px top bar shows the page title with parent breadcrumb, Ctrl/Cmd-K jump list, notification bell and avatar menu; no separate sign-out icon.
+- Phone: four bottom tabs plus a More sheet with the whole menu, safe-area padding and the employer floating post button.
+- Workspace pages render inside PageContainer starting with PageHeader; skip link, aria-current and lazy palette/sheet added; checks at 375, 768, 1280 and 1440.
+- No database, route-path or business-rule changes.
+
 ## 2026-11-14 — UX-30 Design foundation
 - Brand 50-800 scale, slate neutrals, soft semantic pairs, 8/12/16 radius, three shadows and a type scale added to styles.css.
 - Buttons, badges, fields, cards, tabs, dialogs, sheets and toasts restyled; shared PageHeader/StatCard/EmptyState/DataList/DataTable/SectionCard set created.

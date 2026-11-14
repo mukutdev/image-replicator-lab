@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { PageContainer } from "@/components/app";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowDown, ArrowUp, ChevronDown, Plus, Star, Trash2, X } from "lucide-react";
@@ -41,7 +42,7 @@ function Page() {
   };
   const deleteRow = (c: AdminCategory, s?: Sub) => setConfirm({ title: `Delete ${s?.name ?? c.name}?`, description: "This cannot be undone. Items in use must be hidden instead.", action: () => adminRpc("admin_delete_category", { _slug: c.slug, ...(s ? { _sub_slug: s.slug } : {}) }) });
   const rows = (tree.data ?? []).filter(c => (hidden || c.active) && [c.name, ...c.subcategories.map(s => s.name)].some(n => n.toLowerCase().includes(search.toLowerCase())));
-  return <div className="space-y-5">
+  return <PageContainer size="default" className="space-y-5">
     <PageHeader title="Categories" description="Changes apply right away to posting, job search filters and job alerts." />
     <div className="flex flex-wrap items-center gap-3"><Input className="min-w-0 basis-full sm:flex-1 sm:basis-auto" placeholder="Search categories" aria-label="Search categories" value={search} onChange={e => setSearch(e.target.value)} /><label className="flex items-center gap-2 text-sm"><Switch checked={hidden} onCheckedChange={setHidden} />Show hidden</label><Button disabled={action.pending} onClick={() => setEdit({ subcategory: false })}><Plus className="size-4" />Add category</Button></div>
     <ListState loading={tree.isLoading} error={tree.error} retry={tree.refetch} />
@@ -56,7 +57,7 @@ function Page() {
     </li>; })}</ul>
     {edit && <Editor edit={edit} pending={action.pending} close={() => setEdit(null)} save={async args => { await run(args, "Saved."); setEdit(null); }} />}
     <ConfirmDialog open={!!confirm} onOpenChange={open => { if (!open) setConfirm(null); }} title={confirm?.title ?? "Confirm"} description={confirm?.description} confirmLabel="Confirm" onConfirm={async () => { if (confirm) await run(confirm.action); }} />
-  </div>;
+  </PageContainer>;
 }
 function Editor({ edit, pending, close, save }: { edit: Edit; pending: boolean; close: () => void; save: (fn: () => Promise<unknown>) => Promise<void> }) {
   const existing = edit.subcategory ? edit.sub : edit.category;

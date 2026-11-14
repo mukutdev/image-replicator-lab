@@ -1,4 +1,5 @@
 import { NextSteps } from "@/components/candidate/NextSteps";
+import { PageContainer } from "@/components/app";
 import { YourProfile } from "@/components/candidate/YourProfile";
 import { SHOW_UPCOMING } from "@/config/features";
 import { GetStartedChecklist } from "@/components/jobsanytime/GetStartedChecklist";
@@ -26,7 +27,7 @@ function CandidateDashboard() {
   const { data: d } = useSuspenseQuery(seekerDashboardQuery(session.userId));
   const invites = useQuery(myInvitesQuery(session.userId));
   const newInvites = invites.data ? newInviteCount(invites.data) : 0;
-  return <div className="mx-auto max-w-5xl space-y-8">
+  return <PageContainer size="default" className="space-y-8">
     <PageHeader title={d.name?.trim() ? `Welcome back, ${d.name.trim()}` : "Welcome back"} />
     <YourProfile data={d} />
     <NextSteps userId={session.userId} />
@@ -41,5 +42,5 @@ function CandidateDashboard() {
 
     <section><div className="flex items-center justify-between gap-3"><h2 className="text-xl font-semibold text-ink">Recent applications</h2><Button asChild variant="link"><Link to="/candidate/applications">View all</Link></Button></div>{d.recent_applications.length ? <ul className="divide-y divide-border">{d.recent_applications.map((a) => <li key={a.id} className="flex items-center justify-between gap-3 py-4"><div className="min-w-0"><p className="truncate font-semibold text-ink">{a.job_title}</p><p className="text-sm text-muted-foreground">{a.company} · <TimeAgo iso={a.applied_at} /></p></div><span className="text-sm text-muted-foreground">{a.status === "reviewed" ? "Shortlisted" : a.status === "not_a_fit" ? "Not selected" : APPLICATION_STATUS_LABEL[a.status]}</span></li>)}</ul> : <p className="py-6 text-sm text-muted-foreground">No applications yet. <Link to="/jobs" className="text-primary">Browse jobs</Link></p>}</section>
     {SHOW_UPCOMING ? <p className="text-sm text-muted-foreground">WhatsApp alerts coming soon</p> : null}
-  </div>;
+  </PageContainer>;
 }

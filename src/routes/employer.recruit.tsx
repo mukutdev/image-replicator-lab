@@ -8,6 +8,7 @@ import { applicantName } from "@/lib/applicant-name";
 import { EmptyState } from "@/components/jobsanytime/EmptyState";
 import { MatchBadge } from "@/components/jobsanytime/MatchBadge";
 import { PageHeader } from "@/components/jobsanytime/PageHeader";
+import { PageContainer } from "@/components/app";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -74,29 +75,29 @@ function RecruitPage() {
 
   if (jobs.isLoading) {
     return (
-      <div className="space-y-4">
+      <PageContainer size="default" className="space-y-4">
         <PageHeader title="Recruit" description="Describe who you need and reach out to suitable candidates." />
         <Skeleton className="h-10 w-full max-w-sm" />
         <Skeleton className="h-40 w-full" />
-      </div>
+      </PageContainer>
     );
   }
 
   if (!jobs.data?.length) {
     return (
-      <div className="space-y-6">
+      <PageContainer size="default" className="space-y-6">
         <PageHeader title="Recruit" description="Describe who you need and reach out to suitable candidates." />
         <EmptyState
           icon={Megaphone}
           title="Recruit works with a live job. Post a job first."
           action={<Button asChild><Link to="/employer/jobs/new">Post a job</Link></Button>}
         />
-      </div>
+      </PageContainer>
     );
   }
 
   return (
-    <div className="space-y-6">
+    <PageContainer size="default">
       <PageHeader title="Recruit" description="Describe who you need and reach out to suitable candidates." />
 
       <div className="max-w-sm space-y-1.5">
@@ -143,7 +144,7 @@ function RecruitPage() {
         />
       ) : null}
       {tab === "outreach" ? <Outreach userId={userId} jobId={job?.id ?? null} openCampaign={openCampaign} onOpenCampaign={setOpenCampaign} /> : null}
-    </div>
+    </PageContainer>
   );
 }
 

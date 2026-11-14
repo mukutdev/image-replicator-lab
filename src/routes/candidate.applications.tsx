@@ -1,4 +1,5 @@
 import { InterviewReminder } from "@/components/candidate/InterviewReminder";
+import { PageContainer } from "@/components/app";
 import { APPLICATION_STATUS_LABEL } from "@/lib/employer-jobs";
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -118,7 +119,7 @@ function ApplicationsPage() {
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6">
+    <PageContainer size="default">
       <PageHeader title="Applications" description="Status updates as soon as the employer changes it." />
 
       <InterviewReminder userId={session.userId} />
@@ -153,6 +154,6 @@ function ApplicationsPage() {
         </>
       )}
       <AlertDialog open={!!withdrawing} onOpenChange={open => { if (!open && !withdraw.isPending) setWithdrawing(null); }}><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>Withdraw your application?</AlertDialogTitle><AlertDialogDescription>Your application for {withdrawing?.title} will be removed. This can't be undone.</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel className="min-h-11" disabled={withdraw.isPending}>Keep application</AlertDialogCancel><Button variant="destructive" className="min-h-11" loading={withdraw.isPending} onClick={() => withdrawing && withdraw.mutate(withdrawing.id)}>Withdraw</Button></AlertDialogFooter></AlertDialogContent></AlertDialog>
-    </div>
+    </PageContainer>
   );
 }

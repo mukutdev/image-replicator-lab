@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { PageContainer } from "@/components/app";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQueries, useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { ArrowRight, Plus, Sparkles, Star } from "lucide-react";
@@ -38,7 +39,7 @@ function EmployerMatches() {
     .sort((a, b) => (b.count ?? -1) - (a.count ?? -1));
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6">
+    <PageContainer size="default">
       <PageHeader title="Suggested candidates" description="Job seekers whose experience fits your live jobs." />
 
       {liveQ.isLoading ? (
@@ -78,6 +79,6 @@ function EmployerMatches() {
           Find candidates<ArrowRight className="size-4" />
         </Link>
       </p>
-    </div>
+    </PageContainer>
   );
 }

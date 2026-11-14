@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { PageContainer } from "@/components/app";
 import { useQuery } from "@tanstack/react-query";
 import { CreditCard, ReceiptText } from "lucide-react";
 import { PageHeader } from "@/components/jobsanytime";
@@ -48,7 +49,7 @@ function Billing() {
   const receiptButton = (p: PaymentRow) => p.status === "paid" && !p.stripe_session_id ? <span className="text-xs text-muted-foreground">Receipt emailed</span> : p.status === "paid" && p.stripe_session_id ? <Button asChild variant="outline" size="sm"><Link to="/employer/receipt/$invoiceId" params={{ invoiceId: p.stripe_session_id }}><ReceiptText className="size-4" />Receipt</Link></Button> : null;
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6">
+    <PageContainer size="default">
       <PageHeader title="Billing" description="Your plan, pack posts, payments and interview credit." />
       <PlanProblemBanner userId={session.userId} />
       <LowCreditBanner userId={session.userId} />
@@ -112,6 +113,6 @@ function Billing() {
           </ul>
         </>
       )}
-    </div>
+    </PageContainer>
   );
 }

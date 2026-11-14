@@ -1,4 +1,5 @@
 import { useRef, useState, type ReactNode } from "react";
+import { PageContainer } from "@/components/app";
 import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Globe, MapPin, Upload } from "lucide-react";
@@ -100,7 +101,7 @@ function CompanyPage() {
   const place = [c.city, c.state].filter(Boolean).join(", ");
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6">
+    <PageContainer size="default">
       <PageHeader title="Company profile" description="This is what candidates see on your public company page." />
       <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
         <form noValidate className="space-y-5 rounded-xl border border-border bg-surface p-5 sm:p-6" onSubmit={(e) => void save(e)}>
@@ -165,7 +166,7 @@ function CompanyPage() {
           </div>
         </aside>
       </div>
-    </div>
+    </PageContainer>
   );
 }
 

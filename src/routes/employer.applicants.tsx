@@ -1,4 +1,5 @@
 import { applicantName as displayName } from "@/lib/applicant-name";
+import { PageContainer } from "@/components/app";
 import { ApplicantAvatar } from "@/components/employer/ApplicantAvatar";
 import { ReferredByChip } from "@/components/jobsanytime/ReferralBonus";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
@@ -121,7 +122,7 @@ function EmployerApplicants() {
     void navigate({ search: (prev: ApplicantsSearch) => ({ ...prev, ...patch }), replace: true });
 
   return (
-    <div className="mx-auto max-w-6xl space-y-5">
+    <PageContainer size="default" className="space-y-5">
       <PageHeader title="Applicants" description="Everyone who applied to your jobs, newest first." />
 
       {jobId ? (
@@ -286,6 +287,6 @@ function EmployerApplicants() {
 
       </>
       )}
-    </div>
+    </PageContainer>
   );
 }

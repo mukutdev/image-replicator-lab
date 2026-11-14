@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { PageContainer } from "@/components/app";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, Briefcase, Check, Clock, DollarSign, MapPin, Rocket, Sparkles, Star } from "lucide-react";
 import { toast } from "sonner";
@@ -305,7 +306,7 @@ function NewJob() {
   const set = (k: keyof Draft) => (v: string) => { autosave.markChanged(); setD({ ...d, [k]: v }); };
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6">
+    <PageContainer size="default">
       <Link to="/employer/jobs" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-primary"><ArrowLeft className="size-4" />Your jobs</Link>
       <PageHeader title="AI Job Post Creator" description="Tell us about the role. We'll turn it into a complete, polished job post." />
       <DraftNotice timestamp={autosave.restoredAt} onDiscard={autosave.discard} />
@@ -502,7 +503,7 @@ function NewJob() {
       ) : null}
       <p className="text-xs text-muted-foreground" role="status" aria-live="polite">{autosave.status}</p>
       {addClientOpen ? <ClientDialog companyId={company.id} onClose={() => setAddClientOpen(false)} onSaved={(id) => setClientId(id)} /> : null}
-    </div>
+    </PageContainer>
   );
 }
 

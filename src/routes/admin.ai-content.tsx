@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { PageContainer } from "@/components/app";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { PageHeader } from "@/components/jobsanytime";
@@ -42,7 +43,7 @@ export function AiContentView({ userId }: { userId: string }) {
     () => adminRpc("admin_retry_review", { _session_id: row.ref_id }),
     "Review restarted. Usually ready in under a minute.",
   ).catch(() => {});
-  return <div className="min-w-0 space-y-6">
+  return <PageContainer size="default" className="min-w-0 space-y-6">
     <PageHeader title="AI content" />
     <Tabs value={tab} onValueChange={v => { const next = tabs.find(t => t.value === v); if (next) setTab(next.value); }}>
       <TabsList className="h-auto w-full flex-wrap justify-start gap-1">
@@ -69,7 +70,7 @@ export function AiContentView({ userId }: { userId: string }) {
         ]} />}
       </TabsContent>
     </Tabs>
-  </div>;
+  </PageContainer>;
 }
 
 function ContentRow({ row, retry, busy }: { row: AiContent; retry: () => void; busy: boolean }) {

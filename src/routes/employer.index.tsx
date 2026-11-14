@@ -1,4 +1,5 @@
 import { GetStartedChecklist, useChecklistVisit } from "@/components/jobsanytime/GetStartedChecklist";
+import { PageContainer } from "@/components/app";
 import { employerChecklist } from "@/lib/get-started";
 import { applicantName as displayName } from "@/lib/applicant-name";
 import { ApplicantAvatar } from "@/components/employer/ApplicantAvatar";
@@ -48,7 +49,7 @@ function EmployerDashboard() {
   const readyCount = readyQ.data?.length ?? 0;
   const needsAttention = d.counts.applicants_new > 0 || waitingCount > 0 || readyCount > 0 || (unreadQ.data ?? 0) > 0 || d.counts.needs_changes > 0 || !!expires;
   const suggestedTotal = new Set(matchCounts.flatMap((q) => (q.data ?? []).map((c) => c.candidate_id))).size;
-  return <div className="mx-auto max-w-6xl space-y-8"><PageHeader title={d.name?.trim() ? `Welcome back, ${d.name.trim()}` : "Welcome back"} description="Hiring overview" />
+  return <PageContainer size="default" className="space-y-8"><PageHeader title={d.name?.trim() ? `Welcome back, ${d.name.trim()}` : "Welcome back"} description="Hiring overview" />
     {planLine ? <p className="-mt-5 text-sm text-muted-foreground"><Link to="/employer/billing" hash="plans" className="hover:text-ink hover:underline">{planLine}</Link></p> : null}
     <LowCreditBanner userId={session.userId} />
     <GetStartedChecklist userId={session.userId} role="employer" items={employerChecklist({ ...d, companies: d.companies.map(c => c.id === company.id ? { ...c, logo_url: company.logo_url, about: company.about } : c) }, checkedMatches)} />
@@ -78,5 +79,5 @@ function EmployerDashboard() {
       return <li key={id ?? i} className="grid gap-3 p-4 lg:grid-cols-[35%_30%_10%_10%_15%] lg:gap-0 lg:px-3"><div className="flex min-w-0 items-center gap-3 pr-2"><ApplicantAvatar name={a.candidate_name || a.name} /><Link to="/employer/applicants" search={id ? { app: id } : {}} className="truncate font-semibold text-ink hover:text-primary" title={name}>{name}</Link></div><p className="min-w-0 self-center truncate pr-2 text-sm text-muted-foreground" title={a.job_title ?? undefined}>{a.job_title}</p><div className="min-w-0 self-center truncate text-xs text-muted-foreground">{a.applied_at || a.created_at ? <TimeAgo iso={a.applied_at ?? a.created_at ?? ""} /> : null}</div><div className="min-w-0 self-center pr-1"><span title={APPLICATION_STATUS_LABEL[a.status]} className={cn("inline-block max-w-full truncate rounded-full px-2 py-0.5 text-xs font-semibold", APPLICATION_STATUS_CLASS[a.status])}>{APPLICATION_STATUS_LABEL[a.status]}</span></div><Button asChild variant="outline" size="sm" className="min-h-11 min-w-0 px-1 text-xs"><Link to="/employer/applicants" search={id ? { app: id } : {}}><span className="truncate">{step?.label ?? "View applicant"}</span></Link></Button></li>;
     })}</ul> : <p className="py-6 text-sm text-muted-foreground">No applicants yet. Applications will appear here when job seekers apply. <Link to="/employer/jobs/new" className="text-primary">Post a job</Link></p>}</section>
     <Button asChild variant="outline"><Link to="/employer/jobs">Your jobs</Link></Button>
-  </div>;
+  </PageContainer>;
 }

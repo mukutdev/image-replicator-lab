@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { PageContainer } from "@/components/app";
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { Archive, ArchiveRestore, Briefcase, ChevronDown, Pencil, Plus, Trash2 } from "lucide-react";
@@ -26,11 +27,11 @@ function ClientsPage() {
   const { company, session } = Route.useRouteContext();
   if (company.account_type !== "agency") {
     return (
-      <div className="mx-auto max-w-2xl space-y-3">
+      <PageContainer size="narrow" className="space-y-3">
         <PageHeader title="Clients" />
         <p className="text-sm text-muted-foreground">Clients are for recruiting agency accounts.</p>
         <Button asChild variant="link" className="px-0"><Link to="/employer/company">Company profile</Link></Button>
-      </div>
+      </PageContainer>
     );
   }
   return <AgencyClients userId={session.userId} companyId={company.id} />;
@@ -59,7 +60,7 @@ function AgencyClients({ userId, companyId }: { userId: string; companyId: strin
   const archived = rows.filter((r) => r.archived);
 
   return (
-    <div className="mx-auto max-w-4xl space-y-5">
+    <PageContainer size="default" className="space-y-5">
       <PageHeader title="Clients" description="The companies you hire for." action={<Button onClick={() => setDialog({ mode: "add" })}><Plus className="size-4" />Add client</Button>} />
       {!rows.length ? (
         <div className="border-y border-border py-12 text-center">
@@ -99,7 +100,7 @@ function AgencyClients({ userId, companyId }: { userId: string; companyId: strin
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </div>
+    </PageContainer>
   );
 }
 

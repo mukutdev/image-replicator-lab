@@ -45,7 +45,7 @@ P-043,Admin,Pricing,/admin/pricing,Implemented,2026-11-07,Not changed yet unless
 P-044,Admin,Markets,/admin/markets,Implemented,2026-11-07,Read-only markets with singular/plural live-job counts
 P-045,Admin,Analytics,/admin/analytics,Not started,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 P-046,Shared components,Public layout header/footer,—,Implemented,2026-11-14,HTTPS-only configured social icons; no empty social container; home skips route fade
-P-047,Shared components,Dashboard layout and sidebars,—,Implemented,2026-11-14,Referral pages linked in all role sidebars; existing pinned layout preserved
+P-047,Shared components,Dashboard layout and sidebars,—,Implemented,2026-11-14,White sticky 248px sidebar with grouped menus and 72px remembered icon rail; 64px top bar with page title and Ctrl-K jump list; phone four tabs plus More sheet
 P-048,Shared components,Auth split layout,—,Static UI,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 P-049,Shared components,"Job, candidate, match cards",—,Implemented,2026-11-14,Shared desktop-only 2px hover lift and shadow; reduced motion has no movement
 P-050,Shared components,Filter panel,—,Functional,2026-10-11,Markets grouped by state
@@ -228,3 +228,4 @@ P-221,Shared components,UX-20b Monthly plan bullets,Billing and shared pricing c
 P-222,Employer,UX-23 Agency clients,/employer/clients,Implemented,2026-11-14,Agency-only clients page with overview numbers and archive/delete; client select on post/edit job; client chip and filter on Your jobs; 407 tests pass; signed-in readback unavailable
 P-223,Employer,UX-24 Prevent duplicate posting drafts,/employer/jobs/new,Implemented,2026-11-14,Reuse versus create eligibility tests; paid plan and pack retries preserve applications email; free path unchanged; signed-in readback unavailable
 P-224,Admin,SEO editor,/admin/seo,Implemented,2026-11-14,Main category subcategory and location editors; counters preview save/default; signed-in save unverified
+P-225,Shared components,UX-31 App shell and navigation,All workspace routes,Implemented,2026-11-14,Grouped role menus with icon rail plus remembered choice; top bar title and Ctrl-K palette; phone tabs plus More sheet; skip link and aria-current; checks at 375 768 1280 1440; signed-in readback unavailable

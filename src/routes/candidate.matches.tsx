@@ -1,4 +1,5 @@
 import { CandidateJobCard } from "@/components/candidate/CandidateJobCard";
+import { PageContainer } from "@/components/app";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Sparkles } from "lucide-react";
@@ -26,7 +27,7 @@ function MatchesPage() {
   const profileEmpty = matches.length > 0 && matches.every((m) => m.tier == null);
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6">
+    <PageContainer size="default">
       <PageHeader title="Jobs for you" description={MATCHES_DESCRIPTION} />
 
       {profileEmpty ? (
@@ -43,6 +44,6 @@ function MatchesPage() {
           {matches.map((job) => <CandidateJobCard key={job.id} job={job} userId={session.userId} />)}
         </div>
       )}
-    </div>
+    </PageContainer>
   );
 }

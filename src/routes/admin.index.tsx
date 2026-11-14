@@ -1,4 +1,5 @@
 import { displayName } from "@/lib/display-name";
+import { PageContainer, PageHeader } from "@/components/app";
 import { MotionCard } from "@/components/motion/Framer";
 import { useEffect, useRef, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -94,19 +95,17 @@ function Overview() {
   const daily = (d?.daily ?? []).map((r) => ({ ...r, label: new Date(r.date + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" }) }));
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold text-ink">{first ? `${greeting()}, ${first}` : "Welcome back"}</h1>
-          <p className="text-sm text-muted-foreground">{today}</p>
-        </div>
-        {d && d.totals.sample_jobs > 0 && (
+    <PageContainer size="default" className="space-y-5">
+      <PageHeader
+        title={first ? `${greeting()}, ${first}` : "Welcome back"}
+        description={today}
+        action={d && d.totals.sample_jobs > 0 ? (
           <label className="flex items-center gap-2 rounded-lg border border-border bg-surface px-3 py-2 text-sm text-ink">
             <Switch checked={includeSample} onCheckedChange={setIncludeSample} />
             Include sample jobs ({n(d.totals.sample_jobs)})
           </label>
-        )}
-      </div>
+        ) : undefined}
+      />
 
       {q.isError && <p role="alert" className="rounded-lg border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive">Couldn't load the dashboard. {q.error instanceof Error ? q.error.message : ""}</p>}
 
@@ -229,7 +228,7 @@ function Overview() {
         reason="Reason for the employer" reasonRequired reasonOptions={REJECTION_REASONS} confirmLabel="Reject" loadingText="Rejecting…" destructive
         onConfirm={async (r) => { if (!rejecting) return; try { await rejectJob(rejecting.id, r); toast.success("Job rejected. The employer can see your reason."); await refresh(); } catch (e) { err(e); throw e; } }}
       />
-    </div>
+    </PageContainer>
   );
 }
 
