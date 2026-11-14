@@ -14,6 +14,47 @@ export type Database = {
   }
   public: {
     Tables: {
+      agency_clients: {
+        Row: {
+          archived_at: string | null
+          company_id: string
+          created_at: string
+          created_by: string | null
+          id: string
+          name: string
+          notes: string | null
+          updated_at: string
+        }
+        Insert: {
+          archived_at?: string | null
+          company_id: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          name: string
+          notes?: string | null
+          updated_at?: string
+        }
+        Update: {
+          archived_at?: string | null
+          company_id?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          name?: string
+          notes?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "agency_clients_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       ai_usage: {
         Row: {
           cached: boolean
@@ -834,6 +875,7 @@ export type Database = {
           approved_at: string | null
           category_slug: string
           city: string
+          client_id: string | null
           company_id: string
           created_at: string
           created_by: string | null
@@ -869,6 +911,7 @@ export type Database = {
           approved_at?: string | null
           category_slug: string
           city: string
+          client_id?: string | null
           company_id: string
           created_at?: string
           created_by?: string | null
@@ -904,6 +947,7 @@ export type Database = {
           approved_at?: string | null
           category_slug?: string
           city?: string
+          client_id?: string | null
           company_id?: string
           created_at?: string
           created_by?: string | null
@@ -935,6 +979,13 @@ export type Database = {
           zip?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "jobs_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "agency_clients"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "jobs_company_id_fkey"
             columns: ["company_id"]
@@ -1484,6 +1535,126 @@ export type Database = {
         }
         Relationships: []
       }
+      recruit_campaigns: {
+        Row: {
+          company_id: string
+          created_at: string
+          created_by: string | null
+          criteria: Json
+          id: string
+          job_id: string
+          message: string
+          request: string | null
+        }
+        Insert: {
+          company_id: string
+          created_at?: string
+          created_by?: string | null
+          criteria?: Json
+          id?: string
+          job_id: string
+          message: string
+          request?: string | null
+        }
+        Update: {
+          company_id?: string
+          created_at?: string
+          created_by?: string | null
+          criteria?: Json
+          id?: string
+          job_id?: string
+          message?: string
+          request?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "recruit_campaigns_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "recruit_campaigns_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      recruit_contacts: {
+        Row: {
+          campaign_id: string
+          candidate_id: string
+          company_id: string
+          conversation_id: string | null
+          created_at: string
+          id: string
+          invite_id: string | null
+          job_id: string
+          tier: string | null
+        }
+        Insert: {
+          campaign_id: string
+          candidate_id: string
+          company_id: string
+          conversation_id?: string | null
+          created_at?: string
+          id?: string
+          invite_id?: string | null
+          job_id: string
+          tier?: string | null
+        }
+        Update: {
+          campaign_id?: string
+          candidate_id?: string
+          company_id?: string
+          conversation_id?: string | null
+          created_at?: string
+          id?: string
+          invite_id?: string | null
+          job_id?: string
+          tier?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "recruit_contacts_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "recruit_campaigns"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "recruit_contacts_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "recruit_contacts_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "conversations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "recruit_contacts_invite_id_fkey"
+            columns: ["invite_id"]
+            isOneToOne: false
+            referencedRelation: "job_invites"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "recruit_contacts_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       referral_links: {
         Row: {
           code: string
@@ -1780,6 +1951,21 @@ export type Database = {
       admin_void_referral: {
         Args: { _application_id: string; _reason: string }
         Returns: Json
+      }
+      agency_clients_overview: {
+        Args: never
+        Returns: {
+          applicants: number
+          archived: boolean
+          client_id: string
+          created_at: string
+          hired: number
+          jobs_live: number
+          jobs_total: number
+          name: string
+          new_applicants: number
+          notes: string
+        }[]
       }
       can_search_candidates: { Args: never; Returns: boolean }
       candidate_card_extras: {
@@ -2146,6 +2332,73 @@ export type Database = {
           _livemode: boolean
           _paid_at: number
           _stripe_subscription_id: string
+        }
+        Returns: Json
+      }
+      recruit_campaign_contacts: {
+        Args: { _campaign_id: string }
+        Returns: {
+          application_id: string
+          candidate_id: string
+          city: string
+          contact_id: string
+          contacted_at: string
+          conversation_id: string
+          display_name: string
+          headline: string
+          last_reply_at: string
+          stage: string
+          state: string
+          tier: string
+        }[]
+      }
+      recruit_campaigns_list: {
+        Args: { _job_id?: string }
+        Returns: {
+          applied: number
+          campaign_id: string
+          contacted: number
+          created_at: string
+          criteria: Json
+          hired: number
+          interview: number
+          job_id: string
+          job_status: Database["public"]["Enums"]["job_status"]
+          job_title: string
+          message: string
+          not_interested: number
+          replied: number
+          request: string
+        }[]
+      }
+      recruit_candidates: {
+        Args: { _job_id: string; _min_years?: number; _skills?: string[] }
+        Returns: {
+          applied: boolean
+          can_contact: boolean
+          can_see_full: boolean
+          candidate_id: string
+          city: string
+          contacted: boolean
+          display_name: string
+          headline: string
+          invited: boolean
+          reasons: string[]
+          recent_titles: string[]
+          skill_hits: string[]
+          skills: string[]
+          state: string
+          tier: string
+          years_experience: number
+        }[]
+      }
+      recruit_send: {
+        Args: {
+          _candidate_ids: string[]
+          _criteria?: Json
+          _job_id: string
+          _message: string
+          _request?: string
         }
         Returns: Json
       }
