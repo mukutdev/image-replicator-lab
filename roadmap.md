@@ -1,3 +1,8 @@
+# Featured flag above job cards
+- [x] Amber "Featured" flag sits above the card's top edge (public cards + seeker cards); pill removed from the badge row.
+- [x] Cards reserve room for it; checks at 1280px and 375px show no crowding of the logo, title or the card above.
+- [x] 453 tests passed; no database changes.
+
 # UX-31 app shell + navigation
 - [x] White sticky sidebar (248px) with grouped nav, workspace badge, employer Post a job, bottom user card; icon rail 1024-1279 with remembered toggle.
 - [x] Top bar 64px: page title + breadcrumb, Ctrl/Cmd-K command palette, bell, avatar menu; no separate sign-out icon.

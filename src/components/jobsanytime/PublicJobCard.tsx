@@ -19,7 +19,7 @@ export function DbCompanyLogo({ name, url, size = "xs", className }: { name: str
   );
 }
 
-/** "Featured" badge for paid featured jobs (cards, job page, lists). */
+/** "Featured" badge for paid featured jobs (job page, lists). */
 export function FeaturedBadge({ className }: { className?: string | undefined }) {
   return (
     <span className={cn("inline-flex shrink-0 items-center gap-1 rounded-full bg-featured/15 px-2 py-0.5 text-[11px] font-semibold text-ink", className)}>
@@ -28,13 +28,36 @@ export function FeaturedBadge({ className }: { className?: string | undefined })
   );
 }
 
+/**
+ * "Featured" tab that sits above the card's top edge, like a bookmark flag.
+ * The card reserves room for it: mt-3 above, pt-4 so the tab's lower half
+ * stays inside the card's own padding and never touches the title.
+ */
+export function FeaturedFlag({ className }: { className?: string | undefined }) {
+  return (
+    <span
+      className={cn(
+        "pointer-events-none absolute -top-2.5 left-4 z-20 inline-flex items-center gap-1 rounded-t-[9px] border border-b-0 border-featured/40 bg-featured-bg px-2 py-1 text-[11px] leading-none font-semibold tracking-wide text-featured-fg",
+        className,
+      )}
+    >
+      <Star className="size-3 fill-featured text-featured" aria-hidden />Featured
+    </span>
+  );
+}
+
+/** Card classes a featured job needs so the flag above it has room. */
+export const FEATURED_CARD_CLASS = "mt-3 pt-4";
+
 /** Compact three-line card for a job from the database. */
 export function PublicJobCard({ job, className, note }: { job: PublicJob; className?: string | undefined; note?: string | undefined; index?: number }) {
   const salary = formatSalary(job);
   const level = experienceLevelLabel(job.experience_level);
   const share = sharePayload(job, job.company?.name ?? "JobsAnytime", currentOrigin());
+  const featured = job.post_type === "featured";
   return (
-    <article className={cn("job-card-lift group relative flex min-w-0 gap-3 rounded-xl border border-border bg-surface p-3.5 hover:border-primary/30", className)}>
+    <article className={cn("job-card-lift group relative flex min-w-0 gap-3 rounded-xl border border-border bg-surface p-3.5 hover:border-primary/30", featured && FEATURED_CARD_CLASS, className)}>
+      {featured ? <FeaturedFlag /> : null}
       <DbCompanyLogo name={job.company?.name ?? "?"} url={job.company?.logo_url} />
       <div className="min-w-0 flex-1">
         <div className="flex items-start gap-2">
@@ -54,10 +77,9 @@ export function PublicJobCard({ job, className, note }: { job: PublicJob; classN
           </ShareMenu>
           </div>
         </div>
-        {job.is_demo || job.post_type === "featured" || level ? (
+        {job.is_demo || level ? (
           <div className="mb-1 mt-0.5 flex flex-wrap items-center gap-1.5">
             {job.is_demo ? <SampleTag /> : null}
-            {job.post_type === "featured" ? <FeaturedBadge /> : null}
             {level ? <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-ink">{level}</span> : null}
           </div>
         ) : null}

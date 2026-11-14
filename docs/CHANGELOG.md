@@ -1,3 +1,8 @@
+## 2026-11-14 — Featured flag above job cards
+- Featured jobs now show a small amber "Featured" flag above the card's top edge instead of a pill squeezed under the title.
+- Cards make room for it (extra top margin and padding) so it never touches the logo, the title or the card above.
+- Applied to public job cards and seeker job cards; the job page badge is unchanged. No database changes.
+
 ## 2026-11-14 — UX-31 App shell and navigation
 - White sticky 248px workspace sidebar with grouped menus, workspace badge, employer Post a job and a bottom account card; collapses to a 72px icon rail and remembers the choice.
 ## 2026-11-14

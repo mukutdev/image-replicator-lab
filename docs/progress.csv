@@ -47,7 +47,7 @@ P-045,Admin,Analytics,/admin/analytics,Not started,2026-11-03,Clear labels and h
 P-046,Shared components,Public layout header/footer,—,Implemented,2026-11-14,HTTPS-only configured social icons; no empty social container; home skips route fade
 P-047,Shared components,Dashboard layout and sidebars,—,Implemented,2026-11-14,White sticky 248px sidebar with grouped menus and 72px remembered icon rail; 64px top bar with page title and Ctrl-K jump list; phone four tabs plus More sheet
 P-048,Shared components,Auth split layout,—,Static UI,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
-P-049,Shared components,"Job, candidate, match cards",—,Implemented,2026-11-14,Shared desktop-only 2px hover lift and shadow; reduced motion has no movement
+P-049,Shared components,"Job, candidate, match cards",—,Implemented,2026-11-14,"Shared desktop-only 2px hover lift and shadow; reduced motion has no movement; Featured flag sits above the card edge"
 P-050,Shared components,Filter panel,—,Functional,2026-10-11,Markets grouped by state
 P-051,Shared components,Location autocomplete,—,Functional,2026-10-11,"Mock suggestions, auto-maps market"
 P-052,Shared components,Upgrade and reason dialogs,—,Static UI,2026-10-11,Reusable modals
@@ -73,7 +73,7 @@ P-071,Admin,Employer usage vs plan limits,/admin/employers,Static UI,2026-10-30,
 P-072,Admin,Pending approval filter and Reject,/admin/jobs,Static UI,2026-10-11,Reject asks for reason
 P-073,Public site,Jobs near you location bar,/,Functional,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 P-074,Public site,Featured jobs near area,/,Functional,2026-11-14,UX-25 featured-only nationwide top-ups; nearby featured-first newest order preserved; regression tests
-P-075,Shared components,Compact job card,/jobs,Functional,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
+P-075,Shared components,Compact job card,/jobs,Functional,2026-11-14,Clear labels and help; unfinished UI hidden by default; Featured flag above the card; account readback unverified
 P-076,Mock data,Central category config (31 categories),-,Implemented,2026-11-07,Database category_tree with in-place reactive config and SSR fallback
 P-077,Employer,Searchable category picker + AI suggestion,/employer/jobs/new,Functional,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 P-078,Public site,Category and subcategory job filters,/jobs,Functional,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
