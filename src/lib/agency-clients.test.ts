@@ -1,5 +1,29 @@
-import { describe, expect, it } from "vitest";
-import { filterJobsByClient, parseClientParam } from "./agency-clients";
+import { describe, expect, it, vi } from "vitest";
+import { agencyClientsQuery, listAgencyClients, filterJobsByClient, parseClientParam } from "./agency-clients";
+
+const database = vi.hoisted(() => {
+  const eq = vi.fn();
+  const select = vi.fn();
+  const order = vi.fn().mockResolvedValue({ data: [], error: null });
+  const chain = { select, eq, order };
+  eq.mockReturnValue(chain);
+  select.mockReturnValue(chain);
+  return { from: vi.fn().mockReturnValue(chain), eq };
+});
+vi.mock("@/integrations/supabase/client", () => ({ supabase: database }));
+
+describe("company-scoped agency clients", () => {
+  it("sends the employer company filter", async () => {
+    database.eq.mockClear();
+    await listAgencyClients("company-a");
+    expect(database.from).toHaveBeenCalledWith("agency_clients");
+    expect(database.eq).toHaveBeenCalledWith("company_id", "company-a");
+  });
+  it("isolates query keys by company", () => {
+    expect(agencyClientsQuery("user-a", "company-a").queryKey).toEqual(["employer", "agency-clients", "list", "user-a", "company-a"]);
+    expect(agencyClientsQuery("user-a", "company-a").queryKey).not.toEqual(agencyClientsQuery("user-a", "company-b").queryKey);
+  });
+});
 
 const IDS = ["c1", "c2", "c3"];
 

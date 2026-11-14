@@ -31,6 +31,7 @@ import {
   RECRUIT_REQUEST_MAX,
   RECRUIT_STAGE_LABELS,
   selectStrongCandidates,
+  selectRecruitJob,
   toggleRecruitSelection,
   type RecruitCampaign,
   type RecruitCandidate,
@@ -50,14 +51,14 @@ function RecruitPage() {
   const { session, company } = Route.useRouteContext();
   const search = Route.useSearch();
   const userId = session.userId;
-  const jobs = useQuery(liveJobsQuery(userId));
+  const jobs = useQuery(liveJobsQuery(userId, company.id));
   const [jobId, setJobId] = useState<string>(search.job ?? "");
   const [tab, setTab] = useState<"find" | "outreach">("find");
   const [openCampaign, setOpenCampaign] = useState<string | null>(null);
 
   const job = useMemo(() => {
     const list = jobs.data ?? [];
-    return list.find((j) => j.id === jobId) ?? list[0];
+    return selectRecruitJob(list, jobId);
   }, [jobs.data, jobId]);
 
   useEffect(() => {

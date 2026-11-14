@@ -19,13 +19,13 @@ P-017,Candidate,WhatsApp verification,/candidate/whatsapp,Not started,2026-11-03
 P-018,Candidate,Messages,/candidate/messages,Functional,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 P-019,Candidate,Profile,/candidate/profile,Implemented,2026-11-07,Profile & resume sections; sticky navigation; changed-only save; resume headline action; real readback unverified
 P-020,Employer,Dashboard,/employer,Implemented,2026-11-06,Current attention items; linked totals; recent applicant grid; 375/768px fixture checks; real readback unverified
-P-021,Employer,Your jobs,/employer/jobs,Implemented,2026-11-06,Compact cards; 20-row RPC; URL controls; closed jobs show Closed on date; desktop/375px fixture checks pass; real signed-in readback unverified
-P-022,Employer,AI job creator,/employer/jobs/new,Implemented,2026-11-14,Optional referral bonus with server minimum and draft recovery; signed-in save unverified
+P-021,Employer,Your jobs,/employer/jobs,Implemented,2026-11-14,Client reader and query key scoped to company; existing job pagination and filters retained
+P-022,Employer,AI job creator,/employer/jobs/new,Implemented,2026-11-14,Client reader and query key scoped to company; existing draft and referral behavior retained
 P-023,Employer,Posting checkout,/employer/jobs/new,Implemented,2026-11-07,Redirecting step displays create_checkout amount_cents
 P-024,Employer,AI matches,/employer/matches,Implemented,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 P-025,Employer,AI candidate search,/employer/candidates,Implemented,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 P-026,Employer,Messages,/employer/messages,Implemented,2026-11-06,Employer unnamed contacts use Applicant and person avatar
-P-027,Employer,Recruit campaigns,/employer/recruit,Implemented,2026-11-14,Real recruit-ai + recruit_* RPCs; campaign funnel and contacts; signed-in flow unverified
+P-027,Employer,Recruit campaigns,/employer/recruit,Implemented,2026-11-14,Live-job reader and key company-scoped; foreign job URL ignored; signed-in flow unverified
 P-028,Employer,Company profile,/employer/company,Functional,2026-11-02,User/company scoped jobs preview cache
 P-029,Employer,Billing,/employer/billing,Functional,2026-11-02,User-scoped billing cache
 P-030,Admin,Overview,/admin,Implemented,2026-11-07,Real admin_attention card and badge; minute/focus refresh; real account actions unverified
@@ -112,7 +112,8 @@ P-110,Design system,Page transitions + sign-up step indicator,—,Functional,202
 P-111,Shared components,Success moments and sign-out toast,—,Functional,2026-10-30,Envelope icon; 600ms check; lands on home
 P-112,Shared components,Loading skeletons and toast style,—,Functional,2026-10-31,Route-shaped synchronous skeletons including initial private routes; responsive toasts retained
 P-113,Auth,Password rule on settings and reset,/candidate/settings + /employer/settings + /admin/settings + /reset-password,Implemented,2026-11-02,Optional password uses eight characters with letters and numbers; signup no password
-P-114,Employer,Edit job dialog,/employer/jobs,Implemented,2026-11-14,AI rewrite origin preserved in edit drafts and sent on update; employer flag hidden
+P-114,Employer,Edit job dialog,/employer/jobs,Implemented,2026-11-14,Client reader scoped to loaded employer company; disabled until company known; AI origin retained
+P-COMPANY-FILTERS,Employer,Company-scoped recruit and client lists,/employer/recruit + /employer/jobs,Implemented,2026-11-14,Explicit company filters and company-keyed private queries; foreign job selection regression tests
 P-115,Public site,Category & location job pages on database,/jobs/category/$slug + /jobs/location/$slug,Implemented,2026-11-14,Shared loader/component queries render real first-page cards in server HTML
 P-116,Candidate,Real one-tap Apply,/jobs/$slug,Functional,2026-10-31,Saved profile + resume; note autosaved per user/job and cleared after applying
 P-117,Admin,Jobs approval queue + all jobs on database,/admin/jobs,Functional,2026-10-30,Approve / Reject with reason / Close / Delete; search; status + sample filters

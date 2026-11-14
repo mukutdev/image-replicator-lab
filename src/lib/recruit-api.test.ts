@@ -1,12 +1,51 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   defaultRecruitMessage,
+  myLiveJobs,
+  liveJobsQuery,
+  selectRecruitJob,
   previewRecruitMessage,
   recruitTierCounts,
   selectStrongCandidates,
   toggleRecruitSelection,
   RECRUIT_MAX_SELECTED,
 } from "./recruit-api";
+
+const database = vi.hoisted(() => {
+  const eq = vi.fn();
+  const select = vi.fn();
+  const order = vi.fn().mockResolvedValue({ data: [], error: null });
+  const chain = { select, eq, order };
+  eq.mockReturnValue(chain);
+  select.mockReturnValue(chain);
+  return { from: vi.fn().mockReturnValue(chain), eq };
+});
+vi.mock("@/integrations/supabase/client", () => ({ supabase: database }));
+
+describe("company-scoped live jobs", () => {
+  it("sends the employer company filter", async () => {
+    database.eq.mockClear();
+    await myLiveJobs("company-a");
+    expect(database.from).toHaveBeenCalledWith("jobs");
+    expect(database.eq).toHaveBeenCalledWith("company_id", "company-a");
+    expect(database.eq).toHaveBeenCalledWith("status", "active");
+  });
+  it("isolates query keys by company", () => {
+    expect(liveJobsQuery("user-a", "company-a").queryKey).toEqual(["employer", "recruit", "live-jobs", "user-a", "company-a"]);
+    expect(liveJobsQuery("user-a", "company-a").queryKey).not.toEqual(liveJobsQuery("user-a", "company-b").queryKey);
+  });
+  const jobs = [
+    { id: "own-first", title: "First", post_type: "standard", created_at: "2026-11-14" },
+    { id: "own-second", title: "Second", post_type: "standard", created_at: "2026-11-13" },
+  ];
+  it("ignores another company's URL job without preselecting it", () => {
+    expect(selectRecruitJob(jobs, "other-company-job")?.id).toBe("own-first");
+    expect(selectRecruitJob([], "other-company-job")).toBeUndefined();
+  });
+  it("preselects a known company job", () => {
+    expect(selectRecruitJob(jobs, "own-second")?.id).toBe("own-second");
+  });
+});
 
 describe("recruit message preview", () => {
   it("replaces {first_name} with the sample name", () => {

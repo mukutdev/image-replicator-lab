@@ -95,7 +95,7 @@ function NewJob() {
   const search = Route.useSearch();
   const [checkout, setCheckout] = useState<CheckoutDraft>(defaultCheckout);
   const isAgency = company.account_type === "agency";
-  const clients = useQuery({ ...agencyClientsQuery(session.userId), enabled: isAgency });
+  const clients = useQuery({ ...agencyClientsQuery(session.userId, company.id), enabled: isAgency });
   const activeClients = (clients.data ?? []).filter((c) => !c.archived_at);
   const [clientId, setClientId] = useState<string | null>(null);
   const [addClientOpen, setAddClientOpen] = useState(false);

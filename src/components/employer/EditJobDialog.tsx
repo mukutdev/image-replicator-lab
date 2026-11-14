@@ -43,7 +43,7 @@ function EditJobForm({ job, onClose }: { job: { id: string; title: string }; onC
   const q = useQuery({ queryKey: ["employer", "job", session?.userId, job.id], queryFn: () => getJobById(job.id), enabled: !!session });
   const company = useQuery({ queryKey: ["employer", "my-company", session?.userId], queryFn: getMyCompany, enabled: !!session });
   const isAgency = company.data?.account_type === "agency";
-  const clients = useQuery({ ...agencyClientsQuery(session?.userId ?? ""), enabled: !!session && isAgency });
+  const clients = useQuery({ ...agencyClientsQuery(session?.userId ?? "", company.data?.id ?? ""), enabled: !!session && isAgency && !!company.data?.id });
   const [addClientOpen, setAddClientOpen] = useState(false);
   const [f, setF] = useState<F | null>(null);
   const initial = useRef<F | null>(null);

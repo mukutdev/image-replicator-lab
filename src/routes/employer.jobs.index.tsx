@@ -58,7 +58,7 @@ function EmployerJobs() {
   const search = Route.useSearch();
   const params = jobPageParams(search);
   const isAgency = company.account_type === "agency";
-  const clients = useQuery({ ...agencyClientsQuery(session.userId), enabled: isAgency });
+  const clients = useQuery({ ...agencyClientsQuery(session.userId, company.id), enabled: isAgency });
   const jobClients = useQuery({ ...jobClientMapQuery(session.userId, company.id), enabled: isAgency });
   const clientById = useMemo(() => new Map((clients.data ?? []).map((c) => [c.id, c.name])), [clients.data]);
   const clientFilter = isAgency ? parseClientParam(search.client, [...clientById.keys()]) : "all";

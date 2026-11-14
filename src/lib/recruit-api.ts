@@ -167,12 +167,17 @@ const liveJobSchema = z.object({
 });
 export type RecruitLiveJob = z.infer<typeof liveJobSchema>;
 
-/** The employer's own live jobs (RLS limits to their company). */
-export async function myLiveJobs(): Promise<RecruitLiveJob[]> {
+/** Live jobs explicitly scoped to the employer's company; active jobs are publicly readable. */
+export async function myLiveJobs(companyId: string): Promise<RecruitLiveJob[]> {
   const rows = unwrap(
-    await supabase.from("jobs").select("id, title, post_type, created_at").eq("status", "active").eq("is_demo", false).order("created_at", { ascending: false }),
+    await supabase.from("jobs").select("id, title, post_type, created_at").eq("company_id", companyId).eq("status", "active").eq("is_demo", false).order("created_at", { ascending: false }),
   );
   return z.array(liveJobSchema).parse(rows);
+}
+
+/** Ignore unknown URL job IDs, retaining the default first company job. */
+export function selectRecruitJob(jobs: readonly RecruitLiveJob[], requestedId: string | undefined) {
+  return jobs.find(job => job.id === requestedId) ?? jobs[0];
 }
 
 /** Toggle a candidate in the selection. Returns null when the cap is reached and nothing changed. */
@@ -196,8 +201,8 @@ export function recruitTierCounts(list: readonly Pick<RecruitCandidate, "tier">[
   };
 }
 
-export const liveJobsQuery = (userId: string) =>
-  queryOptions({ queryKey: ["employer", "recruit", "live-jobs", userId], queryFn: myLiveJobs, staleTime: 60_000 });
+export const liveJobsQuery = (userId: string, companyId: string) =>
+  queryOptions({ queryKey: ["employer", "recruit", "live-jobs", userId, companyId], queryFn: () => myLiveJobs(companyId), staleTime: 60_000 });
 
 export const recruitCandidatesQuery = (userId: string, jobId: string, minYears: number | null, skills: string[]) =>
   queryOptions({

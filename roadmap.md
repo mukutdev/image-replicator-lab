@@ -1,3 +1,9 @@
+# UX-22b company filters
+- [x] Scope recruit live jobs and agency client lists/keys to the employer company; update every list caller.
+- [x] Ignore foreign job URL selection; Clients page uses the existing overview RPC rather than the list reader and needs no caller change.
+- [x] 23 regression tests passed; every list caller passes company ID; preview compilation clean; tracking updated.
+- [ ] Signed-in list readback: external unmanaged Supabase session unavailable.
+
 # UX-28 subtle animations and social links
 - [x] One-shot home reveals; instant hero; desktop-only shared card lift and tiny button press; instant reduced-motion states.
 - [x] Empty social configuration and validated HTTPS-only footer links without empty space.

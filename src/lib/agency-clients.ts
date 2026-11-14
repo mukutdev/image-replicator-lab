@@ -47,14 +47,14 @@ export const agencyClientsOverviewQuery = (userId: string) => queryOptions({
 });
 
 /** All of the agency's clients (active and archived), sorted by name — for selects and chips. */
-export async function listAgencyClients() {
+export async function listAgencyClients(companyId: string) {
   return z.array(agencyClientSchema).parse(
-    unwrap(await supabase.from("agency_clients").select("id, company_id, name, notes, archived_at, created_at").order("name")) ?? [],
+    unwrap(await supabase.from("agency_clients").select("id, company_id, name, notes, archived_at, created_at").eq("company_id", companyId).order("name")) ?? [],
   );
 }
-export const agencyClientsQuery = (userId: string) => queryOptions({
-  queryKey: ["employer", "agency-clients", "list", userId],
-  queryFn: listAgencyClients,
+export const agencyClientsQuery = (userId: string, companyId: string) => queryOptions({
+  queryKey: ["employer", "agency-clients", "list", userId, companyId],
+  queryFn: () => listAgencyClients(companyId),
 });
 
 export async function addClient(companyId: string, name: string, notes: string) {
