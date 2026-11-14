@@ -1,3 +1,8 @@
+## 2026-11-14 — UX-25 Home featured jobs
+- Nationwide top-ups include Featured posts only; nearby job order and empty state remain unchanged.
+- Saved-area reads and writes tolerate blocked browser storage; no database changes.
+- Updated job-selection regression tests.
+
 ## 2026-11-14 — UX-24 Posting retries
 - Paid, plan and pack retries update the remembered same-company unpaid draft instead of creating duplicates.
 - Free posting and the optional applications email step remain unchanged; no database changes.

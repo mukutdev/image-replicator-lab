@@ -31,21 +31,25 @@ export function featuredNear(list: Job[], area: Market | undefined, max: number,
 /** Remembered area (market slug), read after hydration. */
 export function useArea() {
   const [slug, setSlug] = useState<string | null>(null);
-  useEffect(() => { setSlug(localStorage.getItem(KEY)); }, []);
+  useEffect(() => {
+    try { setSlug(localStorage.getItem(KEY)); }
+    catch { setSlug(null); }
+  }, []);
   const set = (s: string | null) => {
     setSlug(s);
-    if (s) localStorage.setItem(KEY, s); else localStorage.removeItem(KEY);
+    try { if (s) localStorage.setItem(KEY, s); else localStorage.removeItem(KEY); }
+    catch { /* Storage is optional; keep the area for this visit only. */ }
   };
   return [markets.find((m) => m.slug === slug), set] as const;
 }
 
-/** Database jobs in or near the area (already sorted); tops up with nationwide ones when fewer than 3. */
+/** Database jobs in or near the area; tops up only with nationwide Featured jobs when fewer than 3. */
 export function dbJobsNear<T extends { market_slug?: string | null; city?: string; state?: string; is_demo?: boolean | null; post_type: string; published_at?: string | null }>(list: T[], area: Market | undefined, max: number, radius = NEARBY_RADIUS_MILES) {
   list = [...list].sort(homeJobOrder);
   if (!area) return list.slice(0, max).map((job) => ({ job, nationwide: false }));
   const isNear = (j: T) => { const m = markets.find((x) => j.market_slug ? x.slug === j.market_slug : x.city.toLowerCase() === j.city?.toLowerCase() && x.state === j.state); return !!m && milesBetween(area, m) <= radius; };
   const near = list.filter(isNear);
   const out = near.map((job) => ({ job, nationwide: false }));
-  if (out.length < 3) for (const job of list) if (!isNear(job) && out.length < 3) out.push({ job, nationwide: true });
+  if (out.length < 3) for (const job of list) if (job.post_type === "featured" && !isNear(job) && out.length < 3) out.push({ job, nationwide: true });
   return out.sort((a, b) => homeJobOrder(a.job, b.job)).slice(0, max);
 }

@@ -1,5 +1,5 @@
 ID,Area,Feature,Route,Status,Last updated,Notes
-P-001,Public site,Home page,/,Functional,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
+P-001,Public site,Home page,/,Functional,2026-11-14,Featured-only nationwide top-ups; saved area tolerates blocked storage; nearby order and empty state unchanged
 P-002,Public site,Job search,/jobs,Functional,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 P-003,Public site,Job detail,/jobs/$slug,Implemented,2026-11-14,Referral bonus and personal share link; expiring attribution; signed-in flow unverified
 P-004,Public site,Jobs by location,/jobs/location/$slug,Functional,2026-11-02,Card-only lists; five-minute shared RPC counts; 150ms serial detail intent; signed-out flow 8 requests; account UI unverified
@@ -72,7 +72,7 @@ P-070,Admin,Candidate access log,/admin/candidate-access,Functional,2026-11-03,C
 P-071,Admin,Employer usage vs plan limits,/admin/employers,Static UI,2026-10-30,Usage: active posts and interviews vs plan
 P-072,Admin,Pending approval filter and Reject,/admin/jobs,Static UI,2026-10-11,Reject asks for reason
 P-073,Public site,Jobs near you location bar,/,Functional,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
-P-074,Public site,Featured jobs near area,/,Functional,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
+P-074,Public site,Featured jobs near area,/,Functional,2026-11-14,UX-25 featured-only nationwide top-ups; nearby featured-first newest order preserved; regression tests
 P-075,Shared components,Compact job card,/jobs,Functional,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 P-076,Mock data,Central category config (31 categories),-,Implemented,2026-11-07,Database category_tree with in-place reactive config and SSR fallback
 P-077,Employer,Searchable category picker + AI suggestion,/employer/jobs/new,Functional,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
@@ -122,7 +122,7 @@ P-120,Admin,Audit log on database,/admin/audit-log,Functional,2026-10-30,Read-on
 P-121,Admin,Sample data card + real Needs attention,/admin,Implemented,2026-11-07,Real operational attention RPC; existing sample controls unchanged
 P-122,Shared components,Public pages request approved columns only,/jobs + /companies/$slug,Functional,2026-10-30,No owner_id / created_by / *
 P-123,Employer,60-second resume links,/employer/jobs,Functional,2026-11-02,Click-only fresh 60-second resume links; no pre-generated or cached URLs
-P-HOME-JOBS,Public site,Home featured jobs from database,/,Functional,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
+P-HOME-JOBS,Public site,Home featured jobs from database,/,Functional,2026-11-14,Nationwide notes only on far-away Featured jobs; no nearby or Featured jobs retains empty state
 P-AI-WRITER,Employer,AI job writer on Post a job,/employer/jobs/new,Functional,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 P-SALARY-FMT,Shared components,Salary format by period,/jobs,Functional,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 P-RICH-DESC,Employer,Rich text job description + AI rewrite pills,/employer/jobs/new,Functional,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified

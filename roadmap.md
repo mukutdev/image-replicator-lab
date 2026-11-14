@@ -1,3 +1,7 @@
+# UX-25 Home featured jobs
+- [x] Limit nationwide top-ups to Featured posts; preserve nearby order and empty state; guard saved-area storage.
+- [x] Update nearby/nationwide job-selection tests and tracking.
+
 # UX-24 posting retries
 - [x] Expose the draft hook's read-only checkout ID; update same-company unpaid drafts for paid/plan/pack retries; preserve free posting and applications email.
 - [x] Add reuse versus create decision tests and update tracking.
