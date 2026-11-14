@@ -215,3 +215,6 @@ P-211,Job seeker,UX-19a resume presentation,/candidate/resume,Implemented,2026-1
 P-212,Job seeker,UX-19c section shortcuts and bullets,/candidate/resume,Verified in isolation,2026-11-08,Compact 32px shortcuts with 12px side padding and 8px corners; keyboard behavior unchanged; real-account save unverified
 P-213,Design system,Noticeable text pills,Whole site,Implemented,2026-11-08,Shared borders and neutral fills; distinct selected resume shortcuts; status colors preserved; no logic changes
 P-214,Job seeker,UX-19d real PDF preview and Design,/candidate/resume,Verified in isolation,2026-11-08,34 tests; 375/1440px simulated PDF rendering and design save; continuous AI sheet; real server PDF and refresh readback unverified; no database changes
+P-215,Employer,UX-20 plan/pack posting options,/employer/jobs/new,Implemented,2026-11-14,Server posting options; plan/pack submit RPCs; pack checkout return; Stripe test flow unverified
+P-216,Employer,UX-20 Plan and Pack posts on Billing,/employer/billing,Implemented,2026-11-14,Plans checkout/cancel/resume/portal/sync; pack history; Stripe test flow unverified
+P-217,Admin,UX-20 Subscriptions and plan limits,/admin/subscriptions,Implemented,2026-11-14,admin_subscriptions tabs; admin_plans/admin_set_plan; search access; pack post adjustment; real admin writes unverified

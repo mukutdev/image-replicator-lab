@@ -1,6 +1,6 @@
 /**
- * The ONLY source of JobsAnytime prices and limits (mock — no real payments).
- * Admin → Pricing edits these values in memory; components read them through usePricing().
+ * The ONLY source of JobsAnytime prices and limits. Values below are a loading fallback only:
+ * live prices come from price_settings and plan limits/features from the public "plans" table.
  * Same prices for companies and recruiting agencies.
  */
 import { useSyncExternalStore } from "react";
@@ -73,8 +73,23 @@ export type Pricing = typeof PRICING;
 /* ---- live edits from Admin → Pricing ---- */
 let version = 0;
 const subs = new Set<() => void>();
-export function applyPrices(rows: { key: string; cents: number }[]) {
-  for (const { key, cents } of rows) {
+export type PlanRow = { key: string; label?: string | null; max_active_posts: number | null; interviews_included: number; whatsapp_jobs_per_day: number | null; features: string[] | null };
+/** Server plan limits and feature lists replace the fallback values. */
+export function applyPlans(rows: PlanRow[]) {
+  for (const r of rows) {
+    const plan = PRICING.monthly.find(p => p.id === r.key);
+    if (!plan) continue;
+    if (r.label) plan.name = r.label;
+    plan.maxActivePosts = r.max_active_posts;
+    plan.interviews = r.interviews_included;
+    plan.whatsappJobsPerDay = r.whatsapp_jobs_per_day;
+    if (r.features?.length) plan.includes = r.features;
+  }
+  version++; subs.forEach(f => f());
+}
+export function applyPrices(rows: { key: string; cents: number; quantity?: number | null }[]) {
+  for (const { key, cents, quantity } of rows) {
+    if (key === "pack_3" && typeof quantity === "number" && quantity > 0) PRICING.pack.posts = quantity;
     const price = cents / 100;
     if (!Number.isFinite(price) || price < 0) continue;
     if (key === "post_standard") PRICING.posts.standard.price = price;
@@ -90,9 +105,14 @@ export function applyPrices(rows: { key: string; cents: number }[]) {
   version++; subs.forEach(f => f());
 }
 export const publicPricesQuery = () => queryOptions({ queryKey: ["public", "prices"], staleTime: 600_000, queryFn: async () => {
-  const { data, error } = await supabase.from("price_settings").select("key,label,cents,kind,charged_at_checkout,note,sort_order");
+  const [{ data, error }, plans] = await Promise.all([
+    supabase.from("price_settings").select("key,label,cents,kind,charged_at_checkout,note,sort_order,quantity"),
+    supabase.from("plans").select("key,label,max_active_posts,interviews_included,whatsapp_jobs_per_day,features"),
+  ]);
   if (error) throw new Error(error.message);
-  applyPrices(data ?? []); return data ?? [];
+  applyPrices(data ?? []);
+  if (!plans.error && plans.data) applyPlans(plans.data);
+  return data ?? [];
 } });
 export async function loadPrices(queryClient: QueryClient) { await queryClient.fetchQuery(publicPricesQuery()); }
 export function usePricing() {
@@ -104,8 +124,6 @@ export const postProduct = (t: PostTier) => PRICING.posts[t];
 export const findPlan = (id: MonthlyPlanId) => { const plan = PRICING.monthly.find(p => p.id === id); if (!plan) throw new Error("Plan not found"); return plan; };
 export const planPrice = (id: MonthlyPlanId) => findPlan(id).price;
 export const packPerPost = () => Math.round((PRICING.pack.price / PRICING.pack.posts) * 100) / 100;
-/** Candidate search + contacting is unlocked ONLY on Recruiter Agency. */
-export const unlocksCandidateSearch = (product: "none" | MonthlyPlanId) => product === "recruiter_agency";
 /** Paid posts may hide the salary; free posts must show it. */
 export const canHideSalary = (t: PostTier) => t !== "free";
 /** Free posts: written questions only. */

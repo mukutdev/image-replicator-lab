@@ -9,7 +9,7 @@ import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 import { formatCents } from "@/lib/payments";
 import { creditBlocked, limitCents, shortMoney } from "@/lib/credits";
-import type { JobPrescreen } from "@/lib/prescreen";
+import { pooledUsageText, type JobPrescreen } from "@/lib/prescreen";
 
 /** Allowance progress, extra-interview credit and per-job spending limit (AI mode on paid posts). */
 export function ScreeningUsage({ jobId, p }: { jobId: string; p: JobPrescreen }) {
@@ -38,7 +38,7 @@ export function ScreeningUsage({ jobId, p }: { jobId: string; p: JobPrescreen })
         <div className="h-2 w-full overflow-hidden rounded-full bg-muted" role="progressbar" aria-valuemin={0} aria-valuemax={p.allowance} aria-valuenow={p.used} aria-label="Included interviews used">
           <div className="h-full rounded-full bg-primary" style={{ width: `${pct}%` }} />
         </div>
-        <p className="nums mt-2 text-sm text-ink">{p.used} of {p.allowance} included interviews used</p>
+        <p className="nums mt-2 text-sm text-ink">{pooledUsageText(p) ?? `${p.used} of ${p.allowance} included interviews used`}</p>
         <p className="mt-1 text-xs text-muted-foreground">After that: {shortMoney(p.price_voice_cents ?? 0)} voice / {shortMoney(p.price_video_cents ?? 0)} video from your interview credit · Balance {formatCents(p.balance_cents ?? 0)} · {addCredit}</p>
       </div>
       {creditBlocked(p) ? (

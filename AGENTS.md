@@ -51,3 +51,4 @@
 - Notification read state uses shared user-scoped optimistic mutations with cache snapshots and cross-tab invalidation, keeping bell and paginated lists consistent without persisting private data.
 - Resume presentation and strength rules live in browser-safe modules; normal previews render existing server PDFs with client-only PDF.js, while undecided AI proposals use one continuous highlighted HTML sheet. Design choices share validated content and accent contrast helpers.
 - Resume editor navigation and bullet controls share browser-safe helpers; measured sticky offsets and explicit focus targets keep section jumps and keyboard editing consistent.
+- Monthly plans and pack posts live in src/lib/plans.ts over employer_plan/employer_posting_options RPCs and payments actions; limits and balances always come from the server, config/plans.ts values are only a loading fallback.

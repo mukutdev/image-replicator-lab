@@ -11,7 +11,14 @@ export const prescreenSchema = z.object({
   allowance: z.number(), used: z.number(), completed: z.number(),
   balance_cents: z.number().optional(), extra_limit_cents: z.number().nullable().optional(), extra_spent_cents: z.number().optional(),
   price_voice_cents: z.number().optional(), price_video_cents: z.number().optional(),
+  pooled: z.boolean().optional(), plan_label: z.string().nullable().optional(), voice_free: z.boolean().optional(), period_end: z.string().nullable().optional(),
 });
+/** Plan-pooled interview wording; null when this job uses its own allowance. */
+export function pooledUsageText(p: Pick<JobPrescreen, "pooled" | "plan_label" | "voice_free" | "used" | "allowance">): string | null {
+  if (!p.pooled) return null;
+  if (p.voice_free) return `Voice interviews are free. Video: ${p.used} of ${p.allowance} this month`;
+  return `Interviews this month: ${p.used} of ${p.allowance} – shared across your ${p.plan_label ?? "monthly"} plan posts`;
+}
 export type JobPrescreen = z.infer<typeof prescreenSchema>;
 export const prescreenInputSchema = z.object({
   mode, media, required: z.boolean(), follow_ups: z.boolean(),

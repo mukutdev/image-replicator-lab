@@ -37,6 +37,11 @@ import { AiProgress, AI_GENERATE_STEPS } from "@/components/jobsanytime/AiProgre
 
 export const Route = createFileRoute("/employer/jobs/new")({
   head: () => pageHead("Post a job", "Describe the role in your own words and let AI write the job post."),
+  validateSearch: (s: Record<string, unknown>): { step?: string; pack?: string; session_id?: string } => ({
+    ...(typeof s["step"] === "string" ? { step: s["step"] } : {}),
+    ...(typeof s["pack"] === "string" ? { pack: s["pack"] } : {}),
+    ...(typeof s["session_id"] === "string" ? { session_id: s["session_id"] } : {}),
+  }),
   component: NewJob,
 });
 
@@ -76,6 +81,7 @@ function NewJob() {
   const [copying, setCopying] = useState("");
   const navigate = useNavigate();
   const { company, session } = Route.useRouteContext();
+  const search = Route.useSearch();
   const [checkout, setCheckout] = useState<CheckoutDraft>(defaultCheckout);
   const snapshot: SavedJobForm = { step, prompt, d, boost, cat, alts, aiPick, otherDesc, rawTitle, period, checkout, notices, separateLists, manual };
   const restore = (s: SavedJobForm) => {
@@ -167,8 +173,8 @@ function NewJob() {
       try { await setJobApplicationsEmail(jobId, d.appEmail); } catch (err) { toast.error(friendlyError(err)); }
     };
     try {
-      if (postType === "standard" || postType === "featured") {
-        // Saved as a draft; the checkout step redirects to Stripe with this job id.
+      if (postType === "standard" || postType === "featured" || postType === "plan") {
+        // Saved as a draft; checkout redirects to Stripe, or the plan/pack submit RPC takes it from here.
         const created = await createJob(values);
         if (!created) throw new Error("The job couldn't be saved. Please try again.");
         await saveAppEmail(created.id);
@@ -430,8 +436,13 @@ function NewJob() {
           savedSelection={checkout}
           onSelectionChange={setCheckout}
           hasSalary={!!d.min && !!d.max}
+          userId={session.userId}
           freeBlocked={freeBlocked}
           onSubmit={submit}
+          onSubmitted={() => { autosave.clear(); void qc.invalidateQueries({ queryKey: ["employer"] }); }}
+          onBeforeRedirect={() => { autosave.saveNow(); }}
+          returnSearch={search}
+          onReturnHandled={() => void navigate({ to: "/employer/jobs/new", search: {}, replace: true })}
           onBack={() => setStep(2)}
           onDone={() => void navigate({ to: "/employer/jobs" })}
         />

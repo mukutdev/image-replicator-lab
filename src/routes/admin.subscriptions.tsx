@@ -1,7 +1,56 @@
+import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { ComingSoon } from "@/components/employer/ComingSoon";
+import { useQuery } from "@tanstack/react-query";
+import { z } from "zod";
+import { PageHeader } from "@/components/jobsanytime";
+import { DataList, fmtDate } from "@/components/admin/AdminKit";
+import { ListState, StatTiles, useAdminId } from "@/components/admin/LiveAdmin";
+import { adminRpc } from "@/lib/admin-rpc";
+import { formatCents } from "@/lib/payments";
+import { planStatusLabel } from "@/lib/plans";
+import { cn } from "@/lib/utils";
 import { pageHead } from "@/lib/seo";
+
 export const Route = createFileRoute("/admin/subscriptions")({
-  head: () => pageHead("Admin · Subscriptions", "Subscription reporting is coming soon."),
-  component: () => <ComingSoon name="Admin · Subscriptions" description="Subscription reporting is coming soon." />,
+  head: () => pageHead("Admin · Subscriptions", "Monthly plans, renewals and pack posts outstanding."),
+  component: Page,
 });
+
+const rowSchema = z.object({
+  company: z.string().nullable().default(null), plan: z.string(), status: z.string(), price_cents: z.number().default(0),
+  current_period_end: z.string().nullable().default(null), cancel_at_period_end: z.boolean().default(false), test_mode: z.boolean().default(false),
+  active_posts: z.number().default(0), max_active_posts: z.number().nullable().default(null), created_at: z.string(),
+});
+const schema = z.object({
+  summary: z.object({ active: z.number().default(0), past_due: z.number().default(0), canceling: z.number().default(0), monthly_cents: z.number().default(0), pack_credits_out: z.number().default(0) }),
+  rows: z.array(rowSchema).nullable().transform((v) => v ?? []),
+});
+type Tab = "live" | "ended" | "all";
+const TABS: [Tab, string][] = [["live", "Live"], ["ended", "Ended"], ["all", "All"]];
+const statusText = (r: z.infer<typeof rowSchema>) => ["canceled", "ended", "incomplete_expired"].includes(r.status) ? "Ended" : planStatusLabel(r);
+
+function Page() {
+  const id = useAdminId();
+  const [tab, setTab] = useState<Tab>("live");
+  const q = useQuery({ queryKey: ["admin", "subscriptions", id, tab], enabled: !!id, queryFn: async () => schema.parse(await adminRpc("admin_subscriptions", { _status: tab })) });
+  const s = q.data?.summary;
+  return (
+    <div className="space-y-5">
+      <PageHeader title="Subscriptions" description="Monthly plans and pack posts." />
+      {s ? <StatTiles values={{ Active: s.active, "Payment problem": s.past_due, Canceling: s.canceling, "Monthly revenue": formatCents(s.monthly_cents), "Pack posts unused": s.pack_credits_out }} /> : null}
+      <div role="tablist" aria-label="Subscription status" className="flex gap-2">
+        {TABS.map(([k, label]) => <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={cn("pill rounded-full px-3 py-1.5 text-sm", tab === k ? "bg-primary text-primary-foreground" : "text-ink")}>{label}</button>)}
+      </div>
+      <ListState loading={q.isLoading} error={q.error} retry={q.refetch} />
+      {q.data ? <DataList rows={q.data.rows} rowKey={(r) => `${r.company}-${r.plan}-${r.created_at}`} empty="No subscriptions to show." cols={[
+        { label: "Company", render: (r) => <span className="font-medium text-ink">{r.company ?? "—"}</span> },
+        { label: "Plan", render: (r) => <span>{r.plan}{r.test_mode ? <span className="ml-2 rounded bg-muted px-1.5 py-0.5 text-xs text-muted-foreground">Test</span> : null}</span> },
+        { label: "Status", render: (r) => <span className="rounded bg-muted px-2 py-1 text-xs">{statusText(r)}</span> },
+        { label: "Price", render: (r) => <span className="tabular-nums">{formatCents(r.price_cents)}/mo</span> },
+        { label: "Posts", render: (r) => <span className="tabular-nums">{r.max_active_posts == null ? `${r.active_posts} · Unlimited` : `${r.active_posts} of ${r.max_active_posts}`}</span> },
+        { label: "Period ends", render: (r) => fmtDate(r.current_period_end) },
+        { label: "Started", render: (r) => fmtDate(r.created_at) },
+      ]} /> : null}
+    </div>
+  );
+}

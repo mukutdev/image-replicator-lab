@@ -9,12 +9,17 @@ import { pageHead } from "@/lib/seo";
 import { fmtDate } from "@/config/plans";
 import { friendlyError } from "@/lib/db/errors";
 import { InterviewCreditCard, LowCreditBanner } from "@/components/employer/InterviewCreditCard";
+import { PackSection, PlanProblemBanner, PlanSection, useBillingReturn } from "@/components/employer/PlanBilling";
+import { publicPricesQuery } from "@/config/plans";
 import { formatCents, listPayments, PAYMENT_STATUS_CLASS, paymentProductLabel, paymentStatusLabel, type PaymentRow } from "@/lib/payments";
 
 export const Route = createFileRoute("/employer/billing")({
   head: () => pageHead("Billing", "Your payments and interview credit."),
-  validateSearch: (s: Record<string, unknown>): { credits?: string; session_id?: string } => ({
+  validateSearch: (s: Record<string, unknown>): { credits?: string; session_id?: string; plan?: string; pack?: string; portal?: string } => ({
     ...(typeof s["credits"] === "string" ? { credits: s["credits"] } : {}),
+    ...(typeof s["plan"] === "string" ? { plan: s["plan"] } : {}),
+    ...(typeof s["pack"] === "string" ? { pack: s["pack"] } : {}),
+    ...(typeof s["portal"] === "string" ? { portal: s["portal"] } : {}),
     ...(typeof s["session_id"] === "string" ? { session_id: s["session_id"] } : {}),
   }),
   component: Billing,
@@ -33,15 +38,22 @@ function Billing() {
   const search = Route.useSearch();
   const q = useQuery({ queryKey: ["employer", "billing", session.userId], queryFn: listPayments });
   const rows = q.data ?? [];
+  useBillingReturn(session.userId, search);
+  const prices = useQuery(publicPricesQuery());
+  const productLabel = (key: string) => ["standard", "featured", "credits"].includes(key) ? paymentProductLabel(key) : prices.data?.find((r) => r.key === key)?.label ?? paymentProductLabel(key);
+  const creditSearch = { ...(search.credits ? { credits: search.credits } : {}), ...(search.credits && search.session_id ? { session_id: search.session_id } : {}) };
 
-  const jobTitle = (p: PaymentRow) => p.product === "credits" ? "Added to interview credit" : (p.job as unknown as { title: string } | null)?.title ?? "—";
-  const receiptButton = (p: PaymentRow) => p.status === "paid" && p.stripe_session_id ? <Button asChild variant="outline" size="sm"><Link to="/employer/receipt/$invoiceId" params={{ invoiceId: p.stripe_session_id }}><ReceiptText className="size-4" />Receipt</Link></Button> : null;
+  const jobTitle = (p: PaymentRow) => p.product === "credits" ? "Added to interview credit" : !p.job_id && p.product !== "standard" && p.product !== "featured" ? productLabel(p.product) : (p.job as unknown as { title: string } | null)?.title ?? "—";
+  const receiptButton = (p: PaymentRow) => p.status === "paid" && !p.stripe_session_id ? <span className="text-xs text-muted-foreground">Receipt emailed</span> : p.status === "paid" && p.stripe_session_id ? <Button asChild variant="outline" size="sm"><Link to="/employer/receipt/$invoiceId" params={{ invoiceId: p.stripe_session_id }}><ReceiptText className="size-4" />Receipt</Link></Button> : null;
 
   return (
     <div className="mx-auto max-w-4xl space-y-6">
-      <PageHeader title="Billing" description="Your payments and interview credit." />
+      <PageHeader title="Billing" description="Your plan, pack posts, payments and interview credit." />
+      <PlanProblemBanner userId={session.userId} />
       <LowCreditBanner userId={session.userId} />
-      <InterviewCreditCard userId={session.userId} search={search} />
+      <PlanSection userId={session.userId} />
+      <PackSection userId={session.userId} />
+      <InterviewCreditCard userId={session.userId} search={creditSearch} />
       {q.isLoading ? <TableSkeleton rows={3} /> : q.isError ? (
         <div role="alert" className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">
           {friendlyError(q.error)} <Button size="sm" variant="outline" className="ml-2" onClick={() => void q.refetch()}>Try again</Button>
@@ -72,7 +84,7 @@ function Billing() {
                   <tr key={`${p.created_at}-${p.job_id ?? p.product}`}>
                     <td className="nums px-5 py-3.5 text-muted-foreground">{fmtDate(new Date(p.created_at))}</td>
                     <td className="px-3 py-3.5 text-ink">{jobTitle(p)}</td>
-                    <td className="px-3 py-3.5 text-ink">{paymentProductLabel(p.product)}</td>
+                    <td className="px-3 py-3.5 text-ink">{productLabel(p.product)}</td>
                     <td className="nums px-3 py-3.5 text-right font-semibold text-ink">{formatCents(p.amount_cents)}</td>
                     <td className="px-3 py-3.5"><StatusPill status={p.status} /></td>
                     <td className="px-3 py-3.5">{receiptButton(p)}</td>
@@ -87,7 +99,7 @@ function Billing() {
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
                     <p className="truncate font-semibold text-ink">{jobTitle(p)}</p>
-                    <p className="text-xs text-muted-foreground">{paymentProductLabel(p.product)} · {fmtDate(new Date(p.created_at))}</p>
+                    <p className="text-xs text-muted-foreground">{productLabel(p.product)} · {fmtDate(new Date(p.created_at))}</p>
                   </div>
                   <StatusPill status={p.status} />
                 </div>

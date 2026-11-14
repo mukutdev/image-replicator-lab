@@ -55,3 +55,45 @@ export function AdminCredit({ userId, companyId }: { userId: string | undefined;
     </div>
   );
 }
+
+/** Admin adjustment of a company's pack posts (whole number + required reason). */
+export function AdminPackPosts({ companyId }: { companyId: string }) {
+  const qc = useQueryClient();
+  const [open, setOpen] = useState(false), [delta, setDelta] = useState(""), [note, setNote] = useState(""), [pending, setPending] = useState(false);
+  const n = Number(delta);
+  const valid = /^-?\d+$/.test(delta.trim()) && n !== 0 && note.trim().length > 0;
+  const reset = (o: boolean) => { setOpen(o); if (!o) { setDelta(""); setNote(""); } };
+  const apply = async () => {
+    setPending(true);
+    try {
+      const r = await adminRpc("admin_adjust_post_credits", { _company_id: companyId, _delta: n, _note: note.trim() }) as { ok?: boolean; message?: string; pack_credits?: number; balance?: number } | null;
+      if (r?.ok === false) throw new Error(r.message ?? "Could not adjust pack posts.");
+      const bal = r?.pack_credits ?? r?.balance;
+      toast.success(typeof bal === "number" ? `Pack posts adjusted. New balance ${bal}` : "Pack posts adjusted.");
+      void qc.invalidateQueries({ queryKey: ["admin"] });
+      reset(false);
+    } catch (e) { toast.error(e instanceof Error ? e.message : "Something went wrong."); }
+    finally { setPending(false); }
+  };
+  return (
+    <>
+      <Button size="sm" variant="outline" className="h-7" onClick={() => setOpen(true)}>Adjust pack posts</Button>
+      <Dialog open={open} onOpenChange={reset}>
+        <DialogContent className="max-w-[calc(100vw-2rem)] sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Adjust pack posts</DialogTitle>
+            <DialogDescription>Use a negative number to remove posts.</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-3">
+            <div><Label htmlFor="pack-delta">Posts</Label><Input id="pack-delta" type="number" step="1" inputMode="numeric" value={delta} onChange={e => setDelta(e.target.value)} placeholder="3 or -1" /></div>
+            <div><Label htmlFor="pack-note">Reason (required)</Label><Textarea id="pack-note" maxLength={300} value={note} onChange={e => setNote(e.target.value)} /></div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => reset(false)}>Cancel</Button>
+            <Button disabled={!valid} loading={pending} loadingText="Saving…" onClick={() => void apply()}>Save adjustment</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}

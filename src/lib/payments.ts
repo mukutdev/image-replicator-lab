@@ -22,7 +22,9 @@ export class PaymentsError extends Error {
 type InvokeFn = (body: Record<string, unknown>) => Promise<{ data: unknown; error: unknown; response?: Response }>;
 export const PAYMENT_SUPPORT_EMAIL = "support@jobsanytime.ai";
 export const receiptSchema = z.object({
-  job_id: z.string().nullable().optional(), job_title: z.string().nullable().default(null), product: z.enum(["standard", "featured", "credits"]),
+  job_id: z.string().nullable().optional(), job_title: z.string().nullable().default(null), product: z.string().min(1),
+  label: z.string().nullable().optional(), kind: z.enum(["post", "credits", "pack", "plan"]).nullable().optional(),
+  quantity: z.number().nullable().optional(), renews_at: z.string().nullable().optional(),
   date: z.string(), reference: z.string().min(1).refine((value) => !value.startsWith("cs_"), "A receipt reference is required"), amount_cents: z.number().nonnegative(),
   currency: z.string().default("USD"), email: z.string().optional(), test_mode: z.boolean().default(false),
   job: z.object({ id: z.string(), title: z.string(), slug: z.string(), status: z.string(), expires_at: z.string().nullable().optional() }).nullable().optional(),
@@ -36,7 +38,23 @@ export function parsePaymentReceipt(raw: unknown): PaymentReceipt {
   if (!parsed.success) throw new PaymentsError("Your payment is confirmed, but the receipt isn't ready yet. Please retry shortly.");
   return parsed.data;
 }
-export function receiptPlan(product: PaidProduct): string { return product === "credits" ? "Interview credit" : `${product === "featured" ? "Featured" : "Standard"} job post · 30 days`; }
+export function receiptPlan(product: string): string { return product === "credits" ? "Interview credit" : `${product === "featured" ? "Featured" : "Standard"} job post · 30 days`; }
+/** Kind of purchase on a receipt; falls back to the product key. */
+export function receiptKind(r: Pick<PaymentReceipt, "kind" | "product">): "post" | "credits" | "pack" | "plan" {
+  if (r.kind) return r.kind;
+  if (r.product === "credits") return "credits";
+  if (r.product.startsWith("pack")) return "pack";
+  if (r.product === "standard" || r.product === "featured") return "post";
+  return "plan";
+}
+/** "3-post pack · 3 Standard posts" / "Employer Monthly plan · monthly" / post wording. */
+export function receiptItem(r: Pick<PaymentReceipt, "kind" | "product" | "label" | "quantity">): string {
+  const k = receiptKind(r);
+  if (k === "pack") return `${r.label ?? "3-post pack"} · ${r.quantity ?? 3} Standard posts`;
+  if (k === "plan") return `${(r.label ?? "Monthly").replace(/ plan$/i, "")} plan · monthly`;
+  if (k === "credits") return "Interview credit";
+  return receiptPlan(r.product);
+}
 
 const defaultInvoke: InvokeFn = (body) => supabase.functions.invoke("payments", { body });
 

@@ -1,17 +1,17 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Link } from "@tanstack/react-router";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { CheckCircle2, CreditCard, FileText, Package, Repeat, Star, Ticket } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { cn } from "@/lib/utils";
-import { MonthlyCards, PackCard } from "@/components/pricing/PricingCards";
 import { toast } from "sonner";
 import { postTypeFor, type PostingMethod } from "@/lib/employer-launch";
-import { PAID_DRAFT } from "@/lib/employer-jobs";
 export { postTypeFor } from "@/lib/employer-launch";
-import { canHideSalary, findPlan, money, usePricing, type MonthlyPlanId, type PostTier } from "@/config/plans";
+import { canHideSalary, usePricing, type MonthlyPlanId, type PostTier } from "@/config/plans";
 import type { PostType } from "@/lib/db/types";
-import { PAYMENTS_TEST_MODE, startCheckout, TEST_MODE_NOTICE, formatCents, type PaidProduct } from "@/lib/payments";
-import { SHOW_UPCOMING } from "@/config/features";
+import { confirmPayment, PAYMENTS_TEST_MODE, startCheckout, TEST_MODE_NOTICE, formatCents, type PaidProduct } from "@/lib/payments";
+import { dollars, perPost, planUsable, postingOptionsQuery, postsLimit, startPackCheckout, submitWithPack, submitWithPlan } from "@/lib/plans";
 import { HelpTip } from "@/components/jobsanytime/HelpTip";
 import { InterviewSetupCard } from "@/components/employer/InterviewSetupCard";
 
@@ -21,34 +21,83 @@ export type CheckoutResult = { title: string; text: string; jobId?: string };
 /** `done` shows the success panel (free / coming-soon methods); `jobId` continues to Stripe checkout. */
 export type SubmitOutcome = { done?: CheckoutResult; jobId?: string };
 
-/** Post-a-job checkout: Free / Standard / Featured / pack credit / monthly plan → summary → saves the job via onSubmit. */
-export function PostingCheckout({ hasSalary, freeBlocked, onSubmit, onDone, onBack, savedSelection, onSelectionChange }: {
+/** Post-a-job checkout: plan / pack post / Free / Standard / Featured from server posting options → summary → saves the job via onSubmit. */
+export function PostingCheckout({ userId, hasSalary, onSubmit, onSubmitted, onBeforeRedirect, onDone, onBack, savedSelection, onSelectionChange, returnSearch, onReturnHandled }: {
+  userId: string;
   hasSalary: boolean;
-  freeBlocked: boolean;
+  /** Kept for compatibility; the server's free.allowed decides now. */
+  freeBlocked?: boolean;
   onSubmit: (o: { postType: PostType; hideSalary: boolean }) => Promise<SubmitOutcome | null>;
+  /** Called after a plan/pack submit succeeded (no Stripe step). */
+  onSubmitted?: (jobId: string) => void;
+  /** Persist the draft before leaving for Stripe. */
+  onBeforeRedirect?: () => void;
   onDone: () => void;
   onBack: () => void;
   savedSelection?: CheckoutDraft;
   onSelectionChange?: (value: CheckoutDraft) => void;
+  returnSearch?: { pack?: string; session_id?: string };
+  onReturnHandled?: () => void;
 }) {
   const pr = usePricing();
+  const qc = useQueryClient();
+  const optsQ = useQuery(postingOptionsQuery(userId));
+  const o = optsQ.data;
   const [method, setMethod] = useState<Method>(savedSelection?.method ?? "free");
-  const [plan, setPlan] = useState<MonthlyPlanId | null>(savedSelection?.plan ?? null);
   const [hideSalary, setHideSalary] = useState(savedSelection?.hideSalary ?? false);
   const [agree, setAgree] = useState(savedSelection?.agree ?? false);
-  useEffect(() => { onSelectionChange?.({ method, plan, hideSalary, agree }); }, [method, plan, hideSalary, agree]);
+  const [picked, setPicked] = useState(!!savedSelection && savedSelection.method !== "free");
+  useEffect(() => { onSelectionChange?.({ method, plan: null, hideSalary, agree }); }, [method, hideSalary, agree]);
   const [done, setDone] = useState<CheckoutResult | null>(null);
+  const [buyingPack, setBuyingPack] = useState(false);
+
+  const usablePlan = planUsable(o?.plan ?? null);
+  const packCredits = o?.pack.credits ?? 0;
+  const freeAllowed = o?.free.allowed ?? true;
+  // Default selection: usable plan, else pack, else keep the saved choice.
+  useEffect(() => {
+    if (!o || picked) return;
+    if (usablePlan) setMethod("plan");
+    else if (packCredits > 0) setMethod("credit");
+    else if (!freeAllowed) setMethod("standard");
+  }, [o, picked, usablePlan, packCredits, freeAllowed]);
+  // A stale saved choice that the server no longer allows falls back.
+  useEffect(() => {
+    if (!o) return;
+    if (method === "plan" && !usablePlan) setMethod(packCredits > 0 ? "credit" : "standard");
+    else if (method === "credit" && packCredits <= 0) setMethod(usablePlan ? "plan" : "standard");
+    else if (method === "free" && !freeAllowed) setMethod(usablePlan ? "plan" : packCredits > 0 ? "credit" : "standard");
+  }, [o, method, usablePlan, packCredits, freeAllowed]);
+
+  // Back from Stripe after buying a pack.
+  const handled = useRef(false);
+  useEffect(() => {
+    if (handled.current || !returnSearch?.pack) return;
+    handled.current = true;
+    if (returnSearch.pack === "canceled") { toast.info("Checkout canceled – nothing was charged"); onReturnHandled?.(); return; }
+    if (returnSearch.pack === "success" && returnSearch.session_id) {
+      confirmPayment(returnSearch.session_id, { maxAttempts: 10 })
+        .then((r) => {
+          const qty = (r as { receipt?: { quantity?: number } } | null)?.receipt?.quantity ?? o?.pack.offer?.quantity ?? pr.pack.posts;
+          toast.success(`${qty} posts added`);
+          setPicked(true); setMethod("credit");
+        })
+        .catch((e) => toast.error(e instanceof Error ? e.message : "We couldn't confirm your payment. Please try again."))
+        .finally(() => {
+          void qc.invalidateQueries({ queryKey: ["employer", "posting-options", userId] });
+          void qc.invalidateQueries({ queryKey: ["employer", "plan", userId] });
+          void qc.invalidateQueries({ queryKey: ["employer", "billing", userId] });
+          onReturnHandled?.();
+        });
+    } else onReturnHandled?.();
+  }, [returnSearch?.pack, returnSearch?.session_id]);
 
   const tier: PostTier = method === "free" ? "free" : method === "featured" ? "featured" : "standard";
   const freeNoSalary = method === "free" && !hasSalary;
-  const mp = plan ? findPlan(plan) : null;
-  const price =
-    method === "free" ? 0
-    : method === "standard" ? pr.posts.standard.price
-    : method === "featured" ? pr.posts.featured.price
-    : method === "credit" ? pr.pack.price
-    : mp?.price ?? null;
-  const ready = price != null && !(method === "free" && freeNoSalary);
+  const standardCents = o?.standard_cents ?? Math.round(pr.posts.standard.price * 100);
+  const featuredCents = o?.featured_cents ?? Math.round(pr.posts.featured.price * 100);
+  const priceCents = method === "standard" ? standardCents : method === "featured" ? featuredCents : 0;
+  const ready = !!o && !(method === "free" && (freeNoSalary || !freeAllowed));
 
   const livePaid = method === "standard" || method === "featured";
   const [paying, setPaying] = useState(false);
@@ -59,6 +108,16 @@ export function PostingCheckout({ hasSalary, freeBlocked, onSubmit, onDone, onBa
     try {
       const r = await onSubmit({ postType: postTypeFor(method), hideSalary: canHideSalary(tier) && hideSalary });
       if (!r) { setPaying(false); return; }
+      if (r.jobId && (method === "plan" || method === "credit")) {
+        if (method === "plan") await submitWithPlan(r.jobId); else await submitWithPack(r.jobId);
+        onSubmitted?.(r.jobId);
+        void qc.invalidateQueries({ queryKey: ["employer", "posting-options", userId] });
+        void qc.invalidateQueries({ queryKey: ["employer", "plan", userId] });
+        toast.success("Submitted – waiting for approval");
+        setDone({ title: "Submitted – waiting for approval", text: "We'll check your post and put it live soon. It stays up for 30 days once approved.", jobId: r.jobId });
+        setPaying(false);
+        return;
+      }
       if (r.jobId) {
         // Paid post saved as draft → open Stripe checkout.
         const url = await startCheckout(r.jobId, method as PaidProduct, window.location.origin, undefined, setRedirectAmount);
@@ -73,6 +132,13 @@ export function PostingCheckout({ hasSalary, freeBlocked, onSubmit, onDone, onBa
       setPaying(false);
     }
   };
+  const buyPack = async () => {
+    setBuyingPack(true);
+    try {
+      onBeforeRedirect?.();
+      window.location.assign(await startPackCheckout("/employer/jobs/new?step=payment"));
+    } catch (e) { toast.error(e instanceof Error ? e.message : "Payment couldn't be started. Please try again."); setBuyingPack(false); }
+  };
 
   if (done) {
     return (
@@ -85,13 +151,17 @@ export function PostingCheckout({ hasSalary, freeBlocked, onSubmit, onDone, onBa
     );
   }
 
-  const opts: { id: Method; icon: typeof Ticket; title: string; text: string }[] = [
-    { id: "free", icon: FileText, title: pr.posts.free.name, text: "Website only · Free" },
-    { id: "standard", icon: Ticket, title: pr.posts.standard.name, text: money(pr.posts.standard.price) },
-    { id: "featured", icon: Star, title: pr.posts.featured.name, text: money(pr.posts.featured.price) },
-    { id: "credit", icon: Package, title: "Use pack credit", text: `${pr.pack.name} ${money(pr.pack.price)}` },
-    { id: "plan", icon: Repeat, title: "Monthly plan", text: `From ${money(Math.min(...pr.monthly.map((m) => m.price)))}/mo` },
-  ];
+  type Opt = { id: Method; icon: typeof Ticket; title: string; text: string; sub?: string; disabled?: boolean; reason?: ReactNode };
+  const opts: Opt[] = [];
+  if (o?.plan) opts.push({ id: "plan", icon: Repeat, title: `Post with your ${o.plan.label} plan`, text: "Included", sub: postsLimit(o.plan.active_posts, o.plan.max_active_posts), disabled: !usablePlan,
+    reason: !usablePlan ? <>{o.plan.reason ?? "Your plan can't take another post right now."} <Link to="/employer/billing" hash="plans" className="font-medium text-primary underline">Go to Billing</Link></> : undefined });
+  if (packCredits > 0) opts.push({ id: "credit", icon: Package, title: "Use a pack post", text: `${packCredits} left`, sub: "Standard post" });
+  opts.push(
+    { id: "free", icon: FileText, title: pr.posts.free.name, text: "Website only · Free", disabled: !freeAllowed, ...(o && !freeAllowed && o.free.reason ? { reason: o.free.reason } : {}) },
+    { id: "standard", icon: Ticket, title: pr.posts.standard.name, text: dollars(standardCents) },
+    { id: "featured", icon: Star, title: pr.posts.featured.name, text: dollars(featuredCents) },
+  );
+  const offer = o?.pack.offer;
 
   return (
     <section className="space-y-6">
@@ -99,15 +169,30 @@ export function PostingCheckout({ hasSalary, freeBlocked, onSubmit, onDone, onBa
         <h2 className="text-xl font-bold text-ink">Choose how to post</h2>
         <p className="mt-1 text-sm text-muted-foreground">Every job post stays live for 30 days.</p>
       </div>
-      <div role="radiogroup" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-        {opts.filter(o => SHOW_UPCOMING || (o.id !== "credit" && o.id !== "plan")).map((o) => (
-          <Button variant="outline" key={o.id} type="button" role="radio" aria-checked={method === o.id} onClick={() => { setMethod(o.id); setAgree(false); if (o.id === "free") setHideSalary(false); }}
-            className={cn("h-auto items-start justify-start gap-3 whitespace-normal rounded-lg border bg-surface p-4 text-left", method === o.id ? "border-primary ring-2 ring-primary/30" : "border-border")}>
-            <o.icon className="mt-0.5 size-5 shrink-0 text-primary" />
-            <span><span className="block font-semibold text-ink">{o.title}</span><span className="nums block text-sm text-muted-foreground">{o.text}</span>{o.id === "credit" || o.id === "plan" ? <span className="mt-2 inline-block rounded bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">Coming soon</span> : null}</span>
+      {optsQ.isLoading ? <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{[0, 1, 2].map(i => <div key={i} className="h-20 animate-pulse rounded-lg bg-muted" />)}</div>
+      : optsQ.isError ? <div role="alert" className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">{optsQ.error instanceof Error ? optsQ.error.message : "Posting options couldn't be loaded."} <Button size="sm" variant="outline" className="ml-2" onClick={() => void optsQ.refetch()}>Try again</Button></div>
+      : (
+        <div role="radiogroup" aria-label="How to post" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {opts.map((x) => (
+            <div key={x.id} className="space-y-1">
+              <Button variant="outline" type="button" role="radio" aria-checked={method === x.id} disabled={x.disabled} onClick={() => { setPicked(true); setMethod(x.id); setAgree(false); if (x.id === "free") setHideSalary(false); }}
+                className={cn("h-auto w-full items-start justify-start gap-3 whitespace-normal rounded-lg border bg-surface p-4 text-left", method === x.id ? "border-primary ring-2 ring-primary/30" : "border-border")}>
+                <x.icon className="mt-0.5 size-5 shrink-0 text-primary" />
+                <span><span className="block font-semibold text-ink">{x.title}</span><span className="nums block text-sm text-muted-foreground">{x.text}{x.sub ? ` · ${x.sub}` : ""}</span></span>
+              </Button>
+              {x.reason ? <p className="px-1 text-xs text-muted-foreground">{x.reason}</p> : null}
+            </div>
+          ))}
+        </div>
+      )}
+      {offer ? (
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+          <Button variant="link" className="h-auto p-0" loading={buyingPack} loadingText="Opening secure checkout…" onClick={() => void buyPack()}>
+            Buy a {offer.label} – {dollars(offer.price_cents)} ({perPost(offer)} per post, posts never expire)
           </Button>
-        ))}
-      </div>
+          <Link to="/employer/billing" hash="plans" className="text-muted-foreground underline hover:text-ink">See monthly plans</Link>
+        </div>
+      ) : null}
 
       {method === "free" || method === "standard" || method === "featured" ? (
         <div className="rounded-xl border border-border bg-surface p-4 text-sm">
@@ -118,31 +203,17 @@ export function PostingCheckout({ hasSalary, freeBlocked, onSubmit, onDone, onBa
         </div>
       ) : null}
 
-      {method === "free" && freeBlocked ? (
-        <div role="alert" className="rounded-xl border border-featured bg-featured/10 p-4 text-sm text-ink">
-          You already have an open free post. Close it or choose Standard. If you continue, this job is saved as a draft.
-          <Button size="sm" className="mt-3 block" onClick={() => setMethod("standard")}>Post as Standard ({money(pr.posts.standard.price)})</Button>
-        </div>
-      ) : null}
-      {method === "free" && !freeBlocked && freeNoSalary ? (
+      {method === "free" && freeAllowed && freeNoSalary ? (
         <p role="alert" className="rounded-xl border border-destructive/40 bg-destructive/10 p-4 text-sm text-ink">Free posts need a salary range. Go back and add a minimum and maximum salary.</p>
-      ) : null}
-
-      {method === "credit" ? <div className="max-w-sm"><PackCard selected action={null} /></div> : null}
-      {method === "plan" ? (
-        <MonthlyCards selected={plan} action={(id) => <Button variant={plan === id ? "default" : "outline"} className="w-full" onClick={() => setPlan(id)}>{plan === id ? "Selected" : "Choose"}</Button>} />
       ) : null}
 
       {ready ? (
         <div className="mx-auto max-w-md rounded-xl border border-border bg-surface p-5">
           <h3 className="font-semibold text-ink">Order summary</h3>
           <dl className="nums mt-4 space-y-2 text-sm">
-            <Row k="You get" v={
-              method === "credit" ? `${pr.pack.name} · ${pr.pack.posts} Standard posts`
-              : method === "plan" && mp ? mp.name
-              : `${pr.posts[tier].name} · 30 days`} />
-            <Row k="Price" v={method === "plan" && mp ? `${money(price ?? 0)} / month` : price ? money(price) : "Included"} />
-            <div className="border-t border-border pt-2"><Row k="Total today" v={livePaid ? money(price ?? 0) : money(0)} bold /></div>
+            <Row k="You get" v={method === "plan" && o?.plan ? `${o.plan.label} plan post · 30 days` : method === "credit" ? `${pr.posts.standard.name} from your pack · 30 days` : `${pr.posts[tier].name} · 30 days`} />
+            <Row k="Price" v={method === "plan" || method === "credit" ? "Included" : priceCents ? dollars(priceCents) : dollars(0)} />
+            <div className="border-t border-border pt-2"><Row k="Total today" v={dollars(livePaid ? priceCents : 0)} bold /></div>
           </dl>
           <label htmlFor="hide-salary" className={cn("mt-3 flex items-start gap-2 text-sm", canHideSalary(tier) ? "text-ink" : "text-muted-foreground")}>
             <Checkbox id="hide-salary" checked={hideSalary} disabled={!canHideSalary(tier)} onCheckedChange={(v) => setHideSalary(v === true)} className="mt-0.5" />
@@ -153,11 +224,10 @@ export function PostingCheckout({ hasSalary, freeBlocked, onSubmit, onDone, onBa
             <Checkbox id="agree" checked={agree} onCheckedChange={(v) => setAgree(v === true)} className="mt-0.5" />
             I agree to the terms
           </label>
-          <Button size="lg" className="mt-4 w-full" disabled={!agree} loading={paying} loadingText={redirectAmount !== null ? `Redirecting to payment · ${formatCents(redirectAmount)}` : livePaid ? "Opening secure checkout…" : "Saving…"} onClick={() => void pay()}>
-            {method === "free" && !freeBlocked ? "Submit for review" : livePaid ? <><CreditCard className="size-4" />Continue to secure payment</> : <><CreditCard className="size-4" />Save as draft</>}
+          <Button size="lg" className="mt-4 w-full" disabled={!agree} loading={paying} loadingText={redirectAmount !== null ? `Redirecting to payment · ${formatCents(redirectAmount)}` : livePaid ? "Opening secure checkout…" : "Submitting…"} onClick={() => void pay()}>
+            {livePaid ? <><CreditCard className="size-4" />Continue to secure payment</> : "Submit for review"}
           </Button>
           {livePaid && PAYMENTS_TEST_MODE ? <p className="mt-2 rounded-lg bg-muted px-3 py-2 text-center text-xs text-muted-foreground">{TEST_MODE_NOTICE}</p> : null}
-          {method === "credit" || method === "plan" ? <p className="mt-2 text-center text-xs text-muted-foreground">{PAID_DRAFT}. No card is charged.</p> : null}
         </div>
       ) : null}
       <Button variant="ghost" onClick={onBack}>Back to preview</Button>

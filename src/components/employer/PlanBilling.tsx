@@ -1,0 +1,246 @@
+import { useEffect, useRef, useState } from "react";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { AlertTriangle, Check, Package, Repeat } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { TableSkeleton } from "@/components/motion/Skeletons";
+import { confirmPayment, PAYMENTS_TEST_MODE, TEST_MODE_NOTICE } from "@/lib/payments";
+import {
+  cancelPlan, dollars, employerPlanQuery, openBillingPortal, packHistoryText, planProblem, planStatusLabel, resumePlan, shortDate, signed,
+  startPackCheckout, startPlanCheckout, syncPlan, type CurrentPlan, type EmployerPlan, type PlanOffer,
+} from "@/lib/plans";
+import { cn } from "@/lib/utils";
+
+export type BillingReturn = { plan?: string; pack?: string; portal?: string; session_id?: string };
+const errText = (e: unknown) => e instanceof Error ? e.message : "Something went wrong. Please try again.";
+
+/** Handles Stripe returns (plan/pack/portal) and the background plan sync. */
+export function useBillingReturn(userId: string, search: BillingReturn) {
+  const qc = useQueryClient();
+  const navigate = useNavigate();
+  const handled = useRef(false);
+  const refetch = () => {
+    void qc.invalidateQueries({ queryKey: ["employer", "plan", userId] });
+    void qc.invalidateQueries({ queryKey: ["employer", "billing", userId] });
+    void qc.invalidateQueries({ queryKey: ["employer", "posting-options", userId] });
+  };
+  useEffect(() => {
+    if (handled.current) return;
+    const kind = search.plan ? "plan" : search.pack ? "pack" : search.portal ? "portal" : null;
+    if (!kind) return;
+    handled.current = true;
+    const clean = () => void navigate({ to: "/employer/billing", search: {}, hash: "plans", replace: true });
+    const value = search.plan ?? search.pack ?? search.portal;
+    if (kind === "portal") { void syncPlan().catch(() => {}).finally(() => { refetch(); clean(); }); return; }
+    if (value === "canceled") { toast.info("Checkout canceled – nothing was charged"); clean(); return; }
+    if (value === "success" && search.session_id) {
+      confirmPayment(search.session_id, { maxAttempts: 10 })
+        .then(async (r) => {
+          const receipt = (r as { receipt?: { label?: string; quantity?: number } } | null)?.receipt;
+          if (kind === "plan") {
+            const fresh = await qc.fetchQuery(employerPlanQuery(userId)).catch(() => null);
+            toast.success(`Your ${fresh?.plan?.label ?? receipt?.label ?? "monthly"} plan is active`);
+          } else toast.success(`${receipt?.quantity ?? 3} posts added`);
+        })
+        .catch((e) => toast.error(errText(e)))
+        .finally(() => { refetch(); clean(); });
+    } else clean();
+  }, [search.plan, search.pack, search.portal, search.session_id]);
+}
+
+export function PlanProblemBanner({ userId }: { userId: string }) {
+  const q = useQuery(employerPlanQuery(userId));
+  const [busy, setBusy] = useState(false);
+  if (!q.data?.plan || !planProblem(q.data.plan.status)) return null;
+  return (
+    <div role="alert" className="flex flex-col gap-3 rounded-xl border border-destructive/40 bg-destructive/10 p-4 text-sm text-ink sm:flex-row sm:items-center sm:justify-between">
+      <p className="flex gap-2"><AlertTriangle className="mt-0.5 size-4 shrink-0 text-destructive" aria-hidden />Your last plan payment didn't go through. Update your card to keep posting with your plan.</p>
+      <Button size="sm" loading={busy} loadingText="Opening…" onClick={async () => { setBusy(true); try { window.location.assign(await openBillingPortal()); } catch (e) { toast.error(errText(e)); setBusy(false); } }}>Update card</Button>
+    </div>
+  );
+}
+
+export function PlanSection({ userId }: { userId: string }) {
+  const q = useQuery(employerPlanQuery(userId));
+  const synced = useRef(false);
+  const qc = useQueryClient();
+  useEffect(() => {
+    if (synced.current || !q.data?.plan) return;
+    synced.current = true;
+    void syncPlan().then(() => qc.invalidateQueries({ queryKey: ["employer", "plan", userId] })).catch(() => {});
+  }, [q.data?.plan, qc, userId]);
+  return (
+    <section id="plans" className="scroll-mt-24 space-y-3">
+      <h2 className="text-lg font-semibold text-ink">Plan</h2>
+      {q.isLoading ? <TableSkeleton rows={2} /> : q.isError || !q.data ? (
+        <div role="alert" className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">{errText(q.error)} <Button size="sm" variant="outline" className="ml-2" onClick={() => void q.refetch()}>Try again</Button></div>
+      ) : q.data.plan ? <ActivePlan plan={q.data.plan} userId={userId} /> : <PlanOffers data={q.data} />}
+    </section>
+  );
+}
+
+function Bar({ label, used, max }: { label: string; used: number; max: number | null }) {
+  const pct = max ? Math.min(100, Math.round((used / max) * 100)) : 0;
+  return (
+    <div>
+      <div className="flex justify-between gap-2 text-sm"><span className="text-ink">{label}</span><span className="nums text-muted-foreground">{max == null ? "Unlimited" : `${used} of ${max}`}</span></div>
+      {max != null ? <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-muted" role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={max} aria-valuenow={used}><div className="h-full rounded-full bg-primary" style={{ width: `${pct}%` }} /></div> : null}
+    </div>
+  );
+}
+
+function ActivePlan({ plan, userId }: { plan: CurrentPlan; userId: string }) {
+  const qc = useQueryClient();
+  const [busy, setBusy] = useState<string | null>(null);
+  const [confirmCancel, setConfirmCancel] = useState(false);
+  const problem = planProblem(plan.status);
+  const run = async (key: string, fn: () => Promise<unknown>, ok: string) => {
+    setBusy(key);
+    try { await fn(); toast.success(ok); await qc.invalidateQueries({ queryKey: ["employer", "plan", userId] }); }
+    catch (e) { toast.error(errText(e)); }
+    finally { setBusy(null); setConfirmCancel(false); }
+  };
+  return (
+    <div className="rounded-xl border border-border bg-surface p-5">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <p className="flex flex-wrap items-center gap-2 text-lg font-semibold text-ink">
+            <Repeat className="size-5 text-primary" aria-hidden />{plan.label}
+            <span className={cn("rounded-full px-2.5 py-0.5 text-xs font-semibold", problem ? "bg-destructive/10 text-destructive" : plan.cancel_at_period_end ? "bg-featured/15 text-ink" : "bg-match-strong text-match-strong-foreground")}>{planStatusLabel(plan)}</span>
+            {plan.test_mode ? <span className="rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">Test</span> : null}
+          </p>
+          <p className="nums mt-1 text-sm text-ink">{dollars(plan.price_cents)} per month</p>
+          <p className="mt-0.5 text-sm text-muted-foreground">{plan.cancel_at_period_end ? `Ends on ${shortDate(plan.current_period_end)}` : `Renews on ${shortDate(plan.current_period_end)}`}</p>
+        </div>
+      </div>
+      <div className="mt-5 space-y-4">
+        <Bar label="Active posts" used={plan.active_posts} max={plan.max_active_posts} />
+        <div>
+          <Bar label="Interviews this month" used={plan.interviews_used} max={plan.interviews_included} />
+          {plan.voice_free ? <p className="mt-1 text-xs text-muted-foreground">Voice interviews are free on your plan</p> : null}
+        </div>
+        {plan.whatsapp_jobs_per_day ? <p className="text-sm text-ink">WhatsApp: {plan.whatsapp_jobs_per_day} {plan.whatsapp_jobs_per_day === 1 ? "job" : "jobs"} a day</p> : null}
+      </div>
+      <div className="mt-5 flex flex-wrap gap-2">
+        <Button variant="outline" loading={busy === "portal"} loadingText="Opening…" onClick={async () => { setBusy("portal"); try { window.location.assign(await openBillingPortal()); } catch (e) { toast.error(errText(e)); setBusy(null); } }}>Update card and invoices</Button>
+        {plan.cancel_at_period_end
+          ? <Button loading={busy === "resume"} loadingText="Saving…" onClick={() => void run("resume", resumePlan, "Your plan will keep renewing")}>Keep my plan</Button>
+          : <Button variant="outline" onClick={() => setConfirmCancel(true)}>Cancel plan</Button>}
+      </div>
+      <p className="mt-3 text-xs text-muted-foreground">To change plans, contact support.</p>
+      <Dialog open={confirmCancel} onOpenChange={setConfirmCancel}>
+        <DialogContent className="max-w-[calc(100vw-2rem)] sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Cancel your plan?</DialogTitle>
+            <DialogDescription>Your plan stays active until {shortDate(plan.current_period_end)}. Posts already live stay up until they end.</DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="gap-2">
+            <Button variant="outline" onClick={() => setConfirmCancel(false)}>Keep my plan</Button>
+            <Button variant="destructive" loading={busy === "cancel"} loadingText="Canceling…" onClick={() => void run("cancel", cancelPlan, "Your plan will end at the end of this period")}>Cancel plan</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
+
+export function planOfferLines(p: PlanOffer): string[] {
+  const lines = [p.max_active_posts == null ? "Unlimited posts" : `Up to ${p.max_active_posts} active posts`, `${p.interviews_included} interviews per month`];
+  if (p.voice_free) lines.push("Voice interviews free");
+  if (p.candidate_search) lines.push("Candidate search");
+  return [...lines, ...p.features];
+}
+
+function PlanOffers({ data }: { data: EmployerPlan }) {
+  const [chosen, setChosen] = useState<PlanOffer | null>(null);
+  const [agree, setAgree] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const go = async () => {
+    if (!chosen) return;
+    setBusy(true);
+    try { window.location.assign(await startPlanCheckout(chosen.key, "/employer/billing")); }
+    catch (e) { toast.error(errText(e)); setBusy(false); }
+  };
+  return (
+    <div className="space-y-3">
+      {data.last_plan ? <p className="text-sm text-muted-foreground">Your {data.last_plan.label} plan ended on {shortDate(data.last_plan.ended_at)}.</p> : null}
+      {!data.offers.plans.length ? <p className="rounded-xl border border-dashed border-border bg-surface p-6 text-center text-sm text-muted-foreground">No monthly plans are available right now.</p> : (
+        <div className="grid gap-4 md:grid-cols-3">
+          {data.offers.plans.map((p) => (
+            <div key={p.key} className="flex flex-col rounded-xl border border-border bg-surface p-5">
+              <h3 className="text-lg font-semibold text-ink">{p.label}</h3>
+              <p className="nums mt-2 text-3xl font-bold text-ink">{dollars(p.price_cents)}<span className="text-sm font-normal text-muted-foreground"> / month</span></p>
+              <ul className="mt-4 flex-1 space-y-2 text-sm text-foreground">
+                {planOfferLines(p).map((f) => <li key={f} className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />{f}</li>)}
+              </ul>
+              <Button className="mt-4 w-full" disabled={!data.can_buy_plan} onClick={() => { setAgree(false); setChosen(p); }}>Choose plan</Button>
+            </div>
+          ))}
+        </div>
+      )}
+      <Dialog open={!!chosen} onOpenChange={(o) => { if (!o && !busy) setChosen(null); }}>
+        <DialogContent className="max-w-[calc(100vw-2rem)] sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>{chosen?.label}</DialogTitle>
+            <DialogDescription className="nums text-base font-semibold text-ink">{chosen ? `${dollars(chosen.price_cents)} per month` : ""}</DialogDescription>
+          </DialogHeader>
+          <ul className="space-y-1.5 text-sm text-foreground">
+            <li>Renews every month on the same date until you cancel</li>
+            <li>Cancel any time – the plan stays active until the end of the month you paid for</li>
+          </ul>
+          <label htmlFor="plan-agree" className="flex items-start gap-2 text-sm text-ink">
+            <Checkbox id="plan-agree" checked={agree} onCheckedChange={(v) => setAgree(v === true)} className="mt-0.5" />
+            I agree to the billing terms
+          </label>
+          {PAYMENTS_TEST_MODE ? <p className="rounded-lg bg-muted px-3 py-2 text-center text-xs text-muted-foreground">{TEST_MODE_NOTICE}</p> : null}
+          <DialogFooter className="gap-2">
+            <Button variant="outline" disabled={busy} onClick={() => setChosen(null)}>Cancel</Button>
+            <Button disabled={!agree} loading={busy} loadingText="Opening secure checkout…" onClick={() => void go()}>Continue to secure payment</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
+
+export function PackSection({ userId }: { userId: string }) {
+  const q = useQuery(employerPlanQuery(userId));
+  const [busy, setBusy] = useState(false);
+  const d = q.data;
+  const offer = d?.offers.pack ?? null;
+  return (
+    <section className="space-y-3">
+      <h2 className="text-lg font-semibold text-ink">Pack posts</h2>
+      {q.isLoading ? <TableSkeleton rows={2} /> : !d ? null : (
+        <div className="rounded-xl border border-border bg-surface p-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="flex items-center gap-2 font-semibold text-ink"><Package className="size-5 text-primary" aria-hidden /><span className="nums">{d.pack_credits}</span> pack {d.pack_credits === 1 ? "post" : "posts"} left</p>
+            {offer ? <Button loading={busy} loadingText="Opening secure checkout…" onClick={async () => { setBusy(true); try { window.location.assign(await startPackCheckout("/employer/billing")); } catch (e) { toast.error(errText(e)); setBusy(false); } }}>Buy {offer.label}</Button> : null}
+          </div>
+          {d.pack_history.length ? (
+            <div className="mt-4 overflow-x-auto">
+              <table className="w-full min-w-[480px] text-left text-sm">
+                <thead className="border-b border-border text-xs uppercase tracking-wide text-muted-foreground">
+                  <tr><th className="py-2 pr-3 font-semibold">Date</th><th className="py-2 pr-3 font-semibold">What</th><th className="nums py-2 pr-3 text-right font-semibold">Change</th><th className="nums py-2 text-right font-semibold">Balance after</th></tr>
+                </thead>
+                <tbody className="divide-y divide-border">
+                  {d.pack_history.map((r) => (
+                    <tr key={r.id}>
+                      <td className="nums py-2.5 pr-3 text-muted-foreground">{shortDate(r.created_at)}</td>
+                      <td className="py-2.5 pr-3 text-ink">{r.kind === "used" && r.job_id ? <>Used on <Link to="/employer/jobs" search={{ highlight: r.job_id }} className="text-primary underline">{r.job_title ?? "a job"}</Link></> : packHistoryText(r, offer?.label)}</td>
+                      <td className={cn("nums py-2.5 pr-3 text-right font-semibold", r.delta > 0 ? "text-match-strong-foreground" : "text-ink")}>{signed(r.delta)}</td>
+                      <td className="nums py-2.5 text-right text-ink">{r.balance_after ?? "—"}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : <p className="mt-3 text-sm text-muted-foreground">Pack posts never expire. Use one when you post a job.</p>}
+        </div>
+      )}
+    </section>
+  );
+}

@@ -1,3 +1,9 @@
+## 2026-11-14 — UX-20 Real plans, packs and monthly billing
+- Post a job shows plan, pack, Free, Standard and Featured from server posting options; plan/pack submit skips Stripe; buy a pack mid-posting.
+- Billing adds Plan (offers, order dialog, active plan, cancel/keep, card portal, payment-problem banner) and Pack posts with history.
+- Dashboard plan/pack line, pooled interview wording, pack/plan receipts and history labels.
+- Admin Subscriptions is live; Pricing gains plan limits and search access; employer detail can adjust pack posts.
+
 ## 2026-11-14
 - Resume links now expire after 30 seconds.
 

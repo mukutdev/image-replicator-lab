@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { canHideSalary, findPlan, PRICING, unlocksCandidateSearch } from "./plans";
+import { applyPlans, canHideSalary, findPlan, PRICING } from "./plans";
 import { buyPack, canUseFree, getAccount, resetAccount, startPlan, takeFreePost, takePost } from "@/lib/employer-account";
 
 describe("JobsAnytime pricing (Oct 24 ladder)", () => {
@@ -18,11 +18,11 @@ describe("JobsAnytime pricing (Oct 24 ladder)", () => {
   it("add-ons: featured upgrade $60, extra WhatsApp round $35", () => {
     expect([PRICING.addOns.featuredUpgrade, PRICING.addOns.extraWhatsAppRound]).toEqual([60, 35]);
   });
-  it("only Recruiter Agency unlocks candidate search", () => {
-    expect(unlocksCandidateSearch("none")).toBe(false);
-    expect(unlocksCandidateSearch("employer_monthly")).toBe(false);
-    expect(unlocksCandidateSearch("recruiter_pro")).toBe(false);
-    expect(unlocksCandidateSearch("recruiter_agency")).toBe(true);
+  it("server plan limits and features replace the fallback values", () => {
+    const before = structuredClone(findPlan("recruiter_pro"));
+    applyPlans([{ key: "recruiter_pro", label: "Recruiter Pro", max_active_posts: 12, interviews_included: 75, whatsapp_jobs_per_day: null, features: ["Server feature"] }]);
+    expect(findPlan("recruiter_pro")).toMatchObject({ maxActivePosts: 12, interviews: 75, whatsappJobsPerDay: null, includes: ["Server feature"] });
+    Object.assign(findPlan("recruiter_pro"), before);
   });
   it("free posts can't hide salary; paid posts can", () => {
     expect(canHideSalary("free")).toBe(false);
