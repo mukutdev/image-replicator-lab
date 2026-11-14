@@ -332,6 +332,78 @@ export type Database = {
           },
         ]
       }
+      company_subscriptions: {
+        Row: {
+          cancel_at_period_end: boolean
+          canceled_at: string | null
+          company_id: string
+          created_at: string
+          created_by: string | null
+          current_period_end: string | null
+          current_period_start: string | null
+          ended_at: string | null
+          id: string
+          livemode: boolean
+          plan_key: string
+          price_cents: number | null
+          status: string
+          stripe_customer_id: string | null
+          stripe_subscription_id: string
+          updated_at: string
+        }
+        Insert: {
+          cancel_at_period_end?: boolean
+          canceled_at?: string | null
+          company_id: string
+          created_at?: string
+          created_by?: string | null
+          current_period_end?: string | null
+          current_period_start?: string | null
+          ended_at?: string | null
+          id?: string
+          livemode?: boolean
+          plan_key: string
+          price_cents?: number | null
+          status: string
+          stripe_customer_id?: string | null
+          stripe_subscription_id: string
+          updated_at?: string
+        }
+        Update: {
+          cancel_at_period_end?: boolean
+          canceled_at?: string | null
+          company_id?: string
+          created_at?: string
+          created_by?: string | null
+          current_period_end?: string | null
+          current_period_start?: string | null
+          ended_at?: string | null
+          id?: string
+          livemode?: boolean
+          plan_key?: string
+          price_cents?: number | null
+          status?: string
+          stripe_customer_id?: string | null
+          stripe_subscription_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "company_subscriptions_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "company_subscriptions_plan_key_fkey"
+            columns: ["plan_key"]
+            isOneToOne: false
+            referencedRelation: "plans"
+            referencedColumns: ["key"]
+          },
+        ]
+      }
       conversations: {
         Row: {
           blocked_by_candidate: boolean
@@ -954,8 +1026,10 @@ export type Database = {
           paid_at: string | null
           product: string
           status: string
+          stripe_invoice_id: string | null
           stripe_payment_intent: string | null
           stripe_session_id: string | null
+          subscription_id: string | null
           user_id: string | null
         }
         Insert: {
@@ -969,8 +1043,10 @@ export type Database = {
           paid_at?: string | null
           product: string
           status?: string
+          stripe_invoice_id?: string | null
           stripe_payment_intent?: string | null
           stripe_session_id?: string | null
+          subscription_id?: string | null
           user_id?: string | null
         }
         Update: {
@@ -984,8 +1060,10 @@ export type Database = {
           paid_at?: string | null
           product?: string
           status?: string
+          stripe_invoice_id?: string | null
           stripe_payment_intent?: string | null
           stripe_session_id?: string | null
+          subscription_id?: string | null
           user_id?: string | null
         }
         Relationships: [
@@ -1001,6 +1079,121 @@ export type Database = {
             columns: ["job_id"]
             isOneToOne: false
             referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payments_subscription_id_fkey"
+            columns: ["subscription_id"]
+            isOneToOne: false
+            referencedRelation: "company_subscriptions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      plans: {
+        Row: {
+          candidate_search: boolean
+          features: string[]
+          interviews_included: number
+          key: string
+          label: string
+          max_active_posts: number | null
+          sort_order: number
+          updated_at: string
+          updated_by: string | null
+          voice_free: boolean
+          whatsapp_jobs_per_day: number | null
+        }
+        Insert: {
+          candidate_search?: boolean
+          features?: string[]
+          interviews_included?: number
+          key: string
+          label: string
+          max_active_posts?: number | null
+          sort_order?: number
+          updated_at?: string
+          updated_by?: string | null
+          voice_free?: boolean
+          whatsapp_jobs_per_day?: number | null
+        }
+        Update: {
+          candidate_search?: boolean
+          features?: string[]
+          interviews_included?: number
+          key?: string
+          label?: string
+          max_active_posts?: number | null
+          sort_order?: number
+          updated_at?: string
+          updated_by?: string | null
+          voice_free?: boolean
+          whatsapp_jobs_per_day?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "plans_key_fkey"
+            columns: ["key"]
+            isOneToOne: true
+            referencedRelation: "price_settings"
+            referencedColumns: ["key"]
+          },
+        ]
+      }
+      post_credit_ledger: {
+        Row: {
+          company_id: string
+          created_at: string
+          created_by: string | null
+          delta: number
+          id: string
+          job_id: string | null
+          kind: string
+          note: string | null
+          payment_id: string | null
+        }
+        Insert: {
+          company_id: string
+          created_at?: string
+          created_by?: string | null
+          delta: number
+          id?: string
+          job_id?: string | null
+          kind: string
+          note?: string | null
+          payment_id?: string | null
+        }
+        Update: {
+          company_id?: string
+          created_at?: string
+          created_by?: string | null
+          delta?: number
+          id?: string
+          job_id?: string | null
+          kind?: string
+          note?: string | null
+          payment_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "post_credit_ledger_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "post_credit_ledger_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "post_credit_ledger_payment_id_fkey"
+            columns: ["payment_id"]
+            isOneToOne: false
+            referencedRelation: "payments"
             referencedColumns: ["id"]
           },
         ]
@@ -1193,6 +1386,7 @@ export type Database = {
           kind: string
           label: string
           note: string | null
+          quantity: number | null
           sort_order: number
           updated_at: string
           updated_by: string | null
@@ -1204,6 +1398,7 @@ export type Database = {
           kind: string
           label: string
           note?: string | null
+          quantity?: number | null
           sort_order?: number
           updated_at?: string
           updated_by?: string | null
@@ -1215,6 +1410,7 @@ export type Database = {
           kind?: string
           label?: string
           note?: string | null
+          quantity?: number | null
           sort_order?: number
           updated_at?: string
           updated_by?: string | null
@@ -1307,6 +1503,10 @@ export type Database = {
         Args: { _cents: number; _company_id: string; _note: string }
         Returns: Json
       }
+      admin_adjust_post_credits: {
+        Args: { _company_id: string; _delta: number; _note: string }
+        Returns: Json
+      }
       admin_alerts_overview: { Args: { _limit?: number }; Returns: Json }
       admin_approve_job: { Args: { _job_id: string }; Returns: undefined }
       admin_attention: { Args: never; Returns: Json }
@@ -1382,6 +1582,7 @@ export type Database = {
           sender_side: string
         }[]
       }
+      admin_plans: { Args: never; Returns: Json }
       admin_prescreen_overview: { Args: { _limit?: number }; Returns: Json }
       admin_price_history: {
         Args: { _limit?: number }
@@ -1403,6 +1604,7 @@ export type Database = {
           kind: string
           label: string
           note: string
+          quantity: number
           sort_order: number
           updated_at: string
           updated_by_name: string
@@ -1443,7 +1645,20 @@ export type Database = {
         }
         Returns: Json
       }
+      admin_set_plan: {
+        Args: {
+          _candidate_search: boolean
+          _features?: string[]
+          _interviews_included: number
+          _key: string
+          _max_active_posts: number
+          _voice_free: boolean
+          _whatsapp_jobs_per_day: number
+        }
+        Returns: Json
+      }
       admin_set_price: { Args: { _cents: number; _key: string }; Returns: Json }
+      admin_set_search_access: { Args: { _paid_posts: boolean }; Returns: Json }
       admin_set_suspended: {
         Args: { _suspended: boolean; _user_id: string }
         Returns: undefined
@@ -1461,6 +1676,7 @@ export type Database = {
           reference: string
         }[]
       }
+      admin_subscriptions: { Args: { _status?: string }; Returns: Json }
       can_search_candidates: { Args: never; Returns: boolean }
       candidate_card_extras: {
         Args: { _ids: string[] }
@@ -1574,6 +1790,8 @@ export type Database = {
         }
         Returns: undefined
       }
+      employer_plan: { Args: { _company_id?: string }; Returns: Json }
+      employer_posting_options: { Args: { _job_id?: string }; Returns: Json }
       employer_prescreen_results: {
         Args: { _job_id: string }
         Returns: {
@@ -1658,6 +1876,8 @@ export type Database = {
         Args: { _job_id: string; _limit_cents: number }
         Returns: Json
       }
+      employer_submit_with_pack: { Args: { _job_id: string }; Returns: Json }
+      employer_submit_with_plan: { Args: { _job_id: string }; Returns: Json }
       expire_jobs: { Args: never; Returns: number }
       fulfill_job_payment: {
         Args: {
@@ -1761,6 +1981,17 @@ export type Database = {
       prescreen_finalized: { Args: { _session_id: string }; Returns: undefined }
       public_job_counts: { Args: never; Returns: Json }
       public_job_prescreen: { Args: { _job_id: string }; Returns: Json }
+      record_plan_invoice: {
+        Args: {
+          _amount_cents: number
+          _billing_reason: string
+          _invoice_id: string
+          _livemode: boolean
+          _paid_at: number
+          _stripe_subscription_id: string
+        }
+        Returns: Json
+      }
       resume_ai_cache_get: {
         Args: { _key: string; _user_id: string }
         Returns: Json
@@ -1867,6 +2098,7 @@ export type Database = {
         Returns: Json
       }
       submit_prescreen: { Args: { _session_id: string }; Returns: Json }
+      sync_company_subscription: { Args: { _s: Json }; Returns: Json }
       unread_notification_count: { Args: never; Returns: number }
       unsubscribe_job_alert: { Args: { _token: string }; Returns: Json }
       update_my_job_alert: {
