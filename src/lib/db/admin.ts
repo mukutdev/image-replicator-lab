@@ -79,7 +79,7 @@ export async function searchJobsForAdmin(f: AdminJobFilters = {}) {
   const { from, to } = pageRange(f.page ?? 1);
   let q = supabase
     .from("jobs")
-    .select("id, slug, title, status, post_type, paid_at, city, state, created_at, expires_at, is_demo, rejection_reason, company:companies(name, slug), applications(count)", { count: "exact" })
+    .select("id, slug, title, status, post_type, paid_at, city, state, created_at, expires_at, is_demo, ai_written, rejection_reason, company:companies(name, slug), applications(count)", { count: "exact" })
     .order("created_at", { ascending: false })
     .range(from, to);
   if (f.status) q = q.eq("status", f.status);

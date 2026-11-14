@@ -4,7 +4,7 @@ import type { Database } from "@/integrations/supabase/types";
 import { queryOptions } from "@tanstack/react-query";
 
 type Functions = Database["public"]["Functions"];
-type RpcArgs<N extends keyof Functions> = N extends "admin_save_category" | "admin_save_subcategory" ? Omit<Functions[N]["Args"], "_slug"> & { _slug: string | null } : Functions[N]["Args"];
+type RpcArgs<N extends keyof Functions> = N extends "admin_ai_content" ? { _type: "job_post" | "outreach" | "interview_summary" | null; _limit: number } : N extends "admin_save_category" | "admin_save_subcategory" ? Omit<Functions[N]["Args"], "_slug"> & { _slug: string | null } : Functions[N]["Args"];
 /** Existing RPCs authorize through RLS; preserve their user-facing error text. */
 export async function adminRpc<N extends keyof Functions>(name: N, args?: RpcArgs<N>): Promise<Functions[N]["Returns"]> {
   // Generated PostgreSQL types omit nullable input arguments; pass the actual null through unchanged.

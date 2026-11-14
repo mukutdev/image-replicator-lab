@@ -1,3 +1,9 @@
+# UX-26 Admin AI content
+- [x] Track generated/rewritten descriptions through posting/editing and copied jobs; add admin-only AI-written chips.
+- [x] Live AI content feed and usage tabs using validated existing RPCs; links, retry, empty/error states.
+- [x] 39 targeted tests and isolated 375px/desktop feed, tabs, usage and expansion checks; tracking.
+- [ ] Real signed-in admin and employer readback: external unmanaged Supabase session unavailable.
+
 # UX-25 Home featured jobs
 - [x] Limit nationwide top-ups to Featured posts; preserve nearby order and empty state; guard saved-area storage.
 - [x] Update nearby/nationwide job-selection tests and tracking.

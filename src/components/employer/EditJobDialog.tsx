@@ -28,8 +28,9 @@ import { bonusError } from "@/lib/referral-storage";
 import { agencyClientsQuery } from "@/lib/agency-clients";
 import { ClientDialog } from "@/components/employer/ClientDialog";
 import { getMyCompany } from "@/lib/db/companies";
+import { jobAiOrigin } from "@/lib/job-ai-origin";
 
-type F = { title: string; description: string; location: string; employment: string; min: string; max: string; hide: boolean; experience: string; requireResume: boolean; appEmail: string; referralBonus: string; clientId: string };
+type F = { title: string; description: string; location: string; employment: string; min: string; max: string; hide: boolean; experience: string; requireResume: boolean; appEmail: string; referralBonus: string; clientId: string; aiWritten?: boolean };
 
 export function EditJobDialog({ job, onClose }: { job: { id: string; title: string } | null; onClose: () => void }) {
   return job ? <EditJobForm key={job.id} job={job} onClose={onClose} /> : null;
@@ -60,6 +61,7 @@ function EditJobForm({ job, onClose }: { job: { id: string; title: string }; onC
       if (cancelled) return;
       const loaded: F = {
         title: j.title, description: toEditorHtml(j.description),
+        aiWritten: j.ai_written,
         location: [j.address, j.city, `${j.state}${j.zip ? ` ${j.zip}` : ""}`].filter(Boolean).join(", "),
         employment: labelOf(EMPLOYMENT, j.employment_type),
         min: min != null ? String(min) : "", max: max != null ? String(max) : "",
@@ -90,6 +92,7 @@ function EditJobForm({ job, onClose }: { job: { id: string; title: string }; onC
       if (!employment) throw new Error("Choose an employment type.");
       const textChanged = v.title.trim() !== j.title || v.description !== toEditorHtml(j.description);
       const result = await updateJob(j.id, {
+        ai_written: v.aiWritten ?? j.ai_written,
         ...(textChanged ? { title: v.title, description: v.description } : {}),
         employment_type: employment,
         ...locationFields(v.location),
@@ -166,7 +169,7 @@ function EditJobForm({ job, onClose }: { job: { id: string; title: string }; onC
             ) : null}
             <div className="space-y-1.5"><Label htmlFor="ej-title">Job title</Label><BufferedInput id="ej-title" maxLength={120} value={f.title} onValueChange={set("title")} />{err("title")}</div>
             <div className="space-y-1.5"><Label htmlFor="ej-desc">Description</Label><RichTextEditor id="ej-desc" value={f.description} onChange={set("description")} invalid={!!errs.description}
-              onAiComplete={(html, previous) => { const next = { ...f, description: html }; setF(next); autosave.saveNow(next, previous); }}
+              onAiComplete={(html, previous) => { const next = { ...f, description: html, aiWritten: jobAiOrigin("rewrite") }; setF(next); autosave.saveNow(next, previous); }}
               hasRecoveredUndo={autosave.hasUndo} onRecoveredUndo={() => { const previous = autosave.undo(); if (previous !== undefined) { const next = { ...f, description: previous }; setF(next); autosave.saveNow(next); } return previous; }}
             />{err("description")}</div>
             <div className="space-y-1.5"><Label htmlFor="ej-loc">Location</Label><BufferedInput id="ej-loc" maxLength={120} placeholder="City, ST or street, City, ST ZIP" value={f.location} onValueChange={set("location")} />{err("location")}</div>

@@ -27,6 +27,7 @@ import { RichDescription } from "@/components/jobsanytime/RichDescription";
 import { htmlToText } from "@/lib/rich-text";
 import { createJob, getJobById, hasOpenFreePost, listCompanyJobTitles, setJobApplicationsEmail, updateJob } from "@/lib/db/jobs";
 import { canReusePostingDraft } from "@/lib/posting-draft";
+import { jobAiOrigin } from "@/lib/job-ai-origin";
 import { FAIR_HIRING_NOTE, findFairHiringIssues } from "@/lib/fair-hiring";
 import { EXPERIENCE, labelOf, type ExperienceLevel } from "@/lib/employer-jobs";
 import { DbFriendlyError, friendlyError } from "@/lib/db/errors";
@@ -57,9 +58,10 @@ interface Draft {
   job_type: string; work_mode: string; description: string;
   responsibilities: string; requirements: string; benefits: string;
   experience: string; requireResume: boolean; appEmail: string; referralBonus: string;
+  aiWritten?: boolean;
 }
 
-const emptyDraft: Draft = { title: "", category: "", location: "", min: "", max: "", job_type: "Full-time", work_mode: "On-site", description: "", responsibilities: "", requirements: "", benefits: "", experience: "Any level", requireResume: false, appEmail: "", referralBonus: "" };
+const emptyDraft: Draft = { title: "", category: "", location: "", min: "", max: "", job_type: "Full-time", work_mode: "On-site", description: "", responsibilities: "", requirements: "", benefits: "", experience: "Any level", requireResume: false, appEmail: "", referralBonus: "", aiWritten: jobAiOrigin("manual") };
 
 const steps = ["Describe", "Review details", "Preview", "Choose plan"];
 type SavedJobForm = { step: number; prompt: string; d: Draft; boost: boolean; cat?: CategoryValue | undefined; alts: CategoryValue[]; aiPick?: CategoryValue | undefined; otherDesc: string; rawTitle: string; period: SalaryPeriod; checkout: CheckoutDraft; notices?: string[]; separateLists?: boolean; manual?: boolean; clientId?: string | null };
@@ -148,7 +150,7 @@ function NewJob() {
     try {
       const j = await getJobById(id);
       if (!j) throw new Error();
-      const draft: Draft = { ...emptyDraft, title: `${j.title} (copy)`.slice(0, 120), description: j.description ?? "",
+      const draft: Draft = { ...emptyDraft, aiWritten: jobAiOrigin("copy", j.ai_written), title: `${j.title} (copy)`.slice(0, 120), description: j.description ?? "",
         location: [j.address, j.city, `${j.state}${j.zip ? ` ${j.zip}` : ""}`].filter(Boolean).join(", "),
         min: j.salary_min != null ? String(j.salary_min) : "", max: j.salary_max != null ? String(j.salary_max) : "",
         job_type: labelOf(EMPLOYMENT, j.employment_type), work_mode: labelOf(ARRANGEMENT, j.work_arrangement),
@@ -182,6 +184,7 @@ function NewJob() {
     if (!category || !employment) return null;
     const values = {
       company_id: company.id, title: d.title, description: composeDescription(d),
+      ai_written: d.aiWritten ?? false,
       category_slug: category.category, subcategory_slug: category.sub ?? null,
       employment_type: employment, work_arrangement: ARRANGEMENT[d.work_mode] ?? "on_site",
       ...locationFields(d.location),
@@ -261,7 +264,7 @@ function NewJob() {
       const res = await generateJobPost(prompt.trim());
       const f = toFormFields(res);
       setRawTitle("");
-      const generated = { ...emptyDraft, title: f.title, description: f.description, job_type: f.job_type, work_mode: f.work_mode, location: f.location, min: f.min, max: f.max, responsibilities: "", requirements: "", benefits: "" };
+      const generated = { ...emptyDraft, aiWritten: jobAiOrigin("generate"), title: f.title, description: f.description, job_type: f.job_type, work_mode: f.work_mode, location: f.location, min: f.min, max: f.max, responsibilities: "", requirements: "", benefits: "" };
       setD(generated);
       setNotices(f.notices); setSeparateLists(false);
       setPeriod(f.period);
@@ -429,7 +432,7 @@ function NewJob() {
             </Field>
           </div>
           <Field label="Description" className="sm:col-span-2"><RichTextEditor value={d.description} onChange={set("description")} invalid={!!errs.description}
-            onAiComplete={(html, previous) => { const next = { ...snapshot, d: { ...d, description: html } }; setD(next.d); autosave.saveNow(next, previous); }}
+            onAiComplete={(html, previous) => { const next = { ...snapshot, d: { ...d, description: html, aiWritten: jobAiOrigin("rewrite") } }; setD(next.d); autosave.saveNow(next, previous); }}
             hasRecoveredUndo={autosave.hasUndo} onRecoveredUndo={() => { const previous = autosave.undo(); if (previous !== undefined) { const next = { ...snapshot, d: { ...d, description: previous } }; setD(next.d); autosave.saveNow(next); } return previous; }}
           />{errs.description ? <Err>{errs.description}</Err> : null}</Field>
           <Button type="button" variant="link" className="h-auto justify-start px-0 text-sm" aria-expanded={separateLists} aria-controls="separate-job-lists" onClick={() => setSeparateLists((v) => !v)}>{separateLists ? "− Hide separate lists (optional)" : "+ Add separate lists (optional)"}</Button>

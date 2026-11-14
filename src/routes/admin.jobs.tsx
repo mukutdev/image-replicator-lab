@@ -30,6 +30,7 @@ function JobCell({ j }: { j: Job }) {
       <p className="font-medium text-ink">
         {j.status === "active" ? <Link to="/jobs/$slug" params={{ slug: j.slug }} className="hover:text-primary">{j.title}</Link> : j.title}
         <SampleTag isDemo={j.is_demo} className="ml-1.5 align-middle" />
+        {j.ai_written && <span className="ml-1.5 inline-block rounded-full border border-primary/30 bg-primary/10 px-2 py-0.5 align-middle text-xs font-medium text-primary">AI-written</span>}
       </p>
       <p className="text-xs text-muted-foreground">{j.company?.name ?? "—"} · {j.city}, {j.state}</p>
     </div>

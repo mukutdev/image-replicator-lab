@@ -31,12 +31,12 @@ P-029,Employer,Billing,/employer/billing,Functional,2026-11-02,User-scoped billi
 P-030,Admin,Overview,/admin,Implemented,2026-11-07,Real admin_attention card and badge; minute/focus refresh; real account actions unverified
 P-031,Admin,Candidates,/admin/candidates,Functional,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 P-032,Admin,Employers,/admin/employers,Functional,2026-11-02,Admin user keys include signed-in user and role; no cross-route placeholders
-P-033,Admin,Jobs,/admin/jobs,Implemented,2026-11-07,Status and specific-job URL filters; health Open job supports approval
+P-033,Admin,Jobs,/admin/jobs,Implemented,2026-11-14,AI-written chips; existing specific-job filter from AI content; signed-in readback unverified
 P-034,Admin,Applications,/admin/applications,Functional,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 P-035,Admin,Subscriptions,/admin/subscriptions,Not started,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 P-036,Admin,Featured jobs,/admin/featured,Implemented,2026-11-07,Featured jobs remaining-day count uses singular/plural
 P-037,Admin,Alerts & opt-ins,/admin/alerts,Implemented,2026-11-07,Real email alerts overview; totals category bars and searchable list
-P-038,Admin,AI content,/admin/ai-content,Not started,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
+P-038,Admin,AI content,/admin/ai-content,Implemented,2026-11-14,Live validated AI content and usage RPCs; tabs; excerpt expansion; job links; review retry; signed-in readback unverified
 P-039,Admin,Reports,/admin/reports,Not started,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 P-040,Admin,Messages moderation,/admin/messages,Implemented,2026-11-07,Sensitive number masking and row-only Show/Hide; simulated 375/1280px checks pass
 P-041,Admin,Sensitive information,/admin/sensitive,Not started,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
@@ -95,7 +95,7 @@ P-093,Employer,Prescreening setup + credits + review + compare,/employer/prescre
 P-094,Candidate,Step-by-step AI interview (voice/video),/candidate/interview/$sessionId,Implemented,2026-11-06,Polished preparation recorder review and success; fixture desktop/mobile checks; signed-in upload/submit unverified
 P-095,Admin,Prescreening settings + usage + interviews,/admin/prescreening,Implemented,2026-11-07,One mode label; Average review time in minutes/seconds or dash when empty
 P-096,Candidate,Shared alert preferences (categories + locations),/candidate/whatsapp + /candidate/alerts,Not started,2026-11-02,Removed
-P-097,Employer,Post a job: Free / Standard / Featured / pack credit / monthly plan,/employer/jobs/new,Functional,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
+P-097,Employer,Post a job: Free / Standard / Featured / pack credit / monthly plan,/employer/jobs/new,Implemented,2026-11-14,AI description origin sent on create and retry updates; manual and copied database origin preserved
 P-098,Shared components,"Testimonials (hidden, kept for later)",—,Not started,2026-11-02,Removed
 P-099,Shared components,Database data layer (profiles/companies/jobs/applications/admin/storage),src/lib/db,Not started,2026-10-30,"Code ready; no page uses it yet; resumes 5 MB, logos 2 MB"
 P-100,Shared components,Friendly database error messages,src/lib/db/errors.ts,Not started,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
@@ -112,7 +112,7 @@ P-110,Design system,Page transitions + sign-up step indicator,—,Functional,202
 P-111,Shared components,Success moments and sign-out toast,—,Functional,2026-10-30,Envelope icon; 600ms check; lands on home
 P-112,Shared components,Loading skeletons and toast style,—,Functional,2026-10-31,Route-shaped synchronous skeletons including initial private routes; responsive toasts retained
 P-113,Auth,Password rule on settings and reset,/candidate/settings + /employer/settings + /admin/settings + /reset-password,Implemented,2026-11-02,Optional password uses eight characters with letters and numbers; signup no password
-P-114,Employer,Edit job dialog,/employer/jobs,Implemented,2026-11-14,Referral bonus field and server minimum validation; existing draft preserved
+P-114,Employer,Edit job dialog,/employer/jobs,Implemented,2026-11-14,AI rewrite origin preserved in edit drafts and sent on update; employer flag hidden
 P-115,Public site,Category & location job pages on database,/jobs/category/$slug + /jobs/location/$slug,Functional,2026-10-30,Live jobs
 P-116,Candidate,Real one-tap Apply,/jobs/$slug,Functional,2026-10-31,Saved profile + resume; note autosaved per user/job and cleared after applying
 P-117,Admin,Jobs approval queue + all jobs on database,/admin/jobs,Functional,2026-10-30,Approve / Reject with reason / Close / Delete; search; status + sample filters
@@ -123,7 +123,7 @@ P-121,Admin,Sample data card + real Needs attention,/admin,Implemented,2026-11-0
 P-122,Shared components,Public pages request approved columns only,/jobs + /companies/$slug,Functional,2026-10-30,No owner_id / created_by / *
 P-123,Employer,60-second resume links,/employer/jobs,Functional,2026-11-02,Click-only fresh 60-second resume links; no pre-generated or cached URLs
 P-HOME-JOBS,Public site,Home featured jobs from database,/,Functional,2026-11-14,Nationwide notes only on far-away Featured jobs; no nearby or Featured jobs retains empty state
-P-AI-WRITER,Employer,AI job writer on Post a job,/employer/jobs/new,Functional,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
+P-AI-WRITER,Employer,AI job writer on Post a job,/employer/jobs/new,Implemented,2026-11-14,Successful generation and all description rewrites mark AI origin; autosaved; no employer-visible flag
 P-SALARY-FMT,Shared components,Salary format by period,/jobs,Functional,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 P-RICH-DESC,Employer,Rich text job description + AI rewrite pills,/employer/jobs/new,Functional,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 P-ADMIN-DASH,Admin,Admin dashboard home (real stats),/admin,Functional,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
@@ -207,7 +207,7 @@ P-203,Admin,System health,/admin/health,Implemented,2026-11-07,Two-line email er
 P-204,Shared components,Live categories and prices,Whole site,Verified public reads,2026-11-07,Allowed public columns and stable config exports; 375/768/1280px simulated admin flows; no schema changes
 P-205,Admin,Admin display and privacy polish,Admin pages,Implemented,2026-11-07,317 tests; 375/1280px simulated checks; real-account checks unavailable; no database changes
 P-206,Employer,Interview credit and 90-day recordings,/employer/billing,Implemented,2026-11-07,Custom amount, credit receipt, spending/history tabs, low-credit alert + banner; 329 tests; typecheck clean; signed-in checks unverified; no database changes
-P-207,Candidate,AI resume builder,/candidate/resume,Implemented,2026-11-08,"UX-19a presentation plus UX-19c sticky section shortcuts and compact keyboard bullets; isolated desktop/mobile checks; real-account checks unavailable"
+P-207,Candidate,AI resume builder,/candidate/resume,Implemented,2026-11-08,UX-19a presentation plus UX-19c sticky section shortcuts and compact keyboard bullets; isolated desktop/mobile checks; real-account checks unavailable
 P-208,Candidate,Stretched checkbox fix,/candidate/resume,Implemented,2026-11-07,Tap-target CSS excluded checkbox/radio roles; verified 16px checkbox and 44px buttons via browser check
 P-209,Job seeker,AI suggestions review (resume builder),/candidate/resume,Done,2026-11-07,UX-19b track-changes drawer; signed-in check pending
 P-210,Shared dashboards,Pinned sidebar,All dashboards,Verified in isolation,2026-11-08,Logo and menu remain at top after 1200px page scroll; viewport-height internal overflow; no backend changes

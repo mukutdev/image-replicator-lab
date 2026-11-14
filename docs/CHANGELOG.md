@@ -1,3 +1,8 @@
+## 2026-11-14 — UX-26 Admin AI content
+- Live admin AI feed and usage tabs with existing RPCs; job links and failed-review retry.
+- Track AI-generated/rewritten descriptions through posting and editing; preserve copied-job origin.
+- Admin Jobs displays AI-written chips; no database changes.
+
 ## 2026-11-14 — UX-25 Home featured jobs
 - Nationwide top-ups include Featured posts only; nearby job order and empty state remain unchanged.
 - Saved-area reads and writes tolerate blocked browser storage; no database changes.

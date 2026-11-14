@@ -143,6 +143,7 @@ const jobBase = z.object({
     require_resume: z.boolean().default(false),
     referral_bonus: z.number().nonnegative().nullable().optional(),
     client_id: z.string().uuid().nullable().optional(),
+    ai_written: z.boolean().optional(),
   });
 export const jobSchema = jobBase.refine((v) => v.salary_min == null || v.salary_max == null || v.salary_max >= v.salary_min, {
     message: "Maximum salary must be at least the minimum.",
@@ -156,7 +157,7 @@ export async function listCompanyJobTitles(companyId: string, limit = 50) {
 
 /** Full job (any status the caller may see) for editing. */
 export async function getJobById(id: string) {
-  return unwrap(await supabase.from("jobs").select(`${DETAIL_COLS}, client_id, rejection_reason, paid_at`).eq("id", id).maybeSingle());
+  return unwrap(await supabase.from("jobs").select(`${DETAIL_COLS}, client_id, ai_written, rejection_reason, paid_at`).eq("id", id).maybeSingle());
 }
 
 /** Dashboard counts, counted by the database (no row cap). */
