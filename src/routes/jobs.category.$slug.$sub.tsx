@@ -1,23 +1,33 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, notFound } from "@tanstack/react-router";
 import { CategoryJobs } from "@/components/jobsanytime";
-import { pageHead } from "@/lib/seo";
-import { categoryBySlug, subBySlug, useCategories } from "@/config/categories";
+import { categoriesQuery, categoryIcon } from "@/config/categories";
+import { seoPageQuery, seoPageHead, categorySeoDefaults } from "@/lib/seo-pages";
+import { publicJobsQuery } from "@/lib/public-queries";
+import { PublicRouteError, PublicRouteNotFound } from "@/components/jobsanytime/PublicRouteStates";
 
 export const Route = createFileRoute("/jobs/category/$slug/$sub")({
-  loader: ({ params }) => {
-    const category = categoryBySlug(params.slug);
-    const sub = subBySlug(params.slug, params.sub);
-    return { slug: params.slug, sub: params.sub, name: sub?.name ?? params.sub, cat: category?.name ?? params.slug };
+  loader: async ({ params, context }) => {
+    const tree = await context.queryClient.ensureQueryData(categoriesQuery());
+    const row = tree.find(c => c.slug === params.slug);
+    if (!row) throw notFound();
+    const category = { ...row, id: row.slug, icon: row.icon, sortOrder: row.sort_order, active: true, subcategories: row.subcategories.map(s => ({ ...s, id: `${row.slug}_${s.slug}` })) };
+    const sub = category.subcategories.find(s => s.slug === params.sub);
+    if (!sub) throw notFound();
+    const [seo] = await Promise.all([
+      context.queryClient.ensureQueryData(seoPageQuery(`category:${params.slug}/${params.sub}`)),
+      context.queryClient.ensureQueryData(publicJobsQuery({ category: params.slug, subcategories: [params.sub] })),
+    ]);
+    return { category, sub, seo };
   },
-  head: ({ loaderData }) =>
-    loaderData ? pageHead(`${loaderData.name} jobs`, `Open ${loaderData.name.toLowerCase()} jobs in ${loaderData.cat} across Jewish communities nationwide.`) : { meta: [{ title: "Category not found — JobsAnytime" }, { name: "robots", content: "noindex" }] },
+  head: ({ loaderData, params }) => loaderData
+    ? seoPageHead(loaderData.seo, categorySeoDefaults(loaderData.sub.name, loaderData.category.name), `/jobs/category/${params.slug}/${params.sub}`)
+    : { meta: [{ title: "Category not found — JobsAnytime" }, { name: "robots", content: "noindex" }] },
+  errorComponent: PublicRouteError,
+  notFoundComponent: PublicRouteNotFound,
   component: Page,
 });
-
 function Page() {
-  useCategories();
-  const { slug, sub } = Route.useLoaderData();
-  const category = categoryBySlug(slug);
-  if (!category) return <p className="p-8 text-muted-foreground">This category is unavailable.</p>;
-  return <CategoryJobs category={category} sub={subBySlug(slug, sub)} />;
+  const data = Route.useLoaderData();
+  const category = { ...data.category, icon: categoryIcon(data.category.icon) };
+  return <CategoryJobs category={category} sub={data.sub} />;
 }

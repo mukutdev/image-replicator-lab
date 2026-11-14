@@ -9,6 +9,8 @@ import { BrandLogo } from "@/components/layout/BrandLogo";
 import { homeFor, useSessionInfo } from "@/lib/auth";
 import { alertDestination } from "@/lib/audit-behavior";
 import { WhatsAppChatButton } from "@/components/jobsanytime/WhatsAppChatButton";
+import { popularCategories } from "@/config/categories";
+import { POPULAR_AREAS } from "@/lib/home-config";
 
 const navLinks = [
   { to: "/jobs", label: "Find Jobs" },
@@ -170,6 +172,14 @@ function Footer() {
             ))}
           </div>
         </div>
+
+        <section className="mt-10 border-t border-ink-foreground/10 pt-6">
+          <h2 className="text-sm font-semibold">Popular searches</h2>
+          <ul className="mt-3 flex flex-wrap gap-x-6 gap-y-3 text-sm text-ink-foreground/80">
+            {popularCategories().map(c => <li key={c.slug}><Link to="/jobs/category/$slug" params={{ slug: c.slug }} className="hover:text-ink-foreground">{c.name} jobs</Link></li>)}
+            {POPULAR_AREAS.map(m => <li key={m.slug}><Link to="/jobs/location/$slug" params={{ slug: m.slug }} className="hover:text-ink-foreground">Jobs in {m.label}</Link></li>)}
+          </ul>
+        </section>
 
         <p
           className="mt-10 select-none text-center text-[9vw] font-extrabold leading-none tracking-tighter text-gradient opacity-90 lg:text-[4.5rem]"

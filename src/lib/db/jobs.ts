@@ -30,11 +30,11 @@ export type PublicJobFilters = {
 };
 
 /** Live jobs only: real before sample, newest within each group, 20 per page. */
-export async function listPublicJobs(f: PublicJobFilters = {}) {
+export async function listPublicJobs(f: PublicJobFilters = {}, client = supabase) {
   const size = f.pageSize ?? PAGE_SIZE;
   const p = Math.max(1, Math.floor(f.page ?? 1));
   const base = () => {
-  let q = supabase
+  let q = client
     .from("jobs")
     .select(LIST_COLS, { count: "exact" })
     .eq("status", "active").eq("is_demo", false);
@@ -90,8 +90,8 @@ export async function listLiveFacets() {
 }
 
 /** Public detail: only live jobs (RLS also hides others from the public). */
-export async function getPublicJobBySlug(slug: string) {
-  return unwrap(await supabase.from("jobs").select(DETAIL_COLS).eq("slug", slug).eq("status", "active").eq("is_demo", false).maybeSingle());
+export async function getPublicJobBySlug(slug: string, client = supabase) {
+  return unwrap(await client.from("jobs").select(DETAIL_COLS).eq("slug", slug).eq("status", "active").eq("is_demo", false).maybeSingle());
 }
 
 export async function getJobBySlug(slug: string) {

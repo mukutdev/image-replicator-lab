@@ -224,8 +224,8 @@ export function useCategories() {
   return categories;
 }
 export const categoriesQuery = () => queryOptions({ queryKey: ["public", "category-tree"], staleTime: 600_000, queryFn: async () => {
-  const { data, error } = await supabase.rpc("category_tree");
-  if (error) throw new Error(error.message);
+  const { readCategoryTree } = await import("@/lib/public-data.functions");
+  const data = await readCategoryTree();
   const rows = categoryTreeSchema.parse(data);
   applyCategoryTree(rows);
   return rows;

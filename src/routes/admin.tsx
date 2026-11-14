@@ -30,6 +30,7 @@ export const adminNavItems: DashboardNavItem[] = [
   { section: "Settings", to: "/admin/pricing", label: "Pricing", icon: DollarSign },
   { section: "Settings", to: "/admin/markets", label: "Markets", icon: Map },
   { section: "Settings", to: "/admin/categories", label: "Categories", icon: Tags },
+  { section: "Settings", to: "/admin/seo", label: "SEO", icon: Eye },
   { to: "/admin/analytics", label: "Analytics", icon: BarChart3 },
 ];
 

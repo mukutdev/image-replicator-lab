@@ -1,5 +1,6 @@
 import type { PublicJobDetail } from "@/lib/db/jobs";
 import { salaryVisible } from "@/lib/public-jobs";
+import { canonicalUrl } from "@/config/site";
 
 const EMPLOYMENT_TYPE: Record<string, string> = {
   full_time: "FULL_TIME",
@@ -30,6 +31,7 @@ export function buildJobPostingJsonLd(job: PublicJobDetail): Record<string, unkn
     "@context": "https://schema.org",
     "@type": "JobPosting",
     title: job.title,
+    url: canonicalUrl(`/jobs/${job.slug}`),
     description: job.description, // already sanitized rich HTML
     datePosted: job.published_at ?? job.created_at,
     employmentType: EMPLOYMENT_TYPE[job.employment_type] ?? "FULL_TIME",

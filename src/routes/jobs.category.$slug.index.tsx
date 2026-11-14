@@ -1,22 +1,32 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, notFound } from "@tanstack/react-router";
 import { CategoryJobs } from "@/components/jobsanytime";
-import { pageHead } from "@/lib/seo";
-import { categoryBySlug, useCategories } from "@/config/categories";
+import { categoriesQuery, categoryIcon } from "@/config/categories";
+import { seoPageQuery, seoPageHead, categorySeoDefaults } from "@/lib/seo-pages";
+import { publicJobsQuery } from "@/lib/public-queries";
+import { PublicRouteError, PublicRouteNotFound } from "@/components/jobsanytime/PublicRouteStates";
 
 export const Route = createFileRoute("/jobs/category/$slug/")({
-  loader: ({ params }) => {
-    const category = categoryBySlug(params.slug);
-    return { slug: params.slug, name: category?.name ?? params.slug };
+  loader: async ({ params, context }) => {
+    const tree = await context.queryClient.ensureQueryData(categoriesQuery());
+    const row = tree.find(c => c.slug === params.slug);
+    if (!row) throw notFound();
+    const category = { ...row, id: row.slug, icon: row.icon, sortOrder: row.sort_order, active: true, subcategories: row.subcategories.map(s => ({ ...s, id: `${row.slug}_${s.slug}` })) };
+
+    const [seo] = await Promise.all([
+      context.queryClient.ensureQueryData(seoPageQuery(`category:${params.slug}`)),
+      context.queryClient.ensureQueryData(publicJobsQuery({ category: params.slug })),
+    ]);
+    return { category,  seo };
   },
-  head: ({ loaderData }) =>
-    loaderData ? pageHead(`${loaderData.name} jobs`, `Open ${loaderData.name.toLowerCase()} jobs across Jewish communities nationwide.`) : { meta: [{ title: "Category not found — JobsAnytime" }, { name: "robots", content: "noindex" }] },
+  head: ({ loaderData, params }) => loaderData
+    ? seoPageHead(loaderData.seo, categorySeoDefaults(loaderData.category.name), `/jobs/category/${params.slug}`)
+    : { meta: [{ title: "Category not found — JobsAnytime" }, { name: "robots", content: "noindex" }] },
+  errorComponent: PublicRouteError,
+  notFoundComponent: PublicRouteNotFound,
   component: Page,
 });
-
 function Page() {
-  useCategories();
-  const { slug } = Route.useLoaderData();
-  const category = categoryBySlug(slug);
-  if (!category) return <p className="p-8 text-muted-foreground">This category is unavailable.</p>;
-  return <CategoryJobs category={category} />;
+  const data = Route.useLoaderData();
+  const category = { ...data.category, icon: categoryIcon(data.category.icon) };
+  return <CategoryJobs category={category}  />;
 }

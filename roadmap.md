@@ -1,3 +1,9 @@
+# UX-27 SEO pass
+- [x] Central site URL; loader-backed SEO overrides and canonical tags; admin SEO editor.
+- [x] Server-render category/subcategory/location jobs and internal links; image and font speed improvements.
+- [x] SEO tests, real first-HTML/public navigation and isolated mobile editor verification; staging noindex and robots unchanged.
+- [ ] Real signed-in admin SEO save/readback: external unmanaged Supabase session unavailable.
+
 # UX-26 Admin AI content
 - [x] Track generated/rewritten descriptions through posting/editing and copied jobs; add admin-only AI-written chips.
 - [x] Live AI content feed and usage tabs using validated existing RPCs; links, retry, empty/error states.

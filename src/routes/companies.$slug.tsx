@@ -9,6 +9,7 @@ import { JobCardSkeleton } from "@/components/motion/Skeletons";
 import { Button } from "@/components/ui/button";
 import { getCompanyBySlug } from "@/lib/db/companies";
 import { listPublicJobs } from "@/lib/db/jobs";
+import { canonicalUrl } from "@/config/site";
 
 const companyQuery = (slug: string) => queryOptions({ queryKey: ["public-company", slug], queryFn: () => getCompanyBySlug(slug) });
 
@@ -18,7 +19,7 @@ export const Route = createFileRoute("/companies/$slug")({
     if (!c) throw notFound();
     return { name: c.name, about: (c.about ?? `Open jobs at ${c.name} on JobsAnytime.`).slice(0, 160) };
   },
-  head: ({ loaderData }) => {
+  head: ({ loaderData, params }) => {
     if (!loaderData) return { meta: [{ title: "Company unavailable — JobsAnytime" }, { name: "robots", content: "noindex" }] };
     const title = `${loaderData.name} careers — JobsAnytime`;
     return {
@@ -28,8 +29,10 @@ export const Route = createFileRoute("/companies/$slug")({
         { property: "og:title", content: title },
         { property: "og:description", content: loaderData.about },
         { property: "og:type", content: "profile" },
+        { property: "og:url", content: canonicalUrl(`/companies/${params.slug}`) },
         { name: "twitter:card", content: "summary_large_image" },
       ],
+      links: [{ rel: "canonical", href: canonicalUrl(`/companies/${params.slug}`) }],
     };
   },
   notFoundComponent: CompanyNotFound,

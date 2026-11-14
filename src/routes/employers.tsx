@@ -4,24 +4,14 @@ import { Check } from "lucide-react";
 import { PublicLayout } from "@/components/layout/PublicLayout";
 import { PageHeader } from "@/components/jobsanytime";
 import { Button } from "@/components/ui/button";
+import { seoPageQuery, seoPageHead, SEO_DEFAULTS } from "@/lib/seo-pages";
+import { PublicRouteError, PublicRouteNotFound } from "@/components/jobsanytime/PublicRouteStates";
 
 export const Route = createFileRoute("/employers")({
-  head: () => ({
-    meta: [
-      { title: "For employers — JobsAnytime" },
-      {
-        name: "description",
-        content: "Post your job free and review applications from job seekers across Jewish communities.",
-      },
-      { property: "og:title", content: "For employers — JobsAnytime" },
-      {
-        property: "og:description",
-        content: "Hire in Jewish communities. Post your job free and manage applications.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
-    ],
-  }),
+  loader: ({ context }) => context.queryClient.ensureQueryData(seoPageQuery("employers")),
+  head: ({ loaderData }) => seoPageHead(loaderData, SEO_DEFAULTS["employers"] ?? { title: "For employers", description: "Hire across Jewish communities." }, "/employers"),
+  errorComponent: PublicRouteError,
+  notFoundComponent: PublicRouteNotFound,
   component: EmployersPage,
 });
 

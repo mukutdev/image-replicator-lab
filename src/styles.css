@@ -20,7 +20,8 @@
   --radius-4xl: calc(var(--radius) + 16px);
 
   --font-sans: "Figtree Variable", "Figtree", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  --color-search-preview: oklch(0.42 0.2 264);
 
   --text-xs: 0.75rem;
   --text-sm: 0.875rem;

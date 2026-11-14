@@ -48,6 +48,7 @@
 - Public category and price RPC reads update stable reactive config exports after hydration; allow-list them as public but never persist them, preserving SSR fallback and identity isolation.
 - Admin operations use the existing typed client with exact RPC error text and user-keyed private queries; shared action locking and list states prevent duplicate writes and misleading saves.
 - Admin AI content uses validated existing RPCs and user-scoped queries; description AI provenance travels with post/edit drafts and stays out of public projections and employer labels.
+- Public SEO and job loaders use anonymous server reads and shared query keys for first-HTML rendering; canonical/share URLs use the central site config.
 
 - Admin presentation transforms live in pure admin-display helpers; mask only rendered messages and keep reveal state page-local so records and caches remain unchanged.
 - Notification read state uses shared user-scoped optimistic mutations with cache snapshots and cross-tab invalidation, keeping bell and paginated lists consistent without persisting private data.

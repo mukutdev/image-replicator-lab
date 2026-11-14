@@ -28,8 +28,9 @@ import { getMyCandidateProfile } from "@/lib/db/profiles";
 import { ShareMenu } from "@/components/jobsanytime/ShareMenu";
 import { currentOrigin, sharePayload } from "@/lib/share";
 import { buildJobPostingJsonLd, safeJsonLd } from "@/lib/job-jsonld";
+import { canonicalUrl } from "@/config/site";
+import { markets } from "@/mocks/markets";
 
-const OG_IMAGE = "https://jobsanytime.mukutdev.site/og-image.jpg";
 import { publicJobQuery as jobQuery } from "@/lib/public-queries";
 import { publicPrescreenQuery, publicPrescreenText } from "@/lib/prescreen";
 
@@ -49,7 +50,7 @@ export const Route = createFileRoute("/jobs/$slug")({
     if (!loaderData) return { meta: [{ title: "Job unavailable — JobsAnytime" }, { name: "robots", content: "noindex" }] };
     const title = `${loaderData.title} – ${loaderData.company ?? "JobsAnytime employer"} – ${loaderData.city}, ${loaderData.state} | JobsAnytime`;
     const shareTitle = loaderData.company ? `${loaderData.title} · ${loaderData.company}` : loaderData.title;
-    const url = `https://jobsanytime.mukutdev.site/jobs/${loaderData.slug}`;
+    const url = canonicalUrl(`/jobs/${loaderData.slug}`);
     return {
       meta: [
         { title },
@@ -58,11 +59,9 @@ export const Route = createFileRoute("/jobs/$slug")({
         { property: "og:description", content: loaderData.share },
         { property: "og:type", content: "article" },
         { property: "og:url", content: url },
-        { property: "og:image", content: OG_IMAGE },
         { name: "twitter:card", content: "summary_large_image" },
         { name: "twitter:title", content: shareTitle },
         { name: "twitter:description", content: loaderData.share },
-        { name: "twitter:image", content: OG_IMAGE },
       ],
       links: [{ rel: "canonical", href: url }],
       // Google Jobs structured data; omitted for sample or non-live jobs.
@@ -233,6 +232,13 @@ function JobDetail({ jobOverride }: { jobOverride?: PublicJobDetail } = {}) {
         <article className="space-y-8 rounded-2xl border border-border bg-surface p-6 sm:p-8">
           <Section title="About the role">
             <RichDescription value={job.description} />
+          </Section>
+          <Section title="More jobs like this">
+            <ul className="space-y-2 text-sm text-primary">
+              <li><Link to="/jobs/category/$slug" params={{ slug: job.category_slug }}>{categoryName(job.category_slug)} jobs</Link></li>
+              {job.subcategory_slug && <li><Link to="/jobs/category/$slug/$sub" params={{ slug: job.category_slug, sub: job.subcategory_slug }}>{categoryLabel(job.category_slug, job.subcategory_slug)} jobs</Link></li>}
+              {job.market_slug && <li><Link to="/jobs/location/$slug" params={{ slug: job.market_slug }}>Jobs in {markets.find(m => m.slug === job.market_slug)?.name ?? job.city}</Link></li>}
+            </ul>
           </Section>
         </article>
 

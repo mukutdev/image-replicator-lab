@@ -1,11 +1,11 @@
 ID,Area,Feature,Route,Status,Last updated,Notes
-P-001,Public site,Home page,/,Functional,2026-11-14,Featured-only nationwide top-ups; saved area tolerates blocked storage; nearby order and empty state unchanged
-P-002,Public site,Job search,/jobs,Functional,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
-P-003,Public site,Job detail,/jobs/$slug,Implemented,2026-11-14,Referral bonus and personal share link; expiring attribution; signed-in flow unverified
-P-004,Public site,Jobs by location,/jobs/location/$slug,Functional,2026-11-02,Card-only lists; five-minute shared RPC counts; 150ms serial detail intent; signed-out flow 8 requests; account UI unverified
-P-005,Public site,All locations,/locations,Functional,2026-11-02,Card-only lists; five-minute shared RPC counts; 150ms serial detail intent; signed-out flow 8 requests; account UI unverified
-P-006,Public site,Company profile,/companies/$slug,Functional,2026-10-30,Company and its live jobs from database
-P-007,Public site,For employers,/employers,Static UI,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
+P-001,Public site,Home page,/,Implemented,2026-11-14,Loader SEO overrides and canonical; original hero 96 KB WebP; noindex unchanged
+P-002,Public site,Job search,/jobs,Implemented,2026-11-14,Loader SEO override and clean canonical; staging noindex unchanged
+P-003,Public site,Job detail,/jobs/$slug,Implemented,2026-11-14,Central canonical and JSON-LD URL; server-rendered category subcategory and location links
+P-004,Public site,Jobs by location,/jobs/location/$slug,Implemented,2026-11-14,First-page real job cards in server HTML; loader SEO override; canonical and 404/noindex
+P-005,Public site,All locations,/locations,Implemented,2026-11-14,Loader SEO override and canonical; public footer popular searches
+P-006,Public site,Company profile,/companies/$slug,Implemented,2026-11-14,Self-referencing company canonical and og:url
+P-007,Public site,For employers,/employers,Implemented,2026-11-14,Loader SEO override and canonical; public footer popular searches
 P-008,Auth,Signup with role choice,/signup,Implemented,2026-11-02,Full name email and role; shared six-digit code; password optional; session backup
 P-009,Auth,Login,/login,Implemented,2026-11-06,Default email code; password fallback; session info retried once then home; real email flow unverified
 P-010,Auth,Forgot password,/forgot-password,Static UI,2026-10-31,"Confirmation screen; no email sent; Full name required, saved to profile after email confirmation"
@@ -78,7 +78,7 @@ P-076,Mock data,Central category config (31 categories),-,Implemented,2026-11-07
 P-077,Employer,Searchable category picker + AI suggestion,/employer/jobs/new,Functional,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 P-078,Public site,Category and subcategory job filters,/jobs,Functional,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 P-079,Public site,All categories page,/categories,Functional,2026-11-02,Card-only lists; five-minute shared RPC counts; 150ms serial detail intent; signed-out flow 8 requests; account UI unverified
-P-080,Public site,Category landing pages,/jobs/category/$slug/$sub,Functional,2026-11-02,Card-only lists; five-minute shared RPC counts; 150ms serial detail intent; signed-out flow 8 requests; account UI unverified
+P-080,Public site,Category landing pages,/jobs/category/$slug/$sub,Implemented,2026-11-14,Server category names and first-page jobs; SEO overrides; unknown slug 404/noindex
 P-081,Admin,Categories manager,/admin/categories,Implemented,2026-11-07,Correct singular/plural category and subcategory counts; simulated phone/desktop checks pass
 P-082,Candidate,Preferred categories,/candidate/profile,Functional,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 P-083,Public site,Pricing page,/pricing,Implemented,2026-11-06,Applicant fallback identity in matching/search cards
@@ -113,7 +113,7 @@ P-111,Shared components,Success moments and sign-out toast,—,Functional,2026-1
 P-112,Shared components,Loading skeletons and toast style,—,Functional,2026-10-31,Route-shaped synchronous skeletons including initial private routes; responsive toasts retained
 P-113,Auth,Password rule on settings and reset,/candidate/settings + /employer/settings + /admin/settings + /reset-password,Implemented,2026-11-02,Optional password uses eight characters with letters and numbers; signup no password
 P-114,Employer,Edit job dialog,/employer/jobs,Implemented,2026-11-14,AI rewrite origin preserved in edit drafts and sent on update; employer flag hidden
-P-115,Public site,Category & location job pages on database,/jobs/category/$slug + /jobs/location/$slug,Functional,2026-10-30,Live jobs
+P-115,Public site,Category & location job pages on database,/jobs/category/$slug + /jobs/location/$slug,Implemented,2026-11-14,Shared loader/component queries render real first-page cards in server HTML
 P-116,Candidate,Real one-tap Apply,/jobs/$slug,Functional,2026-10-31,Saved profile + resume; note autosaved per user/job and cleared after applying
 P-117,Admin,Jobs approval queue + all jobs on database,/admin/jobs,Functional,2026-10-30,Approve / Reject with reason / Close / Delete; search; status + sample filters
 P-118,Admin,Candidates & Employers on database,/admin/candidates + /admin/employers,Functional,2026-10-30,Search; details drawer; Suspend / Unsuspend
@@ -157,7 +157,7 @@ S-907,Public,Hero image transparent bg,/,Done,2026-11-03,Clear labels and help; 
 S-908,Public,Job alerts backend,/jobs /jobs/$slug /alerts/confirm /alerts/unsubscribe,Done,2026-11-01,"Real create/confirm/unsubscribe RPCs; job page box, jobs page button + ?market= param"
 S-909,Candidate,Job alerts page,/candidate/alerts,Done,2026-11-01,"Real list from my_job_alerts: frequency switch, delete with confirm, last sent, create form, empty state"
 S-910,Public,Google Jobs JSON-LD,/jobs/$slug,Done,2026-11-01,JobPosting structured data on live job pages; new title format; 155-char description
-S-911,Sitewide,SEO staging switch,/,Done,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
+S-911,Sitewide,SEO staging switch,/,Implemented,2026-11-14,Staging SEO_INDEXING false and robots unchanged; root share-image override removed
 S-912,Sitewide,Sign-out cleanup,/,Done,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 S-913,Sitewide,Real-data-only cleanup and inventory,All pages,Done,2026-11-02,Dashboard RPCs; own save hearts; Soon screens; no DB changes; 152 tests passed; signed-in verification unavailable
 S-914,Sitewide,Launch audit fixes,Public + employer + admin,Implemented,2026-11-02,No database changes; 164 tests passed; public alert focus clearing and sort checked; signed-in checks unavailable
@@ -176,7 +176,7 @@ S-926,Employer,AI candidate matches page,/employer/matches,Implemented,2026-11-0
 S-927,Employer,Match tiers,/employer/applicants?view=suggested,Implemented,2026-11-03,Tier badges replace % scores; reason chips max 4; server order kept
 S-928,Candidate,Jobs for you page,/candidate/matches,Implemented,2026-11-07,Shared job cards with two real reasons and View & apply; real readback unverified
 S-929,Employer,AI candidate search,/employer/candidates,Implemented,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
-S-930,Public site,Help FAQs,/help,Implemented,2026-11-03,Role FAQs and support contact; 375px checked
+S-930,Public site,Help FAQs,/help,Implemented,2026-11-14,Loader SEO override and canonical; existing FAQs unchanged
 S-931,Shared components,Launch visibility,—,Implemented,2026-11-03,SHOW_UPCOMING false; grouped admin menu; dashboard return links
 S-932,Shared components,Get-started checklists,/candidate + /employer,Implemented,2026-11-07,Candidate unified five-step profile progress; employer checklist unchanged; real readback unverified
 S-933,Shared components,Safe names and name settings,—,Implemented,2026-11-03,No email identity fallback; name banner and settings form
@@ -224,3 +224,4 @@ P-220,Admin,Referral controls,/admin/referrals,Verified in isolation,2026-11-14,
 P-221,Shared components,UX-20b Monthly plan bullets,Billing and shared pricing cards,Verified in isolation,2026-11-14,Server features only in given order; 22 tests pass; 375px no overflow; real account readback unavailable
 P-222,Employer,UX-23 Agency clients,/employer/clients,Implemented,2026-11-14,Agency-only clients page with overview numbers and archive/delete; client select on post/edit job; client chip and filter on Your jobs; 407 tests pass; signed-in readback unavailable
 P-223,Employer,UX-24 Prevent duplicate posting drafts,/employer/jobs/new,Implemented,2026-11-14,Reuse versus create eligibility tests; paid plan and pack retries preserve applications email; free path unchanged; signed-in readback unavailable
+P-224,Admin,SEO editor,/admin/seo,Implemented,2026-11-14,Main category subcategory and location editors; counters preview save/default; signed-in save unverified

@@ -3,7 +3,9 @@ import { PublicLayout } from "@/components/layout/PublicLayout";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { SUPPORT_EMAIL } from "@/config/settings";
 import { pageHead } from "@/lib/seo";
-export const Route = createFileRoute("/help")({ head: () => pageHead("Help", "Answers about applying, posting jobs, matching, privacy, payments and safe messaging on JobsAnytime."), component: HelpPage });
+import { seoPageQuery, seoPageHead, SEO_DEFAULTS } from "@/lib/seo-pages";
+import { PublicRouteError, PublicRouteNotFound } from "@/components/jobsanytime/PublicRouteStates";
+export const Route = createFileRoute("/help")({ loader: ({ context }) => context.queryClient.ensureQueryData(seoPageQuery("help")), head: ({ loaderData }) => seoPageHead(loaderData, SEO_DEFAULTS["help"] ?? { title: "Help", description: "JobsAnytime help." }, "/help"), errorComponent: PublicRouteError, notFoundComponent: PublicRouteNotFound, component: HelpPage });
 const faqs = [
   { role: "Job seekers", items: [
     ["How do job matches work?", "Strong, Good and Potential matches are based on work history, skills, location and your chosen job fields. Upload your resume and keep your profile up to date."],

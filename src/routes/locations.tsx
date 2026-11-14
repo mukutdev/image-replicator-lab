@@ -7,9 +7,14 @@ import { marketsByState } from "@/mocks/markets";
 
 import { useQuery } from "@tanstack/react-query";
 import { listLiveFacets } from "@/lib/db/jobs";
+import { seoPageQuery, seoPageHead, SEO_DEFAULTS } from "@/lib/seo-pages";
+import { PublicRouteError, PublicRouteNotFound } from "@/components/jobsanytime/PublicRouteStates";
 
 export const Route = createFileRoute("/locations")({
-  head: () => pageHead("Job locations", "Browse JobsAnytime communities by state and find local jobs near you."),
+  loader: ({ context }) => context.queryClient.ensureQueryData(seoPageQuery("locations")),
+  head: ({ loaderData }) => seoPageHead(loaderData, SEO_DEFAULTS["locations"] ?? { title: "Job locations", description: "Find local jobs near you." }, "/locations"),
+  errorComponent: PublicRouteError,
+  notFoundComponent: PublicRouteNotFound,
   component: LocationsPage,
 });
 

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { jobShareText, jobUrl, sheetShareText, whatsappShareUrl, type SharePayload } from "./share";
+import { SITE_URL } from "@/config/site";
 
 const job: SharePayload = {
   title: "Warehouse Team Lead",
@@ -7,19 +8,19 @@ const job: SharePayload = {
   city: "Lakewood",
   state: "NJ",
   salary: "$20 – $24 / hour",
-  url: "https://jobsanytime.mukutdev.site/jobs/warehouse-team-lead-lakewood",
+  url: `${SITE_URL}/jobs/warehouse-team-lead-lakewood`,
 };
 
 describe("job share message", () => {
   it("is bold title, company line, salary line, then the apply link", () => {
     expect(jobShareText(job)).toBe(
-      "*Warehouse Team Lead*\nTri-State HVAC · Lakewood, NJ\n$20 – $24 / hour\n\nApply on JobsAnytime: https://jobsanytime.mukutdev.site/jobs/warehouse-team-lead-lakewood",
+      `*Warehouse Team Lead*\nTri-State HVAC · Lakewood, NJ\n$20 – $24 / hour\n\nApply on JobsAnytime: ${SITE_URL}/jobs/warehouse-team-lead-lakewood`,
     );
   });
 
   it("skips the salary line when the salary is hidden", () => {
     expect(jobShareText({ ...job, salary: null })).toBe(
-      "*Warehouse Team Lead*\nTri-State HVAC · Lakewood, NJ\n\nApply on JobsAnytime: https://jobsanytime.mukutdev.site/jobs/warehouse-team-lead-lakewood",
+      `*Warehouse Team Lead*\nTri-State HVAC · Lakewood, NJ\n\nApply on JobsAnytime: ${SITE_URL}/jobs/warehouse-team-lead-lakewood`,
     );
   });
 
@@ -36,8 +37,8 @@ describe("job share message", () => {
   });
 
   it("builds the job url from the origin and slug", () => {
-    expect(jobUrl("warehouse-team-lead-lakewood", "https://jobsanytime.mukutdev.site")).toBe(
-      "https://jobsanytime.mukutdev.site/jobs/warehouse-team-lead-lakewood",
+    expect(jobUrl("warehouse-team-lead-lakewood", SITE_URL)).toBe(
+      `${SITE_URL}/jobs/warehouse-team-lead-lakewood`,
     );
   });
 

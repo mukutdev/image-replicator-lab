@@ -26,24 +26,18 @@ import { PublicLayout } from "@/components/layout/PublicLayout";
 import { Button } from "@/components/ui/button";
 import { alertDestination, jobCount } from "@/lib/audit-behavior";
 import { useSessionInfo } from "@/lib/auth";
-import heroHomeUrl from "@/assets/hero-home-original-transparent.png";
+import heroHomeUrl from "@/assets/hero-home-original-transparent.webp";
+import { seoPageQuery, seoPageHead, SEO_DEFAULTS } from "@/lib/seo-pages";
+import { PublicRouteError, PublicRouteNotFound } from "@/components/jobsanytime/PublicRouteStates";
 
 export const Route = createFileRoute("/")({
-  head: () => ({
-    meta: [
-      { title: "JobsAnytime: Jobs across Jewish communities" },
-      { name: "description", content: "Find jobs or hire in Brooklyn, Lakewood, Monsey and beyond. Post a job free in minutes." },
-      { property: "og:title", content: "JobsAnytime: Jobs across Jewish communities" },
-      { property: "og:description", content: "Find jobs or hire in Brooklyn, Lakewood, Monsey and beyond. Post a job free in minutes." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-      { property: "og:url", content: "https://jobsanytime.mukutdev.site/" },
-    ],
-    links: [
-      { rel: "preload", as: "image", href: heroHomeUrl, fetchPriority: "high" },
-      { rel: "canonical", href: "https://jobsanytime.mukutdev.site/" },
-    ],
-  }),
+  loader: ({ context }) => context.queryClient.ensureQueryData(seoPageQuery("home")),
+  head: ({ loaderData }) => {
+    const head = seoPageHead(loaderData, SEO_DEFAULTS["home"] ?? { title: "JobsAnytime", description: "Jobs across Jewish communities." }, "/");
+    return { ...head, links: [...head.links, { rel: "preload", as: "image", href: heroHomeUrl, fetchPriority: "high" }] };
+  },
+  errorComponent: PublicRouteError,
+  notFoundComponent: PublicRouteNotFound,
   component: Home,
 });
 

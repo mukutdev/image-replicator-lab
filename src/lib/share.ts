@@ -1,5 +1,6 @@
 import { formatSalary, salaryVisible } from "@/lib/public-jobs";
 import type { PostType, SalaryPeriod } from "@/lib/db/types";
+import { SITE_URL } from "@/config/site";
 
 /** A job row reduced to what a share message needs (public and employer rows both fit). */
 export type ShareableJob = {
@@ -47,8 +48,8 @@ export function whatsappShareUrl(text: string) {
   return `${WHATSAPP_SHARE_BASE}${encodeURIComponent(text)}`;
 }
 
-export function jobUrl(slug: string, origin: string) {
-  return `${origin}/jobs/${slug}`;
+export function jobUrl(slug: string, origin: string = SITE_URL) {
+  return `${origin.replace(/\/$/, "")}/jobs/${slug}`;
 }
 
 /** Turn a job row plus the company name into a share payload. origin comes from the caller (window.location.origin). */
@@ -65,7 +66,7 @@ export function sharePayload(job: ShareableJob, company: string, origin: string)
 
 /** The site's own origin, or "" while rendering on the server. */
 export function currentOrigin() {
-  return typeof window === "undefined" ? "" : window.location.origin;
+  return SITE_URL;
 }
 
 /** Copy text, falling back for browsers without the async clipboard (http, older Safari). */

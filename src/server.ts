@@ -1,4 +1,5 @@
 import "./lib/error-capture";
+import { SITE_URL } from "./config/site";
 
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
@@ -55,7 +56,7 @@ const SECURITY_HEADERS: Record<string, string> = {
 /** Only the real JobsAnytime domains get these; lovable.app previews must stay embeddable. */
 export function isProductionHost(host: string): boolean {
   const h = host.toLowerCase().split(":")[0] ?? "";
-  return h === "jobsanytime.mukutdev.site" || /^(www\.)?jobsanytime\.[a-z0-9.-]+$/.test(h);
+  return h === new URL(SITE_URL).hostname || /^(www\.)?jobsanytime\.[a-z0-9.-]+$/.test(h);
 }
 
 function withSecurityHeaders(request: Request, response: Response): Response {

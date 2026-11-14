@@ -26,22 +26,14 @@ import { currentQueryData, sameListPlaceholder } from "@/lib/query-cache";
 import { Skeleton } from "@/components/ui/skeleton";
 import { JobCardSkeleton } from "@/components/motion/Skeletons";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { seoPageQuery, seoPageHead, SEO_DEFAULTS } from "@/lib/seo-pages";
+import { PublicRouteError, PublicRouteNotFound } from "@/components/jobsanytime/PublicRouteStates";
 
 export const Route = createFileRoute("/jobs/")({
-  head: () => ({
-    meta: [
-      { title: "Browse jobs in Jewish communities nationwide — JobsAnytime" },
-      {
-        name: "description",
-        content:
-          "Search and filter open roles in Jewish communities nationwide.",
-      },
-      { property: "og:title", content: "Browse jobs in Jewish communities nationwide — JobsAnytime" },
-      { property: "og:description", content: "Filter roles nationwide by category, pay, location and job type." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
+  loader: ({ context }) => context.queryClient.ensureQueryData(seoPageQuery("jobs")),
+  head: ({ loaderData }) => seoPageHead(loaderData, SEO_DEFAULTS["jobs"] ?? { title: "Browse jobs", description: "Search open jobs." }, "/jobs"),
+  errorComponent: PublicRouteError,
+  notFoundComponent: PublicRouteNotFound,
   validateSearch: (s: { q?: unknown; category?: unknown; sub?: unknown; type?: unknown; mode?: unknown; loc?: unknown; market?: unknown; miles?: unknown; alert?: unknown; exp?: unknown }): JobsSearch => ({
     q: typeof s.q === "string" ? s.q : undefined,
     alert: s.alert === true || s.alert === "true" ? true : undefined,

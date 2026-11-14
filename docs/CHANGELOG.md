@@ -1,3 +1,9 @@
+## 2026-11-14 — UX-27 SEO pass
+- Central site URL and loader-backed SEO overrides; new Admin SEO editor with defaults and previews.
+- Category/location jobs and internal links render in server HTML; unknown pages return 404/noindex.
+- Original home artwork compressed to 96 KB WebP; remote monospace font removed.
+- Staging noindex and robots unchanged; signed-in admin save readback unavailable.
+
 ## 2026-11-14 — UX-26 Admin AI content
 - Live admin AI feed and usage tabs with existing RPCs; job links and failed-review retry.
 - Track AI-generated/rewritten descriptions through posting and editing; preserve copied-job origin.

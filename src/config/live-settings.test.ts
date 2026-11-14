@@ -3,6 +3,7 @@ import { QueryClient } from "@tanstack/react-query";
 const rpc=vi.hoisted(()=>vi.fn());
 const select=vi.hoisted(()=>vi.fn());
 vi.mock("@/integrations/supabase/client",()=>({supabase:{rpc,from:vi.fn(()=>({select}))}}));
+vi.mock("@/lib/public-data.functions",()=>({readCategoryTree:async()=>{const result=await rpc("category_tree");if(result.error)throw new Error(result.error.message);return result.data;}}));
 import { categories, applyCategoryTree, categoryIcon, ICONS, loadCategories } from "./categories";
 import { PRICING, applyPrices, loadPrices } from "./plans";
 const initialCategories=[...categories],initialPrices=structuredClone(PRICING);

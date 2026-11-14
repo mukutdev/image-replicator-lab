@@ -16,6 +16,8 @@ export function BrandLogo({
     <img
       src={variant === "light" ? logoBlue : logoWhite}
       alt="JobsAnytime"
+      loading={variant === "dark" ? "lazy" : "eager"}
+      decoding="async"
       className={`w-auto ${className}`}
     />
   );

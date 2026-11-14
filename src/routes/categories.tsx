@@ -5,9 +5,14 @@ import { pageHead } from "@/lib/seo";
 import { useQuery } from "@tanstack/react-query";
 import { listLiveFacets } from "@/lib/db/jobs";
 import { activeCategories, useCategories } from "@/config/categories";
+import { seoPageQuery, seoPageHead, SEO_DEFAULTS } from "@/lib/seo-pages";
+import { PublicRouteError, PublicRouteNotFound } from "@/components/jobsanytime/PublicRouteStates";
 
 export const Route = createFileRoute("/categories")({
-  head: () => pageHead("All job categories", "Browse every JobsAnytime job category and subcategory, from office and retail to Jewish education."),
+  loader: ({ context }) => context.queryClient.ensureQueryData(seoPageQuery("categories")),
+  head: ({ loaderData }) => seoPageHead(loaderData, SEO_DEFAULTS["categories"] ?? { title: "All job categories", description: "Browse job categories." }, "/categories"),
+  errorComponent: PublicRouteError,
+  notFoundComponent: PublicRouteNotFound,
   component: CategoriesPage,
 });
 
