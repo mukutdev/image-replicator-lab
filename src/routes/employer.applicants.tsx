@@ -11,6 +11,7 @@ import { setApplicationStatus } from "@/lib/db/applications";
 import { startConversation } from "@/lib/messaging";
 import { StatusConfirmDialog } from "@/components/employer/StatusConfirmDialog";
 import { PageHeader } from "@/components/jobsanytime";
+import { FilterChip } from "@/components/app/FilterChip";
 import { ApplicantPanel } from "@/components/employer/ApplicantPanel";
 import { TableSkeleton } from "@/components/motion/Skeletons";
 import { Button } from "@/components/ui/button";
@@ -126,23 +127,16 @@ function EmployerApplicants() {
       {jobId ? (
         <div className="flex flex-wrap gap-2" role="tablist" aria-label="Applicants or suggested candidates">
           {(["applicants", "suggested"] as const).map((v) => (
-            <Button
-              variant="ghost"
+            <FilterChip
               key={v}
-              type="button"
               role="tab"
-              aria-selected={view === v}
+              selected={view === v}
               onClick={() => setSearch({ view: v === "applicants" ? undefined : v, app: undefined })}
-              className={cn(
-                "pill inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm font-medium",
-                view === v ? "border-primary bg-primary/10 text-primary" : "border-border bg-surface text-muted-foreground hover:text-ink",
-              )}
+              {...(v === "suggested" && matchesQ.data ? { count: matchesQ.data.length } : {})}
+              {...(v === "suggested" && !matchesQ.data ? { loading: job?.status === "active" } : {})}
             >
               {v === "applicants" ? "Applicants" : "Suggested candidates"}
-              {v === "suggested" ? (
-                matchesQ.data ? <span className="nums rounded-full bg-background px-1.5 text-xs">{matchesQ.data.length}</span> : job?.status === "active" ? <span className="h-3 w-5 animate-pulse rounded bg-muted" /> : null
-              ) : null}
-            </Button>
+            </FilterChip>
           ))}
         </div>
       ) : null}
@@ -160,36 +154,24 @@ function EmployerApplicants() {
       {/* Status tabs */}
       <div className="flex flex-wrap gap-2" role="tablist" aria-label="Filter by status">
         {["all", ...APPLICATION_STATUSES].map((s) => (
-          <Button
-            variant="ghost"
+          <FilterChip
             key={s}
-            type="button"
             role="tab"
-            aria-selected={tab === s && !search.waiting}
+            selected={tab === s && !search.waiting}
             onClick={() => setSearch({ status: s === "all" ? undefined : s, waiting: undefined, app: undefined })}
-            className={cn(
-              "pill inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm font-medium",
-              tab === s && !search.waiting ? "border-primary bg-primary/10 text-primary" : "border-border bg-surface text-muted-foreground hover:text-ink",
-            )}
+            {...(q.data ? { count: countFor(s) } : { loading: true })}
           >
             {TAB_LABEL[s]}
-            {q.data ? <span className="nums rounded-full bg-background px-1.5 text-xs">{countFor(s)}</span> : <span className="h-3 w-5 animate-pulse rounded bg-muted" />}
-          </Button>
+          </FilterChip>
         ))}
-        <Button
-          variant="ghost"
-          type="button"
+        <FilterChip
           role="tab"
-          aria-selected={!!search.waiting}
+          selected={!!search.waiting}
           onClick={() => setSearch({ waiting: true, status: undefined, app: undefined })}
-          className={cn(
-            "pill inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm font-medium",
-            search.waiting ? "border-warning bg-warning/10 text-ink" : "border-border bg-surface text-muted-foreground hover:text-ink",
-          )}
+          {...(q.data ? { count: all.filter((a) => (!search.job || a.job_id === search.job) && isWaiting(a)).length } : {})}
         >
           Waiting {WAITING_DAYS}+ days
-          {q.data ? <span className="nums rounded-full bg-background px-1.5 text-xs">{all.filter((a) => (!search.job || a.job_id === search.job) && isWaiting(a)).length}</span> : null}
-        </Button>
+        </FilterChip>
       </div>
 
       {!search.waiting && tab !== "all" && STAGE_HINT[tab] ? <p className="text-sm text-muted-foreground">{STAGE_HINT[tab]}</p> : null}

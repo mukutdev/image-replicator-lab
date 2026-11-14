@@ -7,6 +7,14 @@ import { Bell, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { EmptyState, PageHeader } from "@/components/jobsanytime";
 import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
@@ -160,27 +168,35 @@ function CreateAlertCard({ email, onCreated }: { email: string; onCreated: () =>
     }
   };
 
-  const selectClass = "h-11 w-full rounded-lg border border-border bg-background px-3 text-sm text-ink outline-none focus:border-primary";
-
   return (
     <form onSubmit={submit} className="min-w-0 space-y-3">
       <h2 className="text-base font-semibold text-ink">Create alert</h2>
       <div className="mt-4 grid gap-3 sm:grid-cols-2">
         <div className="space-y-1 sm:col-span-2"><p className="text-xs font-medium text-muted-foreground">Category</p><CategoryPicker value={category ? { category, sub } : undefined} onChange={v => { setCategory(v.category); setSub(v.sub ?? ""); }} />{category ? <Button variant="link" className="min-h-11" onClick={() => { setCategory(""); setSub(""); }}>Use all categories</Button> : null}</div>
-        <label className="block">
-          <span className="mb-1 block text-xs font-medium text-muted-foreground">Location</span>
-          <select value={market} onChange={(e) => setMarket(e.target.value)} className={selectClass} aria-label="Alert location">
-            <option value="">Anywhere</option>
-            {markets.map((m) => <option key={m.slug} value={m.slug}>{m.name}</option>)}
-          </select>
-        </label>
-        <label className="block">
-          <span className="mb-1 block text-xs font-medium text-muted-foreground">Frequency</span>
-          <select value={freq} onChange={(e) => setFreq(e.target.value as AlertFrequency)} className={selectClass} aria-label="Alert frequency">
-            <option value="daily">Daily — one summary each morning</option>
-            <option value="instant">Instant — as soon as a match is posted</option>
-          </select>
-        </label>
+        <div className="space-y-1.5">
+          <Label className="text-xs font-medium text-muted-foreground">Location</Label>
+          <Select value={market || "any"} onValueChange={(v) => setMarket(v === "any" ? "" : v)}>
+            <SelectTrigger aria-label="Alert location" className="w-full">
+              <SelectValue placeholder="Anywhere" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="any">Anywhere</SelectItem>
+              {markets.map((m) => <SelectItem key={m.slug} value={m.slug}>{m.name}</SelectItem>)}
+            </SelectContent>
+          </Select>
+        </div>
+        <div className="space-y-1.5">
+          <Label className="text-xs font-medium text-muted-foreground">Frequency</Label>
+          <Select value={freq} onValueChange={(v) => setFreq(v as AlertFrequency)}>
+            <SelectTrigger aria-label="Alert frequency" className="w-full">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="daily">Daily — one summary each morning</SelectItem>
+              <SelectItem value="instant">Instant — as soon as a match is posted</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
       </div>
       <div className="mt-4 flex justify-end">
         <Button type="submit" disabled={busy} className="min-h-11">

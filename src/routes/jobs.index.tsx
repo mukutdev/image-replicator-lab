@@ -157,18 +157,24 @@ function JobsPage() {
               />
             </label>
             <div className="hidden h-8 w-px bg-border sm:block" />
-            <label className="flex flex-1 items-center gap-2 border-t border-border px-3 py-2.5 sm:border-t-0">
-              <MapPin className="size-5 text-muted-foreground" aria-hidden />
-              <select
-                value={filters.locations[0] ?? ""}
-                onChange={(e) => updateFilters({ ...filters, locations: e.target.value ? [e.target.value] : [] })}
-                aria-label="Location"
-                className="h-11 w-full bg-transparent text-base text-ink outline-none"
+            <div className="flex flex-1 items-center gap-2 border-t border-border px-3 py-1 sm:border-t-0">
+              <MapPin className="size-5 shrink-0 text-muted-foreground" aria-hidden />
+              <Select
+                value={filters.locations[0] ?? "all"}
+                onValueChange={(v) => updateFilters({ ...filters, locations: v === "all" ? [] : [v] })}
               >
-                <option value="">All locations</option>
-                {marketOptions.map(({ m, count }) => <option key={m.slug} value={m.slug}>{m.name} ({count})</option>)}
-              </select>
-            </label>
+                <SelectTrigger
+                  aria-label="Location"
+                  className="h-9 w-full border-0 bg-transparent px-0 text-base shadow-none focus-visible:ring-0 md:text-sm"
+                >
+                  <SelectValue placeholder="All locations" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All locations</SelectItem>
+                  {marketOptions.map(({ m, count }) => <SelectItem key={m.slug} value={m.slug}>{m.name} ({count})</SelectItem>)}
+                </SelectContent>
+              </Select>
+            </div>
             <Button type="submit" size="lg" className="h-11 bg-primary px-8 text-primary-foreground hover:bg-primary-hover">
               Search
             </Button>

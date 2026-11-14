@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { PDFDocumentProxy, RenderTask } from "pdfjs-dist";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { pdfPageStatus, previewDesignKey, previewResumePdf, type ResumeContent, type ResumePdfPreview } from "@/lib/resume-builder";
 import { ResumePaper } from "./ResumePresentation";
@@ -95,7 +96,7 @@ export function ResumePdfPreview({ content, proposalContent, highlight, onDroppe
   useEffect(() => () => { for (const doc of documents.current) void doc.loadingTask.destroy(); documents.current.clear(); }, []);
   const pages = result?.pages ?? 1;
   return <div className="resume-preview-panel">
-    <div className="flex flex-wrap items-center justify-between gap-2 pb-3"><div className="flex items-center gap-2"><p className="text-xs font-semibold text-muted-foreground">LIVE PREVIEW</p>{updating && !suggestions ? <span className="pill rounded-md bg-muted px-2 py-1 text-xs" role="status">Updating…</span> : null}</div><div className="flex gap-1 rounded-lg border border-border bg-surface p-1" role="group" aria-label="Preview zoom">{(["fit", "100"] as const).map((z) => <Button key={z} size="sm" variant={zoom === z ? "secondary" : "ghost"} aria-pressed={zoom === z} onClick={() => setZoom(z)} className="min-h-8!">{z === "fit" ? "Fit" : "100%"}</Button>)}</div></div>
+    <div className="flex flex-wrap items-center justify-between gap-2 pb-3"><div className="flex items-center gap-2"><p className="text-xs font-semibold text-muted-foreground">LIVE PREVIEW</p>{updating && !suggestions ? <Badge variant="neutral" role="status">Updating…</Badge> : null}</div><div className="flex gap-1 rounded-lg border border-border bg-surface p-1" role="group" aria-label="Preview zoom">{(["fit", "100"] as const).map((z) => <Button key={z} size="sm" variant={zoom === z ? "secondary" : "ghost"} aria-pressed={zoom === z} onClick={() => setZoom(z)} className="min-h-8!">{z === "fit" ? "Fit" : "100%"}</Button>)}</div></div>
     {suggestions ? <p className="pb-2 text-xs text-muted-foreground">Suggested changes highlighted</p> : null}
     <div ref={frame} className="paper-viewport" onScroll={(e) => {
       const canvases = e.currentTarget.querySelectorAll("canvas");

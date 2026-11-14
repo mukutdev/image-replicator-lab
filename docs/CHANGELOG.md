@@ -1,3 +1,10 @@
+## 2026-11-14 — UX-30 Design foundation
+- Brand 50-800 scale, slate neutrals, soft semantic pairs, 8/12/16 radius, three shadows and a type scale added to styles.css.
+- Buttons, badges, fields, cards, tabs, dialogs, sheets and toasts restyled; shared PageHeader/StatCard/EmptyState/DataList/DataTable/SectionCard set created.
+- Native dropdowns replaced with the shared select; broad pill and workspace height rules removed in favour of a coarse-pointer touch rule.
+- Admin-only /dev/ui gallery added (noindex, unlinked); phone job-card titles and home category labels no longer clipped.
+- 453 tests passed; no database, route or business-rule changes.
+
 ## 2026-11-14 — UX-17b Short receipt reference
 - Receipt and payment history references use JA- plus the last eight ID characters in uppercase.
 - Shared Copy full ID control keeps complete IDs available for support with a Copied toast.

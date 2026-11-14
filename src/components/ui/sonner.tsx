@@ -4,7 +4,7 @@ import { AnimatedCheck } from "@/components/motion/Framer";
 
 type ToasterProps = React.ComponentProps<typeof Sonner>;
 
-/** One toast style app-wide: bottom center on phones, top right on desktop. */
+/** One toast style app-wide: bottom right on desktop, top on phones, max 3 on screen. */
 const Toaster = ({ ...props }: ToasterProps) => {
   const [mobile, setMobile] = useState(false);
   useEffect(() => {
@@ -17,7 +17,8 @@ const Toaster = ({ ...props }: ToasterProps) => {
   return (
     <Sonner
       className="toaster group"
-      position={mobile ? "bottom-center" : "top-right"}
+      position={mobile ? "top-center" : "bottom-right"}
+      visibleToasts={3}
       duration={4000}
       closeButton
       richColors={false}
@@ -25,7 +26,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
       toastOptions={{
         classNames: {
           toast:
-            "group toast font-sans group-[.toaster]:rounded-xl group-[.toaster]:bg-surface group-[.toaster]:text-ink group-[.toaster]:border-border group-[.toaster]:shadow-lg",
+            "group toast font-sans group-[.toaster]:rounded-xl group-[.toaster]:bg-surface group-[.toaster]:text-ink group-[.toaster]:border-border group-[.toaster]:shadow-overlay",
           title: "font-semibold",
           description: "group-[.toast]:text-muted-foreground",
           success: "[&_[data-icon]]:text-emerald",

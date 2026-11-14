@@ -7,6 +7,13 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Separator } from "@/components/ui/separator";
 import { Slider } from "@/components/ui/slider";
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
   Drawer,
   DrawerClose,
   DrawerContent,
@@ -138,17 +145,20 @@ function FilterBody({ value, onChange, facets }: Pick<FilterPanelProps, "value" 
   return (
     <div className="space-y-5">
       <Group title="Category" first>
-        <select
-          aria-label="Category"
-          value={value.category}
-          onChange={(e) => onChange({ ...value, category: e.target.value, subs: [] })}
-          className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm text-ink"
+        <Select
+          value={value.category || "all"}
+          onValueChange={(v) => onChange({ ...value, category: v === "all" ? "" : v, subs: [] })}
         >
-          <option value="">All categories</option>
-          {activeCategories().map((c) => (
-            <option key={c.slug} value={c.slug}>{c.name} ({facets ? facets.categories[c.slug] ?? 0 : "—"})</option>
-          ))}
-        </select>
+          <SelectTrigger aria-label="Category" className="w-full">
+            <SelectValue placeholder="All categories" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All categories</SelectItem>
+            {activeCategories().map((c) => (
+              <SelectItem key={c.slug} value={c.slug}>{c.name} ({facets ? facets.categories[c.slug] ?? 0 : "—"})</SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </Group>
       {cat ? (
         <Group title="Subcategory">
@@ -158,14 +168,17 @@ function FilterBody({ value, onChange, facets }: Pick<FilterPanelProps, "value" 
       <Group title="Location">
         <LocationChecks render={checks} selected={value.locations} facets={facets} />
         {value.locations.length ? (
-          <select
-            aria-label="Distance"
-            value={value.distance}
-            onChange={(e) => onChange({ ...value, distance: Number(e.target.value) })}
-            className="mt-3 h-10 w-full rounded-md border border-input bg-background px-3 text-sm text-ink"
+          <Select
+            value={String(value.distance)}
+            onValueChange={(v) => onChange({ ...value, distance: Number(v) })}
           >
-            {[0, 10, 30, 50].map((d) => <option key={d} value={d}>{d ? `Within ${d} miles` : "This location only"}</option>)}
-          </select>
+            <SelectTrigger aria-label="Distance" className="mt-3 w-full">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {[0, 10, 30, 50].map((d) => <SelectItem key={d} value={String(d)}>{d ? `Within ${d} miles` : "This location only"}</SelectItem>)}
+            </SelectContent>
+          </Select>
         ) : null}
       </Group>
       {facets ? null : <Group title="Minimum salary">

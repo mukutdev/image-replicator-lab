@@ -1,3 +1,13 @@
+# UX-30 design foundation
+- [x] Token scale: brand 50-800, slate neutrals, soft semantic pairs, radius 8/12/16, shadows, type scale.
+- [x] Core components restyled: button, badge, input/textarea/select, card, tabs, dialog/sheet, toasts.
+- [x] Shared src/components/app set: PageHeader, PageContainer, StatCard, EmptyState, DataList/DataTable, SectionCard, skeletons.
+- [x] Global patches removed (pill rule, workspace min-height rules) with shared coarse-pointer touch rule.
+- [x] Native selects replaced with the shared select (filter panel, jobs search, alerts, recruit brief).
+- [x] /dev/ui gallery: admin-only, noindex, unlinked; every variant plus phone checks at 375px.
+- [x] 453 tests passed; phone job-card titles no longer collapse to one letter; category labels wrap.
+- [ ] Signed-in employer dashboard readback at 1440px: external unmanaged Supabase session unavailable.
+
 # UX-17b short receipt reference
 - [x] Shared JA- plus last-eight uppercase formatter; copy-full-ID controls in receipts and billing history; emails unchanged.
 - [x] 34 payment tests passed; shared copy/display control verified at 375/1280px with Copied toast and exact full-ID clipboard; admin health references included.

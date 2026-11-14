@@ -51,8 +51,8 @@ P-049,Shared components,"Job, candidate, match cards",—,Implemented,2026-11-14
 P-050,Shared components,Filter panel,—,Functional,2026-10-11,Markets grouped by state
 P-051,Shared components,Location autocomplete,—,Functional,2026-10-11,"Mock suggestions, auto-maps market"
 P-052,Shared components,Upgrade and reason dialogs,—,Static UI,2026-10-11,Reusable modals
-P-053,Design system,"Tokens, Figtree, blue palette",—,Static UI,2026-10-11,Semantic tokens in styles.css
-P-054,Design system,shadcn UI components,—,Static UI,2026-10-11,Themed base components
+P-053,Design system,"Tokens, Figtree, blue palette",—,Static UI,2026-11-14,"Brand 50-800, slate neutrals, soft semantic pairs, radius 8/12/16, three shadows, type scale"
+P-054,Design system,shadcn UI components,—,Static UI,2026-11-14,"Buttons, badges, fields, cards, tabs, dialogs, sheets and toasts restyled; shared app component set added"
 P-055,Mock data,"Jobs, companies, candidates",—,Retained offline,2026-11-02,Legacy fixtures retained for tests; no record-backed content routes import them
 P-056,Mock data,Portal and moderation data,—,Retained offline,2026-11-02,Legacy portal fixtures disconnected from content routes
 P-057,Mock data,Markets list,—,Functional,2026-10-11,"80 markets with address matching, tested"
@@ -216,7 +216,7 @@ P-209,Job seeker,AI suggestions review (resume builder),/candidate/resume,Done,2
 P-210,Shared dashboards,Pinned sidebar,All dashboards,Verified in isolation,2026-11-08,Logo and menu remain at top after 1200px page scroll; viewport-height internal overflow; no backend changes
 P-211,Job seeker,UX-19a resume presentation,/candidate/resume,Implemented,2026-11-08,Three paper templates and six accents; Fit/100% zoom; 375/768/1440px checks; AI proposal and autosave simulated; real PDF visual parity unverified
 P-212,Job seeker,UX-19c section shortcuts and bullets,/candidate/resume,Verified in isolation,2026-11-08,Compact 32px shortcuts with 12px side padding and 8px corners; keyboard behavior unchanged; real-account save unverified
-P-213,Design system,Noticeable text pills,Whole site,Implemented,2026-11-08,Shared borders and neutral fills; distinct selected resume shortcuts; status colors preserved; no logic changes
+P-213,Design system,Noticeable text pills,Whole site,Implemented,2026-11-14,Global pill rule removed; FilterChip and Badge replace it; resume nav keeps its own chip styling
 P-214,Job seeker,UX-19d real PDF preview and Design,/candidate/resume,Verified in isolation,2026-11-08,34 tests; 375/1440px simulated PDF rendering and design save; continuous AI sheet; real server PDF and refresh readback unverified; no database changes
 P-215,Employer,UX-20 plan/pack posting options,/employer/jobs/new,Implemented,2026-11-14,Server posting options; plan/pack submit RPCs; retries reuse unpaid same-company drafts; Stripe test flow unverified
 P-216,Employer,UX-20 Plan and Pack posts on Billing,/employer/billing,Implemented,2026-11-14,Plan bullets use server features only in given order; names/prices unchanged; real account readback unavailable

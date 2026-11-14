@@ -13,6 +13,13 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import {
@@ -94,16 +101,16 @@ function RecruitPage() {
 
       <div className="max-w-sm space-y-1.5">
         <Label htmlFor="recruit-job">Which job?</Label>
-        <select
-          id="recruit-job"
-          value={job?.id ?? ""}
-          onChange={(e) => setJobId(e.target.value)}
-          className="h-11 w-full rounded-md border border-border bg-background px-3 text-sm text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          {jobs.data.map((j) => (
-            <option key={j.id} value={j.id}>{j.title}</option>
-          ))}
-        </select>
+        <Select value={job?.id ?? ""} onValueChange={setJobId}>
+          <SelectTrigger id="recruit-job" aria-label="Which job?" className="w-full">
+            <SelectValue placeholder="Choose a job" />
+          </SelectTrigger>
+          <SelectContent>
+            {jobs.data.map((j) => (
+              <SelectItem key={j.id} value={j.id}>{j.title}</SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </div>
 
       <div role="tablist" aria-label="Recruit" className="flex gap-2 border-b border-border">

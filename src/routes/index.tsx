@@ -72,7 +72,7 @@ function Home() {
               Hiring Just Got{" "}<span className="text-gradient">Easier.</span>
             </h1>
             <p className="mt-6 max-w-xl text-base text-muted-foreground sm:text-lg">
-              Find local jobs and hire across Jewish communities. Get new jobs by email.
+              Find local jobs and hire across Jewish communities. Get new jobs by email.{" "}
               {SHOW_UPCOMING ? "AI matching and WhatsApp alerts are coming soon." : "Explore jobs matched to your profile."}
             </p>
 
@@ -196,7 +196,7 @@ function Home() {
                   <c.icon className="size-4" aria-hidden />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm font-semibold text-ink">{c.name}</span>
+                  <span className="line-clamp-2 text-sm font-semibold text-ink">{c.name}</span>
                   <span className="nums block text-xs text-muted-foreground">{facets.data ? jobCount(facets.data.categories[c.slug] ?? 0) : <span aria-hidden className="block h-3 w-12 animate-pulse rounded bg-muted" />}</span>
                 </span>
               </Link>

@@ -37,8 +37,8 @@ export function PublicJobCard({ job, className, note }: { job: PublicJob; classN
     <article className={cn("job-card-lift group relative flex min-w-0 gap-3 rounded-xl border border-border bg-surface p-3.5 hover:border-primary/30", className)}>
       <DbCompanyLogo name={job.company?.name ?? "?"} url={job.company?.logo_url} />
       <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-2">
-          <h3 className="min-w-0 flex-1 truncate text-[15px] font-semibold text-ink">
+        <div className="flex flex-wrap items-center gap-2">
+          <h3 className="min-w-0 flex-1 basis-full truncate text-[15px] font-semibold text-ink sm:basis-auto">
             <Link preload={false} to="/jobs/$slug" params={{ slug: job.slug }} className="after:absolute after:inset-0 group-hover:text-primary">{job.title}</Link>
           </h3>
           {job.is_demo ? <SampleTag /> : null}
@@ -60,7 +60,7 @@ export function PublicJobCard({ job, className, note }: { job: PublicJob; classN
           {" · "}{job.city}, {job.state}
         </p>
         <div className="mt-0.5 flex items-center justify-between gap-2 text-xs text-muted-foreground">
-          <p className="min-w-0 truncate">
+          <p className="min-w-0 sm:truncate">
             {EMPLOYMENT_LABEL[job.employment_type]} · {ARRANGEMENT_LABEL[job.work_arrangement]}
             {salary ? <> · <span className="nums font-semibold text-ink">{salary}</span></> : null}
           </p>

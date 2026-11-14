@@ -4,11 +4,11 @@ import { useQuery } from "@tanstack/react-query";
 import { z } from "zod";
 import { PageHeader } from "@/components/jobsanytime";
 import { DataList, fmtDate } from "@/components/admin/AdminKit";
+import { FilterChip } from "@/components/app/FilterChip";
 import { ListState, StatTiles, useAdminId } from "@/components/admin/LiveAdmin";
 import { adminRpc } from "@/lib/admin-rpc";
 import { formatCents } from "@/lib/payments";
 import { planStatusLabel } from "@/lib/plans";
-import { cn } from "@/lib/utils";
 import { pageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/admin/subscriptions")({
@@ -39,7 +39,7 @@ function Page() {
       <PageHeader title="Subscriptions" description="Monthly plans and pack posts." />
       {s ? <StatTiles values={{ Active: s.active, "Payment problem": s.past_due, Canceling: s.canceling, "Monthly revenue": formatCents(s.monthly_cents), "Pack posts unused": s.pack_credits_out }} /> : null}
       <div role="tablist" aria-label="Subscription status" className="flex gap-2">
-        {TABS.map(([k, label]) => <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={cn("pill rounded-full px-3 py-1.5 text-sm", tab === k ? "bg-primary text-primary-foreground" : "text-ink")}>{label}</button>)}
+        {TABS.map(([k, label]) => <FilterChip key={k} role="tab" selected={tab === k} onClick={() => setTab(k)}>{label}</FilterChip>)}
       </div>
       <ListState loading={q.isLoading} error={q.error} retry={q.refetch} />
       {q.data ? <DataList rows={q.data.rows} rowKey={(r) => `${r.company}-${r.plan}-${r.created_at}`} empty="No subscriptions to show." cols={[
