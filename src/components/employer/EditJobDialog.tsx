@@ -25,8 +25,11 @@ import { Switch } from "@/components/ui/switch";
 import { ReferralBonusField } from "@/components/jobsanytime/ReferralBonus";
 import { referralSettingsQuery } from "@/lib/referrals";
 import { bonusError } from "@/lib/referral-storage";
+import { agencyClientsQuery } from "@/lib/agency-clients";
+import { ClientDialog } from "@/components/employer/ClientDialog";
+import { getMyCompany } from "@/lib/db/companies";
 
-type F = { title: string; description: string; location: string; employment: string; min: string; max: string; hide: boolean; experience: string; requireResume: boolean; appEmail: string; referralBonus: string };
+type F = { title: string; description: string; location: string; employment: string; min: string; max: string; hide: boolean; experience: string; requireResume: boolean; appEmail: string; referralBonus: string; clientId: string };
 
 export function EditJobDialog({ job, onClose }: { job: { id: string; title: string } | null; onClose: () => void }) {
   return job ? <EditJobForm key={job.id} job={job} onClose={onClose} /> : null;
@@ -37,6 +40,10 @@ function EditJobForm({ job, onClose }: { job: { id: string; title: string }; onC
   const qc = useQueryClient();
   const { data: session } = useSessionInfo();
   const q = useQuery({ queryKey: ["employer", "job", session?.userId, job.id], queryFn: () => getJobById(job.id), enabled: !!session });
+  const company = useQuery({ queryKey: ["employer", "my-company", session?.userId], queryFn: getMyCompany, enabled: !!session });
+  const isAgency = company.data?.account_type === "agency";
+  const clients = useQuery({ ...agencyClientsQuery(session?.userId ?? ""), enabled: !!session && isAgency });
+  const [addClientOpen, setAddClientOpen] = useState(false);
   const [f, setF] = useState<F | null>(null);
   const initial = useRef<F | null>(null);
   const autosave = useFormDraft({ storageKey: `ja:draft:edit-job:${job.id}`, value: f, enabled: !!f,
@@ -61,6 +68,7 @@ function EditJobForm({ job, onClose }: { job: { id: string; title: string }; onC
         requireResume: j.require_resume ?? false,
         appEmail,
         referralBonus: j.referral_bonus == null ? "" : String(j.referral_bonus),
+        clientId: j.client_id ?? "",
       };
       initial.current = loaded; setF(loaded);
     };
@@ -91,6 +99,7 @@ function EditJobForm({ job, onClose }: { job: { id: string; title: string }; onC
         experience_level: EXPERIENCE[v.experience] ?? "any",
         require_resume: v.requireResume,
         ...(referralSettings.data?.enabled ? { referral_bonus: v.referralBonus ? Number(v.referralBonus) : null } : {}),
+        ...(isAgency ? { client_id: v.clientId || null } : {}),
       });
       // Empty value clears the extra applications email.
       await setJobApplicationsEmail(j.id, v.appEmail);
@@ -137,6 +146,24 @@ function EditJobForm({ job, onClose }: { job: { id: string; title: string }; onC
           q.isError ? <p role="alert" className="text-sm text-destructive">{friendlyError(q.error)}</p> : <div className="space-y-3">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-10 w-full" />)}</div>
         ) : (
           <div className="space-y-4">
+            {isAgency ? (
+              <div className="space-y-1.5">
+                <Label>Client (optional)</Label>
+                <Select value={f.clientId || "none"} onValueChange={(v) => { if (v === "__add") { setAddClientOpen(true); return; } autosave.markChanged(); setF({ ...f, clientId: v === "none" ? "" : v }); }}>
+                  <SelectTrigger aria-label="Client"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="none">No client</SelectItem>
+                    {(clients.data ?? []).map((c) => (
+                      <SelectItem key={c.id} value={c.id} disabled={!!c.archived_at && c.id !== f.clientId}>
+                        {c.name}{c.archived_at ? " (archived)" : ""}
+                      </SelectItem>
+                    ))}
+                    <SelectItem value="__add">+ Add new client</SelectItem>
+                  </SelectContent>
+                </Select>
+                <p className="text-xs text-muted-foreground">Only your team sees the client. The job shows your agency as the poster.</p>
+              </div>
+            ) : null}
             <div className="space-y-1.5"><Label htmlFor="ej-title">Job title</Label><BufferedInput id="ej-title" maxLength={120} value={f.title} onValueChange={set("title")} />{err("title")}</div>
             <div className="space-y-1.5"><Label htmlFor="ej-desc">Description</Label><RichTextEditor id="ej-desc" value={f.description} onChange={set("description")} invalid={!!errs.description}
               onAiComplete={(html, previous) => { const next = { ...f, description: html }; setF(next); autosave.saveNow(next, previous); }}
@@ -184,6 +211,7 @@ function EditJobForm({ job, onClose }: { job: { id: string; title: string }; onC
           <Button variant="outline" onClick={close}>Cancel</Button>
           <Button disabled={!f} loading={save.isPending} loadingText="Saving…" onClick={submit}>{q.data && canResubmitJob(q.data) ? "Save & resubmit" : "Save changes"}</Button>
         </DialogFooter>
+        {addClientOpen && company.data ? <ClientDialog companyId={company.data.id} onClose={() => setAddClientOpen(false)} onSaved={(id) => { if (f) { autosave.markChanged(); setF({ ...f, clientId: id }); } }} /> : null}
       </DialogContent>
     </Dialog>
   );

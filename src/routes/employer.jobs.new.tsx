@@ -37,13 +37,16 @@ import { postTypeFor } from "@/lib/employer-launch";
 import { LocationField } from "@/components/employer/LocationField";
 import { AI_GENERIC_ERROR, AiWriterMessage, generateJobPost, toFormFields, validPair, warmUpJobWriter, type SalaryPeriod } from "@/lib/ai-job-writer";
 import { AiProgress, AI_GENERATE_STEPS } from "@/components/jobsanytime/AiProgress";
+import { agencyClientsQuery } from "@/lib/agency-clients";
+import { ClientDialog } from "@/components/employer/ClientDialog";
 
 export const Route = createFileRoute("/employer/jobs/new")({
   head: () => pageHead("Post a job", "Describe the role in your own words and let AI write the job post."),
-  validateSearch: (s: Record<string, unknown>): { step?: string; pack?: string; session_id?: string } => ({
+  validateSearch: (s: Record<string, unknown>): { step?: string; pack?: string; session_id?: string; client?: string } => ({
     ...(typeof s["step"] === "string" ? { step: s["step"] } : {}),
     ...(typeof s["pack"] === "string" ? { pack: s["pack"] } : {}),
     ...(typeof s["session_id"] === "string" ? { session_id: s["session_id"] } : {}),
+    ...(typeof s["client"] === "string" ? { client: s["client"] } : {}),
   }),
   component: NewJob,
 });
@@ -58,7 +61,7 @@ interface Draft {
 const emptyDraft: Draft = { title: "", category: "", location: "", min: "", max: "", job_type: "Full-time", work_mode: "On-site", description: "", responsibilities: "", requirements: "", benefits: "", experience: "Any level", requireResume: false, appEmail: "", referralBonus: "" };
 
 const steps = ["Describe", "Review details", "Preview", "Choose plan"];
-type SavedJobForm = { step: number; prompt: string; d: Draft; boost: boolean; cat?: CategoryValue | undefined; alts: CategoryValue[]; aiPick?: CategoryValue | undefined; otherDesc: string; rawTitle: string; period: SalaryPeriod; checkout: CheckoutDraft; notices?: string[]; separateLists?: boolean; manual?: boolean };
+type SavedJobForm = { step: number; prompt: string; d: Draft; boost: boolean; cat?: CategoryValue | undefined; alts: CategoryValue[]; aiPick?: CategoryValue | undefined; otherDesc: string; rawTitle: string; period: SalaryPeriod; checkout: CheckoutDraft; notices?: string[]; separateLists?: boolean; manual?: boolean; clientId?: string | null };
 const defaultCheckout: CheckoutDraft = { method: "free", plan: null, hideSalary: false, agree: false };
 
 function NewJob() {
@@ -88,11 +91,21 @@ function NewJob() {
   const { company, session } = Route.useRouteContext();
   const search = Route.useSearch();
   const [checkout, setCheckout] = useState<CheckoutDraft>(defaultCheckout);
-  const snapshot: SavedJobForm = { step, prompt, d, boost, cat, alts, aiPick, otherDesc, rawTitle, period, checkout, notices, separateLists, manual };
+  const isAgency = company.account_type === "agency";
+  const clients = useQuery({ ...agencyClientsQuery(session.userId), enabled: isAgency });
+  const activeClients = (clients.data ?? []).filter((c) => !c.archived_at);
+  const [clientId, setClientId] = useState<string | null>(null);
+  const [addClientOpen, setAddClientOpen] = useState(false);
+  // Preselect the client from ?client= once the agency's clients have loaded.
+  useEffect(() => {
+    if (!isAgency || clientId || !search.client || !clients.data) return;
+    if (activeClients.some((c) => c.id === search.client)) setClientId(search.client);
+  }, [isAgency, clientId, search.client, clients.data, activeClients]);
+  const snapshot: SavedJobForm = { step, prompt, d, boost, cat, alts, aiPick, otherDesc, rawTitle, period, checkout, notices, separateLists, manual, clientId };
   const restore = (s: SavedJobForm) => {
     setStep(Math.max(0, Math.min(3, s.step))); setPrompt(s.prompt); setD({ ...emptyDraft, ...s.d }); setBoost(s.boost);
     setCat(s.cat); setAlts(s.alts); setAiPick(s.aiPick); setOtherDesc(s.otherDesc); setRawTitle(s.rawTitle); setPeriod(s.period); setCheckout(s.checkout ?? defaultCheckout);
-    setManual(!!s.manual); setCatTouched(false);
+    setManual(!!s.manual); setCatTouched(false); setClientId(s.clientId ?? null);
     setNotices(s.notices ?? []); setSeparateLists(s.separateLists ?? !!(s.d.responsibilities.trim() || s.d.requirements.trim() || s.d.benefits.trim()));
   };
   const autosave = useFormDraft({ storageKey: `ja:draft:post-job:${session.userId}`, value: snapshot, onRestore: restore,
@@ -140,7 +153,7 @@ function NewJob() {
         job_type: labelOf(EMPLOYMENT, j.employment_type), work_mode: labelOf(ARRANGEMENT, j.work_arrangement),
         experience: labelOf(EXPERIENCE, (j.experience_level ?? "any") as ExperienceLevel), requireResume: j.require_resume ?? false, referralBonus: j.referral_bonus == null ? "" : String(j.referral_bonus) };
       const c = j.category_slug ? { category: j.category_slug, sub: j.subcategory_slug ?? undefined } : undefined;
-      const next: SavedJobForm = { ...snapshot, step: 1, d: draft, cat: c, aiPick: undefined, alts: [], otherDesc: "", rawTitle: "", period: (j.salary_period ?? "year") as SalaryPeriod, notices: [], separateLists: false, manual: true };
+      const next: SavedJobForm = { ...snapshot, step: 1, d: draft, cat: c, aiPick: undefined, alts: [], otherDesc: "", rawTitle: "", period: (j.salary_period ?? "year") as SalaryPeriod, notices: [], separateLists: false, manual: true, clientId: j.client_id ?? null };
       restore(next); setCatTouched(true); setErrs({}); setGenError("");
       autosave.saveNow(next);
     } catch { toast.error("We couldn't copy that job. Please try again."); }
@@ -175,6 +188,7 @@ function NewJob() {
       hide_salary: hideSalary, post_type: postType,
       experience_level: EXPERIENCE[d.experience] ?? "any", require_resume: d.requireResume,
       referral_bonus: referralSettings.data?.enabled && d.referralBonus ? Number(d.referralBonus) : null,
+      ...(isAgency ? { client_id: clientId } : {}),
     };
     const blockedMsg = "You already have an open free post. Close it or choose Standard.";
     // Optional extra applications email; the job is already saved, so errors only toast.
@@ -340,6 +354,19 @@ function NewJob() {
             <ul className="space-y-1.5">{notices.map((notice, i) => <li key={i} className="flex items-start gap-2 text-sm text-foreground"><Check className="mt-0.5 size-3.5 shrink-0 text-primary" /><span className="min-w-0 break-words">{notice}</span></li>)}</ul>
           </section> : null}
           <div className="grid gap-4 sm:grid-cols-2">
+            {isAgency ? (
+              <Field label="Client (optional)" className="sm:col-span-2">
+                <Select value={clientId ?? "none"} onValueChange={(v) => { if (v === "__add") { setAddClientOpen(true); return; } setClientId(v === "none" ? null : v); }}>
+                  <SelectTrigger aria-label="Client"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="none">No client</SelectItem>
+                    {activeClients.map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
+                    <SelectItem value="__add">+ Add new client</SelectItem>
+                  </SelectContent>
+                </Select>
+                <span className="text-xs text-muted-foreground">Only your team sees the client. The job shows your agency as the poster.</span>
+              </Field>
+            ) : null}
             <Field label="Job title" className="sm:col-span-2">
               <BufferedInput value={d.title} maxLength={120} onValueChange={set("title")} />{errs.title ? <Err>{errs.title}</Err> : null}
               {rawTitle && rawTitle.trim().toLowerCase() !== d.title.toLowerCase() ? <span className="text-xs text-muted-foreground">AI suggested a professional, gender-neutral title. You can edit it.</span> : null}
@@ -459,6 +486,7 @@ function NewJob() {
         />
       ) : null}
       <p className="text-xs text-muted-foreground" role="status" aria-live="polite">{autosave.status}</p>
+      {addClientOpen ? <ClientDialog companyId={company.id} onClose={() => setAddClientOpen(false)} onSaved={(id) => setClientId(id)} /> : null}
     </div>
   );
 }

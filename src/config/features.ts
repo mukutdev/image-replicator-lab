@@ -2,7 +2,7 @@
 export const SHOW_UPCOMING = false;
 
 export const UPCOMING_PATHS = new Set([
-  "/candidate/whatsapp", "/employer/clients", "/employer/team",
+  "/candidate/whatsapp", "/employer/team",
   "/admin/ai-content",
   "/admin/reports", "/admin/sensitive", "/admin/analytics",
 ]);

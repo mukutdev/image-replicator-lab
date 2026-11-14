@@ -222,3 +222,4 @@ P-218,All roles,My referrals,/referrals,Verified in isolation,2026-11-14,Totals 
 P-219,Employer,Referral bonuses,/employer/referrals,Verified in isolation,2026-11-14,Mark paid and flag dialogs; no future payment dates; real payout readback unavailable
 P-220,Admin,Referral controls,/admin/referrals,Verified in isolation,2026-11-14,Settings filters void and clear flag; existing RPCs only; real writes unverified
 P-221,Shared components,UX-20b Monthly plan bullets,Billing and shared pricing cards,Verified in isolation,2026-11-14,Server features only in given order; 22 tests pass; 375px no overflow; real account readback unavailable
+P-222,Employer,UX-23 Agency clients,/employer/clients,Implemented,2026-11-14,Agency-only clients page with overview numbers and archive/delete; client select on post/edit job; client chip and filter on Your jobs; 407 tests pass; signed-in readback unavailable

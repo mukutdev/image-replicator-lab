@@ -24,15 +24,17 @@ import { JobStatusTracker } from "@/components/employer/JobStatusTracker";
 import { JobPreviewDialog } from "@/components/employer/JobPreviewDialog";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { employerDashboardQuery, employerTabCounts } from "@/lib/db/dashboards";
-import { employerJobsPageQuery, jobClosedDatesQuery, jobExpiry, jobPageNumbers, jobPageParams, MANAGE_TABS, type EmployerJobRow as Job, type ManageTab, type ManageSort } from "@/lib/db/employer-jobs-page";
+import { employerJobsPageQuery, getEmployerJobsTabAll, jobClosedDatesQuery, jobExpiry, jobPageNumbers, jobPageParams, MANAGE_TABS, type EmployerJobRow as Job, type ManageTab, type ManageSort } from "@/lib/db/employer-jobs-page";
+import { agencyClientsQuery, filterJobsByClient, jobClientMapQuery, parseClientParam } from "@/lib/agency-clients";
 
 export const Route = createFileRoute("/employer/jobs/")({
   head: () => pageHead("Your jobs", "Manage your job posts and applicants."),
-  validateSearch: (s: Record<string, unknown>): { tab?: ManageTab; page?: number; q?: string; sort?: ManageSort; highlight?: string; payment?: string; session_id?: string; job?: string } => ({ ...jobPageParams({ tab: s["tab"], page: s["page"], q: s["q"], sort: s["sort"], highlight: s["highlight"] }),
+  validateSearch: (s: Record<string, unknown>): { tab?: ManageTab; page?: number; q?: string; sort?: ManageSort; highlight?: string; payment?: string; session_id?: string; job?: string; client?: string } => ({ ...jobPageParams({ tab: s["tab"], page: s["page"], q: s["q"], sort: s["sort"], highlight: s["highlight"] }),
     ...(typeof s["highlight"] === "string" ? { highlight: s["highlight"] } : {}),
     ...(typeof s["payment"] === "string" ? { payment: s["payment"] } : {}),
     ...(typeof s["session_id"] === "string" ? { session_id: s["session_id"] } : {}),
     ...(typeof s["job"] === "string" ? { job: s["job"] } : {}),
+    ...(typeof s["client"] === "string" ? { client: s["client"] } : {}),
   }),
   loaderDeps: ({ search }) => jobPageParams(search),
   loader: async ({ context, deps }) => {
@@ -55,7 +57,25 @@ function EmployerJobs() {
   const { data: dashboard } = useSuspenseQuery(employerDashboardQuery(session.userId));
   const search = Route.useSearch();
   const params = jobPageParams(search);
-  const { data } = useSuspenseQuery(employerJobsPageQuery(session.userId, params));
+  const isAgency = company.account_type === "agency";
+  const clients = useQuery({ ...agencyClientsQuery(session.userId), enabled: isAgency });
+  const jobClients = useQuery({ ...jobClientMapQuery(session.userId, company.id), enabled: isAgency });
+  const clientById = useMemo(() => new Map((clients.data ?? []).map((c) => [c.id, c.name])), [clients.data]);
+  const clientFilter = isAgency ? parseClientParam(search.client, [...clientById.keys()]) : "all";
+  const filtered = useQuery({
+    queryKey: ["employer", "jobs", "page", session.userId, params, "client", clientFilter],
+    queryFn: async () => {
+      const all = await getEmployerJobsTabAll(params);
+      const map = jobClients.data ?? {};
+      const matching = filterJobsByClient(all, map, clientFilter);
+      const offset = (params.page - 1) * 20;
+      return { total: matching.length, limit: 20, offset, jobs: matching.slice(offset, offset + 20) };
+    },
+    enabled: isAgency && clientFilter !== "all" && !!jobClients.data,
+  });
+  const page = useSuspenseQuery(employerJobsPageQuery(session.userId, params));
+  const filtering = clientFilter !== "all";
+  const data = filtering ? (filtered.data ?? { total: 0, limit: 20, offset: (params.page - 1) * 20, jobs: [] }) : page.data;
   const closedIds = useMemo(() => data.jobs.filter(j => j.status === "closed").map(j => j.id), [data.jobs]);
   const { data: closedDates } = useQuery(jobClosedDatesQuery(session.userId, closedIds));
   const qc = useQueryClient();
@@ -67,7 +87,11 @@ function EmployerJobs() {
   const [del, setDel] = useState<Job | null>(null);
   const [delBlocked, setDelBlocked] = useState(false);
   const [payingId, setPayingId] = useState<string | null>(null);
-  const change = (patch: Partial<typeof params>) => void navigate({ search: prev => ({ ...prev, ...patch }) });
+  const change = (patch: Partial<typeof params> & { client?: string | undefined }) => void navigate({ search: prev => {
+    const merged = { ...prev, ...patch };
+    if (patch.client === undefined) { const { client: _drop, ...rest } = merged; return rest; }
+    return merged;
+  } });
   useEffect(() => { setText(params.q); }, [params.q]);
   useEffect(() => {
     if (text === params.q) return;
@@ -143,9 +167,19 @@ function EmployerJobs() {
     <div className="flex flex-col gap-3 sm:flex-row">
       <div className="relative min-w-0 flex-1"><Search className="pointer-events-none absolute left-3 top-3 size-4 text-muted-foreground" /><Input aria-label="Search your jobs" placeholder="Search your jobs" value={text} onChange={e => setText(e.target.value)} className="pl-9" /></div>
       <Select value={params.sort} onValueChange={v => change({ sort: v as ManageSort, page: 1 })}><SelectTrigger aria-label="Sort jobs" className="w-full sm:w-48"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="newest">Newest</SelectItem><SelectItem value="applicants">Most applicants</SelectItem><SelectItem value="expiring">Expiring soon</SelectItem></SelectContent></Select>
+      {isAgency ? (
+        <Select value={clientFilter} onValueChange={v => change({ client: v === "all" ? undefined : v, page: 1 })}>
+          <SelectTrigger aria-label="Filter by client" className="w-full sm:w-48"><SelectValue /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All clients</SelectItem>
+            <SelectItem value="none">No client</SelectItem>
+            {(clients.data ?? []).map(c => <SelectItem key={c.id} value={c.id}>{c.name}{c.archived_at ? " (archived)" : ""}</SelectItem>)}
+          </SelectContent>
+        </Select>
+      ) : null}
     </div>
     <Tabs value={params.tab} onValueChange={v => change({ tab: v as ManageTab, page: 1 })}><TabsList className="flex h-auto w-full flex-wrap justify-start gap-1">{MANAGE_TABS.map(t => <TabsTrigger key={t} value={t}>{LABELS[t]} <span className="nums ml-1 text-xs">{tabCounts[t]}</span></TabsTrigger>)}</TabsList></Tabs>
-    {!data.jobs.length ? <div className="border-y border-border py-12 text-center"><p className="font-semibold text-ink">{params.q ? "No jobs match your search." : EMPTY[params.tab]}</p>{params.q ? <Button variant="link" onClick={() => { setText(""); change({ q: "", page: 1 }); }}>Clear search</Button> : <Button asChild variant="link" className="mt-2"><Link to="/employer/jobs/new">Post a job</Link></Button>}</div> : <>
+    {filtering && !filtered.data ? <TableSkeleton rows={4} /> : !data.jobs.length ? <div className="border-y border-border py-12 text-center"><p className="font-semibold text-ink">{params.q ? "No jobs match your search." : EMPTY[params.tab]}</p>{params.q ? <Button variant="link" onClick={() => { setText(""); change({ q: "", page: 1 }); }}>Clear search</Button> : <Button asChild variant="link" className="mt-2"><Link to="/employer/jobs/new">Post a job</Link></Button>}</div> : <>
       <ul className="space-y-3">{data.jobs.map(j => {
         const expiry = jobExpiry({ ...j, closed_at: closedDates?.[j.id] ?? null });
         return <li key={j.id} data-paid-job={j.id} className={cn("rounded-lg border border-border bg-surface p-4 sm:p-5", highlight === j.id && "ring-2 ring-primary/30")}>
@@ -156,6 +190,7 @@ function EmployerJobs() {
                 <span className={cn("inline-flex items-center gap-1 rounded bg-muted px-2 py-0.5 text-muted-foreground", j.post_type === "featured" && "bg-featured/15 text-ink")}>{j.post_type === "featured" ? <><Star className="size-3 fill-featured text-featured" />Featured</> : j.post_type === "free" ? "Free" : "Standard"}</span>
                 {j.interview_mode !== "off" ? <span className="rounded bg-muted px-2 py-0.5 text-muted-foreground">{`Screening · ${j.interviews_done} done`}</span> : null}
                 {j.status === "paused" ? <span className="rounded bg-muted px-2 py-0.5 text-muted-foreground">Paused</span> : null}
+                {isAgency && jobClients.data?.[j.id] && clientById.get(jobClients.data[j.id]!) ? <span className="rounded bg-primary/10 px-2 py-0.5 text-primary">{clientById.get(jobClients.data[j.id]!)}</span> : null}
                 {j.interview_mode === "off" && !closed(j) ? <Link to="/employer/prescreening/$jobId" params={{ jobId: j.id }} className="px-1 py-0.5 font-medium text-primary hover:underline">Add screening questions</Link> : null}
               </div>
               <p className={cn("mt-2 text-xs leading-relaxed text-muted-foreground", expiry.urgent && "text-warning")}>{[j.city, j.state].filter(Boolean).join(", ")} · {labelOf(EMPLOYMENT, j.employment_type)}{expiry.text ? ` · ${expiry.text}` : ""}</p>

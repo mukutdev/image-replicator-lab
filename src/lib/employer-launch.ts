@@ -4,9 +4,7 @@ export type PostingMethod = "free" | "standard" | "featured" | "credit" | "plan"
 export const postTypeFor = (method: PostingMethod): PostType =>
   method === "free" ? "free" : method === "featured" ? "featured" : method === "plan" ? "plan" : "standard";
 
-export const EMPLOYER_SOON = {
-  "/employer/clients": { name: "Clients", description: "Organize your agency’s clients and the jobs you manage for them." },
-} as const;
+export const EMPLOYER_SOON = {} as const;
 
 export function employerSoon(pathname: string) {
   return EMPLOYER_SOON[pathname.replace(/\/$/, "") as keyof typeof EMPLOYER_SOON];

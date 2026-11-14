@@ -36,6 +36,23 @@ export async function getEmployerJobsPage(params: ReturnType<typeof jobPageParam
 export const employerJobsPageQuery = (userId: string, params: ReturnType<typeof jobPageParams>) => queryOptions({
   queryKey: ["employer", "jobs", "page", userId, params], queryFn: () => getEmployerJobsPage(params),
 });
+/** Every row of a tab (capped at 500), for the agency client filter which runs client-side. */
+export async function getEmployerJobsTabAll(params: ReturnType<typeof jobPageParams>) {
+  const p = jobPageParams(params);
+  const jobs: EmployerJobRow[] = [];
+  let offset = 0;
+  let total = Infinity;
+  while (offset < total && offset < 500) {
+    const page = employerJobsPageSchema.parse(unwrap(await supabase.rpc("employer_jobs_page", {
+      _tab: p.tab, _q: p.q, _sort: p.sort, _limit: 50, _offset: offset,
+    })));
+    jobs.push(...page.jobs);
+    total = page.total;
+    offset += 50;
+    if (!page.jobs.length) break;
+  }
+  return jobs;
+}
 /** When each of the employer's own jobs was last changed — used to show "Closed on …" for closed jobs. */
 export async function getJobClosedDates(ids: string[]) {
   if (!ids.length) return {} as Record<string, string>;

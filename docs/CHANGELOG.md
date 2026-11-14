@@ -1,3 +1,9 @@
+## 2026-11-14 — UX-23 Agency clients
+- /employer/clients is live for agency accounts: overview cards with job/applicant numbers, add/edit/archive/restore/delete, archived section.
+- Post a job and Edit job gain an optional Client select (agency only) with ?client= preselect and inline Add new client.
+- Your jobs shows a client chip per job and a Client filter (client-side over the tab, ?client= in the URL); normal companies never see any of it.
+- 407 tests pass; signed-in readback unavailable (external Supabase).
+
 ## 2026-11-14 — UX-22 Real AI Recruit
 - /employer/recruit is live: Find candidates (recruit-ai criteria chips, editable experience/skills) and Your outreach (campaign funnel and contacts).
 - Deleted the recruit mock and its store; no sample candidates anywhere on the page.

@@ -1,3 +1,8 @@
+# UX-23 agency clients
+- [x] /employer/clients live for agencies: overview cards, add/edit/archive/restore/delete, archived section; non-agencies see a note.
+- [x] Client select on Post a job (?client= preselect) and Edit job; client chip + Client filter on Your jobs; 407 tests pass.
+- [ ] Real signed-in agency readback: external unmanaged Supabase session unavailable.
+
 # UX-22 real AI Recruit
 - [x] Live /employer/recruit: Find candidates (recruit-ai chips, editable experience/skills) and Your outreach (funnel + contacts).
 - [x] Deleted recruit mock/store; 25-cap selection, {first_name} preview, confirm send, skipped toasts; 400 tests pass.

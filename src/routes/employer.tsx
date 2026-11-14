@@ -61,7 +61,7 @@ function EmployerShell() {
   const applicants = useQuery({ queryKey: ["employer", "applicants", session.userId, "all"], queryFn: () => listEmployerApplicants(), enabled: applicantsPage });
   const count = applicantsPage ? applicants.data?.filter(a => a.status === "applied").length : newApplicants.data?.counts.applicants_new;
   const unread = useQuery(unreadMessagesQuery(session.userId));
-  const items = visibleNavigation(employerNavItems).map((n) => ({
+  const items = visibleNavigation(employerNavItems).filter((n) => n.to !== "/employer/clients" || company.account_type === "agency").map((n) => ({
     ...n,
     soon: !!employerSoon(String(n.to)),
     ...(n.to === "/employer/applicants" && count !== undefined ? { badge: count } : {}),
