@@ -13,5 +13,5 @@ describe("public column lists", () => {
 });
 
 describe("resume links", () => {
-  it("expire after 60 seconds", () => expect(RESUME_LINK_SECONDS).toBe(60));
+  it("expire after 30 seconds", () => expect(RESUME_LINK_SECONDS).toBe(30));
 });
