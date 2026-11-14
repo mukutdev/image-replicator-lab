@@ -25,7 +25,8 @@ import { ReferralBonusField } from "@/components/jobsanytime/ReferralBonus";
 import { RichTextEditor } from "@/components/jobsanytime/RichTextEditor";
 import { RichDescription } from "@/components/jobsanytime/RichDescription";
 import { htmlToText } from "@/lib/rich-text";
-import { createJob, getJobById, hasOpenFreePost, listCompanyJobTitles, setJobApplicationsEmail } from "@/lib/db/jobs";
+import { createJob, getJobById, hasOpenFreePost, listCompanyJobTitles, setJobApplicationsEmail, updateJob } from "@/lib/db/jobs";
+import { canReusePostingDraft } from "@/lib/posting-draft";
 import { FAIR_HIRING_NOTE, findFairHiringIssues } from "@/lib/fair-hiring";
 import { EXPERIENCE, labelOf, type ExperienceLevel } from "@/lib/employer-jobs";
 import { DbFriendlyError, friendlyError } from "@/lib/db/errors";
@@ -199,6 +200,17 @@ function NewJob() {
     try {
       if (postType === "standard" || postType === "featured" || postType === "plan") {
         // Saved as a draft; checkout redirects to Stripe, or the plan/pack submit RPC takes it from here.
+        const rememberedId = autosave.checkoutJobId;
+        if (rememberedId) {
+          const existing = await getJobById(rememberedId);
+          if (canReusePostingDraft(existing, company.id)) {
+            const { company_id: _companyId, ...updates } = values;
+            await updateJob(rememberedId, updates);
+            await saveAppEmail(rememberedId);
+            autosave.saveNow(snapshot, undefined, rememberedId);
+            return { jobId: rememberedId };
+          }
+        }
         const created = await createJob(values);
         if (!created) throw new Error("The job couldn't be saved. Please try again.");
         await saveAppEmail(created.id);

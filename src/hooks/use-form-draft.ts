@@ -74,6 +74,7 @@ export function useFormDraft<T>({ storageKey, value, onRestore, onReset, enabled
     baseline.current = JSON.stringify(latest.current); setRestoredAt(null); setStatus("All changes saved");
   };
   return {
+    get checkoutJobId() { return checkoutJobId.current; },
     restoredAt, status, saveNow, clear, hasUndo: versions.current.length > 0,
     undo: () => { const previous = versions.current.pop(); setRevision((r) => r + 1); return previous; },
     discard: () => { clear(); resetting.current = true; callbacks.current.onReset(); },

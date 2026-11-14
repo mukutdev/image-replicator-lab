@@ -1,3 +1,8 @@
+# UX-24 posting retries
+- [x] Expose the draft hook's read-only checkout ID; update same-company unpaid drafts for paid/plan/pack retries; preserve free posting and applications email.
+- [x] Add reuse versus create decision tests and update tracking.
+- [ ] Real signed-in posting retry readback: external unmanaged Supabase session unavailable.
+
 # UX-23 agency clients
 - [x] /employer/clients live for agencies: overview cards, add/edit/archive/restore/delete, archived section; non-agencies see a note.
 - [x] Client select on Post a job (?client= preselect) and Edit job; client chip + Client filter on Your jobs; 407 tests pass.

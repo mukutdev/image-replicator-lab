@@ -14,6 +14,7 @@
 - Navigation feedback observes router and active query loading; route entrances are nonblocking fades and pending views use path-shaped skeletons.
 - Unreleased navigation is filtered by src/config/features.ts; shared ComingSoon renders unavailable pages by default and demo teasers only with SHOW_UPCOMING, retaining route metadata and no demo reads.
 - Form recovery uses the shared text-only draft store/hook, independent of Query persistence; scope drafts to user/form, and retain checkout-linked drafts until payment confirmation to avoid lost work or cross-account data.
+- Paid/plan/pack posting retries read the draft hook's current checkout ID and reuse only a same-company unpaid draft through the existing job updater; a pure eligibility helper keeps retries testable without changing free submission.
 - Authenticated payment result routes own confirmation and receipt display; accept nested receipt jobs and already-paid responses, fall back to the session-matched paid row, and never derive receipts from current pricing.
 - Employer status tabs filter before pagination and use exact database counts; all progress displays share JobStatusTracker to keep lifecycle wording consistent.
 - Admin review lists share PostBadge and use job-row paid_at rather than post type to identify actual payments, avoiding unpaid posts being presented as paid.

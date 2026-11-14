@@ -1,3 +1,8 @@
+## 2026-11-14 — UX-24 Posting retries
+- Paid, plan and pack retries update the remembered same-company unpaid draft instead of creating duplicates.
+- Free posting and the optional applications email step remain unchanged; no database changes.
+- Added tests for reuse versus create; real signed-in retry readback unavailable.
+
 ## 2026-11-14 — UX-23 Agency clients
 - /employer/clients is live for agency accounts: overview cards with job/applicant numbers, add/edit/archive/restore/delete, archived section.
 - Post a job and Edit job gain an optional Client select (agency only) with ?client= preselect and inline Add new client.
