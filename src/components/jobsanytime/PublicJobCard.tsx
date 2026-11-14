@@ -37,24 +37,30 @@ export function PublicJobCard({ job, className, note }: { job: PublicJob; classN
     <article className={cn("job-card-lift group relative flex min-w-0 gap-3 rounded-xl border border-border bg-surface p-3.5 hover:border-primary/30", className)}>
       <DbCompanyLogo name={job.company?.name ?? "?"} url={job.company?.logo_url} />
       <div className="min-w-0 flex-1">
-        <div className="flex flex-wrap items-center gap-2">
-          <h3 className="min-w-0 flex-1 basis-full truncate text-[15px] font-semibold text-ink sm:basis-auto">
+        <div className="flex items-start gap-2">
+          <h3 className="min-w-0 flex-1 truncate pt-0.5 text-[15px] font-semibold text-ink">
             <Link preload={false} to="/jobs/$slug" params={{ slug: job.slug }} className="after:absolute after:inset-0 group-hover:text-primary">{job.title}</Link>
           </h3>
-          {job.is_demo ? <SampleTag /> : null}
-          {job.post_type === "featured" ? <FeaturedBadge /> : null}
-          {level ? <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-ink">{level}</span> : null}
+          <div className="-mt-1.5 -mr-1.5 flex shrink-0 items-center">
           {!job.is_demo ? <SaveJobButton jobId={job.id} title={job.title} /> : null}
           <ShareMenu share={share}>
             <button
               type="button"
               aria-label={`Share ${job.title}`}
-              className="relative z-10 -m-2 flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-ink"
+              className="relative z-10 flex size-9 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-ink"
             >
               <MoreHorizontal className="size-4" aria-hidden />
             </button>
           </ShareMenu>
+          </div>
         </div>
+        {job.is_demo || job.post_type === "featured" || level ? (
+          <div className="mb-1 mt-0.5 flex flex-wrap items-center gap-1.5">
+            {job.is_demo ? <SampleTag /> : null}
+            {job.post_type === "featured" ? <FeaturedBadge /> : null}
+            {level ? <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-ink">{level}</span> : null}
+          </div>
+        ) : null}
         <p className="truncate text-sm text-muted-foreground">
           {job.company ? <Link preload={false} to="/companies/$slug" params={{ slug: job.company.slug }} className="relative z-10 hover:text-primary">{job.company.name}</Link> : null}
           {" · "}{job.city}, {job.state}

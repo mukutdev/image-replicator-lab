@@ -1,5 +1,8 @@
 ## 2026-11-14 — UX-31 App shell and navigation
 - White sticky 248px workspace sidebar with grouped menus, workspace badge, employer Post a job and a bottom account card; collapses to a 72px icon rail and remembers the choice.
+## 2026-11-14
+- Job cards: title and save/share on one row; badges on their own row.
+
 - 64px top bar shows the page title with parent breadcrumb, Ctrl/Cmd-K jump list, notification bell and avatar menu; no separate sign-out icon.
 - Phone: four bottom tabs plus a More sheet with the whole menu, safe-area padding and the employer floating post button.
 - Workspace pages render inside PageContainer starting with PageHeader; skip link, aria-current and lazy palette/sheet added; checks at 375, 768, 1280 and 1440.
