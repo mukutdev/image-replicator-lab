@@ -1,5 +1,5 @@
 ID,Area,Feature,Route,Status,Last updated,Notes
-P-001,Public site,Home page,/,Implemented,2026-11-14,Loader SEO overrides and canonical; original hero 96 KB WebP; noindex unchanged
+P-001,Public site,Home page,/,Implemented,2026-11-14,Instant hero; below-hero sections reveal once in 200ms; SEO and artwork preserved
 P-002,Public site,Job search,/jobs,Implemented,2026-11-14,Loader SEO override and clean canonical; staging noindex unchanged
 P-003,Public site,Job detail,/jobs/$slug,Implemented,2026-11-14,Central canonical and JSON-LD URL; server-rendered category subcategory and location links
 P-004,Public site,Jobs by location,/jobs/location/$slug,Implemented,2026-11-14,First-page real job cards in server HTML; loader SEO override; canonical and 404/noindex
@@ -44,10 +44,10 @@ P-042,Admin,Audit log,/admin/audit-log,Functional,2026-11-02,User-scoped audit k
 P-043,Admin,Pricing,/admin/pricing,Implemented,2026-11-07,Not changed yet unless date and editor exist; existing prices and saves unchanged
 P-044,Admin,Markets,/admin/markets,Implemented,2026-11-07,Read-only markets with singular/plural live-job counts
 P-045,Admin,Analytics,/admin/analytics,Not started,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
-P-046,Shared components,Public layout header/footer,—,Functional,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
+P-046,Shared components,Public layout header/footer,—,Implemented,2026-11-14,HTTPS-only configured social icons; no empty social container; home skips route fade
 P-047,Shared components,Dashboard layout and sidebars,—,Implemented,2026-11-14,Referral pages linked in all role sidebars; existing pinned layout preserved
 P-048,Shared components,Auth split layout,—,Static UI,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
-P-049,Shared components,"Job, candidate, match cards",—,Implemented,2026-11-14,Referral bonus badges use live enabled setting; card-only projection includes bonus
+P-049,Shared components,"Job, candidate, match cards",—,Implemented,2026-11-14,Shared desktop-only 2px hover lift and shadow; reduced motion has no movement
 P-050,Shared components,Filter panel,—,Functional,2026-10-11,Markets grouped by state
 P-051,Shared components,Location autocomplete,—,Functional,2026-10-11,"Mock suggestions, auto-maps market"
 P-052,Shared components,Upgrade and reason dialogs,—,Static UI,2026-10-11,Reusable modals
@@ -129,7 +129,8 @@ P-RICH-DESC,Employer,Rich text job description + AI rewrite pills,/employer/jobs
 P-ADMIN-DASH,Admin,Admin dashboard home (real stats),/admin,Functional,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 P-SHARE,Public site,"Share a job (WhatsApp, copy link, phone sheet)",/jobs + /jobs/$slug,Functional,2026-10-30,"wa.me text with title/company/city/salary; ""More…"" only when the phone can share"
 P-SHARE-EMP,Employer,Share own active job to WhatsApp,/employer/jobs,Functional,2026-10-30,Shown for active jobs only
-P-MOTION,Design system,"Site-wide motion (page fade-up, card stagger + lift, button press, shimmer skeletons, animated success check, dialog scale, sliding phone menu, sticky phone Apply bar)",All pages,Functional,2026-10-30,framer-motion; respects reduce motion
+P-MOTION,Design system,"Site-wide motion (page fade-up, card stagger + lift, button press, shimmer skeletons, animated success check, dialog scale, sliding phone menu, sticky phone Apply bar)",All pages,Implemented,2026-11-14,200ms home reveals; desktop-only lift; 0.98 press; instant reduced motion; dialogs retained
+P-SOCIAL,Public site,Footer social links,All public pages,Implemented,2026-11-14,Facebook and Instagram empty; validated HTTPS links only; accessible new-tab links
 P-NAV-CACHE,Shared components,Instant navigation and safe caching,All pages,Functional,2026-11-02,Card-only lists; five-minute shared RPC counts; 150ms serial detail intent; signed-out flow 8 requests; account UI unverified
 P-FONT-PERF,Design system,Font and image loading,All pages,Functional,2026-10-31,Self-hosted Figtree preload with swap; below-fold logos lazy with dimensions
 P-SAMPLE-ORDER,Public site,Sample badges and real-first ordering,/ + /jobs + job detail,Functional,2026-10-31,Real jobs first before pagination; location top-ups preserved; disabled sample application button

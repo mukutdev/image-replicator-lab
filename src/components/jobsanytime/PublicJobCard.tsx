@@ -7,9 +7,7 @@ import { ARRANGEMENT_LABEL, EMPLOYMENT_LABEL, formatSalary, postedAgo } from "@/
 import { experienceLevelLabel } from "@/lib/employer-jobs";
 import { SampleTag } from "./SampleTag";
 import { ShareMenu } from "./ShareMenu";
-import { motion } from "framer-motion";
 import { SaveJobButton } from "./SaveJobButton";
-import { useCardMotion } from "@/components/motion/Framer";
 import { ReferralBonusBadge } from "./ReferralBonus";
 
 export function DbCompanyLogo({ name, url, size = "xs", className }: { name: string; url: string | null | undefined; size?: "xs" | "md" | "lg" | "xl"; className?: string }) {
@@ -31,13 +29,12 @@ export function FeaturedBadge({ className }: { className?: string | undefined })
 }
 
 /** Compact three-line card for a job from the database. */
-export function PublicJobCard({ job, className, note, index = 0 }: { job: PublicJob; className?: string | undefined; note?: string | undefined; index?: number }) {
+export function PublicJobCard({ job, className, note }: { job: PublicJob; className?: string | undefined; note?: string | undefined; index?: number }) {
   const salary = formatSalary(job);
   const level = experienceLevelLabel(job.experience_level);
   const share = sharePayload(job, job.company?.name ?? "JobsAnytime", currentOrigin());
-  const m = useCardMotion(index);
   return (
-    <motion.article {...m} className={cn("group relative flex min-w-0 gap-3 rounded-xl border border-border bg-surface p-3.5 transition-[border-color,box-shadow] duration-200 hover:border-primary/30 hover:shadow-card-hover", className)}>
+    <article className={cn("job-card-lift group relative flex min-w-0 gap-3 rounded-xl border border-border bg-surface p-3.5 hover:border-primary/30", className)}>
       <DbCompanyLogo name={job.company?.name ?? "?"} url={job.company?.logo_url} />
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2">
@@ -71,6 +68,6 @@ export function PublicJobCard({ job, className, note, index = 0 }: { job: Public
         </div>
       {!job.is_demo && job.referral_bonus ? <div className="mt-1"><ReferralBonusBadge bonus={job.referral_bonus} /></div> : null}
       </div>
-    </motion.article>
+    </article>
   );
 }

@@ -135,10 +135,10 @@ function Home() {
         </div>
       </section>
 
-      <LocationBar area={area} onChange={setArea} />
+      <Reveal><LocationBar area={area} onChange={setArea} /></Reveal>
 
       {/* Featured jobs */}
-      <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 md:py-20">
+      <Reveal><section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 md:py-20">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <h2 className="text-2xl font-bold leading-tight text-ink sm:text-[2.5rem]">
@@ -174,8 +174,9 @@ function Home() {
         {!homeJobs.isPending && !homeJobs.isError && !featured.length ? <p className="mt-4 text-sm text-muted-foreground">No featured jobs here yet. <Link to="/jobs" className="text-primary">Browse all jobs</Link></p> : null}
       </section>
 
+      </Reveal>
       {/* Browse */}
-      <section className="bg-surface px-4 py-8 sm:px-6 md:py-20">
+      <Reveal><section className="bg-surface px-4 py-8 sm:px-6 md:py-20">
         <div className="mx-auto max-w-7xl">
           <div className="text-center">
             <h2 className="text-2xl font-bold leading-tight text-ink sm:text-[2.5rem]">
@@ -226,10 +227,11 @@ function Home() {
         </div>
       </section>
 
-      <section className="bg-hero px-4 py-8 sm:px-6 md:py-16"><div className="mx-auto max-w-6xl"><h2 className="text-2xl font-bold text-ink">Job alerts by email</h2><p className="mt-3 text-muted-foreground">Get new jobs in your preferred category and community.{SHOW_UPCOMING ? " WhatsApp alerts coming soon." : ""}</p><Button asChild variant="outline" className="mt-5"><Link {...alertDestination(session?.roles)}>Manage email alerts</Link></Button></div></section>
+      </Reveal>
+      <Reveal><section className="bg-hero px-4 py-8 sm:px-6 md:py-16"><div className="mx-auto max-w-6xl"><h2 className="text-2xl font-bold text-ink">Job alerts by email</h2><p className="mt-3 text-muted-foreground">Get new jobs in your preferred category and community.{SHOW_UPCOMING ? " WhatsApp alerts coming soon." : ""}</p><Button asChild variant="outline" className="mt-5"><Link {...alertDestination(session?.roles)}>Manage email alerts</Link></Button></div></section></Reveal>
 
       {/* Employer CTA */}
-      <section className="px-4 py-8 sm:px-6 md:py-28">
+      <Reveal><section className="px-4 py-8 sm:px-6 md:py-28">
         <div className="relative mx-auto max-w-7xl overflow-hidden rounded-3xl bg-ink p-8 text-ink-foreground sm:p-14">
           <div className="absolute inset-0 bg-grid" aria-hidden />
           <div className="absolute -right-20 -top-20 size-96 rounded-full bg-primary/30 blur-[100px]" aria-hidden />
@@ -250,6 +252,7 @@ function Home() {
           </div>
         </div>
       </section>
+      </Reveal>
     </PublicLayout>
   );
 }
@@ -270,13 +273,13 @@ function Reveal({ children, className }: { children: ReactNode; className?: stri
   const [shown, setShown] = useState(false);
   useEffect(() => {
     const el = ref.current;
-    if (!el || typeof IntersectionObserver === "undefined") { setShown(true); return; }
-    const io = new IntersectionObserver(([e]) => { if (e?.isIntersecting) { setShown(true); io.disconnect(); } }, { threshold: 0.15 });
+    if (!el || typeof IntersectionObserver === "undefined" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) { setShown(true); return; }
+    const io = new IntersectionObserver(([e]) => { if (e?.isIntersecting) { setShown(true); io.disconnect(); } }, { threshold: 0, rootMargin: "0px 0px -24px 0px" });
     io.observe(el);
     return () => io.disconnect();
   }, []);
   return (
-    <div ref={ref} className={`${className ?? ""} motion-safe:transition-all motion-safe:duration-700 ${shown ? "opacity-100 translate-y-0" : "motion-safe:translate-y-4 motion-safe:opacity-0"}`}>
+    <div ref={ref} data-shown={shown} className={`home-reveal ${className ?? ""}`}>
       {children}
     </div>
   );

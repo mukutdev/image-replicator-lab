@@ -26,7 +26,7 @@ export function MatchCandidateCard({ candidate, showTier = false, maxReasons = M
   const skills = c.skills.slice(0, MAX_SKILLS);
   const experience = c.experience.slice(0, MAX_EXPERIENCE);
   return (
-    <article className="rounded-xl border border-border bg-surface p-4 sm:p-5">
+    <article className="job-card-lift rounded-xl border border-border bg-surface p-4 sm:p-5">
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
           <ApplicantAvatar name={displayName(c.display_name)} className="size-11" />

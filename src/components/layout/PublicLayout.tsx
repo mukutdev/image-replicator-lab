@@ -1,8 +1,8 @@
 import { SHOW_UPCOMING } from "@/config/features";
-import { Link } from "@tanstack/react-router";
+import { Link, useLocation } from "@tanstack/react-router";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { PageTransition } from "@/components/motion/Motion";
-import { ArrowUpRight, Menu, MessageCircle, X } from "lucide-react";
+import { ArrowUpRight, Facebook, Instagram, Menu, MessageCircle, X } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { BrandLogo } from "@/components/layout/BrandLogo";
@@ -11,6 +11,7 @@ import { alertDestination } from "@/lib/audit-behavior";
 import { WhatsAppChatButton } from "@/components/jobsanytime/WhatsAppChatButton";
 import { popularCategories } from "@/config/categories";
 import { POPULAR_AREAS } from "@/lib/home-config";
+import { FACEBOOK_URL, INSTAGRAM_URL, validSocialUrl } from "@/config/contact";
 
 const navLinks = [
   { to: "/jobs", label: "Find Jobs" },
@@ -73,8 +74,8 @@ function Navbar() {
 
       <AnimatePresence>
       {open ? (
-        <motion.div key="mobile-menu" initial={{ opacity: 0, x: reduce ? 0 : 24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: reduce ? 0 : 24 }}
-          transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+        <motion.div key="mobile-menu" initial={reduce ? false : { opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: reduce ? 1 : 0, x: reduce ? 0 : 24 }}
+          transition={{ duration: reduce ? 0 : 0.2, ease: [0.16, 1, 0.3, 1] }}
           className="mx-auto mt-2 max-w-7xl rounded-2xl border border-border bg-surface p-3 md:hidden">
           <nav className="flex flex-col">
             {[...navLinks, { to: (session ? homeFor(session.roles) : "/login") as "/login", label: session ? "My account" : "Sign in" }].map((link) => (
@@ -130,6 +131,10 @@ const footerCols = [
 
 function Footer() {
   const { data: session } = useSessionInfo();
+  const socialLinks = [
+    { url: validSocialUrl(FACEBOOK_URL), label: "JobsAnytime on Facebook", Icon: Facebook },
+    { url: validSocialUrl(INSTAGRAM_URL), label: "JobsAnytime on Instagram", Icon: Instagram },
+  ].filter(link => link.url !== null);
   return (
     <footer className="relative overflow-hidden bg-ink text-ink-foreground">
       <div className="absolute inset-0 bg-grid opacity-60" aria-hidden />
@@ -148,6 +153,11 @@ function Footer() {
               <MessageCircle className="size-4 text-wa-green" aria-hidden />
               Get email alerts
             </Link>
+            {socialLinks.length ? <div className="mt-4 flex gap-2">
+              {socialLinks.map(({ url, label, Icon }) => url ? <Button key={label} asChild variant="ghost" size="icon" className="size-11 text-ink-foreground hover:bg-ink-foreground/5 hover:text-ink-foreground">
+                <a href={url} target="_blank" rel="noopener noreferrer" aria-label={label}><Icon aria-hidden className="size-5" /></a>
+              </Button> : null)}
+            </div> : null}
           </div>
           <div className="grid grid-cols-2 gap-8 sm:grid-cols-3">
             {footerCols.map((col) => (
@@ -198,10 +208,11 @@ function Footer() {
 }
 
 export function PublicLayout({ children }: { children: ReactNode }) {
+  const isHome = useLocation({ select: location => location.pathname === "/" });
   return (
     <div className="flex min-h-screen flex-col bg-background">
       <Navbar />
-      <main className="flex-1"><PageTransition>{children}</PageTransition></main>
+      <main className="flex-1">{isHome ? children : <PageTransition>{children}</PageTransition>}</main>
       <Footer />
       <WhatsAppChatButton />
     </div>

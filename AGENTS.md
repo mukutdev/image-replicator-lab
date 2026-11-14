@@ -56,3 +56,4 @@
 - Resume editor navigation and bullet controls share browser-safe helpers; measured sticky offsets and explicit focus targets keep section jumps and keyboard editing consistent.
 - Monthly plans and pack posts live in src/lib/plans.ts over employer_plan/employer_posting_options RPCs and payments actions; limits and balances always come from the server, config/plans.ts values are only a loading fallback.
 - Referral RPC results are validated in a shared browser data module; attribution stores only a job-scoped expiring code, and application inserts leave all other referral fields to the database.
+- Reveal owns Home entrances; contact validates social URLs to avoid unsafe links.

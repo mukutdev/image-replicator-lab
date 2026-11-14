@@ -1,3 +1,9 @@
+## 2026-11-14 — UX-28 Subtle animations and social links
+- Home sections reveal once in 200ms; hero renders instantly.
+- Desktop cards lift 2px; buttons press gently; reduced motion shows instantly.
+- Footer social icons appear only for configured HTTPS links; both links empty for now.
+- No database changes or new animation libraries.
+
 ## 2026-11-14 — UX-27 SEO pass
 - Central site URL and loader-backed SEO overrides; new Admin SEO editor with defaults and previews.
 - Category/location jobs and internal links render in server HTML; unknown pages return 404/noindex.

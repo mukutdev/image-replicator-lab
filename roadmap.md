@@ -1,3 +1,8 @@
+# UX-28 subtle animations and social links
+- [x] One-shot home reveals; instant hero; desktop-only shared card lift and tiny button press; instant reduced-motion states.
+- [x] Empty social configuration and validated HTTPS-only footer links without empty space.
+- [x] Seven contact tests; desktop/375px/reduced-motion reveals and instant hero; no overflow or console errors; initial browser CLS 0.
+
 # UX-27 SEO pass
 - [x] Central site URL; loader-backed SEO overrides and canonical tags; admin SEO editor.
 - [x] Server-render category/subcategory/location jobs and internal links; image and font speed improvements.
