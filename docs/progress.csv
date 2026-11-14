@@ -25,7 +25,7 @@ P-023,Employer,Posting checkout,/employer/jobs/new,Implemented,2026-11-07,Redire
 P-024,Employer,AI matches,/employer/matches,Implemented,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 P-025,Employer,AI candidate search,/employer/candidates,Implemented,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 P-026,Employer,Messages,/employer/messages,Implemented,2026-11-06,Employer unnamed contacts use Applicant and person avatar
-P-027,Employer,Recruit campaigns,/employer/recruit,Not started,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
+P-027,Employer,Recruit campaigns,/employer/recruit,Implemented,2026-11-14,Real recruit-ai + recruit_* RPCs; campaign funnel and contacts; signed-in flow unverified
 P-028,Employer,Company profile,/employer/company,Functional,2026-11-02,User/company scoped jobs preview cache
 P-029,Employer,Billing,/employer/billing,Functional,2026-11-02,User-scoped billing cache
 P-030,Admin,Overview,/admin,Implemented,2026-11-07,Real admin_attention card and badge; minute/focus refresh; real account actions unverified
@@ -88,7 +88,7 @@ P-086,Mock data,Central plans config,—,Implemented,2026-11-07,Public database 
 P-087,Candidate,WhatsApp message-us-first activation + preferences,/candidate/whatsapp,Not started,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 P-088,Candidate,Alert channels (Email/WhatsApp/SMS soon),/candidate/profile,Not started,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 P-089,Admin,WhatsApp status columns + filters,/admin/alerts,Implemented,2026-11-07,Removed
-P-090,Employer,AI Recruit: criteria chips + found summary + review/select + outreach,/employer/recruit,Not started,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
+P-090,Employer,AI Recruit: criteria chips + found summary + review/select + outreach,/employer/recruit,Implemented,2026-11-14,Editable criteria chips; 25-cap selection; first-name preview; signed-in flow unverified
 P-091,Employer,Recruit replies in Messages with pipeline stages,/employer/messages,Not started,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 P-092,Employer,Find candidates with AI Recruit from a job,/employer/jobs,Functional,2026-10-15,Job menu + applicants panel
 P-093,Employer,Prescreening setup + credits + review + compare,/employer/prescreening/$jobId,Implemented,2026-11-06,Selectable screening cards; sticky save; aligned matrix; compact evidence and summaries; fixture checks; real readback unverified

@@ -1,3 +1,9 @@
+## 2026-11-14 — UX-22 Real AI Recruit
+- /employer/recruit is live: Find candidates (recruit-ai criteria chips, editable experience/skills) and Your outreach (campaign funnel and contacts).
+- Deleted the recruit mock and its store; no sample candidates anywhere on the page.
+- Send flow: 25-candidate cap, {first_name} preview, confirm dialog, skipped reasons as toasts.
+- 400 tests pass; signed-in readback unavailable (external Supabase).
+
 ## 2026-11-14 — UX-20b Plan card bullets
 - Monthly plan cards show only the server feature list in its original order.
 - Removed generated bullets and hard-coded monthly feature fallbacks; names and prices unchanged.

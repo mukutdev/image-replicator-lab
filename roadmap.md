@@ -1,3 +1,8 @@
+# UX-22 real AI Recruit
+- [x] Live /employer/recruit: Find candidates (recruit-ai chips, editable experience/skills) and Your outreach (funnel + contacts).
+- [x] Deleted recruit mock/store; 25-cap selection, {first_name} preview, confirm send, skipped toasts; 400 tests pass.
+- [ ] Real signed-in recruit readback: external unmanaged Supabase session unavailable.
+
 # UX-21 referrals
 - [x] Referral fields, badges, personal links and 30-day application attribution.
 - [x] My referrals, employer payouts and admin settings/actions using existing RPCs only.
