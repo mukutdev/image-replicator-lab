@@ -32,6 +32,6 @@ function Receipt() {
   const { session } = Route.useRouteContext();
   const { invoiceId } = Route.useParams();
   const { data } = useSuspenseQuery(receiptQuery(session.userId, invoiceId));
-  if (data) return <PaymentReceipt receipt={data} userId={session.userId} />;
+  if (data) return <PaymentReceipt receipt={data} userId={session.userId} fullId={invoiceId} />;
   return <section className="mx-auto max-w-2xl space-y-4"><h1 className="text-2xl font-bold text-ink">Receipt unavailable</h1><p className="text-muted-foreground">No paid payment was found for this reference in your account.</p><Button asChild variant="outline"><Link to="/employer/billing">Back to billing</Link></Button></section>;
 }

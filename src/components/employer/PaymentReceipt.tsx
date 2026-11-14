@@ -6,8 +6,9 @@ import { Button } from "@/components/ui/button";
 import { formatCents, receiptItem, receiptKind, type PaymentReceipt as Receipt } from "@/lib/payments";
 import { creditsQuery } from "@/lib/credits";
 import { JobStatusTracker } from "@/components/employer/JobStatusTracker";
+import { PaymentReference } from "@/components/employer/PaymentReference";
 
-export function PaymentReceipt({ receipt, userId }: { receipt: Receipt; userId: string }) {
+export function PaymentReceipt({ receipt, userId, fullId }: { receipt: Receipt; userId: string; fullId?: string | undefined }) {
   const reduced = useReducedMotion();
   const kind = receiptKind(receipt);
   const isCredit = kind === "credits";
@@ -31,7 +32,7 @@ export function PaymentReceipt({ receipt, userId }: { receipt: Receipt; userId: 
     </header>
     <dl className="my-6 divide-y divide-border border-y border-border text-sm">
       {rows.map(([label, value]) =>
-        <div key={label} className="grid grid-cols-[90px_1fr] gap-4 py-3"><dt className="text-muted-foreground">{label}</dt><dd className={`min-w-0 break-words text-right text-ink ${label === "Total paid" ? "text-lg font-bold nums" : "font-medium"}`}>{value}</dd></div>)}
+        <div key={label} className="grid grid-cols-[90px_1fr] gap-4 py-3"><dt className="text-muted-foreground">{label}</dt><dd className={`min-w-0 break-words text-right text-ink ${label === "Total paid" ? "text-lg font-bold nums" : "font-medium"}`}>{label === "Reference" ? <PaymentReference id={fullId ?? receipt.reference} /> : value}</dd></div>)}
     </dl>
     {isOther ? null : isCredit ? (
       <section className="flex items-start gap-3 rounded-lg border border-border bg-background p-4">

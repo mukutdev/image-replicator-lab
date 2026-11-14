@@ -1,3 +1,8 @@
+## 2026-11-14 — UX-17b Short receipt reference
+- Receipt and payment history references use JA- plus the last eight ID characters in uppercase.
+- Shared Copy full ID control keeps complete IDs available for support with a Copied toast.
+- Receipt emails and database unchanged; formatter regression tests added.
+
 ## 2026-11-14 — UX-22b Company filters
 - Recruit live jobs and agency client lists explicitly filter by employer company; query keys include company IDs.
 - Updated posting/editing/jobs callers; foreign job URL values fall back to the company's default live job.

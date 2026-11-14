@@ -183,3 +183,8 @@ export const PAYMENT_STATUS_CLASS: Record<string, string> = {
 
 /** "$89.00" */
 export const formatCents = (cents: number) => `$${(cents / 100).toFixed(2)}`;
+
+/** Compact support reference; the original payment ID is kept unchanged. */
+export function shortRef(id: string | null | undefined): string {
+  return id ? `JA-${id.slice(-8).toUpperCase()}` : "—";
+}

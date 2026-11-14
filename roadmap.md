@@ -1,3 +1,8 @@
+# UX-17b short receipt reference
+- [x] Shared JA- plus last-eight uppercase formatter; copy-full-ID controls in receipts and billing history; emails unchanged.
+- [x] 34 payment tests passed; shared copy/display control verified at 375/1280px with Copied toast and exact full-ID clipboard; admin health references included.
+- [ ] Signed-in receipt/history readback: external unmanaged Supabase session unavailable.
+
 # UX-22b company filters
 - [x] Scope recruit live jobs and agency client lists/keys to the employer company; update every list caller.
 - [x] Ignore foreign job URL selection; Clients page uses the existing overview RPC rather than the list reader and needs no caller change.

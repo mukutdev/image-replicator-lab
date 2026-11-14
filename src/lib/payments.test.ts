@@ -14,7 +14,22 @@ import {
   receiptPlan,
   confirmPaymentReceipt,
   paidSessionReceipt,
+  shortRef,
 } from "./payments";
+
+describe("short payment references", () => {
+  it("uppercases the last eight characters of a normal Stripe ID", () => {
+    expect(shortRef("cs_test_a1B2c37qk2m9xz")).toBe("JA-7QK2M9XZ");
+  });
+  it("keeps every character of an ID shorter than eight characters", () => {
+    expect(shortRef("a1b2")).toBe("JA-A1B2");
+  });
+  it("shows an em dash for a null ID", () => {
+    expect(shortRef(null)).toBe("—");
+    expect(shortRef(undefined)).toBe("—");
+    expect(shortRef("")).toBe("—");
+  });
+});
 
 const ok = (data: unknown) => Promise.resolve({ data, error: null });
 

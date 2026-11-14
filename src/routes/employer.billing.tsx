@@ -9,6 +9,7 @@ import { pageHead } from "@/lib/seo";
 import { fmtDate } from "@/config/plans";
 import { friendlyError } from "@/lib/db/errors";
 import { InterviewCreditCard, LowCreditBanner } from "@/components/employer/InterviewCreditCard";
+import { PaymentReference } from "@/components/employer/PaymentReference";
 import { PackSection, PlanProblemBanner, PlanSection, useBillingReturn } from "@/components/employer/PlanBilling";
 import { publicPricesQuery } from "@/config/plans";
 import { formatCents, listPayments, PAYMENT_STATUS_CLASS, paymentProductLabel, paymentStatusLabel, type PaymentRow } from "@/lib/payments";
@@ -83,7 +84,7 @@ function Billing() {
                 {rows.map((p) => (
                   <tr key={`${p.created_at}-${p.job_id ?? p.product}`}>
                     <td className="nums px-5 py-3.5 text-muted-foreground">{fmtDate(new Date(p.created_at))}</td>
-                    <td className="px-3 py-3.5 text-ink">{jobTitle(p)}</td>
+                    <td className="px-3 py-3.5 text-ink">{jobTitle(p)}<div className="mt-1 text-muted-foreground"><span className="mr-1 text-xs">Reference</span><PaymentReference id={p.stripe_session_id} /></div></td>
                     <td className="px-3 py-3.5 text-ink">{productLabel(p.product)}</td>
                     <td className="nums px-3 py-3.5 text-right font-semibold text-ink">{formatCents(p.amount_cents)}</td>
                     <td className="px-3 py-3.5"><StatusPill status={p.status} /></td>
@@ -104,6 +105,7 @@ function Billing() {
                   <StatusPill status={p.status} />
                 </div>
                 <p className="nums mt-2 text-sm font-semibold text-ink">{formatCents(p.amount_cents)}</p>
+                <div className="mt-1 text-muted-foreground"><span className="mr-1 text-xs">Reference</span><PaymentReference id={p.stripe_session_id} /></div>
                 <div className="mt-3">{receiptButton(p)}</div>
               </li>
             ))}
