@@ -1,3 +1,9 @@
+## 2026-11-14 — UX-21 Referral screens
+- Referral bonuses on job forms and cards; personal sharing links and 30-day application attribution.
+- My referrals, employer payouts and admin referral controls use existing RPCs.
+- Applicant referral chips and hire confirmation; server withdrawal errors preserved.
+- 393 tests pass; simulated 375/1280px screens checked; real signed-in readback unavailable.
+
 ## 2026-11-14 — UX-20 Real plans, packs and monthly billing
 - Post a job shows plan, pack, Free, Standard and Featured from server posting options; plan/pack submit skips Stripe; buy a pack mid-posting.
 - Billing adds Plan (offers, order dialog, active plan, cancel/keep, card portal, payment-problem banner) and Pack posts with history.

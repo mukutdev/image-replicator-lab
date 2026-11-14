@@ -1,7 +1,7 @@
 # UX-21 referrals
-- [ ] Referral fields, badges, personal links and 30-day application attribution.
-- [ ] My referrals, employer payouts and admin settings/actions using existing RPCs only.
-- [ ] Applicant chips/hire confirmation, tests, mobile checks and tracking.
+- [x] Referral fields, badges, personal links and 30-day application attribution.
+- [x] My referrals, employer payouts and admin settings/actions using existing RPCs only.
+- [x] Applicant chips/hire confirmation; 393 tests pass; simulated 375/1280px checks and tracking.
 - [ ] Real signed-in referral and payout readback: external unmanaged Supabase session unavailable.
 
 # UX-19d real PDF preview

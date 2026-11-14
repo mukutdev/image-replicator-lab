@@ -1,7 +1,7 @@
 ID,Area,Feature,Route,Status,Last updated,Notes
 P-001,Public site,Home page,/,Functional,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 P-002,Public site,Job search,/jobs,Functional,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
-P-003,Public site,Job detail,/jobs/$slug,Implemented,2026-11-06,Public interview summary from existing RPC; signed-in flow unverified
+P-003,Public site,Job detail,/jobs/$slug,Implemented,2026-11-14,Referral bonus and personal share link; expiring attribution; signed-in flow unverified
 P-004,Public site,Jobs by location,/jobs/location/$slug,Functional,2026-11-02,Card-only lists; five-minute shared RPC counts; 150ms serial detail intent; signed-out flow 8 requests; account UI unverified
 P-005,Public site,All locations,/locations,Functional,2026-11-02,Card-only lists; five-minute shared RPC counts; 150ms serial detail intent; signed-out flow 8 requests; account UI unverified
 P-006,Public site,Company profile,/companies/$slug,Functional,2026-10-30,Company and its live jobs from database
@@ -11,7 +11,7 @@ P-009,Auth,Login,/login,Implemented,2026-11-06,Default email code; password fall
 P-010,Auth,Forgot password,/forgot-password,Static UI,2026-10-31,"Confirmation screen; no email sent; Full name required, saved to profile after email confirmation"
 P-011,Candidate,Dashboard,/candidate,Implemented,2026-11-07,Checklist-based profile ring; true next steps; clickable totals; four actionable jobs; real readback unverified
 P-012,Candidate,Your Matches,/candidate/matches,Implemented,2026-11-07,Shared candidate cards; disclosed salary fallback; two real reasons; applied labels; real readback unverified
-P-013,Candidate,Applications,/candidate/applications,Implemented,2026-11-07,Cards and stage timeline; server-scoped All Active Closed; confirmed withdrawal; reply-only Message; real readback unverified
+P-013,Candidate,Applications,/candidate/applications,Implemented,2026-11-14,Server withdrawal errors preserved; referral attribution on apply; real readback unverified
 P-014,Candidate,Saved jobs,/candidate/saved,Implemented,2026-11-07,Shared candidate cards; saved status and real match reasons; closed-job label; real readback unverified
 P-015,Candidate,Resume and visibility,/candidate/resume,Implemented,2026-11-07,Now the Resume builder page (UX-18); upload stays in Profile & resume
 P-016,Candidate,Job alerts,/candidate/alerts,Implemented,2026-11-07,Alerts first; create dialog with searchable category picker; Pause unavailable in backend; real readback unverified
@@ -20,7 +20,7 @@ P-018,Candidate,Messages,/candidate/messages,Functional,2026-11-03,Clear labels 
 P-019,Candidate,Profile,/candidate/profile,Implemented,2026-11-07,Profile & resume sections; sticky navigation; changed-only save; resume headline action; real readback unverified
 P-020,Employer,Dashboard,/employer,Implemented,2026-11-06,Current attention items; linked totals; recent applicant grid; 375/768px fixture checks; real readback unverified
 P-021,Employer,Your jobs,/employer/jobs,Implemented,2026-11-06,Compact cards; 20-row RPC; URL controls; closed jobs show Closed on date; desktop/375px fixture checks pass; real signed-in readback unverified
-P-022,Employer,AI job creator,/employer/jobs/new,Implemented,2026-11-06,Post completion carries job ID for optional interview setup
+P-022,Employer,AI job creator,/employer/jobs/new,Implemented,2026-11-14,Optional referral bonus with server minimum and draft recovery; signed-in save unverified
 P-023,Employer,Posting checkout,/employer/jobs/new,Implemented,2026-11-07,Redirecting step displays create_checkout amount_cents
 P-024,Employer,AI matches,/employer/matches,Implemented,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 P-025,Employer,AI candidate search,/employer/candidates,Implemented,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
@@ -45,9 +45,9 @@ P-043,Admin,Pricing,/admin/pricing,Implemented,2026-11-07,Not changed yet unless
 P-044,Admin,Markets,/admin/markets,Implemented,2026-11-07,Read-only markets with singular/plural live-job counts
 P-045,Admin,Analytics,/admin/analytics,Not started,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 P-046,Shared components,Public layout header/footer,—,Functional,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
-P-047,Shared components,Dashboard layout and sidebars,—,Implemented,2026-11-07,Admin Overview red attention badge and enabled real-data pages
+P-047,Shared components,Dashboard layout and sidebars,—,Implemented,2026-11-14,Referral pages linked in all role sidebars; existing pinned layout preserved
 P-048,Shared components,Auth split layout,—,Static UI,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
-P-049,Shared components,"Job, candidate, match cards",—,Implemented,2026-11-07,Candidate shared cards with Save feedback; public/employer cards unchanged; real readback unverified
+P-049,Shared components,"Job, candidate, match cards",—,Implemented,2026-11-14,Referral bonus badges use live enabled setting; card-only projection includes bonus
 P-050,Shared components,Filter panel,—,Functional,2026-10-11,Markets grouped by state
 P-051,Shared components,Location autocomplete,—,Functional,2026-10-11,"Mock suggestions, auto-maps market"
 P-052,Shared components,Upgrade and reason dialogs,—,Static UI,2026-10-11,Reusable modals
@@ -112,7 +112,7 @@ P-110,Design system,Page transitions + sign-up step indicator,—,Functional,202
 P-111,Shared components,Success moments and sign-out toast,—,Functional,2026-10-30,Envelope icon; 600ms check; lands on home
 P-112,Shared components,Loading skeletons and toast style,—,Functional,2026-10-31,Route-shaped synchronous skeletons including initial private routes; responsive toasts retained
 P-113,Auth,Password rule on settings and reset,/candidate/settings + /employer/settings + /admin/settings + /reset-password,Implemented,2026-11-02,Optional password uses eight characters with letters and numbers; signup no password
-P-114,Employer,Edit job dialog,/employer/jobs,Implemented,2026-11-06,Interview setup link preserves the current edit draft
+P-114,Employer,Edit job dialog,/employer/jobs,Implemented,2026-11-14,Referral bonus field and server minimum validation; existing draft preserved
 P-115,Public site,Category & location job pages on database,/jobs/category/$slug + /jobs/location/$slug,Functional,2026-10-30,Live jobs
 P-116,Candidate,Real one-tap Apply,/jobs/$slug,Functional,2026-10-31,Saved profile + resume; note autosaved per user/job and cleared after applying
 P-117,Admin,Jobs approval queue + all jobs on database,/admin/jobs,Functional,2026-10-30,Approve / Reject with reason / Close / Delete; search; status + sample filters
@@ -133,7 +133,7 @@ P-MOTION,Design system,"Site-wide motion (page fade-up, card stagger + lift, but
 P-NAV-CACHE,Shared components,Instant navigation and safe caching,All pages,Functional,2026-11-02,Card-only lists; five-minute shared RPC counts; 150ms serial detail intent; signed-out flow 8 requests; account UI unverified
 P-FONT-PERF,Design system,Font and image loading,All pages,Functional,2026-10-31,Self-hosted Figtree preload with swap; below-fold logos lazy with dimensions
 P-SAMPLE-ORDER,Public site,Sample badges and real-first ordering,/ + /jobs + job detail,Functional,2026-10-31,Real jobs first before pagination; location top-ups preserved; disabled sample application button
-P-124,Employer,Applicants,/employer/applicants,Implemented,2026-11-06,Applicant fallback/person avatar; fixed percentage grid; mobile stacked rows; fixture checks
+P-124,Employer,Applicants,/employer/applicants,Implemented,2026-11-14,Referred-by and flagged chips; hired referral confirmation; real readback unverified
 P-125,Shared components,Upload & AI feedback,site-wide,Functional,2026-10-31,"XHR uploads with real %, cancel, drag-and-drop resume box; AI loader with easing bar + rotating steps; toasts 4s dismissible; hoverable relative times"
 P-126,Shared components,Real employer notification count,/employer,Functional,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 P-127,Employer,Paid job posts via Stripe checkout (test mode),/employer/jobs/new + /employer/jobs,Functional,2026-10-31,Legacy return URLs redirect to result pages; six attempts every 2s; canceled draft keeps saved plan
@@ -218,3 +218,6 @@ P-214,Job seeker,UX-19d real PDF preview and Design,/candidate/resume,Verified i
 P-215,Employer,UX-20 plan/pack posting options,/employer/jobs/new,Implemented,2026-11-14,Server posting options; plan/pack submit RPCs; pack checkout return; Stripe test flow unverified
 P-216,Employer,UX-20 Plan and Pack posts on Billing,/employer/billing,Implemented,2026-11-14,Plans checkout/cancel/resume/portal/sync; pack history; Stripe test flow unverified
 P-217,Admin,UX-20 Subscriptions and plan limits,/admin/subscriptions,Implemented,2026-11-14,admin_subscriptions tabs; admin_plans/admin_set_plan; search access; pack post adjustment; real admin writes unverified
+P-218,All roles,My referrals,/referrals,Verified in isolation,2026-11-14,Totals and personal links; 375/1280px simulated checks; real account readback unavailable
+P-219,Employer,Referral bonuses,/employer/referrals,Verified in isolation,2026-11-14,Mark paid and flag dialogs; no future payment dates; real payout readback unavailable
+P-220,Admin,Referral controls,/admin/referrals,Verified in isolation,2026-11-14,Settings filters void and clear flag; existing RPCs only; real writes unverified
