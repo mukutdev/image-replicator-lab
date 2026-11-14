@@ -1,5 +1,6 @@
 import { applicantName as displayName } from "@/lib/applicant-name";
 import { ApplicantAvatar } from "@/components/employer/ApplicantAvatar";
+import { ReferredByChip } from "@/components/jobsanytime/ReferralBonus";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { GraduationCap, MoreHorizontal, Search, UsersRound, X } from "lucide-react";
@@ -258,6 +259,7 @@ function EmployerApplicants() {
                   <ApplicantAvatar name={a.candidate_name} />
                   <span className="min-w-0"><span className="block truncate font-semibold text-ink" title={name}>{name}</span>
                     <span className="mt-1 flex flex-wrap gap-1">
+                      <ReferredByChip name={a.referred_by_name} bonus={a.referral_bonus} flagged={a.referral_flagged} />
                       {extras.get(a.candidate_id)?.recently_active ? <span className="rounded-full bg-match-strong px-2 py-0.5 text-[11px] text-match-strong-foreground">Active</span> : null}
                       {isWaiting(a) ? <span className="rounded-full bg-warning/15 px-2 py-0.5 text-[11px] text-ink">Waiting {WAITING_DAYS}+ days</span> : null}
                     </span>
@@ -287,7 +289,7 @@ function EmployerApplicants() {
         )}
       </SectionBoundary>
 
-      <StatusConfirmDialog request={ask} pending={move.isPending} onCancel={() => setAsk(null)}
+      <StatusConfirmDialog request={ask ? { ...ask, referred_by_name: all.find(a => a.application_id === ask.id)?.referred_by_name, referral_bonus: all.find(a => a.application_id === ask.id)?.referral_bonus } : null} pending={move.isPending} onCancel={() => setAsk(null)}
         onConfirm={() => { if (ask) move.mutate({ id: ask.id, status: ask.status }); setAsk(null); }} />
       <NotFitDialog applicationId={notFit?.id ?? null} candidateName={notFit?.name} onClose={() => setNotFit(null)} />
 

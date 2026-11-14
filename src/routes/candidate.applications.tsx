@@ -102,7 +102,7 @@ function ApplicationsPage() {
   const [withdrawing, setWithdrawing] = useState<{ id: string; title: string } | null>(null);
   const qc = useQueryClient();
   const chats = useQuery(conversationsQuery(session.userId));
-  const withdraw = useMutation({ mutationFn: withdrawApplication, onSuccess: async () => { setWithdrawing(null); toast.success("Application withdrawn"); await qc.invalidateQueries({ queryKey: ["candidate"] }); }, onError: e => toast.error(friendlyError(e)) });
+  const withdraw = useMutation({ mutationFn: withdrawApplication, onSuccess: async () => { setWithdrawing(null); toast.success("Application withdrawn"); await qc.invalidateQueries({ queryKey: ["candidate"] }); }, onError: e => toast.error(e instanceof Error ? e.message : "Please try again.") });
   const q = useQuery({
     queryKey: ["candidate", "applications", session.userId, page, filter],
     queryFn: () => listMyApplications(page, filter),

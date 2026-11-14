@@ -34,6 +34,9 @@ const candidateSchema = z.object({
   applied: z.boolean().optional().default(false),
   invited: z.boolean().optional().default(false),
   can_see_full: z.boolean().optional().default(false),
+  referred_by_name: z.string().nullable().optional(),
+  referral_bonus: z.number().nullable().optional(),
+  referral_flagged: z.boolean().optional(),
 });
 export type MatchedCandidate = z.infer<typeof candidateSchema>;
 

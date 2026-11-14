@@ -22,6 +22,7 @@ import { Route as LocationsRouteImport } from './routes/locations'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as NotificationsRouteImport } from './routes/notifications'
 import { Route as PricingRouteImport } from './routes/pricing'
+import { Route as ReferralsRouteImport } from './routes/referrals'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SetupCompanyRouteImport } from './routes/setup-company'
 import { Route as SignupRouteImport } from './routes/signup'
@@ -43,6 +44,7 @@ import { Route as AdminMarketsRouteImport } from './routes/admin.markets'
 import { Route as AdminMessagesRouteImport } from './routes/admin.messages'
 import { Route as AdminPrescreeningRouteImport } from './routes/admin.prescreening'
 import { Route as AdminPricingRouteImport } from './routes/admin.pricing'
+import { Route as AdminReferralsRouteImport } from './routes/admin.referrals'
 import { Route as AdminReportsRouteImport } from './routes/admin.reports'
 import { Route as AdminSensitiveRouteImport } from './routes/admin.sensitive'
 import { Route as AdminSettingsRouteImport } from './routes/admin.settings'
@@ -72,6 +74,7 @@ import { Route as EmployerInterviewsRouteImport } from './routes/employer.interv
 import { Route as EmployerMatchesRouteImport } from './routes/employer.matches'
 import { Route as EmployerMessagesRouteImport } from './routes/employer.messages'
 import { Route as EmployerRecruitRouteImport } from './routes/employer.recruit'
+import { Route as EmployerReferralsRouteImport } from './routes/employer.referrals'
 import { Route as EmployerSettingsRouteImport } from './routes/employer.settings'
 import { Route as EmployerTeamRouteImport } from './routes/employer.team'
 import { Route as JobsIndexRouteImport } from './routes/jobs.index'
@@ -150,6 +153,11 @@ const NotificationsRoute = NotificationsRouteImport.update({
 const PricingRoute = PricingRouteImport.update({
   id: '/pricing',
   path: '/pricing',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ReferralsRoute = ReferralsRouteImport.update({
+  id: '/referrals',
+  path: '/referrals',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
@@ -255,6 +263,11 @@ const AdminPrescreeningRoute = AdminPrescreeningRouteImport.update({
 const AdminPricingRoute = AdminPricingRouteImport.update({
   id: '/pricing',
   path: '/pricing',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminReferralsRoute = AdminReferralsRouteImport.update({
+  id: '/referrals',
+  path: '/referrals',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminReportsRoute = AdminReportsRouteImport.update({
@@ -402,6 +415,11 @@ const EmployerRecruitRoute = EmployerRecruitRouteImport.update({
   path: '/recruit',
   getParentRoute: () => EmployerRoute,
 } as any)
+const EmployerReferralsRoute = EmployerReferralsRouteImport.update({
+  id: '/referrals',
+  path: '/referrals',
+  getParentRoute: () => EmployerRoute,
+} as any)
 const EmployerSettingsRoute = EmployerSettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
@@ -490,6 +508,7 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/notifications': typeof NotificationsRoute
   '/pricing': typeof PricingRoute
+  '/referrals': typeof ReferralsRoute
   '/reset-password': typeof ResetPasswordRoute
   '/setup-company': typeof SetupCompanyRoute
   '/signup': typeof SignupRoute
@@ -510,6 +529,7 @@ export interface FileRoutesByFullPath {
   '/admin/messages': typeof AdminMessagesRoute
   '/admin/prescreening': typeof AdminPrescreeningRoute
   '/admin/pricing': typeof AdminPricingRoute
+  '/admin/referrals': typeof AdminReferralsRoute
   '/admin/reports': typeof AdminReportsRoute
   '/admin/sensitive': typeof AdminSensitiveRoute
   '/admin/settings': typeof AdminSettingsRoute
@@ -537,6 +557,7 @@ export interface FileRoutesByFullPath {
   '/employer/matches': typeof EmployerMatchesRoute
   '/employer/messages': typeof EmployerMessagesRoute
   '/employer/recruit': typeof EmployerRecruitRoute
+  '/employer/referrals': typeof EmployerReferralsRoute
   '/employer/settings': typeof EmployerSettingsRoute
   '/employer/team': typeof EmployerTeamRoute
   '/jobs/$slug': typeof JobsSlugRoute
@@ -565,6 +586,7 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/notifications': typeof NotificationsRoute
   '/pricing': typeof PricingRoute
+  '/referrals': typeof ReferralsRoute
   '/reset-password': typeof ResetPasswordRoute
   '/setup-company': typeof SetupCompanyRoute
   '/signup': typeof SignupRoute
@@ -585,6 +607,7 @@ export interface FileRoutesByTo {
   '/admin/messages': typeof AdminMessagesRoute
   '/admin/prescreening': typeof AdminPrescreeningRoute
   '/admin/pricing': typeof AdminPricingRoute
+  '/admin/referrals': typeof AdminReferralsRoute
   '/admin/reports': typeof AdminReportsRoute
   '/admin/sensitive': typeof AdminSensitiveRoute
   '/admin/settings': typeof AdminSettingsRoute
@@ -612,6 +635,7 @@ export interface FileRoutesByTo {
   '/employer/matches': typeof EmployerMatchesRoute
   '/employer/messages': typeof EmployerMessagesRoute
   '/employer/recruit': typeof EmployerRecruitRoute
+  '/employer/referrals': typeof EmployerReferralsRoute
   '/employer/settings': typeof EmployerSettingsRoute
   '/employer/team': typeof EmployerTeamRoute
   '/jobs/$slug': typeof JobsSlugRoute
@@ -645,6 +669,7 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/notifications': typeof NotificationsRoute
   '/pricing': typeof PricingRoute
+  '/referrals': typeof ReferralsRoute
   '/reset-password': typeof ResetPasswordRoute
   '/setup-company': typeof SetupCompanyRoute
   '/signup': typeof SignupRoute
@@ -665,6 +690,7 @@ export interface FileRoutesById {
   '/admin/messages': typeof AdminMessagesRoute
   '/admin/prescreening': typeof AdminPrescreeningRoute
   '/admin/pricing': typeof AdminPricingRoute
+  '/admin/referrals': typeof AdminReferralsRoute
   '/admin/reports': typeof AdminReportsRoute
   '/admin/sensitive': typeof AdminSensitiveRoute
   '/admin/settings': typeof AdminSettingsRoute
@@ -692,6 +718,7 @@ export interface FileRoutesById {
   '/employer/matches': typeof EmployerMatchesRoute
   '/employer/messages': typeof EmployerMessagesRoute
   '/employer/recruit': typeof EmployerRecruitRoute
+  '/employer/referrals': typeof EmployerReferralsRoute
   '/employer/settings': typeof EmployerSettingsRoute
   '/employer/team': typeof EmployerTeamRoute
   '/jobs/$slug': typeof JobsSlugRoute
@@ -726,6 +753,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/notifications'
     | '/pricing'
+    | '/referrals'
     | '/reset-password'
     | '/setup-company'
     | '/signup'
@@ -746,6 +774,7 @@ export interface FileRouteTypes {
     | '/admin/messages'
     | '/admin/prescreening'
     | '/admin/pricing'
+    | '/admin/referrals'
     | '/admin/reports'
     | '/admin/sensitive'
     | '/admin/settings'
@@ -773,6 +802,7 @@ export interface FileRouteTypes {
     | '/employer/matches'
     | '/employer/messages'
     | '/employer/recruit'
+    | '/employer/referrals'
     | '/employer/settings'
     | '/employer/team'
     | '/jobs/$slug'
@@ -801,6 +831,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/notifications'
     | '/pricing'
+    | '/referrals'
     | '/reset-password'
     | '/setup-company'
     | '/signup'
@@ -821,6 +852,7 @@ export interface FileRouteTypes {
     | '/admin/messages'
     | '/admin/prescreening'
     | '/admin/pricing'
+    | '/admin/referrals'
     | '/admin/reports'
     | '/admin/sensitive'
     | '/admin/settings'
@@ -848,6 +880,7 @@ export interface FileRouteTypes {
     | '/employer/matches'
     | '/employer/messages'
     | '/employer/recruit'
+    | '/employer/referrals'
     | '/employer/settings'
     | '/employer/team'
     | '/jobs/$slug'
@@ -880,6 +913,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/notifications'
     | '/pricing'
+    | '/referrals'
     | '/reset-password'
     | '/setup-company'
     | '/signup'
@@ -900,6 +934,7 @@ export interface FileRouteTypes {
     | '/admin/messages'
     | '/admin/prescreening'
     | '/admin/pricing'
+    | '/admin/referrals'
     | '/admin/reports'
     | '/admin/sensitive'
     | '/admin/settings'
@@ -927,6 +962,7 @@ export interface FileRouteTypes {
     | '/employer/matches'
     | '/employer/messages'
     | '/employer/recruit'
+    | '/employer/referrals'
     | '/employer/settings'
     | '/employer/team'
     | '/jobs/$slug'
@@ -960,6 +996,7 @@ export interface RootRouteChildren {
   LoginRoute: typeof LoginRoute
   NotificationsRoute: typeof NotificationsRoute
   PricingRoute: typeof PricingRoute
+  ReferralsRoute: typeof ReferralsRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   SetupCompanyRoute: typeof SetupCompanyRoute
   SignupRoute: typeof SignupRoute
@@ -1060,6 +1097,13 @@ declare module '@tanstack/react-router' {
       path: '/pricing'
       fullPath: '/pricing'
       preLoaderRoute: typeof PricingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/referrals': {
+      id: '/referrals'
+      path: '/referrals'
+      fullPath: '/referrals'
+      preLoaderRoute: typeof ReferralsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/reset-password': {
@@ -1207,6 +1251,13 @@ declare module '@tanstack/react-router' {
       path: '/pricing'
       fullPath: '/admin/pricing'
       preLoaderRoute: typeof AdminPricingRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/referrals': {
+      id: '/admin/referrals'
+      path: '/referrals'
+      fullPath: '/admin/referrals'
+      preLoaderRoute: typeof AdminReferralsRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/reports': {
@@ -1412,6 +1463,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EmployerRecruitRouteImport
       parentRoute: typeof EmployerRoute
     }
+    '/employer/referrals': {
+      id: '/employer/referrals'
+      path: '/referrals'
+      fullPath: '/employer/referrals'
+      preLoaderRoute: typeof EmployerReferralsRouteImport
+      parentRoute: typeof EmployerRoute
+    }
     '/employer/settings': {
       id: '/employer/settings'
       path: '/settings'
@@ -1530,6 +1588,7 @@ interface AdminRouteChildren {
   AdminMessagesRoute: typeof AdminMessagesRoute
   AdminPrescreeningRoute: typeof AdminPrescreeningRoute
   AdminPricingRoute: typeof AdminPricingRoute
+  AdminReferralsRoute: typeof AdminReferralsRoute
   AdminReportsRoute: typeof AdminReportsRoute
   AdminSensitiveRoute: typeof AdminSensitiveRoute
   AdminSettingsRoute: typeof AdminSettingsRoute
@@ -1554,6 +1613,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminMessagesRoute: AdminMessagesRoute,
   AdminPrescreeningRoute: AdminPrescreeningRoute,
   AdminPricingRoute: AdminPricingRoute,
+  AdminReferralsRoute: AdminReferralsRoute,
   AdminReportsRoute: AdminReportsRoute,
   AdminSensitiveRoute: AdminSensitiveRoute,
   AdminSettingsRoute: AdminSettingsRoute,
@@ -1609,6 +1669,7 @@ interface EmployerRouteChildren {
   EmployerMatchesRoute: typeof EmployerMatchesRoute
   EmployerMessagesRoute: typeof EmployerMessagesRoute
   EmployerRecruitRoute: typeof EmployerRecruitRoute
+  EmployerReferralsRoute: typeof EmployerReferralsRoute
   EmployerSettingsRoute: typeof EmployerSettingsRoute
   EmployerTeamRoute: typeof EmployerTeamRoute
   EmployerIndexRoute: typeof EmployerIndexRoute
@@ -1630,6 +1691,7 @@ const EmployerRouteChildren: EmployerRouteChildren = {
   EmployerMatchesRoute: EmployerMatchesRoute,
   EmployerMessagesRoute: EmployerMessagesRoute,
   EmployerRecruitRoute: EmployerRecruitRoute,
+  EmployerReferralsRoute: EmployerReferralsRoute,
   EmployerSettingsRoute: EmployerSettingsRoute,
   EmployerTeamRoute: EmployerTeamRoute,
   EmployerIndexRoute: EmployerIndexRoute,
@@ -1677,6 +1739,7 @@ const rootRouteChildren: RootRouteChildren = {
   LoginRoute: LoginRoute,
   NotificationsRoute: NotificationsRoute,
   PricingRoute: PricingRoute,
+  ReferralsRoute: ReferralsRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   SetupCompanyRoute: SetupCompanyRoute,
   SignupRoute: SignupRoute,

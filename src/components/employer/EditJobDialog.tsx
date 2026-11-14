@@ -22,13 +22,17 @@ import { toEditorHtml } from "@/lib/rich-text";
 import { EMPLOYMENT, EXPERIENCE, labelOf, locationFields, validateJobForm, type ExperienceLevel, type JobFormErrors } from "@/lib/employer-jobs";
 import { useSessionInfo } from "@/lib/auth";
 import { Switch } from "@/components/ui/switch";
+import { ReferralBonusField } from "@/components/jobsanytime/ReferralBonus";
+import { referralSettingsQuery } from "@/lib/referrals";
+import { bonusError } from "@/lib/referral-storage";
 
-type F = { title: string; description: string; location: string; employment: string; min: string; max: string; hide: boolean; experience: string; requireResume: boolean; appEmail: string };
+type F = { title: string; description: string; location: string; employment: string; min: string; max: string; hide: boolean; experience: string; requireResume: boolean; appEmail: string; referralBonus: string };
 
 export function EditJobDialog({ job, onClose }: { job: { id: string; title: string } | null; onClose: () => void }) {
   return job ? <EditJobForm key={job.id} job={job} onClose={onClose} /> : null;
 }
 function EditJobForm({ job, onClose }: { job: { id: string; title: string }; onClose: () => void }) {
+  const referralSettings = useQuery(referralSettingsQuery());
   const navigate = useNavigate();
   const qc = useQueryClient();
   const { data: session } = useSessionInfo();
@@ -56,6 +60,7 @@ function EditJobForm({ job, onClose }: { job: { id: string; title: string }; onC
         experience: labelOf(EXPERIENCE, (j.experience_level ?? "any") as ExperienceLevel),
         requireResume: j.require_resume ?? false,
         appEmail,
+        referralBonus: j.referral_bonus == null ? "" : String(j.referral_bonus),
       };
       initial.current = loaded; setF(loaded);
     };
@@ -85,6 +90,7 @@ function EditJobForm({ job, onClose }: { job: { id: string; title: string }; onC
         hide_salary: free ? false : v.hide,
         experience_level: EXPERIENCE[v.experience] ?? "any",
         require_resume: v.requireResume,
+        ...(referralSettings.data?.enabled ? { referral_bonus: v.referralBonus ? Number(v.referralBonus) : null } : {}),
       });
       // Empty value clears the extra applications email.
       await setJobApplicationsEmail(j.id, v.appEmail);
@@ -102,6 +108,8 @@ function EditJobForm({ job, onClose }: { job: { id: string; title: string }; onC
 
   const submit = () => {
     if (!f || !q.data) return;
+    const bonusIssue = referralSettings.data?.enabled ? bonusError(f.referralBonus ?? "", referralSettings.data.min_bonus) : undefined;
+    if (bonusIssue) { toast.error(bonusIssue); return; }
     const e = validateJobForm({ title: f.title, description: f.description, category: q.data.category_slug, employment: f.employment, location: f.location, min: f.min, max: f.max }, free ? "free" : "standard");
     setErrs(e);
     if (!Object.keys(e).length) save.mutate(f);
@@ -159,6 +167,7 @@ function EditJobForm({ job, onClose }: { job: { id: string; title: string }; onC
               <BufferedInput id="ej-app-email" type="email" inputMode="email" maxLength={200} placeholder="you@example.com" value={f.appEmail} onValueChange={set("appEmail")} />
               <p className="text-xs text-muted-foreground">We'll also email each new applicant to this address. It's never shown on the job.</p>
             </div>
+            <ReferralBonusField value={f.referralBonus ?? ""} onChange={set("referralBonus")} />
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5"><Label htmlFor="ej-min">Salary min</Label><BufferedInput id="ej-min" inputMode="numeric" className="nums" value={f.min} transform={(v) => v.replace(/\D/g, "")} onValueChange={set("min")} /></div>
               <div className="space-y-1.5"><Label htmlFor="ej-max">Salary max</Label><BufferedInput id="ej-max" inputMode="numeric" className="nums" value={f.max} transform={(v) => v.replace(/\D/g, "")} onValueChange={set("max")} />{err("max")}</div>

@@ -1,7 +1,10 @@
 import { RichDescription } from "@/components/jobsanytime/RichDescription";
 import { snippet } from "@/lib/rich-text";
 import type { ReactNode } from "react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { saveReferral, validReferralCode } from "@/lib/referral-storage";
+import { ReferralBonusBadge } from "@/components/jobsanytime/ReferralBonus";
+import { ReferSomeone } from "@/components/jobsanytime/ReferSomeone";
 import { categoryLabel, categoryName } from "@/config/categories";
 import { createFileRoute, Link, notFound, useLocation, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
@@ -31,6 +34,7 @@ import { publicJobQuery as jobQuery } from "@/lib/public-queries";
 import { publicPrescreenQuery, publicPrescreenText } from "@/lib/prescreen";
 
 export const Route = createFileRoute("/jobs/$slug")({
+  validateSearch: (s: Record<string, unknown>): { ref?: string } => validReferralCode(s["ref"]) ? { ref: s["ref"] } : {},
   loader: async ({ params, context }) => {
     const job = await context.queryClient.ensureQueryData({ ...jobQuery(params.slug), revalidateIfStale: true });
     if (!job) throw notFound();
@@ -101,8 +105,10 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 
 function JobDetail({ jobOverride }: { jobOverride?: PublicJobDetail } = {}) {
   const { slug } = Route.useParams();
+  const { ref } = Route.useSearch();
   const { data: publicJob } = useSuspenseQuery(jobQuery(slug));
   const job = jobOverride ?? publicJob;
+  useEffect(() => { if (job && ref) saveReferral(job.id, ref); }, [job?.id, ref]);
   const { data: session } = useSessionInfo();
   const navigate = useNavigate();
   const { href } = useLocation();
@@ -166,6 +172,7 @@ function JobDetail({ jobOverride }: { jobOverride?: PublicJobDetail } = {}) {
                 {job.post_type === "featured" ? <FeaturedBadge /> : null}
                 {level ? <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium text-ink">{level}</span> : null}
                 {job.is_demo ? <SampleTag /> : null}
+                {!job.is_demo ? <ReferralBonusBadge bonus={job.referral_bonus} /> : null}
               </div>
               <h1 className="mt-1 text-2xl font-bold leading-tight text-ink sm:text-[2rem]">{job.title}</h1>
               <dl className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground">
@@ -200,6 +207,7 @@ function JobDetail({ jobOverride }: { jobOverride?: PublicJobDetail } = {}) {
               </Button>
             </ShareMenu>
           </div>{interviewText ? <p className="max-w-sm text-xs text-muted-foreground">{interviewText}</p> : null}
+          <ReferSomeone jobId={job.id} bonus={job.referral_bonus} eligible={!jobClosed && !job.is_demo && (!job.expires_at || new Date(job.expires_at).getTime() > Date.now())} share={share} />
           </div>
         </div>
       </header>

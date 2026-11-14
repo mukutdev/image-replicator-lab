@@ -1,4 +1,5 @@
 import { sessionUser } from "@/lib/auth-session";
+import { readReferral, removeReferral } from "@/lib/referral-storage";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import { DbFriendlyError, SAMPLE_JOB_NO_APPLY, unwrap } from "./errors";
@@ -25,6 +26,10 @@ export interface EmployerApplicant {
   status: ApplicationStatus;
   applied_at: string;
   updated_at: string;
+  referred_by_name?: string | null;
+  referral_bonus?: number | null;
+  referral_state?: string | null;
+  referral_flagged?: boolean;
 }
 
 /** Every applicant across the employer's jobs (or one job / one status), newest first. */
@@ -32,7 +37,7 @@ export async function listEmployerApplicants(jobId?: string, status?: Applicatio
   const args: { _job_id?: string; _status?: ApplicationStatus } = {};
   if (jobId) args._job_id = z.string().uuid().parse(jobId);
   if (status) args._status = appStatus.parse(status);
-  const rows = (unwrap(await supabase.rpc("employer_applicants", args)) ?? []) as unknown as EmployerApplicant[];
+  const rows = z.array(z.object({ referred_by_name: z.string().nullable().optional(), referral_bonus: z.number().nullable().optional(), referral_state: z.string().nullable().optional(), referral_flagged: z.boolean().optional() }).passthrough()).parse(unwrap(await supabase.rpc("employer_applicants", args)) ?? []) as unknown as EmployerApplicant[];
   return rows;
 }
 
@@ -43,13 +48,16 @@ export async function applyToJob(jobId: string, note?: string) {
   if (!u.user) throw new DbFriendlyError("Please sign in to continue.");
   const job = unwrap(await supabase.from("jobs").select("is_demo").eq("id", id).maybeSingle());
   if (job?.is_demo) throw new DbFriendlyError(SAMPLE_JOB_NO_APPLY);
-  return unwrap(
+  const referral = readReferral(id);
+  const result = unwrap(
     await supabase
       .from("applications")
-      .insert({ job_id: id, candidate_id: u.user.id, status: "applied", note: cleanNote })
+      .insert({ job_id: id, candidate_id: u.user.id, status: "applied", note: cleanNote, ...(referral ? { referral_code: referral } : {}) })
       .select("id, status, created_at")
       .single(),
   );
+  removeReferral(id);
+  return result;
 }
 
 export async function listMyApplications(page = 1, filter: "all" | "active" | "closed" = "all") {
@@ -108,7 +116,8 @@ export async function setApplicationStatus(id: string, status: ApplicationStatus
 }
 
 export async function withdrawApplication(id: string) {
-  unwrap(await supabase.from("applications").delete().eq("id", id));
+  const { error } = await supabase.from("applications").delete().eq("id", id);
+  if (error) throw new Error(error.message);
 }
 
 /** Applicants for one job, newest first, with the candidate details employers may see. */

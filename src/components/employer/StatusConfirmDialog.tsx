@@ -4,7 +4,7 @@ import type { ApplicationStatus } from "@/lib/db/types";
 
 /** Cancel + Confirm before a status move that emails the job seeker (Interview, Hired). */
 export function StatusConfirmDialog({ request, pending, onCancel, onConfirm }: {
-  request: { status: ApplicationStatus; name: string } | null;
+  request: { status: ApplicationStatus; name: string; referred_by_name?: string | null | undefined; referral_bonus?: number | null | undefined } | null;
   pending?: boolean;
   onCancel: () => void;
   onConfirm: () => void;
@@ -16,6 +16,7 @@ export function StatusConfirmDialog({ request, pending, onCancel, onConfirm }: {
         <AlertDialogHeader>
           <AlertDialogTitle>{copy?.title}</AlertDialogTitle>
           <AlertDialogDescription>{copy?.body}</AlertDialogDescription>
+          {request?.status === "hired" && request.referred_by_name ? <AlertDialogDescription>This makes a ${request.referral_bonus ?? 0} referral bonus due to {request.referred_by_name}. You pay them directly and mark it paid under Referral bonuses.</AlertDialogDescription> : null}
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>Cancel</AlertDialogCancel>

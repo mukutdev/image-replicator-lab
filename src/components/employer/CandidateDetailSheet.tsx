@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { MatchBadge } from "@/components/jobsanytime/MatchBadge";
 import type { CandidateCardExtras, MatchedCandidate } from "@/lib/matching";
+import { ReferredByChip } from "@/components/jobsanytime/ReferralBonus";
 
 const firstName = (display: string) => display.trim().split(/\s+/)[0] ?? display;
 
@@ -73,6 +74,7 @@ export function CandidateDetailSheet({
             </SheetHeader>
 
             <div className="space-y-5 px-4 pb-6">
+              <ReferredByChip name={c.referred_by_name} bonus={c.referral_bonus} flagged={c.referral_flagged} />
               <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
                 {place ? <span className="inline-flex items-center gap-1"><MapPin className="size-3.5" aria-hidden />{place}</span> : null}
                 {c.years_experience != null ? <span className="nums">{c.years_experience} yrs experience</span> : null}

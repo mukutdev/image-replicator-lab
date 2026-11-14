@@ -1,4 +1,5 @@
 import { ApplicantAvatar } from "@/components/employer/ApplicantAvatar";
+import { ReferredByChip } from "@/components/jobsanytime/ReferralBonus";
 import { applicantName as displayName } from "@/lib/applicant-name";
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
@@ -146,6 +147,7 @@ export function ApplicantPanel({ applicants, currentId, onSelect, onClose, onVie
                 {/* Left: details + status */}
                 <div className="min-w-0 space-y-4">
                   {current.headline ? <p className="text-sm text-muted-foreground">{current.headline}</p> : null}
+                  <ReferredByChip name={current.referred_by_name} bonus={current.referral_bonus} flagged={current.referral_flagged} />
                   <dl className="space-y-2 text-sm">
                     {current.candidate_email ? (
                       <div className="flex items-center gap-2">
@@ -254,7 +256,7 @@ export function ApplicantPanel({ applicants, currentId, onSelect, onClose, onVie
       <NotFitDialog applicationId={notFitId} candidateName={current?.candidate_name} onClose={() => setNotFitId(null)} />
 
       <StatusConfirmDialog
-        request={confirm && current ? { status: confirm, name: displayName(current.candidate_name) } : null}
+        request={confirm && current ? { status: confirm, name: displayName(current.candidate_name), referred_by_name: current.referred_by_name, referral_bonus: current.referral_bonus } : null}
         pending={m.isPending}
         onCancel={() => setConfirm(null)}
         onConfirm={() => { if (current && confirm) m.mutate({ id: current.application_id, status: confirm }); setConfirm(null); }}

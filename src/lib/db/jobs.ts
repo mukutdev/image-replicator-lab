@@ -8,8 +8,8 @@ import { JOB_TABS, TAB_STATUSES, type JobTab } from "@/lib/job-progress";
 /** Public-safe columns only. Never add companies.owner_id or jobs.created_by here. */
 export const PUBLIC_COMPANY_COLS = "id, name, slug, account_type, logo_url, about, website, city, state, is_demo, created_at";
 export const PUBLIC_JOB_COLS =
-  "id, company_id, title, slug, description, category_slug, subcategory_slug, employment_type, work_arrangement, address, city, state, zip, market_slug, salary_min, salary_max, salary_period, hide_salary, post_type, status, published_at, expires_at, is_demo, created_at, experience_level, require_resume";
-export const JOB_CARD_COLS = "id, slug, title, company:companies(name, logo_url, slug), city, state, work_arrangement, employment_type, salary_min, salary_max, salary_period, hide_salary, post_type, published_at, is_demo, experience_level";
+  "id, company_id, title, slug, description, category_slug, subcategory_slug, employment_type, work_arrangement, address, city, state, zip, market_slug, salary_min, salary_max, salary_period, hide_salary, post_type, status, published_at, expires_at, is_demo, created_at, experience_level, require_resume, referral_bonus";
+export const JOB_CARD_COLS = "id, slug, title, company:companies(name, logo_url, slug), city, state, work_arrangement, employment_type, salary_min, salary_max, salary_period, hide_salary, post_type, published_at, is_demo, experience_level, referral_bonus";
 const LIST_COLS = JOB_CARD_COLS;
 const DETAIL_COLS = `${PUBLIC_JOB_COLS}, company:companies(${PUBLIC_COMPANY_COLS})`;
 
@@ -141,6 +141,7 @@ const jobBase = z.object({
     post_type: z.enum(["free", "standard", "featured", "plan"]).default("free"),
     experience_level: z.enum(["any", "entry", "mid", "senior"]).default("any"),
     require_resume: z.boolean().default(false),
+    referral_bonus: z.number().nonnegative().nullable().optional(),
   });
 export const jobSchema = jobBase.refine((v) => v.salary_min == null || v.salary_max == null || v.salary_max >= v.salary_min, {
     message: "Maximum salary must be at least the minimum.",

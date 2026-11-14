@@ -4,7 +4,7 @@ import { configureListCaches, connectRelatedInvalidation, currentQueryData, same
 
 describe("navigation cache rules", () => {
   it("keeps public live settings across identity changes without persisting them", () => {
-    for (const key of [["public", "category-tree"], ["public", "prices"]]) {
+    for (const key of [["public", "category-tree"], ["public", "prices"], ["public", "referral-settings"]]) {
       expect(isPublicQuery(key)).toBe(true);
       expect(isPersistableQuery(key)).toBe(false);
     }

@@ -10,6 +10,7 @@ import { ShareMenu } from "./ShareMenu";
 import { motion } from "framer-motion";
 import { SaveJobButton } from "./SaveJobButton";
 import { useCardMotion } from "@/components/motion/Framer";
+import { ReferralBonusBadge } from "./ReferralBonus";
 
 export function DbCompanyLogo({ name, url, size = "xs", className }: { name: string; url: string | null | undefined; size?: "xs" | "md" | "lg" | "xl"; className?: string }) {
   const s = { xs: "size-10 text-xs", md: "size-12 text-sm", lg: "size-16 text-lg", xl: "size-20 text-xl" }[size];
@@ -68,6 +69,7 @@ export function PublicJobCard({ job, className, note, index = 0 }: { job: Public
           </p>
           <span className="shrink-0">{note ? <span className="font-medium text-primary">{note}</span> : postedAgo(job.published_at)}</span>
         </div>
+      {!job.is_demo && job.referral_bonus ? <div className="mt-1"><ReferralBonusBadge bonus={job.referral_bonus} /></div> : null}
       </div>
     </motion.article>
   );

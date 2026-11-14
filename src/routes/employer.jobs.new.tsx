@@ -18,7 +18,10 @@ import { PostingCheckout, type SubmitOutcome, type CheckoutDraft } from "@/compo
 import { useFormDraft } from "@/hooks/use-form-draft";
 import { BufferedInput, BufferedTextarea } from "@/components/jobsanytime/BufferedField";
 import { DraftNotice } from "@/components/jobsanytime/DraftNotice";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { referralSettingsQuery } from "@/lib/referrals";
+import { bonusError } from "@/lib/referral-storage";
+import { ReferralBonusField } from "@/components/jobsanytime/ReferralBonus";
 import { RichTextEditor } from "@/components/jobsanytime/RichTextEditor";
 import { RichDescription } from "@/components/jobsanytime/RichDescription";
 import { htmlToText } from "@/lib/rich-text";
@@ -49,16 +52,18 @@ interface Draft {
   title: string; category: string; location: string; min: string; max: string;
   job_type: string; work_mode: string; description: string;
   responsibilities: string; requirements: string; benefits: string;
-  experience: string; requireResume: boolean; appEmail: string;
+  experience: string; requireResume: boolean; appEmail: string; referralBonus: string;
 }
 
-const emptyDraft: Draft = { title: "", category: "", location: "", min: "", max: "", job_type: "Full-time", work_mode: "On-site", description: "", responsibilities: "", requirements: "", benefits: "", experience: "Any level", requireResume: false, appEmail: "" };
+const emptyDraft: Draft = { title: "", category: "", location: "", min: "", max: "", job_type: "Full-time", work_mode: "On-site", description: "", responsibilities: "", requirements: "", benefits: "", experience: "Any level", requireResume: false, appEmail: "", referralBonus: "" };
 
 const steps = ["Describe", "Review details", "Preview", "Choose plan"];
 type SavedJobForm = { step: number; prompt: string; d: Draft; boost: boolean; cat?: CategoryValue | undefined; alts: CategoryValue[]; aiPick?: CategoryValue | undefined; otherDesc: string; rawTitle: string; period: SalaryPeriod; checkout: CheckoutDraft; notices?: string[]; separateLists?: boolean; manual?: boolean };
 const defaultCheckout: CheckoutDraft = { method: "free", plan: null, hideSalary: false, agree: false };
 
 function NewJob() {
+  const referralSettings = useQuery(referralSettingsQuery());
+  const referralError = (value: string) => referralSettings.data?.enabled ? bonusError(value, referralSettings.data.min_bonus) : undefined;
   const [step, setStep] = useState(0);
   const [prompt, setPrompt] = useState("");
   const [loading, setLoading] = useState(false);
@@ -133,7 +138,7 @@ function NewJob() {
         location: [j.address, j.city, `${j.state}${j.zip ? ` ${j.zip}` : ""}`].filter(Boolean).join(", "),
         min: j.salary_min != null ? String(j.salary_min) : "", max: j.salary_max != null ? String(j.salary_max) : "",
         job_type: labelOf(EMPLOYMENT, j.employment_type), work_mode: labelOf(ARRANGEMENT, j.work_arrangement),
-        experience: labelOf(EXPERIENCE, (j.experience_level ?? "any") as ExperienceLevel), requireResume: j.require_resume ?? false };
+        experience: labelOf(EXPERIENCE, (j.experience_level ?? "any") as ExperienceLevel), requireResume: j.require_resume ?? false, referralBonus: j.referral_bonus == null ? "" : String(j.referral_bonus) };
       const c = j.category_slug ? { category: j.category_slug, sub: j.subcategory_slug ?? undefined } : undefined;
       const next: SavedJobForm = { ...snapshot, step: 1, d: draft, cat: c, aiPick: undefined, alts: [], otherDesc: "", rawTitle: "", period: (j.salary_period ?? "year") as SalaryPeriod, notices: [], separateLists: false, manual: true };
       restore(next); setCatTouched(true); setErrs({}); setGenError("");
@@ -144,6 +149,8 @@ function NewJob() {
   useEffect(() => { if (step === 3) void hasOpenFreePost(company.id).then(setFreeBlocked).catch(() => {}); }, [step, company.id]);
   const form = () => ({ title: d.title, description: d.description, category: cat?.category ?? "", employment: d.job_type, location: d.location, min: d.min, max: d.max });
   const toPreview = () => {
+    const bonusIssue = referralError(d.referralBonus);
+    if (bonusIssue) { toast.error(bonusIssue); return; }
     setSalaryTouched(true);
     const e = validateJobForm(form(), selectedType);
     if (cat?.category === OTHER_SLUG && !otherDesc.trim()) e.category = "Describe the job type";
@@ -152,6 +159,8 @@ function NewJob() {
     setStep(2);
   };
   const submit = async ({ postType, hideSalary }: { postType: PostType; hideSalary: boolean }): Promise<SubmitOutcome | null> => {
+    const bonusIssue = referralError(d.referralBonus);
+    if (bonusIssue) { toast.error(bonusIssue); return null; }
     const e = validateJobForm(form(), postType);
     if (Object.keys(e).length) { toast.error(Object.values(e)[0] ?? "Check the job details."); return null; }
     const category = cat;
@@ -165,6 +174,7 @@ function NewJob() {
       salary_min: d.min ? +d.min : null, salary_max: d.max ? +d.max : null, salary_period: d.min || d.max ? period : null,
       hide_salary: hideSalary, post_type: postType,
       experience_level: EXPERIENCE[d.experience] ?? "any", require_resume: d.requireResume,
+      referral_bonus: referralSettings.data?.enabled && d.referralBonus ? Number(d.referralBonus) : null,
     };
     const blockedMsg = "You already have an open free post. Close it or choose Standard.";
     // Optional extra applications email; the job is already saved, so errors only toast.
@@ -363,6 +373,7 @@ function NewJob() {
             <Field label="Salary min ($)"><BufferedInput aria-label="Salary minimum" aria-invalid={!!salaryErrors.min} inputMode="numeric" className="nums" value={d.min} onBlur={() => setSalaryTouched(true)} transform={(v) => v.replace(/\D/g, "")} onValueChange={set("min")} />{salaryErrors.min ? <Err>{salaryErrors.min}</Err> : null}</Field>
             <Field label="Salary max ($)"><BufferedInput aria-label="Salary maximum" aria-invalid={!!salaryErrors.max} inputMode="numeric" className="nums" value={d.max} onBlur={() => setSalaryTouched(true)} transform={(v) => v.replace(/\D/g, "")} onValueChange={set("max")} />{salaryErrors.max ? <Err>{salaryErrors.max}</Err> : null}</Field>
             {salaryErrors.salary ? <p className="text-xs text-destructive sm:col-span-2" role="alert">{salaryErrors.salary}</p> : null}
+            <ReferralBonusField value={d.referralBonus} onChange={set("referralBonus")} />
             <Field label="Employment type"><Pick value={d.job_type} options={["Full-time", "Part-time", "Temporary", "Contract", "Internship"]} onChange={set("job_type")} /></Field>
             <Field label="Work arrangement"><Pick value={d.work_mode} options={["On-site", "Hybrid", "Remote"]} onChange={set("work_mode")} /></Field>
             <Field label="Experience level"><Pick value={d.experience} options={["Any level", "Entry level", "Mid level", "Senior level"]} onChange={set("experience")} /></Field>

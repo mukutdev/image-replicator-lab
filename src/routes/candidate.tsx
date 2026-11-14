@@ -1,7 +1,7 @@
 import { NameNotice } from "@/components/layout/NameNotice";
 import { displayName } from "@/lib/display-name";
 import { visibleNavigation } from "@/config/features";
-import { Building } from "lucide-react";
+import { Building, Gift } from "lucide-react";
 import { createFileRoute, Outlet } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -23,7 +23,7 @@ import { DashboardLayout, type DashboardNavItem } from "@/components/layout/Dash
 import { myInvitesQuery, newInviteCount } from "@/lib/matching";
 import { unreadMessagesQuery } from "@/lib/messaging";
 
-const navItems: DashboardNavItem[] = [
+export const candidateNavItems: DashboardNavItem[] = [
   { to: "/candidate", label: "Dashboard", icon: LayoutDashboard },
   { to: "/candidate/matches", label: "Jobs for you", icon: Sparkles, section: "Find jobs" },
   { to: "/candidate/saved", label: "Saved jobs", icon: Bookmark, section: "Find jobs" },
@@ -33,6 +33,7 @@ const navItems: DashboardNavItem[] = [
   { to: "/candidate/messages", label: "Messages", icon: MessageSquare, section: "My applications" },
   { to: "/candidate/profile", label: "Profile & resume", icon: User, section: "Me" },
   { to: "/candidate/resume", label: "Resume builder", icon: ScrollText, section: "Me" },
+  { to: "/referrals", label: "Referrals", icon: Gift, section: "Me" },
 ];
 
 export const Route = createFileRoute("/candidate")({
@@ -47,7 +48,7 @@ function CandidateShell() {
   const invites = useQuery(myInvitesQuery(session.userId));
   const newInvites = invites.data ? newInviteCount(invites.data) : undefined;
   const unread = useQuery(unreadMessagesQuery(session.userId));
-  const items = visibleNavigation(navItems).map((n) => ({
+  const items = visibleNavigation(candidateNavItems).map((n) => ({
     ...n,
     ...(n.to === "/candidate/invites" && newInvites ? { badge: newInvites } : {}),
     ...(n.to === "/candidate/messages" && unread.data ? { badge: unread.data } : {}),

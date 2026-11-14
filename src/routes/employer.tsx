@@ -1,7 +1,7 @@
 import { NameNotice } from "@/components/layout/NameNotice";
 import { displayName } from "@/lib/display-name";
 import { visibleNavigation } from "@/config/features";
-import { Contact, UsersRound } from "lucide-react";
+import { Contact, Gift, UsersRound } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { employerSoon } from "@/lib/employer-launch";
 import { createFileRoute, Outlet, redirect, useLocation } from "@tanstack/react-router";
@@ -23,7 +23,7 @@ import {
 } from "lucide-react";
 import { DashboardLayout, type DashboardNavItem } from "@/components/layout/DashboardLayout";
 
-const navItems: DashboardNavItem[] = [
+export const employerNavItems: DashboardNavItem[] = [
   { to: "/employer", label: "Dashboard", icon: LayoutDashboard },
   { to: "/employer/jobs", label: "Your jobs", icon: Briefcase },
   { to: "/employer/applicants", label: "Applicants", icon: UsersRound },
@@ -32,6 +32,7 @@ const navItems: DashboardNavItem[] = [
   { section: "Candidates", to: "/employer/candidates", label: "Find candidates", icon: Search, tooltip: "Search all job seekers" },
   { section: "Account", to: "/employer/company", label: "Company profile", icon: Building2 },
   { section: "Account", to: "/employer/billing", label: "Billing", icon: CreditCard },
+  { section: "Account", to: "/employer/referrals", label: "Referral bonuses", icon: Gift },
   { section: "Account", to: "/employer/recruit", label: "Recruit", icon: Megaphone },
   { section: "Account", to: "/employer/clients", label: "Clients", icon: Contact },
 ];
@@ -60,7 +61,7 @@ function EmployerShell() {
   const applicants = useQuery({ queryKey: ["employer", "applicants", session.userId, "all"], queryFn: () => listEmployerApplicants(), enabled: applicantsPage });
   const count = applicantsPage ? applicants.data?.filter(a => a.status === "applied").length : newApplicants.data?.counts.applicants_new;
   const unread = useQuery(unreadMessagesQuery(session.userId));
-  const items = visibleNavigation(navItems).map((n) => ({
+  const items = visibleNavigation(employerNavItems).map((n) => ({
     ...n,
     soon: !!employerSoon(String(n.to)),
     ...(n.to === "/employer/applicants" && count !== undefined ? { badge: count } : {}),

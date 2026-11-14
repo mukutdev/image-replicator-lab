@@ -4,6 +4,7 @@ import { useState } from "react";
 import { CompanyLogo } from "./CompanyLogo";
 import { MatchBadge } from "./MatchBadge";
 import { cn } from "@/lib/utils";
+import { ReferralBonusBadge } from "./ReferralBonus";
 import {
   companyById,
   formatSalary,
@@ -83,6 +84,7 @@ export function JobCard({ job, match, className, note, hideSave }: JobCardProps)
           </div>
         ) : null}
         {note ? <p className="mt-1 text-[11px] font-semibold uppercase tracking-wide text-primary">{note}</p> : null}
+        <ReferralBonusBadge bonus={(job as Job & { referral_bonus?: number | null }).referral_bonus} />
       </div>
     </article>
   );
