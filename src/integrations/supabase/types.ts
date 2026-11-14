@@ -649,6 +649,7 @@ export type Database = {
       job_alerts: {
         Row: {
           category_slug: string | null
+          channels: string[]
           confirm_token: string
           confirmed_at: string | null
           created_at: string
@@ -665,6 +666,7 @@ export type Database = {
         }
         Insert: {
           category_slug?: string | null
+          channels?: string[]
           confirm_token?: string
           confirmed_at?: string | null
           created_at?: string
@@ -681,6 +683,7 @@ export type Database = {
         }
         Update: {
           category_slug?: string | null
+          channels?: string[]
           confirm_token?: string
           confirmed_at?: string | null
           created_at?: string
@@ -872,6 +875,7 @@ export type Database = {
       jobs: {
         Row: {
           address: string | null
+          ai_written: boolean
           approved_at: string | null
           category_slug: string
           city: string
@@ -908,6 +912,7 @@ export type Database = {
         }
         Insert: {
           address?: string | null
+          ai_written?: boolean
           approved_at?: string | null
           category_slug: string
           city: string
@@ -944,6 +949,7 @@ export type Database = {
         }
         Update: {
           address?: string | null
+          ai_written?: boolean
           approved_at?: string | null
           category_slug?: string
           city?: string
@@ -1035,6 +1041,48 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      messaging_contacts: {
+        Row: {
+          channel: string
+          consent_at: string | null
+          consent_source: string | null
+          consent_text: string | null
+          created_at: string
+          opted_out_at: string | null
+          phone_e164: string
+          status: string
+          updated_at: string
+          user_id: string
+          verified_at: string | null
+        }
+        Insert: {
+          channel: string
+          consent_at?: string | null
+          consent_source?: string | null
+          consent_text?: string | null
+          created_at?: string
+          opted_out_at?: string | null
+          phone_e164: string
+          status?: string
+          updated_at?: string
+          user_id: string
+          verified_at?: string | null
+        }
+        Update: {
+          channel?: string
+          consent_at?: string | null
+          consent_source?: string | null
+          consent_text?: string | null
+          created_at?: string
+          opted_out_at?: string | null
+          phone_e164?: string
+          status?: string
+          updated_at?: string
+          user_id?: string
+          verified_at?: string | null
+        }
+        Relationships: []
       }
       notification_queue: {
         Row: {
@@ -1713,6 +1761,30 @@ export type Database = {
           },
         ]
       }
+      seo_pages: {
+        Row: {
+          description: string | null
+          key: string
+          title: string | null
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          description?: string | null
+          key: string
+          title?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          description?: string | null
+          key?: string
+          title?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string
@@ -1746,6 +1818,32 @@ export type Database = {
       admin_adjust_post_credits: {
         Args: { _company_id: string; _delta: number; _note: string }
         Returns: Json
+      }
+      admin_ai_content: {
+        Args: { _limit?: number; _type?: string }
+        Returns: {
+          company_name: string
+          created_at: string
+          excerpt: string
+          item_type: string
+          job_id: string
+          problem: string
+          ref_id: string
+          status: string
+          title: string
+        }[]
+      }
+      admin_ai_usage: {
+        Args: { _days?: number }
+        Returns: {
+          calls: number
+          cost_usd: number
+          kind: string
+          last_at: string
+          tokens_in: number
+          tokens_out: number
+          users: number
+        }[]
       }
       admin_alerts_overview: { Args: { _limit?: number }; Returns: Json }
       admin_approve_job: { Args: { _job_id: string }; Returns: undefined }
@@ -1930,6 +2028,10 @@ export type Database = {
         Returns: Json
       }
       admin_set_search_access: { Args: { _paid_posts: boolean }; Returns: Json }
+      admin_set_seo: {
+        Args: { _description: string; _key: string; _title: string }
+        Returns: Json
+      }
       admin_set_suspended: {
         Args: { _suspended: boolean; _user_id: string }
         Returns: undefined
