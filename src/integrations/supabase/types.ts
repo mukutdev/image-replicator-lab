@@ -95,6 +95,15 @@ export type Database = {
           id: string
           job_id: string
           note: string | null
+          referral_bonus: number | null
+          referral_code: string | null
+          referral_due_at: string | null
+          referral_flagged_at: string | null
+          referral_link_id: string | null
+          referral_paid_on: string | null
+          referral_state: string | null
+          referral_voided_at: string | null
+          referrer_id: string | null
           status: Database["public"]["Enums"]["application_status"]
           updated_at: string
         }
@@ -104,6 +113,15 @@ export type Database = {
           id?: string
           job_id: string
           note?: string | null
+          referral_bonus?: number | null
+          referral_code?: string | null
+          referral_due_at?: string | null
+          referral_flagged_at?: string | null
+          referral_link_id?: string | null
+          referral_paid_on?: string | null
+          referral_state?: string | null
+          referral_voided_at?: string | null
+          referrer_id?: string | null
           status?: Database["public"]["Enums"]["application_status"]
           updated_at?: string
         }
@@ -113,6 +131,15 @@ export type Database = {
           id?: string
           job_id?: string
           note?: string | null
+          referral_bonus?: number | null
+          referral_code?: string | null
+          referral_due_at?: string | null
+          referral_flagged_at?: string | null
+          referral_link_id?: string | null
+          referral_paid_on?: string | null
+          referral_state?: string | null
+          referral_voided_at?: string | null
+          referrer_id?: string | null
           status?: Database["public"]["Enums"]["application_status"]
           updated_at?: string
         }
@@ -122,6 +149,13 @@ export type Database = {
             columns: ["job_id"]
             isOneToOne: false
             referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "applications_referral_link_id_fkey"
+            columns: ["referral_link_id"]
+            isOneToOne: false
+            referencedRelation: "referral_links"
             referencedColumns: ["id"]
           },
         ]
@@ -814,6 +848,7 @@ export type Database = {
           paid_at: string | null
           post_type: Database["public"]["Enums"]["post_type"]
           published_at: string | null
+          referral_bonus: number | null
           rejection_reason: string | null
           require_resume: boolean
           salary_max: number | null
@@ -848,6 +883,7 @@ export type Database = {
           paid_at?: string | null
           post_type?: Database["public"]["Enums"]["post_type"]
           published_at?: string | null
+          referral_bonus?: number | null
           rejection_reason?: string | null
           require_resume?: boolean
           salary_max?: number | null
@@ -882,6 +918,7 @@ export type Database = {
           paid_at?: string | null
           post_type?: Database["public"]["Enums"]["post_type"]
           published_at?: string | null
+          referral_bonus?: number | null
           rejection_reason?: string | null
           require_resume?: boolean
           salary_max?: number | null
@@ -1447,6 +1484,38 @@ export type Database = {
         }
         Relationships: []
       }
+      referral_links: {
+        Row: {
+          code: string
+          created_at: string
+          id: string
+          job_id: string
+          referrer_id: string
+        }
+        Insert: {
+          code: string
+          created_at?: string
+          id?: string
+          job_id: string
+          referrer_id: string
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          id?: string
+          job_id?: string
+          referrer_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "referral_links_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       saved_jobs: {
         Row: {
           created_at: string
@@ -1511,6 +1580,10 @@ export type Database = {
       admin_approve_job: { Args: { _job_id: string }; Returns: undefined }
       admin_attention: { Args: never; Returns: Json }
       admin_category_tree: { Args: never; Returns: Json }
+      admin_clear_referral_flag: {
+        Args: { _application_id: string }
+        Returns: Json
+      }
       admin_close_job: {
         Args: { _job_id: string; _reason?: string }
         Returns: undefined
@@ -1610,6 +1683,29 @@ export type Database = {
           updated_by_name: string
         }[]
       }
+      admin_referral_payouts: {
+        Args: { _flagged_only?: boolean; _state?: string }
+        Returns: {
+          application_id: string
+          applied_at: string
+          bonus: number
+          candidate_name: string
+          company_id: string
+          company_name: string
+          due_at: string
+          flag_reason: string
+          flagged: boolean
+          job_id: string
+          job_title: string
+          paid_on: string
+          payout_state: string
+          referrer_email: string
+          referrer_id: string
+          referrer_name: string
+          status: string
+          voided_at: string
+        }[]
+      }
       admin_reject_job: {
         Args: { _job_id: string; _reason: string }
         Returns: undefined
@@ -1658,6 +1754,10 @@ export type Database = {
         Returns: Json
       }
       admin_set_price: { Args: { _cents: number; _key: string }; Returns: Json }
+      admin_set_referral_settings: {
+        Args: { _enabled: boolean; _min_bonus: number }
+        Returns: Json
+      }
       admin_set_search_access: { Args: { _paid_posts: boolean }; Returns: Json }
       admin_set_suspended: {
         Args: { _suspended: boolean; _user_id: string }
@@ -1677,6 +1777,10 @@ export type Database = {
         }[]
       }
       admin_subscriptions: { Args: { _status?: string }; Returns: Json }
+      admin_void_referral: {
+        Args: { _application_id: string; _reason: string }
+        Returns: Json
+      }
       can_search_candidates: { Args: never; Returns: boolean }
       candidate_card_extras: {
         Args: { _ids: string[] }
@@ -1743,6 +1847,10 @@ export type Database = {
           job_status: Database["public"]["Enums"]["job_status"]
           job_title: string
           note: string
+          referral_bonus: number
+          referral_flagged: boolean
+          referral_state: string
+          referred_by_name: string
           resume_path: string
           state: string
           status: Database["public"]["Enums"]["application_status"]
@@ -1806,6 +1914,24 @@ export type Database = {
           status: string
           submitted_at: string
           summary: string
+        }[]
+      }
+      employer_referral_payouts: {
+        Args: { _job_id?: string }
+        Returns: {
+          application_id: string
+          applied_at: string
+          bonus: number
+          candidate_name: string
+          due_at: string
+          flagged: boolean
+          job_id: string
+          job_title: string
+          paid_on: string
+          payout_state: string
+          referrer_email: string
+          referrer_name: string
+          status: string
         }[]
       }
       employer_save_prescreen: {
@@ -1879,6 +2005,10 @@ export type Database = {
       employer_submit_with_pack: { Args: { _job_id: string }; Returns: Json }
       employer_submit_with_plan: { Args: { _job_id: string }; Returns: Json }
       expire_jobs: { Args: never; Returns: number }
+      flag_referral: {
+        Args: { _application_id: string; _reason: string }
+        Returns: Json
+      }
       fulfill_job_payment: {
         Args: {
           _amount_cents: number
@@ -1889,6 +2019,15 @@ export type Database = {
         Returns: Json
       }
       get_job_applications_email: { Args: { _job_id: string }; Returns: string }
+      get_referral_link: {
+        Args: { _job_id: string }
+        Returns: {
+          code: string
+          job_id: string
+          job_slug: string
+          referral_bonus: number
+        }[]
+      }
       invite_candidate: {
         Args: { _candidate_id: string; _job_id: string; _message?: string }
         Returns: string
@@ -1911,6 +2050,10 @@ export type Database = {
       }
       mark_notifications_read: { Args: { _ids?: string[] }; Returns: number }
       mark_notifications_unread: { Args: { _ids: string[] }; Returns: number }
+      mark_referral_paid: {
+        Args: { _application_id: string; _paid_on?: string }
+        Returns: Json
+      }
       my_conversations: {
         Args: never
         Returns: {
@@ -1976,6 +2119,20 @@ export type Database = {
       }
       my_prescreen: { Args: { _application_id: string }; Returns: Json }
       my_prescreen_debrief: { Args: { _application_id: string }; Returns: Json }
+      my_referral_links: {
+        Args: never
+        Returns: {
+          code: string
+          created_at: string
+          job_id: string
+          job_open: boolean
+          job_slug: string
+          job_title: string
+          referral_bonus: number
+          referrals: number
+        }[]
+      }
+      my_referrals: { Args: never; Returns: Json }
       my_resume_builder: { Args: never; Returns: Json }
       my_unread_messages: { Args: never; Returns: number }
       prescreen_finalized: { Args: { _session_id: string }; Returns: undefined }
@@ -1992,6 +2149,7 @@ export type Database = {
         }
         Returns: Json
       }
+      referral_settings: { Args: never; Returns: Json }
       resume_ai_cache_get: {
         Args: { _key: string; _user_id: string }
         Returns: Json
