@@ -34,7 +34,8 @@ import type { ApplicationStatus } from "@/lib/db/types";
 import { APPLICATION_STATUS_CLASS, EMPLOYER_STATUS_LABEL, APPLICATION_STATUSES, NEXT_STEP, STAGE_HINT, statusConfirmCopy } from "@/lib/employer-jobs";
 import { pageHead } from "@/lib/seo";
 import { Checkbox } from "@/components/ui/checkbox";
-import { ATS_BULK_MAX, atsChip, atsLogQuery, atsName, atsSend, atsStatusQuery, latestByApplication, sendToast } from "@/lib/ats";
+import { ATS_BULK_MAX, atsName, atsSend, atsStatusQuery, sendToast } from "@/lib/ats";
+import { AtsChip } from "@/components/employer/AtsChip";
 import { TimeAgo } from "@/components/ui/time-ago";
 import { cn } from "@/lib/utils";
 import { useEffect, useState } from "react";
@@ -112,8 +113,6 @@ function EmployerApplicants() {
   });
   const atsQ = useQuery(atsStatusQuery(session.userId));
   const atsOn = !!atsQ.data?.connected && atsQ.data.status === "ok";
-  const atsLog = useQuery({ ...atsLogQuery(session.userId, null, 200), enabled: !!atsQ.data?.connected });
-  const atsRows = latestByApplication(atsLog.data);
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const togglePick = (id: string) => setPicked((p) => { const n = new Set(p); if (n.has(id)) n.delete(id); else if (n.size < ATS_BULK_MAX) n.add(id); else toast.error(`Pick up to ${ATS_BULK_MAX} at a time`); return n; });
   const sendAts = useMutation({
@@ -274,7 +273,7 @@ function EmployerApplicants() {
                   <span className="min-w-0"><span className="flex min-w-0 items-center gap-1.5">{isNew(a.application_id) ? <span role="img" aria-label="New — not opened yet" title="New — not opened yet" className="size-2 shrink-0 rounded-full bg-primary" /> : null}<span className="truncate font-semibold text-ink" title={name}>{name}</span>{extras.get(a.candidate_id)?.recently_active ? <Tooltip><TooltipTrigger asChild><span role="img" aria-label="Active in the last 14 days" className="size-2 shrink-0 rounded-full bg-success-dot" /></TooltipTrigger><TooltipContent>Active in the last 14 days</TooltipContent></Tooltip> : null}</span>
                     <span className="mt-1 flex flex-wrap gap-1">
                       <ReferredByChip name={a.referred_by_name} bonus={a.referral_bonus} flagged={a.referral_flagged} />
-                      {(() => { const c = atsChip(atsRows.get(a.application_id)); if (!c) return null; const chip = <span className={cn("rounded-full px-2 py-0.5 text-[11px]", c.tone === "ok" ? "bg-success-bg text-success-fg" : c.tone === "fail" ? "bg-destructive/10 text-destructive" : "bg-muted text-muted-foreground")}>{c.label}</span>; return c.tip ? <Tooltip><TooltipTrigger asChild>{chip}</TooltipTrigger><TooltipContent>{c.tip}</TooltipContent></Tooltip> : chip; })()}
+                      <AtsChip userId={session.userId} applicationId={a.application_id} />
                       {isWaiting(a) ? <span className="rounded-full bg-warning/15 px-2 py-0.5 text-[11px] text-ink">Waiting {WAITING_DAYS}+ days</span> : null}
                     </span>
                     {extras.get(a.candidate_id)?.education_level ? <span className="mt-1 flex min-w-0 items-center gap-1 text-xs text-muted-foreground"><GraduationCap className="size-3 shrink-0" /><span className="truncate" title={extras.get(a.candidate_id)?.education_level ?? undefined}>{extras.get(a.candidate_id)?.education_level}</span></span> : null}

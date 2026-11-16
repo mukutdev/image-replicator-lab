@@ -1,4 +1,7 @@
 ## 2026-11-16
+- UX-38b: ATS key field ignores password managers, show/hide eye; Waiting filter uses "waiting"; ATS chip in applicant panel.
+
+## 2026-11-16
 - UX-38: ATS section in employer Settings (Crelate/Recruiterflow connect, job links, activity).
 - Applicants: Send to ATS (row + bulk up to 50) and ATS status chips.
 

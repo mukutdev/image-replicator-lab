@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Plug } from "lucide-react";
+import { Eye, EyeOff, Plug } from "lucide-react";
 import { SectionCard } from "@/components/app";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -87,6 +87,7 @@ function TestLine({ r }: { r: TestResult }) {
 function ConnectForm({ replacing, defaultProvider, onCancel, onDone }: { replacing: boolean; defaultProvider?: AtsProvider | undefined; onCancel?: (() => void) | undefined; onDone: (r: TestResult) => void }) {
   const [provider, setProvider] = useState<AtsProvider>(defaultProvider ?? "crelate");
   const [key, setKey] = useState("");
+  const [show, setShow] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const connect = useMutation({
     mutationFn: async (k: string) => { await atsConnect(provider, k); return atsSync<TestResult>("test"); },
@@ -107,7 +108,10 @@ function ConnectForm({ replacing, defaultProvider, onCancel, onDone }: { replaci
       </div>
       <div className="space-y-1.5">
         <Label htmlFor="ats-key">API key</Label>
-        <Input id="ats-key" type="password" autoComplete="off" value={key} onChange={(e) => setKey(e.target.value)} />
+        <div className="relative">
+          <Input id="ats-key" name="ats-api-key" type={show ? "text" : "password"} autoComplete="off" data-1p-ignore data-lpignore="true" spellCheck={false} autoCapitalize="off" autoCorrect="off" className="pr-11" value={key} onChange={(e) => setKey(e.target.value)} />
+          <Button type="button" variant="ghost" size="icon" className="absolute right-0 top-0" aria-label={show ? "Hide key" : "Show key"} aria-pressed={show} onClick={() => setShow((v) => !v)}>{show ? <EyeOff className="size-4" /> : <Eye className="size-4" />}</Button>
+        </div>
         <p className="text-xs text-muted-foreground">{p.help}</p>
       </div>
       {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
@@ -154,7 +158,7 @@ function JobLinks({ userId }: { userId: string }) {
   );
 }
 
-const FILTERS = [["All", null], ["Sent", "sent"], ["Waiting", "queued"], ["Failed", "failed"]] as const;
+const FILTERS = [["All", null], ["Sent", "sent"], ["Waiting", "waiting"], ["Failed", "failed"]] as const;
 function Activity({ userId, provider }: { userId: string; provider?: string | undefined }) {
   const [open, setOpen] = useState(false);
   const [f, setF] = useState<string | null>(null);

@@ -23,6 +23,7 @@ import { APPLICATION_STATUS_CLASS, EMPLOYER_STATUS_LABEL, NEXT_STEP, statusConfi
 import { StatusConfirmDialog } from "@/components/employer/StatusConfirmDialog";
 import { TimeAgo } from "@/components/ui/time-ago";
 import { cn } from "@/lib/utils";
+import { AtsChip } from "@/components/employer/AtsChip";
 import { NotFitDialog } from "@/components/employer/NotFitDialog";
 import { feedbackQuery, reasonLabel } from "@/lib/feedback";
 import { applicantInterviewText, getApplicantInterview, getJobPrescreen } from "@/lib/prescreen";
@@ -170,6 +171,7 @@ export function ApplicantPanel({ applicants, currentId, onSelect, onClose, onVie
                 <div className="min-w-0 space-y-4">
                   {current.headline ? <p className="text-sm text-muted-foreground">{current.headline}</p> : null}
                   <ReferredByChip name={current.referred_by_name} bonus={current.referral_bonus} flagged={current.referral_flagged} />
+                  <AtsChip userId={userId} applicationId={current.application_id} />
                   <dl className="space-y-2 text-sm">
                     {current.candidate_email ? (
                       <div className="flex items-center gap-2">
