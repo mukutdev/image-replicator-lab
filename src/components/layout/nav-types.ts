@@ -97,3 +97,9 @@ export function isPageActive(pathname: string, to: string) {
   if (isExactPage(to)) return pathname === to;
   return pathname === to || pathname.startsWith(`${to}/`);
 }
+
+/** First name in full up to 16 characters; only longer names are cut with an ellipsis. */
+export function shortFirstName(name: string | null | undefined, max = 16): string {
+  const first = (name ?? "").trim().split(/\s+/)[0] ?? "";
+  return first.length > max ? `${first.slice(0, max - 1)}…` : first;
+}

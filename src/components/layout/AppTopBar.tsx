@@ -12,7 +12,7 @@ import {
 import { NotificationBell } from "@/components/notifications/NotificationBell";
 import { BrandLogo } from "@/components/layout/BrandLogo";
 import { cn } from "@/lib/utils";
-import { avatarTone, initials, type NavTo } from "./nav-types";
+import { avatarTone, shortFirstName, initials, type NavTo } from "./nav-types";
 
 interface AppTopBarProps {
   workspaceLabel: string;
@@ -50,7 +50,7 @@ export function AppTopBar({
   onSignOut,
   signingOut,
 }: AppTopBarProps) {
-  const firstName = userName.trim().split(/\s+/)[0] ?? "";
+  const firstName = shortFirstName(userName);
   return (
     <header className="sticky top-0 z-30 flex h-16 items-center gap-2 border-b border-border bg-surface px-4 sm:gap-3 sm:px-6">
       <div className="flex min-w-0 flex-1 items-center gap-3">
@@ -114,7 +114,7 @@ export function AppTopBar({
                 {initials(userName) || "?"}
               </AvatarFallback>
             </Avatar>
-            {firstName ? <span className="hidden max-w-[10rem] truncate text-sm font-medium text-ink sm:inline">Hello, {firstName}</span> : null}
+            {firstName ? <span className="hidden whitespace-nowrap text-sm font-medium text-ink sm:inline">Hello, {firstName}</span> : null}
             <ChevronDown className="size-4 text-muted-foreground" aria-hidden />
           </Button>
         </DropdownMenuTrigger>

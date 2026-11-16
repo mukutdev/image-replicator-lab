@@ -9,7 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { FilterSelect, SearchBox, fmtDate } from "@/components/admin/AdminKit";
-import { ListState, StatTiles, useAdminId } from "@/components/admin/LiveAdmin";
+import { ListState, useAdminId } from "@/components/admin/LiveAdmin";
 import { fetchAdminPayments, fetchAllPayments, PAGE, paymentsCsv, stripeUrl, type AdminPayment, type PaymentFilters } from "@/lib/admin-payments";
 import { formatCents, paymentStatusLabel, PAYMENT_STATUS_CLASS } from "@/lib/payments";
 import { cn } from "@/lib/utils";
@@ -80,9 +80,14 @@ function Page() {
     <PageContainer size="default" className="space-y-5">
       <PageHeader title="Payments" description="Every payment, promo discounts and Stripe references. Read-only."
         action={<Button variant="outline" onClick={() => void download()} loading={exporting} loadingText="Preparing CSV…" disabled={!q.data?.total_count}><Download className="size-4" />Download CSV</Button>} />
-      {s ? <div className="space-y-2">
-        <StatTiles values={{ Paid: formatCents(s.paid_cents), Payments: s.paid_count, "Promo discounts": `−${formatCents(s.discount_cents)}` }} />
-        <p className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">{s.promo_count} {s.promo_count === 1 ? "code" : "codes"} used{s.test_mode_count > 0 ? <Badge variant="secondary">Test mode</Badge> : null}</p>
+      {s ? <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        {[["Paid", formatCents(s.paid_cents)], ["Payments", String(s.paid_count)], ["Promo discounts", s.discount_cents > 0 ? `−${formatCents(s.discount_cents)}` : formatCents(0)]].map(([label, value]) => (
+          <div key={label} className="rounded-lg border border-border bg-surface p-4">
+            <p className="text-xs text-muted-foreground">{label}</p>
+            <p className="mt-2 text-2xl font-semibold text-ink tabular-nums">{value}</p>
+            {label === "Promo discounts" ? <p className="mt-1 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">{s.promo_count} {s.promo_count === 1 ? "code" : "codes"} used{s.test_mode_count > 0 ? <Badge variant="secondary">Test mode</Badge> : null}</p> : null}
+          </div>
+        ))}
       </div> : null}
       <div className="flex flex-col gap-2 lg:flex-row lg:flex-wrap lg:items-center">
         <SearchBox value={typed} onChange={setTyped} placeholder="Search company, payer, email, promo code, Stripe reference or job" />

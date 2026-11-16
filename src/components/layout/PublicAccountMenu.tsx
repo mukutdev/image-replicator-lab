@@ -3,7 +3,7 @@ import { ChevronDown, LogOut } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { avatarTone, initials } from "@/components/layout/nav-types";
+import { avatarTone, initials, shortFirstName } from "@/components/layout/nav-types";
 import { useSignOut } from "@/components/layout/AccountChrome";
 import { homeFor, type SessionInfo } from "@/lib/auth";
 import { cn } from "@/lib/utils";
@@ -34,14 +34,14 @@ export function AccountPlaceholder({ className }: { className?: string }) {
 export function PublicAccountMenu({ session }: { session: Session }) {
   const { signOut, signingOut } = useSignOut();
   const name = session.fullName?.trim() || "";
-  const first = name.split(" ")[0] ?? "";
+  const first = shortFirstName(name);
   const role = session.roles.includes("admin") ? "Admin" : session.roles.includes("employer") ? "Employer" : "Job seeker";
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" className="h-10 w-36 shrink-0 justify-start gap-2 rounded-full px-1 pr-2.5" aria-label={`Account menu for ${name || session.email}`}>
+        <Button variant="ghost" className="h-10 min-w-36 shrink-0 justify-start gap-2 rounded-full px-1 pr-2.5" aria-label={`Account menu for ${name || session.email}`}>
           <Avatar className="size-8"><AvatarFallback className={cn("text-xs font-semibold", avatarTone(session.userId))}>{initials(name) || "?"}</AvatarFallback></Avatar>
-          <span className="min-w-0 flex-1 truncate text-left text-sm font-medium text-ink">{first ? `Hello, ${first}` : "Account"}</span>
+          <span className="whitespace-nowrap text-left text-sm font-medium text-ink">{first ? `Hello, ${first}` : "Account"}</span>
           <ChevronDown className="size-4 shrink-0 text-muted-foreground" aria-hidden />
         </Button>
       </DropdownMenuTrigger>

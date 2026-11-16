@@ -9,6 +9,7 @@ import { BrandLogo } from "@/components/layout/BrandLogo";
 import { homeFor, useSessionInfo } from "@/lib/auth";
 import { AccountPlaceholder, PublicAccountMenu, publicMenuLinks, showPostJob } from "@/components/layout/PublicAccountMenu";
 import { useSignOut } from "@/components/layout/AccountChrome";
+import { shortFirstName } from "@/components/layout/nav-types";
 import { alertDestination } from "@/lib/audit-behavior";
 import { WhatsAppChatButton } from "@/components/jobsanytime/WhatsAppChatButton";
 import { popularCategories } from "@/config/categories";
@@ -89,7 +90,7 @@ function Navbar() {
             <Link {...alertDestination(session?.roles)} onClick={() => setOpen(false)} className="rounded-lg px-3 py-3 text-base font-medium text-ink hover:bg-background">Job Alerts</Link>
             {!known ? null : session ? (
               <>
-                <p className="mt-2 border-t border-border px-3 pb-1 pt-3 text-sm font-semibold text-ink">Hello, {session.fullName?.trim().split(" ")[0] || "there"}</p>
+                <p className="mt-2 border-t border-border px-3 pb-1 pt-3 text-sm font-semibold text-ink">Hello, {shortFirstName(session.fullName) || "there"}</p>
                 {publicMenuLinks(session.roles).map((l) => (
                   <Link key={l.to} to={l.to as "/"} onClick={() => setOpen(false)} className="rounded-lg px-3 py-3 text-base font-medium text-ink hover:bg-background">{l.label}</Link>
                 ))}
@@ -212,7 +213,7 @@ function Footer() {
 
         <div className="flex flex-col items-center justify-between gap-3 border-t border-ink-foreground/10 py-6 font-mono text-[11px] text-ink-foreground/50 sm:flex-row">
           <span>© 2026 JobsAnytime · Brooklyn, NY</span>
-          {SHOW_UPCOMING ? <span>WhatsApp alerts coming soon</span> : <Link to="/help">Help</Link>}
+          {SHOW_UPCOMING ? <span>WhatsApp alerts coming soon</span> : null}
         </div>
       </div>
     </footer>

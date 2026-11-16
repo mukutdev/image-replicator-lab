@@ -22,3 +22,9 @@ describe("role-based menus", () => {
     expect(otherWorkspaces(["admin", "employer"], "employer").map((w) => w.label)).toEqual(["Admin"]);
   });
 });
+
+import { shortFirstName } from "./nav-types";
+describe("shortFirstName", () => {
+  it("keeps names up to 16 characters", () => expect(shortFirstName("Jonathan Cohen")).toBe("Jonathan"));
+  it("cuts only longer names", () => expect(shortFirstName("Abcdefghijklmnopqr X")).toBe("Abcdefghijklmno…"));
+});
