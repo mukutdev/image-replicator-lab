@@ -1,13 +1,13 @@
 import { displayName } from "@/lib/display-name";
 import { PageContainer, PageHeader } from "@/components/app";
 import { MotionCard } from "@/components/motion/Framer";
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
+// Charts load only when the Overview chart renders, so recharts never ships with the first admin paint.
+const ActivityChart = lazy(() => import("@/components/admin/ActivityChart"));
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Briefcase, CheckCircle2, Clock, FileText, Users, type LucideIcon } from "lucide-react";
-import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from "recharts";
 import { toast } from "sonner";
-import { ChartContainer, ChartLegend, ChartLegendContent, ChartTooltip, ChartTooltipContent, type ChartConfig } from "@/components/ui/chart";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
@@ -21,19 +21,21 @@ import { pageHead } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 import { REJECTION_REASONS } from "@/lib/job-review";
 import { AttentionCard, HealthSummary } from "@/components/admin/AttentionCard";
+import { attentionQuery } from "@/lib/admin-rpc";
 import { SectionCard, StatCard } from "@/components/app";
 import { useNavigate } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/admin/")({
   head: () => pageHead("Admin overview", "Platform health for JobsAnytime: jobs, applications and members."),
+  loader: ({ context }) => {
+    const id = context.session.userId;
+    // Start overview stats and attention together; the page renders skeletons until each arrives.
+    void context.queryClient.prefetchQuery({ queryKey: ["admin", "dashboard", id, false, 30], queryFn: () => dashboardStats(false) });
+    void context.queryClient.prefetchQuery(attentionQuery(id));
+  },
   component: Overview,
 });
 
-const chartCfg = {
-  applications: { label: "Applications", color: "var(--primary)" },
-  jobs: { label: "New jobs", color: "var(--accent-cyan)" },
-  signups: { label: "Sign-ups", color: "var(--muted-foreground)" },
-} satisfies ChartConfig;
 
 const n = (v: number) => v.toLocaleString("en-US");
 const err = (e: unknown) => toast.error(e instanceof Error ? e.message : "Something went wrong.");
@@ -133,26 +135,7 @@ function Overview() {
       <section className="min-w-0 rounded-xl border border-border bg-surface p-4">
         <h2 className="text-sm font-semibold text-ink">Activity, last 30 days</h2>
         {!d ? <Skeleton className="mt-3 h-64 w-full" /> : (
-          <ChartContainer config={chartCfg} className="mt-3 h-64 w-full">
-            <AreaChart data={daily} margin={{ left: -20, right: 8 }}>
-              <defs>
-                {(Object.keys(chartCfg) as (keyof typeof chartCfg)[]).map((k) => (
-                  <linearGradient key={k} id={`fill-${k}`} x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor={`var(--color-${k})`} stopOpacity={k === "applications" ? 0.35 : 0.15} />
-                    <stop offset="95%" stopColor={`var(--color-${k})`} stopOpacity={0} />
-                  </linearGradient>
-                ))}
-              </defs>
-              <CartesianGrid vertical={false} />
-              <XAxis dataKey="label" tickLine={false} axisLine={false} minTickGap={24} />
-              <YAxis tickLine={false} axisLine={false} allowDecimals={false} />
-              <ChartTooltip content={<ChartTooltipContent />} />
-              <ChartLegend content={<ChartLegendContent />} />
-              <Area dataKey="signups" type="monotone" stroke="var(--color-signups)" fill="url(#fill-signups)" strokeWidth={1.5} />
-              <Area dataKey="jobs" type="monotone" stroke="var(--color-jobs)" fill="url(#fill-jobs)" strokeWidth={1.5} />
-              <Area dataKey="applications" type="monotone" stroke="var(--color-applications)" fill="url(#fill-applications)" strokeWidth={2} />
-            </AreaChart>
-          </ChartContainer>
+          <Suspense fallback={<Skeleton className="mt-3 h-64 w-full" />}><ActivityChart daily={daily} /></Suspense>
         )}
       </section>
 

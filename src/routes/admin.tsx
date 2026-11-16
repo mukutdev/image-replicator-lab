@@ -1,3 +1,4 @@
+import { ShellSkeleton } from "@/components/layout/ShellSkeleton";
 import { NameNotice } from "@/components/layout/NameNotice";
 import { displayName } from "@/lib/display-name";
 import { visibleNavigation } from "@/config/features";
@@ -39,6 +40,9 @@ export const adminNavItems: DashboardNavItem[] = [
 
 export const Route = createFileRoute("/admin")({
   ssr: false,
+  // Shell skeleton right away while sign-in context loads, never a blank page.
+  pendingMs: 0,
+  pendingComponent: ShellSkeleton,
   beforeLoad: ({ location, context }) => requireRole("admin", location.href, context.queryClient),
   component: AdminShell,
 });

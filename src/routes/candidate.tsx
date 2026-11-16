@@ -1,3 +1,4 @@
+import { ShellSkeleton } from "@/components/layout/ShellSkeleton";
 import { NameNotice } from "@/components/layout/NameNotice";
 import { displayName } from "@/lib/display-name";
 import { UPCOMING_PATHS, visibleNavigation } from "@/config/features";
@@ -47,6 +48,9 @@ export const candidateNavItems: DashboardNavItem[] = [
 
 export const Route = createFileRoute("/candidate")({
   ssr: false,
+  // Shell skeleton right away while sign-in context loads, never a blank page.
+  pendingMs: 0,
+  pendingComponent: ShellSkeleton,
   beforeLoad: ({ location, context }) => requireRole("candidate", location.href, context.queryClient),
   component: CandidateShell,
 });

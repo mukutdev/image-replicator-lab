@@ -17,10 +17,23 @@ import { CANDIDATE_STATUS } from "@/lib/candidate-workspace";
 import { pageHead } from "@/lib/seo";
 import { candidateProfileKey, resumeFileName } from "@/components/candidate/ResumeFileCard";
 import { getMyCandidateProfile } from "@/lib/db/profiles";
+import { seekerMatchesQuery } from "@/lib/matching";
+import { unreadMessagesQuery } from "@/lib/messaging";
+import { myInterviewSessions } from "@/lib/prescreen";
 
 export const Route = createFileRoute("/candidate/")({
   head: () => pageHead("Your dashboard", "Your jobs, applications, saved jobs and email alerts."),
-  loader: ({ context }) => context.queryClient.ensureQueryData(seekerDashboardQuery(context.session.userId)),
+  loader: ({ context }) => {
+    const { queryClient: qc, session } = context;
+    const id = session.userId;
+    // One parallel round: profile, matches, invites, unread messages and interviews start with the dashboard.
+    void qc.prefetchQuery(seekerMatchesQuery(id));
+    void qc.prefetchQuery(myInvitesQuery(id));
+    void qc.prefetchQuery(unreadMessagesQuery(id));
+    void qc.prefetchQuery({ queryKey: candidateProfileKey(id), queryFn: getMyCandidateProfile });
+    void qc.prefetchQuery({ queryKey: ["candidate", "interview-sessions", id], queryFn: () => myInterviewSessions(id) });
+    return qc.ensureQueryData(seekerDashboardQuery(id));
+  },
   component: CandidateDashboard,
 });
 

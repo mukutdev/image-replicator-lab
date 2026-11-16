@@ -250,3 +250,5 @@ P-243,Seeker Applications single timeline request (UX-37),Done,2026-11-16,my_app
 P-244,Post a job right column (UX-37),Done,2026-11-16,Summary / tips / what's next
 P-245,Admin Payments page (UX-37b),Done,2026-11-16,admin_payments; read-only; CSV export
 P-246,UX-37c small fixes (name length, $0.00, footer Help, stat cards),Done,2026-11-16,
+P-247,Speed pass: one sign-in call + parallel dashboard round (UX-36),Done,2026-11-16,my_context; employer_match_summary; applicants_week
+P-248,Speed pass: prices only on price pages; no background route warming; lazy admin chart; shell skeleton (UX-36),Done,2026-11-16,Animation library still in the core bundle

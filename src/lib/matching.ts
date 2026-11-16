@@ -249,3 +249,16 @@ export const candidateFindQuery = (userId: string, f: CandidateSearchFilters) =>
     queryKey: ["employer", "candidate-find", userId, f.q ?? "", f.marketSlug ?? "", f.categorySlug ?? "", f.minYears ?? 0, f.offset ?? 0],
     queryFn: () => (f.q && f.q.length >= AI_SEARCH_MIN_CHARS ? aiCandidateSearch({ ...f, q: f.q }) : searchCandidates(f)),
   });
+
+/** Dashboard "Matches" number in one call (distinct job seekers across live jobs). */
+export const matchSummaryQuery = (userId: string) =>
+  queryOptions({
+    queryKey: ["employer", "match-summary", userId],
+    staleTime: 60_000,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("employer_match_summary");
+      if (error) throw new Error(error.message);
+      const d = (data ?? {}) as { total_distinct?: number; jobs?: { job_id: string; matches: number }[] };
+      return { total_distinct: Number(d.total_distinct ?? 0), jobs: d.jobs ?? [] };
+    },
+  });

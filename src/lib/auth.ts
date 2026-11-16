@@ -3,7 +3,6 @@ import { type QueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import type { AppRole } from "@/lib/db/types";
 import { sessionUser } from "@/lib/auth-session";
-import { unwrap } from "@/lib/db/errors";
 
 export type SessionInfo = {
   userId: string;
@@ -11,24 +10,25 @@ export type SessionInfo = {
   fullName: string | null;
   roles: AppRole[];
   suspended: boolean;
+  /** Company from my_context(), used to seed the "my company" query (no extra request). */
+  company?: Record<string, unknown> | null | undefined;
 } | null;
 
-/** Signed-in user, their roles (from user_roles) and suspended flag — always from the database. */
+/** Signed-in user, roles, suspended flag and company: one my_context() call, always from the database. */
 export async function getSessionInfo(): Promise<SessionInfo> {
   const user = await sessionUser();
   if (!user) return null;
-  const [roles, profile] = await Promise.all([
-    supabase.from("user_roles").select("role").eq("user_id", user.id),
-    supabase.from("profiles").select("full_name, suspended").eq("id", user.id).maybeSingle(),
-  ]);
-  const roleRows = unwrap(roles) ?? [];
-  const profileRow = unwrap(profile);
+  const { data, error } = await supabase.rpc("my_context");
+  if (error) throw new Error(error.message);
+  const ctx = (data ?? null) as { full_name?: string | null; suspended?: boolean; removed?: boolean; roles?: AppRole[]; company?: Record<string, unknown> | null } | null;
   return {
     userId: user.id,
     email: user.email ?? "",
-    fullName: profileRow?.full_name ?? null,
-    roles: roleRows.map((r) => r.role),
-    suspended: !!profileRow?.suspended,
+    fullName: ctx?.full_name ?? null,
+    roles: ctx?.roles ?? [],
+    suspended: !!ctx?.suspended,
+    // undefined = not known here; null = no company.
+    company: ctx ? (ctx.company ?? null) : undefined,
   };
 }
 

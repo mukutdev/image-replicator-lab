@@ -24,7 +24,6 @@ import { SEO_INDEXING } from "@/config/seo";
 import { SITE_URL } from "@/config/site";
 import figtreeFont from "@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2?url";
 import { loadCategories, useCategories } from "@/config/categories";
-import { loadPrices } from "@/config/plans";
 import { toast } from "sonner";
 
 function NotFoundComponent() {
@@ -159,7 +158,6 @@ function RootComponent() {
     if (!hydrated) return;
     const showError = (e: unknown) => toast.error(e instanceof Error ? e.message : "Couldn't load site settings.");
     void loadCategories(queryClient).catch(showError);
-    void loadPrices(queryClient).catch(showError);
   }, [queryClient, hydrated]);
   useEffect(() => {
     if (!hydrated) return;

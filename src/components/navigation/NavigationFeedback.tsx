@@ -58,21 +58,8 @@ export function NavigationFeedback() {
     document.addEventListener("pointerover", preload, { passive: true });
     document.addEventListener("pointerout", leave, { passive: true });
     document.addEventListener("touchstart", preload, { passive: true });
-    let cancelled = false;
-    const warm = async () => {
-      // Code only: never run protected loaders or fetch private data in the background.
-      const paths = ["/", "/jobs/", "/jobs/$slug", "/employer/jobs/new", "/employer/", "/candidate/applications", "/admin/"];
-      for (const path of paths) {
-        if (cancelled) break;
-        const routes = Object.values(router.routesById).filter((route) => route.fullPath === path);
-        for (const route of routes) { try { await router.loadRouteChunk(route); } catch { /* Navigation retries failed preload. */ } }
-        await new Promise((resolve) => setTimeout(resolve, 100));
-      }
-      // Warm route code only; unrelated list reads inflated Home's request budget.
-    };
-    const idle = "requestIdleCallback" in window ? window.requestIdleCallback(() => { void warm(); }, { timeout: 3000 }) : undefined;
-    const fallback = idle === undefined ? setTimeout(() => { void warm(); }, 1000) : undefined;
-    return () => { cancelled = true; details.cancel(); if (idle !== undefined) window.cancelIdleCallback(idle); if (fallback) clearTimeout(fallback); document.removeEventListener("pointerover", preload); document.removeEventListener("pointerout", leave); document.removeEventListener("touchstart", preload); };
+    // Route code preloads on hover/touch intent only; nothing is warmed in the background.
+    return () => { details.cancel(); document.removeEventListener("pointerover", preload); document.removeEventListener("pointerout", leave); document.removeEventListener("touchstart", preload); };
   }, [router, client]);
 
   return <div aria-hidden="true" data-navigation-progress={progress > 0 || loading ? "active" : "idle"} className="navigation-progress" style={{ transform: `scaleX(${progress / 100})`, opacity: progress > 0 ? 1 : 0 }} />;

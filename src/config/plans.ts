@@ -4,7 +4,7 @@
  * Same prices for companies and recruiting agencies.
  */
 import { useSyncExternalStore } from "react";
-import { queryOptions, type QueryClient } from "@tanstack/react-query";
+import { useQuery, queryOptions, type QueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 
 export const PERIOD_DAYS = 30;
@@ -115,7 +115,9 @@ export const publicPricesQuery = () => queryOptions({ queryKey: ["public", "pric
   return data ?? [];
 } });
 export async function loadPrices(queryClient: QueryClient) { await queryClient.fetchQuery(publicPricesQuery()); }
+/** Loads live prices on pages that show them (10-minute cache); other pages never fetch them. */
 export function usePricing() {
+  useQuery(publicPricesQuery());
   useSyncExternalStore((f) => { subs.add(f); return () => subs.delete(f); }, () => version, () => version);
   return PRICING;
 }

@@ -20,7 +20,7 @@ export const seekerDashboardSchema = z.object({
 export const employerDashboardSchema = z.object({
   name: text,
   companies: z.array(z.object({ id: z.string(), name: z.string() }).passthrough()),
-  counts: z.object({ live: count, in_review: count, drafts: count, needs_changes: count, paused: count, closed: count, applicants: count, applicants_new: count, interviews: count, free_post_open: z.union([count, z.boolean()]) }),
+  counts: z.object({ live: count, in_review: count, drafts: count, needs_changes: count, paused: count, closed: count, applicants: count, applicants_new: count, applicants_week: count.nullable().optional().transform((v) => v ?? null), interviews: count, free_post_open: z.union([count, z.boolean()]) }),
   jobs: z.array(z.object({ id: z.string(), title: z.string(), slug: z.string(), status: jobStatus, post_type: z.string(), paid: z.boolean(), expires_at: text, rejection_reason: text, created_at: z.string(), applicants: count, applicants_new: count })),
   recent_applicants: z.array(z.object({ application_id: text, id: text, candidate_name: text, name: text, job_title: text, status, applied_at: text, created_at: text }).passthrough()),
   paid_total_cents: count,

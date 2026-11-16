@@ -1,3 +1,4 @@
+import { ShellSkeleton } from "@/components/layout/ShellSkeleton";
 import { NameNotice } from "@/components/layout/NameNotice";
 import { displayName } from "@/lib/display-name";
 import { visibleNavigation } from "@/config/features";
@@ -42,9 +43,15 @@ export const employerNavItems: DashboardNavItem[] = [
 
 export const Route = createFileRoute("/employer")({
   ssr: false,
+  // Shell skeleton right away while sign-in context loads, never a blank page.
+  pendingMs: 0,
+  pendingComponent: ShellSkeleton,
   beforeLoad: async ({ location, context }) => {
     const ctx = await requireRole("employer", location.href, context.queryClient);
-    const company = await context.queryClient.fetchQuery({ queryKey: ["employer", "my-company", ctx.session.userId], queryFn: getMyCompany });
+    const key = ["employer", "my-company", ctx.session.userId];
+    // Seed from my_context() so sign-in context and company arrive in one request; edits still refresh via getMyCompany().
+    if (ctx.session.company !== undefined && context.queryClient.getQueryData(key) === undefined) context.queryClient.setQueryData(key, ctx.session.company);
+    const company = (await context.queryClient.fetchQuery({ queryKey: key, queryFn: getMyCompany, staleTime: 60_000 })) as Awaited<ReturnType<typeof getMyCompany>>;
     if (!company) throw redirect({ to: "/setup-company" });
     return { ...ctx, company };
   },

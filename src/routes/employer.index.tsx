@@ -12,14 +12,16 @@ import { Slot } from "@radix-ui/react-slot";
 import { PageContainer, SectionCard, StatCard } from "@/components/app";
 import { creditsQuery } from "@/lib/credits";
 import { formatCents } from "@/lib/payments";
-import { useMutation, useQueries, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { employerAttentionQuery, markSeen, seenIdsQuery, unseen } from "@/lib/employer-seen";
 import { AlertTriangle, Briefcase, CalendarCheck, Check, CreditCard, ChevronRight, Clock, FileText, Megaphone, MessageSquare, Mic, Search, Sparkles, Users, type LucideIcon } from "lucide-react";
 import { PageHeader } from "@/components/jobsanytime";
 import { Button } from "@/components/ui/button";
 import { employerDashboardQuery } from "@/lib/db/dashboards";
-import { jobMatchesQuery } from "@/lib/matching";
+import { matchSummaryQuery } from "@/lib/matching";
+import { unreadMessagesQuery } from "@/lib/messaging";
+import { referralSettingsQuery } from "@/lib/referrals";
 import { EMPLOYER_STATUS_LABEL as APPLICATION_STATUS_LABEL } from "@/lib/employer-jobs";
 import { pageHead } from "@/lib/seo";
 import { useQuery } from "@tanstack/react-query";
@@ -28,7 +30,18 @@ import { LowCreditBanner } from "@/components/employer/InterviewCreditCard";
 import { dashboardPlanLine, employerPlanQuery } from "@/lib/plans";
 export const Route = createFileRoute("/employer/")({
   head: () => pageHead("Employer dashboard", "Your jobs and real applicant activity at a glance."),
-  loader: ({ context }) => context.queryClient.ensureQueryData(employerDashboardQuery(context.session.userId)),
+  loader: ({ context }) => {
+    const { queryClient: qc, session } = context;
+    const id = session.userId;
+    // One parallel round; only the dashboard summary blocks, every other card fills in with its own skeleton.
+    void qc.prefetchQuery(employerAttentionQuery(id));
+    void qc.prefetchQuery(employerPlanQuery(id));
+    void qc.prefetchQuery(creditsQuery(id));
+    void qc.prefetchQuery(matchSummaryQuery(id));
+    void qc.prefetchQuery(unreadMessagesQuery(id));
+    void qc.prefetchQuery(referralSettingsQuery());
+    return qc.ensureQueryData(employerDashboardQuery(id));
+  },
   component: EmployerDashboard,
 });
 function EmployerDashboard() {
@@ -36,33 +49,36 @@ function EmployerDashboard() {
   const { data: d } = useSuspenseQuery(employerDashboardQuery(session.userId));
   const checkedMatches = useChecklistVisit(session.userId);
   const liveJobs = d.jobs.filter((j) => j.status === "active");
-  const matchCounts = useQueries({ queries: liveJobs.map((j) => jobMatchesQuery(session.userId, j.id)) });
-  const matchesLoading = matchCounts.some((q) => q.isLoading);
-  const applicantsQ = useQuery({ queryKey: ["employer", "applicants", session.userId, "all"], queryFn: () => listEmployerApplicants() });
+  const matchSummary = useQuery({ ...matchSummaryQuery(session.userId), enabled: liveJobs.length > 0 });
+  const matchesLoading = matchSummary.isLoading;
   const planQ = useQuery(employerPlanQuery(session.userId));
   const planLine = planQ.data ? dashboardPlanLine(planQ.data) : "";
-  const readyQ = useQuery({ queryKey: ["employer", "screening-ready", session.userId], queryFn: async () => {
+  const loadReady = async () => {
     const result = await supabase.from("prescreen_sessions").select("id, job_id, jobs!inner(company_id, is_demo)").eq("status", "processed").in("jobs.company_id", d.companies.map(c => c.id)).eq("jobs.is_demo", false);
     if (result.error) throw new Error(result.error.message);
     return result.data ?? [];
-  } });
-  const suggestedTotal = new Set(matchCounts.flatMap((q) => (q.data ?? []).map((c) => c.candidate_id))).size;
+  };
+  const suggestedTotal = matchSummary.data?.total_distinct ?? 0;
   const navigate = useNavigate();
   const creditsQ = useQuery(creditsQuery(session.userId));
-  const weekAgo = Date.now() - 7 * 86400000;
-  const newThisWeek = applicantsQ.data ? applicantsQ.data.filter((a) => Date.parse(a.applied_at) >= weekAgo).length : null;
+  const newThisWeek = d.counts.applicants_week;
   const firstName = (session.fullName ?? d.name ?? "").trim().split(/\s+/)[0] ?? "";
   const hour = new Date().getHours();
   const greeting = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
   const summary = `${d.counts.live} live ${d.counts.live === 1 ? "job" : "jobs"} · ${d.counts.applicants} ${d.counts.applicants === 1 ? "applicant" : "applicants"}`;
   const attQ = useQuery(employerAttentionQuery(session.userId));
-  const seenApps = useQuery(seenIdsQuery(session.userId, "application"));
-  const seenScreens = useQuery(seenIdsQuery(session.userId, "screening"));
   const qc = useQueryClient();
+  // Only needed for the "Screening results ready" link, and only when there are any.
+  const readyQ = useQuery({ queryKey: ["employer", "screening-ready", session.userId], queryFn: loadReady, enabled: (attQ.data?.screenings_ready ?? 0) > 0 });
   const markAll = useMutation({
+    // Applicants, ready screenings and seen ids load only when the button is clicked.
     mutationFn: async () => {
-      const apps = unseen((applicantsQ.data ?? []).filter((a) => a.status === "applied"), (a) => a.application_id, seenApps.data).map((a) => a.application_id);
-      const screens = unseen(readyQ.data ?? [], (r) => r.id, seenScreens.data).map((r) => r.id);
+      const [applicants, ready, seenApps, seenScreens] = await Promise.all([
+        listEmployerApplicants(), loadReady(),
+        qc.fetchQuery(seenIdsQuery(session.userId, "application")), qc.fetchQuery(seenIdsQuery(session.userId, "screening")),
+      ]);
+      const apps = unseen(applicants.filter((a) => a.status === "applied"), (a) => a.application_id, new Set(seenApps)).map((a) => a.application_id);
+      const screens = unseen(ready, (r) => r.id, new Set(seenScreens)).map((r) => r.id);
       await Promise.all([markSeen("application", apps), markSeen("screening", screens)]);
     },
     onSuccess: () => void qc.invalidateQueries({ queryKey: ["employer"] }),
