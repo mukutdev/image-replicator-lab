@@ -184,7 +184,7 @@ function EmployerJobs() {
       <ul className="space-y-3">{data.jobs.map(j => {
         const expiry = jobExpiry({ ...j, closed_at: closedDates?.[j.id] ?? null });
         return <li key={j.id} data-paid-job={j.id} className={cn("rounded-lg border border-border bg-surface p-4 sm:p-5", highlight === j.id && "ring-2 ring-primary/30")}>
-          <div className="grid min-w-0 gap-4 xl:grid-cols-[minmax(0,1fr)_260px_auto] xl:items-center">
+          <div className="grid min-w-0 gap-4 xl:grid-cols-[minmax(0,1fr)_300px_auto] xl:items-center">
             <div className="min-w-0">
               <div className="flex items-start justify-between gap-3"><Link to="/employer/applicants" search={{ job: j.id }} className="min-w-0 break-words font-semibold text-ink hover:text-primary">{j.title}</Link><StatusPill job={j} className="shrink-0" /></div>
               <div className="mt-2 flex flex-wrap gap-1.5 text-[11px] font-semibold">
@@ -195,7 +195,7 @@ function EmployerJobs() {
               </div>
               <p className={cn("mt-2 text-xs leading-relaxed text-muted-foreground", expiry.urgent && "text-warning")}>{[j.city, j.state].filter(Boolean).join(", ")} · {labelOf(EMPLOYMENT, j.employment_type)}{expiry.text ? ` · ${expiry.text}` : ""}</p>
             </div>
-            <div className="grid grid-cols-3 gap-x-5 gap-y-2 xl:border-l xl:border-border xl:pl-6"><Stat label="Applicants" value={j.applicants} extra={j.applicants_new ? `+${j.applicants_new} new` : undefined} />{j.waiting > 0 ? <Stat label="Waiting 7+ days" value={j.waiting} warning /> : null}{j.interview_mode !== "off" ? <Stat label="Screenings done" value={j.interviews_done} /> : null}</div>
+            <div className="flex flex-wrap gap-x-6 gap-y-2 xl:border-l xl:border-border xl:pl-6"><Stat label="Applicants" value={j.applicants} extra={j.applicants_new ? `+${j.applicants_new} new` : undefined} />{j.waiting > 0 ? <Stat label="Waiting 7+ days" value={j.waiting} warning /> : null}{j.interview_mode !== "off" ? <Stat label="Screenings done" value={j.interviews_done} /> : null}</div>
             <div className="flex items-center justify-end gap-2">{primary(j)}{actions(j)}</div>
           </div>
           {["draft", "pending_approval", "rejected"].includes(j.status) ? <div className="mt-4 border-t border-border pt-3"><JobStatusTracker compact stepsOnly job={{ ...j, paid_at: j.paid ? j.created_at : null }} />{j.status === "rejected" && j.rejection_reason ? <p className="mt-2 whitespace-pre-line text-sm text-destructive">{j.rejection_reason}</p> : null}{unpaid(j) ? <Button size="sm" variant="link" className="mt-1 px-0" loading={payingId === j.id} onClick={() => void payForJob(j)}><CreditCard className="size-4" />Pay &amp; submit</Button> : null}</div> : null}
@@ -209,7 +209,7 @@ function EmployerJobs() {
   </PageContainer>;
 }
 function Stat({ label, value, extra, warning }: { label: string; value: number; extra?: string | undefined; warning?: boolean }) {
-  return <div className={cn("min-w-0", warning && "text-warning")}><p className={cn("text-[11px] text-muted-foreground", warning && "text-warning")}>{label}</p><p className="nums mt-0.5 flex flex-wrap items-baseline gap-1.5 text-lg font-semibold">{value}{extra ? <span className="text-xs font-medium text-primary">{extra}</span> : null}</p></div>;
+  return <div className={cn("min-w-0", warning && "text-warning")}><p className={cn("whitespace-nowrap text-[11px] text-muted-foreground", warning && "text-warning")}>{label}</p><p className="nums mt-0.5 flex flex-wrap items-baseline gap-1.5 text-lg font-semibold">{value}{extra ? <span className="text-xs font-medium text-primary">{extra}</span> : null}</p></div>;
 }
 function StatusPill({ job, className }: { job: Job; className?: string }) {
   return <span className={cn("inline-flex shrink-0 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold", job.status === "active" && !job.expired ? "bg-match-strong text-match-strong-foreground" : job.status === "rejected" ? "bg-destructive/10 text-destructive" : job.status === "pending_approval" ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground", className)}>{job.expired ? "Closed" : STATUS[job.status]}</span>;

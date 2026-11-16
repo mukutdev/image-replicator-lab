@@ -35,7 +35,7 @@ export function WorkspaceCommandPalette({
   return (
     <CommandDialog open={open} onOpenChange={onOpenChange}>
       <DialogTitle className="sr-only">{workspaceLabel} page navigation</DialogTitle>
-      <CommandInput placeholder="Search or jump to…" className="h-12 border-0 shadow-none ring-0 focus:ring-0 focus-visible:ring-0 focus-visible:ring-offset-0 focus-visible:outline-none" />
+      <CommandInput placeholder="Search or jump to…" className="h-12 border-0 shadow-none focus-visible:!outline-none focus:!outline-none focus-visible:!ring-0" />
       <CommandList>
         <CommandEmpty>No page found.</CommandEmpty>
         {quickActions?.length ? (

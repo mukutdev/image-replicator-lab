@@ -1,3 +1,6 @@
+## 2026-11-16 — Employer polish 2
+- Suggested candidates 4 per row on wide screens, palette search has no inner outline, "Screenings done" on one line.
+
 ## 2026-11-16 — Employer page polish
 - Wider company profile form, side tooltips no longer cover menu items, cleaner search box, Your jobs status beside title with aligned stats.
 
