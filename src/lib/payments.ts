@@ -25,7 +25,7 @@ export const receiptSchema = z.object({
   job_id: z.string().nullable().optional(), job_title: z.string().nullable().default(null), product: z.string().min(1),
   label: z.string().nullable().optional(), kind: z.enum(["post", "credits", "pack", "plan"]).nullable().optional(),
   quantity: z.number().nullable().optional(), renews_at: z.string().nullable().optional(),
-  date: z.string(), reference: z.string().min(1).refine((value) => !value.startsWith("cs_"), "A receipt reference is required"), amount_cents: z.number().nonnegative(),
+  date: z.string(), list_cents: z.number().nullable().optional(), discount_cents: z.number().nullable().optional(), promo_code: z.string().nullable().optional(), reference: z.string().min(1).refine((value) => !value.startsWith("cs_"), "A receipt reference is required"), amount_cents: z.number().nonnegative(),
   currency: z.string().default("USD"), email: z.string().optional(), test_mode: z.boolean().default(false),
   job: z.object({ id: z.string(), title: z.string(), slug: z.string(), status: z.string(), expires_at: z.string().nullable().optional() }).nullable().optional(),
 });
@@ -150,7 +150,7 @@ export async function confirmPaymentReceipt(sessionId: string, opts: { invoke?: 
 export async function listPayments() {
   const res = await supabase
     .from("payments")
-    .select("created_at, paid_at, stripe_session_id, product, amount_cents, status, job_id, job:jobs(title)")
+    .select("created_at, paid_at, stripe_session_id, product, amount_cents, list_cents, discount_cents, promo_code, status, job_id, job:jobs(title)")
     .order("created_at", { ascending: false });
   return unwrap(res) ?? [];
 }
@@ -187,4 +187,26 @@ export const formatCents = (cents: number) => `$${(cents / 100).toFixed(2)}`;
 /** Compact support reference; the original payment ID is kept unchanged. */
 export function shortRef(id: string | null | undefined): string {
   return id ? `JA-${id.slice(-8).toUpperCase()}` : "—";
+}
+
+export const PROMO_HINT = "Have a promo code? You can enter it on the secure payment page.";
+
+type PriceRow = { key: string; label: string; cents: number; kind: string; quantity?: number | null };
+/** Pack maths from live price_settings: pack row (kind 'pack') vs post_standard. Null when either is missing. */
+export function packOffer(rows: PriceRow[] | undefined) {
+  const pack = rows?.find((r) => r.kind === "pack");
+  const standard = rows?.find((r) => r.key === "post_standard");
+  const qty = pack?.quantity ?? 0;
+  if (!pack || !qty || qty < 1) return null;
+  const perPost = Math.round(pack.cents / qty);
+  const savings = standard ? standard.cents * qty - pack.cents : 0;
+  return { key: pack.key, cents: pack.cents, quantity: qty, perPostCents: perPost, savingsCents: Math.max(0, savings) };
+}
+
+/** Promo breakdown lines; null when there was no discount. amount is what was actually paid. */
+export function promoBreakdown(p: { amount_cents: number; list_cents?: number | null | undefined; discount_cents?: number | null | undefined; promo_code?: string | null | undefined }) {
+  const discount = p.discount_cents ?? 0;
+  if (!(discount > 0)) return null;
+  const list = p.list_cents ?? p.amount_cents + discount;
+  return { list: formatCents(list), code: p.promo_code ?? "", discount: `−${formatCents(discount)}`, paid: formatCents(p.amount_cents) };
 }

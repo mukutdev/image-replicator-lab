@@ -241,3 +241,10 @@ P-234,Role-based menus + account button (UX-35),Done,2026-11-16,One menu config 
 P-235,Live Needs your attention + seen tracking (UX-35),Done,2026-11-16,employer_attention / employer_mark_seen; New dots
 P-236,Applicant stage controls + timeline (UX-35),Done,2026-11-16,Move back / Undo hire / Reopen; seeker stage dates
 P-237,Full-width pages + form side columns (UX-35),Done,2026-11-16,Profile/Company/Settings/Billing; Post a job unchanged
+P-238,Billing one-column layout + clearer pack card + promo hint (UX-37),Done,2026-11-16,Pack maths from price_settings
+P-239,Promo discounts on receipts and payment history (UX-37),Done,2026-11-16,Admin Payments column not built: no admin payments page exists
+P-240,Signed-in public header/footer account menu (UX-37),Done,2026-11-16,Neutral placeholder until session known
+P-241,Admin Remove user + Removed status (UX-37),Done,2026-11-16,admin-users edge function; special offer group
+P-242,Jobs ending in 3 days attention item (UX-37),Done,2026-11-16,jobs_expiring_soon
+P-243,Seeker Applications single timeline request (UX-37),Done,2026-11-16,my_application_timelines
+P-244,Post a job right column (UX-37),Done,2026-11-16,Summary / tips / what's next

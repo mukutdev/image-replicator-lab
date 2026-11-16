@@ -94,22 +94,23 @@ export function Pager({ page, total, onPage }: { page: number; total: number; on
 }
 
 /** Confirm dialog with optional reason field and optional typed confirmation word. */
-export function ConfirmDialog({ open, onOpenChange, title, description, confirmLabel, loadingText, destructive, reason, reasonRequired, reasonOptions, typeWord, onConfirm }: {
+export function ConfirmDialog({ open, onOpenChange, title, description, confirmLabel, loadingText, destructive, reason, reasonRequired, reasonOptions, typeWord, onConfirm, reasonMin = 1, reasonMax = 500 }: {
   open: boolean; onOpenChange: (o: boolean) => void; title: string; description?: ReactNode; confirmLabel: string; loadingText?: string;
   destructive?: boolean; reason?: string; reasonRequired?: boolean; typeWord?: string; onConfirm: (reason: string) => Promise<void>;
-  reasonOptions?: string[];
+  reasonOptions?: string[]; reasonMin?: number; reasonMax?: number;
 }) {
   const [text, setText] = useState("");
   const [word, setWord] = useState("");
   const [busy, setBusy] = useState(false);
-  const blocked = (reasonRequired && !text.trim()) || text.trim().length > 500 || (typeWord ? word !== typeWord : false);
+  const blocked = (reasonRequired && text.trim().length < reasonMin) || text.trim().length > reasonMax || (typeWord ? word !== typeWord : false);
   const close = (o: boolean) => { if (!busy) { onOpenChange(o); if (!o) { setText(""); setWord(""); } } };
   return (
     <Dialog open={open} onOpenChange={close}>
       <DialogContent>
         <DialogHeader><DialogTitle>{title}</DialogTitle>{description ? <DialogDescription>{description}</DialogDescription> : null}</DialogHeader>
         {reasonOptions ? <div className="flex flex-wrap gap-2">{reasonOptions.map((option) => <Button key={option} type="button" variant="outline" size="sm" disabled={busy} onClick={() => setText(option)}>{option}</Button>)}</div> : null}
-        {reason ? <Textarea value={text} onChange={(e) => setText(e.target.value)} maxLength={500} placeholder={reason} aria-label={reason} /> : null}
+        {reason ? <Textarea value={text} onChange={(e) => setText(e.target.value)} maxLength={reasonMax} placeholder={reason} aria-label={reason} /> : null}
+        {reason && reasonRequired && reasonMin > 1 ? <p className="nums -mt-2 text-xs text-muted-foreground">{reasonMin} to {reasonMax} characters · {text.trim().length}</p> : null}
         {typeWord ? (
           <div className="space-y-1">
             <p className="text-sm text-muted-foreground">Type <span className="font-semibold text-ink">{typeWord}</span> to confirm.</p>

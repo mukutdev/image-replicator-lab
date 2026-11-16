@@ -7,7 +7,8 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { TableSkeleton } from "@/components/motion/Skeletons";
-import { confirmPayment, PAYMENTS_TEST_MODE, TEST_MODE_NOTICE } from "@/lib/payments";
+import { confirmPayment, packOffer, PAYMENTS_TEST_MODE, PROMO_HINT, TEST_MODE_NOTICE } from "@/lib/payments";
+import { publicPricesQuery } from "@/config/plans";
 import {
   cancelPlan, dollars, employerPlanQuery, openBillingPortal, packHistoryText, planProblem, planStatusLabel, resumePlan, shortDate, signed,
   startPackCheckout, startPlanCheckout, syncPlan, type CurrentPlan, type EmployerPlan, type PlanOffer,
@@ -170,6 +171,7 @@ function PlanOffers({ data }: { data: EmployerPlan }) {
                 {p.features.map((f, index) => <li key={index} className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />{f}</li>)}
               </ul>
               <Button className="mt-4 w-full" disabled={!data.can_buy_plan} onClick={() => { setAgree(false); setChosen(p); }}>Choose plan</Button>
+              <p className="mt-2 text-center text-xs text-muted-foreground">{PROMO_HINT}</p>
             </div>
           ))}
         </div>
@@ -204,14 +206,32 @@ export function PackSection({ userId }: { userId: string }) {
   const [busy, setBusy] = useState(false);
   const d = q.data;
   const offer = d?.offers.pack ?? null;
+  const prices = useQuery(publicPricesQuery());
+  const math = packOffer(prices.data);
   return (
     <section className="space-y-3">
       <h2 className="text-lg font-semibold text-ink">Pack posts</h2>
       {q.isLoading ? <TableSkeleton rows={2} /> : !d ? null : (
         <div className="rounded-xl border border-border bg-surface p-5">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="flex items-center gap-2 font-semibold text-ink"><Package className="size-5 text-primary" aria-hidden /><span className="nums">{d.pack_credits}</span> pack {d.pack_credits === 1 ? "post" : "posts"} left</p>
-            {offer ? <Button loading={busy} loadingText="Opening secure checkout…" onClick={async () => { setBusy(true); try { window.location.assign(await startPackCheckout("/employer/billing")); } catch (e) { toast.error(errText(e)); setBusy(false); } }}>Buy {offer.label}</Button> : null}
+          <div className="grid gap-5 md:grid-cols-[minmax(0,1fr)_auto] md:items-start">
+            <div className="min-w-0">
+              <p className="flex items-center gap-2 text-lg font-semibold text-ink"><Package className="size-5 text-primary" aria-hidden />{math ? `${math.quantity}-post pack` : offer?.label ?? "Pack posts"}</p>
+              {math ? (
+                <>
+                  <p className="nums mt-2 text-3xl font-bold text-ink">{dollars(math.cents)}</p>
+                  <p className="nums mt-1 text-sm text-muted-foreground">That's {dollars(math.perPostCents)} per post</p>
+                  {math.savingsCents > 0 ? <p className="nums mt-1 text-sm font-medium text-match-strong-foreground">Save {dollars(math.savingsCents)} compared with buying {math.quantity} Standard posts</p> : null}
+                  <ul className="mt-4 space-y-2 text-sm text-foreground">
+                    {[`${math.quantity} Standard job posts`, "Each post is live for 30 days", "Posts never expire, use them any time", "Use one from Post a job when you publish"].map((f) => <li key={f} className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />{f}</li>)}
+                  </ul>
+                </>
+              ) : null}
+            </div>
+            <div className="flex flex-col gap-2 md:items-end md:text-right">
+              <p className="text-sm text-ink">Posts left: <span className="nums font-semibold">{d.pack_credits}</span></p>
+              {offer ? <Button loading={busy} loadingText="Opening secure checkout…" onClick={async () => { setBusy(true); try { window.location.assign(await startPackCheckout("/employer/billing")); } catch (e) { toast.error(errText(e)); setBusy(false); } }}>Buy {math ? `${math.quantity}-post pack` : offer.label}</Button> : null}
+              {offer ? <p className="max-w-xs text-xs text-muted-foreground">{PROMO_HINT}</p> : null}
+            </div>
           </div>
           {d.pack_history.length ? (
             <div className="mt-4 overflow-x-auto">

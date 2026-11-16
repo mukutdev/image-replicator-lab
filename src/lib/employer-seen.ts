@@ -5,10 +5,11 @@ import { supabase } from "@/integrations/supabase/client";
 const n = z.number().int().nonnegative().catch(0);
 const attentionSchema = z.object({
   new_applicants: n, screenings_ready: n, waiting_7_days: n,
-  unread_messages: n, jobs_need_changes: n, drafts_waiting_payment: n,
+  unread_messages: n, jobs_need_changes: n, drafts_waiting_payment: n, jobs_expiring_soon: n,
 }).partial().transform((a) => ({
   new_applicants: a.new_applicants ?? 0, screenings_ready: a.screenings_ready ?? 0, waiting_7_days: a.waiting_7_days ?? 0,
   unread_messages: a.unread_messages ?? 0, jobs_need_changes: a.jobs_need_changes ?? 0, drafts_waiting_payment: a.drafts_waiting_payment ?? 0,
+  jobs_expiring_soon: a.jobs_expiring_soon ?? 0,
 }));
 export type EmployerAttention = z.infer<typeof attentionSchema>;
 

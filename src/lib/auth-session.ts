@@ -10,6 +10,8 @@ export function createSessionStore(read: () => Promise<Session | null>) {
   const listeners = new Set<() => void>();
   return {
     snapshot: () => session,
+    /** True once the browser session has been read (always false during SSR). */
+    ready: () => initialized,
     subscribe: (listener: () => void) => { listeners.add(listener); return () => { listeners.delete(listener); }; },
     set: (next: Session | null) => { revision++; initialized = true; session = next; for (const listener of listeners) listener(); },
     get: async () => {

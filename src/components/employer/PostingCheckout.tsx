@@ -10,7 +10,7 @@ import { postTypeFor, type PostingMethod } from "@/lib/employer-launch";
 export { postTypeFor } from "@/lib/employer-launch";
 import { canHideSalary, usePricing, type MonthlyPlanId, type PostTier } from "@/config/plans";
 import type { PostType } from "@/lib/db/types";
-import { confirmPayment, PAYMENTS_TEST_MODE, startCheckout, TEST_MODE_NOTICE, formatCents, type PaidProduct } from "@/lib/payments";
+import { confirmPayment, PAYMENTS_TEST_MODE, PROMO_HINT, startCheckout, TEST_MODE_NOTICE, formatCents, type PaidProduct } from "@/lib/payments";
 import { dollars, perPost, planUsable, postingOptionsQuery, postsLimit, startPackCheckout, submitWithPack, submitWithPlan } from "@/lib/plans";
 import { HelpTip } from "@/components/jobsanytime/HelpTip";
 import { InterviewSetupCard } from "@/components/employer/InterviewSetupCard";
@@ -227,6 +227,7 @@ export function PostingCheckout({ userId, hasSalary, onSubmit, onSubmitted, onBe
           <Button size="lg" className="mt-4 w-full" disabled={!agree} loading={paying} loadingText={redirectAmount !== null ? `Redirecting to payment · ${formatCents(redirectAmount)}` : livePaid ? "Opening secure checkout…" : "Submitting…"} onClick={() => void pay()}>
             {livePaid ? <><CreditCard className="size-4" />Continue to secure payment</> : "Submit for review"}
           </Button>
+          {livePaid ? <p className="mt-2 text-center text-xs text-muted-foreground">{PROMO_HINT}</p> : null}
           {livePaid && PAYMENTS_TEST_MODE ? <p className="mt-2 rounded-lg bg-muted px-3 py-2 text-center text-xs text-muted-foreground">{TEST_MODE_NOTICE}</p> : null}
         </div>
       ) : null}

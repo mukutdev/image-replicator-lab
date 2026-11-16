@@ -97,7 +97,7 @@ export async function deleteJobAsAdmin(jobId: string) {
 }
 
 /** Users with a given role, newest first; search by name or email and filter by status, across all pages. */
-export async function listUsersByRole(role: "candidate" | "employer", search = "", page = 1, status: "" | "active" | "suspended" = "") {
+export async function listUsersByRole(role: "candidate" | "employer", search = "", page = 1, status: "" | "active" | "suspended" | "removed" = "") {
   const { from, to } = pageRange(page);
   // Embed the role through a filter on profiles ids: fetch matching role ids in batches (no cap).
   const roleIds: string[] = [];
@@ -107,21 +107,23 @@ export async function listUsersByRole(role: "candidate" | "employer", search = "
     if (b.length < 1000) break;
   }
   if (!roleIds.length) return { rows: [], total: 0 };
-  const rows: { id: string; email: string; full_name: string | null; phone: string | null; suspended: boolean; created_at: string }[] = [];
+  const rows: { id: string; email: string; full_name: string | null; phone: string | null; suspended: boolean; created_at: string; removed_at: string | null; is_admin: boolean }[] = [];
+  const adminIds = new Set((unwrap(await supabase.from("user_roles").select("user_id").eq("role", "admin")) ?? []).map((r) => r.user_id));
   let total = 0;
   // Query profiles in id chunks so the URL stays short; filter + search run in the database.
   const chunks: string[][] = [];
   for (let i = 0; i < roleIds.length; i += 200) chunks.push(roleIds.slice(i, i + 200));
-  const all: typeof rows = [];
+  const all: Omit<typeof rows[number], "is_admin">[] = [];
   for (const ids of chunks) {
-    let q = supabase.from("profiles").select("id, email, full_name, phone, suspended, created_at").in("id", ids);
+    let q = supabase.from("profiles").select("id, email, full_name, phone, suspended, created_at, removed_at").in("id", ids);
     if (search.trim()) q = q.or(`email.ilike.${like(search)},full_name.ilike.${like(search)}`);
-    if (status) q = q.eq("suspended", status === "suspended");
+    if (status === "removed") q = q.not("removed_at", "is", null);
+    else if (status) q = q.eq("suspended", status === "suspended").is("removed_at", null);
     all.push(...(unwrap(await q) ?? []));
   }
   all.sort((a, b) => b.created_at.localeCompare(a.created_at));
   total = all.length;
-  rows.push(...all.slice(from, to + 1));
+  rows.push(...all.slice(from, to + 1).map((u) => ({ ...u, is_admin: adminIds.has(u.id) })));
   return { rows, total };
 }
 export type AdminUser = Awaited<ReturnType<typeof listUsersByRole>>["rows"][number];
@@ -193,4 +195,29 @@ export async function dashboardStats(includeDemo: boolean, days = 30): Promise<D
     applications_by_status: { applied: 0, viewed: 0, interview: 0, hired: 0, not_a_fit: 0, ...(r?.applications_by_status ?? {}) },
     daily: r?.daily ?? [], top_categories: r?.top_categories ?? [], pending_jobs: r?.pending_jobs ?? [], recent_applications: r?.recent_applications ?? [],
   };
+}
+
+
+export type RemoveUserResult = { applications_withdrawn?: number; jobs_closed?: number; login_blocked?: boolean };
+/** Toast text after admin-users remove; adds a support note when the sign-in block failed. */
+export function removeUserMessage(r: RemoveUserResult): string {
+  const a = r.applications_withdrawn ?? 0;
+  const j = r.jobs_closed ?? 0;
+  let msg = `User removed. ${a} open ${a === 1 ? "application" : "applications"} withdrawn, ${j} ${j === 1 ? "job" : "jobs"} closed.`;
+  if (r.login_blocked === false) msg += " Sign-in block failed, please tell support.";
+  return msg;
+}
+/** Permanently remove a user through the admin-users edge function (signed in as admin). Error text is shown as-is. */
+export async function removeUser(userId: string, reason: string): Promise<RemoveUserResult> {
+  const id = uuid.parse(userId);
+  const { data, error } = await supabase.functions.invoke("admin-users", { body: { action: "remove", user_id: id, reason } });
+  if (error) {
+    const ctx = (error as { context?: Response }).context;
+    let text = "";
+    if (ctx) { try { const b = (await ctx.clone().json()) as { error?: string; message?: string }; text = b.error ?? b.message ?? ""; } catch { /* no body */ } }
+    throw new Error(text || error.message || "Couldn't remove this user.");
+  }
+  const d = (data ?? {}) as RemoveUserResult & { error?: string };
+  if (d.error) throw new Error(d.error);
+  return d;
 }

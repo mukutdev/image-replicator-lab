@@ -7,7 +7,9 @@ import { PageHeader } from "@/components/jobsanytime";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Badge } from "@/components/ui/badge";
-import { listUsersByRole, setSuspended, userDetails, type AdminUser } from "@/lib/db/admin";
+import { listUsersByRole, removeUser, removeUserMessage, setSuspended, userDetails, type AdminUser } from "@/lib/db/admin";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { MoreHorizontal } from "lucide-react";
 import { AdminCredit, AdminPackPosts } from "./AdminCredit";
 import { ConfirmDialog, DataList, FilterSelect, fmtDate, Pager, SearchBox } from "./AdminKit";
 
@@ -21,7 +23,11 @@ export function AdminUsers({ role }: { role: Role }) {
   const [page, setPage] = useState(1);
   const [view, setView] = useState<AdminUser | null>(null);
   const [toggle, setToggle] = useState<AdminUser | null>(null);
-  const list = useQuery({ queryKey: ["admin", "users", session?.userId, role, q, status, page], queryFn: () => listUsersByRole(role, q, page, status as "" | "active" | "suspended") });
+  const [removing, setRemoving] = useState<AdminUser | null>(null);
+  // Never offer Remove for admins or for yourself.
+  const canRemove = (u: AdminUser) => !u.removed_at && !u.is_admin && u.id !== session?.userId;
+  const shownName = (u: AdminUser | null) => u?.removed_at ? "Removed user" : u?.full_name || "No name yet";
+  const list = useQuery({ queryKey: ["admin", "users", session?.userId, role, q, status, page], queryFn: () => listUsersByRole(role, q, page, status as "" | "active" | "suspended" | "removed") });
   const rows = list.data?.rows ?? [];
   const details = useQuery({ queryKey: ["admin", "user", session?.userId, view?.id, role], queryFn: () => userDetails(view!.id, role), enabled: !!view });
   const title = role === "candidate" ? "Job seekers" : "Employers";
@@ -31,30 +37,34 @@ export function AdminUsers({ role }: { role: Role }) {
       <PageHeader title={title} description={`${list.data ? list.data.total : "…"} ${role === "candidate" ? "job seekers" : "hiring accounts"}`} />
       <div className="flex flex-col gap-2 sm:flex-row">
         <SearchBox value={q} onChange={(v) => { setQ(v); setPage(1); }} placeholder="Search name or email" />
-        <FilterSelect label="Status" value={status} onChange={(v) => { setStatus(v); setPage(1); }} options={[["active", "Active"], ["suspended", "Suspended"]]} />
+        <FilterSelect label="Status" value={status} onChange={(v) => { setStatus(v); setPage(1); }} options={[["active", "Active"], ["suspended", "Suspended"], ["removed", "Removed"]]} />
       </div>
       <DataList
         rows={rows} rowKey={(u) => u.id} onOpen={setView} loading={list.isLoading} error={list.error} empty="No accounts match."
         cols={[
-          { label: "Name", render: (u) => <div><p className="font-medium text-ink">{u.full_name || "No name yet"}</p><p className="text-xs text-muted-foreground break-all">{u.email}</p></div> },
+          { label: "Name", render: (u) => <div><p className={u.removed_at ? "font-medium text-muted-foreground" : "font-medium text-ink"}>{shownName(u)}</p>{u.removed_at ? null : <p className="text-xs text-muted-foreground break-all">{u.email}</p>}</div> },
           { label: "Joined", className: "nums", render: (u) => fmtDate(u.created_at) },
-          { label: "Status", render: (u) => u.suspended ? <Badge variant="danger">Suspended</Badge> : <Badge variant="success">Active</Badge> },
+          { label: "Status", render: (u) => u.removed_at ? <Badge variant="secondary" className="whitespace-nowrap">Removed {fmtDate(u.removed_at)}</Badge> : u.suspended ? <Badge variant="danger">Suspended</Badge> : <Badge variant="success">Active</Badge> },
         ]}
-        actions={(u) => (
-          <>
-            <Button size="sm" variant={u.suspended ? "outline" : "ghost"} className={u.suspended ? "h-7" : "h-7 text-destructive"} onClick={() => setToggle(u)}>{u.suspended ? "Unsuspend" : "Suspend"}</Button>
-          </>
+        actions={(u) => u.removed_at ? null : (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild><Button size="icon" variant="ghost" className="size-8" aria-label={`Actions for ${shownName(u)}`}><MoreHorizontal className="size-4" /></Button></DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem onSelect={() => setToggle(u)}>{u.suspended ? "Activate" : "Suspend"}</DropdownMenuItem>
+              {canRemove(u) ? <><DropdownMenuSeparator /><DropdownMenuItem onSelect={() => setRemoving(u)} className="text-destructive focus:text-destructive">Remove user</DropdownMenuItem></> : null}
+            </DropdownMenuContent>
+          </DropdownMenu>
         )}
       />
       <Pager page={page} total={list.data?.total ?? 0} onPage={setPage} />
 
       <Sheet open={!!view} onOpenChange={(o) => !o && setView(null)}>
         <SheetContent className="flex w-full flex-col sm:max-w-md">
-          <SheetHeader><SheetTitle>{view?.full_name || "No name yet"}</SheetTitle><SheetDescription className="break-all">{view?.email}</SheetDescription></SheetHeader>
+          <SheetHeader><SheetTitle>{shownName(view)}</SheetTitle><SheetDescription className="break-all">{view?.removed_at ? `Removed ${fmtDate(view.removed_at)}` : view?.email}</SheetDescription></SheetHeader>
           <dl className="mt-4 flex-1 space-y-2 overflow-y-auto text-sm">
             <Item k="Phone" v={view?.phone || "—"} />
             <Item k="Joined" v={fmtDate(view?.created_at)} />
-            <Item k="Status" v={view?.suspended ? "Suspended" : "Active"} />
+            <Item k="Status" v={view?.removed_at ? <Badge variant="secondary">Removed {fmtDate(view.removed_at)}</Badge> : view?.suspended ? "Suspended" : "Active"} />
             {details.isLoading ? <p className="text-muted-foreground">Loading…</p> : null}
             {details.data?.kind === "candidate" ? (
               <>
@@ -71,24 +81,51 @@ export function AdminUsers({ role }: { role: Role }) {
                 <Item k="Type" v={details.data.company ? (details.data.company.account_type === "agency" ? "Recruiting agency" : "Company") : "—"} />
                 <Item k="Location" v={[details.data.company?.city, details.data.company?.state].filter(Boolean).join(", ") || "—"} />
                 <Item k="Jobs" v={details.data.jobs} />
-                {details.data.company ? <Item k="Credit" v={<AdminCredit userId={session?.userId} companyId={details.data.company.id} />} /> : null}
-                {details.data.company ? <Item k="Pack posts" v={<AdminPackPosts companyId={details.data.company.id} />} /> : null}
+                {details.data.company && !view?.removed_at ? (
+                  <div className="mt-4 space-y-2 rounded-lg border border-border bg-background p-3">
+                    <p className="font-semibold text-ink">Special offer for this employer</p>
+                    <p className="text-xs text-muted-foreground">Give free interview credit or free job posts to this employer.</p>
+                    <Item k="Interview credit" v={<AdminCredit userId={session?.userId} companyId={details.data.company.id} />} />
+                    <Item k="Free job posts" v={<AdminPackPosts companyId={details.data.company.id} />} />
+                  </div>
+                ) : null}
               </>
             ) : null}
           </dl>
-          {view ? <SheetFooter className="mt-4 border-t border-border pt-4 sm:justify-start"><Button variant={view.suspended ? "outline" : "destructive"} className="min-h-11" onClick={() => setToggle(view)}>{view.suspended ? "Unsuspend account" : "Suspend account"}</Button></SheetFooter> : null}
+          {view && !view.removed_at ? (
+            <SheetFooter className="mt-4 flex-col gap-2 border-t border-border pt-4 sm:flex-col sm:justify-start sm:space-x-0">
+              <Button variant={view.suspended ? "outline" : "destructive"} className="min-h-11" onClick={() => setToggle(view)}>{view.suspended ? "Activate account" : "Suspend account"}</Button>
+              {canRemove(view) ? <Button variant="ghost" className="min-h-11 text-destructive hover:text-destructive" onClick={() => setRemoving(view)}>Remove user</Button> : null}
+            </SheetFooter>
+          ) : null}
         </SheetContent>
       </Sheet>
 
       <ConfirmDialog
+        open={!!removing} onOpenChange={(o) => !o && setRemoving(null)}
+        title={`Remove ${removing?.full_name || removing?.email || "this user"}?`}
+        description="This permanently removes the account. They can't sign in again, their name, email and phone are erased, their resume and job seeker profile are deleted, open applications are withdrawn, and their jobs are closed if no one else is on their company team. Payment records are kept for your books. This can't be undone."
+        reason="Reason (required)" reasonRequired reasonMin={5} reasonMax={300} typeWord="REMOVE"
+        confirmLabel="Remove user" loadingText="Removing…" destructive
+        onConfirm={async (reason) => {
+          try {
+            const r = await removeUser(removing!.id, reason);
+            toast.success(removeUserMessage(r));
+            setView(null);
+            await qc.invalidateQueries({ queryKey: ["admin"] });
+          } catch (e) { toast.error(e instanceof Error ? e.message : "Something went wrong."); throw e; }
+        }}
+      />
+
+      <ConfirmDialog
         open={!!toggle} onOpenChange={(o) => !o && setToggle(null)}
-        title={toggle?.suspended ? `Unsuspend ${toggle?.full_name || toggle?.email}?` : `Suspend ${toggle?.full_name || toggle?.email}?`}
+        title={toggle?.suspended ? `Activate ${toggle?.full_name || toggle?.email}?` : `Suspend ${toggle?.full_name || toggle?.email}?`}
         description={toggle?.suspended ? "They'll be able to post and apply again." : "They'll see “Your account is paused, please contact support” and can't post or apply."}
-        confirmLabel={toggle?.suspended ? "Unsuspend" : "Suspend"} loadingText={toggle?.suspended ? "Unsuspending…" : "Suspending…"} destructive={!toggle?.suspended}
+        confirmLabel={toggle?.suspended ? "Activate" : "Suspend"} loadingText={toggle?.suspended ? "Activating…" : "Suspending…"} destructive={!toggle?.suspended}
         onConfirm={async () => {
           try {
             await setSuspended(toggle!.id, !toggle!.suspended);
-            toast.success(toggle!.suspended ? "Account unsuspended." : "Account suspended.");
+            toast.success(toggle!.suspended ? "Account activated." : "Account suspended.");
             setView(null);
             await qc.invalidateQueries({ queryKey: ["admin"] });
           } catch (e) { toast.error(e instanceof Error ? e.message : "Something went wrong."); throw e; }

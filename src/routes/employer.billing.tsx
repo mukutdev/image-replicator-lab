@@ -13,7 +13,7 @@ import { InterviewCreditCard, LowCreditBanner } from "@/components/employer/Inte
 import { PaymentReference } from "@/components/employer/PaymentReference";
 import { PackSection, PlanProblemBanner, PlanSection, useBillingReturn } from "@/components/employer/PlanBilling";
 import { publicPricesQuery } from "@/config/plans";
-import { formatCents, listPayments, PAYMENT_STATUS_CLASS, paymentProductLabel, paymentStatusLabel, type PaymentRow } from "@/lib/payments";
+import { formatCents, promoBreakdown, listPayments, PAYMENT_STATUS_CLASS, paymentProductLabel, paymentStatusLabel, type PaymentRow } from "@/lib/payments";
 
 export const Route = createFileRoute("/employer/billing")({
   head: () => pageHead("Billing", "Your payments and interview credit."),
@@ -35,6 +35,19 @@ function StatusPill({ status }: { status: string }) {
   );
 }
 
+/** Paid amount; with a promo: Price, Promo code, Paid. */
+function Amount({ p }: { p: PaymentRow }) {
+  const promo = promoBreakdown(p);
+  if (!promo) return <>{formatCents(p.amount_cents)}</>;
+  return (
+    <dl className="inline-grid grid-cols-[auto_auto] gap-x-3 text-right text-xs font-normal">
+      <dt className="text-muted-foreground">Price</dt><dd className="text-ink">{promo.list}</dd>
+      <dt className="text-muted-foreground">Promo code {promo.code}</dt><dd className="text-match-strong-foreground">{promo.discount}</dd>
+      <dt className="text-muted-foreground">Paid</dt><dd className="text-sm font-semibold text-ink">{promo.paid}</dd>
+    </dl>
+  );
+}
+
 function Billing() {
   const { session } = Route.useRouteContext();
   const search = Route.useSearch();
@@ -53,13 +66,10 @@ function Billing() {
       <PageHeader title="Billing" description="Your plan, pack posts, payments and interview credit." />
       <PlanProblemBanner userId={session.userId} />
       <LowCreditBanner userId={session.userId} />
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_400px] xl:items-start">
-        <div className="min-w-0 space-y-6">
-          <PlanSection userId={session.userId} />
-          <PackSection userId={session.userId} />
-        </div>
-        <aside className="min-w-0 xl:sticky xl:top-20"><InterviewCreditCard userId={session.userId} search={creditSearch} /></aside>
-      </div>
+      {/* One column: Plan, Pack posts, Interview credit, then Payment history. */}
+      <PlanSection userId={session.userId} />
+      <PackSection userId={session.userId} />
+      <InterviewCreditCard userId={session.userId} search={creditSearch} />
       <div className="flex flex-wrap items-end justify-between gap-2 pt-2">
         <h2 className="text-h3 font-semibold text-ink">Payment history</h2>
         {rows.length ? <p className="text-sm text-muted-foreground">Paid total <span className="nums font-semibold text-ink">{formatCents(rows.filter((p) => p.status === "paid").reduce((sum, p) => sum + p.amount_cents, 0))}</span></p> : null}
@@ -95,7 +105,7 @@ function Billing() {
                     <td className="nums px-5 py-3.5 text-muted-foreground">{fmtDate(new Date(p.created_at))}</td>
                     <td className="px-3 py-3.5 text-ink">{jobTitle(p)}<div className="mt-1 text-muted-foreground"><span className="mr-1 text-xs">Reference</span><PaymentReference id={p.stripe_session_id} /></div></td>
                     <td className="px-3 py-3.5 text-ink">{productLabel(p.product)}</td>
-                    <td className="nums px-3 py-3.5 text-right font-semibold text-ink">{formatCents(p.amount_cents)}</td>
+                    <td className="nums px-3 py-3.5 text-right font-semibold text-ink"><Amount p={p} /></td>
                     <td className="px-3 py-3.5"><StatusPill status={p.status} /></td>
                     <td className="px-3 py-3.5">{receiptButton(p)}</td>
                   </tr>
@@ -113,7 +123,7 @@ function Billing() {
                   </div>
                   <StatusPill status={p.status} />
                 </div>
-                <p className="nums mt-2 text-sm font-semibold text-ink">{formatCents(p.amount_cents)}</p>
+                <div className="nums mt-2 text-sm font-semibold text-ink"><Amount p={p} /></div>
                 <div className="mt-1 text-muted-foreground"><span className="mr-1 text-xs">Reference</span><PaymentReference id={p.stripe_session_id} /></div>
                 <div className="mt-3">{receiptButton(p)}</div>
               </li>

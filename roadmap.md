@@ -234,3 +234,14 @@
 - [x] Live Needs your attention, mark seen, New dots
 - [x] Applicant stages, Activity, seeker timeline
 - [x] Seeker fixes (stray icon, strength tip, profile side column)
+
+## UX-37
+- [x] Billing layout, pack card, promo hint
+- [x] Promo on receipts/history
+- [ ] Admin Payments promo column — no admin payments page exists
+- [x] Public header/footer signed-in
+- [x] Remove user
+- [x] Special offer group
+- [x] Jobs ending soon
+- [x] Single timeline request
+- [x] Post a job right column

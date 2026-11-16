@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { PageContainer } from "@/components/app";
+import { FormLayout, PageContainer } from "@/components/app";
+import { PostJobAside } from "@/components/employer/PostJobAside";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, Briefcase, Check, Clock, DollarSign, MapPin, Rocket, Sparkles, Star } from "lucide-react";
 import { toast } from "sonner";
@@ -310,6 +311,7 @@ function NewJob() {
       <Link to="/employer/jobs" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-primary"><ArrowLeft className="size-4" />Your jobs</Link>
       <PageHeader title="AI Job Post Creator" description="Tell us about the role. We'll turn it into a complete, polished job post." />
       <DraftNotice timestamp={autosave.restoredAt} onDiscard={autosave.discard} />
+      <FormLayout aside={<PostJobAside step={step} steps={steps} title={d.title} location={d.location} />}>
 
       <ol className="flex items-center gap-2">
         {steps.map((s, i) => (
@@ -456,7 +458,7 @@ function NewJob() {
       ) : null}
 
       {step === 2 ? (
-        <div className="grid gap-6 lg:grid-cols-[1fr_300px]">
+        <div className="grid gap-6 lg:grid-cols-[1fr_300px] xl:grid-cols-1">
           <article className="rounded-xl border border-border bg-surface p-5 sm:p-6">
             <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Public preview</p>
             <p className="mt-4 text-sm font-medium text-muted-foreground">{clientName}</p>
@@ -477,10 +479,10 @@ function NewJob() {
               {d.benefits.trim() ? <Block title="Benefits"><Bullets text={d.benefits} /></Block> : null}
             </div>
           </article>
-          <aside className="space-y-4">
-            <Button size="lg" className="w-full" onClick={() => setStep(3)}>Continue to publish</Button>
-            <Button variant="ghost" className="w-full" onClick={() => setStep(1)}>Back to edit</Button>
-          </aside>
+          <div className="space-y-4 xl:flex xl:flex-row-reverse xl:justify-start xl:gap-3 xl:space-y-0">
+            <Button size="lg" className="w-full xl:w-auto" onClick={() => setStep(3)}>Continue to publish</Button>
+            <Button variant="ghost" className="w-full xl:w-auto" onClick={() => setStep(1)}>Back to edit</Button>
+          </div>
         </div>
       ) : null}
 
@@ -501,6 +503,7 @@ function NewJob() {
           onDone={() => void navigate({ to: "/employer/jobs" })}
         />
       ) : null}
+      </FormLayout>
       <p className="text-xs text-muted-foreground" role="status" aria-live="polite">{autosave.status}</p>
       {addClientOpen ? <ClientDialog companyId={company.id} onClose={() => setAddClientOpen(false)} onSaved={(id) => setClientId(id)} /> : null}
     </PageContainer>

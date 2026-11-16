@@ -76,3 +76,29 @@ export function reachedStages(rows: TimelineRow[]): { status: ApplicationStatus;
   for (const r of [...rows].sort((a, b) => Date.parse(a.changed_at) - Date.parse(b.changed_at))) if (!firsts.has(r.to_status)) firsts.set(r.to_status, r.changed_at);
   return [...firsts].map(([s, at]) => ({ status: s, at })).sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
 }
+
+export type TimelineFirst = { application_id: string; to_status: ApplicationStatus; first_at: string };
+/** Group my_application_timelines() rows into reached stages per application, oldest first. */
+export function groupTimelines(rows: TimelineFirst[]): Map<string, { status: ApplicationStatus; at: string }[]> {
+  const out = new Map<string, { status: ApplicationStatus; at: string }[]>();
+  for (const r of rows) {
+    const list = out.get(r.application_id) ?? [];
+    const prev = list.find((x) => x.status === r.to_status);
+    if (!prev) list.push({ status: r.to_status, at: r.first_at });
+    else if (Date.parse(r.first_at) < Date.parse(prev.at)) prev.at = r.first_at;
+    out.set(r.application_id, list);
+  }
+  for (const list of out.values()) list.sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
+  return out;
+}
+/** One request for every application's stage dates (seeker Applications list). */
+export const myTimelinesQuery = (userId: string) =>
+  queryOptions({
+    queryKey: ["candidate", "application-timelines", userId],
+    staleTime: 30_000,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("my_application_timelines");
+      if (error) throw new Error(error.message);
+      return groupTimelines((data ?? []) as TimelineFirst[]);
+    },
+  });

@@ -22,7 +22,7 @@ import { MoreHorizontal } from "lucide-react";
 import { conversationsQuery } from "@/lib/messaging";
 import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogCancel } from "@/components/ui/alert-dialog";
 import { PAGE_SIZE, type ApplicationStatus } from "@/lib/db/types";
-import { applicationTimelineQuery, reachedStages } from "@/lib/application-stages";
+import { myTimelinesQuery } from "@/lib/application-stages";
 
 export const Route = createFileRoute("/candidate/applications")({
   head: () => pageHead("Applications", "Track every job you've applied to and where it stands."),
@@ -97,8 +97,9 @@ const fmtShort = (iso: string) => new Date(iso).toLocaleDateString("en-US", { mo
 
 /** 4-step bar + "Applied Nov 3 → Shortlisted Nov 5". Not selected: reached steps grey, red end step. */
 function ApplicationProgress({ applicationId, status, appliedAt, userId }: { applicationId: string; status: ApplicationStatus; appliedAt: string; userId: string }) {
-  const q = useQuery(applicationTimelineQuery("candidate", userId, applicationId));
-  const reached = reachedStages(q.data ?? []).filter((r) => r.status !== "not_a_fit");
+  // One shared request for every card (my_application_timelines), grouped per application.
+  const q = useQuery(myTimelinesQuery(userId));
+  const reached = [...(q.data?.get(applicationId) ?? [])].filter((r) => r.status !== "not_a_fit");
   if (!reached.some((r) => r.status === "applied")) reached.unshift({ status: "applied", at: appliedAt });
   const notSelected = status === "not_a_fit";
   const step = notSelected ? -1 : applicationStep(status);

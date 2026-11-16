@@ -3,7 +3,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
-import { formatCents, receiptItem, receiptKind, type PaymentReceipt as Receipt } from "@/lib/payments";
+import { formatCents, promoBreakdown, receiptItem, receiptKind, type PaymentReceipt as Receipt } from "@/lib/payments";
 import { creditsQuery } from "@/lib/credits";
 import { JobStatusTracker } from "@/components/employer/JobStatusTracker";
 import { PaymentReference } from "@/components/employer/PaymentReference";
@@ -18,7 +18,11 @@ export function PaymentReceipt({ receipt, userId, fullId }: { receipt: Receipt; 
     ? [["Item", receiptItem(receipt)]]
     : [["Job", receipt.job_title ?? "—"], ["Plan", receiptItem(receipt)]];
   if (kind === "plan" && receipt.renews_at) rows.push(["Next payment", new Date(receipt.renews_at).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })]);
-  rows.push(["Date", new Date(receipt.date).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })], ["Reference", receipt.reference], ["Total paid", `${formatCents(receipt.amount_cents)} ${receipt.currency.toUpperCase()}`]);
+  rows.push(["Date", new Date(receipt.date).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })], ["Reference", receipt.reference]);
+  const promo = promoBreakdown(receipt);
+  // A 100%-off code is still a paid receipt ($0.00), never an error.
+  if (promo) rows.push(["Price", promo.list], ["Promo code", `${promo.code} ${promo.discount}`.trim()]);
+  rows.push([promo ? "Paid" : "Total paid", `${formatCents(receipt.amount_cents)} ${receipt.currency.toUpperCase()}`]);
   return <article id="payment-receipt" className="mx-auto w-full max-w-xl rounded-lg border border-border bg-surface p-5 shadow-card-hover sm:p-8">
     <header className="text-center">
       <div className="mx-auto mb-4 flex size-14 items-center justify-center rounded-full bg-match-strong text-match-strong-foreground">
@@ -32,7 +36,7 @@ export function PaymentReceipt({ receipt, userId, fullId }: { receipt: Receipt; 
     </header>
     <dl className="my-6 divide-y divide-border border-y border-border text-sm">
       {rows.map(([label, value]) =>
-        <div key={label} className="grid grid-cols-[90px_1fr] gap-4 py-3"><dt className="text-muted-foreground">{label}</dt><dd className={`min-w-0 break-words text-right text-ink ${label === "Total paid" ? "text-lg font-bold nums" : "font-medium"}`}>{label === "Reference" ? <PaymentReference id={fullId ?? receipt.reference} /> : value}</dd></div>)}
+        <div key={label} className="grid grid-cols-[90px_1fr] gap-4 py-3"><dt className="text-muted-foreground">{label}</dt><dd className={`min-w-0 break-words text-right text-ink ${label === "Total paid" || label === "Paid" ? "text-lg font-bold nums" : "font-medium"}`}>{label === "Reference" ? <PaymentReference id={fullId ?? receipt.reference} /> : value}</dd></div>)}
     </dl>
     {isOther ? null : isCredit ? (
       <section className="flex items-start gap-3 rounded-lg border border-border bg-background p-4">

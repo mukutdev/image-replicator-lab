@@ -77,6 +77,8 @@ function EmployerDashboard() {
     { key: "msg", icon: MessageSquare, tone: "info" as const, text: "Unread messages", count: att.unread_messages, link: <Link to="/employer/messages" /> },
     { key: "chg", icon: AlertTriangle, tone: "warning" as const, text: "Jobs need changes", count: att.jobs_need_changes, link: <Link to="/employer/jobs" search={{ tab: "needs_changes" }} /> },
     { key: "pay", icon: CreditCard, tone: "warning" as const, text: "Drafts waiting for payment", count: att.drafts_waiting_payment, link: <Link to="/employer/jobs" search={{ tab: "drafts" }} /> },
+    // Not "seen"-based: it clears once the job is renewed or closed.
+    { key: "exp", icon: CalendarCheck, tone: "warning" as const, text: att.jobs_expiring_soon === 1 ? "Job ends in the next 3 days" : "Jobs end in the next 3 days", count: att.jobs_expiring_soon, link: <Link to="/employer/jobs" search={{ tab: "live", sort: "expiring" }} /> },
   ].filter((item) => item.count > 0) : [];
   const canMarkAll = !!att && att.new_applicants + att.screenings_ready > 0;
   return <PageContainer size="wide" className="space-y-6">

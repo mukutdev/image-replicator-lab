@@ -1,3 +1,9 @@
+## 2026-11-16 — UX-37 Billing, promo codes, signed-in header, Remove user
+- Billing is one column (Plan, Pack posts, Interview credit, Payment history); pack card shows per-post price and savings from live prices; promo-code hint under buy buttons and on Post a job payment.
+- Receipts and payment history show Price / Promo code / Paid when a discount applies.
+- Public header/footer follow the session with a neutral placeholder; admin Remove user with reason + REMOVE; special-offer group.
+- "Jobs end in the next 3 days" attention item; seeker Applications loads all stage dates in one request; Post a job right column.
+
 ## 2026-11-16 — UX-35 Role-based menus, account button, full width, live attention, applicant stages
 - Menus come from one config with show/hide rules (Clients agency only, Referrals only when the program is on, WhatsApp only when live); new labels; live count badges.
 - Top-bar account button: avatar, "Hello, {first name}", email, role, Profile/Company, Settings, Help, workspace switch, Sign out.

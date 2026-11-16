@@ -6,13 +6,15 @@ import { authSession } from "@/lib/auth-session";
 import { clearUserLocalStorage, sessionInfoQuery, type SessionInfo } from "@/lib/auth";
 import { isPublicQuery } from "@/lib/query-cache";
 
-type AuthState = { data: SessionInfo | undefined; isLoading: boolean; isPending: boolean; isError: boolean; error: Error | null };
-const AuthContext = createContext<AuthState>({ data: undefined, isLoading: true, isPending: true, isError: false, error: null });
+/** known: the session (and its roles) is settled; false during SSR and hydration so UI can show a neutral placeholder. */
+type AuthState = { data: SessionInfo | undefined; isLoading: boolean; isPending: boolean; isError: boolean; error: Error | null; known: boolean };
+const AuthContext = createContext<AuthState>({ data: undefined, isLoading: true, isPending: true, isError: false, error: null, known: false });
 export function useAuth() { return useContext(AuthContext); }
 export function AuthProvider({ children }: { children: ReactNode }) {
   const client = useQueryClient();
   const router = useRouter();
   const session = useSyncExternalStore(authSession.subscribe, authSession.snapshot, () => null);
+  const ready = useSyncExternalStore(authSession.subscribe, authSession.ready, () => false);
   const info = useQuery({ ...sessionInfoQuery(session?.user.id ?? null), enabled: !!session });
   useEffect(() => {
     let currentId = authSession.snapshot()?.user.id;
@@ -39,6 +41,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     void authSession.get().catch(() => authSession.set(null));
     return () => { alive = false; data.subscription.unsubscribe(); };
   }, [client, router]);
-  const value: AuthState = session ? { data: info.data, isLoading: info.isLoading, isPending: info.isPending, isError: info.isError, error: info.error } : { data: null, isLoading: false, isPending: false, isError: false, error: null };
+  const value: AuthState = session ? { data: info.data, isLoading: info.isLoading, isPending: info.isPending, isError: info.isError, error: info.error, known: !info.isPending } : { data: null, isLoading: false, isPending: false, isError: false, error: null, known: ready };
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

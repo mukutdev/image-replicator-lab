@@ -7,6 +7,8 @@ import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { BrandLogo } from "@/components/layout/BrandLogo";
 import { homeFor, useSessionInfo } from "@/lib/auth";
+import { AccountPlaceholder, PublicAccountMenu, publicMenuLinks, showPostJob } from "@/components/layout/PublicAccountMenu";
+import { useSignOut } from "@/components/layout/AccountChrome";
 import { alertDestination } from "@/lib/audit-behavior";
 import { WhatsAppChatButton } from "@/components/jobsanytime/WhatsAppChatButton";
 import { popularCategories } from "@/config/categories";
@@ -29,7 +31,10 @@ function Logo({ inverted = false }: { inverted?: boolean }) {
 function Navbar() {
   const [open, setOpen] = useState(false);
   const reduce = useReducedMotion();
-  const { data: session } = useSessionInfo();
+  const { data: session, known } = useSessionInfo();
+  const { signOut, signingOut } = useSignOut();
+  const postJob = known && showPostJob(session);
+  const postTo = "/employer/jobs/new";
 
   return (
     <header className="sticky top-0 z-40 px-3 pt-3 sm:px-6">
@@ -50,16 +55,16 @@ function Navbar() {
           <Link {...alertDestination(session?.roles)} className="rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-background hover:text-ink">Job Alerts</Link>
         </nav>
 
-        <div className="hidden items-center gap-1 md:flex">
-          <Link
-            to={(session ? homeFor(session.roles) : "/login") as "/login"}
-            className="rounded-lg px-3 py-2 text-sm font-medium text-ink hover:bg-background"
-          >
-            {session ? "My account" : "Sign in"}
-          </Link>
-          <Button asChild className="rounded-xl bg-primary text-primary-foreground hover:bg-primary-hover">
-            <Link to="/employer/jobs/new">Post your job free</Link>
-          </Button>
+        <div className="hidden items-center gap-2 md:flex">
+          {/* Neutral placeholder until the session is known, so signed-in visitors never see "Sign in" flash. */}
+          {!known ? <AccountPlaceholder /> : session ? <PublicAccountMenu session={session} /> : (
+            <Link to="/login" className="inline-flex h-10 w-36 items-center justify-center rounded-lg px-3 text-sm font-medium text-ink hover:bg-background">Sign in</Link>
+          )}
+          {!known ? <AccountPlaceholder className="w-40 rounded-xl" /> : postJob ? (
+            <Button asChild className="rounded-xl bg-primary text-primary-foreground hover:bg-primary-hover">
+              <Link to={postTo}>Post your job free</Link>
+            </Button>
+          ) : null}
         </div>
 
         <button
@@ -78,23 +83,27 @@ function Navbar() {
           transition={{ duration: reduce ? 0 : 0.2, ease: [0.16, 1, 0.3, 1] }}
           className="mx-auto mt-2 max-w-7xl rounded-2xl border border-border bg-surface p-3 md:hidden">
           <nav className="flex flex-col">
-            {[...navLinks, { to: (session ? homeFor(session.roles) : "/login") as "/login", label: session ? "My account" : "Sign in" }].map((link) => (
-              <Link
-                key={link.to}
-                to={link.to}
-                onClick={() => setOpen(false)}
-                className="rounded-lg px-3 py-3 text-base font-medium text-ink hover:bg-background"
-              >
-                {link.label}
-              </Link>
+            {navLinks.map((link) => (
+              <Link key={link.to} to={link.to} onClick={() => setOpen(false)} className="rounded-lg px-3 py-3 text-base font-medium text-ink hover:bg-background">{link.label}</Link>
             ))}
             <Link {...alertDestination(session?.roles)} onClick={() => setOpen(false)} className="rounded-lg px-3 py-3 text-base font-medium text-ink hover:bg-background">Job Alerts</Link>
+            {!known ? null : session ? (
+              <>
+                <p className="mt-2 border-t border-border px-3 pb-1 pt-3 text-sm font-semibold text-ink">Hello, {session.fullName?.trim().split(" ")[0] || "there"}</p>
+                {publicMenuLinks(session.roles).map((l) => (
+                  <Link key={l.to} to={l.to as "/"} onClick={() => setOpen(false)} className="rounded-lg px-3 py-3 text-base font-medium text-ink hover:bg-background">{l.label}</Link>
+                ))}
+                <button type="button" disabled={signingOut} onClick={() => { setOpen(false); void signOut(); }} className="rounded-lg px-3 py-3 text-left text-base font-medium text-destructive hover:bg-background">{signingOut ? "Signing out…" : "Sign out"}</button>
+              </>
+            ) : (
+              <Link to="/login" onClick={() => setOpen(false)} className="rounded-lg px-3 py-3 text-base font-medium text-ink hover:bg-background">Sign in</Link>
+            )}
           </nav>
-          <Button asChild className="mt-2 w-full bg-primary text-primary-foreground hover:bg-primary-hover">
-            <Link to="/employer/jobs/new" onClick={() => setOpen(false)}>
-              Post your job free
-            </Link>
-          </Button>
+          {postJob ? (
+            <Button asChild className="mt-2 w-full bg-primary text-primary-foreground hover:bg-primary-hover">
+              <Link to={postTo} onClick={() => setOpen(false)}>Post your job free</Link>
+            </Button>
+          ) : null}
         </motion.div>
       ) : null}
       </AnimatePresence>
@@ -130,7 +139,7 @@ const footerCols = [
 ] as const;
 
 function Footer() {
-  const { data: session } = useSessionInfo();
+  const { data: session, known } = useSessionInfo();
   const socialLinks = [
     { url: validSocialUrl(FACEBOOK_URL), label: "JobsAnytime on Facebook", Icon: Facebook },
     { url: validSocialUrl(INSTAGRAM_URL), label: "JobsAnytime on Instagram", Icon: Instagram },
@@ -166,7 +175,7 @@ function Footer() {
                   {col.title}
                 </p>
                 <ul className="mt-4 space-y-3 text-sm">
-                  {col.links.map((l) => (
+                  {col.links.filter((l) => col.title !== "Company" || (l.to !== "/login" && l.to !== "/signup") || (known && !session)).map((l) => (
                     <li key={l.label}>
                       <Link
                         {...(l.to === "/candidate/alerts" ? alertDestination(session?.roles) : { to: l.to })}
@@ -177,6 +186,9 @@ function Footer() {
                       </Link>
                     </li>
                   ))}
+                  {col.title === "Company" && known && session ? (
+                    <li><Link to={homeFor(session.roles) as "/"} className="group inline-flex items-center gap-1 text-ink-foreground/80 hover:text-ink-foreground">My dashboard<ArrowUpRight className="size-3.5 opacity-0 transition-opacity group-hover:opacity-100" /></Link></li>
+                  ) : null}
                 </ul>
               </div>
             ))}
