@@ -1226,11 +1226,14 @@ export type Database = {
           company_id: string
           created_at: string
           currency: string
+          discount_cents: number
           id: string
           job_id: string | null
+          list_cents: number | null
           livemode: boolean
           paid_at: string | null
           product: string
+          promo_code: string | null
           status: string
           stripe_invoice_id: string | null
           stripe_payment_intent: string | null
@@ -1243,11 +1246,14 @@ export type Database = {
           company_id: string
           created_at?: string
           currency?: string
+          discount_cents?: number
           id?: string
           job_id?: string | null
+          list_cents?: number | null
           livemode?: boolean
           paid_at?: string | null
           product: string
+          promo_code?: string | null
           status?: string
           stripe_invoice_id?: string | null
           stripe_payment_intent?: string | null
@@ -1260,11 +1266,14 @@ export type Database = {
           company_id?: string
           created_at?: string
           currency?: string
+          discount_cents?: number
           id?: string
           job_id?: string | null
+          list_cents?: number | null
           livemode?: boolean
           paid_at?: string | null
           product?: string
+          promo_code?: string | null
           status?: string
           stripe_invoice_id?: string | null
           stripe_payment_intent?: string | null
@@ -1630,6 +1639,8 @@ export type Database = {
           full_name: string | null
           id: string
           phone: string | null
+          removed_at: string | null
+          removed_by: string | null
           suspended: boolean
           updated_at: string
         }
@@ -1639,6 +1650,8 @@ export type Database = {
           full_name?: string | null
           id: string
           phone?: string | null
+          removed_at?: string | null
+          removed_by?: string | null
           suspended?: boolean
           updated_at?: string
         }
@@ -1648,6 +1661,8 @@ export type Database = {
           full_name?: string | null
           id?: string
           phone?: string | null
+          removed_at?: string | null
+          removed_by?: string | null
           suspended?: boolean
           updated_at?: string
         }
@@ -2049,6 +2064,10 @@ export type Database = {
         Args: { _job_id: string; _reason: string }
         Returns: undefined
       }
+      admin_remove_user: {
+        Args: { _reason: string; _user_id: string }
+        Returns: Json
+      }
       admin_reorder_categories: {
         Args: { _slugs: string[] }
         Returns: undefined
@@ -2394,8 +2413,10 @@ export type Database = {
       fulfill_job_payment: {
         Args: {
           _amount_cents: number
+          _discount_cents?: number
           _livemode: boolean
           _payment_intent: string
+          _promo_code?: string
           _session_id: string
         }
         Returns: Json
@@ -2435,6 +2456,14 @@ export type Database = {
       mark_referral_paid: {
         Args: { _application_id: string; _paid_on?: string }
         Returns: Json
+      }
+      my_application_timelines: {
+        Args: never
+        Returns: {
+          application_id: string
+          first_at: string
+          to_status: Database["public"]["Enums"]["application_status"]
+        }[]
       }
       my_conversations: {
         Args: never
