@@ -1,3 +1,6 @@
+## 2026-11-16 — UX-37d
+- Post a job tips: reworded two lines.
+
 ## 2026-11-16 — UX-37c small fixes
 - Account button shows first names in full up to 16 characters.
 - Admin Payments: $0.00 without minus; stat cards fill the row with codes used inside Promo discounts.

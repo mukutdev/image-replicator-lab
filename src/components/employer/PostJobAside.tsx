@@ -14,7 +14,7 @@ export function PostJobAside({ step, steps, title, location }: { step: number; s
       </SectionCard>
       <SectionCard title="Tips for a great post">
         <ul className="space-y-2 text-sm text-foreground">
-          {["Use a clear, common job title", "Say the hours and days, including Sundays or Shabbos", "Give a pay range, posts with pay get more applicants", "Keep requirements to what really matters"].map((t) => (
+          {["Use a clear, common job title", "Say the days and hours, for example Sunday shifts or an early Friday finish", "Give a pay range. Posts with pay get more applicants", "Keep requirements to what really matters"].map((t) => (
             <li key={t} className="flex gap-2"><Lightbulb className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />{t}</li>
           ))}
         </ul>
