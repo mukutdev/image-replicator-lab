@@ -3,6 +3,10 @@
 - Cards make room for it (extra top margin and padding) so it never touches the logo, the title or the card above.
 - Applied to public job cards and seeker job cards; the job page badge is unchanged. No database changes.
 
+## 2026-11-16 — UX-33 (part 1)
+- Seeker Home: "Hi {name}", Next steps card (max 3, matches profile strength), 2/3 + 1/3 layout with profile, resume and alerts cards.
+- Applications: Active/Closed/All tabs with count, interview tips in a side sheet, Withdraw moved to the … menu.
+
 ## 2026-11-16
 - UX-32: workspace pages left-aligned at 1280px; desktop top bar shows breadcrumb only; sidebar fits 720px with collapse toggle at the bottom.
 - New employer dashboard: greeting, 4 clickable stats, attention list, recent applicants, plan/credits, suggestions, quick actions.

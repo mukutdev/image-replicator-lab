@@ -215,3 +215,8 @@
 - [x] UX-29 social links + open candidate search with contact gate
 - [x] UX-31b darker Post a job green, WhatsApp button placement, security findings marked intended
 - [x] UX-32 employer workspace page pass (shell width/breadcrumb/sidebar, dashboard, jobs, applicants, find candidates, recruit, billing, skeletons)
+
+## UX-33 Seeker workspace pass
+- [x] Home layout + Next steps
+- [x] Applications tabs, tips sheet, … menu
+- [ ] Shared seeker job card, Jobs for you tabs, Invites, Profile sections, Alerts create dialog, Messages/Saved/Settings polish, screenshots

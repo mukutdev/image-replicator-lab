@@ -1,6 +1,5 @@
 import { InterviewReminder } from "@/components/candidate/InterviewReminder";
 import { PageContainer } from "@/components/app";
-import { APPLICATION_STATUS_LABEL } from "@/lib/employer-jobs";
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -16,7 +15,10 @@ import { getMyPrescreenDebrief, interviewLinkLabel, myInterviewSessions } from "
 import { listMyApplications, withdrawApplication } from "@/lib/db/applications";
 import { friendlyError } from "@/lib/db/errors";
 import { toast } from "sonner";
-import { applicationStep, hasDecision, replyConversation, type ApplicationFilter } from "@/lib/candidate-workspace";
+import { applicationStep, hasDecision, replyConversation, CANDIDATE_STATUS, type ApplicationFilter } from "@/lib/candidate-workspace";
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@/components/ui/sheet";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { MoreHorizontal } from "lucide-react";
 import { conversationsQuery } from "@/lib/messaging";
 import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogCancel } from "@/components/ui/alert-dialog";
 import { PAGE_SIZE, type ApplicationStatus } from "@/lib/db/types";
@@ -26,14 +28,7 @@ export const Route = createFileRoute("/candidate/applications")({
   component: ApplicationsPage,
 });
 
-/** What the candidate sees for each status the employer sets. */
-export const CANDIDATE_STATUS: Record<ApplicationStatus, { label: string; className: string }> = {
-  applied: { label: APPLICATION_STATUS_LABEL.applied, className: "bg-primary/10 text-primary" },
-  reviewed: { label: "Shortlisted", className: "bg-muted text-ink" },
-  interview: { label: APPLICATION_STATUS_LABEL.interview, className: "bg-match-strong text-match-strong-foreground" },
-  hired: { label: APPLICATION_STATUS_LABEL.hired, className: "bg-match-strong text-match-strong-foreground" },
-  not_a_fit: { label: "Not selected", className: "bg-destructive/10 text-destructive" },
-};
+export { CANDIDATE_STATUS };
 
 const fmt = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
 
@@ -54,8 +49,9 @@ function InterviewLink({ s }: { s: { id: string; status: string } | undefined })
 }
 
 /** Plain-text tips after a "Not selected" with an interview; hidden when the server has none. */
-function InterviewTips({ applicationId, show }: { applicationId: string; show: boolean }) {
+function InterviewTips({ applicationId, show, title }: { applicationId: string; show: boolean; title: string }) {
   const { session } = Route.useRouteContext();
+  const [open, setOpen] = useState(false);
   const q = useQuery({
     queryKey: ["candidate", "interview-debrief", session.userId, applicationId],
     queryFn: () => getMyPrescreenDebrief(applicationId),
@@ -64,22 +60,19 @@ function InterviewTips({ applicationId, show }: { applicationId: string; show: b
   const d = q.data;
   if (!d || (!d.strengths.length && !d.improve.length && !d.next_time)) return null;
   return (
-    <details className="mt-2 max-w-md space-y-2 rounded-lg border border-border bg-background p-3 text-sm font-normal">
-      <summary className="flex min-h-11 cursor-pointer items-center font-semibold text-ink">Tips from your interview</summary>
-      {d.strengths.length ? (
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">What went well</p>
-          <ul className="list-disc pl-4 text-foreground">{d.strengths.map((s, i) => <li key={i}>{s}</li>)}</ul>
-        </div>
-      ) : null}
-      {d.improve.length ? (
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Try next time</p>
-          <ul className="list-disc pl-4 text-foreground">{d.improve.map((s, i) => <li key={i}>{s}</li>)}</ul>
-        </div>
-      ) : null}
-      {d.next_time ? <p className="italic text-muted-foreground">{d.next_time}</p> : null}
-    </details>
+    <>
+      <Button variant="link" className="mt-1 h-auto min-h-11 px-0" onClick={() => setOpen(true)}>Tips from your interview</Button>
+      <Sheet open={open} onOpenChange={setOpen}>
+        <SheetContent className="w-full overflow-y-auto sm:max-w-md">
+          <SheetHeader><SheetTitle>Tips from your interview</SheetTitle><SheetDescription>{title}</SheetDescription></SheetHeader>
+          <div className="mt-6 space-y-5 text-sm">
+            {d.strengths.length ? <div><p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">What went well</p><ul className="mt-2 list-disc space-y-1 pl-4 text-foreground">{d.strengths.map((s, i) => <li key={i}>{s}</li>)}</ul></div> : null}
+            {d.improve.length ? <div><p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Try next time</p><ul className="mt-2 list-disc space-y-1 pl-4 text-foreground">{d.improve.map((s, i) => <li key={i}>{s}</li>)}</ul></div> : null}
+            {d.next_time ? <p className="italic text-muted-foreground">{d.next_time}</p> : null}
+          </div>
+        </SheetContent>
+      </Sheet>
+    </>
   );
 }
 
@@ -99,7 +92,7 @@ function SeekerFeedback({ f }: { f: ApplicationFeedback | undefined }) {
 function ApplicationsPage() {
   const { session } = Route.useRouteContext();
   const [page, setPage] = useState(1);
-  const [filter, setFilter] = useState<ApplicationFilter>("all");
+  const [filter, setFilter] = useState<ApplicationFilter>("active");
   const [withdrawing, setWithdrawing] = useState<{ id: string; title: string } | null>(null);
   const qc = useQueryClient();
   const chats = useQuery(conversationsQuery(session.userId));
@@ -123,12 +116,12 @@ function ApplicationsPage() {
       <PageHeader title="Applications" description="Status updates as soon as the employer changes it." />
 
       <InterviewReminder userId={session.userId} />
-      <div aria-label="Application filters" className="flex flex-wrap gap-2">{(["all", "active", "closed"] as const).map(value => <Button key={value} variant={filter === value ? "default" : "outline"} className="min-h-11 capitalize" aria-pressed={filter === value} onClick={() => { setFilter(value); setPage(1); }}>{value}</Button>)}</div>
+      <div role="tablist" aria-label="Application filters" className="flex gap-1 border-b border-border">{(["active", "closed", "all"] as const).map(value => <button key={value} role="tab" aria-selected={filter === value} className={cn("-mb-px min-h-11 border-b-2 px-4 text-sm font-medium capitalize", filter === value ? "border-primary text-ink" : "border-transparent text-muted-foreground hover:text-ink")} onClick={() => { setFilter(value); setPage(1); }}>{value}{filter === value && q.data ? <span className="nums ml-1.5 rounded-full bg-muted px-1.5 text-xs">{q.data.total}</span> : null}</button>)}</div>
       {q.isLoading ? <TableSkeleton rows={4} /> : q.isError ? (
         <p role="alert" className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">{friendlyError(q.error)}</p>
       ) : !rows.length ? (
         <EmptyState icon={Briefcase} title={filter === "all" ? "No applications yet" : `No ${filter} applications`} description="When you apply to a job, it shows up here with its live status."
-          action={<Button asChild><Link to="/jobs">Browse jobs</Link></Button>} />
+          action={<Button asChild><Link to="/jobs">Find jobs</Link></Button>} />
       ) : (
         <>
           <ul className="space-y-4">
@@ -139,8 +132,8 @@ function ApplicationsPage() {
                 <div className="flex flex-wrap items-start gap-3"><DbCompanyLogo name={a.job?.company?.name ?? "Employer"} url={a.job?.company?.logo_url} /><div className="min-w-0 flex-1"><h2 className="break-words font-semibold text-ink">{a.job?.title ?? "Job removed"}</h2><p className="break-words text-sm text-muted-foreground">{a.job?.company?.name}{[a.job?.city, a.job?.state].filter(Boolean).length ? ` · ${[a.job?.city, a.job?.state].filter(Boolean).join(", ")}` : ""}</p><p className="mt-1 text-xs text-muted-foreground">Applied {fmt(a.created_at)}{a.job && a.job.status !== "active" ? " · Job closed" : ""}</p></div><Pill s={a.status} /></div>
                 <ol aria-label="Application progress" className="my-4 grid grid-cols-4 gap-1">{["Applied", "Shortlisted", "Interview", "Decision"].map((label, i) => <li key={label} className={cn("min-w-0 border-t-2 pt-2 text-center text-[11px]", i <= step ? "border-primary font-semibold text-ink" : "border-border text-muted-foreground")} aria-current={i === step ? "step" : undefined}>{label}</li>)}</ol>
                 <InterviewLink s={ivFor(a.id)} />
-                {a.status === "not_a_fit" ? <><SeekerFeedback f={fbFor(a.id)} /><InterviewTips applicationId={a.id} show={!!ivFor(a.id)} /></> : null}
-                <div className="mt-4 flex flex-wrap gap-2">{a.job ? <Button asChild variant="outline" className="min-h-11"><Link preload={false} to="/jobs/$slug" params={{ slug: a.job.slug }}>View job</Link></Button> : null}{chat ? <Button asChild variant="outline" className="min-h-11"><Link to="/candidate/messages" search={{ c: chat.id }}>Message</Link></Button> : null}{!hasDecision(a.status) ? <Button variant="ghost" className="min-h-11 text-destructive" onClick={() => setWithdrawing({ id: a.id, title: a.job?.title ?? "this job" })}>Withdraw</Button> : null}</div>
+                {a.status === "not_a_fit" ? <><SeekerFeedback f={fbFor(a.id)} /><InterviewTips applicationId={a.id} show={!!ivFor(a.id)} title={a.job?.title ?? "Your application"} /></> : null}
+                <div className="mt-4 flex flex-wrap gap-2">{a.job ? <Button asChild variant="outline" className="min-h-11"><Link preload={false} to="/jobs/$slug" params={{ slug: a.job.slug }}>View job</Link></Button> : null}{chat ? <Button asChild variant="outline" className="min-h-11"><Link to="/candidate/messages" search={{ c: chat.id }}>Message</Link></Button> : null}{!hasDecision(a.status) ? <DropdownMenu><DropdownMenuTrigger asChild><Button variant="ghost" size="icon" className="ml-auto size-11" aria-label={`More actions for ${a.job?.title ?? "this application"}`}><MoreHorizontal className="size-4" /></Button></DropdownMenuTrigger><DropdownMenuContent align="end"><DropdownMenuItem className="text-destructive" onSelect={() => setWithdrawing({ id: a.id, title: a.job?.title ?? "this job" })}>Withdraw application</DropdownMenuItem></DropdownMenuContent></DropdownMenu> : null}</div>
               </li>;
             })}
           </ul>
