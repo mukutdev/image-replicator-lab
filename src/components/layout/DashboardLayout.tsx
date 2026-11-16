@@ -29,6 +29,8 @@ interface DashboardLayoutProps {
   userRole: string;
   primaryAction?: ShellAction | undefined;
   notice?: ReactNode;
+  /** Extra fixed control (e.g. help chat) rendered outside page transitions. */
+  floating?: ReactNode;
   onSignOut?: (() => void) | undefined;
   signingOut?: boolean | undefined;
   /** Signed-in user; shows the live notification bell. */
@@ -69,6 +71,7 @@ export function DashboardLayout({
   quickActions,
   className,
   children,
+  floating,
 }: DashboardLayoutProps) {
   const path = useLocation({ select: (l) => l.pathname });
   const [collapsed, setCollapsed] = useState(
@@ -178,6 +181,8 @@ export function DashboardLayout({
             <Plus className="size-6" aria-hidden />
           </Link>
         ) : null}
+
+        {floating}
 
         {tabs.length ? (
           <MobileTabBar tabs={tabs} onOpenMore={() => setMoreOpen(true)} />

@@ -240,8 +240,8 @@
   --featured-fg: oklch(0.4615 0.1337 40.94);
   --featured-dot: oklch(0.7469 0.1701 62.11);
 
-  --emerald: oklch(0.5862 0.1429 155.15);
-  --emerald-hover: oklch(0.4987 0.1168 157.07);
+  --emerald: #067647;
+  --emerald-hover: #085d3a;
   --emerald-foreground: oklch(1 0 0);
   --match-strong: var(--success-bg);
   --match-strong-foreground: var(--success-fg);

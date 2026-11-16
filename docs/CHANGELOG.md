@@ -4,6 +4,9 @@
 - Applied to public job cards and seeker job cards; the job page badge is unchanged. No database changes.
 
 ## 2026-11-16
+- Post a job green darkened to #067647 / hover #085D3A for readable white text.
+- WhatsApp button sits above phone bottom bars, footer gets matching space; shown in seeker area, not employer/admin.
+- Company and price public-read findings marked intended.
 - Footer shows Facebook and Instagram links.
 - Find candidates open to every employer; contact uses can_contact_candidates with Upgrade to contact.
 

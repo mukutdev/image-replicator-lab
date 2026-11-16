@@ -21,6 +21,7 @@ import {
 import { OnboardingModal } from "@/components/jobsanytime/OnboardingModal";
 import { PausedNotice, useSignOut } from "@/components/layout/AccountChrome";
 import { requireRole } from "@/lib/auth";
+import { WhatsAppChatButton } from "@/components/jobsanytime/WhatsAppChatButton";
 import { DashboardLayout, type DashboardNavItem } from "@/components/layout/DashboardLayout";
 import { myInvitesQuery, newInviteCount } from "@/lib/matching";
 import { unreadMessagesQuery } from "@/lib/messaging";
@@ -57,7 +58,7 @@ function CandidateShell() {
     ...(n.to === "/candidate/messages" && unread.data ? { badge: unread.data } : {}),
   }));
   return (
-    <DashboardLayout className="candidate-workspace" userId={session.userId} workspaceLabel="Job seeker" navItems={items} userName={displayName(session.fullName)}
+    <DashboardLayout floating={<WhatsAppChatButton placement="workspace" />} className="candidate-workspace" userId={session.userId} workspaceLabel="Job seeker" navItems={items} userName={displayName(session.fullName)}
       userRole="Job seeker" settingsTo="/candidate/settings"
       mobileTabs={["/candidate", "/candidate/matches", "/candidate/applications", "/candidate/messages"]}
       quickActions={[

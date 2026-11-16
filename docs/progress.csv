@@ -231,3 +231,4 @@ P-224,Admin,SEO editor,/admin/seo,Implemented,2026-11-14,Main category subcatego
 P-225,Shared components,UX-31 App shell and navigation,All workspace routes,Implemented,2026-11-14,Grouped role menus with icon rail plus remembered choice; top bar title and Ctrl-K palette; phone tabs plus More sheet; skip link and aria-current; checks at 375 768 1280 1440; signed-in readback unavailable
 P-226,Job card layout fix,Done,2026-11-14,Badges no longer push save/share icons onto a new line
 P-227,UX-29 Social links + open candidate search,Done,2026-11-16,Contact gated by can_contact_candidates
+P-228,UX-31b CTA contrast + WhatsApp placement,Done,2026-11-16,Hidden in employer/admin workspaces

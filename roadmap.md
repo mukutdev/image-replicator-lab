@@ -213,3 +213,4 @@
 - [ ] Production bundle comparison: needs before/after production artifacts, unavailable here.
 - [ ] Signed-in slow-network checks: external Supabase test session unavailable.
 - [x] UX-29 social links + open candidate search with contact gate
+- [x] UX-31b darker Post a job green, WhatsApp button placement, security findings marked intended

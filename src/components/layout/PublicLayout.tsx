@@ -136,7 +136,7 @@ function Footer() {
     { url: validSocialUrl(INSTAGRAM_URL), label: "JobsAnytime on Instagram", Icon: Instagram },
   ].filter(link => link.url !== null);
   return (
-    <footer className="relative overflow-hidden bg-ink text-ink-foreground">
+    <footer className="pb-24 lg:pb-0 relative overflow-hidden bg-ink text-ink-foreground">
       <div className="absolute inset-0 bg-grid opacity-60" aria-hidden />
       <div className="relative mx-auto max-w-7xl px-4 pt-16 sm:px-6">
         <div className="grid gap-12 lg:grid-cols-[1.2fr_2fr]">
