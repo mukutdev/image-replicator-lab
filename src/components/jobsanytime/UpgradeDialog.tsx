@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { findPlan, money, usePricing } from "@/config/plans";
 
-export function UpgradeDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (v: boolean) => void }) {
+export function UpgradeDialog({ open, onOpenChange, reason }: { open: boolean; onOpenChange: (v: boolean) => void; reason?: string }) {
   usePricing();
   const agency = findPlan("recruiter_agency");
   return (
@@ -14,7 +14,7 @@ export function UpgradeDialog({ open, onOpenChange }: { open: boolean; onOpenCha
           <span className="mb-2 flex size-10 items-center justify-center rounded-full bg-featured/15 text-ink"><Lock className="size-5" /></span>
           <DialogTitle>Upgrade to {agency.name} to contact</DialogTitle>
           <DialogDescription>
-            Searching and contacting candidates is included only with {agency.name} ({money(agency.price)}/month).
+            {reason ?? <>Searching and contacting candidates is included only with {agency.name} ({money(agency.price)}/month).</>}
           </DialogDescription>
         </DialogHeader>
         <ul className="space-y-2 text-sm text-foreground">

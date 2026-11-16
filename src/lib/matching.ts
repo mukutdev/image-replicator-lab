@@ -80,6 +80,19 @@ export async function canSearchCandidates(): Promise<boolean> {
   return data === true;
 }
 
+export async function canContactCandidates(): Promise<boolean> {
+  const { data, error } = await supabase.rpc("can_contact_candidates");
+  if (error) raise(error);
+  return data === true;
+}
+
+/** Contact action for a search result: applicants/invitees can always be messaged. */
+export function searchContactAction(c: { applied?: boolean | null; invited?: boolean | null }, canContact: boolean, invitedNow = false): "message" | "upgrade" {
+  return canContact || c.applied || c.invited || invitedNow ? "message" : "upgrade";
+}
+
+export const CONTACT_UPGRADE_LINE = "Contacting job seekers from search is included with the Recruiter Agency plan or a paid job post.";
+
 export interface CandidateSearchFilters {
   q?: string | undefined;
   marketSlug?: string | undefined;
@@ -197,6 +210,9 @@ export const jobMatchesQuery = (userId: string, jobId: string) =>
 
 export const canSearchQuery = (userId: string) =>
   queryOptions({ queryKey: ["employer", "can-search-candidates", userId], queryFn: canSearchCandidates, staleTime: 300_000 });
+
+export const canContactQuery = (userId: string) =>
+  queryOptions({ queryKey: ["employer", "can-contact-candidates", userId], queryFn: canContactCandidates, staleTime: 300_000 });
 
 export const candidateSearchQuery = (userId: string, f: CandidateSearchFilters) =>
   queryOptions({ queryKey: ["employer", "candidate-search", userId, f.q ?? "", f.marketSlug ?? "", f.categorySlug ?? "", f.minYears ?? 0, f.offset ?? 0], queryFn: () => searchCandidates(f) });

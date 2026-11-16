@@ -3,6 +3,10 @@
 - Cards make room for it (extra top margin and padding) so it never touches the logo, the title or the card above.
 - Applied to public job cards and seeker job cards; the job page badge is unchanged. No database changes.
 
+## 2026-11-16
+- Footer shows Facebook and Instagram links.
+- Find candidates open to every employer; contact uses can_contact_candidates with Upgrade to contact.
+
 ## 2026-11-14 — UX-31 App shell and navigation
 - White sticky 248px workspace sidebar with grouped menus, workspace badge, employer Post a job and a bottom account card; collapses to a 72px icon rail and remembers the choice.
 ## 2026-11-14

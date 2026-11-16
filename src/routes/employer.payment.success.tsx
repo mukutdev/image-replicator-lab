@@ -36,6 +36,7 @@ function Success() {
     }
     void qc.invalidateQueries({ queryKey: ["employer", "jobs"] });
     void qc.invalidateQueries({ queryKey: ["employer", "billing"] });
+    void qc.invalidateQueries({ queryKey: ["employer", "can-contact-candidates"] });
   }, [q.data, session.userId, job, qc]);
   if (q.isPending) return <PageContainer size="narrow"><div className="flex min-h-64 flex-col items-center justify-center gap-4 rounded-lg border border-border bg-surface p-6 text-center" role="status"><Loader2 className="size-8 animate-spin text-emerald motion-reduce:animate-none" /><p>Confirming your payment with Stripe…</p></div></PageContainer>;
   if (q.isError) return <PageContainer size="narrow" className="text-center"><div className="space-y-4 rounded-lg border border-border bg-surface p-6"><PageHeader title="We couldn't confirm your payment yet." description="If you were charged, it will appear in Billing within a few minutes." /><div className="flex flex-wrap justify-center gap-2"><Button onClick={() => void q.refetch()} loading={q.isFetching} loadingText="Confirming…">Retry</Button><Button variant="outline" asChild><a href={`mailto:${PAYMENT_SUPPORT_EMAIL}`}><Mail className="size-4" />Contact support</a></Button></div></div></PageContainer>;

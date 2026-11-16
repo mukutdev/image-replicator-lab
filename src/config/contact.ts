@@ -1,6 +1,6 @@
 /** Public contact configuration. */
-export const FACEBOOK_URL = "";
-export const INSTAGRAM_URL = "";
+export const FACEBOOK_URL = "https://www.facebook.com/jobsanytime";
+export const INSTAGRAM_URL = "https://www.instagram.com/jobsanytimeofficial";
 
 /** Only absolute HTTPS destinations can appear in the public footer. */
 export function validSocialUrl(value: string): string | null {

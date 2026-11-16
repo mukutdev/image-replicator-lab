@@ -212,3 +212,4 @@
 - [x] Tests, signed-out slow-network checks and tracking docs.
 - [ ] Production bundle comparison: needs before/after production artifacts, unavailable here.
 - [ ] Signed-in slow-network checks: external Supabase test session unavailable.
+- [x] UX-29 social links + open candidate search with contact gate

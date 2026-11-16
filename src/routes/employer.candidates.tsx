@@ -2,8 +2,9 @@ import { useEffect, useState } from "react";
 import { PageContainer } from "@/components/app";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { keepPreviousData, useQuery, useSuspenseQuery } from "@tanstack/react-query";
-import { Lock, Search, UsersRound } from "lucide-react";
+import { Search, UsersRound } from "lucide-react";
 import { PageHeader } from "@/components/jobsanytime";
+import { UpgradeDialog } from "@/components/jobsanytime/UpgradeDialog";
 import { MatchCandidateCard } from "@/components/jobsanytime/MatchCandidateCard";
 import { InviteDialog } from "@/components/employer/InviteDialog";
 import { MessageCandidateDialog } from "@/components/employer/MessageCandidateDialog";
@@ -12,7 +13,7 @@ import { TableSkeleton } from "@/components/motion/Skeletons";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { AI_SEARCH_MIN_CHARS, candidateCardExtrasQuery, candidateFindQuery, canSearchQuery, extrasByCandidate, SEARCH_PAGE_SIZE, type MatchedCandidate } from "@/lib/matching";
+import { AI_SEARCH_MIN_CHARS, candidateCardExtrasQuery, candidateFindQuery, canContactQuery, CONTACT_UPGRADE_LINE, extrasByCandidate, searchContactAction, SEARCH_PAGE_SIZE, type MatchedCandidate } from "@/lib/matching";
 import { employerDashboardQuery } from "@/lib/db/dashboards";
 import { markets } from "@/mocks/markets";
 import { categories, useCategories } from "@/config/categories";
@@ -33,19 +34,6 @@ const EXPERIENCE_OPTIONS = [
 
 function EmployerCandidates() {
   const { session } = Route.useRouteContext();
-  const access = useSuspenseQuery(canSearchQuery(session.userId));
-
-  if (!access.data) {
-    return (
-      <div className="mx-auto max-w-2xl py-10 text-center sm:py-16">
-        <Lock className="mx-auto size-8 text-primary" aria-hidden />
-        <h1 className="mt-4 text-2xl font-bold text-ink">Find candidates</h1>
-        <p className="mt-3 text-base text-muted-foreground">Find candidates is included with paid job posts and plans.</p>
-        <Button asChild className="mt-6"><Link to="/employer/jobs/new">Post a job</Link></Button>
-      </div>
-    );
-  }
-
   return <CandidateSearch userId={session.userId} />;
 }
 
@@ -64,6 +52,14 @@ function CandidateSearch({ userId }: { userId: string }) {
   const [messaging, setMessaging] = useState<MatchedCandidate | null>(null);
   const [invitedIds, setInvitedIds] = useState<Set<string>>(new Set());
   const [viewingId, setViewingId] = useState<string | null>(null);
+  const [upgradeOpen, setUpgradeOpen] = useState(false);
+  const canContact = useQuery(canContactQuery(userId)).data === true;
+  const contactButton = (c: MatchedCandidate) =>
+    searchContactAction(c, canContact, invitedIds.has(c.candidate_id)) === "message" ? (
+      <Button size="sm" variant="ghost" onClick={() => setMessaging(c)}>Message</Button>
+    ) : (
+      <Button size="sm" variant="secondary" onClick={() => setUpgradeOpen(true)}>Upgrade to contact</Button>
+    );
   const hasLivePaidPost = dashboard.jobs.some((j) => j.status === "active" && j.post_type !== "free");
 
   useEffect(() => {
@@ -161,9 +157,7 @@ function CandidateSearch({ userId }: { userId: string }) {
                     <Button size="sm" variant="outline" disabled={!liveJobs.length} onClick={() => setInviting(c)}>Invite to apply</Button>
                   )
                 }
-                extraAction={
-                  <Button size="sm" variant="ghost" onClick={() => setMessaging(c)}>Message</Button>
-                }
+                extraAction={contactButton(c)}
               />
             ))}
           </div>
@@ -191,6 +185,7 @@ function CandidateSearch({ userId }: { userId: string }) {
         open={!!messaging}
         onClose={() => setMessaging(null)}
       />
+      <UpgradeDialog open={upgradeOpen} onOpenChange={setUpgradeOpen} reason={CONTACT_UPGRADE_LINE} />
       <CandidateDetailSheet
         candidates={rows}
         currentId={viewingId}
@@ -207,9 +202,7 @@ function CandidateSearch({ userId }: { userId: string }) {
             <Button size="sm" variant="outline" disabled={!liveJobs.length} onClick={() => setInviting(c)}>Invite to apply</Button>
           )
         }
-        extraAction={(c) => (
-          <Button size="sm" variant="ghost" onClick={() => setMessaging(c)}>Message</Button>
-        )}
+        extraAction={contactButton}
       />
     </PageContainer>
   );

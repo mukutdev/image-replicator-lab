@@ -2,11 +2,11 @@ import { describe, expect, it } from "vitest";
 import { FACEBOOK_URL, INSTAGRAM_URL, validSocialUrl, WHATSAPP_NUMBER, whatsappChatLink } from "./contact";
 
 describe("footer social destinations", () => {
-  it("leaves both destinations empty for now", () => {
-    expect(FACEBOOK_URL).toBe("");
-    expect(INSTAGRAM_URL).toBe("");
-    expect(validSocialUrl(FACEBOOK_URL)).toBeNull();
-    expect(validSocialUrl(INSTAGRAM_URL)).toBeNull();
+  it("uses the official JobsAnytime pages", () => {
+    expect(FACEBOOK_URL).toBe("https://www.facebook.com/jobsanytime");
+    expect(INSTAGRAM_URL).toBe("https://www.instagram.com/jobsanytimeofficial");
+    expect(validSocialUrl(FACEBOOK_URL)).toBe(FACEBOOK_URL);
+    expect(validSocialUrl(INSTAGRAM_URL)).toBe(INSTAGRAM_URL);
   });
   it("accepts absolute HTTPS URLs", () => {
     expect(validSocialUrl("https://www.facebook.com/jobsanytime")).toBe("https://www.facebook.com/jobsanytime");

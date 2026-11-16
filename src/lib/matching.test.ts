@@ -113,3 +113,18 @@ describe("aiSearchBody", () => {
     expect(SEEKER_MATCHES_LIMIT).toBe(20);
   });
 });
+
+import { searchContactAction } from "./matching";
+describe("searchContactAction", () => {
+  it("shows Message when can_contact_candidates is true", () => {
+    expect(searchContactAction({ applied: false, invited: false }, true)).toBe("message");
+  });
+  it("shows Upgrade to contact when can_contact_candidates is false", () => {
+    expect(searchContactAction({ applied: false, invited: false }, false)).toBe("upgrade");
+  });
+  it("always allows messaging applicants and invitees", () => {
+    expect(searchContactAction({ applied: true }, false)).toBe("message");
+    expect(searchContactAction({ invited: true }, false)).toBe("message");
+    expect(searchContactAction({}, false, true)).toBe("message");
+  });
+});
