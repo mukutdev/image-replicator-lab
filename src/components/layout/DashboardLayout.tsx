@@ -36,6 +36,11 @@ interface DashboardLayoutProps {
   /** Signed-in user; shows the live notification bell. */
   userId?: string;
   settingsTo?: NavTo | undefined;
+  userEmail?: string | undefined;
+  /** "Profile" (seeker) or "Company" (employer) link in the account menu. */
+  profileLink?: { to: NavTo; label: string } | undefined;
+  /** Other workspaces this person has a role for. */
+  workspaces?: readonly { to: NavTo; label: string }[] | undefined;
   /** Phone bottom-tab shortcuts (4 paths); falls back to the first four menu items. */
   mobileTabs?: NavTo[] | undefined;
   /** Extra palette entries such as "Post a job" or "Upload resume". */
@@ -67,6 +72,9 @@ export function DashboardLayout({
   signingOut,
   userId,
   settingsTo,
+  userEmail,
+  profileLink,
+  workspaces,
   mobileTabs,
   quickActions,
   className,
@@ -163,6 +171,9 @@ export function DashboardLayout({
             userName={userName}
             userRole={userRole}
             settingsTo={settingsTo}
+            userEmail={userEmail}
+            profileLink={profileLink}
+            workspaces={workspaces}
             onSignOut={onSignOut}
             signingOut={signingOut}
           />

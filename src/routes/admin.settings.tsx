@@ -1,6 +1,5 @@
 import { AccountNameForm } from "@/components/jobsanytime/AccountNameForm";
-import { PageContainer } from "@/components/app";
-import { SUPPORT_EMAIL } from "@/config/settings";
+import { AccountAside, FormLayout, PageContainer, SectionCard } from "@/components/app";
 import { createFileRoute } from "@tanstack/react-router";
 import { OptionalPassword } from "@/components/auth/OptionalPassword";
 import { PageHeader } from "@/components/jobsanytime";
@@ -10,4 +9,15 @@ export const Route = createFileRoute("/admin/settings")({
   head: () => pageHead("Admin account settings", "Manage optional password sign-in for your JobsAnytime admin account."),
   component: AdminSettings,
 });
-function AdminSettings() { const { session } = Route.useRouteContext(); return <PageContainer size="narrow" className="space-y-6"><PageHeader title="Account settings" /><AccountNameForm name={session.fullName} /><OptionalPassword /><p className="text-sm text-muted-foreground">Support: <a className="text-primary" href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a></p></PageContainer>; }
+function AdminSettings() {
+  const { session } = Route.useRouteContext();
+  return (
+    <PageContainer size="default" className="space-y-4">
+      <PageHeader title="Account settings" description="Your name and how you sign in." />
+      <FormLayout aside={<AccountAside email={session.email} name={session.fullName} roleLabel="Admin" />}>
+        <SectionCard title="Your name"><AccountNameForm name={session.fullName} /></SectionCard>
+        <SectionCard title="Sign-in"><OptionalPassword /></SectionCard>
+      </FormLayout>
+    </PageContainer>
+  );
+}

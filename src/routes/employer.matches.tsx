@@ -11,7 +11,7 @@ import { jobMatchesQuery } from "@/lib/matching";
 import { pageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/employer/matches")({
-  head: () => pageHead("Suggested candidates", "Job seekers whose experience fits your live jobs."),
+  head: () => pageHead("Matches", "Job seekers whose experience fits your live jobs."),
   loader: ({ context }) => context.queryClient.ensureQueryData(employerDashboardQuery(context.session.userId)),
   component: EmployerMatches,
 });
@@ -40,7 +40,7 @@ function EmployerMatches() {
 
   return (
     <PageContainer size="default">
-      <PageHeader title="Suggested candidates" description="Job seekers whose experience fits your live jobs." />
+      <PageHeader title="Matches" description="Job seekers whose experience fits your live jobs." />
 
       {liveQ.isLoading ? (
         <TableSkeleton rows={3} />
@@ -76,7 +76,7 @@ function EmployerMatches() {
 
       <p className="text-sm">
         <Link to="/employer/candidates" className="inline-flex items-center gap-1 font-medium text-primary hover:underline">
-          Find candidates<ArrowRight className="size-4" />
+          Search candidates<ArrowRight className="size-4" />
         </Link>
       </p>
     </PageContainer>

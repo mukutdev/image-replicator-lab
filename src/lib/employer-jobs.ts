@@ -53,13 +53,13 @@ export const STAGE_HINT: Partial<Record<ApplicationStatus, string>> = {
 export const NEXT_STEP: Partial<Record<ApplicationStatus, { to: ApplicationStatus; label: string; explain: string }>> = {
   applied: { to: "reviewed", label: "Shortlist", explain: "Keep this applicant on your shortlist so you can message them next." },
   reviewed: { to: "interview", label: "Invite to interview", explain: "They get an email that you want to interview them." },
-  interview: { to: "hired", label: "Mark hired", explain: "This tells them they got the job and sends them an email." },
+  interview: { to: "hired", label: "Mark as hired", explain: "This tells them they got the job and sends them an email." },
 };
 
 /** Moves that email the candidate need a confirmation first. */
 export function statusConfirmCopy(status: ApplicationStatus, name: string): { title: string; body: string } | null {
-  if (status === "hired") return { title: `Mark ${name} as hired?`, body: `This tells ${name} they got the job and sends them an email.` };
-  if (status === "interview") return { title: `Move ${name} to Interview?`, body: `${name} gets an email that you want to interview them.` };
+  if (status === "hired") return { title: `Mark ${name} as hired?`, body: "They'll get an email. Any referral bonus becomes due." };
+  if (status === "interview") return { title: `Invite ${name} to interview?`, body: "They'll get an email." };
   return null;
 }
 

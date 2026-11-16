@@ -15,6 +15,42 @@ export interface DashboardNavItem {
   section?: string;
   /** Short hover/focus hint. */
   tooltip?: string;
+  /** Shown only when this returns true for the current account (sidebar, More sheet and palette alike). */
+  visible?: (ctx: NavContext) => boolean;
+}
+
+/** What decides which menu items a person sees. */
+export interface NavContext {
+  roles: readonly string[];
+  accountType?: string | null | undefined;
+  hasCompany?: boolean | undefined;
+  referralsEnabled?: boolean | undefined;
+  whatsappLive?: boolean | undefined;
+}
+
+/** Drop items whose visible() rule says no, then attach live counts (0 → no badge). */
+export function buildNav<T extends DashboardNavItem>(items: readonly T[], ctx: NavContext, badges: Partial<Record<string, number | undefined>> = {}): T[] {
+  return items.filter((i) => !i.visible || i.visible(ctx)).map((i) => {
+    const { badge: _old, ...rest } = i;
+    const n = badges[String(i.to)];
+    return (n && n > 0 ? { ...rest, badge: n } : rest) as T;
+  });
+}
+
+/** Other workspaces this person can switch to (never one they don't have). */
+export const WORKSPACES = [
+  { role: "employer", to: "/employer", label: "Employer" },
+  { role: "admin", to: "/admin", label: "Admin" },
+  { role: "candidate", to: "/candidate", label: "Job seeker" },
+] as const;
+export const otherWorkspaces = (roles: readonly string[], current: string) => WORKSPACES.filter((w) => w.role !== current && roles.includes(w.role));
+
+/** Stable soft avatar colour from the user id. */
+const AVATAR_TONES = ["bg-brand-50 text-brand-700", "bg-info-bg text-info-fg", "bg-success-bg text-success-fg", "bg-warning-bg text-warning-fg", "bg-muted text-ink"];
+export function avatarTone(seed: string | undefined) {
+  let h = 0;
+  for (const c of seed ?? "") h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return AVATAR_TONES[h % AVATAR_TONES.length]!;
 }
 
 /** A palette quick action: one label, one destination. */

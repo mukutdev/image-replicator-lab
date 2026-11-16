@@ -8,12 +8,12 @@ describe("employer pipeline", () => {
   it("suggests the next step per stage", () => {
     expect(NEXT_STEP.applied?.label).toBe("Shortlist");
     expect(NEXT_STEP.reviewed?.label).toBe("Invite to interview");
-    expect(NEXT_STEP.interview?.label).toBe("Mark hired");
+    expect(NEXT_STEP.interview?.label).toBe("Mark as hired");
     expect(NEXT_STEP.hired).toBeUndefined();
   });
   it("confirms only Hired and Interview", () => {
-    expect(statusConfirmCopy("hired", "Dina")?.body).toBe("This tells Dina they got the job and sends them an email.");
-    expect(statusConfirmCopy("interview", "Dina")?.body).toBe("Dina gets an email that you want to interview them.");
+    expect(statusConfirmCopy("hired", "Dina")?.body).toBe("They'll get an email. Any referral bonus becomes due.");
+    expect(statusConfirmCopy("interview", "Dina")?.body).toBe("They'll get an email.");
     expect(statusConfirmCopy("reviewed", "Dina")).toBeNull();
   });
 });

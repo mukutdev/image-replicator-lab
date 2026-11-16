@@ -29,7 +29,7 @@ import { employerJobsPageQuery, getEmployerJobsTabAll, jobClosedDatesQuery, jobE
 import { agencyClientsQuery, filterJobsByClient, jobClientMapQuery, parseClientParam } from "@/lib/agency-clients";
 
 export const Route = createFileRoute("/employer/jobs/")({
-  head: () => pageHead("Your jobs", "Manage your job posts and applicants."),
+  head: () => pageHead("Jobs", "Manage your job posts and applicants."),
   validateSearch: (s: Record<string, unknown>): { tab?: ManageTab; page?: number; q?: string; sort?: ManageSort; highlight?: string; payment?: string; session_id?: string; job?: string; client?: string } => ({ ...jobPageParams({ tab: s["tab"], page: s["page"], q: s["q"], sort: s["sort"], highlight: s["highlight"] }),
     ...(typeof s["highlight"] === "string" ? { highlight: s["highlight"] } : {}),
     ...(typeof s["payment"] === "string" ? { payment: s["payment"] } : {}),
@@ -164,7 +164,7 @@ function EmployerJobs() {
     return <Button asChild size="sm"><Link to="/employer/applicants" search={{ job: j.id }}>View applicants</Link></Button>;
   };
   return <PageContainer size="wide" className="space-y-5">
-    <PageHeader title="Your jobs" description={`${counts.Live} live · ${Object.values(counts).reduce((a, b) => a + b, 0)} total`} />
+    <PageHeader title="Jobs" description={`${counts.Live} live · ${Object.values(counts).reduce((a, b) => a + b, 0)} total`} />
     <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
       <div className="relative min-w-0 flex-1"><Search className="pointer-events-none absolute left-3 top-3 size-4 text-muted-foreground" /><Input aria-label="Search your jobs" placeholder="Search your jobs" value={text} onChange={e => setText(e.target.value)} className="pl-9" /></div>
       <Select value={params.sort} onValueChange={v => change({ sort: v as ManageSort, page: 1 })}><SelectTrigger aria-label="Sort jobs" className="w-full sm:w-48"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="newest">Newest</SelectItem><SelectItem value="applicants">Most applicants</SelectItem><SelectItem value="expiring">Expiring soon</SelectItem></SelectContent></Select>

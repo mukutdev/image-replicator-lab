@@ -1,3 +1,10 @@
+## 2026-11-16 — UX-35 Role-based menus, account button, full width, live attention, applicant stages
+- Menus come from one config with show/hide rules (Clients agency only, Referrals only when the program is on, WhatsApp only when live); new labels; live count badges.
+- Top-bar account button: avatar, "Hello, {first name}", email, role, Profile/Company, Settings, Help, workspace switch, Sign out.
+- Pages fill the main area; Profile, Company, Settings and Billing use a sticky right column from 1280px.
+- "Needs your attention" reads employer_attention, clears when applicants/screenings are opened, "Mark all as seen", blue "New" dots.
+- Applicant stages: read-only stepper, one next-step button, Move back / Undo hire / Reopen, Activity list; seekers see stage dates and a red "Not selected" end.
+
 ## 2026-11-16 — Resume page full width
 - The Resume page now stretches across the whole main area instead of stopping at 1280px, so there is no empty strip on the right.
 - The live preview gets that extra room and scales up; on very wide screens the form column widens a little to stay balanced.

@@ -48,9 +48,9 @@ function MatchesPage() {
         <EmptyState icon={Sparkles} title="No matches yet" description="New jobs for you will appear here." action={<Button asChild><Link to="/jobs">Browse all jobs</Link></Button>} />
       ) : (
         <>
-        {untiered.length !== matches.length ? <div role="tablist" aria-label="Match strength" className="flex gap-1 overflow-x-auto border-b border-border">{tiers.map(([t, label]) => <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)} className={cn("-mb-px min-h-11 shrink-0 border-b-2 px-4 text-sm font-medium", tab === t ? "border-primary text-ink" : "border-transparent text-muted-foreground hover:text-ink")}>{label}<span className="nums ml-1.5 rounded-full bg-muted px-1.5 text-xs">{counts[t]}</span></button>)}</div> : null}
+        {untiered.length !== matches.length ? <div role="tablist" aria-label="Match strength" className="flex gap-1 overflow-x-auto overflow-y-hidden border-b border-border [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">{tiers.map(([t, label]) => <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)} className={cn("-mb-px min-h-11 shrink-0 border-b-2 px-4 text-sm font-medium", tab === t ? "border-primary text-ink" : "border-transparent text-muted-foreground hover:text-ink")}>{label}<span className="nums ml-1.5 rounded-full bg-muted px-1.5 text-xs">{counts[t]}</span></button>)}</div> : null}
         {!shown.length ? <p className="py-8 text-center text-sm text-muted-foreground">No jobs in this group right now.</p> : null}
-        <div className="grid gap-3 md:grid-cols-2">
+        <div className="grid gap-3 lg:grid-cols-2 2xl:grid-cols-3">
           {shown.map((job) => <CandidateJobCard key={job.id} job={job} userId={session.userId} />)}
         </div>
         </>

@@ -57,3 +57,6 @@
 - Monthly plans and pack posts live in src/lib/plans.ts over employer_plan/employer_posting_options RPCs and payments actions; limits and balances always come from the server, config/plans.ts values are only a loading fallback.
 - Referral RPC results are validated in a shared browser data module; attribution stores only a job-scoped expiring code, and application inserts leave all other referral fields to the database.
 - Reveal owns Home entrances; contact validates social URLs to avoid unsafe links.
+
+- Workspace menus are one item list per workspace with per-item visible(ctx) rules filtered by buildNav (nav-types.ts); sidebar, More sheet and palette all read the filtered list so roles never see items they lack.
+- Applicant stage moves back/reopen only via application-stages.ts RPC helpers; employer "seen" state lives in employer-seen.ts under the ["employer"] query key so any stage change refreshes attention counts.

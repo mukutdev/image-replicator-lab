@@ -1,6 +1,8 @@
 import { NameNotice } from "@/components/layout/NameNotice";
 import { displayName } from "@/lib/display-name";
-import { visibleNavigation } from "@/config/features";
+import { UPCOMING_PATHS, visibleNavigation } from "@/config/features";
+import { referralSettingsQuery } from "@/lib/referrals";
+import { buildNav, otherWorkspaces } from "@/components/layout/nav-types";
 import { Building, Gift } from "lucide-react";
 import { Search } from "lucide-react";
 import { createFileRoute, Outlet } from "@tanstack/react-router";
@@ -26,18 +28,21 @@ import { DashboardLayout, type DashboardNavItem } from "@/components/layout/Dash
 import { myInvitesQuery, newInviteCount } from "@/lib/matching";
 import { unreadMessagesQuery } from "@/lib/messaging";
 
+const WHATSAPP_LIVE = !UPCOMING_PATHS.has("/candidate/whatsapp");
+
 export const candidateNavItems: DashboardNavItem[] = [
   { to: "/candidate", label: "Home", icon: LayoutDashboard },
   { section: "Find work", to: "/candidate/matches", label: "Jobs for you", icon: Sparkles },
-  { section: "Find work", to: "/candidate/saved", label: "Saved jobs", icon: Bookmark },
+  { section: "Find work", to: "/candidate/saved", label: "Saved", icon: Bookmark },
   { section: "Find work", to: "/candidate/applications", label: "Applications", icon: FileText },
   { section: "Find work", to: "/candidate/invites", label: "Invites", icon: MailOpen },
   { section: "My profile", to: "/candidate/profile", label: "Profile", icon: User },
   { section: "My profile", to: "/candidate/resume", label: "Resume", icon: ScrollText },
   { section: "My profile", to: "/candidate/alerts", label: "Job alerts", icon: Bell },
-  { section: "My profile", to: "/referrals", label: "Referrals", icon: Gift },
-  { section: "Account", to: "/candidate/messages", label: "Messages", icon: MessageSquare },
-  { section: "Account", to: "/candidate/settings", label: "Settings", icon: Settings },
+  { section: "My profile", to: "/referrals", label: "Referrals", icon: Gift, visible: (c) => !!c.referralsEnabled },
+  { section: "My profile", to: "/candidate/whatsapp", label: "WhatsApp", icon: MessageCircle, visible: (c) => !!c.whatsappLive },
+  { to: "/candidate/messages", label: "Messages", icon: MessageSquare },
+  { to: "/candidate/settings", label: "Settings", icon: Settings },
 ];
 
 export const Route = createFileRoute("/candidate")({
@@ -52,14 +57,14 @@ function CandidateShell() {
   const invites = useQuery(myInvitesQuery(session.userId));
   const newInvites = invites.data ? newInviteCount(invites.data) : undefined;
   const unread = useQuery(unreadMessagesQuery(session.userId));
-  const items = visibleNavigation(candidateNavItems).map((n) => ({
-    ...n,
-    ...(n.to === "/candidate/invites" && newInvites ? { badge: newInvites } : {}),
-    ...(n.to === "/candidate/messages" && unread.data ? { badge: unread.data } : {}),
-  }));
+  const referrals = useQuery(referralSettingsQuery());
+  const items = buildNav(visibleNavigation(candidateNavItems), { roles: session.roles, referralsEnabled: referrals.data?.enabled ?? false, whatsappLive: WHATSAPP_LIVE }, {
+    "/candidate/invites": newInvites,
+    "/candidate/messages": unread.data,
+  });
   return (
     <DashboardLayout floating={<WhatsAppChatButton placement="workspace" />} className="candidate-workspace" userId={session.userId} workspaceLabel="Job seeker" navItems={items} userName={displayName(session.fullName)}
-      userRole="Job seeker" settingsTo="/candidate/settings"
+      userRole="Job seeker" settingsTo="/candidate/settings" userEmail={session.email} profileLink={{ to: "/candidate/profile", label: "Profile" }} workspaces={otherWorkspaces(session.roles, "candidate")}
       mobileTabs={["/candidate", "/candidate/matches", "/candidate/applications", "/candidate/messages"]}
       quickActions={[
         { to: "/candidate/resume", label: "Upload or build a resume", icon: ScrollText },

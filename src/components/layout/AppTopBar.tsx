@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { ChevronDown, Loader2, LogOut, Search, Settings } from "lucide-react";
+import { ArrowLeftRight, Building2, ChevronDown, HelpCircle, Loader2, LogOut, Search, Settings, User } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
@@ -12,7 +12,7 @@ import {
 import { NotificationBell } from "@/components/notifications/NotificationBell";
 import { BrandLogo } from "@/components/layout/BrandLogo";
 import { cn } from "@/lib/utils";
-import { initials, type NavTo } from "./nav-types";
+import { avatarTone, initials, type NavTo } from "./nav-types";
 
 interface AppTopBarProps {
   workspaceLabel: string;
@@ -26,6 +26,9 @@ interface AppTopBarProps {
   userName: string;
   userRole: string;
   settingsTo?: NavTo | undefined;
+  userEmail?: string | undefined;
+  profileLink?: { to: NavTo; label: string } | undefined;
+  workspaces?: readonly { to: NavTo; label: string }[] | undefined;
   onSignOut?: (() => void) | undefined;
   signingOut?: boolean | undefined;
 }
@@ -41,9 +44,13 @@ export function AppTopBar({
   userName,
   userRole,
   settingsTo,
+  userEmail,
+  profileLink,
+  workspaces,
   onSignOut,
   signingOut,
 }: AppTopBarProps) {
+  const firstName = userName.trim().split(/\s+/)[0] ?? "";
   return (
     <header className="sticky top-0 z-30 flex h-16 items-center gap-2 border-b border-border bg-surface px-4 sm:gap-3 sm:px-6">
       <div className="flex min-w-0 flex-1 items-center gap-3">
@@ -99,23 +106,38 @@ export function AppTopBar({
         <DropdownMenuTrigger asChild>
           <Button
             variant="ghost"
-            className="h-10 shrink-0 gap-1.5 px-1.5 sm:px-2"
+            className="h-10 shrink-0 gap-2 rounded-full px-1 sm:pl-1 sm:pr-2.5"
             aria-label={`Account menu for ${userName}`}
           >
             <Avatar className="size-8">
-              <AvatarFallback className="bg-brand-50 text-xs font-semibold text-brand-700">
-                {initials(userName)}
+              <AvatarFallback className={cn("text-xs font-semibold", avatarTone(userId))}>
+                {initials(userName) || "?"}
               </AvatarFallback>
             </Avatar>
+            {firstName ? <span className="hidden max-w-[10rem] truncate text-sm font-medium text-ink sm:inline">Hello, {firstName}</span> : null}
             <ChevronDown className="size-4 text-muted-foreground" aria-hidden />
           </Button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-56">
-          <div className="px-2 py-1.5">
-            <p className="truncate text-sm font-semibold text-ink">{userName}</p>
-            <p className="truncate text-xs text-muted-foreground">{userRole}</p>
+        <DropdownMenuContent align="end" className="w-64">
+          <div className="flex items-start gap-3 px-2 py-2">
+            <Avatar className="size-9 shrink-0">
+              <AvatarFallback className={cn("text-xs font-semibold", avatarTone(userId))}>{initials(userName) || "?"}</AvatarFallback>
+            </Avatar>
+            <div className="min-w-0">
+              <p className="truncate text-sm font-semibold text-ink">{userName}</p>
+              {userEmail ? <p className="truncate text-xs text-muted-foreground">{userEmail}</p> : null}
+              <span className="mt-1 inline-block max-w-full truncate rounded-full bg-brand-50 px-2 py-0.5 text-[11px] font-semibold text-brand-700">{workspaceLabel}{userRole && userRole !== workspaceLabel ? ` · ${userRole}` : ""}</span>
+            </div>
           </div>
           <DropdownMenuSeparator />
+          {profileLink ? (
+            <DropdownMenuItem asChild>
+              <Link to={profileLink.to}>
+                {profileLink.label === "Company" ? <Building2 className="size-4" aria-hidden /> : <User className="size-4" aria-hidden />}
+                {profileLink.label}
+              </Link>
+            </DropdownMenuItem>
+          ) : null}
           {settingsTo ? (
             <DropdownMenuItem asChild>
               <Link to={settingsTo}>
@@ -125,8 +147,18 @@ export function AppTopBar({
             </DropdownMenuItem>
           ) : null}
           <DropdownMenuItem asChild>
-            <Link to="/help">Help</Link>
+            <Link to="/help"><HelpCircle className="size-4" aria-hidden />Help</Link>
           </DropdownMenuItem>
+          {workspaces?.length ? (
+            <>
+              <DropdownMenuSeparator />
+              {workspaces.map((w) => (
+                <DropdownMenuItem key={String(w.to)} asChild>
+                  <Link to={w.to}><ArrowLeftRight className="size-4" aria-hidden />Switch to {w.label} workspace</Link>
+                </DropdownMenuItem>
+              ))}
+            </>
+          ) : null}
           {onSignOut ? (
             <>
               <DropdownMenuSeparator />

@@ -1,5 +1,8 @@
 import { SHOW_UPCOMING } from "@/config/features";
-import { PageContainer, SectionCard } from "@/components/app";
+import { FormLayout, PageContainer, SectionCard } from "@/components/app";
+import { seekerDashboardQuery } from "@/lib/db/dashboards";
+import { seekerChecklist } from "@/lib/get-started";
+import { profileProgress } from "@/lib/candidate-workspace";
 import { resumeFileName } from "@/components/candidate/ResumeFileCard";
 import { HelpTip } from "@/components/jobsanytime/HelpTip";
 import { useState, type ReactNode } from "react";
@@ -74,7 +77,7 @@ const cleanExperienceSkills = (v: ExperienceSkillsValue) => ({
 function ProfilePage() {
   const { session } = Route.useRouteContext();
   const q = useQuery({ queryKey: [...profileKey, session.userId], queryFn: async () => { const [p, c] = await Promise.all([getMyProfile(), getMyCandidateProfile()]); return { p, c }; } });
-  if (q.isLoading) return <div className="mx-auto max-w-3xl space-y-4">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-40 w-full rounded-xl" />)}</div>;
+  if (q.isLoading) return <div className="space-y-4 px-4 py-6 sm:px-6 lg:px-8">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-40 w-full rounded-xl" />)}</div>;
   if (q.isError) return <p role="alert" className="mx-auto max-w-3xl rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">{friendlyError(q.error)}</p>;
   if (!q.data) return <div className="space-y-3"><p className="text-muted-foreground">Your profile could not be loaded.</p><Button onClick={() => void q.refetch()}>Try again</Button></div>;
   return <ProfileForm data={q.data} />;
@@ -149,8 +152,9 @@ function ProfileForm({ data }: { data: { p: Awaited<ReturnType<typeof getMyProfi
   const yrs = es.years_experience.trim();
 
   return (
-    <PageContainer size="narrow" className="candidate-profile space-y-4">
+    <PageContainer size="default" className="candidate-profile space-y-4">
       <PageHeader title="Profile" description="What employers see when you apply or when they find you." />
+      <FormLayout className="[&>div]:space-y-4" aside={<ProfileAside userId={session.userId} name={data.p?.full_name ?? ""} c={c} />}>
 
       <EditableSection id="about" title="About you" summary={<dl className="grid gap-2 sm:grid-cols-2"><Item k="Name" v={form.name || none} /><Item k="City" v={form.city || none} /><Item k="Headline" v={form.headline || none} wide /></dl>}>
         <div className="grid gap-4 sm:grid-cols-2">{f("name", "Full name")}{f("city", "City")}</div>
@@ -208,6 +212,7 @@ function ProfileForm({ data }: { data: { p: Awaited<ReturnType<typeof getMyProfi
       </SectionCard>
 
       {changed ? <div className="sticky bottom-20 z-20 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-surface p-3 shadow-md lg:bottom-4"><p className="text-sm text-muted-foreground">Unsaved changes</p><Button className="min-h-11" loading={saving} loadingText="Saving…" onClick={() => void save()}>Save changes</Button></div> : null}
+      </FormLayout>
     </PageContainer>
   );
 }
@@ -222,4 +227,29 @@ function EditableSection({ id, title, summary, children, bare }: { id: string; t
   return <div id={id} className="scroll-mt-24"><SectionCard title={title} bodyClassName={editing && bare ? "p-0" : undefined} action={<Button variant={editing ? "ghost" : "outline"} className="min-h-11" aria-expanded={editing} onClick={() => setEditing(e => !e)}>{editing ? "Done" : "Edit"}</Button>}>
     {editing ? children : summary}
   </SectionCard></div>;
+}
+
+/** Sticky right column (≥1280px): strength from the saved profile + what employers see. */
+function ProfileAside({ userId, name, c }: { userId: string; name: string; c: CandidateProfile | null | undefined }) {
+  const dash = useQuery(seekerDashboardQuery(userId));
+  const progress = profileProgress(seekerChecklist({
+    name, counts: { alerts: dash.data?.counts.alerts ?? 0 },
+    profile: { has_resume: !!c?.resume_path, preferred_categories: c?.preferred_categories ?? [], visible_to_employers: !!c?.visible_to_employers },
+  }));
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  const shownName = parts.length ? `${parts[0]}${parts.length > 1 ? ` ${parts[parts.length - 1]![0]}.` : ""}` : "Your name";
+  const skills = (c?.skills ?? []).slice(0, 6);
+  return <>
+    <SectionCard title="Profile strength">
+      <div className="flex items-center gap-3"><div className="h-2 flex-1 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-primary transition-all" style={{ width: `${progress.percent}%` }} /></div><span className="nums text-sm font-semibold text-ink">{progress.percent}%</span></div>
+      {progress.percent < 100 ? <ul className="mt-3 space-y-1.5 text-sm">{progress.open.map((i) => <li key={i.id}><Link to={i.to} className="text-primary hover:underline">{i.label}</Link></li>)}</ul> : <p className="mt-3 text-sm text-ink">Your profile is complete.</p>}
+    </SectionCard>
+    <SectionCard title="What employers see">
+      <p className="font-semibold text-ink">{shownName}</p>
+      {c?.headline ? <p className="mt-0.5 text-sm text-foreground">{c.headline}</p> : null}
+      {c?.city ? <p className="mt-1 text-sm text-muted-foreground">{[c.city, c.state].filter(Boolean).join(", ")}</p> : null}
+      {skills.length ? <div className="mt-3 flex flex-wrap gap-1.5">{skills.map((k) => <span key={k} className="rounded-full border border-border bg-background px-2.5 py-0.5 text-xs font-medium text-ink">{k}</span>)}</div> : null}
+      <p className="mt-3 border-t border-border pt-3 text-xs text-muted-foreground">{c?.visible_to_employers ? "Employers can find you in search and invite you to apply." : "Only employers you apply to can see your profile."}</p>
+    </SectionCard>
+  </>;
 }

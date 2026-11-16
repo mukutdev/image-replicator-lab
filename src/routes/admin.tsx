@@ -9,6 +9,7 @@ import { requireRole } from "@/lib/auth";
 import { DashboardLayout, type DashboardNavItem } from "@/components/layout/DashboardLayout";
 import { useQuery } from "@tanstack/react-query";
 import { attentionQuery } from "@/lib/admin-rpc";
+import { otherWorkspaces } from "@/components/layout/nav-types";
 
 export const adminNavItems: DashboardNavItem[] = [
   { to: "/admin", label: "Overview", icon: LayoutDashboard },
@@ -47,7 +48,7 @@ function AdminShell() {
   const { signOut, signingOut } = useSignOut();
   return (
     <DashboardLayout className="admin-workspace" userId={session.userId} workspaceLabel="Admin" navItems={visibleNavigation(adminNavItems.map(item => item.to === "/admin" ? { ...item, badge: attention.data?.total ?? 0, attention: true } : item))} userName={displayName(session.fullName, "Admin")}
-      userRole="Platform admin" settingsTo="/admin/settings"
+      userRole="Platform admin" settingsTo="/admin/settings" userEmail={session.email} workspaces={otherWorkspaces(session.roles, "admin")}
       mobileTabs={["/admin", "/admin/jobs", "/admin/candidates", "/admin/applications"]}
       onSignOut={signOut} signingOut={signingOut} notice={<>{session.suspended ? <PausedNotice /> : null}<NameNotice name={session.fullName} settingsTo="/admin/settings" /></>}>
       <Outlet />

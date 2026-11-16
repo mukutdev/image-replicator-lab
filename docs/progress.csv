@@ -237,3 +237,7 @@ P-230,Seeker workspace page pass (UX-33),Done,2026-11-16,All seeker pages restyl
 P-231,Admin workspace page pass (UX-34),In progress,2026-11-16,Overview + Jobs/People sheets + seeker fixes; other admin pages pending
 P-232,Employer page polish (profile/jobs/tooltips/search),Done,2026-11-16,Visual only
 P-233,Resume page full width,Done,2026-11-16,Editor reaches the right edge; preview pane gets the extra room
+P-234,Role-based menus + account button (UX-35),Done,2026-11-16,One menu config with visibility rules; workspace switch
+P-235,Live Needs your attention + seen tracking (UX-35),Done,2026-11-16,employer_attention / employer_mark_seen; New dots
+P-236,Applicant stage controls + timeline (UX-35),Done,2026-11-16,Move back / Undo hire / Reopen; seeker stage dates
+P-237,Full-width pages + form side columns (UX-35),Done,2026-11-16,Profile/Company/Settings/Billing; Post a job unchanged

@@ -225,3 +225,12 @@
 - [x] Seeker fixes (alerts Instant|Daily, category names + test; no employer preview exists)
 - [x] Overview, Jobs sheet, People sheet
 - [ ] Reports/Messages/Sensitive/AI content sheets, Money tables, Content/System pages, Audit log filters, Analytics cards
+
+## UX-35 Role-based menus + stages
+- [x] Menu config with visible rules, new labels, live badges, workspace switch
+- [x] Account button in top bar
+- [x] Full width; side column on Profile, Company, Settings, Billing
+- [ ] Post a job side column (not done yet)
+- [x] Live Needs your attention, mark seen, New dots
+- [x] Applicant stages, Activity, seeker timeline
+- [x] Seeker fixes (stray icon, strength tip, profile side column)

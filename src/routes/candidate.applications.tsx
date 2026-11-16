@@ -22,6 +22,7 @@ import { MoreHorizontal } from "lucide-react";
 import { conversationsQuery } from "@/lib/messaging";
 import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogCancel } from "@/components/ui/alert-dialog";
 import { PAGE_SIZE, type ApplicationStatus } from "@/lib/db/types";
+import { applicationTimelineQuery, reachedStages } from "@/lib/application-stages";
 
 export const Route = createFileRoute("/candidate/applications")({
   head: () => pageHead("Applications", "Track every job you've applied to and where it stands."),
@@ -89,6 +90,37 @@ function SeekerFeedback({ f }: { f: ApplicationFeedback | undefined }) {
   );
 }
 
+const SEEKER_STEPS: { status: ApplicationStatus; label: string }[] = [
+  { status: "applied", label: "Applied" }, { status: "reviewed", label: "Shortlisted" }, { status: "interview", label: "Interview" }, { status: "hired", label: "Hired" },
+];
+const fmtShort = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+
+/** 4-step bar + "Applied Nov 3 → Shortlisted Nov 5". Not selected: reached steps grey, red end step. */
+function ApplicationProgress({ applicationId, status, appliedAt, userId }: { applicationId: string; status: ApplicationStatus; appliedAt: string; userId: string }) {
+  const q = useQuery(applicationTimelineQuery("candidate", userId, applicationId));
+  const reached = reachedStages(q.data ?? []).filter((r) => r.status !== "not_a_fit");
+  if (!reached.some((r) => r.status === "applied")) reached.unshift({ status: "applied", at: appliedAt });
+  const notSelected = status === "not_a_fit";
+  const step = notSelected ? -1 : applicationStep(status);
+  const reachedSet = new Set(reached.map((r) => r.status));
+  const steps = notSelected
+    ? [...SEEKER_STEPS.filter((s) => reachedSet.has(s.status)), { status: "not_a_fit" as const, label: "Not selected" }]
+    : SEEKER_STEPS;
+  return (
+    <div className="my-4">
+      <ol aria-label="Application progress" className="grid gap-1" style={{ gridTemplateColumns: `repeat(${steps.length}, minmax(0, 1fr))` }}>
+        {steps.map((s, i) => {
+          const tone = notSelected
+            ? s.status === "not_a_fit" ? "border-destructive font-semibold text-destructive" : "border-muted-foreground/40 text-muted-foreground"
+            : i <= step ? "border-primary font-semibold text-ink" : "border-border text-muted-foreground";
+          return <li key={s.status} className={cn("min-w-0 border-t-2 pt-2 text-center text-[11px]", tone)} aria-current={(notSelected ? s.status === "not_a_fit" : i === step) ? "step" : undefined}>{s.label}</li>;
+        })}
+      </ol>
+      <p className="mt-2 text-xs text-muted-foreground">{reached.map((r) => `${CANDIDATE_STATUS[r.status].label} ${fmtShort(r.at)}`).join(" → ")}</p>
+    </div>
+  );
+}
+
 function ApplicationsPage() {
   const { session } = Route.useRouteContext();
   const [page, setPage] = useState(1);
@@ -127,10 +159,9 @@ function ApplicationsPage() {
           <ul className="space-y-4">
             {rows.map(a => {
               const chat = a.job ? replyConversation(chats.data ?? [], a.job.id, a.id) : undefined;
-              const step = applicationStep(a.status);
               return <li key={a.id} className="min-w-0 rounded-lg border border-border bg-surface p-4 sm:p-5">
                 <div className="flex flex-wrap items-start gap-3"><DbCompanyLogo name={a.job?.company?.name ?? "Employer"} url={a.job?.company?.logo_url} /><div className="min-w-0 flex-1"><h2 className="break-words font-semibold text-ink">{a.job?.title ?? "Job removed"}</h2><p className="break-words text-sm text-muted-foreground">{a.job?.company?.name}{[a.job?.city, a.job?.state].filter(Boolean).length ? ` · ${[a.job?.city, a.job?.state].filter(Boolean).join(", ")}` : ""}</p><p className="mt-1 text-xs text-muted-foreground">Applied {fmt(a.created_at)}{a.job && a.job.status !== "active" ? " · Job closed" : ""}</p></div><Pill s={a.status} /></div>
-                <ol aria-label="Application progress" className="my-4 grid grid-cols-4 gap-1">{["Applied", "Shortlisted", "Interview", "Decision"].map((label, i) => <li key={label} className={cn("min-w-0 border-t-2 pt-2 text-center text-[11px]", i <= step ? "border-primary font-semibold text-ink" : "border-border text-muted-foreground")} aria-current={i === step ? "step" : undefined}>{label}</li>)}</ol>
+<ApplicationProgress applicationId={a.id} status={a.status} appliedAt={a.created_at} userId={session.userId} />
                 <InterviewLink s={ivFor(a.id)} />
                 {a.status === "not_a_fit" ? <><SeekerFeedback f={fbFor(a.id)} /><InterviewTips applicationId={a.id} show={!!ivFor(a.id)} title={a.job?.title ?? "Your application"} /></> : null}
                 <div className="mt-4 flex flex-wrap gap-2">{a.job ? <Button asChild variant="outline" className="min-h-11"><Link preload={false} to="/jobs/$slug" params={{ slug: a.job.slug }}>View job</Link></Button> : null}{chat ? <Button asChild variant="outline" className="min-h-11"><Link to="/candidate/messages" search={{ c: chat.id }}>Message</Link></Button> : null}{!hasDecision(a.status) ? <DropdownMenu><DropdownMenuTrigger asChild><Button variant="ghost" size="icon" className="ml-auto size-11" aria-label={`More actions for ${a.job?.title ?? "this application"}`}><MoreHorizontal className="size-4" /></Button></DropdownMenuTrigger><DropdownMenuContent align="end"><DropdownMenuItem className="text-destructive" onSelect={() => setWithdrawing({ id: a.id, title: a.job?.title ?? "this job" })}>Withdraw application</DropdownMenuItem></DropdownMenuContent></DropdownMenu> : null}</div>

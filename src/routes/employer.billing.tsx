@@ -53,9 +53,13 @@ function Billing() {
       <PageHeader title="Billing" description="Your plan, pack posts, payments and interview credit." />
       <PlanProblemBanner userId={session.userId} />
       <LowCreditBanner userId={session.userId} />
-      <PlanSection userId={session.userId} />
-      <PackSection userId={session.userId} />
-      <InterviewCreditCard userId={session.userId} search={creditSearch} />
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_400px] xl:items-start">
+        <div className="min-w-0 space-y-6">
+          <PlanSection userId={session.userId} />
+          <PackSection userId={session.userId} />
+        </div>
+        <aside className="min-w-0 xl:sticky xl:top-20"><InterviewCreditCard userId={session.userId} search={creditSearch} /></aside>
+      </div>
       <div className="flex flex-wrap items-end justify-between gap-2 pt-2">
         <h2 className="text-h3 font-semibold text-ink">Payment history</h2>
         {rows.length ? <p className="text-sm text-muted-foreground">Paid total <span className="nums font-semibold text-ink">{formatCents(rows.filter((p) => p.status === "paid").reduce((sum, p) => sum + p.amount_cents, 0))}</span></p> : null}

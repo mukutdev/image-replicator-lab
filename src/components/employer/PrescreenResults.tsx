@@ -1,7 +1,8 @@
 import { ScreeningCompare } from "./ScreeningCompare";
 import { ApplicantAvatar } from "./ApplicantAvatar";
 import { applicantName } from "@/lib/applicant-name";
-import { useMemo, useState, useRef } from "react";
+import { useEffect, useMemo, useState, useRef } from "react";
+import { markSeen, seenIdsQuery } from "@/lib/employer-seen";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { FileText, Mic, Video, ChevronLeft, ChevronRight, Sparkles } from "lucide-react";
@@ -82,6 +83,16 @@ export function PrescreenResults({ jobId, userId, openSessionId }: { jobId: stri
   });
 
   const current = rows.find((r) => r.session_id === openId) ?? null;
+  const seenQ = useQuery(seenIdsQuery(userId, "screening"));
+  const seenSet = seenQ.data;
+  // Opening a result clears it from the dashboard count; it stays in this list.
+  useEffect(() => {
+    if (!openId || !seenSet || seenSet.has(openId)) return;
+    void markSeen("screening", [openId]).then(() => {
+      void qc.invalidateQueries({ queryKey: ["employer", "attention"] });
+      void qc.invalidateQueries({ queryKey: ["employer", "seen"] });
+    }).catch(() => { /* best-effort */ });
+  }, [openId, seenSet, qc]);
 
   const message = useMutation({
     mutationFn: (r: PrescreenResult) => startConversation(r.candidate_id, jobId),
@@ -149,7 +160,7 @@ export function PrescreenResults({ jobId, userId, openSessionId }: { jobId: stri
               ) : null}
               <Button variant="ghost" className="h-auto min-w-0 flex-1 flex-col items-stretch whitespace-normal p-0 text-left hover:bg-transparent" onClick={() => setOpenId(r.session_id)}>
                 <span className="flex flex-wrap items-center gap-2">
-                  <ApplicantAvatar name={r.candidate_name} className="size-8" /><span className="font-semibold text-ink">{applicantName(r.candidate_name)}</span>
+                  <ApplicantAvatar name={r.candidate_name} className="size-8" />{seenSet && !seenSet.has(r.session_id) ? <span role="img" aria-label="New — not opened yet" title="New — not opened yet" className="size-2 shrink-0 rounded-full bg-primary" /> : null}<span className="font-semibold text-ink">{applicantName(r.candidate_name)}</span>
                   <span className={cn("rounded-full px-2.5 py-0.5 text-xs font-semibold", chip.className)}>{chip.label}</span>
                 </span>
                 <span className="mt-1 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">

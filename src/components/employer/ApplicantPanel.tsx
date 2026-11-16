@@ -1,10 +1,15 @@
 import { ApplicantAvatar } from "@/components/employer/ApplicantAvatar";
 import { ReferredByChip } from "@/components/jobsanytime/ReferralBonus";
 import { applicantName as displayName } from "@/lib/applicant-name";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Check, ChevronLeft, ChevronRight, Copy, Mail, MapPin, MessageSquare, Phone } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, Copy, Mail, MapPin, MessageSquare, MoreHorizontal, Phone, RotateCcw } from "lucide-react";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { StageDialog, type StageRequest } from "@/components/employer/StageDialogs";
+import { applicationTimelineQuery, canUndoHire, hiredAt, isBackMove, PIPELINE, stageActions } from "@/lib/application-stages";
+import { markSeen, seenIdsQuery } from "@/lib/employer-seen";
+import { useAuth } from "@/components/auth/AuthProvider";
 import { toast } from "sonner";
 import { ResumeViewer } from "@/components/employer/ResumeViewer";
 import { Button } from "@/components/ui/button";
@@ -22,8 +27,8 @@ import { NotFitDialog } from "@/components/employer/NotFitDialog";
 import { feedbackQuery, reasonLabel } from "@/lib/feedback";
 import { applicantInterviewText, getApplicantInterview, getJobPrescreen } from "@/lib/prescreen";
 
-/** The main pipeline, in order. Not a fit sits outside it. */
-const STEPS: ApplicationStatus[] = ["applied", "reviewed", "interview", "hired"];
+const STEPS = PIPELINE;
+const fmtDay = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric" });
 
 interface Props {
   /** The visible (filtered) list, in display order — Prev/Next move through it. */
@@ -41,6 +46,12 @@ export function ApplicantPanel({ applicants, currentId, onSelect, onClose, onVie
   const current = applicants[index] ?? null;
   const [confirm, setConfirm] = useState<ApplicationStatus | null>(null);
   const [notFitId, setNotFitId] = useState<string | null>(null);
+  const [stage, setStage] = useState<StageRequest | null>(null);
+  const userId = useAuth().data?.userId ?? "";
+  const timelineQ = useQuery({ ...applicationTimelineQuery("employer", userId, current?.application_id ?? ""), enabled: !!current && !!userId });
+  const timeline = timelineQ.data ?? [];
+  const hiredOn = hiredAt(timeline);
+  const seenQ = useQuery({ ...seenIdsQuery(userId, "application"), enabled: !!userId });
   const fbQ = useQuery(feedbackQuery("employer", current ? [current.application_id] : []));
   const feedback = current ? fbQ.data?.find((f) => f.application_id === current.application_id) : undefined;
   const ivQ = useQuery({
@@ -71,10 +82,18 @@ export function ApplicantPanel({ applicants, currentId, onSelect, onClose, onVie
     onError: (e) => toast.error(e instanceof Error ? e.message : "That didn't go through. Check your connection and try again."),
   });
 
-  // Viewing is separate from the candidate's application status.
+  // Viewing is separate from the candidate's application status: it only marks the applicant as seen.
+  const seenSet = seenQ.data;
   useEffect(() => {
-    if (current?.application_id) onViewed?.(current.application_id);
-  }, [current?.application_id, onViewed]);
+    const id = current?.application_id;
+    if (!id) return;
+    onViewed?.(id);
+    if (!seenSet || seenSet.has(id)) return;
+    void markSeen("application", [id]).then(() => {
+      void qc.invalidateQueries({ queryKey: ["employer", "attention"] });
+      void qc.invalidateQueries({ queryKey: ["employer", "seen"] });
+    }).catch(() => { /* seen tracking is best-effort */ });
+  }, [current?.application_id, onViewed, seenSet, qc]);
 
   // ← → move through the list without closing the panel.
   useEffect(() => {
@@ -130,6 +149,7 @@ export function ApplicantPanel({ applicants, currentId, onSelect, onClose, onVie
                     <Button variant="outline" size="sm" disabled={message.isPending} onClick={() => message.mutate()}>
                       <MessageSquare className="size-4" />Message
                     </Button>
+                    {shownStatus ? <StageMenu status={shownStatus} hiredOn={hiredOn} name={displayName(current.candidate_name)} onBack={() => setStage({ kind: shownStatus === "hired" ? "undo" : "back", id: current.application_id, name: displayName(current.candidate_name), status: shownStatus })} onNotFit={() => pick("not_a_fit")} /> : null}
                     <Button variant="outline" size="icon" aria-label="Previous applicant" disabled={index <= 0} onClick={() => { const a = applicants[index - 1]; if (a) onSelect(a.application_id); }}>
                       <ChevronLeft className="size-4" />
                     </Button>
@@ -208,23 +228,23 @@ export function ApplicantPanel({ applicants, currentId, onSelect, onClose, onVie
                         const done = at >= 0 && i < at;
                         const here = shownStatus === s;
                         return (
-                          <li key={s} className="flex items-center gap-1">
+                          <li key={s} className="flex items-center gap-1" aria-current={here ? "step" : undefined}>
                             {i > 0 ? <ChevronRight className="size-3.5 text-muted-foreground" aria-hidden /> : null}
-                            <Button variant="ghost" type="button" disabled={m.isPending} aria-current={here ? "step" : undefined} onClick={() => pick(s)}
-                              className={cn("h-auto inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-semibold disabled:opacity-60",
-                                here ? "bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground" : done ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground hover:text-ink")}>
+                            <span className={cn("inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-semibold",
+                              here ? "bg-primary text-primary-foreground" : done ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground")}>
                               {done || here ? <Check className="size-3" aria-hidden /> : null}
-                              {EMPLOYER_STATUS_LABEL[s]}
-                            </Button>
+                              {s === "hired" && here && hiredOn ? `Hired on ${fmtDay(hiredOn)}` : EMPLOYER_STATUS_LABEL[s]}
+                            </span>
                           </li>
                         );
                       })}
                     </ol>
                     {shownStatus === "not_a_fit" ? (
-                      <p className="mt-2 text-sm font-semibold text-destructive">Marked Not a fit</p>
-                    ) : (
-                      <Button variant="link" type="button" className="mt-1 h-auto p-0 text-sm text-destructive" disabled={m.isPending} onClick={() => pick("not_a_fit")}>Not a fit</Button>
-                    )}
+                      <div className="mt-3 flex flex-wrap items-center gap-2">
+                        <span className="rounded-full bg-destructive/10 px-2.5 py-1 text-xs font-semibold text-destructive">Not a fit{feedback ? `: ${reasonLabel(feedback.reason)}` : ""}</span>
+                        <Button size="sm" variant="outline" onClick={() => setStage({ kind: "reopen", id: current.application_id, name: displayName(current.candidate_name), status: "not_a_fit" })}><RotateCcw className="size-4" />Reopen</Button>
+                      </div>
+                    ) : null}
                     {shownStatus && NEXT_STEP[shownStatus] ? (
                       <div className="mt-3 rounded-lg bg-background p-3">
                         <Button size="sm" disabled={m.isPending} onClick={() => pick(NEXT_STEP[shownStatus]!.to)}>{NEXT_STEP[shownStatus]!.label}</Button>
@@ -233,11 +253,25 @@ export function ApplicantPanel({ applicants, currentId, onSelect, onClose, onVie
                     ) : null}
                     {feedback ? (
                       <div className="mt-3 rounded-lg bg-background p-3 text-sm">
-                        <p className="font-medium text-ink">Not a fit: {reasonLabel(feedback.reason)}</p>
+                        <p className="font-medium text-ink">Your Not a fit note</p>
                         {feedback.note ? <p className="mt-1 whitespace-pre-line text-foreground">{feedback.note}</p> : null}
                         <p className="mt-1 text-xs text-muted-foreground">{feedback.shared ? "Shared with job seeker" : "Private"}</p>
                       </div>
                     ) : null}
+                  </div>
+
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Activity</p>
+                    {timelineQ.isLoading ? <div className="mt-2 h-10 animate-pulse rounded-lg bg-muted" /> : timelineQ.isError ? <p className="mt-2 text-sm text-destructive">{timelineQ.error.message}</p> : timeline.length ? (
+                      <ol className="mt-2 space-y-2 border-l border-border pl-3 text-sm">
+                        {timeline.map((r, i) => (
+                          <li key={`${r.changed_at}-${i}`}>
+                            <p className="text-ink"><span className="font-medium">{isBackMove(r) && r.from_status === "hired" ? "Hire undone" : r.from_status === "not_a_fit" ? "Reopened" : isBackMove(r) ? `Moved back to ${EMPLOYER_STATUS_LABEL[r.to_status]}` : EMPLOYER_STATUS_LABEL[r.to_status]}</span><span className="text-muted-foreground"> · {fmtDay(r.changed_at)}{r.changed_by_name ? ` · by ${r.changed_by_name}` : ""}</span></p>
+                            {r.reason ? <p className="whitespace-pre-line text-xs text-muted-foreground">{r.reason}</p> : null}
+                          </li>
+                        ))}
+                      </ol>
+                    ) : <p className="mt-2 text-sm text-muted-foreground">No changes yet.</p>}
                   </div>
                 </div>
 
@@ -255,6 +289,7 @@ export function ApplicantPanel({ applicants, currentId, onSelect, onClose, onVie
         </SheetContent>
       </Sheet>
 
+      <StageDialog request={stage} onClose={() => setStage(null)} />
       <NotFitDialog applicationId={notFitId} candidateName={current?.candidate_name} onClose={() => setNotFitId(null)} />
 
       <StatusConfirmDialog
@@ -264,6 +299,26 @@ export function ApplicantPanel({ applicants, currentId, onSelect, onClose, onVie
         onConfirm={() => { if (current && confirm) m.mutate({ id: current.application_id, status: confirm }); setConfirm(null); }}
       />
     </>
+  );
+}
+
+/** "…" menu: Move back one stage / Not a fit, or only Undo hire once hired. */
+export function StageMenu({ status, hiredOn, name, onBack, onNotFit, extra }: { status: ApplicationStatus; hiredOn?: string | null | undefined; name: string; onBack: () => void; onNotFit: () => void; extra?: ReactNode }) {
+  const a = stageActions(status);
+  const undoOk = canUndoHire(hiredOn);
+  if (!a.moveBack && !a.undoHire && !a.notAFit && !extra) return null;
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild><Button variant="ghost" size="icon" className="shrink-0" aria-label={`More actions for ${name}`}><MoreHorizontal className="size-4" /></Button></DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-56">
+        {extra}
+        {a.moveBack ? <DropdownMenuItem onClick={onBack}>Move back to {EMPLOYER_STATUS_LABEL[a.moveBack]}</DropdownMenuItem> : null}
+        {a.undoHire ? (undoOk
+          ? <DropdownMenuItem onClick={onBack}>Undo hire</DropdownMenuItem>
+          : <DropdownMenuItem disabled className="flex-col items-start gap-0">Undo hire<span className="text-xs text-muted-foreground">Over 14 days — contact support</span></DropdownMenuItem>) : null}
+        {a.notAFit ? <DropdownMenuItem className="text-destructive focus:text-destructive" onClick={onNotFit}>Not a fit</DropdownMenuItem> : null}
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }
 

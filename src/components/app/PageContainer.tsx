@@ -6,14 +6,14 @@ type PageContainerSize = "narrow" | "default" | "wide" | "full";
 const width: Record<PageContainerSize, string> = {
   /** Forms and settings only. */
   narrow: "max-w-[760px]",
-  /** Workspace pages: same 1280px as wide, left-aligned. */
-  default: "max-w-[1280px]",
-  wide: "max-w-[1280px]",
+  /** Workspace pages fill the main area; the gutter keeps text off the edges. */
+  default: "max-w-none",
+  wide: "max-w-none",
   /** Editors that should reach the right edge of the main area. */
   full: "max-w-none",
 };
 
-/** Page body: one max width, left-aligned in the main area, one gutter, one vertical rhythm. */
+/** Page body: fills the main area (narrow caps forms), left-aligned in the main area, one gutter, one vertical rhythm. */
 export function PageContainer({
   size = "default",
   className,

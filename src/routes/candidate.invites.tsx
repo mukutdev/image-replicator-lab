@@ -54,7 +54,7 @@ function CandidateInvites() {
           </p>
         </div>
       ) : (
-        <div className="grid gap-3 md:grid-cols-2">
+        <div className="grid gap-3 lg:grid-cols-2 2xl:grid-cols-3">
           {invites.map((inv) => {
             const open = inv.job_status === "active";
             const didApply = inv.status === "applied" || !!applied.data?.some(a => a.job_id === inv.job_id);

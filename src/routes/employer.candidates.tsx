@@ -20,7 +20,7 @@ import { categories, useCategories } from "@/config/categories";
 import { pageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/employer/candidates")({
-  head: () => pageHead("Find candidates", "Search candidate profiles by skills, field and location."),
+  head: () => pageHead("Search candidates", "Search candidate profiles by skills, field and location."),
   component: EmployerCandidates,
 });
 
@@ -87,7 +87,7 @@ function CandidateSearch({ userId }: { userId: string }) {
 
   return (
     <PageContainer size="wide" className="space-y-5">
-      <PageHeader title="Find candidates" description="Search job seekers who chose to be found by employers." />
+      <PageHeader title="Search candidates" description="Search job seekers who chose to be found by employers." />
 
       <div className="space-y-2 rounded-xl border border-border bg-surface p-3 shadow-card">
       <div className="grid gap-2 lg:grid-cols-[minmax(0,1fr)_repeat(3,minmax(0,180px))]">
@@ -99,7 +99,7 @@ function CandidateSearch({ userId }: { userId: string }) {
             onChange={(e) => { setQ(e.target.value); resetPage(); }}
             placeholder="Describe who you need, e.g. bookkeeper who knows QuickBooks"
             className="h-11 pl-9 text-base"
-            aria-label="Find candidates"
+            aria-label="Search candidates"
           />
         </div>
       </form>

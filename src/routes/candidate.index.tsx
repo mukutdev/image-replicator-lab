@@ -32,10 +32,13 @@ function CandidateDashboard() {
   const invites = useQuery(myInvitesQuery(session.userId));
   const newInvites = invites.data ? newInviteCount(invites.data) : 0;
   const first = d.name?.trim() && !d.name.includes("@") ? d.name.trim().split(/\s+/)[0] : "";
-  const progress = profileProgress(seekerChecklist(d));
+  const cp = useQuery({ queryKey: candidateProfileKey(session.userId), queryFn: getMyCandidateProfile });
+  // Same fields the Profile page shows, so tips never point at something already done.
+  const live = cp.data;
+  const progress = profileProgress(seekerChecklist(live ? { ...d, profile: { ...d.profile, has_resume: !!live.resume_path || d.profile.has_resume, preferred_categories: live.preferred_categories ?? d.profile.preferred_categories, visible_to_employers: !!live.visible_to_employers } } : d));
   const summary = [d.recommended_jobs.length ? plural(d.recommended_jobs.length, "job for you", "jobs for you") : null, newInvites ? plural(newInvites, "new invite", "new invites") : null, d.counts.interviews ? plural(d.counts.interviews, "interview", "interviews") : null].filter(Boolean).join(" · ");
   const firstOpen = progress.open[0];
-  const file = useQuery({ queryKey: candidateProfileKey(session.userId), queryFn: getMyCandidateProfile }).data?.resume_path;
+  const file = live?.resume_path;
   return <PageContainer size="wide" className="space-y-6">
     <PageHeader title={first ? `Hi ${first}` : "Hi there"} description={summary || "Here's what's happening with your job search."} />
     <NextSteps userId={session.userId} profileStep={progress.percent < 100 && firstOpen ? { left: progress.open.length, to: firstOpen.to } : null} />
@@ -52,7 +55,7 @@ function CandidateDashboard() {
       <aside className="min-w-0 space-y-6">
         <SectionCard title="Profile strength">
           <div className="flex items-center gap-4"><div role="progressbar" aria-label="Profile strength" aria-valuenow={progress.percent} aria-valuemin={0} aria-valuemax={100} className="relative size-16 shrink-0"><svg viewBox="0 0 100 100" className="size-full -rotate-90" aria-hidden><circle cx="50" cy="50" r="42" fill="none" stroke="currentColor" strokeWidth="8" className="text-muted" /><circle cx="50" cy="50" r="42" fill="none" stroke="currentColor" strokeWidth="8" pathLength="100" strokeDasharray={`${progress.percent} 100`} className="text-primary" /></svg><span className="nums absolute inset-0 flex items-center justify-center text-sm font-semibold text-ink">{progress.percent}%</span></div>
-            <div className="min-w-0 text-sm">{firstOpen ? <><p className="text-muted-foreground">Next: {firstOpen.label}</p><Button asChild variant="link" className="h-auto min-h-11 px-0"><Link to={firstOpen.to}>Improve</Link></Button></> : <p className="text-ink">Your profile is complete.</p>}</div></div>
+            <div className="min-w-0 text-sm">{firstOpen && progress.percent < 100 ? <><p className="text-muted-foreground">Next: {firstOpen.label}</p><Button asChild variant="link" className="h-auto min-h-11 px-0"><Link to={firstOpen.to}>Improve</Link></Button></> : <p className="text-ink">Your profile is complete.</p>}</div></div>
         </SectionCard>
         <SectionCard title="Resume">
           <div className="flex items-start gap-3 text-sm"><FileText className="mt-0.5 size-5 shrink-0 text-muted-foreground" aria-hidden /><div className="min-w-0">{d.profile.has_resume ? <><p className="truncate font-medium text-ink">{file ? resumeFileName(file) : "Resume on file"}</p><p className="text-muted-foreground">Employers see it when you apply.</p></> : <p className="text-muted-foreground">No resume yet</p>}</div></div>

@@ -4,8 +4,11 @@ import { ApplicantAvatar } from "@/components/employer/ApplicantAvatar";
 import { ReferredByChip } from "@/components/jobsanytime/ReferralBonus";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { GraduationCap, MoreHorizontal, Search, UsersRound, X } from "lucide-react";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { GraduationCap, RotateCcw, Search, UsersRound, X } from "lucide-react";
+import { StageDialog, type StageRequest } from "@/components/employer/StageDialogs";
+import { StageMenu } from "@/components/employer/ApplicantPanel";
+import { seenIdsQuery } from "@/lib/employer-seen";
+import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { setApplicationStatus } from "@/lib/db/applications";
@@ -91,6 +94,9 @@ function EmployerApplicants() {
   const [guide, setGuide] = useState(false);
   useEffect(() => { try { setGuide(localStorage.getItem(GUIDE_KEY(session.userId)) !== "1"); } catch { setGuide(false); } }, [session.userId]);
   const dismissGuide = () => { setGuide(false); try { localStorage.setItem(GUIDE_KEY(session.userId), "1"); } catch { /* storage unavailable */ } };
+  const [stage, setStage] = useState<StageRequest | null>(null);
+  const seenQ = useQuery(seenIdsQuery(session.userId, "application"));
+  const isNew = (id: string) => !!seenQ.data && !seenQ.data.has(id);
   const [ask, setAsk] = useState<{ id: string; status: ApplicationStatus; name: string } | null>(null);
   const move = useMutation({
     mutationFn: ({ id, status }: { id: string; status: ApplicationStatus }) => setApplicationStatus(id, status),
@@ -138,7 +144,7 @@ function EmployerApplicants() {
               {...(v === "suggested" && matchesQ.data ? { count: matchesQ.data.length } : {})}
               {...(v === "suggested" && !matchesQ.data ? { loading: job?.status === "active" } : {})}
             >
-              {v === "applicants" ? "Applicants" : "Suggested candidates"}
+              {v === "applicants" ? "Applicants" : "Matches"}
             </FilterChip>
           ))}
         </div>
@@ -217,10 +223,10 @@ function EmployerApplicants() {
         ) : !all.length ? (
           <div className="rounded-xl border border-dashed border-border bg-surface p-8 text-center">
             <UsersRound className="mx-auto size-8 text-muted-foreground" aria-hidden />
-            <p className="mt-2 font-semibold text-ink">No applicants yet. Share your job or check Suggested candidates.</p>
+            <p className="mt-2 font-semibold text-ink">No applicants yet. Share your job or check Matches.</p>
             <div className="mt-3 flex flex-wrap justify-center gap-2">
               <Button variant="outline" asChild><Link to="/employer/jobs">Share your job</Link></Button>
-              <Button asChild><Link to="/employer/matches">Suggested candidates</Link></Button>
+              <Button asChild><Link to="/employer/matches">Matches</Link></Button>
             </div>
           </div>
         ) : !filtered.length ? (
@@ -243,7 +249,7 @@ function EmployerApplicants() {
               <li key={a.application_id} className="grid grid-cols-1 gap-3 p-4 lg:grid-cols-[35%_30%_10%_10%_15%] lg:gap-0 lg:px-3">
                 <Button variant="ghost" onClick={() => setSearch({ app: a.application_id })} className="h-auto min-w-0 justify-start gap-3 whitespace-normal p-0 pr-2 text-left">
                   <ApplicantAvatar name={a.candidate_name} seed={a.candidate_id} />
-                  <span className="min-w-0"><span className="flex min-w-0 items-center gap-1.5"><span className="truncate font-semibold text-ink" title={name}>{name}</span>{extras.get(a.candidate_id)?.recently_active ? <Tooltip><TooltipTrigger asChild><span role="img" aria-label="Active in the last 14 days" className="size-2 shrink-0 rounded-full bg-success-dot" /></TooltipTrigger><TooltipContent>Active in the last 14 days</TooltipContent></Tooltip> : null}</span>
+                  <span className="min-w-0"><span className="flex min-w-0 items-center gap-1.5">{isNew(a.application_id) ? <span role="img" aria-label="New — not opened yet" title="New — not opened yet" className="size-2 shrink-0 rounded-full bg-primary" /> : null}<span className="truncate font-semibold text-ink" title={name}>{name}</span>{extras.get(a.candidate_id)?.recently_active ? <Tooltip><TooltipTrigger asChild><span role="img" aria-label="Active in the last 14 days" className="size-2 shrink-0 rounded-full bg-success-dot" /></TooltipTrigger><TooltipContent>Active in the last 14 days</TooltipContent></Tooltip> : null}</span>
                     <span className="mt-1 flex flex-wrap gap-1">
                       <ReferredByChip name={a.referred_by_name} bonus={a.referral_bonus} flagged={a.referral_flagged} />
                       {isWaiting(a) ? <span className="rounded-full bg-warning/15 px-2 py-0.5 text-[11px] text-ink">Waiting {WAITING_DAYS}+ days</span> : null}
@@ -256,16 +262,14 @@ function EmployerApplicants() {
                 <div className="min-w-0 self-center pr-1"><span title={EMPLOYER_STATUS_LABEL[a.status]} className={cn("inline-block max-w-full truncate rounded-full px-2 py-0.5 text-xs font-semibold", APPLICATION_STATUS_CLASS[a.status])}>{EMPLOYER_STATUS_LABEL[a.status]}</span></div>
                 <div className="flex min-w-0 items-center justify-end gap-1">
                 {step ? <Button type="button" size="sm" variant="outline" className="min-h-11 min-w-0 flex-1 px-1 text-xs" title={step.label} disabled={busy} onClick={() => nextStep(a.application_id, step.to, displayName(a.candidate_name))}><span className="truncate">{step.label}</span></Button> : null}
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild><Button variant="ghost" size="icon" className="shrink-0" aria-label={`More actions for ${name}`}><MoreHorizontal className="size-4" /></Button></DropdownMenuTrigger>
-                  <DropdownMenuContent align="end">
+                {a.status === "not_a_fit" ? <Button type="button" size="sm" variant="outline" className="min-h-11 min-w-0 flex-1 px-1 text-xs" onClick={() => setStage({ kind: "reopen", id: a.application_id, name, status: a.status })}><RotateCcw className="size-3.5" />Reopen</Button> : null}
+                <StageMenu status={a.status} name={name}
+                  onBack={() => setStage({ kind: a.status === "hired" ? "undo" : "back", id: a.application_id, name, status: a.status })}
+                  onNotFit={() => setNotFit({ id: a.application_id, name: a.candidate_name })}
+                  extra={<>
                     <DropdownMenuItem onClick={() => setSearch({ app: a.application_id })}>View profile</DropdownMenuItem>
                     <DropdownMenuItem disabled={message.isPending} onClick={() => message.mutate({ candidate: a.candidate_id, job: a.job_id })}>Message</DropdownMenuItem>
-                    {a.status !== "not_a_fit" && a.status !== "hired" ? (
-                      <DropdownMenuItem className="text-destructive focus:text-destructive" onClick={() => setNotFit({ id: a.application_id, name: a.candidate_name })}>Not a fit</DropdownMenuItem>
-                    ) : null}
-                  </DropdownMenuContent>
-                </DropdownMenu>
+                  </>} />
                 </div>
               </li>
               );
@@ -276,6 +280,7 @@ function EmployerApplicants() {
         )}
       </SectionBoundary>
 
+      <StageDialog request={stage} onClose={() => setStage(null)} />
       <StatusConfirmDialog request={ask ? { ...ask, referred_by_name: all.find(a => a.application_id === ask.id)?.referred_by_name, referral_bonus: all.find(a => a.application_id === ask.id)?.referral_bonus } : null} pending={move.isPending} onCancel={() => setAsk(null)}
         onConfirm={() => { if (ask) move.mutate({ id: ask.id, status: ask.status }); setAsk(null); }} />
       <NotFitDialog applicationId={notFit?.id ?? null} candidateName={notFit?.name} onClose={() => setNotFit(null)} />

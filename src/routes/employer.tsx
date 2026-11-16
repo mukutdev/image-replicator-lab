@@ -8,8 +8,9 @@ import { createFileRoute, Outlet, redirect, useLocation } from "@tanstack/react-
 import { PausedBlock, PausedNotice, useSignOut } from "@/components/layout/AccountChrome";
 import { requireRole } from "@/lib/auth";
 import { getMyCompany } from "@/lib/db/companies";
-import { employerDashboardQuery } from "@/lib/db/dashboards";
-import { listEmployerApplicants } from "@/lib/db/applications";
+import { employerAttentionQuery } from "@/lib/employer-seen";
+import { referralSettingsQuery } from "@/lib/referrals";
+import { buildNav, otherWorkspaces } from "@/components/layout/nav-types";
 import { unreadMessagesQuery } from "@/lib/messaging";
 import {
   Briefcase,
@@ -25,17 +26,17 @@ import { DashboardLayout, type DashboardNavItem } from "@/components/layout/Dash
 
 export const employerNavItems: DashboardNavItem[] = [
   { to: "/employer", label: "Dashboard", icon: LayoutDashboard },
-  { section: "Hiring", to: "/employer/jobs", label: "Your jobs", icon: Briefcase },
+  { section: "Hiring", to: "/employer/jobs", label: "Jobs", icon: Briefcase },
   { section: "Hiring", to: "/employer/applicants", label: "Applicants", icon: UsersRound },
-  { section: "Hiring", to: "/employer/interviews", label: "Candidate screening", icon: Mic, tooltip: "Pick a job to open its screening setup" },
+  { section: "Hiring", to: "/employer/interviews", label: "Screening", icon: Mic, tooltip: "Pick a job to open its screening setup" },
   { section: "Hiring", to: "/employer/messages", label: "Messages", icon: MessageSquare },
-  { section: "Find talent", to: "/employer/matches", label: "Suggested candidates", icon: Sparkles, tooltip: "People who match your live jobs" },
-  { section: "Find talent", to: "/employer/candidates", label: "Find candidates", icon: Search, tooltip: "Search all job seekers" },
-  { section: "Find talent", to: "/employer/recruit", label: "Recruit", icon: Megaphone },
-  { section: "Business", to: "/employer/clients", label: "Clients", icon: Contact },
-  { section: "Business", to: "/employer/referrals", label: "Referral bonuses", icon: Gift },
+  { section: "Talent", to: "/employer/matches", label: "Matches", icon: Sparkles, tooltip: "People who match your live jobs" },
+  { section: "Talent", to: "/employer/candidates", label: "Search candidates", icon: Search, tooltip: "Search all job seekers" },
+  { section: "Talent", to: "/employer/recruit", label: "Recruit", icon: Megaphone },
+  { section: "Business", to: "/employer/clients", label: "Clients", icon: Contact, visible: (c) => c.accountType === "agency" },
+  { section: "Business", to: "/employer/referrals", label: "Referrals", icon: Gift, visible: (c) => !!c.referralsEnabled },
   { section: "Business", to: "/employer/billing", label: "Billing", icon: CreditCard },
-  { section: "Account", to: "/employer/company", label: "Company profile", icon: Building2 },
+  { section: "Account", to: "/employer/company", label: "Company", icon: Building2, visible: (c) => c.hasCompany !== false },
   { section: "Account", to: "/employer/settings", label: "Settings", icon: Settings },
 ];
 
@@ -55,20 +56,14 @@ function EmployerShell() {
   const { signOut, signingOut } = useSignOut();
   const { pathname } = useLocation();
   const blocked = session.suspended && pathname.startsWith("/employer/jobs/new");
-  const applicantsPage = pathname === "/employer/applicants";
-  const newApplicants = useQuery({
-    ...employerDashboardQuery(session.userId),
-    enabled: !applicantsPage,
-  });
-  const applicants = useQuery({ queryKey: ["employer", "applicants", session.userId, "all"], queryFn: () => listEmployerApplicants(), enabled: applicantsPage });
-  const count = applicantsPage ? applicants.data?.filter(a => a.status === "applied").length : newApplicants.data?.counts.applicants_new;
+  const attention = useQuery(employerAttentionQuery(session.userId));
   const unread = useQuery(unreadMessagesQuery(session.userId));
-  const items = visibleNavigation(employerNavItems).filter((n) => n.to !== "/employer/clients" || company.account_type === "agency").map((n) => ({
-    ...n,
-    soon: !!employerSoon(String(n.to)),
-    ...(n.to === "/employer/applicants" && count !== undefined ? { badge: count } : {}),
-    ...(n.to === "/employer/messages" && unread.data ? { badge: unread.data } : {}),
-  }));
+  const referrals = useQuery(referralSettingsQuery());
+  const ctx = { roles: session.roles, accountType: company.account_type, hasCompany: true, referralsEnabled: referrals.data?.enabled ?? false };
+  const items = buildNav(visibleNavigation(employerNavItems), ctx, {
+    "/employer/applicants": attention.data?.new_applicants,
+    "/employer/messages": unread.data,
+  }).map((n) => ({ ...n, soon: !!employerSoon(String(n.to)) }));
   return (
     <DashboardLayout
       workspaceLabel="Employer"
@@ -76,12 +71,15 @@ function EmployerShell() {
       userName={displayName(session.fullName, company.name)}
       userRole={company.name}
       settingsTo="/employer/settings"
+      userEmail={session.email}
+      profileLink={{ to: "/employer/company", label: "Company" }}
+      workspaces={otherWorkspaces(session.roles, "employer")}
       userId={session.userId}
       primaryAction={session.suspended ? undefined : { to: "/employer/jobs/new", label: "Post a job", icon: Plus }}
       mobileTabs={["/employer", "/employer/jobs", "/employer/applicants", "/employer/messages"]}
       quickActions={[
         { to: "/employer/jobs/new", label: "Post a job", icon: Plus },
-        { to: "/employer/candidates", label: "Find candidates", icon: Search },
+        { to: "/employer/candidates", label: "Search candidates", icon: Search },
         { to: "/employer/recruit", label: "Recruit with AI", icon: Megaphone },
       ]}
       onSignOut={signOut} signingOut={signingOut}

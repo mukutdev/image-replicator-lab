@@ -20,7 +20,7 @@ import { setEmployerType } from "@/lib/employer-account";
 import { EMPLOYMENT, labelOf } from "@/lib/employer-jobs";
 
 export const Route = createFileRoute("/employer/company")({
-  head: () => pageHead("Company profile", "Edit how your company appears to job seekers."),
+  head: () => pageHead("Company", "Edit how your company appears to job seekers."),
   component: CompanyPage,
 });
 
@@ -102,8 +102,8 @@ function CompanyPage() {
 
   return (
     <PageContainer>
-      <PageHeader title="Company profile" description="This is what candidates see on your public company page." />
-      <div className="grid max-w-[1120px] gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
+      <PageHeader title="Company" description="This is what candidates see on your public company page." />
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,760px)_minmax(340px,1fr)] xl:items-start">
         <form noValidate className="space-y-5 rounded-xl border border-border bg-surface p-5 sm:p-6" onSubmit={(e) => void save(e)}>
           <div className="flex items-center gap-4">
             <div className="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-primary">{logoEl}</div>

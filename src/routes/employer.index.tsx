@@ -5,8 +5,6 @@ import { ApplicantAvatar } from "@/components/employer/ApplicantAvatar";
 import { TimeAgo } from "@/components/ui/time-ago";
 import { APPLICATION_STATUS_CLASS, NEXT_STEP } from "@/lib/employer-jobs";
 import { cn } from "@/lib/utils";
-import { expiringJob } from "@/lib/employer-attention";
-import { unreadMessagesQuery } from "@/lib/messaging";
 import { supabase } from "@/integrations/supabase/client";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { cloneElement, isValidElement, type ReactElement, type ReactNode } from "react";
@@ -14,8 +12,10 @@ import { Slot } from "@radix-ui/react-slot";
 import { PageContainer, SectionCard, StatCard } from "@/components/app";
 import { creditsQuery } from "@/lib/credits";
 import { formatCents } from "@/lib/payments";
-import { useQueries, useSuspenseQuery } from "@tanstack/react-query";
-import { AlertTriangle, Briefcase, CalendarCheck, ChevronRight, Clock, FileText, Megaphone, MessageSquare, Mic, Search, Sparkles, Users, type LucideIcon } from "lucide-react";
+import { useMutation, useQueries, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { employerAttentionQuery, markSeen, seenIdsQuery, unseen } from "@/lib/employer-seen";
+import { AlertTriangle, Briefcase, CalendarCheck, Check, CreditCard, ChevronRight, Clock, FileText, Megaphone, MessageSquare, Mic, Search, Sparkles, Users, type LucideIcon } from "lucide-react";
 import { PageHeader } from "@/components/jobsanytime";
 import { Button } from "@/components/ui/button";
 import { employerDashboardQuery } from "@/lib/db/dashboards";
@@ -24,7 +24,6 @@ import { EMPLOYER_STATUS_LABEL as APPLICATION_STATUS_LABEL } from "@/lib/employe
 import { pageHead } from "@/lib/seo";
 import { useQuery } from "@tanstack/react-query";
 import { listEmployerApplicants } from "@/lib/db/applications";
-import { isWaiting } from "@/lib/feedback";
 import { LowCreditBanner } from "@/components/employer/InterviewCreditCard";
 import { dashboardPlanLine, employerPlanQuery } from "@/lib/plans";
 export const Route = createFileRoute("/employer/")({
@@ -40,17 +39,13 @@ function EmployerDashboard() {
   const matchCounts = useQueries({ queries: liveJobs.map((j) => jobMatchesQuery(session.userId, j.id)) });
   const matchesLoading = matchCounts.some((q) => q.isLoading);
   const applicantsQ = useQuery({ queryKey: ["employer", "applicants", session.userId, "all"], queryFn: () => listEmployerApplicants() });
-  const waitingCount = (applicantsQ.data ?? []).filter((a) => isWaiting(a)).length;
-  const unreadQ = useQuery(unreadMessagesQuery(session.userId));
   const planQ = useQuery(employerPlanQuery(session.userId));
   const planLine = planQ.data ? dashboardPlanLine(planQ.data) : "";
   const readyQ = useQuery({ queryKey: ["employer", "screening-ready", session.userId], queryFn: async () => {
-    const result = await supabase.from("prescreen_sessions").select("job_id, jobs!inner(company_id, is_demo)").eq("status", "processed").in("jobs.company_id", d.companies.map(c => c.id)).eq("jobs.is_demo", false);
+    const result = await supabase.from("prescreen_sessions").select("id, job_id, jobs!inner(company_id, is_demo)").eq("status", "processed").in("jobs.company_id", d.companies.map(c => c.id)).eq("jobs.is_demo", false);
     if (result.error) throw new Error(result.error.message);
     return result.data ?? [];
   } });
-  const expires = expiringJob(d.jobs);
-  const readyCount = readyQ.data?.length ?? 0;
   const suggestedTotal = new Set(matchCounts.flatMap((q) => (q.data ?? []).map((c) => c.candidate_id))).size;
   const navigate = useNavigate();
   const creditsQ = useQuery(creditsQuery(session.userId));
@@ -60,15 +55,30 @@ function EmployerDashboard() {
   const hour = new Date().getHours();
   const greeting = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
   const summary = `${d.counts.live} live ${d.counts.live === 1 ? "job" : "jobs"} · ${d.counts.applicants} ${d.counts.applicants === 1 ? "applicant" : "applicants"}`;
-  const days = expires ? Math.ceil((Date.parse(expires.expires_at ?? "") - Date.now()) / 86400000) : 0;
-  const attention: { key: string; icon: LucideIcon; tone: "warning" | "info"; text: string; count?: number; link: ReactNode }[] = [
-    ...(d.counts.applicants_new > 0 ? [{ key: "new", icon: Users, tone: "info" as const, text: "New applicants to review", count: d.counts.applicants_new, link: <Link to="/employer/applicants" search={{ status: "applied" }} /> }] : []),
-    ...(waitingCount > 0 ? [{ key: "wait", icon: Clock, tone: "warning" as const, text: `Applicants waiting 7+ days`, count: waitingCount, link: <Link to="/employer/applicants" search={{ waiting: true }} /> }] : []),
-    ...(readyCount > 0 && readyQ.data?.[0]?.job_id ? [{ key: "ready", icon: CalendarCheck, tone: "info" as const, text: "Screening results ready", count: readyCount, link: <Link to="/employer/prescreening/$jobId" params={{ jobId: readyQ.data[0].job_id }} search={{ tab: "results" }} /> }] : []),
-    ...((unreadQ.data ?? 0) > 0 ? [{ key: "msg", icon: MessageSquare, tone: "info" as const, text: "Unread messages", count: unreadQ.data ?? 0, link: <Link to="/employer/messages" /> }] : []),
-    ...(d.counts.needs_changes > 0 ? [{ key: "chg", icon: AlertTriangle, tone: "warning" as const, text: "Jobs need changes", count: d.counts.needs_changes, link: <Link to="/employer/jobs" search={{ tab: "needs_changes" }} /> }] : []),
-    ...(expires ? [{ key: "exp", icon: Clock, tone: "warning" as const, text: `A job expires in ${days} ${days === 1 ? "day" : "days"}`, link: <Link to="/employer/jobs" search={{ sort: "expiring" }} /> }] : []),
-  ];
+  const attQ = useQuery(employerAttentionQuery(session.userId));
+  const seenApps = useQuery(seenIdsQuery(session.userId, "application"));
+  const seenScreens = useQuery(seenIdsQuery(session.userId, "screening"));
+  const qc = useQueryClient();
+  const markAll = useMutation({
+    mutationFn: async () => {
+      const apps = unseen((applicantsQ.data ?? []).filter((a) => a.status === "applied"), (a) => a.application_id, seenApps.data).map((a) => a.application_id);
+      const screens = unseen(readyQ.data ?? [], (r) => r.id, seenScreens.data).map((r) => r.id);
+      await Promise.all([markSeen("application", apps), markSeen("screening", screens)]);
+    },
+    onSuccess: () => void qc.invalidateQueries({ queryKey: ["employer"] }),
+    onError: (e) => toast.error(e instanceof Error ? e.message : "Please try again."),
+  });
+  const att = attQ.data;
+  const firstReadyJob = readyQ.data?.[0]?.job_id;
+  const attention: { key: string; icon: LucideIcon; tone: "warning" | "info"; text: string; count: number; link: ReactNode }[] = att ? [
+    { key: "new", icon: Users, tone: "info" as const, text: "New applicants to review", count: att.new_applicants, link: <Link to="/employer/applicants" search={{ status: "applied" }} /> },
+    { key: "ready", icon: CalendarCheck, tone: "info" as const, text: "Screening results ready", count: att.screenings_ready, link: firstReadyJob ? <Link to="/employer/prescreening/$jobId" params={{ jobId: firstReadyJob }} search={{ tab: "results" }} /> : <Link to="/employer/interviews" /> },
+    { key: "wait", icon: Clock, tone: "warning" as const, text: "Applicants waiting 7+ days", count: att.waiting_7_days, link: <Link to="/employer/applicants" search={{ waiting: true }} /> },
+    { key: "msg", icon: MessageSquare, tone: "info" as const, text: "Unread messages", count: att.unread_messages, link: <Link to="/employer/messages" /> },
+    { key: "chg", icon: AlertTriangle, tone: "warning" as const, text: "Jobs need changes", count: att.jobs_need_changes, link: <Link to="/employer/jobs" search={{ tab: "needs_changes" }} /> },
+    { key: "pay", icon: CreditCard, tone: "warning" as const, text: "Drafts waiting for payment", count: att.drafts_waiting_payment, link: <Link to="/employer/jobs" search={{ tab: "drafts" }} /> },
+  ].filter((item) => item.count > 0) : [];
+  const canMarkAll = !!att && att.new_applicants + att.screenings_ready > 0;
   return <PageContainer size="wide" className="space-y-6">
     <PageHeader title={firstName ? `${greeting}, ${firstName}` : greeting} description={summary} action={<Button asChild variant="outline"><Link to="/employer/jobs">View jobs</Link></Button>} />
     <LowCreditBanner userId={session.userId} />
@@ -81,17 +91,19 @@ function EmployerDashboard() {
     </section>
     <div className="grid gap-6 lg:grid-cols-3">
       <div className="min-w-0 space-y-6 lg:col-span-2">
-        <SectionCard title="Needs your attention" bodyClassName="p-0">
-          {attention.length ? <ul className="divide-y divide-border">{attention.map((item) => (
+        <SectionCard title="Needs your attention" action={canMarkAll ? <Button variant="link" size="sm" className="h-auto px-0 text-xs" loading={markAll.isPending} loadingText="Marking…" onClick={() => markAll.mutate()}>Mark all as seen</Button> : undefined} bodyClassName="p-0">
+          {attQ.isLoading ? <div className="space-y-2 p-4" aria-label="Loading">{[0, 1].map((i) => <div key={i} className="h-10 animate-pulse rounded-lg bg-muted" />)}</div>
+            : attQ.isError ? <p role="alert" className="px-4 py-4 text-sm text-destructive">{attQ.error.message} <Button size="sm" variant="outline" className="ml-2" onClick={() => void attQ.refetch()}>Try again</Button></p>
+            : attention.length ? <ul className="divide-y divide-border">{attention.map((item) => (
             <li key={item.key}>
               <Slot className="flex min-h-12 items-center gap-3 px-4 py-3 text-sm transition-colors hover:bg-surface-hover">{cloneLink(item.link, <>
                 <span className={cn("flex size-8 shrink-0 items-center justify-center rounded-lg", item.tone === "warning" ? "bg-warning-bg text-warning-fg" : "bg-info-bg text-info-fg")}><item.icon className="size-4" aria-hidden /></span>
                 <span className="min-w-0 flex-1 text-ink">{item.text}</span>
-                {item.count != null ? <span className="nums shrink-0 font-semibold text-ink">{item.count}</span> : null}
+                <span className="nums shrink-0 font-semibold text-ink">{item.count}</span>
                 <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
               </>)}</Slot>
             </li>
-          ))}</ul> : <p className="px-4 py-6 text-sm text-muted-foreground">You're all caught up.</p>}
+          ))}</ul> : <p className="flex items-center gap-1.5 px-4 py-4 text-sm text-muted-foreground"><Check className="size-4 text-success-fg" aria-hidden />You're all caught up</p>}
         </SectionCard>
         <SectionCard title="Recent applicants" action={<Button asChild variant="link" className="h-auto px-0"><Link to="/employer/applicants">View all</Link></Button>} bodyClassName="p-0">
           {d.recent_applicants.length ? <ul className="divide-y divide-border">{d.recent_applicants.map((a, i) => {
@@ -117,12 +129,12 @@ function EmployerDashboard() {
           {planLine ? <p className="mt-3 text-xs text-muted-foreground">{planLine}</p> : null}
           <Button asChild variant="outline" size="sm" className="mt-4 w-full"><Link to="/employer/billing">Billing</Link></Button>
         </SectionCard>
-        <SectionCard title="Suggested candidates">
+        <SectionCard title="Matches">
           <p className="text-sm text-muted-foreground">{!liveJobs.length ? "Post a live job to see people who match it." : matchesLoading ? <span className="inline-block h-4 w-40 animate-pulse rounded bg-muted" aria-label="Loading suggested candidates" /> : <span className="nums">{suggestedTotal === 1 ? "1 job seeker matches your live jobs" : `${suggestedTotal} job seekers match your live jobs`}</span>}</p>
           <Button asChild variant="outline" size="sm" className="mt-4 w-full"><Link to="/employer/matches"><Sparkles className="size-4" />See matches</Link></Button>
         </SectionCard>
         <SectionCard title="Quick actions" bodyClassName="p-2">
-          <ul>{([["/employer/candidates", "Find candidates", Search], ["/employer/recruit", "Recruit", Megaphone], ["/employer/interviews", "Candidate screening", Mic]] as const).map(([to, label, Icon]) => (
+          <ul>{([["/employer/candidates", "Search candidates", Search], ["/employer/recruit", "Recruit", Megaphone], ["/employer/interviews", "Screening", Mic]] as const).map(([to, label, Icon]) => (
             <li key={to}><Link to={to} className="flex min-h-10 items-center gap-3 rounded-lg px-2 text-sm font-medium text-ink transition-colors hover:bg-surface-hover"><Icon className="size-4 text-muted-foreground" aria-hidden /><span className="flex-1">{label}</span><ChevronRight className="size-4 text-muted-foreground" aria-hidden /></Link></li>
           ))}</ul>
         </SectionCard>
