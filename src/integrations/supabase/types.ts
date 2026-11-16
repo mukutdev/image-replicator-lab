@@ -2069,6 +2069,7 @@ export type Database = {
           notes: string
         }[]
       }
+      can_contact_candidates: { Args: never; Returns: boolean }
       can_search_candidates: { Args: never; Returns: boolean }
       candidate_card_extras: {
         Args: { _ids: string[] }
