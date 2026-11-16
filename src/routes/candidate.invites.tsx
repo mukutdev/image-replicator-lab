@@ -9,9 +9,11 @@ import { MailOpen } from "lucide-react";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/jobsanytime";
 import { Button } from "@/components/ui/button";
-import { declineJobInvite, INVITE_STATUS_LABEL, myInvitesQuery, type JobInvite } from "@/lib/matching";
+import { declineJobInvite, myInvitesQuery, type JobInvite } from "@/lib/matching";
 import { pageHead } from "@/lib/seo";
-import { cn } from "@/lib/utils";
+import { CandidateJobCard } from "@/components/candidate/CandidateJobCard";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { MoreHorizontal } from "lucide-react";
 
 export const Route = createFileRoute("/candidate/invites")({
   head: () => pageHead("Invitations", "Employers who invited you to apply to their jobs."),
@@ -19,11 +21,6 @@ export const Route = createFileRoute("/candidate/invites")({
   component: CandidateInvites,
 });
 
-const STATUS_CLASS: Record<JobInvite["status"], string> = {
-  sent: "bg-primary/10 text-primary",
-  applied: "bg-match-strong text-match-strong-foreground",
-  declined: "bg-muted text-muted-foreground",
-};
 
 const fmtDay = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric" });
 
@@ -45,7 +42,7 @@ function CandidateInvites() {
   });
 
   return (
-    <PageContainer size="narrow" className="space-y-5">
+    <PageContainer size="default" className="space-y-5">
       <PageHeader title="Invitations" description="Employers who invited you to apply, newest first." />
 
       {!invites.length ? (
@@ -57,47 +54,20 @@ function CandidateInvites() {
           </p>
         </div>
       ) : (
-        <ul className="space-y-3">
+        <div className="grid gap-3 md:grid-cols-2">
           {invites.map((inv) => {
             const open = inv.job_status === "active";
-            const didApply = inv.status === "applied" || applied.data?.some(a => a.job_id === inv.job_id);
+            const didApply = inv.status === "applied" || !!applied.data?.some(a => a.job_id === inv.job_id);
+            const canDecline = inv.status === "sent" && !didApply;
             return (
-              <li key={inv.id} className="rounded-xl border border-border bg-surface p-4 sm:p-5">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <p className="truncate font-semibold text-ink">{inv.job_title}</p>
-                    <p className="truncate text-sm text-muted-foreground">
-                      {inv.company_name || "Employer"}{[inv.city, inv.state].filter(Boolean).length ? ` · ${[inv.city, inv.state].filter(Boolean).join(", ")}` : ""}
-                    </p>
-                  </div>
-                  <div className="flex shrink-0 flex-col items-end gap-1">
-                    <span className={cn("rounded-full px-2.5 py-0.5 text-xs font-semibold", STATUS_CLASS[inv.status])}>{didApply ? "Applied ✓" : INVITE_STATUS_LABEL[inv.status]}</span>
-                    <span className="nums text-xs text-muted-foreground">{fmtDay(inv.created_at)}</span>
-                  </div>
-                </div>
-
-                {inv.message ? (
-                  <blockquote className="mt-3 rounded-lg border-l-2 border-primary/40 bg-background px-3 py-2 text-sm italic text-foreground">“{inv.message}”</blockquote>
-                ) : null}
-
-                <div className="mt-4 flex flex-wrap items-center gap-2">
-                  {didApply ? <Button asChild className="min-h-11" variant="outline"><Link to="/candidate/applications">View application</Link></Button> : open ? (
-                    <Button asChild size="sm" className="min-h-11">
-                      <Link to="/jobs/$slug" params={{ slug: inv.job_slug }}>View job & apply</Link>
-                    </Button>
-                  ) : (
-                    <span className="text-sm text-muted-foreground">Job closed</span>
-                  )}
-                  {inv.status === "sent" && !didApply ? (
-                    <Button size="sm" variant="outline" loading={decline.isPending && decline.variables === inv.id} className="min-h-11" onClick={() => setDeclining(inv)}>
-                      Decline
-                    </Button>
-                  ) : null}
-                </div>
-              </li>
+              <CandidateJobCard key={inv.id} userId={session.userId} closed={!open} applied={didApply} sentAt={`Sent ${fmtDay(inv.created_at)}${inv.status === "declined" ? " · Declined" : ""}`}
+                job={{ id: inv.job_id, title: inv.job_title, slug: inv.job_slug, company: inv.company_name || "Employer", city: inv.city, state: inv.state }}
+                menu={canDecline ? <DropdownMenu><DropdownMenuTrigger asChild><Button variant="ghost" size="icon" className="size-11 shrink-0" aria-label={`More actions for ${inv.job_title}`}><MoreHorizontal className="size-4" /></Button></DropdownMenuTrigger><DropdownMenuContent align="end"><DropdownMenuItem className="text-destructive" onSelect={() => setDeclining(inv)}>Decline invite</DropdownMenuItem></DropdownMenuContent></DropdownMenu> : null}>
+                {inv.message ? <blockquote className="mt-3 whitespace-pre-line rounded-lg border-l-2 border-primary/40 bg-background px-3 py-2 text-sm italic text-foreground">“{inv.message}”</blockquote> : null}
+              </CandidateJobCard>
             );
           })}
-        </ul>
+        </div>
       )}
       <AlertDialog open={!!declining} onOpenChange={open => { if (!open && !decline.isPending) setDeclining(null); }}><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>Decline this invite?</AlertDialogTitle><AlertDialogDescription>You won't be accepting the invitation for {declining?.job_title}.</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel className="min-h-11" disabled={decline.isPending}>Keep invite</AlertDialogCancel><Button variant="destructive" className="min-h-11" loading={decline.isPending} onClick={() => declining && decline.mutate(declining.id)}>Decline</Button></AlertDialogFooter></AlertDialogContent></AlertDialog>
     </PageContainer>

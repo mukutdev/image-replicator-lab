@@ -4,7 +4,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Bell, Trash2 } from "lucide-react";
+import { Bell, MoreHorizontal, Plus, Trash2 } from "lucide-react";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { toast } from "sonner";
 import { EmptyState, PageHeader } from "@/components/jobsanytime";
 import { Button } from "@/components/ui/button";
@@ -62,19 +63,19 @@ function AlertsPage() {
   });
 
   return (
-    <PageContainer size="narrow">
+    <PageContainer size="default">
       <PageHeader title="Job alerts" description="New matching jobs sent to your email." />
 
-      <div className="flex justify-end"><Button className="min-h-11" onClick={() => setCreating(true)}>Create alert</Button></div>
+      <Button size="lg" className="min-h-12 w-full sm:w-auto" onClick={() => setCreating(true)}><Plus className="size-4" aria-hidden />Create an alert</Button>
 
       {alerts.isLoading ? (
         <div className="space-y-3">{[0, 1].map((i) => <div key={i} className="h-24 animate-pulse rounded-xl border border-border bg-surface" />)}</div>
       ) : alerts.isError ? (
         <p role="alert" className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">{friendlyError(alerts.error)}</p>
       ) : alerts.data?.length ? (
-        <ul className="space-y-3">
+        <ul className="grid gap-3 sm:grid-cols-2">
           {alerts.data.map((a) => (
-            <li key={a.id} className="min-w-0 space-y-3">
+            <li key={a.id} className="min-w-0 rounded-xl border border-border bg-surface p-4">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <p className="font-semibold text-ink">{a.label}</p>
@@ -83,16 +84,9 @@ function AlertsPage() {
                     {a.last_sent_at ? ` · Last sent ${new Date(a.last_sent_at).toLocaleDateString("en-US", { month: "short", day: "numeric" })}` : ""}
                   </p>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setRemoving(a)}
-                  aria-label={`Delete alert ${a.label}`}
-                  className="flex size-11 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
-                >
-                  <Trash2 className="size-4" aria-hidden />
-                </button>
+                <DropdownMenu><DropdownMenuTrigger asChild><Button variant="ghost" size="icon" className="size-11 shrink-0" aria-label={`More actions for ${a.label}`}><MoreHorizontal className="size-4" /></Button></DropdownMenuTrigger><DropdownMenuContent align="end"><DropdownMenuItem className="text-destructive" onSelect={() => setRemoving(a)}><Trash2 className="size-4" aria-hidden />Delete alert</DropdownMenuItem></DropdownMenuContent></DropdownMenu>
               </div>
-              <div className="mt-3 flex items-center gap-2 text-sm">
+              <div className="mt-3 flex items-center gap-2 border-t border-border pt-3 text-sm">
                 <span className={a.frequency === "daily" ? "font-semibold text-ink" : "text-muted-foreground"}>Daily</span>
                 <Switch
                   checked={a.frequency === "instant"}
@@ -109,7 +103,7 @@ function AlertsPage() {
         <EmptyState icon={Bell} title="No alerts yet" description="Get new jobs by email the moment they're posted." action={<Button className="min-h-11" onClick={() => setCreating(true)}>Create alert</Button>} />
       )}
 
-      <Dialog open={creating} onOpenChange={setCreating}><DialogContent className="max-h-[90dvh] overflow-y-auto"><DialogHeader><DialogTitle>Create alert</DialogTitle></DialogHeader><CreateAlertCard email={session.data?.email ?? ""} onCreated={() => { void refresh(); setCreating(false); }} /></DialogContent></Dialog>
+      <Dialog open={creating} onOpenChange={setCreating}><DialogContent className="max-h-[90dvh] overflow-y-auto"><DialogHeader><DialogTitle>Create an alert</DialogTitle></DialogHeader><CreateAlertCard email={session.data?.email ?? ""} onCreated={() => { void refresh(); setCreating(false); }} /></DialogContent></Dialog>
 
       <AlertDialog open={!!removing} onOpenChange={(open) => !open && setRemoving(null)}>
         <AlertDialogContent>
@@ -171,7 +165,6 @@ function CreateAlertCard({ email, onCreated }: { email: string; onCreated: () =>
 
   return (
     <form onSubmit={submit} className="min-w-0 space-y-3">
-      <h2 className="text-base font-semibold text-ink">Create alert</h2>
       <div className="mt-4 grid gap-3 sm:grid-cols-2">
         <div className="space-y-1 sm:col-span-2"><p className="text-xs font-medium text-muted-foreground">Category</p><CategoryPicker value={category ? { category, sub } : undefined} onChange={v => { setCategory(v.category); setSub(v.sub ?? ""); }} />{category ? <Button variant="link" className="min-h-11" onClick={() => { setCategory(""); setSub(""); }}>Use all categories</Button> : null}</div>
         <div className="space-y-1.5">

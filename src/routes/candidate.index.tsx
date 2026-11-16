@@ -15,6 +15,8 @@ import { RecommendedJobs } from "@/components/jobsanytime/RecommendedJobs";
 import { seekerDashboardQuery } from "@/lib/db/dashboards";
 import { CANDIDATE_STATUS } from "@/lib/candidate-workspace";
 import { pageHead } from "@/lib/seo";
+import { candidateProfileKey, resumeFileName } from "@/components/candidate/ResumeFileCard";
+import { getMyCandidateProfile } from "@/lib/db/profiles";
 
 export const Route = createFileRoute("/candidate/")({
   head: () => pageHead("Your dashboard", "Your jobs, applications, saved jobs and email alerts."),
@@ -33,6 +35,7 @@ function CandidateDashboard() {
   const progress = profileProgress(seekerChecklist(d));
   const summary = [d.recommended_jobs.length ? plural(d.recommended_jobs.length, "job for you", "jobs for you") : null, newInvites ? plural(newInvites, "new invite", "new invites") : null, d.counts.interviews ? plural(d.counts.interviews, "interview", "interviews") : null].filter(Boolean).join(" · ");
   const firstOpen = progress.open[0];
+  const file = useQuery({ queryKey: candidateProfileKey(session.userId), queryFn: getMyCandidateProfile }).data?.resume_path;
   return <PageContainer size="wide" className="space-y-6">
     <PageHeader title={first ? `Hi ${first}` : "Hi there"} description={summary || "Here's what's happening with your job search."} />
     <NextSteps userId={session.userId} profileStep={progress.percent < 100 && firstOpen ? { left: progress.open.length, to: firstOpen.to } : null} />
@@ -52,8 +55,8 @@ function CandidateDashboard() {
             <div className="min-w-0 text-sm">{firstOpen ? <><p className="text-muted-foreground">Next: {firstOpen.label}</p><Button asChild variant="link" className="h-auto min-h-11 px-0"><Link to={firstOpen.to}>Improve</Link></Button></> : <p className="text-ink">Your profile is complete.</p>}</div></div>
         </SectionCard>
         <SectionCard title="Resume">
-          <div className="flex items-start gap-3 text-sm"><FileText className="mt-0.5 size-5 shrink-0 text-muted-foreground" aria-hidden /><p className="text-muted-foreground">{d.profile.has_resume ? "Your resume is on file. Employers see it when you apply." : "No resume yet. Add one so employers can see your experience."}</p></div>
-          <Button asChild variant="outline" className="mt-3 min-h-11 w-full"><Link to="/candidate/resume">Build or update resume</Link></Button>
+          <div className="flex items-start gap-3 text-sm"><FileText className="mt-0.5 size-5 shrink-0 text-muted-foreground" aria-hidden /><div className="min-w-0">{d.profile.has_resume ? <><p className="truncate font-medium text-ink">{file ? resumeFileName(file) : "Resume on file"}</p><p className="text-muted-foreground">Employers see it when you apply.</p></> : <p className="text-muted-foreground">No resume yet</p>}</div></div>
+          <Button asChild variant="outline" className="mt-3 min-h-11 w-full"><Link to="/candidate/resume">{d.profile.has_resume ? "Build or update resume" : "Upload or build one"}</Link></Button>
         </SectionCard>
         <SectionCard title="Job alerts">
           <div className="flex items-center gap-3 text-sm"><Bell className="size-5 shrink-0 text-muted-foreground" aria-hidden /><p className="text-muted-foreground">{d.counts.alerts ? `${plural(d.counts.alerts, "alert", "alerts")} on` : "No alerts yet"}</p>{d.counts.saved ? <Badge variant="secondary" className="ml-auto">{plural(d.counts.saved, "saved job", "saved jobs")}</Badge> : null}</div>

@@ -4,6 +4,8 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ChevronDown, Download, Loader2, PenLine, Plus, Sparkles, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/jobsanytime";
+import { PageContainer } from "@/components/app";
+import { ResumeFileCard } from "@/components/candidate/ResumeFileCard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -39,8 +41,9 @@ function ResumeBuilderPage() {
   const q = useQuery(resumeBuilderQuery(userId));
   const hasResume = useQuery({ queryKey: ["resume-builder-has-resume", userId], enabled: !!userId, queryFn: async () => !!(await getMyCandidateProfile())?.resume_path });
   return (
-    <div className="space-y-6">
-      <PageHeader title="Resume builder" description="Make your experience stand out." />
+    <PageContainer size="wide" className="space-y-6">
+      <PageHeader title="Resume" description="Upload your resume file, or build one with AI help." />
+      {userId ? <ResumeFileCard userId={userId} /> : null}
       {q.isError ? (
         <div className="rounded-xl border border-border bg-card p-6 text-center">
           <p className="font-medium text-ink">We couldn't load your resume.</p>
@@ -52,7 +55,7 @@ function ResumeBuilderPage() {
       ) : (
         <Builder key={userId} initial={q.data} hasResume={!!hasResume.data || q.data.is_profile_resume} userId={userId} />
       )}
-    </div>
+    </PageContainer>
   );
 }
 

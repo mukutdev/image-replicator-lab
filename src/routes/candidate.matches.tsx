@@ -2,6 +2,8 @@ import { CandidateJobCard } from "@/components/candidate/CandidateJobCard";
 import { PageContainer } from "@/components/app";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
+import { useState } from "react";
+import { cn } from "@/lib/utils";
 import { Sparkles } from "lucide-react";
 import { EmptyState, PageHeader } from "@/components/jobsanytime";
 import { FeaturedBadge } from "@/components/jobsanytime/PublicJobCard";
@@ -24,6 +26,11 @@ export const Route = createFileRoute("/candidate/matches")({
 function MatchesPage() {
   const { session } = Route.useRouteContext();
   const { data: matches } = useSuspenseQuery(seekerMatchesQuery(session.userId));
+  const tiers = [["strong", "Strong"], ["good", "Good"], ["potential", "Potential"]] as const;
+  const counts = Object.fromEntries(tiers.map(([t]) => [t, matches.filter(m => m.tier === t).length])) as Record<string, number>;
+  const [tab, setTab] = useState<string>(() => tiers.find(([t]) => counts[t])?.[0] ?? "strong");
+  const untiered = matches.filter(m => !m.tier);
+  const shown = untiered.length === matches.length ? matches : matches.filter(m => m.tier === tab);
   const profileEmpty = matches.length > 0 && matches.every((m) => m.tier == null);
 
   return (
@@ -40,9 +47,13 @@ function MatchesPage() {
       {!matches.length ? (
         <EmptyState icon={Sparkles} title="No matches yet" description="New jobs for you will appear here." action={<Button asChild><Link to="/jobs">Browse all jobs</Link></Button>} />
       ) : (
+        <>
+        {untiered.length !== matches.length ? <div role="tablist" aria-label="Match strength" className="flex gap-1 overflow-x-auto border-b border-border">{tiers.map(([t, label]) => <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)} className={cn("-mb-px min-h-11 shrink-0 border-b-2 px-4 text-sm font-medium", tab === t ? "border-primary text-ink" : "border-transparent text-muted-foreground hover:text-ink")}>{label}<span className="nums ml-1.5 rounded-full bg-muted px-1.5 text-xs">{counts[t]}</span></button>)}</div> : null}
+        {!shown.length ? <p className="py-8 text-center text-sm text-muted-foreground">No jobs in this group right now.</p> : null}
         <div className="grid gap-3 md:grid-cols-2">
-          {matches.map((job) => <CandidateJobCard key={job.id} job={job} userId={session.userId} />)}
+          {shown.map((job) => <CandidateJobCard key={job.id} job={job} userId={session.userId} />)}
         </div>
+        </>
       )}
     </PageContainer>
   );

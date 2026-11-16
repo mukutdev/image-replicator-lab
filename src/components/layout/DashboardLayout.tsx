@@ -185,7 +185,8 @@ export function DashboardLayout({
 
         {floating}
 
-        {tabs.length ? (
+        {/* Screening interviews are a focused, full-screen flow on phones: no tab bar. */}
+        {tabs.length && !path.startsWith("/candidate/interview/") ? (
           <MobileTabBar tabs={tabs} onOpenMore={() => setMoreOpen(true)} />
         ) : null}
 
