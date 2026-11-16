@@ -19,6 +19,8 @@ interface AppTopBarProps {
   pageTitle: string;
   /** Section or list page this page sits under, e.g. "Your jobs". */
   parentLabel?: string | undefined;
+  /** Menu section the page belongs to, e.g. "Hiring". */
+  sectionLabel?: string | undefined;
   onOpenPalette: () => void;
   userId?: string | undefined;
   userName: string;
@@ -33,6 +35,7 @@ export function AppTopBar({
   workspaceLabel,
   pageTitle,
   parentLabel,
+  sectionLabel,
   onOpenPalette,
   userId,
   userName,
@@ -47,19 +50,24 @@ export function AppTopBar({
         <span className="hidden shrink-0 sm:inline-flex lg:hidden">
           <BrandLogo className="h-6" />
         </span>
-        <p className="flex min-w-0 items-center gap-1.5 text-[16px] font-semibold text-ink">
-          {parentLabel ? (
-            <>
-              <span className="hidden truncate font-medium text-muted-foreground sm:inline">
-                {parentLabel}
-              </span>
-              <span className="hidden text-muted-foreground/60 sm:inline" aria-hidden>
-                ›
-              </span>
-            </>
-          ) : null}
-          <span className="truncate">{pageTitle || workspaceLabel}</span>
+        {/* Phones: short page title (PageHeader hides its own). */}
+        <p className="min-w-0 truncate text-[16px] font-semibold text-ink lg:hidden">
+          {pageTitle || workspaceLabel}
         </p>
+        {/* Desktop: breadcrumb only; the big title lives in PageHeader. */}
+        <nav aria-label="Breadcrumb" className="hidden min-w-0 lg:block">
+          <ol className="flex min-w-0 items-center gap-1.5 text-sm">
+            {[sectionLabel, parentLabel].filter(Boolean).map((crumb) => (
+              <li key={crumb} className="flex shrink-0 items-center gap-1.5 text-muted-foreground">
+                <span className="truncate">{crumb}</span>
+                <span className="text-muted-foreground/60" aria-hidden>›</span>
+              </li>
+            ))}
+            <li className="min-w-0 truncate font-medium text-ink" aria-current="page">
+              {pageTitle || workspaceLabel}
+            </li>
+          </ol>
+        </nav>
       </div>
 
       <button

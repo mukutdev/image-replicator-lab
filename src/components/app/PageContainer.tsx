@@ -4,12 +4,14 @@ import { cn } from "@/lib/utils";
 type PageContainerSize = "narrow" | "default" | "wide";
 
 const width: Record<PageContainerSize, string> = {
-  narrow: "max-w-3xl",
-  default: "max-w-6xl",
-  wide: "max-w-7xl",
+  /** Forms and settings only. */
+  narrow: "max-w-[760px]",
+  /** Workspace pages: same 1280px as wide, left-aligned. */
+  default: "max-w-[1280px]",
+  wide: "max-w-[1280px]",
 };
 
-/** Page body: one max width, one gutter, one vertical rhythm. */
+/** Page body: one max width, left-aligned in the main area, one gutter, one vertical rhythm. */
 export function PageContainer({
   size = "default",
   className,
@@ -20,7 +22,7 @@ export function PageContainer({
   children: ReactNode;
 }) {
   return (
-    <div className={cn("mx-auto w-full space-y-6 px-4 py-6 sm:px-6", width[size], className)}>
+    <div className={cn("w-full space-y-6 px-4 py-6 sm:px-6 lg:px-8", width[size], className)}>
       {children}
     </div>
   );

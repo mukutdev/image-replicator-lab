@@ -56,7 +56,7 @@ function CandidateSearch({ userId }: { userId: string }) {
   const canContact = useQuery(canContactQuery(userId)).data === true;
   const contactButton = (c: MatchedCandidate) =>
     searchContactAction(c, canContact, invitedIds.has(c.candidate_id)) === "message" ? (
-      <Button size="sm" variant="ghost" onClick={() => setMessaging(c)}>Message</Button>
+      <Button size="sm" variant="outline" onClick={() => setMessaging(c)}>Message</Button>
     ) : (
       <Button size="sm" variant="secondary" onClick={() => setUpgradeOpen(true)}>Upgrade to contact</Button>
     );
@@ -86,44 +86,46 @@ function CandidateSearch({ userId }: { userId: string }) {
   const resetPage = () => setPage(1);
 
   return (
-    <PageContainer size="default" className="space-y-5">
+    <PageContainer size="wide" className="space-y-5">
       <PageHeader title="Find candidates" description="Search job seekers who chose to be found by employers." />
 
-      <form className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto]" onSubmit={(e) => { e.preventDefault(); setDebouncedQ(q.trim()); resetPage(); }} role="search">
+      <div className="space-y-2 rounded-xl border border-border bg-surface p-3 shadow-card">
+      <div className="grid gap-2 lg:grid-cols-[minmax(0,1fr)_repeat(3,minmax(0,180px))]">
+      <form className="min-w-0" onSubmit={(e) => { e.preventDefault(); setDebouncedQ(q.trim()); resetPage(); }} role="search">
         <div className="relative">
           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
           <Input
             value={q}
             onChange={(e) => { setQ(e.target.value); resetPage(); }}
             placeholder="Describe who you need, e.g. bookkeeper who knows QuickBooks"
-            className="pl-9"
+            className="h-11 pl-9 text-base"
             aria-label="Find candidates"
           />
         </div>
       </form>
-      <p className="-mt-3 text-xs text-muted-foreground">Search in plain words — we look at work history and skills, not just keywords.</p>
 
-      <div className="grid gap-2 sm:grid-cols-3">
         <Select value={market || "all"} onValueChange={(v) => { setMarket(v === "all" ? "" : v); resetPage(); }}>
-          <SelectTrigger aria-label="Filter by location"><SelectValue placeholder="All locations" /></SelectTrigger>
+          <SelectTrigger className="h-11" aria-label="Filter by location"><SelectValue placeholder="All locations" /></SelectTrigger>
           <SelectContent>
             <SelectItem value="all">All locations</SelectItem>
             {markets.map((m) => <SelectItem key={m.slug} value={m.slug}>{m.name}</SelectItem>)}
           </SelectContent>
         </Select>
         <Select value={category || "all"} onValueChange={(v) => { setCategory(v === "all" ? "" : v); resetPage(); }}>
-          <SelectTrigger aria-label="Filter by field"><SelectValue placeholder="All fields" /></SelectTrigger>
+          <SelectTrigger className="h-11" aria-label="Filter by field"><SelectValue placeholder="All fields" /></SelectTrigger>
           <SelectContent>
             <SelectItem value="all">All fields</SelectItem>
             {categories.filter((c) => c.active).map((c) => <SelectItem key={c.slug} value={c.slug}>{c.name}</SelectItem>)}
           </SelectContent>
         </Select>
         <Select value={years} onValueChange={(v) => { setYears(v); resetPage(); }}>
-          <SelectTrigger aria-label="Filter by experience"><SelectValue placeholder="Any experience" /></SelectTrigger>
+          <SelectTrigger className="h-11" aria-label="Filter by experience"><SelectValue placeholder="Any experience" /></SelectTrigger>
           <SelectContent>
             {EXPERIENCE_OPTIONS.map((o) => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}
           </SelectContent>
         </Select>
+      </div>
+      <p className="px-1 text-xs text-muted-foreground">Search in plain words — we look at work history and skills, not just keywords.</p>
       </div>
 
       {search.isLoading ? <TableSkeleton rows={4} /> : search.isError ? (
@@ -140,7 +142,7 @@ function CandidateSearch({ userId }: { userId: string }) {
       ) : (
         <>
           <p className="nums text-sm text-muted-foreground">{total} result{total === 1 ? "" : "s"}</p>
-          <div className="space-y-3">
+          <div className="grid gap-3 xl:grid-cols-2">
             {rows.map((c) => (
               <MatchCandidateCard
                 key={c.candidate_id}
@@ -154,7 +156,7 @@ function CandidateSearch({ userId }: { userId: string }) {
                   ) : c.invited || invitedIds.has(c.candidate_id) ? (
                     <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary">Invited ✓</span>
                   ) : (
-                    <Button size="sm" variant="outline" disabled={!liveJobs.length} onClick={() => setInviting(c)}>Invite to apply</Button>
+                    <Button size="sm" disabled={!liveJobs.length} onClick={() => setInviting(c)}>Invite to apply</Button>
                   )
                 }
                 extraAction={contactButton(c)}

@@ -65,6 +65,7 @@ import { Route as CandidateSavedRouteImport } from './routes/candidate.saved'
 import { Route as CandidateSettingsRouteImport } from './routes/candidate.settings'
 import { Route as CandidateWhatsappRouteImport } from './routes/candidate.whatsapp'
 import { Route as CompaniesSlugRouteImport } from './routes/companies.$slug'
+import { Route as DevShellRouteImport } from './routes/dev.shell'
 import { Route as DevUiRouteImport } from './routes/dev.ui'
 import { Route as EmployerIndexRouteImport } from './routes/employer.index'
 import { Route as EmployerApplicantsRouteImport } from './routes/employer.applicants'
@@ -372,6 +373,11 @@ const CompaniesSlugRoute = CompaniesSlugRouteImport.update({
   path: '/companies/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DevShellRoute = DevShellRouteImport.update({
+  id: '/dev/shell',
+  path: '/dev/shell',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DevUiRoute = DevUiRouteImport.update({
   id: '/dev/ui',
   path: '/dev/ui',
@@ -561,6 +567,7 @@ export interface FileRoutesByFullPath {
   '/candidate/settings': typeof CandidateSettingsRoute
   '/candidate/whatsapp': typeof CandidateWhatsappRoute
   '/companies/$slug': typeof CompaniesSlugRoute
+  '/dev/shell': typeof DevShellRoute
   '/dev/ui': typeof DevUiRoute
   '/employer/applicants': typeof EmployerApplicantsRoute
   '/employer/billing': typeof EmployerBillingRoute
@@ -641,6 +648,7 @@ export interface FileRoutesByTo {
   '/candidate/settings': typeof CandidateSettingsRoute
   '/candidate/whatsapp': typeof CandidateWhatsappRoute
   '/companies/$slug': typeof CompaniesSlugRoute
+  '/dev/shell': typeof DevShellRoute
   '/dev/ui': typeof DevUiRoute
   '/employer/applicants': typeof EmployerApplicantsRoute
   '/employer/billing': typeof EmployerBillingRoute
@@ -726,6 +734,7 @@ export interface FileRoutesById {
   '/candidate/settings': typeof CandidateSettingsRoute
   '/candidate/whatsapp': typeof CandidateWhatsappRoute
   '/companies/$slug': typeof CompaniesSlugRoute
+  '/dev/shell': typeof DevShellRoute
   '/dev/ui': typeof DevUiRoute
   '/employer/applicants': typeof EmployerApplicantsRoute
   '/employer/billing': typeof EmployerBillingRoute
@@ -812,6 +821,7 @@ export interface FileRouteTypes {
     | '/candidate/settings'
     | '/candidate/whatsapp'
     | '/companies/$slug'
+    | '/dev/shell'
     | '/dev/ui'
     | '/employer/applicants'
     | '/employer/billing'
@@ -892,6 +902,7 @@ export interface FileRouteTypes {
     | '/candidate/settings'
     | '/candidate/whatsapp'
     | '/companies/$slug'
+    | '/dev/shell'
     | '/dev/ui'
     | '/employer/applicants'
     | '/employer/billing'
@@ -976,6 +987,7 @@ export interface FileRouteTypes {
     | '/candidate/settings'
     | '/candidate/whatsapp'
     | '/companies/$slug'
+    | '/dev/shell'
     | '/dev/ui'
     | '/employer/applicants'
     | '/employer/billing'
@@ -1028,6 +1040,7 @@ export interface RootRouteChildren {
   AlertsConfirmRoute: typeof AlertsConfirmRoute
   AlertsUnsubscribeRoute: typeof AlertsUnsubscribeRoute
   CompaniesSlugRoute: typeof CompaniesSlugRoute
+  DevShellRoute: typeof DevShellRoute
   DevUiRoute: typeof DevUiRoute
 }
 
@@ -1425,6 +1438,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CompaniesSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/dev/shell': {
+      id: '/dev/shell'
+      path: '/dev/shell'
+      fullPath: '/dev/shell'
+      preLoaderRoute: typeof DevShellRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/dev/ui': {
       id: '/dev/ui'
       path: '/dev/ui'
@@ -1788,6 +1808,7 @@ const rootRouteChildren: RootRouteChildren = {
   AlertsConfirmRoute: AlertsConfirmRoute,
   AlertsUnsubscribeRoute: AlertsUnsubscribeRoute,
   CompaniesSlugRoute: CompaniesSlugRoute,
+  DevShellRoute: DevShellRoute,
   DevUiRoute: DevUiRoute,
 }
 export const routeTree = rootRouteImport

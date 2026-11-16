@@ -157,6 +157,7 @@ export function DashboardLayout({
             workspaceLabel={workspaceLabel}
             pageTitle={pageTitle}
             parentLabel={parentItem?.label}
+            sectionLabel={(exactItem ?? parentItem)?.section}
             onOpenPalette={openPalette}
             userId={userId}
             userName={userName}

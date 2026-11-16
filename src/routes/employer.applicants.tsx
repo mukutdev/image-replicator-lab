@@ -13,6 +13,8 @@ import { startConversation } from "@/lib/messaging";
 import { StatusConfirmDialog } from "@/components/employer/StatusConfirmDialog";
 import { PageHeader } from "@/components/jobsanytime";
 import { FilterChip } from "@/components/app/FilterChip";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { ApplicantPanel } from "@/components/employer/ApplicantPanel";
 import { TableSkeleton } from "@/components/motion/Skeletons";
 import { Button } from "@/components/ui/button";
@@ -122,7 +124,7 @@ function EmployerApplicants() {
     void navigate({ search: (prev: ApplicantsSearch) => ({ ...prev, ...patch }), replace: true });
 
   return (
-    <PageContainer size="default" className="space-y-5">
+    <PageContainer size="wide" className="space-y-5">
       <PageHeader title="Applicants" description="Everyone who applied to your jobs, newest first." />
 
       {jobId ? (
@@ -152,28 +154,24 @@ function EmployerApplicants() {
         </SectionBoundary>
       ) : (
       <>
-      {/* Status tabs */}
-      <div className="flex flex-wrap gap-2" role="tablist" aria-label="Filter by status">
-        {["all", ...APPLICATION_STATUSES].map((s) => (
-          <FilterChip
-            key={s}
-            role="tab"
-            selected={tab === s && !search.waiting}
-            onClick={() => setSearch({ status: s === "all" ? undefined : s, waiting: undefined, app: undefined })}
-            {...(q.data ? { count: countFor(s) } : { loading: true })}
-          >
-            {TAB_LABEL[s]}
-          </FilterChip>
-        ))}
-        <FilterChip
-          role="tab"
-          selected={!!search.waiting}
-          onClick={() => setSearch({ waiting: true, status: undefined, app: undefined })}
-          {...(q.data ? { count: all.filter((a) => (!search.job || a.job_id === search.job) && isWaiting(a)).length } : {})}
-        >
-          Waiting {WAITING_DAYS}+ days
-        </FilterChip>
-      </div>
+      {/* Status tabs with counts */}
+      <Tabs
+        value={search.waiting ? "waiting" : tab}
+        onValueChange={(v) => setSearch(v === "waiting" ? { waiting: true, status: undefined, app: undefined } : { status: v === "all" ? undefined : v, waiting: undefined, app: undefined })}
+      >
+        <TabsList aria-label="Filter by status" className="flex h-auto w-full flex-wrap justify-start gap-1">
+          {["all", ...APPLICATION_STATUSES].map((s) => (
+            <TabsTrigger key={s} value={s}>
+              {TAB_LABEL[s]}
+              <span className="nums ml-1 text-xs text-muted-foreground">{q.data ? countFor(s) : "…"}</span>
+            </TabsTrigger>
+          ))}
+          <TabsTrigger value="waiting">
+            Waiting {WAITING_DAYS}+ days
+            <span className="nums ml-1 text-xs text-muted-foreground">{q.data ? all.filter((a) => (!search.job || a.job_id === search.job) && isWaiting(a)).length : "…"}</span>
+          </TabsTrigger>
+        </TabsList>
+      </Tabs>
 
       {!search.waiting && tab !== "all" && STAGE_HINT[tab] ? <p className="text-sm text-muted-foreground">{STAGE_HINT[tab]}</p> : null}
       {search.waiting ? <p className="text-sm text-muted-foreground">These applicants have waited more than {WAITING_DAYS} days. Give them an answer.</p> : null}
@@ -191,7 +189,7 @@ function EmployerApplicants() {
       ) : null}
 
       {/* Filters */}
-      <div className="flex flex-col gap-2 sm:flex-row">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
         <div className="relative flex-1">
           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
           <Input
@@ -230,7 +228,12 @@ function EmployerApplicants() {
             {needle || search.job ? "No applicants match this search." : EMPTY_TAB[search.waiting ? "waiting" : tab] ?? "No applicants here."}
           </p>
         ) : (
-          <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-surface">
+          <TooltipProvider delayDuration={200}>
+          <div className="overflow-hidden rounded-xl border border-border bg-surface">
+          <div aria-hidden className="hidden border-b border-border bg-muted/40 px-3 py-2 text-xs font-medium text-muted-foreground lg:grid lg:grid-cols-[35%_30%_10%_10%_15%]">
+            <span>Candidate</span><span>Job</span><span>Applied</span><span>Stage</span><span className="text-right">Next step</span>
+          </div>
+          <ul className="divide-y divide-border">
             {filtered.map((a) => {
               const name = displayName(a.candidate_name);
               const where = [a.job_title, [a.city, a.state].filter(Boolean).join(", ")].filter(Boolean).join(" · ");
@@ -239,11 +242,10 @@ function EmployerApplicants() {
               return (
               <li key={a.application_id} className="grid grid-cols-1 gap-3 p-4 lg:grid-cols-[35%_30%_10%_10%_15%] lg:gap-0 lg:px-3">
                 <Button variant="ghost" onClick={() => setSearch({ app: a.application_id })} className="h-auto min-w-0 justify-start gap-3 whitespace-normal p-0 pr-2 text-left">
-                  <ApplicantAvatar name={a.candidate_name} />
-                  <span className="min-w-0"><span className="block truncate font-semibold text-ink" title={name}>{name}</span>
+                  <ApplicantAvatar name={a.candidate_name} seed={a.candidate_id} />
+                  <span className="min-w-0"><span className="flex min-w-0 items-center gap-1.5"><span className="truncate font-semibold text-ink" title={name}>{name}</span>{extras.get(a.candidate_id)?.recently_active ? <Tooltip><TooltipTrigger asChild><span role="img" aria-label="Active in the last 14 days" className="size-2 shrink-0 rounded-full bg-success-dot" /></TooltipTrigger><TooltipContent>Active in the last 14 days</TooltipContent></Tooltip> : null}</span>
                     <span className="mt-1 flex flex-wrap gap-1">
                       <ReferredByChip name={a.referred_by_name} bonus={a.referral_bonus} flagged={a.referral_flagged} />
-                      {extras.get(a.candidate_id)?.recently_active ? <span className="rounded-full bg-match-strong px-2 py-0.5 text-[11px] text-match-strong-foreground">Active</span> : null}
                       {isWaiting(a) ? <span className="rounded-full bg-warning/15 px-2 py-0.5 text-[11px] text-ink">Waiting {WAITING_DAYS}+ days</span> : null}
                     </span>
                     {extras.get(a.candidate_id)?.education_level ? <span className="mt-1 flex min-w-0 items-center gap-1 text-xs text-muted-foreground"><GraduationCap className="size-3 shrink-0" /><span className="truncate" title={extras.get(a.candidate_id)?.education_level ?? undefined}>{extras.get(a.candidate_id)?.education_level}</span></span> : null}
@@ -269,6 +271,8 @@ function EmployerApplicants() {
               );
             })}
           </ul>
+          </div>
+          </TooltipProvider>
         )}
       </SectionBoundary>
 

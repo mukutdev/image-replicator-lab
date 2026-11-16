@@ -14,7 +14,7 @@ import { startConversation } from "@/lib/messaging";
 import { getCandidateProfileForEmployer } from "@/lib/db/profiles";
 import { friendlyError } from "@/lib/db/errors";
 import type { ApplicationStatus } from "@/lib/db/types";
-import { EMPLOYER_STATUS_LABEL, NEXT_STEP, statusConfirmCopy } from "@/lib/employer-jobs";
+import { APPLICATION_STATUS_CLASS, EMPLOYER_STATUS_LABEL, NEXT_STEP, statusConfirmCopy } from "@/lib/employer-jobs";
 import { StatusConfirmDialog } from "@/components/employer/StatusConfirmDialog";
 import { TimeAgo } from "@/components/ui/time-ago";
 import { cn } from "@/lib/utils";
@@ -120,11 +120,13 @@ export function ApplicantPanel({ applicants, currentId, onSelect, onClose, onVie
             <>
               <SheetHeader className="text-left">
                 <div className="flex items-center justify-between gap-3 pr-8">
-                  <SheetTitle className="flex items-center gap-3">
-                    <ApplicantAvatar name={current.candidate_name} />
-                    {displayName(current.candidate_name)}
+                  <SheetTitle className="flex min-w-0 items-center gap-3">
+                    <ApplicantAvatar name={current.candidate_name} seed={current.candidate_id} />
+                    <span className="min-w-0 truncate">{displayName(current.candidate_name)}</span>
+                    {shownStatus ? <span className={cn("shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold", APPLICATION_STATUS_CLASS[shownStatus])}>{EMPLOYER_STATUS_LABEL[shownStatus]}</span> : null}
                   </SheetTitle>
-                  <div className="flex items-center gap-1">
+                  <div className="flex flex-wrap items-center justify-end gap-1">
+                    {shownStatus && NEXT_STEP[shownStatus] ? <Button size="sm" disabled={m.isPending} onClick={() => pick(NEXT_STEP[shownStatus]!.to)}>{NEXT_STEP[shownStatus]!.label}</Button> : null}
                     <Button variant="outline" size="sm" disabled={message.isPending} onClick={() => message.mutate()}>
                       <MessageSquare className="size-4" />Message
                     </Button>

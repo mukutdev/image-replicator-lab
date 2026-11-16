@@ -5,7 +5,7 @@ import { GraduationCap, MapPin } from "lucide-react";
 import { MatchBadge } from "@/components/jobsanytime/MatchBadge";
 import type { CandidateCardExtras, MatchedCandidate } from "@/lib/matching";
 
-const MAX_SKILLS = 8;
+const MAX_SKILLS = 6;
 const MAX_EXPERIENCE = 3;
 const MAX_REASONS = 4;
 
@@ -26,10 +26,10 @@ export function MatchCandidateCard({ candidate, showTier = false, maxReasons = M
   const skills = c.skills.slice(0, MAX_SKILLS);
   const experience = c.experience.slice(0, MAX_EXPERIENCE);
   return (
-    <article className="job-card-lift rounded-xl border border-border bg-surface p-4 sm:p-5">
+    <article className="job-card-lift flex h-full flex-col rounded-xl border border-border bg-surface p-4 sm:p-5">
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
-          <ApplicantAvatar name={displayName(c.display_name)} className="size-11" />
+          <ApplicantAvatar name={displayName(c.display_name)} seed={c.candidate_id} className="size-11" />
           <div className="min-w-0">
             <p className="flex items-center gap-2 truncate font-semibold text-ink">
               {onView ? (
@@ -38,9 +38,7 @@ export function MatchCandidateCard({ candidate, showTier = false, maxReasons = M
                 <span className="truncate">{displayName(c.display_name)}</span>
               )}
               {extras?.recently_active ? (
-                <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-match-strong px-2 py-0.5 text-[11px] font-semibold text-match-strong-foreground">
-                  <span className="size-1.5 rounded-full bg-current" aria-hidden />Active
-                </span>
+                <span role="img" aria-label="Active in the last 14 days" title="Active in the last 14 days" className="size-2 shrink-0 rounded-full bg-success-dot" />
               ) : null}
             </p>
             {c.headline ? <p className="truncate text-sm text-muted-foreground">{c.headline}</p> : null}
@@ -55,11 +53,7 @@ export function MatchCandidateCard({ candidate, showTier = false, maxReasons = M
       </div>
 
       {c.reasons.length ? (
-        <div className="mt-3 flex flex-wrap gap-1.5">
-          {c.reasons.slice(0, maxReasons).map((r) => (
-            <span key={r} className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-medium text-primary">{r}</span>
-          ))}
-        </div>
+        <p className="mt-3 text-xs text-muted-foreground">{c.reasons.slice(0, maxReasons).join(" · ")}</p>
       ) : null}
 
       {skills.length ? (
@@ -67,7 +61,7 @@ export function MatchCandidateCard({ candidate, showTier = false, maxReasons = M
           {skills.map((s) => (
             <span key={s} className="rounded-full border border-border bg-background px-2.5 py-0.5 text-xs text-ink">{s}</span>
           ))}
-          {c.skills.length > MAX_SKILLS ? <span className="nums rounded-full px-1.5 py-0.5 text-xs text-muted-foreground">+{c.skills.length - MAX_SKILLS} more</span> : null}
+          {c.skills.length > MAX_SKILLS ? <span className="nums rounded-full px-1.5 py-0.5 text-xs text-muted-foreground">+{c.skills.length - MAX_SKILLS}</span> : null}
         </div>
       ) : null}
 
@@ -86,7 +80,7 @@ export function MatchCandidateCard({ candidate, showTier = false, maxReasons = M
         </ul>
       ) : null}
 
-      {action || extraAction ? <div className="mt-4 flex flex-wrap items-center gap-2">{action}{extraAction}</div> : null}
+      {action || extraAction ? <div className="mt-auto flex flex-wrap items-center gap-2 pt-4">{action}{extraAction}</div> : null}
     </article>
   );
 }

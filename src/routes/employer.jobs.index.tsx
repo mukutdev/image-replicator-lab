@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { PageContainer } from "@/components/app";
 import { createFileRoute, Link, useNavigate, useRouter } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
-import { CreditCard, MoreHorizontal, Pause, Pencil, Play, Plus, Search, Send, Sparkles, Star, Trash2, XCircle } from "lucide-react";
+import { CreditCard, Mic, MoreHorizontal, Pause, Pencil, Play, Search, Send, Sparkles, Star, Trash2, XCircle } from "lucide-react";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/jobsanytime";
 import { Button } from "@/components/ui/button";
@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
-import { TableSkeleton } from "@/components/motion/Skeletons";
+import { PageSkeleton, TableSkeleton } from "@/components/motion/Skeletons";
 import { cn } from "@/lib/utils";
 import { pageHead } from "@/lib/seo";
 import { SectionBoundary } from "@/components/ui/section-boundary";
@@ -46,7 +46,7 @@ export const Route = createFileRoute("/employer/jobs/")({
   errorComponent: JobsError,
   notFoundComponent: () => <p>No jobs found.</p>,
   pendingMs: 0,
-  pendingComponent: () => <TableSkeleton rows={4} />,
+  pendingComponent: () => <PageSkeleton path="/employer/jobs/" />,
   component: EmployerJobs,
 });
 const LABELS: Record<ManageTab, string> = { live: "Live", in_review: "In review", drafts: "Drafts", needs_changes: "Needs changes", closed: "Closed" };
@@ -144,7 +144,7 @@ function EmployerJobs() {
     <DropdownMenuContent align="end">
       {j.status === "active" ? <DropdownMenuItem asChild><Link preload={false} to="/jobs/$slug" params={{ slug: j.slug }}>View live job</Link></DropdownMenuItem> : <DropdownMenuItem onClick={() => setPreview(j.id)}>View job</DropdownMenuItem>}
       <DropdownMenuItem disabled={closed(j)} onClick={() => setEdit(j)}><Pencil className="size-4" />Edit</DropdownMenuItem>
-      <DropdownMenuItem asChild><Link to="/employer/prescreening/$jobId" params={{ jobId: j.id }}>Candidate screening</Link></DropdownMenuItem>
+      <DropdownMenuItem asChild><Link to="/employer/prescreening/$jobId" params={{ jobId: j.id }}><Mic className="size-4" />{j.interview_mode === "off" && !closed(j) ? "Add screening questions" : "Candidate screening"}</Link></DropdownMenuItem>
       {j.status === "active" || j.status === "paused" ? <DropdownMenuItem asChild><Link to="/employer/applicants" search={{ job: j.id, view: "suggested" }}><Sparkles className="size-4" />Suggested candidates</Link></DropdownMenuItem> : null}
       {j.status === "active" ? <DropdownMenuItem onClick={() => setAsk({ j, to: "paused" })}><Pause className="size-4" />Pause</DropdownMenuItem> : null}
       {j.status === "paused" ? <DropdownMenuItem onClick={() => move.mutate({ j, to: "active" })}><Play className="size-4" />Resume</DropdownMenuItem> : null}
@@ -163,9 +163,9 @@ function EmployerJobs() {
     if (j.status === "draft" || j.status === "rejected") return <Button size="sm" onClick={() => setEdit(j)}>{j.status === "draft" ? "Continue" : "Fix and resubmit"}</Button>;
     return <Button asChild size="sm"><Link to="/employer/applicants" search={{ job: j.id }}>View applicants</Link></Button>;
   };
-  return <PageContainer size="default" className="space-y-5">
-    <PageHeader title="Your jobs" description={`${counts.Live} live · ${Object.values(counts).reduce((a, b) => a + b, 0)} total`} action={<Button asChild><Link to="/employer/jobs/new"><Plus className="size-4" />Post a job</Link></Button>} />
-    <div className="flex flex-col gap-3 sm:flex-row">
+  return <PageContainer size="wide" className="space-y-5">
+    <PageHeader title="Your jobs" description={`${counts.Live} live · ${Object.values(counts).reduce((a, b) => a + b, 0)} total`} />
+    <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
       <div className="relative min-w-0 flex-1"><Search className="pointer-events-none absolute left-3 top-3 size-4 text-muted-foreground" /><Input aria-label="Search your jobs" placeholder="Search your jobs" value={text} onChange={e => setText(e.target.value)} className="pl-9" /></div>
       <Select value={params.sort} onValueChange={v => change({ sort: v as ManageSort, page: 1 })}><SelectTrigger aria-label="Sort jobs" className="w-full sm:w-48"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="newest">Newest</SelectItem><SelectItem value="applicants">Most applicants</SelectItem><SelectItem value="expiring">Expiring soon</SelectItem></SelectContent></Select>
       {isAgency ? (
@@ -192,7 +192,6 @@ function EmployerJobs() {
                 {j.interview_mode !== "off" ? <span className="rounded bg-muted px-2 py-0.5 text-muted-foreground">{`Screening · ${j.interviews_done} done`}</span> : null}
                 {j.status === "paused" ? <span className="rounded bg-muted px-2 py-0.5 text-muted-foreground">Paused</span> : null}
                 {isAgency && jobClients.data?.[j.id] && clientById.get(jobClients.data[j.id]!) ? <span className="rounded bg-primary/10 px-2 py-0.5 text-primary">{clientById.get(jobClients.data[j.id]!)}</span> : null}
-                {j.interview_mode === "off" && !closed(j) ? <Link to="/employer/prescreening/$jobId" params={{ jobId: j.id }} className="px-1 py-0.5 font-medium text-primary hover:underline">Add screening questions</Link> : null}
               </div>
               <p className={cn("mt-2 text-xs leading-relaxed text-muted-foreground", expiry.urgent && "text-warning")}>{[j.city, j.state].filter(Boolean).join(", ")} · {labelOf(EMPLOYMENT, j.employment_type)}{expiry.text ? ` · ${expiry.text}` : ""}</p>
             </div>

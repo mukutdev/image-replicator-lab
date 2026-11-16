@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -97,22 +98,8 @@ function RecruitPage() {
   }
 
   return (
-    <PageContainer size="default">
+    <PageContainer size="wide">
       <PageHeader title="Recruit" description="Describe who you need and reach out to suitable candidates." />
-
-      <div className="max-w-sm space-y-1.5">
-        <Label htmlFor="recruit-job">Which job?</Label>
-        <Select value={job?.id ?? ""} onValueChange={setJobId}>
-          <SelectTrigger id="recruit-job" aria-label="Which job?" className="w-full">
-            <SelectValue placeholder="Choose a job" />
-          </SelectTrigger>
-          <SelectContent>
-            {jobs.data.map((j) => (
-              <SelectItem key={j.id} value={j.id}>{j.title}</SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
 
       <div role="tablist" aria-label="Recruit" className="flex gap-2 border-b border-border">
         {([["find", "Find candidates"], ["outreach", "Your outreach"]] as const).map(([key, label]) => (
@@ -131,12 +118,45 @@ function RecruitPage() {
         ))}
       </div>
 
+      {tab === "outreach" ? (
+      <div className="max-w-sm space-y-1.5">
+        <Label htmlFor="recruit-job">Which job?</Label>
+        <Select value={job?.id ?? ""} onValueChange={setJobId}>
+          <SelectTrigger id="recruit-job" aria-label="Which job?" className="w-full">
+            <SelectValue placeholder="Choose a job" />
+          </SelectTrigger>
+          <SelectContent>
+            {jobs.data.map((j) => (
+              <SelectItem key={j.id} value={j.id}>{j.title}</SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+
+      ) : null}
+
       {tab === "find" && job ? (
         <FindCandidates
           key={job.id}
           userId={userId}
           job={job}
           companyName={company.name}
+          jobPicker={
+      <div className="max-w-sm space-y-1.5">
+        <Label htmlFor="recruit-job" className="sr-only">Which job?</Label>
+        <Select value={job?.id ?? ""} onValueChange={setJobId}>
+          <SelectTrigger id="recruit-job" aria-label="Which job?" className="w-full">
+            <SelectValue placeholder="Choose a job" />
+          </SelectTrigger>
+          <SelectContent>
+            {jobs.data.map((j) => (
+              <SelectItem key={j.id} value={j.id}>{j.title}</SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+
+          }
           onSent={(campaignId) => {
             setOpenCampaign(campaignId);
             setTab("outreach");
@@ -148,7 +168,7 @@ function RecruitPage() {
   );
 }
 
-function FindCandidates({ userId, job, companyName, onSent }: { userId: string; job: RecruitLiveJob; companyName: string; onSent: (campaignId: string | null) => void }) {
+function FindCandidates({ userId, job, companyName, jobPicker, onSent }: { userId: string; job: RecruitLiveJob; companyName: string; jobPicker: ReactNode; onSent: (campaignId: string | null) => void }) {
   const qc = useQueryClient();
   const [request, setRequest] = useState("");
   const [criteria, setCriteria] = useState<RecruitCriteria | null>(null);
@@ -230,11 +250,17 @@ function FindCandidates({ userId, job, companyName, onSent }: { userId: string; 
   const list = candidates.data ?? [];
   const counts = recruitTierCounts(list);
 
+  const canSend = selected.length > 0 && !!message.trim();
+  const criteriaLine = criteria ? [criteria.role, criteria.min_years != null ? `${criteria.min_years}+ years` : null, ...skills].filter(Boolean).join(" · ") : "";
+
   return (
-    <div className="space-y-6">
+    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start">
+    <ol className="min-w-0 space-y-4">
+      <RecruitStep n={1} title="Which job">{jobPicker}</RecruitStep>
+      <RecruitStep n={2} title="Who do you need">
       <div className="space-y-1.5">
         <div className="flex items-center justify-between gap-2">
-          <Label htmlFor="recruit-request">Who do you need?</Label>
+          <Label htmlFor="recruit-request" className="sr-only">Who do you need?</Label>
           <span className="nums text-xs text-muted-foreground">{request.length}/{RECRUIT_REQUEST_MAX}</span>
         </div>
         <Textarea
@@ -249,9 +275,11 @@ function FindCandidates({ userId, job, companyName, onSent }: { userId: string; 
           Find candidates
         </Button>
       </div>
+      </RecruitStep>
 
       {criteria ? (
-        <div className="space-y-2 rounded-xl border border-border bg-surface p-4">
+        <RecruitStep n={3} title="Criteria">
+        <div className="space-y-2">
           <div className="flex flex-wrap items-center gap-2">
             {criteria.role ? <span className="rounded-full border border-border bg-background px-2.5 py-1 text-xs text-ink">Role: {criteria.role}</span> : null}
             <span className="inline-flex items-center gap-1 rounded-full border border-border bg-background px-2.5 py-1 text-xs text-ink">
@@ -314,6 +342,7 @@ function FindCandidates({ userId, job, companyName, onSent }: { userId: string; 
             </p>
           ) : null}
         </div>
+        </RecruitStep>
       ) : null}
 
       {searched ? (
@@ -326,6 +355,8 @@ function FindCandidates({ userId, job, companyName, onSent }: { userId: string; 
         ) : candidates.isError ? (
           <EmptyState title="Couldn't load candidates" description={candidates.error instanceof Error ? candidates.error.message : "Please try again."} action={<Button variant="outline" onClick={() => void candidates.refetch()}>Try again</Button>} />
         ) : (
+          <>
+          <RecruitStep n={4} title="Candidates">
           <div className="space-y-4">
             <p className="text-sm font-medium text-ink">
               Found {counts.total}: {counts.strong} Strong, {counts.good} Good, {counts.potential} Potential.
@@ -346,23 +377,53 @@ function FindCandidates({ userId, job, companyName, onSent }: { userId: string; 
             {job.post_type === "free" ? (
               <p className="text-xs text-muted-foreground">Free posts show your top 5 matches. Paid posts and plans show up to 25.</p>
             ) : null}
+          </div>
+          </RecruitStep>
 
-            <div className="space-y-2 rounded-xl border border-border bg-surface p-4">
+          <RecruitStep n={5} title="Message">
+            <div className="space-y-2">
               <div className="flex items-center justify-between gap-2">
                 <Label htmlFor="recruit-message">Your message</Label>
                 <span className="nums text-xs text-muted-foreground">{message.length}/{RECRUIT_MESSAGE_MAX}</span>
               </div>
               <Textarea id="recruit-message" value={message} maxLength={RECRUIT_MESSAGE_MAX} onChange={(e) => setMessage(e.target.value)} rows={4} />
               <p className="text-xs text-muted-foreground">{"{first_name}"} becomes each person's first name.</p>
-              <p className="rounded-md bg-muted px-3 py-2 text-xs text-muted-foreground">Preview: {previewRecruitMessage(message)}</p>
-              <Button onClick={() => setConfirming(true)} disabled={!selected.length || !message.trim()}>
-                <Send className="size-4" aria-hidden />
-                Send to {selected.length}
-              </Button>
             </div>
-          </div>
+          </RecruitStep>
+          {/* Phones: Send bar stays reachable at the bottom (clear of the tab bar and post button). */}
+          <li className="sticky bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-20 list-none pr-20 lg:hidden">
+            <div className="flex items-center justify-between gap-3 rounded-xl border border-border bg-surface p-3 shadow-overlay">
+              <span className="nums text-sm text-muted-foreground">{selected.length} selected</span>
+              <Button onClick={() => setConfirming(true)} disabled={!canSend}><Send className="size-4" aria-hidden />Send to {selected.length}</Button>
+            </div>
+          </li>
+          </>
         )
       ) : null}
+    </ol>
+
+    <aside className="hidden lg:sticky lg:top-24 lg:block">
+      <section aria-label="Summary" className="space-y-4 rounded-xl border border-border bg-surface p-4 shadow-card">
+        <h2 className="text-h3 font-semibold text-ink">Summary</h2>
+        {searched ? (
+          <>
+            <dl className="space-y-2 text-sm">
+              <div><dt className="text-xs text-muted-foreground">Job</dt><dd className="truncate font-medium text-ink">{job.title}</dd></div>
+              <div><dt className="text-xs text-muted-foreground">Criteria</dt><dd className="text-ink">{criteriaLine || "Any"}</dd></div>
+              <div><dt className="text-xs text-muted-foreground">Selected</dt><dd className="nums font-medium text-ink">{selected.length} of {RECRUIT_MAX_SELECTED}</dd></div>
+            </dl>
+            <div><p className="text-xs text-muted-foreground">Message preview</p><p className="mt-1 line-clamp-6 rounded-md bg-muted px-3 py-2 text-xs text-ink">{previewRecruitMessage(message) || "—"}</p></div>
+            <Button className="w-full" onClick={() => setConfirming(true)} disabled={!canSend}><Send className="size-4" aria-hidden />Send to {selected.length}</Button>
+          </>
+        ) : (
+          <ol className="space-y-2 text-sm text-muted-foreground">
+            <li><span className="font-semibold text-primary">1.</span> Pick a live job and describe who you need.</li>
+            <li><span className="font-semibold text-primary">2.</span> Check the criteria and choose candidates.</li>
+            <li><span className="font-semibold text-primary">3.</span> Review your message and send.</li>
+          </ol>
+        )}
+      </section>
+    </aside>
 
       <Dialog open={confirming} onOpenChange={setConfirming}>
         <DialogContent className="sm:max-w-lg">
@@ -378,6 +439,19 @@ function FindCandidates({ userId, job, companyName, onSent }: { userId: string; 
         </DialogContent>
       </Dialog>
     </div>
+  );
+}
+
+/** Numbered step card for the Recruit flow. */
+function RecruitStep({ n, title, children }: { n: number; title: string; children: ReactNode }) {
+  return (
+    <li className="list-none rounded-xl border border-border bg-surface p-4">
+      <h2 className="mb-3 flex items-center gap-2 text-sm font-semibold text-ink">
+        <span className="nums flex size-6 shrink-0 items-center justify-center rounded-full bg-brand-50 text-xs font-semibold text-brand-700" aria-hidden>{n}</span>
+        {title}
+      </h2>
+      {children}
+    </li>
   );
 }
 

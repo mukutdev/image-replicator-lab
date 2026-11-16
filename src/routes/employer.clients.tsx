@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { PageHeader } from "@/components/jobsanytime";
 import { Button } from "@/components/ui/button";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
-import { TableSkeleton } from "@/components/motion/Skeletons";
+import { PageSkeleton } from "@/components/motion/Skeletons";
 import { SectionBoundary } from "@/components/ui/section-boundary";
 import { ClientDialog } from "@/components/employer/ClientDialog";
 import { cn } from "@/lib/utils";
@@ -18,7 +18,7 @@ import { friendlyError } from "@/lib/db/errors";
 export const Route = createFileRoute("/employer/clients")({
   head: () => pageHead("Clients", "Organize the companies you hire for and the jobs you manage for them."),
   pendingMs: 0,
-  pendingComponent: () => <TableSkeleton rows={4} />,
+  pendingComponent: () => <PageSkeleton path="/employer/clients" />,
   errorComponent: ClientsError,
   component: ClientsPage,
 });

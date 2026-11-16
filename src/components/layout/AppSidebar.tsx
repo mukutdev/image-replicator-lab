@@ -74,7 +74,7 @@ function SidebarLink({ item, collapsed }: { item: DashboardNavItem; collapsed: b
       aria-label={collapsed ? item.label : undefined}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "relative flex h-9 items-center gap-3 rounded-lg px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-surface-hover hover:text-ink",
+        "relative flex h-8 items-center gap-3 rounded-lg px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-surface-hover hover:text-ink",
         collapsed && "justify-center px-0",
         item.soon && "text-muted-foreground/70",
       )}
@@ -142,8 +142,8 @@ export function AppSidebar({
       >
         <div
           className={cn(
-            "flex items-center px-4 pt-5",
-            collapsed ? "flex-col gap-2 px-2" : "gap-2 pb-1",
+            "flex items-center px-4 pt-3",
+            collapsed ? "flex-col gap-2 px-2" : "gap-2",
           )}
         >
           <Link
@@ -154,7 +154,7 @@ export function AppSidebar({
               collapsed && "flex h-8 w-8 justify-start overflow-hidden",
             )}
           >
-            <BrandLogo className="h-7" />
+            <BrandLogo className="h-6" />
           </Link>
           {collapsed ? null : (
             <span className="ml-auto shrink-0 rounded-md border border-border bg-muted px-1.5 py-0.5 text-[11px] font-semibold text-muted-foreground">
@@ -163,33 +163,8 @@ export function AppSidebar({
           )}
         </div>
 
-        <div className={cn("flex px-3", collapsed ? "justify-center pb-1" : "justify-end")}>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                onClick={onToggleCollapsed}
-                aria-label={collapsed ? "Expand menu" : "Collapse menu"}
-                aria-pressed={collapsed}
-                className="size-8 text-muted-foreground"
-              >
-                {collapsed ? (
-                  <PanelLeftOpen className="size-[18px]" aria-hidden />
-                ) : (
-                  <PanelLeftClose className="size-[18px]" aria-hidden />
-                )}
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent side="right">
-              {collapsed ? "Expand menu" : "Collapse menu"}
-            </TooltipContent>
-          </Tooltip>
-        </div>
-
         {primaryAction ? (
-          <div className={cn("px-4 pb-1 pt-2", collapsed && "px-3")}>
+          <div className={cn("px-4 pt-2.5", collapsed && "px-3")}>
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button
@@ -214,20 +189,20 @@ export function AppSidebar({
 
         <nav
           aria-label="Workspace pages"
-          className="min-h-0 flex-1 overflow-y-auto px-3 pb-4 pt-2"
+          className="min-h-0 flex-1 overflow-y-auto px-3 pb-2 pt-1.5"
         >
           {groups.map((group, gi) => (
-            <div key={`g${gi}-${group.section ?? "top"}`} className={group.section ? "mt-4" : ""}>
+            <div key={`g${gi}-${group.section ?? "top"}`} className={group.section ? "mt-3" : ""}>
               {group.section ? (
                 collapsed ? (
-                  <div className="mx-auto my-3 h-px w-6 bg-border" aria-hidden />
+                  <div className="mx-auto my-2 h-px w-6 bg-border" aria-hidden />
                 ) : (
-                  <p className="px-3 pb-1 text-[12px] font-semibold uppercase tracking-wide text-muted-foreground">
+                  <p className="px-3 pb-0.5 text-[11px] leading-4 font-semibold uppercase tracking-wide text-muted-foreground">
                     {group.section}
                   </p>
                 )
               ) : null}
-              <ul className="space-y-1">
+              <ul>
                 {group.items.map((item) => (
                   <li key={String(item.to)}>
                     <SidebarLink item={item} collapsed={collapsed} />
@@ -238,19 +213,19 @@ export function AppSidebar({
           ))}
         </nav>
 
-        <div className={cn("border-t border-border p-3", collapsed && "p-2")}>
+        <div className={cn("flex items-center gap-1 border-t border-border p-1.5", collapsed && "flex-col")}>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button
                 type="button"
                 variant="ghost"
                 className={cn(
-                  "h-auto min-h-0 w-full justify-start gap-2 rounded-lg p-2 text-left hover:bg-surface-hover",
+                  "h-auto min-h-0 min-w-0 flex-1 justify-start gap-2 rounded-lg p-1.5 text-left hover:bg-surface-hover",
                   collapsed && "justify-center p-1",
                 )}
                 aria-label={`Account menu for ${userName}`}
               >
-                <Avatar className="size-8 shrink-0">
+                <Avatar className="size-7 shrink-0">
                   <AvatarFallback className="bg-brand-50 text-xs font-semibold text-brand-700">
                     {initials(userName)}
                   </AvatarFallback>
@@ -307,6 +282,31 @@ export function AppSidebar({
               ) : null}
             </DropdownMenuContent>
           </DropdownMenu>
+        <div className="flex shrink-0">
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                onClick={onToggleCollapsed}
+                aria-label={collapsed ? "Expand menu" : "Collapse menu"}
+                aria-pressed={collapsed}
+                className="size-8 text-muted-foreground"
+              >
+                {collapsed ? (
+                  <PanelLeftOpen className="size-[18px]" aria-hidden />
+                ) : (
+                  <PanelLeftClose className="size-[18px]" aria-hidden />
+                )}
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent side="right">
+              {collapsed ? "Expand menu" : "Collapse menu"}
+            </TooltipContent>
+          </Tooltip>
+        </div>
+
         </div>
       </aside>
     </TooltipProvider>

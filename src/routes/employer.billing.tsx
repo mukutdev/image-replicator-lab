@@ -49,13 +49,17 @@ function Billing() {
   const receiptButton = (p: PaymentRow) => p.status === "paid" && !p.stripe_session_id ? <span className="text-xs text-muted-foreground">Receipt emailed</span> : p.status === "paid" && p.stripe_session_id ? <Button asChild variant="outline" size="sm"><Link to="/employer/receipt/$invoiceId" params={{ invoiceId: p.stripe_session_id }}><ReceiptText className="size-4" />Receipt</Link></Button> : null;
 
   return (
-    <PageContainer size="default">
+    <PageContainer size="wide">
       <PageHeader title="Billing" description="Your plan, pack posts, payments and interview credit." />
       <PlanProblemBanner userId={session.userId} />
       <LowCreditBanner userId={session.userId} />
       <PlanSection userId={session.userId} />
       <PackSection userId={session.userId} />
       <InterviewCreditCard userId={session.userId} search={creditSearch} />
+      <div className="flex flex-wrap items-end justify-between gap-2 pt-2">
+        <h2 className="text-h3 font-semibold text-ink">Payment history</h2>
+        {rows.length ? <p className="text-sm text-muted-foreground">Paid total <span className="nums font-semibold text-ink">{formatCents(rows.filter((p) => p.status === "paid").reduce((sum, p) => sum + p.amount_cents, 0))}</span></p> : null}
+      </div>
       {q.isLoading ? <TableSkeleton rows={3} /> : q.isError ? (
         <div role="alert" className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">
           {friendlyError(q.error)} <Button size="sm" variant="outline" className="ml-2" onClick={() => void q.refetch()}>Try again</Button>
