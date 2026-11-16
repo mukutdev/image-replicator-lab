@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
-type PageContainerSize = "narrow" | "default" | "wide";
+type PageContainerSize = "narrow" | "default" | "wide" | "full";
 
 const width: Record<PageContainerSize, string> = {
   /** Forms and settings only. */
@@ -9,6 +9,8 @@ const width: Record<PageContainerSize, string> = {
   /** Workspace pages: same 1280px as wide, left-aligned. */
   default: "max-w-[1280px]",
   wide: "max-w-[1280px]",
+  /** Editors that should reach the right edge of the main area. */
+  full: "max-w-none",
 };
 
 /** Page body: one max width, left-aligned in the main area, one gutter, one vertical rhythm. */

@@ -1,3 +1,7 @@
+## 2026-11-16 — Resume page full width
+- The Resume page now stretches across the whole main area instead of stopping at 1280px, so there is no empty strip on the right.
+- The live preview gets that extra room and scales up; on very wide screens the form column widens a little to stay balanced.
+
 ## 2026-11-16 — Employer polish 2
 - Suggested candidates 4 per row on wide screens, palette search has no inner outline, "Screenings done" on one line.
 

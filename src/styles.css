@@ -572,6 +572,7 @@ input, textarea, [contenteditable="true"] { cursor: text; }
 .resume-bullet:hover .resume-bullet-delete, .resume-bullet:focus-within .resume-bullet-delete { opacity: 1; }
 @media (hover: none), (pointer: coarse) { .resume-bullet-delete { opacity: 1; } }
 @media (min-width: 1024px) { .resume-editor-layout { grid-template-columns: minmax(0, 560px) minmax(0, 1fr); } }
+@media (min-width: 1600px) { .resume-editor-layout { grid-template-columns: minmax(0, 680px) minmax(0, 1fr); } }
 @media (max-width: 767px) { .resume-toolbar { padding: 8px; } .resume-preview-panel { position: relative; top: auto; height: calc(100dvh - 290px); } }
 .resume-preview-column { position: sticky; top: var(--resume-preview-top, 160px); }
 .resume-preview-column .resume-preview-panel { position: relative; top: auto; }

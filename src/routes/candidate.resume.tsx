@@ -41,7 +41,7 @@ function ResumeBuilderPage() {
   const q = useQuery(resumeBuilderQuery(userId));
   const hasResume = useQuery({ queryKey: ["resume-builder-has-resume", userId], enabled: !!userId, queryFn: async () => !!(await getMyCandidateProfile())?.resume_path });
   return (
-    <PageContainer size="wide" className="space-y-6">
+    <PageContainer size="full" className="space-y-6">
       <PageHeader title="Resume" description="Upload your resume file, or build one with AI help." />
       {userId ? <ResumeFileCard userId={userId} /> : null}
       {q.isError ? (
