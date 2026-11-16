@@ -3,6 +3,12 @@
 - Cards make room for it (extra top margin and padding) so it never touches the logo, the title or the card above.
 - Applied to public job cards and seeker job cards; the job page badge is unchanged. No database changes.
 
+## 2026-11-16 — UX-33 (finished)
+- One shared seeker job card (logo, type, salary, match + 2 reasons, Save, Apply/Applied/View) on Home, Jobs for you, Saved, Invites.
+- Jobs for you Strong/Good/Potential tabs; Invites as cards with Decline in … menu.
+- Profile: summary cards with inline Edit; resume upload moved to the Resume page.
+- Job alerts cards with … menu; Settings/Referrals/Saved on shared layout; interview hides phone tabs.
+
 ## 2026-11-16 — UX-33 (part 1)
 - Seeker Home: "Hi {name}", Next steps card (max 3, matches profile strength), 2/3 + 1/3 layout with profile, resume and alerts cards.
 - Applications: Active/Closed/All tabs with count, interview tips in a side sheet, Withdraw moved to the … menu.

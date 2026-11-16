@@ -219,4 +219,4 @@
 ## UX-33 Seeker workspace pass
 - [x] Home layout + Next steps
 - [x] Applications tabs, tips sheet, … menu
-- [ ] Shared seeker job card, Jobs for you tabs, Invites, Profile sections, Alerts create dialog, Messages/Saved/Settings polish, screenshots
+- [x] Shared job card, tabs, invites, profile, alerts, other pages, screenshots
