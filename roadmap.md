@@ -220,3 +220,8 @@
 - [x] Home layout + Next steps
 - [x] Applications tabs, tips sheet, … menu
 - [x] Shared job card, tabs, invites, profile, alerts, other pages, screenshots
+
+## UX-34 Admin pass
+- [x] Seeker fixes (alerts Instant|Daily, category names + test; no employer preview exists)
+- [x] Overview, Jobs sheet, People sheet
+- [ ] Reports/Messages/Sensitive/AI content sheets, Money tables, Content/System pages, Audit log filters, Analytics cards

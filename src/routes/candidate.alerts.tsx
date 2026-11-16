@@ -17,7 +17,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Switch } from "@/components/ui/switch";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
@@ -87,14 +86,10 @@ function AlertsPage() {
                 <DropdownMenu><DropdownMenuTrigger asChild><Button variant="ghost" size="icon" className="size-11 shrink-0" aria-label={`More actions for ${a.label}`}><MoreHorizontal className="size-4" /></Button></DropdownMenuTrigger><DropdownMenuContent align="end"><DropdownMenuItem className="text-destructive" onSelect={() => setRemoving(a)}><Trash2 className="size-4" aria-hidden />Delete alert</DropdownMenuItem></DropdownMenuContent></DropdownMenu>
               </div>
               <div className="mt-3 flex items-center gap-2 border-t border-border pt-3 text-sm">
-                <span className={a.frequency === "daily" ? "font-semibold text-ink" : "text-muted-foreground"}>Daily</span>
-                <Switch
-                  checked={a.frequency === "instant"}
-                  onCheckedChange={(on) => frequency.mutate({ id: a.id, freq: on ? "instant" : "daily" })}
-                  disabled={frequency.isPending}
-                  aria-label={`Instant alerts for ${a.label}`}
-                />
-                <span className={a.frequency === "instant" ? "font-semibold text-ink" : "text-muted-foreground"}>Instant</span>
+                <span className="text-muted-foreground">Send me</span>
+                <div role="radiogroup" aria-label={`How often to send ${a.label}`} className="inline-flex rounded-lg border border-border bg-muted p-0.5">
+                  {(["instant", "daily"] as const).map((v) => <button key={v} type="button" role="radio" aria-checked={a.frequency === v} disabled={frequency.isPending} onClick={() => { if (a.frequency !== v) frequency.mutate({ id: a.id, freq: v }); }} className={`min-h-11 rounded-md px-4 text-sm font-medium transition-colors ${a.frequency === v ? "bg-surface text-ink shadow-sm" : "text-muted-foreground hover:text-ink"}`}>{v === "instant" ? "Instant" : "Daily"}</button>)}
+                </div>
               </div>
             </li>
           ))}

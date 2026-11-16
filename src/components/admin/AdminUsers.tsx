@@ -5,7 +5,8 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/jobsanytime";
 import { Button } from "@/components/ui/button";
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { Badge } from "@/components/ui/badge";
 import { listUsersByRole, setSuspended, userDetails, type AdminUser } from "@/lib/db/admin";
 import { AdminCredit, AdminPackPosts } from "./AdminCredit";
 import { ConfirmDialog, DataList, FilterSelect, fmtDate, Pager, SearchBox } from "./AdminKit";
@@ -33,15 +34,14 @@ export function AdminUsers({ role }: { role: Role }) {
         <FilterSelect label="Status" value={status} onChange={(v) => { setStatus(v); setPage(1); }} options={[["active", "Active"], ["suspended", "Suspended"]]} />
       </div>
       <DataList
-        rows={rows} rowKey={(u) => u.id} loading={list.isLoading} error={list.error} empty="No accounts match."
+        rows={rows} rowKey={(u) => u.id} onOpen={setView} loading={list.isLoading} error={list.error} empty="No accounts match."
         cols={[
           { label: "Name", render: (u) => <div><p className="font-medium text-ink">{u.full_name || "No name yet"}</p><p className="text-xs text-muted-foreground break-all">{u.email}</p></div> },
           { label: "Joined", className: "nums", render: (u) => fmtDate(u.created_at) },
-          { label: "Status", render: (u) => u.suspended ? <span className="rounded-full bg-destructive/10 px-2 py-0.5 text-xs font-medium text-destructive">Suspended</span> : <span className="rounded-full bg-match-strong px-2 py-0.5 text-xs font-medium text-match-strong-foreground">Active</span> },
+          { label: "Status", render: (u) => u.suspended ? <Badge variant="danger">Suspended</Badge> : <Badge variant="success">Active</Badge> },
         ]}
         actions={(u) => (
           <>
-            <Button size="sm" variant="outline" className="h-7" onClick={() => setView(u)}>Details</Button>
             <Button size="sm" variant={u.suspended ? "outline" : "ghost"} className={u.suspended ? "h-7" : "h-7 text-destructive"} onClick={() => setToggle(u)}>{u.suspended ? "Unsuspend" : "Suspend"}</Button>
           </>
         )}
@@ -49,9 +49,9 @@ export function AdminUsers({ role }: { role: Role }) {
       <Pager page={page} total={list.data?.total ?? 0} onPage={setPage} />
 
       <Sheet open={!!view} onOpenChange={(o) => !o && setView(null)}>
-        <SheetContent className="w-full sm:max-w-md">
+        <SheetContent className="flex w-full flex-col sm:max-w-md">
           <SheetHeader><SheetTitle>{view?.full_name || "No name yet"}</SheetTitle><SheetDescription className="break-all">{view?.email}</SheetDescription></SheetHeader>
-          <dl className="mt-4 space-y-2 px-4 text-sm">
+          <dl className="mt-4 flex-1 space-y-2 overflow-y-auto text-sm">
             <Item k="Phone" v={view?.phone || "—"} />
             <Item k="Joined" v={fmtDate(view?.created_at)} />
             <Item k="Status" v={view?.suspended ? "Suspended" : "Active"} />
@@ -76,6 +76,7 @@ export function AdminUsers({ role }: { role: Role }) {
               </>
             ) : null}
           </dl>
+          {view ? <SheetFooter className="mt-4 border-t border-border pt-4 sm:justify-start"><Button variant={view.suspended ? "outline" : "destructive"} className="min-h-11" onClick={() => setToggle(view)}>{view.suspended ? "Unsuspend account" : "Suspend account"}</Button></SheetFooter> : null}
         </SheetContent>
       </Sheet>
 
@@ -88,6 +89,7 @@ export function AdminUsers({ role }: { role: Role }) {
           try {
             await setSuspended(toggle!.id, !toggle!.suspended);
             toast.success(toggle!.suspended ? "Account unsuspended." : "Account suspended.");
+            setView(null);
             await qc.invalidateQueries({ queryKey: ["admin"] });
           } catch (e) { toast.error(e instanceof Error ? e.message : "Something went wrong."); throw e; }
         }}

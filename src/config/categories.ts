@@ -156,9 +156,12 @@ export const activeCategories = () => categories.filter((c) => c.active).sort((a
 export const popularCategories = () => activeCategories().filter((c) => c.popular).slice(0, 12);
 export const categoryBySlug = (slug: string) => categories.find((c) => c.slug === slug);
 export const subBySlug = (cat: string, sub: string | undefined) => (sub ? categoryBySlug(cat)?.subcategories.find((s) => s.slug === sub) : undefined);
-export const categoryName = (slug: string) => categoryBySlug(slug)?.name ?? slug;
+/** Tidy fallback for slugs not in the list: "home-care_aide" → "Home Care Aide". */
+export const titleFromSlug = (slug: string) => slug.trim().split(/[-_\s]+/).filter(Boolean).map((w) => w[0]!.toUpperCase() + w.slice(1).toLowerCase()).join(" ");
+export const categoryName = (slug: string) => categoryBySlug(slug)?.name ?? titleFromSlug(slug);
 export const categoryLabel = (cat: string, sub?: string) => {
   const s = subBySlug(cat, sub);
+  if (sub && !s && !categoryBySlug(cat)) return `${categoryName(cat)} › ${titleFromSlug(sub)}`;
   return s && s.name !== categoryName(cat) ? `${categoryName(cat)} › ${s.name}` : categoryName(cat);
 };
 

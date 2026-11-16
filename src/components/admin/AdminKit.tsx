@@ -37,9 +37,12 @@ export function FilterSelect({ label, value, onChange, options }: { label: strin
 export interface Col<T> { label: string; render: (r: T) => ReactNode; className?: string }
 
 /** Table on desktop, stacked cards on phones. */
-export function DataList<T>({ rows, cols, rowKey, loading, error, empty, actions }: {
+export function DataList<T>({ rows, cols, rowKey, loading, error, empty, actions, onOpen, openLabel = "Open details" }: {
   rows: T[]; cols: Col<T>[]; rowKey: (r: T) => string; loading?: boolean; error?: unknown; empty: string; actions?: (r: T) => ReactNode;
+  /** Clicking a row (outside its buttons and links) opens its detail sheet. */
+  onOpen?: (r: T) => void; openLabel?: string;
 }) {
+  const open = (r: T) => (e: React.MouseEvent) => { if (onOpen && !(e.target as HTMLElement).closest("a,button,input,label,[role=menuitem]")) onOpen(r); };
   const router = useRouter();
   const qc = useQueryClient();
   if (loading) return <TableSkeleton />;
@@ -54,7 +57,7 @@ export function DataList<T>({ rows, cols, rowKey, loading, error, empty, actions
           </thead>
           <tbody className="divide-y divide-border">
             {rows.map((r) => (
-              <tr key={rowKey(r)} className="align-top">
+              <tr key={rowKey(r)} className={`align-top ${onOpen ? "cursor-pointer hover:bg-muted/50" : ""}`} onClick={open(r)}>
                 {cols.map((c) => <td key={c.label} className={`px-3 py-2.5 ${c.className ?? ""}`}>{c.render(r)}</td>)}
                 {actions ? <td className="px-3 py-2"><div className="flex flex-wrap justify-end gap-1.5">{actions(r)}</div></td> : null}
               </tr>
@@ -64,13 +67,13 @@ export function DataList<T>({ rows, cols, rowKey, loading, error, empty, actions
       </div>
       <ul className="space-y-2 sm:hidden">
         {rows.map((r) => (
-          <li key={rowKey(r)} className="rounded-xl border border-border bg-surface p-3 text-sm">
+          <li key={rowKey(r)} className={`rounded-xl border border-border bg-surface p-3 text-sm ${onOpen ? "cursor-pointer" : ""}`} onClick={open(r)}>
             <dl className="space-y-1.5">
               {cols.map((c) => (
                 <div key={c.label} className="flex gap-2"><dt className="w-24 shrink-0 text-xs text-muted-foreground">{c.label}</dt><dd className="min-w-0 flex-1">{c.render(r)}</dd></div>
               ))}
             </dl>
-            {actions ? <div className="mt-2 flex flex-wrap gap-1.5">{actions(r)}</div> : null}
+            {actions || onOpen ? <div className="mt-2 flex flex-wrap gap-1.5">{actions?.(r)}{onOpen ? <Button size="sm" variant="ghost" className="min-h-9" onClick={() => onOpen(r)}>{openLabel}</Button> : null}</div> : null}
           </li>
         ))}
       </ul>

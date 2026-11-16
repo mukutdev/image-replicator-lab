@@ -20,7 +20,9 @@ import { categoryName } from "@/config/categories";
 import { pageHead } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 import { REJECTION_REASONS } from "@/lib/job-review";
-import { AttentionCard } from "@/components/admin/AttentionCard";
+import { AttentionCard, HealthSummary } from "@/components/admin/AttentionCard";
+import { SectionCard, StatCard } from "@/components/app";
+import { useNavigate } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/admin/")({
   head: () => pageHead("Admin overview", "Platform health for JobsAnytime: jobs, applications and members."),
@@ -72,6 +74,7 @@ function Stat({ label, value, hint, icon: Icon, warn, index = 0 }: { label: stri
 
 function Overview() {
   const qc = useQueryClient();
+  const navigate = useNavigate();
   const session = useSessionInfo();
   const [includeSample, setIncludeSample] = useState(false);
   const [rejecting, setRejecting] = useState<DashboardStats["pending_jobs"][number] | null>(null);
@@ -97,7 +100,7 @@ function Overview() {
   return (
     <PageContainer size="default" className="space-y-5">
       <PageHeader
-        title={first ? `${greeting()}, ${first}` : "Welcome back"}
+        title="Overview"
         description={today}
         action={d && d.totals.sample_jobs > 0 ? (
           <label className="flex items-center gap-2 rounded-lg border border-border bg-surface px-3 py-2 text-sm text-ink">
@@ -109,18 +112,22 @@ function Overview() {
 
       {q.isError && <p role="alert" className="rounded-lg border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive">Couldn't load the dashboard. {q.error instanceof Error ? q.error.message : ""}</p>}
 
-      <AttentionCard />
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {!d ? Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-[104px] rounded-xl" />) : (
           <>
-            <Stat label="Live jobs" value={d.totals.jobs_live} hint={`+${n(d.totals.jobs_posted_7d)} posted this week`} icon={Briefcase} />
-            <Link to="/admin/jobs" search={{ status: "pending" }} className="block rounded-xl focus-visible:outline-2 focus-visible:outline-primary">
-              <Stat index={1} label="Waiting for approval" value={d.totals.jobs_pending} hint={d.totals.jobs_pending > 0 ? "Review now →" : "Nothing waiting"} icon={Clock} warn={d.totals.jobs_pending > 0} />
-            </Link>
-            <Stat index={2} label="Applications" value={d.totals.applications} hint={`+${n(d.totals.applications_7d)} this week`} icon={FileText} />
-            <Stat index={3} label="Members" value={d.totals.employers + d.totals.candidates} hint={`+${n(d.totals.signups_7d)} this week`} icon={Users} />
+            <StatCard index={0} label="Waiting for approval" value={n(d.totals.jobs_pending)} hint={d.totals.jobs_pending > 0 ? "Open the queue" : "Nothing waiting"} icon={Clock} onClick={() => void navigate({ to: "/admin/jobs", search: { status: "pending_approval" } })} />
+            <StatCard index={1} label="Live jobs" value={n(d.totals.jobs_live)} hint={`+${n(d.totals.jobs_posted_7d)} posted this week`} icon={Briefcase} onClick={() => void navigate({ to: "/admin/jobs", search: { status: "active" } })} />
+            <StatCard index={2} label="New sign-ups · 7 days" value={n(d.totals.signups_7d)} hint={`${n(d.totals.employers)} employers · ${n(d.totals.candidates)} job seekers`} icon={Users} onClick={() => void navigate({ to: "/admin/candidates" })} />
+            <StatCard index={3} label="Applications · 7 days" value={n(d.totals.applications_7d)} hint={`${n(d.totals.applications)} in total`} icon={FileText} onClick={() => void navigate({ to: "/admin/applications" })} />
           </>
         )}
+      </div>
+
+      <AttentionCard />
+
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-3">
+        <div className="min-w-0 lg:col-span-2"><RecentActivity d={d} approving={approving} approve={approve} review={setRejecting} /></div>
+        <HealthSummary />
       </div>
 
       <section className="min-w-0 rounded-xl border border-border bg-surface p-4">
@@ -148,58 +155,6 @@ function Overview() {
           </ChartContainer>
         )}
       </section>
-
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-2">
-        <section className="min-w-0 rounded-xl border border-border bg-surface p-4">
-          <h2 className="text-sm font-semibold text-ink">Needs your attention</h2>
-          {!d ? <ListSkeleton /> : d.pending_jobs.length === 0 ? (
-            <p className="mt-6 mb-4 flex items-center justify-center gap-2 text-sm text-muted-foreground"><CheckCircle2 className="size-4 text-primary" /> All caught up ✓</p>
-          ) : (
-            <ul className="mt-2 divide-y divide-border">
-              {d.pending_jobs.map((j) => (
-                <li key={j.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5">
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-medium text-ink">{j.title}</p>
-                    <p className="text-xs text-muted-foreground">{j.company ?? "—"} · <PostBadge job={{ post_type: j.post_type, paid_at: j.paid_at ?? null }} /> · {timeAgo(j.submitted_at)}</p>
-                  </div>
-                  <div className="flex gap-1.5">
-                    <Button size="sm" className="h-7" disabled={approving === j.id} onClick={() => approve(j.id, j.title)}>{approving === j.id ? "Approving…" : "Approve"}</Button>
-                    <Button size="sm" variant="outline" className="h-7" onClick={() => setRejecting(j)}>Review</Button>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-
-        <section className="min-w-0 rounded-xl border border-border bg-surface p-4">
-          <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-ink">Recent applications</h2>
-            <Link to="/admin/applications" className="text-xs font-medium text-primary hover:underline">View all</Link>
-          </div>
-          {!d ? <ListSkeleton /> : d.recent_applications.length === 0 ? (
-            <p className="mt-6 mb-4 text-center text-sm text-muted-foreground">No applications yet.</p>
-          ) : (
-            <ul className="mt-2 divide-y divide-border">
-              {d.recent_applications.map((a) => {
-                const [label, cls] = STATUS[a.status] ?? [a.status, "bg-muted text-ink"];
-                return (
-                  <li key={a.id} className="flex items-center justify-between gap-2 py-2.5">
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-medium text-ink">{a.job_title}</p>
-                      <p className="truncate text-xs text-muted-foreground">{a.company ?? "—"} · {displayName(a.candidate)}</p>
-                    </div>
-                    <div className="shrink-0 text-right">
-                      <span className={cn("rounded-full px-2 py-0.5 text-[11px] font-medium", cls)}>{label}</span>
-                      <p className="mt-1 text-[11px] text-muted-foreground">{timeAgo(a.created_at)}</p>
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </section>
-      </div>
 
       <section className="rounded-xl border border-border bg-surface p-4">
         <h2 className="text-sm font-semibold text-ink">Top categories</h2>
@@ -234,4 +189,25 @@ function Overview() {
 
 function ListSkeleton() {
   return <div className="mt-3 space-y-3">{Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-9 w-full" />)}</div>;
+}
+
+type Activity = { id: string; kind: "job" | "application"; title: string; who: string; at: string; status?: string; job?: DashboardStats["pending_jobs"][number] };
+
+/** Latest submitted jobs and applications, newest first, from the dashboard data already loaded. */
+function RecentActivity({ d, approving, approve, review }: { d: DashboardStats | undefined; approving: string | null; approve: (id: string, title: string) => void; review: (j: DashboardStats["pending_jobs"][number]) => void }) {
+  const rows: Activity[] = d ? [
+    ...d.pending_jobs.map((j) => ({ id: `j-${j.id}`, kind: "job" as const, title: j.title, who: j.company ?? "—", at: j.submitted_at, job: j })),
+    ...d.recent_applications.map((a) => ({ id: `a-${a.id}`, kind: "application" as const, title: a.job_title, who: `${displayName(a.candidate)} → ${a.company ?? "—"}`, at: a.created_at, status: a.status })),
+  ].sort((x, y) => y.at.localeCompare(x.at)).slice(0, 8) : [];
+  return <SectionCard title="Recent activity" action={<Button asChild variant="link" className="h-auto px-0"><Link to="/admin/applications">All applications</Link></Button>}>
+    {!d ? <ListSkeleton /> : !rows.length ? <p className="py-4 text-center text-sm text-muted-foreground">No recent activity.</p> : <ul className="divide-y divide-border">{rows.map((r) => {
+      const [label, cls] = r.status ? STATUS[r.status] ?? [r.status, "bg-muted text-ink"] : ["Job submitted", "bg-warning-bg text-warning-fg"];
+      return <li key={r.id} className="flex flex-wrap items-center gap-3 py-2.5 first:pt-0 last:pb-0">
+        <span className={cn("flex size-8 shrink-0 items-center justify-center rounded-lg", r.kind === "job" ? "bg-brand-50 text-brand-700" : "bg-muted text-muted-foreground")}>{r.kind === "job" ? <Briefcase className="size-4" aria-hidden /> : <FileText className="size-4" aria-hidden />}</span>
+        <div className="min-w-0 flex-1"><p className="truncate text-sm font-medium text-ink">{r.title}</p><p className="truncate text-xs text-muted-foreground">{r.who}{r.job ? <> · <PostBadge job={{ post_type: r.job.post_type, paid_at: r.job.paid_at ?? null }} /></> : null} · {timeAgo(r.at)}</p></div>
+        {r.job ? <div className="flex gap-1.5"><Button size="sm" className="min-h-9" disabled={approving === r.job.id} onClick={() => approve(r.job!.id, r.job!.title)}>{approving === r.job.id ? "Approving…" : "Approve"}</Button><Button size="sm" variant="outline" className="min-h-9" onClick={() => review(r.job!)}>Reject</Button></div>
+          : <span className={cn("shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium", cls)}>{label}</span>}
+      </li>;
+    })}</ul>}
+  </SectionCard>;
 }

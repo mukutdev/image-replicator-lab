@@ -26,3 +26,11 @@ describe("job categories", () => {
     }
   });
 });
+
+describe("category display names", () => {
+  it("falls back to a tidy title-cased name for unknown slugs", async () => {
+    const { categoryName, categoryLabel } = await import("./categories");
+    expect(categoryName("home-care_aide")).toBe("Home Care Aide");
+    expect(categoryLabel("unknown-field", "night-shift")).toBe("Unknown Field › Night Shift");
+  });
+});

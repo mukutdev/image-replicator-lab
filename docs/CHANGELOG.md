@@ -3,6 +3,11 @@
 - Cards make room for it (extra top margin and padding) so it never touches the logo, the title or the card above.
 - Applied to public job cards and seeker job cards; the job page badge is unchanged. No database changes.
 
+## 2026-11-16 — UX-34 (part 1)
+- Seeker alerts use an Instant | Daily choice; unknown category codes show tidy names.
+- Admin Overview: stat row, Needs attention with icons and actions, Recent activity + System health.
+- Admin Jobs and People: click a row to open a detail sheet with the actions at the bottom.
+
 ## 2026-11-16 — UX-33 (finished)
 - One shared seeker job card (logo, type, salary, match + 2 reasons, Save, Apply/Applied/View) on Home, Jobs for you, Saved, Invites.
 - Jobs for you Strong/Good/Potential tabs; Invites as cards with Decline in … menu.
