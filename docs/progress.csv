@@ -252,3 +252,4 @@ P-245,Admin Payments page (UX-37b),Done,2026-11-16,admin_payments; read-only; CS
 P-246,UX-37c small fixes (name length, $0.00, footer Help, stat cards),Done,2026-11-16,
 P-247,Speed pass: one sign-in call + parallel dashboard round (UX-36),Done,2026-11-16,my_context; employer_match_summary; applicants_week
 P-248,Speed pass: prices only on price pages; no background route warming; lazy admin chart; shell skeleton (UX-36),Done,2026-11-16,Animation library still in the core bundle
+UX-38 ATS connect,/employer/settings + /employer/applicants,Done,2026-11-16,Uses existing ATS RPCs and ats-sync

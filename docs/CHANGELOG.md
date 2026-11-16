@@ -1,3 +1,7 @@
+## 2026-11-16
+- UX-38: ATS section in employer Settings (Crelate/Recruiterflow connect, job links, activity).
+- Applicants: Send to ATS (row + bulk up to 50) and ATS status chips.
+
 ## 2026-11-16 — UX-36 Speed pass
 - Sign-in context, roles and company come from one my_context() call; the company is seeded from it.
 - Employer, job seeker and admin home data all start in one parallel round; Matches uses employer_match_summary; New applicants hint uses applicants_week; Mark all as seen loads its data on click.

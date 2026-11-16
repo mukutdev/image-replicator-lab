@@ -33,6 +33,8 @@ import { friendlyError } from "@/lib/db/errors";
 import type { ApplicationStatus } from "@/lib/db/types";
 import { APPLICATION_STATUS_CLASS, EMPLOYER_STATUS_LABEL, APPLICATION_STATUSES, NEXT_STEP, STAGE_HINT, statusConfirmCopy } from "@/lib/employer-jobs";
 import { pageHead } from "@/lib/seo";
+import { Checkbox } from "@/components/ui/checkbox";
+import { ATS_BULK_MAX, atsChip, atsLogQuery, atsName, atsSend, atsStatusQuery, latestByApplication, sendToast } from "@/lib/ats";
 import { TimeAgo } from "@/components/ui/time-ago";
 import { cn } from "@/lib/utils";
 import { useEffect, useState } from "react";
@@ -107,6 +109,17 @@ function EmployerApplicants() {
     mutationFn: ({ candidate, job }: { candidate: string; job: string }) => startConversation(candidate, job),
     onSuccess: (id) => void navigate({ to: "/employer/messages", search: { c: id } }),
     onError: (e) => toast.error(e instanceof Error ? e.message : "That didn't go through. Check your connection and try again."),
+  });
+  const atsQ = useQuery(atsStatusQuery(session.userId));
+  const atsOn = !!atsQ.data?.connected && atsQ.data.status === "ok";
+  const atsLog = useQuery({ ...atsLogQuery(session.userId, null, 200), enabled: !!atsQ.data?.connected });
+  const atsRows = latestByApplication(atsLog.data);
+  const [picked, setPicked] = useState<Set<string>>(new Set());
+  const togglePick = (id: string) => setPicked((p) => { const n = new Set(p); if (n.has(id)) n.delete(id); else if (n.size < ATS_BULK_MAX) n.add(id); else toast.error(`Pick up to ${ATS_BULK_MAX} at a time`); return n; });
+  const sendAts = useMutation({
+    mutationFn: (ids: string[]) => atsSend(ids),
+    onSuccess: (n) => { toast.success(sendToast(n, atsQ.data?.provider)); setPicked(new Set()); void qc.invalidateQueries({ queryKey: ["employer", "ats", session.userId] }); },
+    onError: (e) => toast.error(e instanceof Error ? e.message : "That didn't go through. Try again."),
   });
   const nextStep = (id: string, status: ApplicationStatus, name: string) => {
     if (statusConfirmCopy(status, name)) setAsk({ id, status, name });
@@ -235,6 +248,13 @@ function EmployerApplicants() {
           </p>
         ) : (
           <TooltipProvider delayDuration={200}>
+          {atsOn && picked.size ? (
+            <div className="mb-2 flex flex-wrap items-center gap-2 rounded-lg border border-primary/30 bg-primary/5 p-2 text-sm">
+              <span className="nums font-medium text-ink">{picked.size} selected</span>
+              <Button size="sm" disabled={sendAts.isPending} onClick={() => sendAts.mutate([...picked])}>Send to {atsName(atsQ.data?.provider)}</Button>
+              <Button size="sm" variant="ghost" onClick={() => setPicked(new Set())}>Clear</Button>
+            </div>
+          ) : null}
           <div className="overflow-hidden rounded-xl border border-border bg-surface">
           <div aria-hidden className="hidden border-b border-border bg-muted/40 px-3 py-2 text-xs font-medium text-muted-foreground lg:grid lg:grid-cols-[35%_30%_10%_10%_15%]">
             <span>Candidate</span><span>Job</span><span>Applied</span><span>Stage</span><span className="text-right">Next step</span>
@@ -247,16 +267,20 @@ function EmployerApplicants() {
               const busy = move.isPending && move.variables?.id === a.application_id;
               return (
               <li key={a.application_id} className="grid grid-cols-1 gap-3 p-4 lg:grid-cols-[35%_30%_10%_10%_15%] lg:gap-0 lg:px-3">
+                <div className="flex min-w-0 items-center gap-2">
+                {atsOn ? <Checkbox aria-label={`Select ${name}`} checked={picked.has(a.application_id)} onCheckedChange={() => togglePick(a.application_id)} /> : null}
                 <Button variant="ghost" onClick={() => setSearch({ app: a.application_id })} className="h-auto min-w-0 justify-start gap-3 whitespace-normal p-0 pr-2 text-left">
                   <ApplicantAvatar name={a.candidate_name} seed={a.candidate_id} />
                   <span className="min-w-0"><span className="flex min-w-0 items-center gap-1.5">{isNew(a.application_id) ? <span role="img" aria-label="New — not opened yet" title="New — not opened yet" className="size-2 shrink-0 rounded-full bg-primary" /> : null}<span className="truncate font-semibold text-ink" title={name}>{name}</span>{extras.get(a.candidate_id)?.recently_active ? <Tooltip><TooltipTrigger asChild><span role="img" aria-label="Active in the last 14 days" className="size-2 shrink-0 rounded-full bg-success-dot" /></TooltipTrigger><TooltipContent>Active in the last 14 days</TooltipContent></Tooltip> : null}</span>
                     <span className="mt-1 flex flex-wrap gap-1">
                       <ReferredByChip name={a.referred_by_name} bonus={a.referral_bonus} flagged={a.referral_flagged} />
+                      {(() => { const c = atsChip(atsRows.get(a.application_id)); if (!c) return null; const chip = <span className={cn("rounded-full px-2 py-0.5 text-[11px]", c.tone === "ok" ? "bg-success-bg text-success-fg" : c.tone === "fail" ? "bg-destructive/10 text-destructive" : "bg-muted text-muted-foreground")}>{c.label}</span>; return c.tip ? <Tooltip><TooltipTrigger asChild>{chip}</TooltipTrigger><TooltipContent>{c.tip}</TooltipContent></Tooltip> : chip; })()}
                       {isWaiting(a) ? <span className="rounded-full bg-warning/15 px-2 py-0.5 text-[11px] text-ink">Waiting {WAITING_DAYS}+ days</span> : null}
                     </span>
                     {extras.get(a.candidate_id)?.education_level ? <span className="mt-1 flex min-w-0 items-center gap-1 text-xs text-muted-foreground"><GraduationCap className="size-3 shrink-0" /><span className="truncate" title={extras.get(a.candidate_id)?.education_level ?? undefined}>{extras.get(a.candidate_id)?.education_level}</span></span> : null}
                   </span>
                 </Button>
+                </div>
                 <div className="min-w-0 self-center pr-2"><p className="truncate text-sm text-foreground" title={a.job_title}>{a.job_title}</p><p className="truncate text-xs text-muted-foreground" title={where}>{[a.city, a.state].filter(Boolean).join(", ")}</p></div>
                 <TimeAgo iso={a.applied_at} className="nums min-w-0 self-center truncate text-xs text-muted-foreground" />
                 <div className="min-w-0 self-center pr-1"><span title={EMPLOYER_STATUS_LABEL[a.status]} className={cn("inline-block max-w-full truncate rounded-full px-2 py-0.5 text-xs font-semibold", APPLICATION_STATUS_CLASS[a.status])}>{EMPLOYER_STATUS_LABEL[a.status]}</span></div>
@@ -268,6 +292,7 @@ function EmployerApplicants() {
                   onNotFit={() => setNotFit({ id: a.application_id, name: a.candidate_name })}
                   extra={<>
                     <DropdownMenuItem onClick={() => setSearch({ app: a.application_id })}>View profile</DropdownMenuItem>
+                    {atsOn ? <DropdownMenuItem disabled={sendAts.isPending} onClick={() => sendAts.mutate([a.application_id])}>Send to ATS</DropdownMenuItem> : null}
                     <DropdownMenuItem disabled={message.isPending} onClick={() => message.mutate({ candidate: a.candidate_id, job: a.job_id })}>Message</DropdownMenuItem>
                   </>} />
                 </div>
