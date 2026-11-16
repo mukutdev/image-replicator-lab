@@ -4,6 +4,10 @@
 - Applied to public job cards and seeker job cards; the job page badge is unchanged. No database changes.
 
 ## 2026-11-16
+- UX-32: workspace pages left-aligned at 1280px; desktop top bar shows breadcrumb only; sidebar fits 720px with collapse toggle at the bottom.
+- New employer dashboard: greeting, 4 clickable stats, attention list, recent applicants, plan/credits, suggestions, quick actions.
+- Applicants use count tabs, Active dot, per-person avatar colours and next step in the side panel; Recruit is a numbered stepper with a sticky summary.
+- Find candidates: large search toolbar and 2-column cards; loading placeholders match each page inside the menu.
 - Post a job green darkened to #067647 / hover #085D3A for readable white text.
 - WhatsApp button sits above phone bottom bars, footer gets matching space; shown in seeker area, not employer/admin.
 - Company and price public-read findings marked intended.

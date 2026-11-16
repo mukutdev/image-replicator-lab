@@ -214,3 +214,4 @@
 - [ ] Signed-in slow-network checks: external Supabase test session unavailable.
 - [x] UX-29 social links + open candidate search with contact gate
 - [x] UX-31b darker Post a job green, WhatsApp button placement, security findings marked intended
+- [x] UX-32 employer workspace page pass (shell width/breadcrumb/sidebar, dashboard, jobs, applicants, find candidates, recruit, billing, skeletons)
