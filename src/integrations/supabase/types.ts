@@ -2303,6 +2303,7 @@ export type Database = {
         Args: { _ids: string[]; _kind: string }
         Returns: number
       }
+      employer_match_summary: { Args: never; Returns: Json }
       employer_move_application_back: {
         Args: { _application_id: string; _reason?: string }
         Returns: Json
@@ -2477,6 +2478,7 @@ export type Database = {
           to_status: Database["public"]["Enums"]["application_status"]
         }[]
       }
+      my_context: { Args: never; Returns: Json }
       my_conversations: {
         Args: never
         Returns: {
