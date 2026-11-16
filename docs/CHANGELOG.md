@@ -1,3 +1,6 @@
+## 2026-11-16 — UX-37b Admin Payments page
+- New read-only Admin → Payments: summary tiles, filters, promo column, Stripe links, 50 per page, phone cards, CSV export of every page.
+
 ## 2026-11-16 — UX-37 Billing, promo codes, signed-in header, Remove user
 - Billing is one column (Plan, Pack posts, Interview credit, Payment history); pack card shows per-post price and savings from live prices; promo-code hint under buy buttons and on Post a job payment.
 - Receipts and payment history show Price / Promo code / Paid when a discount applies.

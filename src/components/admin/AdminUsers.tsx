@@ -15,10 +15,10 @@ import { ConfirmDialog, DataList, FilterSelect, fmtDate, Pager, SearchBox } from
 
 type Role = "candidate" | "employer";
 
-export function AdminUsers({ role }: { role: Role }) {
+export function AdminUsers({ role, initialQuery = "" }: { role: Role; initialQuery?: string }) {
   const { data: session } = useSessionInfo();
   const qc = useQueryClient();
-  const [q, setQ] = useState("");
+  const [q, setQ] = useState(initialQuery);
   const [status, setStatus] = useState("");
   const [page, setPage] = useState(1);
   const [view, setView] = useState<AdminUser | null>(null);

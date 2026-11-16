@@ -248,3 +248,4 @@ P-241,Admin Remove user + Removed status (UX-37),Done,2026-11-16,admin-users edg
 P-242,Jobs ending in 3 days attention item (UX-37),Done,2026-11-16,jobs_expiring_soon
 P-243,Seeker Applications single timeline request (UX-37),Done,2026-11-16,my_application_timelines
 P-244,Post a job right column (UX-37),Done,2026-11-16,Summary / tips / what's next
+P-245,Admin Payments page (UX-37b),Done,2026-11-16,admin_payments; read-only; CSV export

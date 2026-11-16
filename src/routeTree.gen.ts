@@ -42,6 +42,7 @@ import { Route as AdminHealthRouteImport } from './routes/admin.health'
 import { Route as AdminJobsRouteImport } from './routes/admin.jobs'
 import { Route as AdminMarketsRouteImport } from './routes/admin.markets'
 import { Route as AdminMessagesRouteImport } from './routes/admin.messages'
+import { Route as AdminPaymentsRouteImport } from './routes/admin.payments'
 import { Route as AdminPrescreeningRouteImport } from './routes/admin.prescreening'
 import { Route as AdminPricingRouteImport } from './routes/admin.pricing'
 import { Route as AdminReferralsRouteImport } from './routes/admin.referrals'
@@ -255,6 +256,11 @@ const AdminMarketsRoute = AdminMarketsRouteImport.update({
 const AdminMessagesRoute = AdminMessagesRouteImport.update({
   id: '/messages',
   path: '/messages',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminPaymentsRoute = AdminPaymentsRouteImport.update({
+  id: '/payments',
+  path: '/payments',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminPrescreeningRoute = AdminPrescreeningRouteImport.update({
@@ -539,6 +545,7 @@ export interface FileRoutesByFullPath {
   '/admin/jobs': typeof AdminJobsRoute
   '/admin/markets': typeof AdminMarketsRoute
   '/admin/messages': typeof AdminMessagesRoute
+  '/admin/payments': typeof AdminPaymentsRoute
   '/admin/prescreening': typeof AdminPrescreeningRoute
   '/admin/pricing': typeof AdminPricingRoute
   '/admin/referrals': typeof AdminReferralsRoute
@@ -619,6 +626,7 @@ export interface FileRoutesByTo {
   '/admin/jobs': typeof AdminJobsRoute
   '/admin/markets': typeof AdminMarketsRoute
   '/admin/messages': typeof AdminMessagesRoute
+  '/admin/payments': typeof AdminPaymentsRoute
   '/admin/prescreening': typeof AdminPrescreeningRoute
   '/admin/pricing': typeof AdminPricingRoute
   '/admin/referrals': typeof AdminReferralsRoute
@@ -704,6 +712,7 @@ export interface FileRoutesById {
   '/admin/jobs': typeof AdminJobsRoute
   '/admin/markets': typeof AdminMarketsRoute
   '/admin/messages': typeof AdminMessagesRoute
+  '/admin/payments': typeof AdminPaymentsRoute
   '/admin/prescreening': typeof AdminPrescreeningRoute
   '/admin/pricing': typeof AdminPricingRoute
   '/admin/referrals': typeof AdminReferralsRoute
@@ -790,6 +799,7 @@ export interface FileRouteTypes {
     | '/admin/jobs'
     | '/admin/markets'
     | '/admin/messages'
+    | '/admin/payments'
     | '/admin/prescreening'
     | '/admin/pricing'
     | '/admin/referrals'
@@ -870,6 +880,7 @@ export interface FileRouteTypes {
     | '/admin/jobs'
     | '/admin/markets'
     | '/admin/messages'
+    | '/admin/payments'
     | '/admin/prescreening'
     | '/admin/pricing'
     | '/admin/referrals'
@@ -954,6 +965,7 @@ export interface FileRouteTypes {
     | '/admin/jobs'
     | '/admin/markets'
     | '/admin/messages'
+    | '/admin/payments'
     | '/admin/prescreening'
     | '/admin/pricing'
     | '/admin/referrals'
@@ -1262,6 +1274,13 @@ declare module '@tanstack/react-router' {
       path: '/messages'
       fullPath: '/admin/messages'
       preLoaderRoute: typeof AdminMessagesRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/payments': {
+      id: '/admin/payments'
+      path: '/payments'
+      fullPath: '/admin/payments'
+      preLoaderRoute: typeof AdminPaymentsRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/prescreening': {
@@ -1625,6 +1644,7 @@ interface AdminRouteChildren {
   AdminJobsRoute: typeof AdminJobsRoute
   AdminMarketsRoute: typeof AdminMarketsRoute
   AdminMessagesRoute: typeof AdminMessagesRoute
+  AdminPaymentsRoute: typeof AdminPaymentsRoute
   AdminPrescreeningRoute: typeof AdminPrescreeningRoute
   AdminPricingRoute: typeof AdminPricingRoute
   AdminReferralsRoute: typeof AdminReferralsRoute
@@ -1651,6 +1671,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminJobsRoute: AdminJobsRoute,
   AdminMarketsRoute: AdminMarketsRoute,
   AdminMessagesRoute: AdminMessagesRoute,
+  AdminPaymentsRoute: AdminPaymentsRoute,
   AdminPrescreeningRoute: AdminPrescreeningRoute,
   AdminPricingRoute: AdminPricingRoute,
   AdminReferralsRoute: AdminReferralsRoute,

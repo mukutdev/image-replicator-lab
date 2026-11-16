@@ -3,7 +3,7 @@ import { displayName } from "@/lib/display-name";
 import { visibleNavigation } from "@/config/features";
 import { Gift, Mic, Tags } from "lucide-react";
 import { createFileRoute, Outlet } from "@tanstack/react-router";
-import { Eye, Map, DollarSign, BarChart3, Bell, Flag, MessageSquareWarning, ShieldAlert, ScrollText, Briefcase, Building2, CreditCard, FileText, LayoutDashboard, Settings, Sparkles, Star, Users } from "lucide-react";
+import { Eye, Map, DollarSign, BarChart3, Bell, Flag, MessageSquareWarning, ShieldAlert, ScrollText, Briefcase, Building2, CreditCard, ReceiptText, FileText, LayoutDashboard, Settings, Sparkles, Star, Users } from "lucide-react";
 import { PausedNotice, useSignOut } from "@/components/layout/AccountChrome";
 import { requireRole } from "@/lib/auth";
 import { DashboardLayout, type DashboardNavItem } from "@/components/layout/DashboardLayout";
@@ -21,6 +21,7 @@ export const adminNavItems: DashboardNavItem[] = [
   { section: "People", to: "/admin/candidates", label: "Job seekers", icon: Users },
   { section: "People", to: "/admin/employers", label: "Employers", icon: Building2 },
   { section: "People", to: "/admin/applications", label: "Applications", icon: FileText },
+  { section: "Money", to: "/admin/payments", label: "Payments", icon: ReceiptText },
   { section: "Money", to: "/admin/subscriptions", label: "Subscriptions", icon: CreditCard },
   { section: "Money", to: "/admin/pricing", label: "Pricing", icon: DollarSign },
   { section: "Money", to: "/admin/featured", label: "Featured jobs", icon: Star },

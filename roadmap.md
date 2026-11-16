@@ -238,7 +238,7 @@
 ## UX-37
 - [x] Billing layout, pack card, promo hint
 - [x] Promo on receipts/history
-- [ ] Admin Payments promo column — no admin payments page exists
+- [x] Admin Payments page (UX-37b)
 - [x] Public header/footer signed-in
 - [x] Remove user
 - [x] Special offer group
