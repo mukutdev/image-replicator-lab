@@ -239,6 +239,183 @@ export type Database = {
           },
         ]
       }
+      ats_connections: {
+        Row: {
+          account_label: string | null
+          auto_send: boolean
+          checked_at: string | null
+          company_id: string
+          connected_by: string | null
+          created_at: string
+          key_hint: string
+          provider: string
+          secret_id: string
+          status: string
+          status_message: string | null
+          updated_at: string
+        }
+        Insert: {
+          account_label?: string | null
+          auto_send?: boolean
+          checked_at?: string | null
+          company_id: string
+          connected_by?: string | null
+          created_at?: string
+          key_hint: string
+          provider: string
+          secret_id: string
+          status?: string
+          status_message?: string | null
+          updated_at?: string
+        }
+        Update: {
+          account_label?: string | null
+          auto_send?: boolean
+          checked_at?: string | null
+          company_id?: string
+          connected_by?: string | null
+          created_at?: string
+          key_hint?: string
+          provider?: string
+          secret_id?: string
+          status?: string
+          status_message?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ats_connections_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: true
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ats_job_links: {
+        Row: {
+          company_id: string
+          external_job_id: string
+          external_job_name: string | null
+          job_id: string
+          provider: string
+          updated_at: string
+        }
+        Insert: {
+          company_id: string
+          external_job_id: string
+          external_job_name?: string | null
+          job_id: string
+          provider: string
+          updated_at?: string
+        }
+        Update: {
+          company_id?: string
+          external_job_id?: string
+          external_job_name?: string | null
+          job_id?: string
+          provider?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ats_job_links_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ats_job_links_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: true
+            referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ats_syncs: {
+        Row: {
+          application_id: string | null
+          attempts: number
+          candidate_id: string | null
+          company_id: string
+          created_at: string
+          created_by: string | null
+          external_candidate_id: string | null
+          id: string
+          job_id: string | null
+          last_error: string | null
+          next_try_at: string
+          provider: string
+          sent_at: string | null
+          source: string
+          status: string
+          updated_at: string
+          warning: string | null
+        }
+        Insert: {
+          application_id?: string | null
+          attempts?: number
+          candidate_id?: string | null
+          company_id: string
+          created_at?: string
+          created_by?: string | null
+          external_candidate_id?: string | null
+          id?: string
+          job_id?: string | null
+          last_error?: string | null
+          next_try_at?: string
+          provider: string
+          sent_at?: string | null
+          source: string
+          status?: string
+          updated_at?: string
+          warning?: string | null
+        }
+        Update: {
+          application_id?: string | null
+          attempts?: number
+          candidate_id?: string | null
+          company_id?: string
+          created_at?: string
+          created_by?: string | null
+          external_candidate_id?: string | null
+          id?: string
+          job_id?: string | null
+          last_error?: string | null
+          next_try_at?: string
+          provider?: string
+          sent_at?: string | null
+          source?: string
+          status?: string
+          updated_at?: string
+          warning?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ats_syncs_application_id_fkey"
+            columns: ["application_id"]
+            isOneToOne: false
+            referencedRelation: "applications"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ats_syncs_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ats_syncs_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       audit_log: {
         Row: {
           action: string
@@ -2180,6 +2357,27 @@ export type Database = {
           to_status: Database["public"]["Enums"]["application_status"]
         }[]
       }
+      ats_claim: { Args: { _sync_id: string }; Returns: Json }
+      ats_finish: {
+        Args: {
+          _error: string
+          _external_candidate_id: string
+          _ok: boolean
+          _sync_id: string
+          _warning: string
+        }
+        Returns: undefined
+      }
+      ats_secret: { Args: { _company_id: string }; Returns: Json }
+      ats_set_status: {
+        Args: {
+          _company_id: string
+          _label: string
+          _message: string
+          _ok: boolean
+        }
+        Returns: undefined
+      }
       can_contact_candidates: { Args: never; Returns: boolean }
       can_search_candidates: { Args: never; Returns: boolean }
       candidate_card_extras: {
@@ -2257,6 +2455,52 @@ export type Database = {
           updated_at: string
         }[]
       }
+      employer_ats_connect: {
+        Args: { _api_key: string; _provider: string }
+        Returns: Json
+      }
+      employer_ats_disconnect: { Args: never; Returns: undefined }
+      employer_ats_job_links: {
+        Args: never
+        Returns: {
+          external_job_id: string
+          external_job_name: string
+          job_id: string
+          status: string
+          title: string
+        }[]
+      }
+      employer_ats_link_job: {
+        Args: {
+          _external_job_id: string
+          _external_job_name?: string
+          _job_id: string
+        }
+        Returns: undefined
+      }
+      employer_ats_log: {
+        Args: { _limit?: number; _status?: string }
+        Returns: {
+          applicant_name: string
+          application_id: string
+          attempts: number
+          created_at: string
+          id: string
+          job_id: string
+          job_title: string
+          last_error: string
+          sent_at: string
+          source: string
+          status: string
+          warning: string
+        }[]
+      }
+      employer_ats_send: {
+        Args: { _application_ids: string[] }
+        Returns: number
+      }
+      employer_ats_set_auto: { Args: { _on: boolean }; Returns: undefined }
+      employer_ats_status: { Args: never; Returns: Json }
       employer_attention: { Args: never; Returns: Json }
       employer_credits: { Args: { _company_id?: string }; Returns: Json }
       employer_dashboard: { Args: never; Returns: Json }
