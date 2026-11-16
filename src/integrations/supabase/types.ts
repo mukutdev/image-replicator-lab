@@ -2009,6 +2009,18 @@ export type Database = {
           sender_side: string
         }[]
       }
+      admin_payments: {
+        Args: {
+          _days?: number
+          _limit?: number
+          _offset?: number
+          _product_kind?: string
+          _promo_only?: boolean
+          _search?: string
+          _status?: string
+        }
+        Returns: Json
+      }
       admin_plans: { Args: never; Returns: Json }
       admin_prescreen_overview: { Args: { _limit?: number }; Returns: Json }
       admin_price_history: {
