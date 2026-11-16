@@ -235,3 +235,4 @@ P-228,UX-31b CTA contrast + WhatsApp placement,Done,2026-11-16,Hidden in employe
 P-229,UX-32 Employer workspace page pass,Done,2026-11-16,Visual only; signed-in data unverified
 P-230,Seeker workspace page pass (UX-33),Done,2026-11-16,All seeker pages restyled; checked 375/768/1280 with placeholder data
 P-231,Admin workspace page pass (UX-34),In progress,2026-11-16,Overview + Jobs/People sheets + seeker fixes; other admin pages pending
+P-232,Employer page polish (profile/jobs/tooltips/search),Done,2026-11-16,Visual only

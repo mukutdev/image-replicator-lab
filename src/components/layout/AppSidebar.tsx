@@ -112,7 +112,7 @@ function SidebarLink({ item, collapsed }: { item: DashboardNavItem; collapsed: b
   return (
     <Tooltip>
       <TooltipTrigger asChild>{link}</TooltipTrigger>
-      <TooltipContent side={collapsed ? "right" : "bottom"}>{text}</TooltipContent>
+      <TooltipContent side="right" sideOffset={12}>{text}</TooltipContent>
     </Tooltip>
   );
 }

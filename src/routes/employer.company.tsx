@@ -101,9 +101,9 @@ function CompanyPage() {
   const place = [c.city, c.state].filter(Boolean).join(", ");
 
   return (
-    <PageContainer size="narrow">
+    <PageContainer>
       <PageHeader title="Company profile" description="This is what candidates see on your public company page." />
-      <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
+      <div className="grid max-w-[1120px] gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
         <form noValidate className="space-y-5 rounded-xl border border-border bg-surface p-5 sm:p-6" onSubmit={(e) => void save(e)}>
           <div className="flex items-center gap-4">
             <div className="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-primary">{logoEl}</div>

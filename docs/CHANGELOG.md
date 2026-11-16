@@ -1,4 +1,8 @@
+## 2026-11-16 — Employer page polish
+- Wider company profile form, side tooltips no longer cover menu items, cleaner search box, Your jobs status beside title with aligned stats.
+
 ## 2026-11-14 — Featured flag above job cards
+
 - Featured jobs now show a small amber "Featured" flag above the card's top edge instead of a pill squeezed under the title.
 - Cards make room for it (extra top margin and padding) so it never touches the logo, the title or the card above.
 - Applied to public job cards and seeker job cards; the job page badge is unchanged. No database changes.
