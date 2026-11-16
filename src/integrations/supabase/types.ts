@@ -129,6 +129,44 @@ export type Database = {
           },
         ]
       }
+      application_status_log: {
+        Row: {
+          application_id: string
+          changed_at: string
+          changed_by: string | null
+          from_status: Database["public"]["Enums"]["application_status"] | null
+          id: number
+          reason: string | null
+          to_status: Database["public"]["Enums"]["application_status"]
+        }
+        Insert: {
+          application_id: string
+          changed_at?: string
+          changed_by?: string | null
+          from_status?: Database["public"]["Enums"]["application_status"] | null
+          id?: never
+          reason?: string | null
+          to_status: Database["public"]["Enums"]["application_status"]
+        }
+        Update: {
+          application_id?: string
+          changed_at?: string
+          changed_by?: string | null
+          from_status?: Database["public"]["Enums"]["application_status"] | null
+          id?: never
+          reason?: string | null
+          to_status?: Database["public"]["Enums"]["application_status"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "application_status_log_application_id_fkey"
+            columns: ["application_id"]
+            isOneToOne: false
+            referencedRelation: "applications"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       applications: {
         Row: {
           candidate_id: string
@@ -541,6 +579,38 @@ export type Database = {
             columns: ["job_id"]
             isOneToOne: false
             referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      employer_seen: {
+        Row: {
+          company_id: string
+          kind: string
+          ref_id: string
+          seen_at: string
+          seen_by: string | null
+        }
+        Insert: {
+          company_id: string
+          kind: string
+          ref_id: string
+          seen_at?: string
+          seen_by?: string | null
+        }
+        Update: {
+          company_id?: string
+          kind?: string
+          ref_id?: string
+          seen_at?: string
+          seen_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "employer_seen_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
             referencedColumns: ["id"]
           },
         ]
@@ -2069,6 +2139,16 @@ export type Database = {
           notes: string
         }[]
       }
+      application_timeline: {
+        Args: { _application_id: string }
+        Returns: {
+          changed_at: string
+          changed_by_name: string
+          from_status: Database["public"]["Enums"]["application_status"]
+          reason: string
+          to_status: Database["public"]["Enums"]["application_status"]
+        }[]
+      }
       can_contact_candidates: { Args: never; Returns: boolean }
       can_search_candidates: { Args: never; Returns: boolean }
       candidate_card_extras: {
@@ -2146,6 +2226,7 @@ export type Database = {
           updated_at: string
         }[]
       }
+      employer_attention: { Args: never; Returns: Json }
       employer_credits: { Args: { _company_id?: string }; Returns: Json }
       employer_dashboard: { Args: never; Returns: Json }
       employer_get_prescreen: { Args: { _job_id: string }; Returns: Json }
@@ -2187,6 +2268,14 @@ export type Database = {
         }
         Returns: undefined
       }
+      employer_mark_seen: {
+        Args: { _ids: string[]; _kind: string }
+        Returns: number
+      }
+      employer_move_application_back: {
+        Args: { _application_id: string; _reason?: string }
+        Returns: Json
+      }
       employer_plan: { Args: { _company_id?: string }; Returns: Json }
       employer_posting_options: { Args: { _job_id?: string }; Returns: Json }
       employer_prescreen_results: {
@@ -2222,6 +2311,10 @@ export type Database = {
           referrer_name: string
           status: string
         }[]
+      }
+      employer_reopen_application: {
+        Args: { _application_id: string }
+        Returns: Json
       }
       employer_save_prescreen: {
         Args: {
