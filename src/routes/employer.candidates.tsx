@@ -4,7 +4,6 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { keepPreviousData, useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { Search, UsersRound } from "lucide-react";
 import { PageHeader } from "@/components/jobsanytime";
-import { UpgradeDialog } from "@/components/jobsanytime/UpgradeDialog";
 import { MatchCandidateCard } from "@/components/jobsanytime/MatchCandidateCard";
 import { InviteDialog } from "@/components/employer/InviteDialog";
 import { MessageCandidateDialog } from "@/components/employer/MessageCandidateDialog";
@@ -13,7 +12,7 @@ import { TableSkeleton } from "@/components/motion/Skeletons";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { AI_SEARCH_MIN_CHARS, candidateCardExtrasQuery, candidateFindQuery, canContactQuery, CONTACT_UPGRADE_LINE, extrasByCandidate, searchContactAction, SEARCH_PAGE_SIZE, type MatchedCandidate } from "@/lib/matching";
+import { AI_SEARCH_MIN_CHARS, candidateCardExtrasQuery, candidateFindQuery, canContactQuery, extrasByCandidate, searchContactAction, SEARCH_PAGE_SIZE, type MatchedCandidate } from "@/lib/matching";
 import { employerDashboardQuery } from "@/lib/db/dashboards";
 import { markets } from "@/mocks/markets";
 import { categories, useCategories } from "@/config/categories";
@@ -52,13 +51,9 @@ function CandidateSearch({ userId }: { userId: string }) {
   const [messaging, setMessaging] = useState<MatchedCandidate | null>(null);
   const [invitedIds, setInvitedIds] = useState<Set<string>>(new Set());
   const [viewingId, setViewingId] = useState<string | null>(null);
-  const [upgradeOpen, setUpgradeOpen] = useState(false);
   const canContact = useQuery(canContactQuery(userId)).data === true;
-  const contactButton = (c: MatchedCandidate) =>
-    searchContactAction(c, canContact, invitedIds.has(c.candidate_id)) === "message" ? (
-      <Button size="sm" variant="outline" onClick={() => setMessaging(c)}>Message</Button>
-    ) : (
-      <Button size="sm" variant="secondary" onClick={() => setUpgradeOpen(true)}>Upgrade to contact</Button>
+  const contactButton = (c: MatchedCandidate) => (
+      <Button size="sm" variant="outline" disabled={searchContactAction(c, canContact, invitedIds.has(c.candidate_id)) !== "message"} onClick={() => setMessaging(c)}>Message</Button>
     );
   const hasLivePaidPost = dashboard.jobs.some((j) => j.status === "active" && j.post_type !== "free");
 
@@ -187,7 +182,6 @@ function CandidateSearch({ userId }: { userId: string }) {
         open={!!messaging}
         onClose={() => setMessaging(null)}
       />
-      <UpgradeDialog open={upgradeOpen} onOpenChange={setUpgradeOpen} reason={CONTACT_UPGRADE_LINE} />
       <CandidateDetailSheet
         candidates={rows}
         currentId={viewingId}

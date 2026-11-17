@@ -119,8 +119,8 @@ describe("searchContactAction", () => {
   it("shows Message when can_contact_candidates is true", () => {
     expect(searchContactAction({ applied: false, invited: false }, true)).toBe("message");
   });
-  it("shows Upgrade to contact when can_contact_candidates is false", () => {
-    expect(searchContactAction({ applied: false, invited: false }, false)).toBe("upgrade");
+  it("keeps contact unavailable if the server revokes permission", () => {
+    expect(searchContactAction({ applied: false, invited: false }, false)).toBe("unavailable");
   });
   it("always allows messaging applicants and invitees", () => {
     expect(searchContactAction({ applied: true }, false)).toBe("message");

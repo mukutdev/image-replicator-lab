@@ -22,8 +22,8 @@ P-020,Employer,Dashboard,/employer,Implemented,2026-11-06,Current attention item
 P-021,Employer,Your jobs,/employer/jobs,Implemented,2026-11-14,Client reader and query key scoped to company; existing job pagination and filters retained
 P-022,Employer,AI job creator,/employer/jobs/new,Implemented,2026-11-14,Client reader and query key scoped to company; existing draft and referral behavior retained
 P-023,Employer,Posting checkout,/employer/jobs/new,Implemented,2026-11-07,Redirecting step displays create_checkout amount_cents
-P-024,Employer,AI matches,/employer/matches,Implemented,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
-P-025,Employer,AI candidate search,/employer/candidates,Implemented,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
+P-024,Employer,AI matches,/employer/matches,Implemented,2026-11-17,Free contact via server permission; masked names and limit errors preserved; live readback unavailable
+P-025,Employer,AI candidate search,/employer/candidates,Implemented,2026-11-17,No contact upgrade prompts; server permission retained; masked names unchanged
 P-026,Employer,Messages,/employer/messages,Implemented,2026-11-06,Employer unnamed contacts use Applicant and person avatar
 P-027,Employer,Recruit campaigns,/employer/recruit,Implemented,2026-11-14,Live-job reader and key company-scoped; foreign job URL ignored; signed-in flow unverified
 P-028,Employer,Company profile,/employer/company,Functional,2026-11-02,User/company scoped jobs preview cache
@@ -179,7 +179,7 @@ S-926,Employer,AI candidate matches page,/employer/matches,Implemented,2026-11-0
 S-927,Employer,Match tiers,/employer/applicants?view=suggested,Implemented,2026-11-03,Tier badges replace % scores; reason chips max 4; server order kept
 S-928,Candidate,Jobs for you page,/candidate/matches,Implemented,2026-11-07,Shared job cards with two real reasons and View & apply; real readback unverified
 S-929,Employer,AI candidate search,/employer/candidates,Implemented,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
-S-930,Public site,Help FAQs,/help,Implemented,2026-11-14,Loader SEO override and canonical; existing FAQs unchanged
+S-930,Public site,Help FAQs,/help,Implemented,2026-11-17,Clarifies free searching and contacting for every signed-in employer
 S-931,Shared components,Launch visibility,—,Implemented,2026-11-03,SHOW_UPCOMING false; grouped admin menu; dashboard return links
 S-932,Shared components,Get-started checklists,/candidate + /employer,Implemented,2026-11-07,Candidate unified five-step profile progress; employer checklist unchanged; real readback unverified
 S-933,Shared components,Safe names and name settings,—,Implemented,2026-11-03,No email identity fallback; name banner and settings form
@@ -220,7 +220,7 @@ P-213,Design system,Noticeable text pills,Whole site,Implemented,2026-11-14,Glob
 P-214,Job seeker,UX-19d real PDF preview and Design,/candidate/resume,Verified in isolation,2026-11-08,34 tests; 375/1440px simulated PDF rendering and design save; continuous AI sheet; real server PDF and refresh readback unverified; no database changes
 P-215,Employer,UX-20 plan/pack posting options,/employer/jobs/new,Implemented,2026-11-14,Server posting options; plan/pack submit RPCs; retries reuse unpaid same-company drafts; Stripe test flow unverified
 P-216,Employer,UX-20 Plan and Pack posts on Billing,/employer/billing,Implemented,2026-11-14,Plan bullets use server features only in given order; names/prices unchanged; real account readback unavailable
-P-217,Admin,UX-20 Subscriptions and plan limits,/admin/subscriptions,Implemented,2026-11-14,admin_subscriptions tabs; admin_plans/admin_set_plan; search access; pack post adjustment; real admin writes unverified
+P-217,Admin,UX-20 Subscriptions and plan limits,/admin/subscriptions,Implemented,2026-11-17,Paid-post switch explains 25 instead of 5 free-post matches within 90 days; existing calls unchanged
 P-218,All roles,My referrals,/referrals,Verified in isolation,2026-11-14,Totals and personal links; 375/1280px simulated checks; real account readback unavailable
 P-219,Employer,Referral bonuses,/employer/referrals,Verified in isolation,2026-11-14,Mark paid and flag dialogs; no future payment dates; real payout readback unavailable
 P-220,Admin,Referral controls,/admin/referrals,Verified in isolation,2026-11-14,Settings filters void and clear flag; existing RPCs only; real writes unverified
@@ -254,3 +254,4 @@ P-247,Speed pass: one sign-in call + parallel dashboard round (UX-36),Done,2026-
 P-248,Speed pass: prices only on price pages; no background route warming; lazy admin chart; shell skeleton (UX-36),Done,2026-11-16,Animation library still in the core bundle
 UX-38 ATS connect,/employer/settings + /employer/applicants,Done,2026-11-16,Uses existing ATS RPCs and ats-sync
 UX-38b ATS fixes,/employer/settings + applicant panel,Done,2026-11-16,Key field + waiting filter + panel chip
+UX-39 Free employer contact,/employer/candidates + Matches + Help + admin plans,Implemented,2026-11-17,Server permissions retained; contact upgrade copy removed; no database changes

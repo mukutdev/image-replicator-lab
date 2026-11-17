@@ -1,14 +1,12 @@
-import { useState } from "react";
-import { Link, useNavigate } from "@tanstack/react-router";
-import { Check, Download, Lock, Mail, MapPin, MessageSquare, Phone, Sparkles, Star } from "lucide-react";
+import { useNavigate } from "@tanstack/react-router";
+import { Check, Download, Mail, MapPin, MessageSquare, Phone, Sparkles, Star } from "lucide-react";
 import { toast } from "sonner";
 import { MatchBadge } from "./MatchBadge";
-import { UpgradeDialog } from "./UpgradeDialog";
 import { initialsOf } from "./PoolCandidateCard";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { contactLocked, displayName, setContactDraft } from "@/lib/employer-contact";
+import { displayName, setContactDraft } from "@/lib/employer-contact";
 import { hidesContact } from "@/lib/candidate-privacy";
 import { employerJobMatches, type PoolCandidate } from "@/mocks";
 
@@ -22,10 +20,8 @@ export function CandidateProfileSheet({
   locked?: boolean | undefined;
 }) {
   const navigate = useNavigate();
-  const [upgrade, setUpgrade] = useState(false);
 
   const sendMessage = (p: PoolCandidate) => {
-    if (contactLocked) return setUpgrade(true);
     const job = employerJobMatches.find((j) => j.job_id === p.job_id)?.title ?? p.current_title;
     setContactDraft(p, job);
     onClose();
@@ -92,9 +88,7 @@ export function CandidateProfileSheet({
                     </div>
                   ) : locked ? (
                     <div className="mt-2 rounded-lg border border-dashed border-border p-4">
-                      <p className="flex items-center gap-2 text-sm text-muted-foreground"><Lock className="size-4" />Full name · •••••@example.com · (•••) •••-••••</p>
-                      <p className="mt-1 flex items-center gap-2 text-sm text-muted-foreground"><Lock className="size-4" />Resume download</p>
-                      <Button asChild size="sm" variant="outline" className="mt-3"><Link to="/employer/billing">Upgrade to contact</Link></Button>
+                      <p className="text-sm text-muted-foreground">Full name and resume are shared when the job seeker applies.</p>
                     </div>
                   ) : (
                     <div className="mt-2 space-y-1 text-sm">
@@ -114,7 +108,6 @@ export function CandidateProfileSheet({
           ) : null}
         </SheetContent>
       </Sheet>
-      <UpgradeDialog open={upgrade} onOpenChange={setUpgrade} />
     </>
   );
 }

@@ -1,3 +1,8 @@
+## 2026-11-17 — UX-39
+- Contact upgrade prompts removed; search and Matches use server contact permission.
+- Help clarifies free employer contact; admin switch explains 25 versus 5 free-post matches for recent paid-post companies.
+- Masked names and server daily-limit errors preserved; no database changes.
+
 ## 2026-11-16
 - UX-38b: ATS key field ignores password managers, show/hide eye; Waiting filter uses "waiting"; ATS chip in applicant panel.
 

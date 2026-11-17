@@ -8,13 +8,13 @@ import { TableSkeleton } from "@/components/motion/Skeletons";
 import { MatchCandidateCard } from "@/components/jobsanytime/MatchCandidateCard";
 import { InviteDialog } from "@/components/employer/InviteDialog";
 import { CandidateDetailSheet } from "@/components/employer/CandidateDetailSheet";
-import { candidateCardExtrasQuery, extrasByCandidate, jobMatchesQuery, type MatchedCandidate } from "@/lib/matching";
+import { candidateCardExtrasQuery, canContactQuery, extrasByCandidate, jobMatchesQuery, searchContactAction, type MatchedCandidate } from "@/lib/matching";
 import { employerDashboardQuery } from "@/lib/db/dashboards";
 import { startConversation } from "@/lib/messaging";
 
 /**
  * "Suggested candidates" for one employer job. Only live jobs get matches;
- * free posts are capped at 5 by the server.
+ * match allowances are determined by the server.
  */
 export function SuggestedCandidates({ jobId, userId, jobStatus, postType }: { jobId: string; userId: string; jobStatus: string; postType: string }) {
   const [inviting, setInviting] = useState<MatchedCandidate | null>(null);
@@ -22,6 +22,7 @@ export function SuggestedCandidates({ jobId, userId, jobStatus, postType }: { jo
   const [viewingId, setViewingId] = useState<string | null>(null);
   const navigate = useNavigate();
   const q = useQuery({ ...jobMatchesQuery(userId, jobId), enabled: jobStatus === "active" });
+  const canContact = useQuery(canContactQuery(userId)).data === true;
   const rows = q.data ?? [];
   const extrasQ = useQuery(candidateCardExtrasQuery(userId, rows.map((r) => r.candidate_id)));
   const extras = extrasByCandidate(extrasQ.data);
@@ -54,6 +55,7 @@ export function SuggestedCandidates({ jobId, userId, jobStatus, postType }: { jo
   }
 
   const isInvited = (c: MatchedCandidate) => c.invited || invitedIds.has(c.candidate_id);
+  const canMessage = (c: MatchedCandidate) => searchContactAction(c, canContact, invitedIds.has(c.candidate_id)) === "message";
 
   return (
     <div className="space-y-3">
@@ -87,7 +89,7 @@ export function SuggestedCandidates({ jobId, userId, jobStatus, postType }: { jo
               )
             }
             extraAction={
-              <Button size="sm" variant="ghost" disabled={message.isPending} onClick={() => message.mutate(c.candidate_id)}>Message</Button>
+              <Button size="sm" variant="ghost" disabled={message.isPending || !canMessage(c)} onClick={() => message.mutate(c.candidate_id)}>Message</Button>
             }
           />
         ))
@@ -125,7 +127,7 @@ export function SuggestedCandidates({ jobId, userId, jobStatus, postType }: { jo
           )
         }
         extraAction={(c) => (
-          <Button size="sm" variant="ghost" disabled={message.isPending} onClick={() => message.mutate(c.candidate_id)}>Message</Button>
+          <Button size="sm" variant="ghost" disabled={message.isPending || !canMessage(c)} onClick={() => message.mutate(c.candidate_id)}>Message</Button>
         )}
       />
     </div>

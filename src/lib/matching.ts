@@ -87,11 +87,9 @@ export async function canContactCandidates(): Promise<boolean> {
 }
 
 /** Contact action for a search result: applicants/invitees can always be messaged. */
-export function searchContactAction(c: { applied?: boolean | null; invited?: boolean | null }, canContact: boolean, invitedNow = false): "message" | "upgrade" {
-  return canContact || c.applied || c.invited || invitedNow ? "message" : "upgrade";
+export function searchContactAction(c: { applied?: boolean | null; invited?: boolean | null }, canContact: boolean, invitedNow = false): "message" | "unavailable" {
+  return canContact || c.applied || c.invited || invitedNow ? "message" : "unavailable";
 }
-
-export const CONTACT_UPGRADE_LINE = "Contacting job seekers from search is included with the Recruiter Agency plan or a paid job post.";
 
 export interface CandidateSearchFilters {
   q?: string | undefined;

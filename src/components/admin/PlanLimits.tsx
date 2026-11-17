@@ -38,8 +38,11 @@ export function PlanLimits({ userId }: { userId: string }) {
       {q.data ? (
         <div className="space-y-4">
           <label className="flex items-start gap-3 rounded-lg border border-border bg-surface p-4 text-sm">
-            <Switch checked={q.data.search_for_paid_posts} disabled={action.pending} onCheckedChange={(v) => void action.run(async () => { await adminRpc("admin_set_search_access", { _paid_posts: v }); await qc.invalidateQueries({ queryKey: ["admin", "plans"] }); }, "Search access saved.").catch(() => {})} />
-            <span>Also allow candidate search for companies with a paid post in the last 90 days</span>
+            <Switch checked={q.data.search_for_paid_posts} disabled={action.pending} onCheckedChange={(v) => void action.run(async () => { await adminRpc("admin_set_search_access", { _paid_posts: v }); await qc.invalidateQueries({ queryKey: ["admin", "plans"] }); }, "Match allowance saved.").catch(() => {})} />
+            <span>
+              <span className="block font-medium">Show 25 matches instead of 5 on free posts for companies with a paid post in the last 90 days</span>
+              <span className="mt-1 block text-muted-foreground">This switch only increases free-post matches from 5 to 25 for those companies. Contacting job seekers is free for every employer.</span>
+            </span>
           </label>
           <div className="divide-y divide-border border-y border-border">{q.data.plans.map((p) => <PlanForm key={JSON.stringify(p)} plan={p} />)}</div>
           {!q.data.plans.length ? <p className="text-sm text-muted-foreground">No plans are configured.</p> : null}

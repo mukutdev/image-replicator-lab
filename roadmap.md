@@ -1,3 +1,8 @@
+## UX-39 Free employer contact
+- [x] Remove contact upgrade prompts while keeping server permissions and masked names.
+- [x] Clarify admin paid-post match switch; 499 tests passed; tracking updated.
+- [ ] Live employer Message/Invite readback: external unmanaged Supabase session unavailable.
+
 # Featured flag above job cards
 - [x] Amber "Featured" flag sits above the card's top edge (public cards + seeker cards); pill removed from the badge row.
 - [x] Cards reserve room for it; checks at 1280px and 375px show no crowding of the logo, title or the card above.
