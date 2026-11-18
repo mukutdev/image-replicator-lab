@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
-import { DbFriendlyError, JOB_HAS_APPLICANTS, unwrap } from "./errors";
+import { DbFriendlyError, JOB_HAS_APPLICANTS, rangeOrEmpty, unwrap } from "./errors";
 import { compact, PAGE_SIZE, pageRange, type Insert, type JobStatus } from "./types";
 import { annualPay, homeJobOrder, newestJobOrder, type PublicSort } from "@/lib/public-jobs";
 import { JOB_TABS, TAB_STATUSES, type JobTab } from "@/lib/job-progress";
@@ -33,10 +33,10 @@ export type PublicJobFilters = {
 export async function listPublicJobs(f: PublicJobFilters = {}, client = supabase) {
   const size = f.pageSize ?? PAGE_SIZE;
   const p = Math.max(1, Math.floor(f.page ?? 1));
-  const base = () => {
-  let q = client
-    .from("jobs")
-    .select(LIST_COLS, { count: "exact" })
+  const base = () => filtered(client.from("jobs").select(LIST_COLS, { count: "exact" }));
+  // Same filters for the card read and the head-only Featured count.
+  function filtered<Q>(input: Q): Q {
+  let q = (input as unknown as ReturnType<typeof countBase>)
     .eq("status", "active").eq("is_demo", false);
   if (f.q?.trim()) q = q.textSearch("search", f.q.trim().slice(0, 200), { type: "websearch" });
   if (f.category) q = q.eq("category_slug", f.category);
@@ -48,13 +48,13 @@ export async function listPublicJobs(f: PublicJobFilters = {}, client = supabase
   if (f.experience && f.experience !== "any") q = q.eq("experience_level", f.experience);
   if (f.companyId) q = q.eq("company_id", f.companyId);
   if (f.excludeId) q = q.neq("id", f.excludeId);
-  return q;
-  };
+  return q as unknown as Q;
+  }
   const offset = (p - 1) * size;
+  function countBase() { return client.from("jobs").select("id", { count: "exact", head: true }); }
   const newest = () => base().order("published_at", { ascending: false }).order("id");
   if (f.sort === "newest") {
-    const res = await newest().range(offset, offset + size - 1);
-    return { rows: unwrap(res) ?? [], total: res.count ?? 0 };
+    return rangeOrEmpty(await newest().range(offset, offset + size - 1));
   }
   if (f.sort === "pay") {
     const first = await newest().range(0, 999);
@@ -65,19 +65,26 @@ export async function listPublicJobs(f: PublicJobFilters = {}, client = supabase
     return { rows: rows.slice(offset, offset + size), total };
   }
   // Featured first without depending on enum order; all other types share newest ordering.
-  const [featured, firstRegular] = await Promise.all([
-    newest().eq("post_type", "featured").range(offset, offset + size - 1),
-    // Prefix lets the common first page run both independent reads concurrently.
-    offset === 0 ? newest().neq("post_type", "featured").range(0, size - 1) : Promise.resolve(null),
-  ]);
-  const rows = unwrap(featured) ?? [];
-  const featuredCount = featured.count ?? 0;
-  const regularOffset = Math.max(0, offset - featuredCount);
-  // Later-page regular offset depends on the Featured count; never fetch an unbounded prefix.
-  const regular = firstRegular ?? await newest().neq("post_type", "featured").range(regularOffset, regularOffset + size - 1);
-  const regularRows = unwrap(regular) ?? [];
-  if (rows.length < size) rows.push(...regularRows.slice(0, size - rows.length));
-  return { rows, total: featuredCount + (regular.count ?? 0) };
+  const regularRange = (from: number, n: number) => newest().neq("post_type", "featured").range(from, from + n - 1);
+  if (offset === 0) {
+    // First page runs both independent reads concurrently.
+    const [featured, regular] = await Promise.all([newest().eq("post_type", "featured").range(0, size - 1), regularRange(0, size)]);
+    const f1 = rangeOrEmpty(featured), r1 = rangeOrEmpty(regular);
+    return { rows: [...f1.rows, ...r1.rows].slice(0, size), total: f1.total + r1.total };
+  }
+  // Later pages: count Featured first so no range ever starts past a known count.
+  const head = await filtered(countBase()).eq("post_type", "featured");
+  unwrap(head);
+  const featuredCount = head.count ?? 0;
+  if (offset < featuredCount) {
+    const f = rangeOrEmpty(await newest().eq("post_type", "featured").range(offset, offset + size - 1));
+    const need = size - f.rows.length;
+    // Always read at least one regular row so the total stays exact.
+    const r = rangeOrEmpty(await regularRange(0, Math.max(1, need)));
+    return { rows: [...f.rows, ...r.rows.slice(0, Math.max(0, need))], total: featuredCount + r.total };
+  }
+  const r = rangeOrEmpty(await regularRange(offset - featuredCount, size));
+  return { rows: r.rows, total: featuredCount + r.total };
 }
 export type PublicJob = Awaited<ReturnType<typeof listPublicJobs>>["rows"][number];
 export type PublicJobDetail = NonNullable<Awaited<ReturnType<typeof getPublicJobBySlug>>>;
@@ -109,9 +116,8 @@ export async function listCompanyJobs(companyId: string, page = 1, tab?: JobTab,
     .order("created_at", { ascending: false })
     .range(from, to);
   if (tab) query = query.in("status", TAB_STATUSES[tab]);
-  const res = await query;
-  const rows = unwrap(res) ?? [];
-  return { rows: rows.map(row => ({ ...row, applications: "applications" in row ? row.applications : null })), total: res.count ?? 0 };
+  const { rows, total } = rangeOrEmpty(await query);
+  return { rows: rows.map(row => ({ ...row, applications: "applications" in row ? row.applications : null })), total };
 }
 export async function companyJobTabCounts(companyId: string): Promise<Record<JobTab, number>> {
   const counts = await Promise.all(JOB_TABS.map(async (tab) => {

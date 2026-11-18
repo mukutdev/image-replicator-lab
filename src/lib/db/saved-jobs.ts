@@ -1,7 +1,7 @@
 import { sessionUser } from "@/lib/auth-session";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
-import { DbFriendlyError, unwrap } from "./errors";
+import { DbFriendlyError, rangeOrEmpty, unwrap } from "./errors";
 import { JOB_CARD_COLS } from "./jobs";
 import { pageRange } from "./types";
 
@@ -26,7 +26,7 @@ export async function listMySavedJobs(page = 1) {
   const response = await supabase.from("saved_jobs")
     .select(`job_id, created_at, job:jobs!inner(${JOB_CARD_COLS},status)`, { count: "exact" })
     .eq("user_id", userId).eq("job.is_demo", false).order("created_at", { ascending: false }).range(from, to);
-  return { rows: unwrap(response) ?? [], total: response.count ?? 0 };
+  return rangeOrEmpty(response);
 }
 export async function setJobSaved(jobId: string, saved: boolean) {
   const id = z.string().uuid().parse(jobId);

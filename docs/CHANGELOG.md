@@ -1,3 +1,8 @@
+## 2026-11-18 — UX-40 Job list page 2 fix
+- Later job pages count Featured first and never ask for rows past the end.
+- Pages past the end return an empty page instead of an error (all paged lists).
+- /jobs keeps the page number in the address; past the last page shows "No jobs on this page" with Back to page 1.
+
 ## 2026-11-17 — UX-39
 - Contact upgrade prompts removed; search and Matches use server contact permission.
 - Help clarifies free employer contact; admin switch explains 25 versus 5 free-post matches for recent paid-post companies.

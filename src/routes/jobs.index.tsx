@@ -34,7 +34,7 @@ export const Route = createFileRoute("/jobs/")({
   head: ({ loaderData }) => seoPageHead(loaderData, SEO_DEFAULTS["jobs"] ?? { title: "Browse jobs", description: "Search open jobs." }, "/jobs"),
   errorComponent: PublicRouteError,
   notFoundComponent: PublicRouteNotFound,
-  validateSearch: (s: { q?: unknown; category?: unknown; sub?: unknown; type?: unknown; mode?: unknown; loc?: unknown; market?: unknown; miles?: unknown; alert?: unknown; exp?: unknown }): JobsSearch => ({
+  validateSearch: (s: { q?: unknown; category?: unknown; sub?: unknown; type?: unknown; mode?: unknown; loc?: unknown; market?: unknown; miles?: unknown; alert?: unknown; exp?: unknown; page?: unknown }): JobsSearch => ({
     q: typeof s.q === "string" ? s.q : undefined,
     alert: s.alert === true || s.alert === "true" ? true : undefined,
     category: typeof s.category === "string" ? s.category : undefined,
@@ -45,13 +45,14 @@ export const Route = createFileRoute("/jobs/")({
     market: typeof s.market === "string" ? s.market : undefined,
     miles: typeof s.miles === "number" ? s.miles : undefined,
     exp: typeof s.exp === "string" ? s.exp : undefined,
+    page: Number.isInteger(Number(s.page)) && Number(s.page) > 1 ? Number(s.page) : undefined,
   }),
   component: JobsPage,
 });
 
 /** Filters live in the URL, e.g. /jobs?category=retail-showroom-sales&sub=showroom-sales.
  *  `market` is the alias used by the daily email's "See all matching jobs" button. */
-export interface JobsSearch { q?: string | undefined; alert?: boolean | undefined; category?: string | undefined; sub?: string | undefined; type?: string | undefined; mode?: string | undefined; loc?: string | undefined; market?: string | undefined; miles?: number | undefined; exp?: string | undefined }
+export interface JobsSearch { q?: string | undefined; alert?: boolean | undefined; category?: string | undefined; sub?: string | undefined; type?: string | undefined; mode?: string | undefined; loc?: string | undefined; market?: string | undefined; miles?: number | undefined; exp?: string | undefined; page?: number | undefined }
 const list = (v?: string) => (v ? v.split(",").filter(Boolean) : []);
 const fromSearch = (s: JobsSearch): JobFilters => ({
   ...emptyFilters, category: s.category ?? "", subs: list(s.sub), jobTypes: list(s.type), workModes: list(s.mode),
@@ -86,7 +87,11 @@ function JobsPage() {
       return next;
     });
   useEffect(() => { setFiltersState(fromSearch(search)); }, [search.category, search.sub, search.market]); // eslint-disable-line react-hooks/exhaustive-deps
-  const [page, setPage] = useState(1);
+  const [page, setPageState] = useState(search.page ?? 1);
+  const setPage = (n: number) => {
+    setPageState(n);
+    void navigate({ search: (prev: JobsSearch) => ({ ...prev, page: n > 1 ? n : undefined }), replace: true });
+  };
   const [alertOpen, setAlertOpen] = useState(false);
   const [sort, setSort] = useState<PublicSort>("featured");
   useEffect(() => { if (search.alert) setAlertOpen(true); }, [search.alert]);
@@ -255,6 +260,14 @@ function JobsPage() {
                 <PublicJobCard key={job.id} job={job} index={i} />
               ))}
             </div>
+          ) : activeData && total > 0 && page > pages ? (
+            <EmptyState
+              className="mt-5"
+              icon={SearchX}
+              title="No jobs on this page"
+              description={`There are only ${pages} ${pages === 1 ? "page" : "pages"} of jobs.`}
+              action={<Button variant="outline" onClick={() => setPage(1)}>Back to page 1</Button>}
+            />
           ) : (
             <EmptyState
               className="mt-5"

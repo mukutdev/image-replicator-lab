@@ -14,6 +14,7 @@ vi.mock("@/integrations/supabase/client", () => ({ supabase: { from: () => {
     gt: (key: string) => { state.calls.push(["gt", key]); return chain; },
     gte: (key: string, value: string) => { state.calls.push(["gte", key, value]); return chain; },
     order: (key: string) => { if (key === "published_at") rows.sort((a, b) => b.published_at.localeCompare(a.published_at)); return chain; },
+    then: (res: (v: unknown) => unknown) => Promise.resolve({ data: null, count: rows.length, error: null }).then(res),
     range: async (start: number, end: number) => ({ data: rows.slice(start, end + 1), count: rows.length, error: null }),
   };
   return chain;

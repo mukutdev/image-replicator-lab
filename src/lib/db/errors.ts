@@ -26,6 +26,14 @@ export function friendlyError(err: DbError | unknown, fallback = "Something went
   return fallback;
 }
 
+/** PostgREST code for a page that starts past the last row. */
+export const RANGE_PAST_END = "PGRST103";
+/** Paged read result; a page past the end is an empty page, never an error. */
+export function rangeOrEmpty<T>(res: { data: T[] | null; error: unknown; count?: number | null }): { rows: T[]; total: number } {
+  if ((res.error as { code?: string } | null)?.code === RANGE_PAST_END) return { rows: [], total: res.count ?? 0 };
+  return { rows: unwrap(res) ?? [], total: res.count ?? 0 };
+}
+
 /** Message shown when deleting a job that already has applicants is blocked. */
 export const JOB_HAS_APPLICANTS = "This job has applicants, so it can't be deleted. You can close it instead.";
 /** Message shown after editing title/description of a live job. */

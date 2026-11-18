@@ -2,7 +2,7 @@ import { sessionUser } from "@/lib/auth-session";
 import { readReferral, removeReferral } from "@/lib/referral-storage";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
-import { DbFriendlyError, SAMPLE_JOB_NO_APPLY, unwrap } from "./errors";
+import { DbFriendlyError, SAMPLE_JOB_NO_APPLY, rangeOrEmpty, unwrap } from "./errors";
 import { pageRange, type ApplicationStatus, type JobStatus } from "./types";
 
 const appStatus = z.enum(["applied", "reviewed", "interview", "hired", "not_a_fit"]);
@@ -73,7 +73,7 @@ export async function listMyApplications(page = 1, filter: "all" | "active" | "c
   const res = await query
     .order("created_at", { ascending: false })
     .range(from, to);
-  return { rows: unwrap(res) ?? [], total: res.count ?? 0 };
+  return rangeOrEmpty(res);
 }
 
 /** Batch membership is private, session scoped and shared by candidate cards/invites. */
@@ -106,7 +106,7 @@ export async function listJobApplicants(jobId: string, page = 1) {
     .eq("job_id", jobId)
     .order("created_at", { ascending: false })
     .range(from, to);
-  return { rows: unwrap(res) ?? [], total: res.count ?? 0 };
+  return rangeOrEmpty(res);
 }
 
 export async function setApplicationStatus(id: string, status: ApplicationStatus) {

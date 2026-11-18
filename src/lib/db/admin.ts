@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
-import { unwrap } from "./errors";
+import { rangeOrEmpty, unwrap } from "./errors";
 import { pageRange, type JobStatus } from "./types";
 import { rejectionReasonSchema } from "@/lib/job-review";
 
@@ -36,7 +36,7 @@ export async function listJobsForAdmin(status?: JobStatus, page = 1) {
     .range(from, to);
   if (status) q = q.eq("status", status);
   const res = await q;
-  return { rows: unwrap(res) ?? [], total: res.count ?? 0 };
+  return rangeOrEmpty(res);
 }
 
 export async function listUsers(page = 1) {
@@ -46,7 +46,7 @@ export async function listUsers(page = 1) {
     .select("id, email, full_name, suspended, created_at", { count: "exact" })
     .order("created_at", { ascending: false })
     .range(from, to);
-  return { rows: unwrap(res) ?? [], total: res.count ?? 0 };
+  return rangeOrEmpty(res);
 }
 
 export async function listAuditLog(page = 1) {
@@ -56,7 +56,7 @@ export async function listAuditLog(page = 1) {
     .select("id, actor_id, action, target_type, target_id, details, created_at", { count: "exact" })
     .order("created_at", { ascending: false })
     .range(from, to);
-  return { rows: unwrap(res) ?? [], total: res.count ?? 0 };
+  return rangeOrEmpty(res);
 }
 
 const startOfToday = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d.toISOString(); };
@@ -88,7 +88,7 @@ export async function searchJobsForAdmin(f: AdminJobFilters = {}) {
   if (f.sample === "real") q = q.eq("is_demo", false);
   if (f.q?.trim()) q = q.ilike("title", like(f.q));
   const res = await q;
-  return { rows: unwrap(res) ?? [], total: res.count ?? 0 };
+  return rangeOrEmpty(res);
 }
 export async function deleteJobAsAdmin(jobId: string) {
   const res = await supabase.from("jobs").delete().eq("id", uuid.parse(jobId)).select("id");
@@ -157,7 +157,7 @@ export async function listApplicationsForAdmin(f: { status?: string; page?: numb
     .range(from, to);
   if (f.status) q = q.eq("status", f.status as never);
   const res = await q;
-  const rows = unwrap(res) ?? [];
+  const { rows } = rangeOrEmpty(res);
   const ids = [...new Set(rows.map((r) => r.candidate_id))];
   const profs = ids.length ? unwrap(await supabase.from("profiles").select("id, full_name, email").in("id", ids)) ?? [] : [];
   const byId = new Map(profs.map((p) => [p.id, p]));
@@ -173,7 +173,7 @@ export async function listAuditLogWithActors(f: { action?: string; page?: number
     .range(from, to);
   if (f.action) q = q.ilike("action", `${f.action.replace(/[%_]/g, "")}%`);
   const res = await q;
-  const rows = unwrap(res) ?? [];
+  const { rows } = rangeOrEmpty(res);
   const ids = [...new Set(rows.map((r) => r.actor_id).filter((x): x is string => !!x))];
   const profs = ids.length ? unwrap(await supabase.from("profiles").select("id, full_name, email").in("id", ids)) ?? [] : [];
   const byId = new Map(profs.map((p) => [p.id, p.full_name || p.email]));

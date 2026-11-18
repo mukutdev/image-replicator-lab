@@ -255,3 +255,4 @@ P-248,Speed pass: prices only on price pages; no background route warming; lazy 
 UX-38 ATS connect,/employer/settings + /employer/applicants,Done,2026-11-16,Uses existing ATS RPCs and ats-sync
 UX-38b ATS fixes,/employer/settings + applicant panel,Done,2026-11-16,Key field + waiting filter + panel chip
 UX-39 Free employer contact,/employer/candidates + Matches + Help + admin plans,Implemented,2026-11-17,Server permissions retained; contact upgrade copy removed; no database changes
+UX-40,Job list pagination fix,Done,2026-11-18,Page 2+ and out-of-range pages no longer error
