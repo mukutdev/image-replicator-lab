@@ -2999,6 +2999,7 @@ export type Database = {
         Args: { _frequency?: string; _id: string; _unsubscribe?: boolean }
         Returns: undefined
       }
+      wp_import_stage: { Args: { _key: string; _rows: Json }; Returns: number }
     }
     Enums: {
       account_type: "company" | "agency"
