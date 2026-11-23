@@ -1,3 +1,7 @@
+## 2026-11-23 — Phone polish: job page header and sign-up choices
+- Job page top card is smaller on phones: small logo, smaller title, details in one line, Save/Share in the corner (Apply stays in the bottom bar).
+- Sign-up account type cards stack icon over label on phones; the selected check is a small corner badge so text no longer reaches the edges.
+
 ## 2026-11-23 — UX-46 Audit fixes part 2
 - Area groups (Brooklyn, Monsey area, Lakewood area, Passaic area, Five Towns, Queens, Manhattan) open /jobs with all their towns and show the group name.
 - Home and footer popular categories and areas come from live counts: only areas with jobs, most jobs first.

@@ -16,6 +16,7 @@ import { JobAlertBox } from "@/components/jobsanytime/JobAlertBox";
 import { DbCompanyLogo, FeaturedBadge, PublicJobCard } from "@/components/jobsanytime/PublicJobCard";
 import { SampleTag } from "@/components/jobsanytime/SampleTag";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { type PublicJobDetail } from "@/lib/db/jobs";
 import { getAppliedJob } from "@/lib/applied-job";
 import { TableSkeleton } from "@/components/motion/Skeletons";
@@ -167,29 +168,39 @@ function JobDetail({ jobOverride }: { jobOverride?: PublicJobDetail } = {}) {
         <span className="truncate font-medium text-ink">{job.title}</span>
       </nav>
 
-      <header className="mt-6 rounded-2xl border border-border bg-surface p-6 sm:p-8">
-        <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
-          <div className="flex gap-4 sm:gap-5">
-            <DbCompanyLogo name={employer.name ?? "?"} url={employer.logoUrl} size="lg" />
+      <header className="relative mt-4 rounded-2xl border border-border bg-surface p-4 sm:mt-6 sm:p-8">
+        {!job.is_demo ? (
+          // Phones: Save + Share sit in the card's corner; Apply lives in the sticky bar at the bottom.
+          <div className="absolute right-2 top-2 flex items-center sm:hidden">
+            <SaveJobButton jobId={job.id} title={job.title} />
+            <ShareMenu share={share}>
+              <Button variant="ghost" size="icon" className="size-11" aria-label="Share job"><Share2 className="size-4" aria-hidden /></Button>
+            </ShareMenu>
+          </div>
+        ) : null}
+        <div className="flex flex-col gap-3 sm:gap-6 lg:flex-row lg:items-start lg:justify-between">
+          <div className="flex gap-3 sm:gap-5">
+            <span className="shrink-0 sm:hidden"><DbCompanyLogo name={employer.name ?? "?"} url={employer.logoUrl} size="xs" /></span>
+            <span className="hidden shrink-0 sm:block"><DbCompanyLogo name={employer.name ?? "?"} url={employer.logoUrl} size="lg" /></span>
             <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
+              <div className={cn("flex flex-wrap items-center gap-x-2 gap-y-1 text-sm sm:text-base", !job.is_demo && "pr-20 sm:pr-0")}>
                 {employer.slug ? <Link preload={false} to="/companies/$slug" params={{ slug: employer.slug }} className="font-medium text-muted-foreground hover:text-primary">{employer.name}</Link> : employer.name ? <span className="font-medium text-muted-foreground">{employer.name}</span> : null}
                 {job.post_type === "featured" ? <FeaturedBadge /> : null}
                 {level ? <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium text-ink">{level}</span> : null}
                 {job.is_demo ? <SampleTag /> : null}
                 {!job.is_demo ? <ReferralBonusBadge bonus={job.referral_bonus} /> : null}
               </div>
-              <h1 className="mt-1 text-2xl font-bold leading-tight text-ink sm:text-[2rem]">{job.title}</h1>
-              <dl className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground">
-                <dd className="flex items-center gap-1.5"><MapPin className="size-4" aria-hidden />{job.city}, {job.state} · {ARRANGEMENT_LABEL[job.work_arrangement]}</dd>
-                <dd className="flex items-center gap-1.5"><Briefcase className="size-4" aria-hidden />{EMPLOYMENT_LABEL[job.employment_type]}</dd>
-                <dd className="flex items-center gap-1.5"><Clock className="size-4" aria-hidden />{postedAgo(job.published_at)}</dd>
+              <h1 className="mt-1 text-lg font-bold leading-snug text-ink sm:text-[2rem] sm:leading-tight">{job.title}</h1>
+              <dl className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground sm:mt-4 sm:gap-x-5 sm:gap-y-2 sm:text-sm">
+                <dd className="flex items-center gap-1"><MapPin className="size-3.5 shrink-0 sm:size-4" aria-hidden />{job.city}, {job.state} · {ARRANGEMENT_LABEL[job.work_arrangement]}</dd>
+                <dd className="flex items-center gap-1"><Briefcase className="size-3.5 shrink-0 sm:size-4" aria-hidden />{EMPLOYMENT_LABEL[job.employment_type]}</dd>
+                <dd className="flex items-center gap-1"><Clock className="size-3.5 shrink-0 sm:size-4" aria-hidden />{postedAgo(job.published_at)}</dd>
               </dl>
-              {salary ? <p className="nums mt-4 text-xl font-bold text-ink">{salary}</p> : null}
+              {salary ? <p className="nums mt-2 text-base font-bold text-ink sm:mt-4 sm:text-xl">{salary}</p> : null}
             </div>
           </div>
 
-          <div className="flex flex-col gap-2 lg:shrink-0"><div className="flex gap-2">
+          <div className="flex flex-col gap-2 empty:hidden lg:shrink-0"><div className={cn("flex gap-2", !job.is_demo && !needsResume && "max-sm:hidden")}>
             {job.is_demo ? (
               <Button disabled variant="outline" className="min-h-12 h-auto flex-1 whitespace-normal px-3 py-2 text-sm text-muted-foreground lg:flex-none"><Lock className="size-4 shrink-0" aria-hidden />{SAMPLE_CLOSED}</Button>
             ) : needsResume ? (
@@ -198,16 +209,16 @@ function JobDetail({ jobOverride }: { jobOverride?: PublicJobDetail } = {}) {
                 <Button asChild variant="link" className="h-auto px-0"><Link to="/resume">Upload resume</Link></Button>
               </div>
             ) : (
-              <Button size="lg" disabled={jobClosed || isApplied} onClick={onApply} className="h-12 flex-1 bg-primary px-8 text-primary-foreground hover:bg-primary-hover lg:flex-none">
+              <Button size="lg" disabled={jobClosed || isApplied} onClick={onApply} className="h-12 flex-1 max-sm:hidden bg-primary px-8 text-primary-foreground hover:bg-primary-hover lg:flex-none">
                 {jobClosed ? "Job closed" : isApplied ? <><Check className="size-4" aria-hidden />Applied</> : "Apply now"}
               </Button>
             )}
             {!job.is_demo && session ? (
               <ApplyDialog open={applyOpen} onOpenChange={setApplyOpen} jobId={job.id} jobTitle={job.title} company={employer.name ?? "the employer"} onApplied={() => setJustApplied(true)} />
             ) : null}
-            {!job.is_demo ? <SaveJobButton jobId={job.id} title={job.title} /> : null}
+            {!job.is_demo ? <span className="max-sm:hidden"><SaveJobButton jobId={job.id} title={job.title} /></span> : null}
             <ShareMenu share={share}>
-              <Button size="lg" variant="outline" className="h-12" aria-label="Share job">
+              <Button size="lg" variant="outline" className={cn("h-12", !job.is_demo && "max-sm:hidden")} aria-label="Share job">
                 <Share2 className="size-4" aria-hidden /><span className="hidden sm:inline">Share</span>
               </Button>
             </ShareMenu>

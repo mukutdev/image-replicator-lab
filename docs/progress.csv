@@ -264,3 +264,4 @@ UX-45,Audit fixes part 1 (employer label, search order, /jobs links, logo, Whats
 UX-46,Audit fixes part 2 (area groups, live popular lists, help audiences, alerts pickers, breadcrumbs, skeletons),/,Done,2026-11-23,Screens only; no database changes
 P-249,Public site,Terms of Use,/terms,Implemented,2026-11-23,Text from src/content/terms.md; placeholder until real text
 P-250,Public site,Privacy Policy,/privacy,Implemented,2026-11-23,Text from src/content/privacy.md; placeholder until real text
+UX-46b,Phone polish for job page header and sign-up role cards,/jobs/$slug /signup,Done,2026-11-23,Screens only
