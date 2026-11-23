@@ -1,3 +1,6 @@
+## 2026-11-24 — Job page phone gap
+- Removed the tall empty strip between the job summary card and the description on phones; the bottom Apply bar now clears the page end with page padding instead of a mid-page spacer.
+
 ## 2026-11-23 — Phone polish: job page header and sign-up choices
 - Job page top card is smaller on phones: small logo, smaller title, details in one line, Save/Share in the corner (Apply stays in the bottom bar).
 - Sign-up account type cards stack icon over label on phones; the selected check is a small corner badge so text no longer reaches the edges.

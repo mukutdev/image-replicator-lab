@@ -155,7 +155,7 @@ function JobDetail({ jobOverride }: { jobOverride?: PublicJobDetail } = {}) {
   };
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10">
+    <div className="mx-auto max-w-7xl px-4 pt-8 pb-28 sm:px-6 sm:pt-10 lg:pb-10">
       <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground">
         <Link to="/jobs" className="hover:text-primary">Jobs</Link>
         <CrumbSep />
@@ -229,7 +229,6 @@ function JobDetail({ jobOverride }: { jobOverride?: PublicJobDetail } = {}) {
       </header>
       {!job.is_demo ? (
         <>
-          <div className="h-20 lg:hidden" aria-hidden />
           <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-surface p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:hidden">
             {needsResume ? (
               <div className="flex items-center justify-between gap-3">
