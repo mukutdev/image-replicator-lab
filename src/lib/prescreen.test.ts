@@ -36,9 +36,9 @@ describe("interview setup", () => {
     invoke.mockResolvedValue({ data: { ok: false, message: "Try again later" }, error: null });
     await expect(suggestQuestions("job-1")).rejects.toThrow("Try again later");
   });
-  it("warns for Shomer Shabbos without blocking saving", () => {
+  it("no longer flags Shomer Shabbos", () => {
     const text = "Are you Shomer Shabbos?";
-    expect(findFairHiringIssues(text)).toEqual(["Shomer Shabbos"]);
+    expect(findFairHiringIssues(text)).toEqual([]);
     expect(prescreenInputSchema.safeParse({ ...form, questions: [{ text, required: true }] }).success).toBe(true);
   });
   it("reads the backend's minimal Off public response", async () => {

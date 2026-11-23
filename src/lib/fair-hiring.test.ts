@@ -3,7 +3,7 @@ import { findFairHiringIssues, highlightParts } from "./fair-hiring";
 import { sanitizePastedHtml } from "./rich-text";
 
 describe("fair-hiring check", () => {
-  it("flags Shomer Shabbos", () => expect(findFairHiringIssues("Bookkeeper", "Must be Shomer Shabbos.")).toEqual(["Shomer Shabbos"]));
+  it("allows Shomer Shabbos", () => expect(findFairHiringIssues("Bookkeeper", "Must be Shomer Shabbos.")).toEqual([]));
   it("flags frum only, religion, gender and age", () => {
     const hits = findFairHiringIssues("Salesman wanted", "frum only, must be religious, girl or guy, under 30, young team").map((h) => h.toLowerCase());
     expect(hits).toEqual(expect.arrayContaining(["frum only", "must be religious", "salesman", "girl", "guy", "under 30", "young"]));

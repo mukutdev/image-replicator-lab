@@ -1,3 +1,9 @@
+## 2026-11-23 — UX-41 Audit fixes
+- Job alerts: optional job type and minimum pay filters; Screening list page; /employer/plan opens Billing.
+- AI writer sends hide_salary; amber note when a hidden-salary description shows pay.
+- Upgrade to Featured in Jobs menu and Billing; "Payment processing…" checks every 3 s for 60 s.
+- Fixes: Similar jobs "Save undefined", draft restore every time, real total on empty pages, footer/admin labels, shomer shabbos no longer flagged.
+
 ## 2026-11-18 — UX-40 Job list page 2 fix
 - Later job pages count Featured first and never ask for rows past the end.
 - Pages past the end return an empty page instead of an error (all paged lists).
