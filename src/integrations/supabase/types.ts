@@ -901,11 +901,14 @@ export type Database = {
           confirmed_at: string | null
           created_at: string
           email: string
+          employment_types: string[] | null
           frequency: string
           id: string
           label: string | null
           last_sent_at: string | null
           market_slug: string | null
+          min_pay: number | null
+          min_pay_period: string | null
           status: string
           subcategory_slug: string | null
           unsubscribe_token: string
@@ -918,11 +921,14 @@ export type Database = {
           confirmed_at?: string | null
           created_at?: string
           email: string
+          employment_types?: string[] | null
           frequency?: string
           id?: string
           label?: string | null
           last_sent_at?: string | null
           market_slug?: string | null
+          min_pay?: number | null
+          min_pay_period?: string | null
           status?: string
           subcategory_slug?: string | null
           unsubscribe_token?: string
@@ -935,11 +941,14 @@ export type Database = {
           confirmed_at?: string | null
           created_at?: string
           email?: string
+          employment_types?: string[] | null
           frequency?: string
           id?: string
           label?: string | null
           last_sent_at?: string | null
           market_slug?: string | null
+          min_pay?: number | null
+          min_pay_period?: string | null
           status?: string
           subcategory_slug?: string | null
           unsubscribe_token?: string
@@ -2398,9 +2407,12 @@ export type Database = {
         Args: {
           _category_slug?: string
           _email: string
+          _employment_types?: string[]
           _frequency?: string
           _label?: string
           _market_slug?: string
+          _min_pay?: number
+          _min_pay_period?: string
           _subcategory_slug?: string
         }
         Returns: Json
@@ -2749,11 +2761,14 @@ export type Database = {
         Returns: {
           category_slug: string
           created_at: string
+          employment_types: string[]
           frequency: string
           id: string
           label: string
           last_sent_at: string
           market_slug: string
+          min_pay: number
+          min_pay_period: string
           status: string
           subcategory_slug: string
         }[]
