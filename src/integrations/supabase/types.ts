@@ -1146,6 +1146,7 @@ export type Database = {
           created_at: string
           created_by: string | null
           description: string
+          employer_label: string | null
           employment_type: Database["public"]["Enums"]["employment_type"]
           experience_level: string
           expires_at: string | null
@@ -1183,6 +1184,7 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           description: string
+          employer_label?: string | null
           employment_type: Database["public"]["Enums"]["employment_type"]
           experience_level?: string
           expires_at?: string | null
@@ -1220,6 +1222,7 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           description?: string
+          employer_label?: string | null
           employment_type?: Database["public"]["Enums"]["employment_type"]
           experience_level?: string
           expires_at?: string | null
