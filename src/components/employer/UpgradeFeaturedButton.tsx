@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { usePricing } from "@/config/plans";
 import { getMyCompany } from "@/lib/db/companies";
-import { startUpgradeCheckout, upgradeButtonLabel, upgradeableJobsQuery } from "@/lib/featured-upgrade";
+import { canUpgradeToFeatured, startUpgradeCheckout, upgradeButtonLabel, upgradeableJobsQuery, type UpgradeCandidate } from "@/lib/featured-upgrade";
 
 export function useUpgradeCheckout() {
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -21,6 +21,16 @@ export function useUpgradeCheckout() {
 export function useUpgradeLabel() {
   const pricing = usePricing();
   return upgradeButtonLabel(pricing.addOns.featuredUpgrade);
+}
+
+/** Featured upgrade for one job (job preview); renders nothing when the job can't be upgraded. */
+export function UpgradeFeaturedAction({ job, jobId, className }: { job: UpgradeCandidate; jobId: string; className?: string }) {
+  const label = useUpgradeLabel();
+  const { busyId, start } = useUpgradeCheckout();
+  if (!canUpgradeToFeatured(job)) return null;
+  return <Button size="sm" variant="outline" className={className} loading={busyId === jobId} loadingText="Opening checkout…" disabled={!!busyId} onClick={() => void start(jobId)}>
+    <Star className="size-4 fill-featured text-featured" aria-hidden />{label}
+  </Button>;
 }
 
 /** Billing card: eligible Standard jobs with an upgrade button; hidden when none. */

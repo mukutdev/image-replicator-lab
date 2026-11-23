@@ -259,3 +259,4 @@ UX-40,Job list pagination fix,Done,2026-11-18,Page 2+ and out-of-range pages no 
 UX-41,Audit fixes (alerts filters, featured upgrade, screening page, payment processing, drafts),Done,2026-11-23,Screens only; no database changes
 UX-42,Homepage hero + Resume hub + job seekers page + recruiter signup,Done,2026-11-23,Screens only; /job-seekers not in sitemap (sitemap is a backend function)
 UX-43,How many employees prompt + public /post-a-job + guest draft hand-off + admin hiring need,Done,2026-11-23,Uses existing set_hiring_headcount; signed-in hand-off unverified
+UX-44,Upgrade to Featured in the View job preview,/employer/jobs,Done,2026-11-23,Same $60 checkout and canUpgradeToFeatured rule; hidden when the job cannot be upgraded

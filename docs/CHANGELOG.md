@@ -1,3 +1,7 @@
+## 2026-11-23 — UX-44 Featured upgrade in the job preview
+- The "View job" preview now has an "Upgrade to Featured – $60" button for jobs that can be upgraded.
+- The button is hidden for Featured, free, draft, closed or expired jobs; no other changes.
+
 ## 2026-11-23 — UX-42 Homepage/Resume hub + UX-43 Employer path
 - New dark navy/teal home hero with rotating word, "Who are you?" choice, /resume hub, /job-seekers page, Recruiter sign-up.
 - "How many employees?" prompt (1–10 or Skip) before posting; answer saved to the company after sign-in.
