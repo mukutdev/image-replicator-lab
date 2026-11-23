@@ -1,6 +1,6 @@
 ID,Area,Feature,Route,Status,Last updated,Notes
 P-001,Public site,Home page,/,Implemented,2026-11-14,Instant hero; below-hero sections reveal once in 200ms; SEO and artwork preserved
-P-002,Public site,Job search,/jobs,Implemented,2026-11-14,Loader SEO override and clean canonical; staging noindex unchanged
+P-002,Public site,Job search,/jobs,Implemented,2026-11-23,URL keeps q and filters; keyword relevance order; compact phone search; counts hidden when filtered
 P-003,Public site,Job detail,/jobs/$slug,Implemented,2026-11-14,Central canonical and JSON-LD URL; server-rendered category subcategory and location links
 P-004,Public site,Jobs by location,/jobs/location/$slug,Implemented,2026-11-14,First-page real job cards in server HTML; loader SEO override; canonical and 404/noindex
 P-005,Public site,All locations,/locations,Implemented,2026-11-14,Loader SEO override and canonical; public footer popular searches
@@ -260,3 +260,4 @@ UX-41,Audit fixes (alerts filters, featured upgrade, screening page, payment pro
 UX-42,Homepage hero + Resume hub + job seekers page + recruiter signup,Done,2026-11-23,Screens only; /job-seekers not in sitemap (sitemap is a backend function)
 UX-43,How many employees prompt + public /post-a-job + guest draft hand-off + admin hiring need,Done,2026-11-23,Uses existing set_hiring_headcount; signed-in hand-off unverified
 UX-44,Upgrade to Featured in the View job preview,/employer/jobs,Done,2026-11-23,Same $60 checkout and canUpgradeToFeatured rule; hidden when the job cannot be upgraded
+UX-45,Audit fixes part 1 (employer label, search order, /jobs links, logo, WhatsApp, accessibility, forms),/jobs,Done,2026-11-23,Screens only; no database changes

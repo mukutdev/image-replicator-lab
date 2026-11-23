@@ -1,3 +1,17 @@
+# UX-45 Audit fixes part 1 (P0 + P1)
+- [x] 1 employer_label shown instead of company name (cards, job page, similar, saved, JSON-LD); no company link for it.
+- [x] 2 /jobs?q= relevance order: title matches, description matches, newest; no featured pinning with q.
+- [x] 3 /jobs URL state merge, no empty values, no blank chip, Remote = arrangement filter, counts hidden when filtered, footer links navigate.
+- [x] 4 Lightweight logo (light/dark, header + footer).
+- [x] 5 WhatsApp button placement/hiding + mobile menu and footer link.
+- [x] 6 Mobile /jobs compact search line, skeleton count, 2-line titles, Save in card footer.
+- [x] 7 /employers heading visible on phones.
+- [x] 8 Solid sticky header and dialog backgrounds.
+- [x] 9 Mobile menu safe area, hero eyebrow, featured pill spacing, banner gaps.
+- [x] 10 Accessibility: skip link, focus rings, contrast, homepage search labels + line.
+- [x] 11 Forms: login/signup state reset; Job Alerts inline errors.
+- [x] Tests, Lighthouse before/after for / and /jobs, tracking docs.
+
 # UX-43 Employer path (headcount popup + guest Post a Job)
 - [ ] startHiring(): headcount popup (1-10 + Skip) -> localStorage ja_hiring_headcount -> /employer/jobs/new or /post-a-job.
 - [ ] /post-a-job public page sharing the employer job form; same draft key; Submit -> employer sign-in/up with saved-job note.

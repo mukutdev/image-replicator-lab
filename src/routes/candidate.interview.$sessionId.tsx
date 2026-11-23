@@ -402,7 +402,7 @@ function AiInterview({ sessionId, p, company, title, userId }: { sessionId: stri
       <InterviewSteps step={current ? 2 : 3} />
       {current ? (
         <>
-          <div className="sticky top-16 z-10 -mx-4 space-y-2 bg-background/95 px-4 py-2 text-center backdrop-blur sm:static sm:mx-0 sm:bg-transparent sm:px-0 sm:py-0">
+          <div className="sticky top-16 z-10 -mx-4 space-y-2 bg-background px-4 py-2 text-center sm:static sm:mx-0 sm:bg-transparent sm:px-0 sm:py-0">
             <p className="nums text-sm text-muted-foreground">Question {current.questionIndex + 1} of {p.questions.length}</p>
             <Progress className="h-2" value={((current.questionIndex + (current.followUpOf ? 1 : 0)) / p.questions.length) * 100} />
           </div>

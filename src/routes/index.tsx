@@ -1,4 +1,5 @@
 import { SHOW_UPCOMING } from "@/config/features";
+import { popularSearch } from "@/lib/jobs-url";
 import { useNavigate } from "@tanstack/react-router";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { findMarket, markets, type Market } from "@/mocks/markets";
@@ -76,7 +77,7 @@ function Home() {
       <section className="relative overflow-hidden bg-hero-dark px-4 pt-6 sm:px-6 lg:pt-14">
         <div className="mx-auto grid max-w-7xl items-center gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:gap-10">
           <div className="pb-4 lg:pb-16">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-ink-foreground/20 bg-ink-foreground/10 px-3 py-1 text-[11px] font-semibold tracking-[0.14em] text-ink-foreground sm:px-4 sm:py-1.5 sm:text-xs sm:tracking-[0.2em]">
+            <span className="inline-flex items-center gap-1.5 rounded-2xl border border-ink-foreground/20 bg-ink-foreground/10 px-3 py-1.5 text-[11px] font-semibold leading-snug tracking-[0.1em] text-ink-foreground sm:rounded-full sm:px-4 sm:text-xs sm:tracking-[0.2em]">
               <Users className="size-3.5 shrink-0 text-hero-accent" aria-hidden />
               SERVING JEWISH COMMUNITIES ACROSS AMERICA, AND GROWING
             </span>
@@ -95,25 +96,33 @@ function Home() {
               </Button>
             </div>
 
+            <p id="home-search-heading" className="mt-6 text-base font-semibold text-ink-foreground">Find a job in your community</p>
             <form
-              onSubmit={(e) => { e.preventDefault(); void navigate({ to: "/jobs", search: { q: keyword.trim() || undefined, loc: findMarket(searchLocation)?.slug } }); }}
-              className="mt-6 flex max-w-2xl flex-col gap-2 rounded-xl border border-border bg-surface p-2 shadow-card-hover sm:flex-row sm:items-center"
+              aria-labelledby="home-search-heading"
+              onSubmit={(e) => { e.preventDefault(); const loc = findMarket(searchLocation)?.slug; void navigate({ to: "/jobs", search: { ...(keyword.trim() ? { q: keyword.trim() } : {}), ...(loc ? { loc } : {}) } }); }}
+              className="mt-2 flex max-w-2xl flex-col gap-2 rounded-xl border border-border bg-surface p-2 shadow-card-hover [--ring:var(--brand-600)] sm:flex-row sm:items-end"
             >
-              <label className="flex flex-1 items-center gap-2 px-3 py-3">
-                <Search className="size-5 text-muted-foreground" aria-hidden />
-                <input
-                  placeholder="Job title or keyword" aria-label="Job title or keyword" value={keyword} onChange={e => setKeyword(e.target.value)}
-                  className="w-full bg-transparent text-base text-ink outline-none placeholder:text-muted-foreground"
-                />
-              </label>
-              <div className="hidden h-8 w-px bg-border sm:block" />
-              <label className="flex flex-1 items-center gap-2 border-t border-border px-3 py-3 sm:border-t-0">
-                <MapPin className="size-5 text-muted-foreground" aria-hidden />
-                <input
-                  placeholder="Location" aria-label="Search location" value={searchLocation} onChange={e => setSearchLocation(e.target.value)}
-                  className="w-full bg-transparent text-base text-ink outline-none placeholder:text-muted-foreground"
-                />
-              </label>
+              <div className="flex flex-1 flex-col px-3 pt-2">
+                <label htmlFor="home-search-keyword" className="text-xs font-semibold text-ink">What kind of work?</label>
+                <span className="flex items-center gap-2 py-1.5">
+                  <Search className="size-5 shrink-0 text-muted-foreground" aria-hidden />
+                  <input
+                    id="home-search-keyword" placeholder="e.g. Bookkeeper, driver, sales" value={keyword} onChange={e => setKeyword(e.target.value)}
+                    className="w-full bg-transparent text-base text-ink outline-none placeholder:text-muted-foreground"
+                  />
+                </span>
+              </div>
+              <div className="hidden h-10 w-px self-center bg-border sm:block" />
+              <div className="flex flex-1 flex-col border-t border-border px-3 pt-2 sm:border-t-0">
+                <label htmlFor="home-search-location" className="text-xs font-semibold text-ink">Where?</label>
+                <span className="flex items-center gap-2 py-1.5">
+                  <MapPin className="size-5 shrink-0 text-muted-foreground" aria-hidden />
+                  <input
+                    id="home-search-location" placeholder="City, area or ZIP" value={searchLocation} onChange={e => setSearchLocation(e.target.value)}
+                    className="w-full bg-transparent text-base text-ink outline-none placeholder:text-muted-foreground"
+                  />
+                </span>
+              </div>
               <Button
                 type="submit"
                 size="lg"
@@ -128,7 +137,7 @@ function Home() {
               {popular.map((p) => (
                 <Link
                   key={p}
-                  to="/jobs" search={{ q: p }}
+                  to="/jobs" search={popularSearch(p)}
                   className="rounded-full border border-ink-foreground/25 bg-ink-foreground/5 px-3 py-1 text-sm text-ink-foreground transition-colors hover:border-ink-foreground/60 hover:bg-ink-foreground/15"
                 >
                   {p}
@@ -253,10 +262,19 @@ function Home() {
       </section>
 
       </Reveal>
-      <Reveal><section className="bg-hero px-4 py-8 sm:px-6 md:py-16"><div className="mx-auto max-w-6xl"><h2 className="text-2xl font-bold text-ink">Job alerts by email</h2><p className="mt-3 text-muted-foreground">Get new jobs in your preferred category and community.{SHOW_UPCOMING ? " WhatsApp alerts coming soon." : ""}</p><Button asChild variant="outline" className="mt-5"><Link {...alertDestination(session?.roles)}>Manage email alerts</Link></Button></div></section></Reveal>
+      <Reveal><section className="bg-hero px-4 py-8 sm:px-6 md:py-14">
+        {/* Text left, action right on wide screens so the banner has no empty right half. */}
+        <div className="mx-auto flex max-w-7xl flex-col gap-5 md:flex-row md:items-center md:justify-between md:gap-10">
+          <div className="min-w-0">
+            <h2 className="text-2xl font-bold text-ink">Job alerts by email</h2>
+            <p className="mt-3 text-muted-foreground">Get new jobs in your preferred category and community.{SHOW_UPCOMING ? " WhatsApp alerts coming soon." : ""}</p>
+          </div>
+          <Button asChild size="lg" className="h-12 w-full shrink-0 rounded-xl sm:w-auto"><Link {...alertDestination(session?.roles)}>Manage email alerts</Link></Button>
+        </div>
+      </section></Reveal>
 
       {/* Employer CTA */}
-      <Reveal><section className="px-4 py-8 sm:px-6 md:py-28">
+      <Reveal><section className="px-4 py-8 sm:px-6 md:py-20">
         <div className="relative mx-auto max-w-7xl overflow-hidden rounded-3xl bg-ink p-8 text-ink-foreground sm:p-14">
           <div className="absolute inset-0 bg-grid" aria-hidden />
           <div className="absolute -right-20 -top-20 size-96 rounded-full bg-primary/30 blur-[100px]" aria-hidden />

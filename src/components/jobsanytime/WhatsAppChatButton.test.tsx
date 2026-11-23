@@ -16,7 +16,7 @@ vi.mock("@/config/contact", async (importOriginal) => {
   };
 });
 
-const { WhatsAppChatButton } = await import("@/components/jobsanytime/WhatsAppChatButton");
+const { WhatsAppChatButton, whatsAppHiddenOn, hasStickyApplyBar } = await import("@/components/jobsanytime/WhatsAppChatButton");
 
 describe("WhatsApp chat button", () => {
   beforeEach(() => {
@@ -33,5 +33,22 @@ describe("WhatsApp chat button", () => {
   it("is hidden when the number is empty", () => {
     mockNumber.current = "";
     expect(renderToStaticMarkup(<WhatsAppChatButton />)).toBe("");
+  });
+
+  it("is not shown on the job posting form or sign-in pages", () => {
+    mockNumber.current = "+1 (845) 213-5591";
+    for (const path of ["/post-a-job", "/employer/jobs/new", "/login", "/signup"]) {
+      expect(whatsAppHiddenOn(path)).toBe(true);
+      expect(renderToStaticMarkup(<WhatsAppChatButton pathname={path} />)).toBe("");
+    }
+    expect(whatsAppHiddenOn("/jobs")).toBe(false);
+    expect(whatsAppHiddenOn("/")).toBe(false);
+  });
+
+  it("sits above the sticky Apply bar only on a single job page", () => {
+    expect(hasStickyApplyBar("/jobs/senior-bookkeeper")).toBe(true);
+    expect(hasStickyApplyBar("/jobs")).toBe(false);
+    expect(hasStickyApplyBar("/jobs/category/office")).toBe(false);
+    expect(hasStickyApplyBar("/jobs/location/boro-park-ny")).toBe(false);
   });
 });

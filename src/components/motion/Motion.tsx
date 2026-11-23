@@ -44,7 +44,7 @@ export function StepIndicator({ step }: { step: 1 | 2 | 3 }) {
 export function SuccessOverlay({ show, label }: { show: boolean; label: string }) {
   if (!show) return null;
   return (
-    <div role="status" className="animate-page-in absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 rounded-xl bg-surface/95">
+    <div role="status" className="animate-page-in absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 rounded-xl bg-surface">
       <span className="animate-pop flex size-14 items-center justify-center rounded-full bg-emerald text-emerald-foreground">
         <Check className="size-7" aria-hidden />
       </span>

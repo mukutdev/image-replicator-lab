@@ -1,30 +1,44 @@
 import { whatsappChatLink } from "@/config/contact";
 import { WhatsAppIcon } from "./WhatsAppIcon";
 
+/** Pages where the floating button would sit over a form or its submit buttons. */
+const HIDDEN_PATHS = ["/post-a-job", "/employer/jobs/new", "/login", "/signup", "/forgot-password", "/reset-password", "/welcome", "/setup-company"];
+export function whatsAppHiddenOn(pathname: string) {
+  const path = pathname.replace(/\/+$/, "") || "/";
+  return HIDDEN_PATHS.some((p) => path === p || path.startsWith(`${p}/`));
+}
+/** A single job page has a sticky Apply bar under 1024px (/jobs/<slug>, not category or location lists). */
+export function hasStickyApplyBar(pathname: string) {
+  return /^\/jobs\/(?!category\/|location\/)[^/]+\/?$/.test(pathname);
+}
+
 /**
- * Round WhatsApp chat button for public pages. Hidden until a number is set
- * in src/config/contact.ts. Sits above the mobile apply bar so it never
- * covers page buttons.
+ * Round WhatsApp chat button. Hidden until a number is set in src/config/contact.ts,
+ * on form pages, while any dialog is open and below 340px wide (see .wa-chat in styles.css).
+ * On phones it clears the job page's Apply bar or the seeker tab bar.
  */
 const PLACEMENT = {
-  /** Public pages: clears the job page's sticky Apply bar under 1024px. */
-  public: "bottom-[calc(5.5rem+env(safe-area-inset-bottom))]",
+  /** Public pages without a bottom bar. */
+  public: "bottom-[calc(1rem+env(safe-area-inset-bottom))]",
+  /** Job page: clears the sticky Apply bar under 1024px. */
+  apply: "bottom-[calc(5.75rem+env(safe-area-inset-bottom))]",
   /** Signed-in seeker area: sits above the bottom tab bar under 1024px. */
-  workspace: "bottom-[calc(4.5rem+env(safe-area-inset-bottom))]",
+  workspace: "bottom-[calc(4.75rem+env(safe-area-inset-bottom))]",
 } as const;
 
-export function WhatsAppChatButton({ placement = "public" }: { placement?: keyof typeof PLACEMENT }) {
+export function WhatsAppChatButton({ placement = "public", pathname = "" }: { placement?: "public" | "workspace"; pathname?: string }) {
   const link = whatsappChatLink();
-  if (!link) return null;
+  if (!link || whatsAppHiddenOn(pathname)) return null;
+  const spot = placement === "workspace" ? PLACEMENT.workspace : hasStickyApplyBar(pathname) ? PLACEMENT.apply : PLACEMENT.public;
   return (
     <a
       href={link}
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Chat with JobsAnytime on WhatsApp"
-      className={`fixed ${PLACEMENT[placement]} right-4 z-40 flex size-14 items-center justify-center rounded-full bg-wa-green text-primary-foreground shadow-card-hover transition-transform hover:scale-105 lg:bottom-6 lg:right-6`}
+      className={`wa-chat fixed ${spot} right-[max(1rem,env(safe-area-inset-right))] z-30 flex size-12 items-center justify-center rounded-full bg-wa-green text-primary-foreground shadow-card-hover transition-transform hover:scale-105 lg:bottom-5 lg:right-5 lg:size-11`}
     >
-      <WhatsAppIcon className="size-7" />
+      <WhatsAppIcon className="size-6 lg:size-5" />
     </a>
   );
 }

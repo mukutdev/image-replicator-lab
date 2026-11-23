@@ -1,3 +1,4 @@
+import { employerName } from "@/lib/job-employer";
 import { useQuery } from "@tanstack/react-query";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -22,7 +23,7 @@ export function JobPreviewDialog({ jobId, onClose }: { jobId: string | null; onC
   return <Dialog open={!!jobId} onOpenChange={(v) => !v && onClose()}><DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
     <DialogHeader><DialogTitle>Job preview</DialogTitle></DialogHeader>
     {q.isPending ? <Skeleton className="h-64" /> : q.isError ? <p role="alert">Couldn't load this preview.</p> : q.data ? <><article className="space-y-4">
-      <p className="text-sm text-muted-foreground">{q.data.company?.name}</p><h2 className="text-xl">{q.data.title}</h2>
+      <p className="text-sm text-muted-foreground">{employerName(q.data)}</p><h2 className="text-xl">{q.data.title}</h2>
       <p className="text-sm text-muted-foreground">{q.data.city}, {q.data.state} · {formatSalary(q.data)}</p><RichDescription value={q.data.description} />
     </article><JobPreviewActions job={q.data} /></> : <p>This job is unavailable.</p>}
   </DialogContent></Dialog>;

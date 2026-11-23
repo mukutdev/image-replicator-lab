@@ -45,7 +45,7 @@ function NotificationsPage() {
         <Link to="/"><BrandLogo className="h-7" /></Link>
         <Button asChild variant="ghost" size="sm"><a href={home}><ArrowLeft className="size-4" /> Back to dashboard</a></Button>
       </header>
-      <main className="mx-auto max-w-2xl px-4 py-8">
+      <main id="main-content" tabIndex={-1} className="mx-auto max-w-2xl px-4 py-8 outline-none">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h1 className="text-2xl font-semibold text-ink">Notifications</h1>
           <Button type="button" variant="link" className="h-auto p-0 text-sm"

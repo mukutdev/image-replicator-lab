@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { usePublishPageTitle } from "@/components/layout/ShellContext";
+import { useInShell, usePublishPageTitle } from "@/components/layout/ShellContext";
 import { cn } from "@/lib/utils";
 
 interface PageHeaderProps {
@@ -16,6 +16,7 @@ interface PageHeaderProps {
 /** Every page starts the same way: optional overline, one h1, one supporting line, actions right. */
 export function PageHeader({ title, description, eyebrow, action, actions, className }: PageHeaderProps) {
   usePublishPageTitle(title);
+  const inShell = useInShell();
   const trailing = actions ?? action;
   return (
     <header
@@ -28,8 +29,8 @@ export function PageHeader({ title, description, eyebrow, action, actions, class
         {eyebrow ? (
           <p className="text-overline font-semibold uppercase tracking-wide text-primary">{eyebrow}</p>
         ) : null}
-        {/* Phones show the title in the top bar; keep the h1 for screen readers. */}
-        <h1 className="mt-1 text-h1 font-semibold text-ink max-lg:sr-only">{title}</h1>
+        {/* Workspace phones show the title in the top bar (keep the h1 for screen readers); public pages always show it. */}
+        <h1 className={cn("mt-1 text-h1 font-semibold text-ink", inShell && "max-lg:sr-only")}>{title}</h1>
         {description ? (
           <p className="max-w-2xl text-sm text-muted-foreground lg:mt-1.5">{description}</p>
         ) : null}

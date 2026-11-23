@@ -30,6 +30,7 @@ import { currentOrigin, sharePayload } from "@/lib/share";
 import { buildJobPostingJsonLd, safeJsonLd } from "@/lib/job-jsonld";
 import { canonicalUrl } from "@/config/site";
 import { markets } from "@/mocks/markets";
+import { jobEmployer } from "@/lib/job-employer";
 
 import { publicJobQuery as jobQuery } from "@/lib/public-queries";
 import { publicPrescreenQuery, publicPrescreenText } from "@/lib/prescreen";
@@ -40,7 +41,7 @@ export const Route = createFileRoute("/jobs/$slug")({
     const job = await context.queryClient.ensureQueryData({ ...jobQuery(params.slug), revalidateIfStale: true });
     if (!job) throw notFound();
     return {
-      title: job.title, slug: job.slug, company: job.company?.name ?? null, city: job.city, state: job.state,
+      title: job.title, slug: job.slug, company: jobEmployer(job).name, city: job.city, state: job.state,
       share: `${job.city}, ${job.state} · ${formatSalary(job) ?? EMPLOYMENT_LABEL[job.employment_type]}`,
       description: snippet(job.description, 155),
       jsonLd: buildJobPostingJsonLd(job),
@@ -132,7 +133,7 @@ function JobDetail({ jobOverride }: { jobOverride?: PublicJobDetail } = {}) {
   const prescreen = useQuery({ ...publicPrescreenQuery(job?.id ?? ""), enabled: !!job && !job.is_demo });
   const interviewText = prescreen.data ? publicPrescreenText(prescreen.data) : null;
   if (!job) return <JobNotFound />;
-  const company = job.company;
+  const employer = jobEmployer(job);
   const salary = formatSalary(job);
   const level = experienceLevelLabel(job.experience_level);
   const isApplied = justApplied || !!applied.data;
@@ -140,7 +141,7 @@ function JobDetail({ jobOverride }: { jobOverride?: PublicJobDetail } = {}) {
   const jobClosed = job.status !== "active";
   const needsResume = !jobClosed && !!job.require_resume && isCandidate && !!myProfile.data && !myProfile.data.resume_path;
 
-  const share = sharePayload(job, company?.name ?? "JobsAnytime", currentOrigin());
+  const share = sharePayload(job, employer.name ?? "JobsAnytime", currentOrigin());
   const onApply = () => {
     if (jobClosed) return;
     if (!session) {
@@ -164,10 +165,10 @@ function JobDetail({ jobOverride }: { jobOverride?: PublicJobDetail } = {}) {
       <header className="mt-6 rounded-2xl border border-border bg-surface p-6 sm:p-8">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
           <div className="flex gap-4 sm:gap-5">
-            <DbCompanyLogo name={company?.name ?? "?"} url={company?.logo_url} size="lg" />
+            <DbCompanyLogo name={employer.name ?? "?"} url={employer.logoUrl} size="lg" />
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                {company ? <Link preload={false} to="/companies/$slug" params={{ slug: company.slug }} className="font-medium text-muted-foreground hover:text-primary">{company.name}</Link> : null}
+                {employer.slug ? <Link preload={false} to="/companies/$slug" params={{ slug: employer.slug }} className="font-medium text-muted-foreground hover:text-primary">{employer.name}</Link> : employer.name ? <span className="font-medium text-muted-foreground">{employer.name}</span> : null}
                 {job.post_type === "featured" ? <FeaturedBadge /> : null}
                 {level ? <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium text-ink">{level}</span> : null}
                 {job.is_demo ? <SampleTag /> : null}
@@ -197,7 +198,7 @@ function JobDetail({ jobOverride }: { jobOverride?: PublicJobDetail } = {}) {
               </Button>
             )}
             {!job.is_demo && session ? (
-              <ApplyDialog open={applyOpen} onOpenChange={setApplyOpen} jobId={job.id} jobTitle={job.title} company={company?.name ?? "the employer"} onApplied={() => setJustApplied(true)} />
+              <ApplyDialog open={applyOpen} onOpenChange={setApplyOpen} jobId={job.id} jobTitle={job.title} company={employer.name ?? "the employer"} onApplied={() => setJustApplied(true)} />
             ) : null}
             {!job.is_demo ? <SaveJobButton jobId={job.id} title={job.title} /> : null}
             <ShareMenu share={share}>
@@ -213,7 +214,7 @@ function JobDetail({ jobOverride }: { jobOverride?: PublicJobDetail } = {}) {
       {!job.is_demo ? (
         <>
           <div className="h-20 lg:hidden" aria-hidden />
-          <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-surface/95 p-3 backdrop-blur pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:hidden">
+          <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-surface p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:hidden">
             {needsResume ? (
               <div className="flex items-center justify-between gap-3">
                 <p className="text-sm font-medium text-ink">This job asks for a resume</p>
@@ -243,13 +244,13 @@ function JobDetail({ jobOverride }: { jobOverride?: PublicJobDetail } = {}) {
         </article>
 
         <aside className="space-y-6 lg:sticky lg:top-24 lg:h-fit">
-          {company ? (
+          {employer.slug ? (
             <div className="rounded-2xl border border-border bg-surface p-6">
               <div className="flex items-center gap-3">
-                <DbCompanyLogo name={company.name} url={company.logo_url} size="md" />
-                <p className="font-semibold text-ink">{company.name}</p>
+                <DbCompanyLogo name={employer.name ?? "?"} url={employer.logoUrl} size="md" />
+                <p className="font-semibold text-ink">{employer.name}</p>
               </div>
-              <Link preload={false} to="/companies/$slug" params={{ slug: company.slug }} className="mt-5 inline-flex items-center gap-1 text-sm font-semibold text-primary hover:text-primary-hover">
+              <Link preload={false} to="/companies/$slug" params={{ slug: employer.slug }} className="mt-5 inline-flex items-center gap-1 text-sm font-semibold text-primary hover:text-primary-hover">
                 View company <ArrowRight className="size-4" aria-hidden />
               </Link>
             </div>

@@ -46,7 +46,8 @@ export function realJobsFirst(a: { is_demo?: boolean | null }, b: { is_demo?: bo
   return Number(a.is_demo === true) - Number(b.is_demo === true);
 }
 
-export type PublicSort = "newest" | "featured" | "pay";
+/** "relevance" is used only with a keyword: title matches, then description-only matches, newest within each. */
+export type PublicSort = "newest" | "featured" | "pay" | "relevance";
 type OrderedJob = { is_demo?: boolean | null; post_type: string; published_at?: string | null; created_at?: string | null };
 export function newestJobOrder(a: OrderedJob, b: OrderedJob) {
   return Date.parse(b.published_at ?? b.created_at ?? "1970-01-01") - Date.parse(a.published_at ?? a.created_at ?? "1970-01-01");
@@ -59,4 +60,25 @@ export function annualPay(j: SalaryJob): number {
   if (!salaryVisible(j)) return -1;
   const factors = { hour: 2080, day: 260, week: 52, month: 12, year: 1 };
   return (j.salary_max ?? j.salary_min ?? 0) * factors[j.salary_period ?? "year"];
+}
+
+const STOP_WORDS = new Set(["a", "an", "and", "or", "the", "of", "in", "at", "for", "to", "job", "jobs"]);
+/** Lower-case keyword words, without filler words or one-letter fragments. */
+export function searchWords(q: string): string[] {
+  return q.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((w) => w.length > 1 && !STOP_WORDS.has(w));
+}
+/** Rough word stem so "bookkeeper" also finds "Bookkeeping" and "drivers" finds "Driver". */
+const stem = (w: string) => (w.length > 5 ? w.replace(/(ing|ers|er|es|s)$/, "") : w.replace(/s$/, ""));
+/** 0 = every keyword in the title, 1 = some keywords in the title, 2 = description-only match. */
+export function titleMatchRank(title: string, q: string): 0 | 1 | 2 {
+  const words = searchWords(q);
+  if (!words.length) return 2;
+  const t = title.toLowerCase();
+  const hits = words.filter((w) => t.includes(stem(w))).length;
+  return hits === words.length ? 0 : hits > 0 ? 1 : 2;
+}
+/** Keyword search order: title matches first, then description-only matches, newest within each. Featured is not pinned. */
+export function relevanceJobOrder(q: string) {
+  return (a: OrderedJob & { title: string }, b: OrderedJob & { title: string }) =>
+    titleMatchRank(a.title, q) - titleMatchRank(b.title, q) || newestJobOrder(a, b);
 }

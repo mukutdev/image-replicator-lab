@@ -1,3 +1,4 @@
+import { employerName, jobEmployer } from "@/lib/job-employer";
 import { InterviewReminder } from "@/components/candidate/InterviewReminder";
 import { PageContainer } from "@/components/app";
 import { useState } from "react";
@@ -161,7 +162,7 @@ function ApplicationsPage() {
             {rows.map(a => {
               const chat = a.job ? replyConversation(chats.data ?? [], a.job.id, a.id) : undefined;
               return <li key={a.id} className="min-w-0 rounded-lg border border-border bg-surface p-4 sm:p-5">
-                <div className="flex flex-wrap items-start gap-3"><DbCompanyLogo name={a.job?.company?.name ?? "Employer"} url={a.job?.company?.logo_url} /><div className="min-w-0 flex-1"><h2 className="break-words font-semibold text-ink">{a.job?.title ?? "Job removed"}</h2><p className="break-words text-sm text-muted-foreground">{a.job?.company?.name}{[a.job?.city, a.job?.state].filter(Boolean).length ? ` · ${[a.job?.city, a.job?.state].filter(Boolean).join(", ")}` : ""}</p><p className="mt-1 text-xs text-muted-foreground">Applied {fmt(a.created_at)}{a.job && a.job.status !== "active" ? " · Job closed" : ""}</p></div><Pill s={a.status} /></div>
+                <div className="flex flex-wrap items-start gap-3"><DbCompanyLogo name={employerName(a.job)} url={jobEmployer(a.job).logoUrl} /><div className="min-w-0 flex-1"><h2 className="break-words font-semibold text-ink">{a.job?.title ?? "Job removed"}</h2><p className="break-words text-sm text-muted-foreground">{a.job ? employerName(a.job) : null}{[a.job?.city, a.job?.state].filter(Boolean).length ? ` · ${[a.job?.city, a.job?.state].filter(Boolean).join(", ")}` : ""}</p><p className="mt-1 text-xs text-muted-foreground">Applied {fmt(a.created_at)}{a.job && a.job.status !== "active" ? " · Job closed" : ""}</p></div><Pill s={a.status} /></div>
 <ApplicationProgress applicationId={a.id} status={a.status} appliedAt={a.created_at} userId={session.userId} />
                 <InterviewLink s={ivFor(a.id)} />
                 {a.status === "not_a_fit" ? <><SeekerFeedback f={fbFor(a.id)} /><InterviewTips applicationId={a.id} show={!!ivFor(a.id)} title={a.job?.title ?? "Your application"} /></> : null}

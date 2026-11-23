@@ -25,32 +25,8 @@ import { cn } from "@/lib/utils";
 import { markets } from "@/mocks/markets";
 import { activeCategories, categoryBySlug, useCategories } from "@/config/categories";
 
-export interface JobFilters {
-  /** Category slug ("" = all) */
-  category: string;
-  /** Subcategory slugs within the category */
-  subs: string[];
-  /** Miles around the selected locations (0 = exact location only) */
-  distance: number;
-  locations: string[];
-  jobTypes: string[];
-  workModes: string[];
-  minSalary: number;
-  posted: string;
-  experience: string;
-}
-
-export const emptyFilters: JobFilters = {
-  category: "",
-  subs: [],
-  distance: 0,
-  locations: [],
-  jobTypes: [],
-  workModes: [],
-  minSalary: 0,
-  posted: "any",
-  experience: "any",
-};
+export { emptyFilters, type JobFilters } from "@/lib/job-filters";
+import { emptyFilters, type JobFilters } from "@/lib/job-filters";
 
 export const jobTypeOptions = [
   { value: "full_time", label: "Full-time" },
@@ -87,6 +63,10 @@ interface FilterPanelProps {
   onClear?: () => void;
   resultCount?: number;
   className?: string;
+  /** False while a keyword or filter narrows the list: global counts would not match it. */
+  showCounts?: boolean;
+  /** Render only the desktop sidebar or only the phone drawer button (default both). */
+  part?: "aside" | "drawer";
 }
 
 type ListKey = "subs" | "locations" | "jobTypes" | "workModes";
@@ -101,7 +81,8 @@ function Group({ title, children, first }: { title: string; children: ReactNode;
   );
 }
 
-function FilterBody({ value, onChange, facets }: Pick<FilterPanelProps, "value" | "onChange" | "facets">) {
+function FilterBody({ value, onChange, facets, showCounts = true }: Pick<FilterPanelProps, "value" | "onChange" | "facets" | "showCounts">) {
+  const counted = !!facets && showCounts;
   useCategories();
   const toggle = (key: ListKey, v: string) => {
     const list = value[key];
@@ -155,18 +136,18 @@ function FilterBody({ value, onChange, facets }: Pick<FilterPanelProps, "value" 
           <SelectContent>
             <SelectItem value="all">All categories</SelectItem>
             {activeCategories().map((c) => (
-              <SelectItem key={c.slug} value={c.slug}>{c.name} ({facets ? facets.categories[c.slug] ?? 0 : "—"})</SelectItem>
+              <SelectItem key={c.slug} value={c.slug}>{counted ? `${c.name} (${facets?.categories[c.slug] ?? 0})` : c.name}</SelectItem>
             ))}
           </SelectContent>
         </Select>
       </Group>
       {cat ? (
         <Group title="Subcategory">
-          {checks("subs", cat.subcategories.map((s) => ({ value: s.slug, label: s.name, count: facets ? facets.subs[s.slug] ?? facets.subs[`${cat.slug}/${s.slug}`] ?? 0 : undefined })))}
+          {checks("subs", cat.subcategories.map((s) => ({ value: s.slug, label: s.name, count: counted && facets ? facets.subs[s.slug] ?? facets.subs[`${cat.slug}/${s.slug}`] ?? 0 : undefined })))}
         </Group>
       ) : null}
       <Group title="Location">
-        <LocationChecks render={checks} selected={value.locations} facets={facets} />
+        <LocationChecks render={checks} selected={value.locations} facets={facets} showCounts={counted} />
         {value.locations.length ? (
           <Select
             value={String(value.distance)}
@@ -210,12 +191,12 @@ function FilterBody({ value, onChange, facets }: Pick<FilterPanelProps, "value" 
   );
 }
 
-export function FilterPanel({ value, onChange, onClear, resultCount, className, facets }: FilterPanelProps) {
+export function FilterPanel({ value, onChange, onClear, resultCount, className, facets, showCounts = true, part }: FilterPanelProps) {
   const clear = () => onClear ? onClear() : onChange(emptyFilters);
 
   return (
     <>
-      <aside className={cn("hidden rounded-2xl border border-border bg-surface p-5 lg:block", className)}>
+      {part === "drawer" ? null : <aside className={cn("hidden rounded-2xl border border-border bg-surface p-5 lg:block", className)}>
         <div className="flex items-center justify-between">
           <h2 className="text-base font-semibold text-ink">Filters</h2>
           <button type="button" onClick={clear} className="text-sm font-medium text-primary hover:text-primary-hover">
@@ -223,11 +204,11 @@ export function FilterPanel({ value, onChange, onClear, resultCount, className, 
           </button>
         </div>
         <div className="mt-5">
-          <FilterBody value={value} onChange={onChange} facets={facets} />
+          <FilterBody value={value} onChange={onChange} facets={facets} showCounts={showCounts} />
         </div>
-      </aside>
+      </aside>}
 
-      <div className="lg:hidden">
+      {part === "aside" ? null : <div className="lg:hidden">
         <Drawer>
           <DrawerTrigger asChild>
             <Button variant="outline" className="h-11 gap-2">
@@ -243,24 +224,24 @@ export function FilterPanel({ value, onChange, onClear, resultCount, className, 
               </button>
             </DrawerHeader>
             <div className="overflow-y-auto px-4 pb-4">
-              <FilterBody value={value} onChange={onChange} facets={facets} />
+              <FilterBody value={value} onChange={onChange} facets={facets} showCounts={showCounts} />
             </div>
             <div className="border-t border-border p-4">
               <DrawerClose asChild>
                 <Button className="w-full bg-primary text-primary-foreground hover:bg-primary-hover">
-                  Show {resultCount ?? ""} results
+                  {resultCount === undefined ? "Show results" : `Show ${resultCount} ${resultCount === 1 ? "result" : "results"}`}
                 </Button>
               </DrawerClose>
             </div>
           </DrawerContent>
         </Drawer>
-      </div>
+      </div>}
     </>
   );
 }
 
 /** Only areas with open jobs; top 6 first, the rest behind "Show more". */
-function LocationChecks({ render, selected, facets }: { render: (key: ListKey, o: { value: string; label: string; count?: number }[]) => ReactNode; selected: string[]; facets?: FilterFacets | undefined }) {
+function LocationChecks({ render, selected, facets, showCounts }: { render: (key: ListKey, o: { value: string; label: string; count?: number | undefined }[]) => ReactNode; selected: string[]; facets?: FilterFacets | undefined; showCounts: boolean }) {
   const [all, setAll] = useState(false);
   const list = facets
     ? markets.map((market) => ({ market, count: facets.markets[market.slug] ?? 0 })).filter((m) => m.count > 0).sort((a, b) => b.count - a.count)
@@ -269,7 +250,7 @@ function LocationChecks({ render, selected, facets }: { render: (key: ListKey, o
   const shown = all ? list : [...top, ...list.slice(6).filter((m) => selected.includes(m.market.slug))];
   return (
     <div>
-      {render("locations", shown.map((m) => ({ value: m.market.slug, label: m.market.name, count: m.count })))}
+      {render("locations", shown.map((m) => ({ value: m.market.slug, label: m.market.name, count: showCounts ? m.count : undefined })))}
       {list.length > 6 ? (
         <button type="button" onClick={() => setAll((v) => !v)} className="mt-2.5 text-sm font-semibold text-primary hover:text-primary-hover">
           {all ? "Show less" : `Show more (${list.length - 6})`}

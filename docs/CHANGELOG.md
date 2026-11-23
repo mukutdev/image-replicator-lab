@@ -1,3 +1,10 @@
+## 2026-11-23 — UX-45 Audit fixes part 1
+- Jobs show their employer label (e.g. "Private employer") everywhere, with no link to the company; keyword searches list title matches first, then newest.
+- /jobs keeps the keyword and every filter in the link, drops empty values, treats Remote as the work-arrangement filter and hides counts while filtered; compact one-line search on phones.
+- Logo files cut to under 6 KB; WhatsApp button smaller, above bottom bars, hidden on forms, sign-in pages, pop-ups and very narrow screens; added to the phone menu and footer.
+- "Skip to main content" link, one solid focus ring, stronger footer/alerts/sign-up contrast, visible labels on the home search, solid sticky bars.
+- Sign-up no longer carries over text typed on sign-in; Job Alerts shows inline email errors; email-alerts banner fills the row.
+
 ## 2026-11-23 — UX-44 Featured upgrade in the job preview
 - The "View job" preview now has an "Upgrade to Featured – $60" button for jobs that can be upgraded.
 - The button is hidden for Featured, free, draft, closed or expired jobs; no other changes.

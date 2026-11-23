@@ -1,6 +1,7 @@
 import type { PublicJobDetail } from "@/lib/db/jobs";
 import { salaryVisible } from "@/lib/public-jobs";
 import { canonicalUrl } from "@/config/site";
+import { jobEmployer } from "@/lib/job-employer";
 
 const EMPLOYMENT_TYPE: Record<string, string> = {
   full_time: "FULL_TIME",
@@ -26,7 +27,7 @@ const SALARY_UNIT: Record<string, string> = {
 export function buildJobPostingJsonLd(job: PublicJobDetail): Record<string, unknown> | null {
   if (job.is_demo || job.status !== "active") return null;
 
-  const company = job.company;
+  const employer = jobEmployer(job);
   const jsonld: Record<string, unknown> = {
     "@context": "https://schema.org",
     "@type": "JobPosting",
@@ -39,9 +40,9 @@ export function buildJobPostingJsonLd(job: PublicJobDetail): Record<string, unkn
     identifier: { "@type": "PropertyValue", name: "JobsAnytime", value: job.id },
     hiringOrganization: {
       "@type": "Organization",
-      name: company?.name ?? "JobsAnytime employer",
-      ...(company?.website ? { sameAs: company.website } : {}),
-      ...(company?.logo_url ? { logo: company.logo_url } : {}),
+      name: employer.name ?? "JobsAnytime employer",
+      ...(employer.website ? { sameAs: employer.website } : {}),
+      ...(employer.logoUrl ? { logo: employer.logoUrl } : {}),
     },
     jobLocation: {
       "@type": "Place",

@@ -66,7 +66,7 @@ export async function listMyApplications(page = 1, filter: "all" | "active" | "c
   const { from, to } = pageRange(page);
   let query = supabase
     .from("applications")
-    .select("id, status, note, created_at, job:jobs!inner(id, slug, title, city, state, status, company:companies(name, slug, logo_url))", { count: "exact" })
+    .select("id, status, note, created_at, job:jobs!inner(id, slug, title, city, state, status, employer_label, company:companies(name, slug, logo_url))", { count: "exact" })
     .eq("candidate_id", u.user.id).eq("job.is_demo", false);
   if (filter === "active") query = query.eq("job.status", "active");
   if (filter === "closed") query = query.neq("job.status", "active");

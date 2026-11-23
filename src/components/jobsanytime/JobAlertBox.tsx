@@ -1,6 +1,7 @@
 import { SHOW_UPCOMING } from "@/config/features";
-import { useEffect, useState } from "react";
-import { Bell, Check } from "lucide-react";
+import { useEffect, useId, useState } from "react";
+import { AlertCircle, Bell, Check } from "lucide-react";
+import { emailOk } from "@/components/layout/AuthLayout";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -27,6 +28,8 @@ export function JobAlertBox({ target, dark = false, heading = "Get alerts for jo
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<Result>(null);
   const [filters, setFilters] = useState<AlertFilters>(emptyAlertFilters);
+  const [emailError, setEmailError] = useState<string | null>(null);
+  const fieldId = `job-alert-email-${useId()}`;
 
   // One click for signed-in users: prefill their account email.
   const accountEmail = session.data?.email ?? "";
@@ -37,6 +40,10 @@ export function JobAlertBox({ target, dark = false, heading = "Get alerts for jo
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (busy) return;
+    // Same inline message style as the sign-in forms (no browser tooltip bubbles).
+    const problem = alertEmailError(email);
+    setEmailError(problem);
+    if (problem) { document.getElementById(fieldId)?.focus(); return; }
     setBusy(true);
     setResult(null);
     try {
@@ -51,14 +58,14 @@ export function JobAlertBox({ target, dark = false, heading = "Get alerts for jo
   };
 
   return (
-    <form onSubmit={submit} className={cn("relative overflow-hidden rounded-2xl p-6", dark ? "bg-ink text-ink-foreground" : "border border-border bg-surface")}>
+    <form onSubmit={submit} noValidate className={cn("relative overflow-hidden rounded-2xl p-6", dark ? "bg-ink text-ink-foreground" : "border border-border bg-surface")}>
       {dark ? <div className="absolute inset-0 bg-grid" aria-hidden /> : null}
       <div className="relative">
         <span className={cn("flex size-10 items-center justify-center rounded-xl", dark ? "bg-ink-foreground/10" : "bg-primary/10")}>
           <Bell className={cn("size-5", dark ? "text-accent-cyan" : "text-primary")} aria-hidden />
         </span>
         <p className={cn("mt-4 font-semibold", !dark && "text-ink")}>{heading}</p>
-        {subtext ? <p className={cn("mt-1 text-sm", dark ? "text-ink-foreground/65" : "text-muted-foreground")}>{subtext}</p> : null}
+        {subtext ? <p className={cn("mt-1 text-sm", dark ? "text-ink-foreground/85" : "text-muted-foreground")}>{subtext}</p> : null}
 
         {result ? (
           <p className={cn("mt-4 flex items-start gap-2 rounded-lg p-3 text-sm font-medium", dark ? "bg-ink-foreground/10" : "bg-primary/5 text-ink")}>
@@ -84,7 +91,7 @@ export function JobAlertBox({ target, dark = false, heading = "Get alerts for jo
                     "h-9 rounded-md text-sm font-semibold transition-colors",
                     frequency === f
                       ? dark ? "bg-ink-foreground text-ink" : "bg-surface text-ink shadow-sm"
-                      : dark ? "text-ink-foreground/60 hover:text-ink-foreground" : "text-muted-foreground hover:text-ink",
+                      : dark ? "text-ink-foreground/85 hover:text-ink-foreground" : "text-muted-foreground hover:text-ink",
                   )}
                 >
                   {f === "daily" ? "Daily" : "Instant"}
@@ -92,35 +99,50 @@ export function JobAlertBox({ target, dark = false, heading = "Get alerts for jo
               ))}
             </div>
             <input
+              id={fieldId}
               type="email"
-              required
+              autoComplete="email"
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(e) => { setEmail(e.target.value); if (emailError) setEmailError(null); }}
               placeholder="Your email"
               aria-label="Email for job alerts"
+              aria-invalid={!!emailError}
+              aria-describedby={emailError ? `${fieldId}-err` : undefined}
               className={cn(
-                "mt-3 h-11 w-full rounded-lg border px-3 text-sm outline-none",
+                "mt-3 h-11 w-full rounded-lg border px-3 text-sm",
                 dark
-                  ? "border-ink-foreground/15 bg-ink-foreground/5 text-ink-foreground placeholder:text-ink-foreground/40 focus:border-accent-cyan"
-                  : "border-border bg-background text-ink placeholder:text-muted-foreground focus:border-primary",
+                  ? "border-ink-foreground/30 bg-ink text-ink-foreground placeholder:text-ink-foreground/75 focus:border-accent-cyan"
+                  : "border-input bg-background text-ink placeholder:text-muted-foreground focus:border-primary",
+                emailError && (dark ? "border-danger-dot" : "border-destructive"),
               )}
             />
+            {emailError ? (
+              <p id={`${fieldId}-err`} className={cn("mt-1.5 flex items-center gap-1 text-xs font-medium", dark ? "text-ink-foreground" : "text-destructive")}>
+                <AlertCircle className={cn("size-3.5 shrink-0", dark && "text-danger-dot")} aria-hidden />
+                {emailError}
+              </p>
+            ) : null}
             <AlertMoreFilters value={filters} onChange={setFilters} dark={dark} />
             <Button
               type="submit"
               disabled={busy}
-              variant={dark ? "outline" : "default"}
               className={cn(
                 "mt-3 h-11 w-full",
-                dark && "border-ink-foreground/20 bg-transparent text-ink-foreground hover:bg-ink-foreground/10 hover:text-ink-foreground",
+                dark && "bg-hero-accent text-hero-accent-foreground hover:bg-hero-accent/90",
               )}
             >
               {busy ? "Creating…" : "Create alert"}
             </Button>
-            {SHOW_UPCOMING ? <p className={cn("mt-3 text-xs", dark ? "text-ink-foreground/50" : "text-muted-foreground")}>WhatsApp alerts coming soon.</p> : null}
+            {SHOW_UPCOMING ? <p className={cn("mt-3 text-xs", dark ? "text-ink-foreground/80" : "text-muted-foreground")}>WhatsApp alerts coming soon.</p> : null}
           </>
         )}
       </div>
     </form>
   );
+}
+
+/** Inline message for the alert email, or null when it can be sent. */
+export function alertEmailError(email: string): string | null {
+  if (!email.trim()) return "Enter your email";
+  return emailOk(email) ? null : "That doesn't look like a valid email";
 }

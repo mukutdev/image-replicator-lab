@@ -149,6 +149,26 @@ function RootShell({ children }: { children: ReactNode }) {
   );
 }
 
+/** First stop in the tab order on every page; jumps to <main id="main-content"> (or the first <main>). */
+function SkipLink() {
+  return (
+    <a
+      href="#main-content"
+      className="skip-link"
+      onClick={(e) => {
+        const target = document.getElementById("main-content") ?? document.querySelector<HTMLElement>("main");
+        if (!target) return;
+        e.preventDefault();
+        if (!target.hasAttribute("tabindex")) target.setAttribute("tabindex", "-1");
+        target.focus();
+        target.scrollIntoView({ block: "start" });
+      }}
+    >
+      Skip to main content
+    </a>
+  );
+}
+
 function RootComponent() {
   useCategories();
   const { queryClient } = Route.useRouteContext();
@@ -170,6 +190,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
+      <SkipLink />
       <NavigationFeedback />
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Suspense fallback={<PageSkeleton />}><Outlet /></Suspense>

@@ -26,7 +26,7 @@ export function AuthLayout({
         <Link to="/" aria-label="JobsAnytime home" className="inline-flex">
           <BrandLogo className="h-9" />
         </Link>
-        <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-10">
+        <main id="main-content" tabIndex={-1} className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-10 outline-none">
           {step ? <StepIndicator step={step} /> : null}
           <PageTransition variant={step ? "step" : "page"} className="relative">{children}</PageTransition>
         </main>

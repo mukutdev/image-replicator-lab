@@ -90,7 +90,8 @@ function LoginPage() {
         {mode === "code" ? "Sign in with a password instead" : "Sign in with a code instead"}
       </Button>
       <p className="mt-6 text-center text-sm text-muted-foreground">
-        New to JobsAnytime? <Link to="/signup" onClick={() => rememberSignupEmail(email.trim())} className="font-medium text-primary hover:text-primary-hover">Create an account</Link>
+        {/* A fresh sign-up form: nothing typed here (or its errors) carries over. */}
+        New to JobsAnytime? <Link to="/signup" className="font-medium text-primary hover:text-primary-hover">Create an account</Link>
       </p>
     </AuthLayout>
   );

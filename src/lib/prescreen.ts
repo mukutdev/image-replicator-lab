@@ -1,3 +1,4 @@
+import { employerName } from "@/lib/job-employer";
 import { z } from "zod";
 import { queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -132,10 +133,10 @@ export async function getInterviewSession(sessionId: string) {
 /** Job title + company name shown on the interview page, read through the candidate's own application. */
 export async function getInterviewJob(applicationId: string): Promise<{ title: string; company: string } | null> {
   const { data, error } = await supabase.from("applications")
-    .select("id, job:jobs(title, company:companies(name))").eq("id", applicationId).maybeSingle();
+    .select("id, job:jobs(title, employer_label, company:companies(name))").eq("id", applicationId).maybeSingle();
   if (error) throw new Error(error.message);
   const job = data?.job;
-  return job ? { title: job.title, company: job.company?.name ?? "the employer" } : null;
+  return job ? { title: job.title, company: employerName(job, "the employer") } : null;
 }
 
 /** The candidate's own interview sessions, for the Applications page links. */

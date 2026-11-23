@@ -1,3 +1,4 @@
+import { employerName } from "@/lib/job-employer";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { PageContainer } from "@/components/app";
 import { createFileRoute, Link, useNavigate, useRouter } from "@tanstack/react-router";
@@ -172,7 +173,7 @@ function EmployerJobs() {
       {unpaid(j) ? <DropdownMenuItem onClick={() => void payForJob(j)}><CreditCard className="size-4" />Pay &amp; submit</DropdownMenuItem> : null}
       {j.status === "rejected" && j.paid ? <DropdownMenuItem onClick={() => move.mutate({ j, to: "submit" })}>Resubmit for review (already paid)</DropdownMenuItem> : null}
       {j.status === "pending_approval" || j.status === "rejected" ? <DropdownMenuItem onClick={() => move.mutate({ j, to: "draft" })}>Move to drafts</DropdownMenuItem> : null}
-      {j.status === "active" ? <DropdownMenuItem onSelect={() => void getJobById(j.id).then(job => { if (job) shareJobOnWhatsApp(job, company.name); }).catch(e => toast.error(friendlyError(e)))}><WhatsAppIcon className="text-wa-green" />Share on WhatsApp</DropdownMenuItem> : null}
+      {j.status === "active" ? <DropdownMenuItem onSelect={() => void getJobById(j.id).then(job => { if (job) shareJobOnWhatsApp(job, employerName(job, company.name)); }).catch(e => toast.error(friendlyError(e)))}><WhatsAppIcon className="text-wa-green" />Share on WhatsApp</DropdownMenuItem> : null}
       <DropdownMenuSeparator />
       <DropdownMenuItem disabled={closed(j)} className="text-destructive focus:text-destructive" onClick={() => setAsk({ j, to: "closed" })}><XCircle className="size-4" />Close</DropdownMenuItem>
       <DropdownMenuItem className="text-destructive focus:text-destructive" onClick={() => { setDelBlocked(j.applicants > 0); setDel(j); }}><Trash2 className="size-4" />Delete</DropdownMenuItem>

@@ -16,6 +16,11 @@ export function useShell() {
   return useContext(ShellContext);
 }
 
+/** True inside a signed-in workspace (its phone top bar shows the page title). */
+export function useInShell() {
+  return useContext(ShellContext) !== DEFAULT_SHELL;
+}
+
 /** Publish this page's title to the workspace top bar. */
 export function usePublishPageTitle(title: string) {
   const { publishTitle } = useShell();

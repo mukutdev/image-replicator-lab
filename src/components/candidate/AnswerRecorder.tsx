@@ -126,7 +126,7 @@ export function AnswerRecorder({ stream, kind, maxSeconds, retakes, saving, onUs
         )
       ) : null}
 
-      {phase !== "review" ? <div className="sticky bottom-24 z-20 flex flex-col items-center gap-3 border-t border-border bg-background/95 py-5 backdrop-blur sm:static sm:border-0 sm:bg-transparent">
+      {phase !== "review" ? <div className="sticky bottom-24 z-20 flex flex-col items-center gap-3 border-t border-border bg-background py-5 sm:static sm:border-0 sm:bg-transparent">
         <div className="relative flex size-36 items-center justify-center">
           {phase === "recording" ? <svg viewBox="0 0 144 144" className={cn("pointer-events-none absolute inset-0 size-36 -rotate-90 text-destructive", clock.urgent && "text-warning")} aria-hidden><circle cx="72" cy="72" r="67" fill="none" stroke="currentColor" strokeWidth="3" pathLength="100" strokeDasharray={`${(clock.remaining / maxSeconds) * 100} 100`} /></svg> : null}
           <Button variant={phase === "recording" ? "destructive" : "default"} className="size-28 rounded-full p-0" aria-label={phase === "recording" ? "Stop recording" : phase === "countdown" ? `Recording in ${countdown}` : "Tap to record"} disabled={saving || phase === "countdown"} onClick={phase === "recording" ? stop : beginCountdown}>

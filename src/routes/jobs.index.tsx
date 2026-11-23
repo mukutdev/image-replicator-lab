@@ -2,15 +2,15 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { milesBetween } from "@/lib/area";
 import { categoryName, subBySlug } from "@/config/categories";
 import { markets } from "@/mocks/markets";
-import { ChevronLeft, ChevronRight, Mail, MapPin, Search, SearchX, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { ChevronLeft, ChevronRight, Mail, MapPin, Pencil, Search, SearchX, X } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
 import { useArea } from "@/lib/area";
 import {
   EmptyState,
-  emptyFilters,
   FilterPanel,
   type JobFilters,
 } from "@/components/jobsanytime";
+import { cleanSearch, filtersFromSearch, hasActiveSearch, mergeFilters, type JobsSearch } from "@/lib/jobs-url";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
@@ -34,34 +34,21 @@ export const Route = createFileRoute("/jobs/")({
   head: ({ loaderData }) => seoPageHead(loaderData, SEO_DEFAULTS["jobs"] ?? { title: "Browse jobs", description: "Search open jobs." }, "/jobs"),
   errorComponent: PublicRouteError,
   notFoundComponent: PublicRouteNotFound,
-  validateSearch: (s: { q?: unknown; category?: unknown; sub?: unknown; type?: unknown; mode?: unknown; loc?: unknown; market?: unknown; miles?: unknown; alert?: unknown; exp?: unknown; page?: unknown }): JobsSearch => ({
-    q: typeof s.q === "string" ? s.q : undefined,
-    alert: s.alert === true || s.alert === "true" ? true : undefined,
-    category: typeof s.category === "string" ? s.category : undefined,
-    sub: typeof s.sub === "string" ? s.sub : undefined,
-    type: typeof s.type === "string" ? s.type : undefined,
-    mode: typeof s.mode === "string" ? s.mode : undefined,
-    loc: typeof s.loc === "string" ? s.loc : undefined,
-    market: typeof s.market === "string" ? s.market : undefined,
-    miles: typeof s.miles === "number" ? s.miles : undefined,
-    exp: typeof s.exp === "string" ? s.exp : undefined,
-    page: Number.isInteger(Number(s.page)) && Number(s.page) > 1 ? Number(s.page) : undefined,
+  validateSearch: (s: Record<string, unknown>): JobsSearch => cleanSearch({
+    q: typeof s["q"] === "string" ? s["q"] : undefined,
+    alert: s["alert"] === true || s["alert"] === "true" ? true : undefined,
+    category: typeof s["category"] === "string" ? s["category"] : undefined,
+    sub: typeof s["sub"] === "string" ? s["sub"] : undefined,
+    type: typeof s["type"] === "string" ? s["type"] : undefined,
+    mode: typeof s["mode"] === "string" ? s["mode"] : undefined,
+    loc: typeof s["loc"] === "string" ? s["loc"] : undefined,
+    market: typeof s["market"] === "string" ? s["market"] : undefined,
+    miles: typeof s["miles"] === "number" ? s["miles"] : undefined,
+    exp: typeof s["exp"] === "string" ? s["exp"] : undefined,
+    posted: typeof s["posted"] === "string" ? s["posted"] : undefined,
+    page: Number.isInteger(Number(s["page"])) && Number(s["page"]) > 1 ? Number(s["page"]) : undefined,
   }),
   component: JobsPage,
-});
-
-/** Filters live in the URL, e.g. /jobs?category=retail-showroom-sales&sub=showroom-sales.
- *  `market` is the alias used by the daily email's "See all matching jobs" button. */
-export interface JobsSearch { q?: string | undefined; alert?: boolean | undefined; category?: string | undefined; sub?: string | undefined; type?: string | undefined; mode?: string | undefined; loc?: string | undefined; market?: string | undefined; miles?: number | undefined; exp?: string | undefined; page?: number | undefined }
-const list = (v?: string) => (v ? v.split(",").filter(Boolean) : []);
-const fromSearch = (s: JobsSearch): JobFilters => ({
-  ...emptyFilters, category: s.category ?? "", subs: list(s.sub), jobTypes: list(s.type), workModes: list(s.mode),
-  locations: list(s.loc ?? s.market), distance: s.miles ?? 0, experience: s.exp ?? "any",
-});
-const toSearch = (f: JobFilters): JobsSearch => ({
-  category: f.category || undefined, sub: f.subs.join(",") || undefined, type: f.jobTypes.join(",") || undefined,
-  mode: f.workModes.join(",") || undefined, loc: f.locations.join(",") || undefined, miles: f.distance || undefined,
-  exp: f.experience !== "any" ? f.experience : undefined,
 });
 
 const DB_PAGE = 20;
@@ -76,35 +63,28 @@ function marketSlugs(f: JobFilters) {
 
 function JobsPage() {
   const search = Route.useSearch();
-  const [q, setQ] = useState(search.q ?? "");
-  const [query, setQuery] = useState({ q: search.q ?? "" });
   const navigate = useNavigate({ from: "/jobs/" });
-  const [filters, setFiltersState] = useState<JobFilters>(() => fromSearch(search));
-  const setFilters = (fn: JobFilters | ((f: JobFilters) => JobFilters)) =>
-    setFiltersState((prev) => {
-      const next = typeof fn === "function" ? fn(prev) : fn;
-      void navigate({ search: toSearch(next), replace: true });
-      return next;
-    });
-  useEffect(() => { setFiltersState(fromSearch(search)); }, [search.category, search.sub, search.market]); // eslint-disable-line react-hooks/exhaustive-deps
-  const [page, setPageState] = useState(search.page ?? 1);
-  const setPage = (n: number) => {
-    setPageState(n);
-    void navigate({ search: (prev: JobsSearch) => ({ ...prev, page: n > 1 ? n : undefined }), replace: true });
-  };
+  // The URL is the only source of truth: every change merges into it, never rebuilds it.
+  const filters = useMemo(() => filtersFromSearch(search), [search]);
+  const query = { q: search.q ?? "" };
+  const page = search.page ?? 1;
+  const [q, setQ] = useState(query.q);
+  useEffect(() => { setQ(search.q ?? ""); }, [search.q]);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const setPage = (n: number) => void navigate({ search: (prev: JobsSearch) => cleanSearch({ ...prev, page: n > 1 ? n : undefined }), replace: true });
   const [alertOpen, setAlertOpen] = useState(false);
   const [sort, setSort] = useState<PublicSort>("featured");
   useEffect(() => { if (search.alert) setAlertOpen(true); }, [search.alert]);
   const [area] = useArea();
   // Start with the visitor's remembered area from the home page.
   useEffect(() => {
-    if (area) setFilters((f) => (f.locations.length ? f : { ...f, locations: [area.slug] }));
-  }, [area]);
+    if (area?.slug && !filters.locations.length) void navigate({ search: (prev: JobsSearch) => mergeFilters(prev, { ...filtersFromSearch(prev), locations: [area.slug] }), replace: true });
+  }, [area?.slug]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const dbFilters = {
     q: query.q || undefined, category: filters.category || undefined, subcategories: filters.subs,
     markets: marketSlugs(filters), employmentTypes: filters.jobTypes, workArrangements: filters.workModes.map(toDbArrangement),
-    sort, postedWithinDays: filters.posted !== "any" ? Number(filters.posted) : undefined,
+    sort: query.q && sort === "featured" ? "relevance" as const : sort, postedWithinDays: filters.posted !== "any" ? Number(filters.posted) : undefined,
     experience: filters.experience !== "any" ? filters.experience : undefined, page, pageSize: DB_PAGE,
   };
   const client = useQueryClient();
@@ -122,34 +102,48 @@ function JobsPage() {
   const visible = results.data?.rows ?? [];
   const marketOptions = markets.map((m) => ({ m, count: facets.data?.markets[m.slug] ?? 0 })).filter((x) => x.count > 0).sort((x, y) => y.count - x.count);
 
-  const updateFilters = (next: JobFilters) => {
-    setFilters(next);
-    setPage(1);
+  const updateFilters = (next: JobFilters) => void navigate({ search: (prev: JobsSearch) => mergeFilters(prev, next), replace: true });
+  const submitSearch = (keyword: string) => {
+    setSearchOpen(false);
+    void navigate({ search: (prev: JobsSearch) => cleanSearch({ ...prev, q: keyword.trim().slice(0, 200) || undefined, page: undefined }) });
   };
   const resetAll = () => {
     setQ("");
-    setQuery({ q: "" });
-    updateFilters(emptyFilters);
+    void navigate({ search: (prev: JobsSearch) => cleanSearch({ alert: prev.alert }) });
   };
+  // Database facet counts cover all live jobs; hide them once a keyword or filter narrows the list.
+  const narrowed = hasActiveSearch(query.q, filters);
+  const locationName = filters.locations.length ? filters.locations.map((slug) => markets.find((m) => m.slug === slug)?.name ?? slug).join(", ") : "";
 
   const activeChips = [
-    ...filters.subs.map((v) => ({ key: "subs" as const, v })),
-    ...filters.locations.map((v) => ({ key: "locations" as const, v })),
-  ];
+    ...filters.subs.map((v) => ({ key: "subs" as const, v, label: subBySlug(filters.category, v)?.name ?? v })),
+    ...filters.locations.map((v) => ({ key: "locations" as const, v, label: markets.find((m) => m.slug === v)?.name ?? v })),
+  ].filter((c) => c.v && c.label.trim());
 
+  const summary = [query.q || "All jobs", locationName || "All locations"].join(" · ");
   return (
     <div>
-      <section className="border-b border-border bg-hero px-4 py-10 sm:px-6 sm:py-14">
+      <section className="border-b border-border bg-hero px-4 py-4 sm:px-6 sm:py-14">
         <div className="mx-auto max-w-7xl">
-          <h1 className="text-[2rem] font-bold leading-tight text-ink sm:text-[2.5rem]">Find your next job</h1>
-          <p className="mt-2 text-muted-foreground">Open roles across Jewish communities nationwide, updated daily.</p>
+          <h1 className="text-xl font-bold leading-tight text-ink sm:text-[2.5rem]">Find your next job</h1>
+          <p className="mt-2 hidden text-muted-foreground sm:block">Open roles across Jewish communities nationwide, updated daily.</p>
+          {/* Phones: one tappable line that opens the full search. */}
+          <button
+            type="button"
+            onClick={() => setSearchOpen((v) => !v)}
+            aria-expanded={searchOpen}
+            aria-controls="jobs-search-form"
+            className={cn("mt-3 flex min-h-12 w-full items-center gap-2 rounded-xl border border-border bg-surface px-3 text-left text-sm shadow-card sm:hidden", searchOpen && "sr-only")}
+          >
+            <Search className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+            <span className="min-w-0 flex-1 truncate font-medium text-ink">{summary}</span>
+            <Pencil className="size-4 shrink-0 text-primary" aria-hidden />
+            <span className="sr-only">Edit search</span>
+          </button>
           <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              setQuery({ q: q.trim().slice(0, 200) });
-              setPage(1);
-            }}
-            className="mt-6 flex max-w-3xl flex-col gap-2 rounded-xl border border-border bg-surface p-2 shadow-card-hover sm:flex-row sm:items-center"
+            id="jobs-search-form"
+            onSubmit={(e) => { e.preventDefault(); submitSearch(q); }}
+            className={cn("mt-3 max-w-3xl flex-col gap-2 rounded-xl border border-border bg-surface p-2 shadow-card-hover sm:mt-6 sm:flex sm:flex-row sm:items-center", searchOpen ? "flex" : "hidden")}
           >
             <label className="flex flex-1 items-center gap-2 px-3 py-2.5">
               <Search className="size-5 text-muted-foreground" aria-hidden />
@@ -170,13 +164,13 @@ function JobsPage() {
               >
                 <SelectTrigger
                   aria-label="Location"
-                  className="h-9 w-full border-0 bg-transparent px-0 text-base shadow-none focus-visible:ring-0 md:text-sm"
+                  className="h-9 w-full border-0 bg-transparent px-1 text-base shadow-none md:text-sm"
                 >
                   <SelectValue placeholder="All locations" />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">All locations</SelectItem>
-                  {marketOptions.map(({ m, count }) => <SelectItem key={m.slug} value={m.slug}>{m.name} ({count})</SelectItem>)}
+                  {marketOptions.map(({ m, count }) => <SelectItem key={m.slug} value={m.slug}>{narrowed ? m.name : `${m.name} (${count})`}</SelectItem>)}
                 </SelectContent>
               </Select>
             </div>
@@ -187,32 +181,48 @@ function JobsPage() {
         </div>
       </section>
 
-      <div className="mx-auto grid max-w-7xl gap-6 px-4 py-8 sm:px-6 lg:grid-cols-[280px_1fr] lg:gap-8">
-        <FilterPanel
-          className="h-fit lg:sticky lg:top-24"
-          value={filters}
-          onChange={updateFilters}
-          onClear={resetAll}
-          {...(activeData ? { resultCount: activeData.total } : {})}
-          facets={facets.data ?? { categories: {}, subs: {}, markets: {} }}
-        />
+      <div className="mx-auto grid max-w-7xl gap-3 px-4 py-4 sm:px-6 sm:py-8 lg:grid-cols-[280px_1fr] lg:gap-8">
+        <div className="hidden lg:block">
+          <FilterPanel
+            part="aside"
+            className="h-fit lg:sticky lg:top-24"
+            value={filters}
+            onChange={updateFilters}
+            onClear={resetAll}
+            showCounts={!narrowed}
+            {...(activeData ? { resultCount: activeData.total } : {})}
+            facets={facets.data ?? { categories: {}, subs: {}, markets: {} }}
+          />
+        </div>
 
         <div className="min-w-0">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="text-sm text-muted-foreground">
-              <span className="nums font-semibold text-ink">{activeData ? total : <span aria-hidden className="inline-block h-4 w-8 animate-pulse rounded bg-muted" />}</span>{" "}
-              {total === 1 ? "job" : "jobs"} found
-            </p>
+          <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+          <div className="min-h-5 text-sm text-muted-foreground" aria-live="polite">
+            {activeData ? <p><span className="nums font-semibold text-ink">{total}</span> {total === 1 ? "job" : "jobs"} found</p> : <Skeleton className="h-4 w-28" aria-label="Loading jobs" />}
+          </div>
+          <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 sm:flex sm:flex-wrap sm:justify-end">
+            <div className="lg:hidden">
+              <FilterPanel
+                part="drawer"
+                value={filters}
+                onChange={updateFilters}
+                onClear={resetAll}
+                showCounts={!narrowed}
+                {...(activeData ? { resultCount: activeData.total } : {})}
+                facets={facets.data ?? { categories: {}, subs: {}, markets: {} }}
+              />
+            </div>
             <Select value={sort} onValueChange={(v) => { setSort(v as PublicSort); setPage(1); }}>
-              <SelectTrigger className="h-11 w-44" aria-label="Sort jobs"><SelectValue /></SelectTrigger>
-              <SelectContent><SelectItem value="newest">Newest</SelectItem><SelectItem value="featured">Featured first</SelectItem><SelectItem value="pay">Highest pay</SelectItem></SelectContent>
+              <SelectTrigger className="h-11 w-full sm:w-44" aria-label="Sort jobs"><SelectValue /></SelectTrigger>
+              <SelectContent><SelectItem value="featured">{query.q ? "Best match" : "Featured first"}</SelectItem><SelectItem value="newest">Newest</SelectItem><SelectItem value="pay">Highest pay</SelectItem></SelectContent>
             </Select>
-            <Button type="button" variant="outline" size="sm" className="h-11" onClick={() => setAlertOpen(true)}>
-              <Mail className="size-4" aria-hidden /> Get these jobs by email
+            <Button type="button" variant="outline" size="sm" className="h-11" onClick={() => setAlertOpen(true)} aria-label="Get these jobs by email">
+              <Mail className="size-4" aria-hidden /><span className="hidden sm:inline">Get these jobs by email</span><span className="sm:hidden">Alerts</span>
             </Button>
           </div>
+          </div>
 
-          <Dialog open={alertOpen} onOpenChange={(open) => { setAlertOpen(open); if (!open && search.alert) void navigate({ search: { ...search, alert: undefined }, replace: true }); }}>
+          <Dialog open={alertOpen} onOpenChange={(open) => { setAlertOpen(open); if (!open && search.alert) void navigate({ search: (prev: JobsSearch) => cleanSearch({ ...prev, alert: undefined }), replace: true }); }}>
             <DialogContent className="max-w-md">
               <DialogHeader>
                 <DialogTitle>Get these jobs by email</DialogTitle>
@@ -229,33 +239,34 @@ function JobsPage() {
             </DialogContent>
           </Dialog>
 
-          {filters.category ? (
-            <button type="button" onClick={() => updateFilters({ ...filters, category: "", subs: [] })} className="mt-4 mr-2 inline-flex items-center gap-1 rounded-full border border-primary/40 bg-primary/5 px-3 py-1 text-xs font-medium text-ink hover:border-primary">
-              {categoryName(filters.category)}<X className="size-3" aria-hidden />
-            </button>
-          ) : null}
-          {activeChips.length ? (
-            <div className="mt-4 flex flex-wrap gap-2">
+          {filters.category || activeChips.length ? (
+            <div className="mt-3 flex flex-wrap gap-2">
+              {filters.category ? (
+                <button type="button" onClick={() => updateFilters({ ...filters, category: "", subs: [] })} className="inline-flex min-h-8 items-center gap-1 rounded-full border border-primary/40 bg-primary/5 px-3 py-1 text-xs font-medium text-ink hover:border-primary">
+                  {categoryName(filters.category)}<X className="size-3" aria-hidden /><span className="sr-only">Remove filter</span>
+                </button>
+              ) : null}
               {activeChips.map((c) => (
                 <button
                   key={c.key + c.v}
                   type="button"
                   onClick={() => updateFilters({ ...filters, [c.key]: filters[c.key].filter((x) => x !== c.v) })}
-                  className="inline-flex items-center gap-1 rounded-full border border-border bg-surface px-3 py-1 text-xs font-medium text-ink hover:border-primary"
+                  className="inline-flex min-h-8 items-center gap-1 rounded-full border border-border bg-surface px-3 py-1 text-xs font-medium text-ink hover:border-primary"
                 >
-                  {c.key === "locations" ? (markets.find((m) => m.slug === c.v)?.name ?? c.v) : (subBySlug(filters.category, c.v)?.name ?? c.v)}
-                  <X className="size-3" aria-hidden />
+                  {c.label}
+                  <X className="size-3" aria-hidden /><span className="sr-only">Remove filter</span>
                 </button>
               ))}
             </div>
           ) : null}
 
           {results.isLoading ? (
-            <div className="mt-5 grid gap-3 xl:grid-cols-2">{[0, 1, 2, 3].map((i) => <JobCardSkeleton key={i} />)}</div>
+            // Taller than one screen so the footer never shows (and then jumps down) while jobs load.
+            <div className="mt-4 grid min-h-[100svh] content-start gap-3 xl:grid-cols-2">{[0, 1, 2, 3, 4, 5].map((i) => <JobCardSkeleton key={i} />)}</div>
           ) : results.isError ? (
             <p role="alert" className="mt-5 rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">{friendlyError(results.error)}</p>
           ) : visible.length ? (
-            <div className={cn("mt-5 grid gap-3 xl:grid-cols-2", results.isFetching && "opacity-70")}>
+            <div className={cn("mt-4 grid gap-3 xl:grid-cols-2", results.isFetching && "opacity-70")}>
               {visible.map((job, i) => (
                 <PublicJobCard key={job.id} job={job} index={i} />
               ))}

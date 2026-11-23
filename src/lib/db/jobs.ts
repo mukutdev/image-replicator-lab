@@ -2,14 +2,14 @@ import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import { DbFriendlyError, JOB_HAS_APPLICANTS, rangeOrEmpty, unwrap } from "./errors";
 import { compact, PAGE_SIZE, pageRange, type Insert, type JobStatus } from "./types";
-import { annualPay, homeJobOrder, newestJobOrder, type PublicSort } from "@/lib/public-jobs";
+import { annualPay, homeJobOrder, newestJobOrder, relevanceJobOrder, type PublicSort } from "@/lib/public-jobs";
 import { JOB_TABS, TAB_STATUSES, type JobTab } from "@/lib/job-progress";
 
 /** Public-safe columns only. Never add companies.owner_id or jobs.created_by here. */
 export const PUBLIC_COMPANY_COLS = "id, name, slug, account_type, logo_url, about, website, city, state, is_demo, created_at";
 export const PUBLIC_JOB_COLS =
-  "id, company_id, title, slug, description, category_slug, subcategory_slug, employment_type, work_arrangement, address, city, state, zip, market_slug, salary_min, salary_max, salary_period, hide_salary, post_type, status, published_at, expires_at, is_demo, created_at, experience_level, require_resume, referral_bonus";
-export const JOB_CARD_COLS = "id, slug, title, company:companies(name, logo_url, slug), city, state, work_arrangement, employment_type, salary_min, salary_max, salary_period, hide_salary, post_type, published_at, is_demo, experience_level, referral_bonus";
+  "id, company_id, title, slug, description, category_slug, subcategory_slug, employment_type, work_arrangement, address, city, state, zip, market_slug, salary_min, salary_max, salary_period, hide_salary, post_type, status, published_at, expires_at, is_demo, created_at, experience_level, require_resume, referral_bonus, employer_label";
+export const JOB_CARD_COLS = "id, slug, title, company:companies(name, logo_url, slug), city, state, work_arrangement, employment_type, salary_min, salary_max, salary_period, hide_salary, post_type, published_at, is_demo, experience_level, referral_bonus, employer_label";
 const LIST_COLS = JOB_CARD_COLS;
 const DETAIL_COLS = `${PUBLIC_JOB_COLS}, company:companies(${PUBLIC_COMPANY_COLS})`;
 
@@ -46,7 +46,8 @@ export async function listPublicJobs(f: PublicJobFilters = {}, client = supabase
   if (f.workArrangements?.length) q = q.in("work_arrangement", f.workArrangements as never);
   if (f.postedWithinDays) q = q.gte("published_at", new Date(Math.floor(Date.now() / 3_600_000) * 3_600_000 - f.postedWithinDays * 86_400_000).toISOString());
   if (f.experience && f.experience !== "any") q = q.eq("experience_level", f.experience);
-  if (f.companyId) q = q.eq("company_id", f.companyId);
+  // A company page never lists jobs that hide their employer behind a label.
+  if (f.companyId) q = q.eq("company_id", f.companyId).is("employer_label", null);
   if (f.excludeId) q = q.neq("id", f.excludeId);
   return q as unknown as Q;
   }
@@ -63,14 +64,19 @@ export async function listPublicJobs(f: PublicJobFilters = {}, client = supabase
   if (f.sort === "newest") {
     return pastEnd(rangeOrEmpty(await newest().range(offset, offset + size - 1)));
   }
-  if (f.sort === "pay") {
+  // A keyword search never pins Featured jobs; they keep their badge where they fall.
+  const keyword = f.q?.trim() ?? "";
+  // Whole-result orders: read every matching card (in 1000-row batches), sort, then page.
+  const allSorted = async (by: "pay" | "relevance") => {
     const first = await newest().range(0, 999);
     const rows = unwrap(first) ?? [];
     const total = first.count ?? 0;
     for (let from = 1000; from < total; from += 1000) rows.push(...(unwrap(await newest().range(from, from + 999)) ?? []));
-    rows.sort((a, b) => annualPay(b) - annualPay(a) || newestJobOrder(a, b));
+    rows.sort(by === "pay" ? (a, b) => annualPay(b) - annualPay(a) || newestJobOrder(a, b) : relevanceJobOrder(keyword));
     return { rows: rows.slice(offset, offset + size), total };
-  }
+  };
+  if (f.sort === "pay") return allSorted("pay");
+  if (keyword) return allSorted("relevance");
   // Featured first without depending on enum order; all other types share newest ordering.
   const regularRange = (from: number, n: number) => newest().neq("post_type", "featured").range(from, from + n - 1);
   if (offset === 0) {

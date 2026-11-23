@@ -5,11 +5,10 @@ import { Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SaveJobButton } from "@/components/jobsanytime/SaveJobButton";
 import { MatchBadge } from "@/components/jobsanytime/MatchBadge";
-import { DbCompanyLogo, FeaturedFlag, FEATURED_CARD_CLASS } from "@/components/jobsanytime/PublicJobCard";
+import { DbCompanyLogo, FeaturedFlag } from "@/components/jobsanytime/PublicJobCard";
 import { appliedJobsQuery } from "@/lib/db/applications";
 import { ARRANGEMENT_LABEL, EMPLOYMENT_LABEL, formatSalary, postedAgo } from "@/lib/public-jobs";
 import { matchReasons } from "@/lib/candidate-workspace";
-import { cn } from "@/lib/utils";
 import type { SeekerJobMatch } from "@/lib/matching";
 
 type CardJob = Pick<SeekerJobMatch, "id" | "title" | "slug" | "company"> & Partial<SeekerJobMatch> & { logo_url?: string | null };
@@ -23,8 +22,8 @@ export function CandidateJobCard({ job, userId, closed = false, applied: applied
   const type = [job.employment_type ? (EMPLOYMENT_LABEL as Record<string, string>)[job.employment_type] : null, job.work_arrangement ? (ARRANGEMENT_LABEL as Record<string, string>)[job.work_arrangement] : null].filter(Boolean).join(" · ");
   const salary = job.hide_salary ? null : formatSalary({ salary_min: job.salary_min ?? null, salary_max: job.salary_max ?? null, salary_period: job.salary_period ?? null, hide_salary: false } as Parameters<typeof formatSalary>[0]);
   const reasons = matchReasons(job.reasons ?? []);
-  return <article className={cn("job-card-lift relative flex min-w-0 flex-col rounded-xl border border-border bg-surface p-4", featured && FEATURED_CARD_CLASS)}>
-    {featured ? <FeaturedFlag /> : null}
+  return <article className="job-card-lift relative flex min-w-0 flex-col rounded-xl border border-border bg-surface p-4">
+    {featured ? <FeaturedFlag className="mb-2 self-start" /> : null}
     <div className="flex items-start gap-3">
       <DbCompanyLogo name={job.company || "Employer"} url={job.logo_url} />
       <div className="min-w-0 flex-1">

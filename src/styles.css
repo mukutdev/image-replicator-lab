@@ -499,7 +499,25 @@
 button, a, [role="button"], [role="tab"], [role="switch"], [role="checkbox"], [role="menuitem"], [role="option"], [role="radio"], label, select, summary { cursor: pointer; }
 button:disabled, [aria-disabled="true"], [data-disabled], select:disabled { cursor: not-allowed; }
 input, textarea, [contenteditable="true"] { cursor: text; }
-:focus-visible { outline: 2px solid color-mix(in oklab, var(--brand-500) 40%, transparent); outline-offset: 2px; border-radius: 4px; }
+:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; border-radius: 4px; }
+/* Dark public surfaces (header, hero, footer, ink cards): lighter ring so it stays visible. */
+.bg-header-dark, .bg-hero-dark, .bg-ink { --ring: var(--hero-accent); }
+/* One ring per control: components that draw a box-shadow ring don't also get the outline. */
+[class*="focus-visible:ring-2"]:focus-visible { outline: none; }
+
+/* "Skip to main content": hidden until focused, then a solid pill above everything. */
+.skip-link {
+  position: fixed; left: 1rem; top: 0.75rem; z-index: 100;
+  transform: translateY(-200%);
+  border-radius: 0.5rem; background: var(--surface); color: var(--ink);
+  padding: 0.625rem 1rem; font-size: 0.875rem; font-weight: 600;
+  box-shadow: var(--shadow-overlay);
+}
+.skip-link:focus, .skip-link:focus-visible { transform: none; }
+
+/* Floating WhatsApp button never covers dialogs/sheets or very narrow (zoomed-in) screens. */
+body:has([role="dialog"][data-state="open"]) .wa-chat, body:has([role="alertdialog"][data-state="open"]) .wa-chat { display: none; }
+@media (max-width: 339.98px) { .wa-chat { display: none; } }
 
 @media print {
   body:has(#payment-receipt) * { visibility: hidden; }

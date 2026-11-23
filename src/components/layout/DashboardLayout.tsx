@@ -140,12 +140,7 @@ export function DashboardLayout({
   return (
     <ShellContext.Provider value={shell}>
       <div className={cn("min-h-screen bg-background lg:flex", className)}>
-        <a
-          href="#main-content"
-          className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-surface focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-ink focus:shadow-overlay"
-        >
-          Skip to content
-        </a>
+        {/* "Skip to main content" is rendered once for every page in __root. */}
 
         <AppSidebar
           items={navItems}

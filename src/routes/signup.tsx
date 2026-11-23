@@ -6,6 +6,7 @@ import { Briefcase, Building2, Check, Search, Users } from "lucide-react";
 import { toast } from "sonner";
 import { AuthField, AuthLayout, emailOk } from "@/components/layout/AuthLayout";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { pageHead } from "@/lib/seo";
 import { supabase } from "@/integrations/supabase/client";
 import { loadSignedInInfo, sessionQueryKey, takeReturnTo } from "@/lib/auth";
@@ -23,6 +24,11 @@ export const Route = createFileRoute("/signup")({
   component: SignupPage,
 });
 
+/** Selected = brand border + tint + check; unselected = full-strength text on a plain card. */
+function roleCardClass(selected: boolean, extra: string) {
+  return cn(extra, "border-2 text-ink hover:text-ink", selected ? "border-primary bg-primary/10 hover:bg-primary/15" : "border-input bg-surface hover:border-primary/60 hover:bg-surface");
+}
+
 function SignupPage() {
   const navigate = useNavigate();
   const qc = useQueryClient();
@@ -38,7 +44,10 @@ function SignupPage() {
     const pending = readPendingSignup();
     // A link such as ?as=recruiter wins over an older unsent choice.
     const requested = signupRoleFromParam(as);
-    if (pending) { setF({ name: pending.name, email: pending.email }); setRole(requested && !pending.sent ? requested : pending.role); setSent(pending.sent); setResendAt(pending.resendAt); }
+    // Only a sign-up whose code was already sent is resumed; unsent typing never carries over (e.g. from /login).
+    if (pending?.sent) { setF({ name: pending.name, email: pending.email }); setRole(pending.role); setSent(true); setResendAt(pending.resendAt); }
+    else if (pending) clearPendingSignup();
+    if (requested && !pending?.sent) setRole(requested);
     const prefill = takeSignupEmail();
     if (prefill) { setF(previous => ({ ...previous, email: prefill })); setSent(false); }
   }, []);
@@ -109,8 +118,8 @@ function SignupPage() {
             <AuthField id="email" label="Email" type="email" autoComplete="email" placeholder="Your email address"
               value={f.email} onChange={(v) => setF({ ...f, email: v })} error={err.email} />
             <div role="radiogroup" aria-label="Account type" className="grid grid-cols-3 gap-2 sm:gap-3">
-              {([{ id: "candidate", label: "Job seeker", Icon: Briefcase }, { id: "employer", label: "Employer", Icon: Building2 }, { id: "recruiter", label: "Recruiter", Icon: Users }] as const).map(option => <Button key={option.id} role="radio" aria-checked={role === option.id} variant={role === option.id ? "secondary" : "outline"} className="h-14 gap-1.5 px-2 text-sm sm:gap-2" type="button" onClick={() => { setRole(option.id); savePendingSignup({ ...f, role: option.id, sent: false, resendAt }); }}><option.Icon className="size-4" />{option.label}{role === option.id ? <Check className="size-4" /> : null}</Button>)}
-              <Button role="radio" aria-checked={role === "exploring"} variant={role === "exploring" ? "secondary" : "outline"} className="col-span-3 h-14 gap-2" type="button" onClick={() => { setRole("exploring"); savePendingSignup({ ...f, role: "exploring", sent: false, resendAt }); }}><Search className="size-4" />Just exploring – browse jobs for now{role === "exploring" ? <Check className="size-4" /> : null}</Button>
+              {([{ id: "candidate", label: "Job seeker", Icon: Briefcase }, { id: "employer", label: "Employer", Icon: Building2 }, { id: "recruiter", label: "Recruiter", Icon: Users }] as const).map(option => <Button key={option.id} role="radio" aria-checked={role === option.id} variant="outline" className={roleCardClass(role === option.id, "h-14 gap-1.5 px-2 text-sm sm:gap-2")} type="button" onClick={() => setRole(option.id)}><option.Icon className="size-4" aria-hidden />{option.label}{role === option.id ? <Check className="size-4 text-primary" aria-hidden /> : null}</Button>)}
+              <Button role="radio" aria-checked={role === "exploring"} variant="outline" className={roleCardClass(role === "exploring", "col-span-3 h-14 gap-2")} type="button" onClick={() => setRole("exploring")}><Search className="size-4" aria-hidden />Just exploring – browse jobs for now{role === "exploring" ? <Check className="size-4 text-primary" aria-hidden /> : null}</Button>
             </div>
             {role === "exploring" ? <p className="text-xs text-muted-foreground">You can finish your profile any time.</p> : null}
             {role === "recruiter" ? <p className="text-xs text-muted-foreground">An employer account set up as a recruiting agency, so you can post jobs for your clients.</p> : null}

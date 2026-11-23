@@ -4,6 +4,8 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { PageTransition } from "@/components/motion/Motion";
 import { ArrowUpRight, Facebook, Instagram, Menu, MessageCircle, X } from "lucide-react";
 import { useState, type ReactNode } from "react";
+import { whatsappChatLink } from "@/config/contact";
+import { WhatsAppIcon } from "@/components/jobsanytime/WhatsAppIcon";
 import { Button } from "@/components/ui/button";
 import { BrandLogo } from "@/components/layout/BrandLogo";
 import { homeFor, useSessionInfo } from "@/lib/auth";
@@ -86,12 +88,13 @@ function Navbar() {
       {open ? (
         <motion.div key="mobile-menu" initial={reduce ? false : { opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: reduce ? 1 : 0, x: reduce ? 0 : 24 }}
           transition={{ duration: reduce ? 0 : 0.2, ease: [0.16, 1, 0.3, 1] }}
-          className="mx-3 mb-3 max-w-7xl rounded-2xl border border-border bg-surface p-3 shadow-overlay sm:mx-6 md:hidden">
+          className="mx-3 mb-3 max-h-[calc(100dvh-5rem)] max-w-7xl overflow-y-auto rounded-2xl border border-border bg-surface p-3 pb-[max(1rem,calc(env(safe-area-inset-bottom)+0.75rem))] shadow-overlay sm:mx-6 md:hidden">
           <nav className="flex flex-col">
             {navLinks.map((link) => (
               <Link key={link.to} to={link.to} onClick={() => setOpen(false)} className="rounded-lg px-3 py-3 text-base font-medium text-ink hover:bg-background">{link.label}</Link>
             ))}
             <Link {...alertDestination(session?.roles)} onClick={() => setOpen(false)} className="rounded-lg px-3 py-3 text-base font-medium text-ink hover:bg-background">Job Alerts</Link>
+            <WhatsAppMenuLink className="rounded-lg px-3 py-3 text-base font-medium text-ink hover:bg-background" />
             {!known ? null : session ? (
               <>
                 <p className="mt-2 border-t border-border px-3 pb-1 pt-3 text-sm font-semibold text-ink">Hello, {shortFirstName(session.fullName) || "there"}</p>
@@ -105,7 +108,7 @@ function Navbar() {
             )}
           </nav>
           {postJob ? (
-            <Button asChild className="mt-2 w-full bg-primary text-primary-foreground hover:bg-primary-hover">
+            <Button asChild className="mt-2 mb-1 h-12 w-full bg-primary text-primary-foreground hover:bg-primary-hover">
               <a href={GUEST_POST_PATH} onClick={hire}>Post your job free</a>
             </Button>
           ) : null}
@@ -113,6 +116,17 @@ function Navbar() {
       ) : null}
       </AnimatePresence>
     </header>
+  );
+}
+
+/** "Chat with us on WhatsApp" text link (mobile menu, footer); hidden until a number is set. */
+function WhatsAppMenuLink({ className, iconClassName = "size-5 text-wa-green" }: { className?: string; iconClassName?: string }) {
+  const link = whatsappChatLink();
+  if (!link) return null;
+  return (
+    <a href={link} target="_blank" rel="noopener noreferrer" className={`inline-flex items-center gap-2 ${className ?? ""}`}>
+      <WhatsAppIcon className={iconClassName} />Chat with us on WhatsApp
+    </a>
   );
 }
 
@@ -157,7 +171,7 @@ function Footer() {
         <div className="grid gap-12 lg:grid-cols-[1.2fr_2fr]">
           <div>
             <Logo inverted />
-            <p className="mt-4 max-w-sm text-sm text-ink-foreground/65">
+            <p className="mt-4 max-w-sm text-sm text-ink-foreground/85">
               Serving Jewish communities across America, and growing. Active in NY &amp; NJ communities
               now, expanding.
             </p>
@@ -168,6 +182,7 @@ function Footer() {
               <MessageCircle className="size-4 text-wa-green" aria-hidden />
               Get email alerts
             </Link>
+            <WhatsAppMenuLink className="mt-3 flex w-fit items-center gap-2 rounded-xl border border-ink-foreground/15 px-4 py-2.5 text-sm font-medium hover:bg-ink-foreground/5" iconClassName="size-4 text-wa-green" />
             {socialLinks.length ? <div className="mt-4 flex gap-2">
               {socialLinks.map(({ url, label, Icon }) => url ? <Button key={label} asChild variant="ghost" size="icon" className="size-11 text-ink-foreground hover:bg-ink-foreground/5 hover:text-ink-foreground">
                 <a href={url} target="_blank" rel="noopener noreferrer" aria-label={label}><Icon aria-hidden className="size-5" /></a>
@@ -177,16 +192,16 @@ function Footer() {
           <div className="grid grid-cols-2 gap-8 sm:grid-cols-3">
             {footerCols.map((col) => (
               <div key={col.title}>
-                <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-ink-foreground/45">
+                <h2 className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-foreground/85">
                   {col.title}
-                </p>
+                </h2>
                 <ul className="mt-4 space-y-3 text-sm">
                   {col.links.filter((l) => col.title !== "Company" || (l.to !== "/login" && l.to !== "/signup") || (known && !session)).map((l) => (
                     <li key={l.label}>
                       <Link
                         {...(l.to === "/candidate/alerts" ? alertDestination(session?.roles) : { to: l.to })}
                         onClick={l.to === "/employer/jobs/new" ? (e) => { e.preventDefault(); startHiring(); } : undefined}
-                        className="group inline-flex items-center gap-1 text-ink-foreground/80 hover:text-ink-foreground"
+                        className="group inline-flex items-center gap-1 text-ink-foreground/85 hover:text-ink-foreground"
                       >
                         {l.label}
                         <ArrowUpRight className="size-3.5 opacity-0 transition-opacity group-hover:opacity-100" />
@@ -194,7 +209,7 @@ function Footer() {
                     </li>
                   ))}
                   {col.title === "Company" && known && session ? (
-                    <li><Link to={homeFor(session.roles) as "/"} className="group inline-flex items-center gap-1 text-ink-foreground/80 hover:text-ink-foreground">My dashboard<ArrowUpRight className="size-3.5 opacity-0 transition-opacity group-hover:opacity-100" /></Link></li>
+                    <li><Link to={homeFor(session.roles) as "/"} className="group inline-flex items-center gap-1 text-ink-foreground/85 hover:text-ink-foreground">My dashboard<ArrowUpRight className="size-3.5 opacity-0 transition-opacity group-hover:opacity-100" /></Link></li>
                   ) : null}
                 </ul>
               </div>
@@ -203,8 +218,8 @@ function Footer() {
         </div>
 
         <section className="mt-10 border-t border-ink-foreground/10 pt-6">
-          <h2 className="text-sm font-semibold">Popular searches</h2>
-          <ul className="mt-3 flex flex-wrap gap-x-6 gap-y-3 text-sm text-ink-foreground/80">
+          <h2 className="text-sm font-semibold text-ink-foreground">Popular searches</h2>
+          <ul className="mt-3 flex flex-wrap gap-x-6 gap-y-3 text-sm text-ink-foreground/85">
             {popularCategories().map(c => <li key={c.slug}><Link to="/jobs/category/$slug" params={{ slug: c.slug }} className="hover:text-ink-foreground">{c.name} jobs</Link></li>)}
             {POPULAR_AREAS.map(m => <li key={m.slug}><Link to="/jobs/location/$slug" params={{ slug: m.slug }} className="hover:text-ink-foreground">Jobs in {m.label}</Link></li>)}
           </ul>
@@ -217,7 +232,7 @@ function Footer() {
           JobsAnytime
         </p>
 
-        <div className="flex flex-col items-center justify-between gap-3 border-t border-ink-foreground/10 py-6 font-mono text-[11px] text-ink-foreground/50 sm:flex-row">
+        <div className="flex flex-col items-center justify-between gap-3 border-t border-ink-foreground/10 py-6 font-mono text-[11px] text-ink-foreground/75 sm:flex-row">
           <span>© 2026 JobsAnytime · Brooklyn, NY</span>
           {SHOW_UPCOMING ? <span>WhatsApp alerts coming soon</span> : null}
         </div>
@@ -227,13 +242,14 @@ function Footer() {
 }
 
 export function PublicLayout({ children }: { children: ReactNode }) {
-  const isHome = useLocation({ select: location => location.pathname === "/" });
+  const pathname = useLocation({ select: location => location.pathname });
+  const isHome = pathname === "/";
   return (
     <div className="flex min-h-screen flex-col bg-background">
       <Navbar />
-      <main className="flex-1">{isHome ? children : <PageTransition>{children}</PageTransition>}</main>
+      <main id="main-content" tabIndex={-1} className="flex-1 outline-none">{isHome ? children : <PageTransition>{children}</PageTransition>}</main>
       <Footer />
-      <WhatsAppChatButton />
+      <WhatsAppChatButton pathname={pathname} />
       <HiringPromptHost />
     </div>
   );

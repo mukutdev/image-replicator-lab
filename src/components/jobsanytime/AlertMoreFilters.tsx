@@ -7,8 +7,8 @@ import { ALERT_JOB_TYPES, MIN_PAY_NOTE, PAY_PERIODS, type AlertFilters, type Pay
 export function AlertMoreFilters({ value, onChange, dark = false }: { value: AlertFilters; onChange: (v: AlertFilters) => void; dark?: boolean }) {
   const [open, setOpen] = useState(false);
   const toggle = (t: string) => onChange({ ...value, employmentTypes: value.employmentTypes.includes(t) ? value.employmentTypes.filter((x) => x !== t) : [...value.employmentTypes, t] });
-  const muted = dark ? "text-ink-foreground/65" : "text-muted-foreground";
-  const field = dark ? "border-ink-foreground/15 bg-ink-foreground/5 text-ink-foreground" : "border-border bg-background text-ink";
+  const muted = dark ? "text-ink-foreground/85" : "text-muted-foreground";
+  const field = dark ? "border-ink-foreground/30 bg-ink text-ink-foreground" : "border-border bg-background text-ink";
   return (
     <div className="mt-3">
       <button type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)} className={cn("flex min-h-9 items-center gap-1 text-sm font-semibold", dark ? "text-ink-foreground" : "text-primary")}>
