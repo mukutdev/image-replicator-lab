@@ -1,6 +1,7 @@
+import { CrumbSep } from "@/components/app/CrumbSep";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { queryOptions, useQuery, useSuspenseQuery } from "@tanstack/react-query";
-import { Building2, ChevronRight, Globe, MapPin } from "lucide-react";
+import { Building2, Globe, MapPin } from "lucide-react";
 import { PublicLayout } from "@/components/layout/PublicLayout";
 import { EmptyState } from "@/components/jobsanytime";
 import { DbCompanyLogo, PublicJobCard } from "@/components/jobsanytime/PublicJobCard";
@@ -71,7 +72,7 @@ function CompanyDetail() {
         <div className="mx-auto max-w-7xl px-4 pb-10 pt-8 sm:px-6">
           <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-sm text-muted-foreground">
             <Link to="/jobs" className="hover:text-primary">Jobs</Link>
-            <ChevronRight className="size-4" aria-hidden />
+            <CrumbSep />
             <span className="font-medium text-ink">{company.name}</span>
           </nav>
           <div className="mt-8 flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">

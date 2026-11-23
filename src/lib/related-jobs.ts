@@ -1,4 +1,5 @@
 import type { PublicJob } from "@/lib/db/jobs";
+import { jobEmployer } from "@/lib/job-employer";
 
 /** True only for a full job card row (cached ID-only lists are skipped). */
 export function isJobRow(v: unknown): v is PublicJob {
@@ -14,6 +15,8 @@ export function cachedRelatedJobs(lists: readonly PublicJob[][], categoryIds: Re
   const seen = new Set<string>();
   return lists.flat().filter(isJobRow).filter(job => {
     if (job.id === currentId || job.is_demo || !categoryIds.has(job.id) || seen.has(job.id)) return false;
+    // A card needs a link and an employer to show; never render an empty "?" card.
+    if (!job.slug.trim() || !jobEmployer(job).name?.trim()) return false;
     seen.add(job.id);
     return true;
   }).slice(0, limit);

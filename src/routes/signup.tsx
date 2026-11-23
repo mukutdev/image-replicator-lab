@@ -127,7 +127,9 @@ function SignupPage() {
               Create account
             </Button>
             <p className="text-center text-xs text-muted-foreground">
-              By continuing you agree to our Terms and Privacy Policy.
+              By continuing you agree to our{" "}
+              <Link to="/terms" target="_blank" className="font-medium text-primary underline-offset-2 hover:underline">Terms</Link>{" "}and{" "}
+              <Link to="/privacy" target="_blank" className="font-medium text-primary underline-offset-2 hover:underline">Privacy Policy</Link>.
             </p>
           </form>
           <p className="mt-6 text-center text-sm text-muted-foreground">

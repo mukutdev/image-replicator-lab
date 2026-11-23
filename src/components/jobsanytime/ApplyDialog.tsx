@@ -180,8 +180,13 @@ export function ApplyDialog({ open, onOpenChange, jobId, jobTitle, company, onAp
                 </div>
               </div>
             )}
-            <DialogFooter>
+            <DialogFooter className="flex-col gap-2 sm:flex-col">
               <Button size="lg" className="w-full" disabled={!resume || prof.isLoading} loading={apply.isPending} loadingText="Sending application…" onClick={() => { setErr(null); apply.mutate(); }}>Apply</Button>
+              <p className="text-center text-xs text-muted-foreground">
+                By applying you agree to our{" "}
+                <Link to="/terms" target="_blank" className="font-medium text-primary underline-offset-2 hover:underline">Terms</Link>{" "}and{" "}
+                <Link to="/privacy" target="_blank" className="font-medium text-primary underline-offset-2 hover:underline">Privacy Policy</Link>.
+              </p>
             </DialogFooter>
           </>
         )}

@@ -2,7 +2,11 @@ import { SHOW_UPCOMING } from "@/config/features";
 import { Link, useLocation } from "@tanstack/react-router";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { PageTransition } from "@/components/motion/Motion";
-import { ArrowUpRight, Facebook, Instagram, Menu, MessageCircle, X } from "lucide-react";
+import { ArrowUpRight, Facebook, Instagram, Mail, Menu, X } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { publicCountsQuery } from "@/lib/public-queries";
+import { popularAreas, popularCategoriesByCount } from "@/lib/area-groups";
+import { AreaLink } from "@/components/home/AreaLink";
 import { useState, type ReactNode } from "react";
 import { whatsappChatLink } from "@/config/contact";
 import { WhatsAppIcon } from "@/components/jobsanytime/WhatsAppIcon";
@@ -14,8 +18,7 @@ import { useSignOut } from "@/components/layout/AccountChrome";
 import { shortFirstName } from "@/components/layout/nav-types";
 import { alertDestination } from "@/lib/audit-behavior";
 import { WhatsAppChatButton } from "@/components/jobsanytime/WhatsAppChatButton";
-import { popularCategories } from "@/config/categories";
-import { POPULAR_AREAS } from "@/lib/home-config";
+import { useCategories } from "@/config/categories";
 import { FACEBOOK_URL, INSTAGRAM_URL, validSocialUrl } from "@/config/contact";
 import { GUEST_POST_PATH, startHiring } from "@/lib/hiring-path";
 import { HiringPromptHost } from "@/components/home/HiringPromptHost";
@@ -152,6 +155,8 @@ const footerCols = [
     links: [
       { to: "/employers", label: "For employers" },
       { to: "/help", label: "Help" },
+      { to: "/terms", label: "Terms" },
+      { to: "/privacy", label: "Privacy Policy" },
       { to: "/login", label: "Sign in" },
       { to: "/signup", label: "Create account" },
     ],
@@ -160,6 +165,11 @@ const footerCols = [
 
 function Footer() {
   const { data: session, known } = useSessionInfo();
+  useCategories();
+  // Same rule as the homepage: live counts, only non-zero, most jobs first.
+  const facets = useQuery(publicCountsQuery());
+  const topCategories = facets.data ? popularCategoriesByCount(facets.data.categories, 12) : [];
+  const topAreas = facets.data ? popularAreas(facets.data.markets, 6) : [];
   const socialLinks = [
     { url: validSocialUrl(FACEBOOK_URL), label: "JobsAnytime on Facebook", Icon: Facebook },
     { url: validSocialUrl(INSTAGRAM_URL), label: "JobsAnytime on Instagram", Icon: Instagram },
@@ -179,7 +189,7 @@ function Footer() {
               {...alertDestination(session?.roles)}
               className="mt-6 inline-flex items-center gap-2 rounded-xl border border-ink-foreground/15 px-4 py-2.5 text-sm font-medium hover:bg-ink-foreground/5"
             >
-              <MessageCircle className="size-4 text-wa-green" aria-hidden />
+              <Mail className="size-4 text-hero-accent" aria-hidden />
               Get email alerts
             </Link>
             <WhatsAppMenuLink className="mt-3 flex w-fit items-center gap-2 rounded-xl border border-ink-foreground/15 px-4 py-2.5 text-sm font-medium hover:bg-ink-foreground/5" iconClassName="size-4 text-wa-green" />
@@ -220,8 +230,8 @@ function Footer() {
         <section className="mt-10 border-t border-ink-foreground/10 pt-6">
           <h2 className="text-sm font-semibold text-ink-foreground">Popular searches</h2>
           <ul className="mt-3 flex flex-wrap gap-x-6 gap-y-3 text-sm text-ink-foreground/85">
-            {popularCategories().map(c => <li key={c.slug}><Link to="/jobs/category/$slug" params={{ slug: c.slug }} className="hover:text-ink-foreground">{c.name} jobs</Link></li>)}
-            {POPULAR_AREAS.map(m => <li key={m.slug}><Link to="/jobs/location/$slug" params={{ slug: m.slug }} className="hover:text-ink-foreground">Jobs in {m.label}</Link></li>)}
+            {topCategories.map(({ c }) => <li key={c.slug}><Link to="/jobs/category/$slug" params={{ slug: c.slug }} className="hover:text-ink-foreground">{c.name} jobs</Link></li>)}
+            {topAreas.map(a => <li key={a.key}><AreaLink area={a} className="hover:text-ink-foreground">Jobs in {a.label}</AreaLink></li>)}
           </ul>
         </section>
 

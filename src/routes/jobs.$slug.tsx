@@ -1,3 +1,4 @@
+import { CrumbSep } from "@/components/app/CrumbSep";
 import { RichDescription } from "@/components/jobsanytime/RichDescription";
 import { snippet } from "@/lib/rich-text";
 import type { ReactNode } from "react";
@@ -5,10 +6,10 @@ import { useEffect, useState } from "react";
 import { saveReferral, validReferralCode } from "@/lib/referral-storage";
 import { ReferralBonusBadge } from "@/components/jobsanytime/ReferralBonus";
 import { ReferSomeone } from "@/components/jobsanytime/ReferSomeone";
-import { categoryLabel, categoryName } from "@/config/categories";
+import { categoryLabel, categoryName, subBySlug } from "@/config/categories";
 import { createFileRoute, Link, notFound, useLocation, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
-import { ArrowRight, Briefcase, Check, ChevronRight, Clock, Lock, MapPin, Share2 } from "lucide-react";
+import { ArrowRight, Briefcase, Check, Clock, Lock, MapPin, Share2 } from "lucide-react";
 import { ApplyDialog } from "@/components/jobsanytime/ApplyDialog";
 import { SaveJobButton } from "@/components/jobsanytime/SaveJobButton";
 import { JobAlertBox } from "@/components/jobsanytime/JobAlertBox";
@@ -156,9 +157,13 @@ function JobDetail({ jobOverride }: { jobOverride?: PublicJobDetail } = {}) {
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10">
       <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground">
         <Link to="/jobs" className="hover:text-primary">Jobs</Link>
-        <ChevronRight className="size-4" aria-hidden />
-        <Link to="/jobs/category/$slug" params={{ slug: job.category_slug }} className="hover:text-primary">{categoryLabel(job.category_slug, job.subcategory_slug ?? undefined)}</Link>
-        <ChevronRight className="size-4" aria-hidden />
+        <CrumbSep />
+        <Link to="/jobs/category/$slug" params={{ slug: job.category_slug }} className="hover:text-primary">{categoryName(job.category_slug)}</Link>
+        <CrumbSep />
+        {job.subcategory_slug && subBySlug(job.category_slug, job.subcategory_slug) && subBySlug(job.category_slug, job.subcategory_slug)?.name !== categoryName(job.category_slug) ? <>
+          <Link to="/jobs/category/$slug/$sub" params={{ slug: job.category_slug, sub: job.subcategory_slug }} className="hover:text-primary">{subBySlug(job.category_slug, job.subcategory_slug)?.name}</Link>
+          <CrumbSep />
+        </> : null}
         <span className="truncate font-medium text-ink">{job.title}</span>
       </nav>
 

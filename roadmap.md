@@ -1,3 +1,12 @@
+# UX-46 Audit fixes part 2 (P2)
+- [x] 1 Area groups (Brooklyn, Monsey area, Lakewood area…), group links to /jobs with heading; live-count popular areas/categories on Home and footer.
+- [x] 2 Help: admin questions only for signed-in admins.
+- [x] 3 Featured badge on featured cards (honest Home heading); one breadcrumb separator.
+- [x] 4 Page-shaped skeletons for /employers and /categories; scroll reveals move only, never grey.
+- [x] 5 Job Alerts dialog Category/Location pickers; envelope icon in footer.
+- [x] 6 Similar jobs hides invalid cards.
+- [x] 7 /terms and /privacy from src/content files, linked in footer, sign-up and Apply.
+
 # UX-45 Audit fixes part 1 (P0 + P1)
 - [x] 1 employer_label shown instead of company name (cards, job page, similar, saved, JSON-LD); no company link for it.
 - [x] 2 /jobs?q= relevance order: title matches, description matches, newest; no featured pinning with q.

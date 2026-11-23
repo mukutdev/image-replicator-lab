@@ -1,3 +1,10 @@
+## 2026-11-23 — UX-46 Audit fixes part 2
+- Area groups (Brooklyn, Monsey area, Lakewood area, Passaic area, Five Towns, Queens, Manhattan) open /jobs with all their towns and show the group name.
+- Home and footer popular categories and areas come from live counts: only areas with jobs, most jobs first.
+- Admin help only for admins; Job Alerts pop-up has Category and Location; one "›" breadcrumb separator; Similar jobs never shows empty cards.
+- New /terms and /privacy pages (placeholder text) linked in the footer, sign-up and Apply; Employers/Categories loading shapes match the pages; scroll-in no longer greys text.
+- Home "Featured jobs" heading now says "New jobs" or "Featured and new jobs" when not every card is Featured.
+
 ## 2026-11-23 — UX-45 Audit fixes part 1
 - Jobs show their employer label (e.g. "Private employer") everywhere, with no link to the company; keyword searches list title matches first, then newest.
 - /jobs keeps the keyword and every filter in the link, drops empty values, treats Remote as the work-arrangement filter and hides counts while filtered; compact one-line search on phones.

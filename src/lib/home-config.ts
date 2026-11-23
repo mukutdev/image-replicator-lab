@@ -10,3 +10,9 @@ export const POPULAR_AREAS: { slug: string; label: string }[] = [
 ];
 export const FEATURED_MAX = 6;
 export const FEATURED_MAX_MOBILE = 4;
+
+/** Honest heading: "Featured" only when every card shown is a Featured post. */
+export function featuredSectionTitle(featuredCount: number, shown: number, areaName?: string) {
+  const base = featuredCount > 0 && featuredCount === shown ? "Featured jobs" : featuredCount > 0 ? "Featured and new jobs" : "New jobs";
+  return areaName ? `${base} near ${areaName}` : base;
+}

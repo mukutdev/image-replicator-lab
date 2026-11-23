@@ -1,0 +1,45 @@
+import { markets } from "@/mocks/markets";
+import { activeCategories, type Category } from "@/config/categories";
+
+/**
+ * Areas made of several JobsAnytime markets. Each group stays inside one county/borough
+ * (no mixing states): Brooklyn neighborhoods, Rockland County NY, Ocean County NJ, etc.
+ * `center` is the market used for "near me" distance.
+ */
+export type AreaGroup = { id: string; label: string; center: string; markets: readonly string[] };
+export const AREA_GROUPS: readonly AreaGroup[] = [
+  { id: "brooklyn", label: "Brooklyn", center: "boro-park-ny", markets: ["boro-park-ny", "flatbush-ny", "kensington-brooklyn", "marine-park-brooklyn", "seagate-brooklyn", "williamsburg-brooklyn"] },
+  { id: "monsey-area", label: "Monsey area", center: "monsey-ny", markets: ["monsey-ny", "spring-valley-ny", "airmont-ny", "new-square-ny", "pomona-ny"] },
+  { id: "lakewood-area", label: "Lakewood area", center: "lakewood-nj", markets: ["lakewood-nj", "jackson-nj", "toms-river-nj"] },
+  { id: "passaic-area", label: "Passaic area", center: "passaic-nj", markets: ["passaic-nj", "clifton-nj"] },
+  { id: "five-towns", label: "Five Towns", center: "lawrence-ny", markets: ["lawrence-ny", "cedarhurst-ny", "woodmere-ny", "inwood-ny"] },
+  { id: "queens", label: "Queens", center: "kew-gardens-ny", markets: ["kew-gardens-ny", "kew-garden-hills-ny", "forest-hills-ny", "rego-park-ny", "fresh-meadows-ny", "far-rockaway-ny", "belle-harbor-ny"] },
+  { id: "manhattan", label: "Manhattan", center: "manhattan-ny", markets: ["manhattan-ny", "upper-west-side-manhattan", "lower-east-side-ny"] },
+];
+
+const groupOf = new Map(AREA_GROUPS.flatMap((g) => g.markets.map((m) => [m, g] as const)));
+export const marketGroup = (slug: string) => groupOf.get(slug);
+
+/** /jobs search for a group: every market in loc (comma list, no empty items). */
+export const groupSearch = (g: AreaGroup) => ({ loc: g.markets.filter(Boolean).join(",") });
+
+/** The group whose markets are exactly the chosen locations (order-free), if any. */
+export function groupForLocations(locs: readonly string[]): AreaGroup | undefined {
+  const set = new Set(locs.filter(Boolean));
+  if (set.size < 2) return undefined;
+  return AREA_GROUPS.find((g) => g.markets.length === set.size && g.markets.every((m) => set.has(m)));
+}
+
+export type PopularArea = { key: string; label: string; count: number; center: string; group?: AreaGroup };
+
+/** Popular areas from live counts: groups (summed) plus ungrouped markets; only non-zero, most jobs first. */
+export function popularAreas(counts: Readonly<Record<string, number>>, max = 8): PopularArea[] {
+  const out: PopularArea[] = AREA_GROUPS.map((g) => ({ key: g.id, label: g.label, center: g.center, group: g, count: g.markets.reduce((n, m) => n + (counts[m] ?? 0), 0) }));
+  for (const m of markets) if (!groupOf.has(m.slug)) out.push({ key: m.slug, label: m.name, center: m.slug, count: counts[m.slug] ?? 0 });
+  return out.filter((a) => a.count > 0).sort((a, b) => b.count - a.count || a.label.localeCompare(b.label)).slice(0, max);
+}
+
+/** Popular categories from live counts: only non-zero, most jobs first. */
+export function popularCategoriesByCount(counts: Readonly<Record<string, number>>, max = 12, list: readonly Category[] = activeCategories()) {
+  return list.map((c) => ({ c, count: counts[c.slug] ?? 0 })).filter((x) => x.count > 0).sort((a, b) => b.count - a.count || a.c.sortOrder - b.c.sortOrder).slice(0, max);
+}

@@ -33,7 +33,7 @@ describe("3 similar jobs only from full rows", () => {
     expect(jobRowsFromCache({ rows: [{ id: "c", title: "", slug: "x" }] })).toEqual([]);
   });
   it("never returns a card without a title", () => {
-    const rows = cachedRelatedJobs([[{ id: "a" } as never, { id: "b", title: "Cook", slug: "cook" } as never]], new Set(["a", "b"]), "z");
+    const rows = cachedRelatedJobs([[{ id: "a" } as never, { id: "b", title: "Cook", slug: "cook", company: { name: "Acme" } } as never]], new Set(["a", "b"]), "z");
     expect(rows.map((r) => r.id)).toEqual(["b"]);
   });
 });

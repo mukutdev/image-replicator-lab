@@ -261,3 +261,6 @@ UX-42,Homepage hero + Resume hub + job seekers page + recruiter signup,Done,2026
 UX-43,How many employees prompt + public /post-a-job + guest draft hand-off + admin hiring need,Done,2026-11-23,Uses existing set_hiring_headcount; signed-in hand-off unverified
 UX-44,Upgrade to Featured in the View job preview,/employer/jobs,Done,2026-11-23,Same $60 checkout and canUpgradeToFeatured rule; hidden when the job cannot be upgraded
 UX-45,Audit fixes part 1 (employer label, search order, /jobs links, logo, WhatsApp, accessibility, forms),/jobs,Done,2026-11-23,Screens only; no database changes
+UX-46,Audit fixes part 2 (area groups, live popular lists, help audiences, alerts pickers, breadcrumbs, skeletons),/,Done,2026-11-23,Screens only; no database changes
+P-249,Public site,Terms of Use,/terms,Implemented,2026-11-23,Text from src/content/terms.md; placeholder until real text
+P-250,Public site,Privacy Policy,/privacy,Implemented,2026-11-23,Text from src/content/privacy.md; placeholder until real text

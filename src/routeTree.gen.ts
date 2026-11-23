@@ -24,11 +24,13 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as NotificationsRouteImport } from './routes/notifications'
 import { Route as PostAJobRouteImport } from './routes/post-a-job'
 import { Route as PricingRouteImport } from './routes/pricing'
+import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ReferralsRouteImport } from './routes/referrals'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as ResumeRouteImport } from './routes/resume'
 import { Route as SetupCompanyRouteImport } from './routes/setup-company'
 import { Route as SignupRouteImport } from './routes/signup'
+import { Route as TermsRouteImport } from './routes/terms'
 import { Route as WelcomeRouteImport } from './routes/welcome'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminAiContentRouteImport } from './routes/admin.ai-content'
@@ -172,6 +174,11 @@ const PricingRoute = PricingRouteImport.update({
   path: '/pricing',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ReferralsRoute = ReferralsRouteImport.update({
   id: '/referrals',
   path: '/referrals',
@@ -195,6 +202,11 @@ const SetupCompanyRoute = SetupCompanyRouteImport.update({
 const SignupRoute = SignupRouteImport.update({
   id: '/signup',
   path: '/signup',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
 const WelcomeRoute = WelcomeRouteImport.update({
@@ -552,11 +564,13 @@ export interface FileRoutesByFullPath {
   '/notifications': typeof NotificationsRoute
   '/post-a-job': typeof PostAJobRoute
   '/pricing': typeof PricingRoute
+  '/privacy': typeof PrivacyRoute
   '/referrals': typeof ReferralsRoute
   '/reset-password': typeof ResetPasswordRoute
   '/resume': typeof ResumeRoute
   '/setup-company': typeof SetupCompanyRoute
   '/signup': typeof SignupRoute
+  '/terms': typeof TermsRoute
   '/welcome': typeof WelcomeRoute
   '/admin/ai-content': typeof AdminAiContentRoute
   '/admin/alerts': typeof AdminAlertsRoute
@@ -637,11 +651,13 @@ export interface FileRoutesByTo {
   '/notifications': typeof NotificationsRoute
   '/post-a-job': typeof PostAJobRoute
   '/pricing': typeof PricingRoute
+  '/privacy': typeof PrivacyRoute
   '/referrals': typeof ReferralsRoute
   '/reset-password': typeof ResetPasswordRoute
   '/resume': typeof ResumeRoute
   '/setup-company': typeof SetupCompanyRoute
   '/signup': typeof SignupRoute
+  '/terms': typeof TermsRoute
   '/welcome': typeof WelcomeRoute
   '/admin/ai-content': typeof AdminAiContentRoute
   '/admin/alerts': typeof AdminAlertsRoute
@@ -727,11 +743,13 @@ export interface FileRoutesById {
   '/notifications': typeof NotificationsRoute
   '/post-a-job': typeof PostAJobRoute
   '/pricing': typeof PricingRoute
+  '/privacy': typeof PrivacyRoute
   '/referrals': typeof ReferralsRoute
   '/reset-password': typeof ResetPasswordRoute
   '/resume': typeof ResumeRoute
   '/setup-company': typeof SetupCompanyRoute
   '/signup': typeof SignupRoute
+  '/terms': typeof TermsRoute
   '/welcome': typeof WelcomeRoute
   '/admin/ai-content': typeof AdminAiContentRoute
   '/admin/alerts': typeof AdminAlertsRoute
@@ -818,11 +836,13 @@ export interface FileRouteTypes {
     | '/notifications'
     | '/post-a-job'
     | '/pricing'
+    | '/privacy'
     | '/referrals'
     | '/reset-password'
     | '/resume'
     | '/setup-company'
     | '/signup'
+    | '/terms'
     | '/welcome'
     | '/admin/ai-content'
     | '/admin/alerts'
@@ -903,11 +923,13 @@ export interface FileRouteTypes {
     | '/notifications'
     | '/post-a-job'
     | '/pricing'
+    | '/privacy'
     | '/referrals'
     | '/reset-password'
     | '/resume'
     | '/setup-company'
     | '/signup'
+    | '/terms'
     | '/welcome'
     | '/admin/ai-content'
     | '/admin/alerts'
@@ -992,11 +1014,13 @@ export interface FileRouteTypes {
     | '/notifications'
     | '/post-a-job'
     | '/pricing'
+    | '/privacy'
     | '/referrals'
     | '/reset-password'
     | '/resume'
     | '/setup-company'
     | '/signup'
+    | '/terms'
     | '/welcome'
     | '/admin/ai-content'
     | '/admin/alerts'
@@ -1082,11 +1106,13 @@ export interface RootRouteChildren {
   NotificationsRoute: typeof NotificationsRoute
   PostAJobRoute: typeof PostAJobRoute
   PricingRoute: typeof PricingRoute
+  PrivacyRoute: typeof PrivacyRoute
   ReferralsRoute: typeof ReferralsRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   ResumeRoute: typeof ResumeRoute
   SetupCompanyRoute: typeof SetupCompanyRoute
   SignupRoute: typeof SignupRoute
+  TermsRoute: typeof TermsRoute
   WelcomeRoute: typeof WelcomeRoute
   AlertsConfirmRoute: typeof AlertsConfirmRoute
   AlertsUnsubscribeRoute: typeof AlertsUnsubscribeRoute
@@ -1201,6 +1227,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PricingRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/referrals': {
       id: '/referrals'
       path: '/referrals'
@@ -1234,6 +1267,13 @@ declare module '@tanstack/react-router' {
       path: '/signup'
       fullPath: '/signup'
       preLoaderRoute: typeof SignupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/welcome': {
@@ -1884,11 +1924,13 @@ const rootRouteChildren: RootRouteChildren = {
   NotificationsRoute: NotificationsRoute,
   PostAJobRoute: PostAJobRoute,
   PricingRoute: PricingRoute,
+  PrivacyRoute: PrivacyRoute,
   ReferralsRoute: ReferralsRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   ResumeRoute: ResumeRoute,
   SetupCompanyRoute: SetupCompanyRoute,
   SignupRoute: SignupRoute,
+  TermsRoute: TermsRoute,
   WelcomeRoute: WelcomeRoute,
   AlertsConfirmRoute: AlertsConfirmRoute,
   AlertsUnsubscribeRoute: AlertsUnsubscribeRoute,

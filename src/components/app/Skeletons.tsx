@@ -137,6 +137,36 @@ export function PageSkeleton({ path: suppliedPath }: { path?: string } = {}) {
       <div className="grid gap-6 lg:grid-cols-[1fr_340px]"><div className="space-y-4">{[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-20 w-full" />)}</div><Skeleton className="h-60 w-full" /></div>
     </div>
   );
+  if (path === "/employers") return (
+    <div role="status" aria-label="Loading" className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div className="space-y-3"><Skeleton className="h-3 w-24" /><Skeleton className="h-9 w-80 max-w-full" /><Skeleton className="h-4 w-[28rem] max-w-full" /></div>
+        <Skeleton className="h-10 w-40" />
+      </div>
+      <div className="mt-8 max-w-3xl space-y-4 rounded-2xl border border-border bg-surface p-5 sm:p-6">{[0, 1, 2, 3, 4].map((i) => <div key={i} className="flex gap-3"><Skeleton className="size-5 shrink-0 rounded-full" /><Skeleton className="h-4 flex-1" /></div>)}</div>
+      <Skeleton className="mt-10 h-36 w-full rounded-xl" />
+    </div>
+  );
+  if (path === "/categories") return (
+    <div role="status" aria-label="Loading categories" className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6">
+      <Skeleton className="h-9 w-56" /><Skeleton className="mt-3 h-4 w-72 max-w-full" />
+      <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {Array.from({ length: 6 }, (_, i) => (
+          <div key={i} className="space-y-3 rounded-xl border border-border bg-surface p-5">
+            <Skeleton className="h-5 w-3/4" />
+            {Array.from({ length: 4 + (i % 3) }, (_, j) => <Skeleton key={j} className="h-3.5 w-full" />)}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+  // Public text pages (help, terms, privacy, locations, job seekers…): heading + text lines, never the dashboard shape.
+  if (!jobList && !table && !/^\/(notifications|messages)(\/|$)/.test(path)) return (
+    <div role="status" aria-label="Loading" className="mx-auto w-full max-w-3xl space-y-4 px-4 py-10 sm:px-6">
+      <Skeleton className="h-9 w-64 max-w-full" />
+      {Array.from({ length: 6 }, (_, i) => <Skeleton key={i} className={i % 3 === 2 ? "h-4 w-2/3" : "h-4 w-full"} />)}
+    </div>
+  );
   if (jobList || table) return (
     <div role="status" aria-label={jobList ? "Loading jobs" : "Loading list"} className="mx-auto w-full max-w-7xl space-y-6 px-4 py-8 sm:px-6">
       <Skeleton className="h-8 w-56" /><Skeleton className="h-12 w-full" />

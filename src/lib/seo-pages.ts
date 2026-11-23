@@ -13,6 +13,8 @@ export const SEO_DEFAULTS: Record<string, SeoDefaults> = {
   categories: { title: "All job categories — JobsAnytime", description: "Browse every JobsAnytime job category and subcategory, from office and retail to Jewish education." },
   locations: { title: "Job locations — JobsAnytime", description: "Browse JobsAnytime communities by state and find local jobs near you." },
   employers: { title: "For employers — JobsAnytime", description: "Post your job free and review applications from job seekers across Jewish communities.", ogDescription: "Hire in Jewish communities. Post your job free and manage applications." },
+  terms: { title: "Terms of Use — JobsAnytime", description: "The terms for using JobsAnytime to find jobs and hire across Jewish communities." },
+  privacy: { title: "Privacy Policy — JobsAnytime", description: "How JobsAnytime handles personal information for job seekers and employers." },
   help: { title: "Help — JobsAnytime", description: "Answers about applying, posting jobs, matching, privacy, payments and safe messaging on JobsAnytime." },
 };
 export function categorySeoDefaults(name: string, parent?: string): SeoDefaults {

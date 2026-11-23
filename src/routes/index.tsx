@@ -11,7 +11,9 @@ import { listHomeJobs } from "@/lib/db/jobs";
 import { publicCountsQuery } from "@/lib/public-queries";
 import { PublicJobCard } from "@/components/jobsanytime/PublicJobCard";
 import { JobCardSkeleton } from "@/components/motion/Skeletons";
-import { FEATURED_MAX, FEATURED_MAX_MOBILE, NEARBY_RADIUS_MILES, POPULAR_AREAS } from "@/lib/home-config";
+import { FEATURED_MAX, FEATURED_MAX_MOBILE, NEARBY_RADIUS_MILES, featuredSectionTitle } from "@/lib/home-config";
+import { popularAreas, popularCategoriesByCount, type PopularArea } from "@/lib/area-groups";
+import { AreaLink } from "@/components/home/AreaLink";
 import {
   ArrowRight,
   FileUp,
@@ -24,7 +26,7 @@ import {
   Check,
   LocateFixed,
 } from "lucide-react";
-import { popularCategories, useCategories } from "@/config/categories";
+import { useCategories } from "@/config/categories";
 import { PublicLayout } from "@/components/layout/PublicLayout";
 import { Button } from "@/components/ui/button";
 import { alertDestination, jobCount } from "@/lib/audit-behavior";
@@ -68,6 +70,10 @@ function Home() {
   const facets = useQuery(publicCountsQuery());
   const homeJobs = useQuery({ queryKey: ["home-jobs"], queryFn: () => listHomeJobs(), staleTime: 60_000 });
   const featured = dbJobsNear(homeJobs.data ?? [], area, FEATURED_MAX);
+  const featuredCount = featured.filter(({ job }) => job.post_type === "featured").length;
+  // Live counts only: zero-job areas/categories are never offered.
+  const liveCategories = facets.data ? popularCategoriesByCount(facets.data.categories, 12) : null;
+  const liveAreas = facets.data ? popularAreas(facets.data.markets, 8) : null;
   const hire = (e: React.MouseEvent) => { e.preventDefault(); startHiring(); };
   const who = useWhoPopup(!!session, known);
 
@@ -163,14 +169,14 @@ function Home() {
         </div>
       </section>
 
-      <Reveal><LocationBar area={area} onChange={setArea} /></Reveal>
+      <Reveal><LocationBar area={area} onChange={setArea} areas={liveAreas} /></Reveal>
 
       {/* Featured jobs */}
       <Reveal><section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 md:py-20">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <h2 className="text-2xl font-bold leading-tight text-ink sm:text-[2.5rem]">
-              {area ? `Featured jobs near ${area.name}` : "Featured jobs"}
+              {featuredSectionTitle(featuredCount, featured.length, area?.name)}
             </h2>
             <p className="mt-1 text-sm text-muted-foreground sm:mt-2 sm:text-base">
               {area ? `Hiring now within ${NEARBY_RADIUS_MILES} miles of ${area.city}.` : "From popular areas. Set your location above to see jobs near you."}
@@ -219,7 +225,8 @@ function Home() {
             <p className="mt-2 text-muted-foreground">Pick a field and see every open role in it.</p>
           </div>
           <div className="mt-5 grid grid-cols-2 gap-2 md:mt-8 md:grid-cols-4 md:gap-3">
-            {popularCategories().map((c) => (
+            {!liveCategories ? Array.from({ length: 8 }, (_, i) => <Skeleton key={i} className="h-[60px] rounded-xl" />) : null}
+            {liveCategories?.map(({ c, count }) => (
               <Link
                 key={c.slug}
                 to="/jobs/category/$slug"
@@ -231,7 +238,7 @@ function Home() {
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="line-clamp-2 text-sm font-semibold text-ink">{c.name}</span>
-                  <span className="nums block text-xs text-muted-foreground">{facets.data ? jobCount(facets.data.categories[c.slug] ?? 0) : <span aria-hidden className="block h-3 w-12 animate-pulse rounded bg-muted" />}</span>
+                  <span className="nums block text-xs text-muted-foreground">{jobCount(count)}</span>
                 </span>
               </Link>
             ))}
@@ -247,12 +254,13 @@ function Home() {
             <p className="mt-1 text-sm text-muted-foreground sm:mt-2 sm:text-base">Popular areas, close to home.</p>
           </div>
           <div className="mx-auto mt-4 grid max-w-3xl grid-cols-2 gap-2 md:mt-6 md:grid-cols-4">
-            {POPULAR_AREAS.map((p) => (
-              <Link key={p.slug} to="/jobs/location/$slug" params={{ slug: p.slug }} className="flex items-center gap-1.5 rounded-full border border-border bg-background px-3 py-1.5 text-sm transition-colors hover:border-primary hover:bg-surface">
+            {!liveAreas ? Array.from({ length: 4 }, (_, i) => <Skeleton key={i} className="h-9 rounded-full" />) : null}
+            {liveAreas?.map((p) => (
+              <AreaLink key={p.key} area={p} className="flex items-center gap-1.5 rounded-full border border-border bg-background px-3 py-1.5 text-sm transition-colors hover:border-primary hover:bg-surface">
                 <MapPin className="size-4 shrink-0 text-primary" aria-hidden />
                 <span className="min-w-0 flex-1 truncate font-semibold text-ink">{p.label}</span>
-                <span className="nums text-xs text-muted-foreground">{facets.data ? jobCount(facets.data.markets[p.slug] ?? 0) : <span aria-hidden className="block h-3 w-8 animate-pulse rounded bg-muted" />}</span>
-              </Link>
+                <span className="nums text-xs text-muted-foreground">{jobCount(p.count)}</span>
+              </AreaLink>
             ))}
           </div>
           <div className="mt-5 text-center">
@@ -344,7 +352,7 @@ function Reveal({ children, className }: { children: ReactNode; className?: stri
   );
 }
 
-function LocationBar({ area, onChange }: { area: Market | undefined; onChange: (slug: string | null) => void }) {
+function LocationBar({ area, onChange, areas }: { area: Market | undefined; onChange: (slug: string | null) => void; areas: PopularArea[] | null }) {
   const [q, setQ] = useState("");
   const [open, setOpen] = useState(false);
   const [msg, setMsg] = useState("");
@@ -400,8 +408,9 @@ function LocationBar({ area, onChange }: { area: Market | undefined; onChange: (
               </Button>
             </form>
             <div className="flex flex-wrap gap-2">
-              {POPULAR_AREAS.map((p) => (
-                <button key={p.slug} type="button" onClick={() => pick(p.slug)} className="min-h-11 rounded-full border border-border bg-background px-4 py-1 text-sm text-foreground hover:border-primary hover:text-primary">
+              {!areas ? Array.from({ length: 4 }, (_, i) => <Skeleton key={i} className="h-11 w-24 rounded-full" />) : null}
+              {areas?.slice(0, 4).map((p) => (
+                <button key={p.key} type="button" onClick={() => pick(p.center)} className="min-h-11 rounded-full border border-border bg-background px-4 py-1 text-sm text-foreground hover:border-primary hover:text-primary">
                   {p.label}
                 </button>
               ))}

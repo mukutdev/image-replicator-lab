@@ -2,6 +2,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { milesBetween } from "@/lib/area";
 import { categoryName, subBySlug } from "@/config/categories";
 import { markets } from "@/mocks/markets";
+import { AREA_GROUPS, groupForLocations } from "@/lib/area-groups";
 import { ChevronLeft, ChevronRight, Mail, MapPin, Pencil, Search, SearchX, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useArea } from "@/lib/area";
@@ -113,11 +114,17 @@ function JobsPage() {
   };
   // Database facet counts cover all live jobs; hide them once a keyword or filter narrows the list.
   const narrowed = hasActiveSearch(query.q, filters);
-  const locationName = filters.locations.length ? filters.locations.map((slug) => markets.find((m) => m.slug === slug)?.name ?? slug).join(", ") : "";
+  // A link like /jobs?loc=<all Brooklyn markets> is shown as the group ("Brooklyn"), not six towns.
+  const group = groupForLocations(filters.locations);
+  const locationName = group ? group.label : filters.locations.length ? filters.locations.map((slug) => markets.find((m) => m.slug === slug)?.name ?? slug).join(", ") : "";
+  const groupOptions = AREA_GROUPS.map((g) => ({ g, count: g.markets.reduce((n, m) => n + (facets.data?.markets[m] ?? 0), 0) })).filter((x) => x.count > 0 || x.g.id === group?.id);
 
-  const activeChips = [
-    ...filters.subs.map((v) => ({ key: "subs" as const, v, label: subBySlug(filters.category, v)?.name ?? v })),
-    ...filters.locations.map((v) => ({ key: "locations" as const, v, label: markets.find((m) => m.slug === v)?.name ?? v })),
+  type Chip = { key: "subs" | "locations"; v: string; label: string; remove: string[] };
+  const activeChips: Chip[] = [
+    ...filters.subs.map((v) => ({ key: "subs" as const, v, label: subBySlug(filters.category, v)?.name ?? v, remove: [v] })),
+    ...(group
+      ? [{ key: "locations" as const, v: group.id, label: group.label, remove: [...group.markets] }]
+      : filters.locations.map((v) => ({ key: "locations" as const, v, label: markets.find((m) => m.slug === v)?.name ?? v, remove: [v] }))),
   ].filter((c) => c.v && c.label.trim());
 
   const summary = [query.q || "All jobs", locationName || "All locations"].join(" · ");
@@ -125,7 +132,7 @@ function JobsPage() {
     <div>
       <section className="border-b border-border bg-hero px-4 py-4 sm:px-6 sm:py-14">
         <div className="mx-auto max-w-7xl">
-          <h1 className="text-xl font-bold leading-tight text-ink sm:text-[2.5rem]">Find your next job</h1>
+          <h1 className="text-xl font-bold leading-tight text-ink sm:text-[2.5rem]">{group ? `Jobs in ${group.label}` : "Find your next job"}</h1>
           <p className="mt-2 hidden text-muted-foreground sm:block">Open roles across Jewish communities nationwide, updated daily.</p>
           {/* Phones: one tappable line that opens the full search. */}
           <button
@@ -159,8 +166,11 @@ function JobsPage() {
             <div className="flex flex-1 items-center gap-2 border-t border-border px-3 py-1 sm:border-t-0">
               <MapPin className="size-5 shrink-0 text-muted-foreground" aria-hidden />
               <Select
-                value={filters.locations[0] ?? "all"}
-                onValueChange={(v) => updateFilters({ ...filters, locations: v === "all" ? [] : [v] })}
+                value={group ? `group:${group.id}` : filters.locations[0] ?? "all"}
+                onValueChange={(v) => {
+                  const g = v.startsWith("group:") ? AREA_GROUPS.find((x) => `group:${x.id}` === v) : undefined;
+                  updateFilters({ ...filters, locations: g ? [...g.markets] : v === "all" ? [] : [v] });
+                }}
               >
                 <SelectTrigger
                   aria-label="Location"
@@ -170,6 +180,7 @@ function JobsPage() {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">All locations</SelectItem>
+                  {groupOptions.map(({ g, count }) => <SelectItem key={g.id} value={`group:${g.id}`}>{narrowed ? `${g.label} – all areas` : `${g.label} – all areas (${count})`}</SelectItem>)}
                   {marketOptions.map(({ m, count }) => <SelectItem key={m.slug} value={m.slug}>{narrowed ? m.name : `${m.name} (${count})`}</SelectItem>)}
                 </SelectContent>
               </Select>
@@ -233,8 +244,9 @@ function JobsPage() {
                   subcategorySlug: filters.subs[0],
                   marketSlug: filters.locations[0],
                 }}
+                chooseTarget
                 heading="New matches, straight to your inbox"
-                subtext="Based on your current category and location filters."
+                subtext="Pick a category and location, or keep the ones you're browsing."
               />
             </DialogContent>
           </Dialog>
@@ -250,7 +262,7 @@ function JobsPage() {
                 <button
                   key={c.key + c.v}
                   type="button"
-                  onClick={() => updateFilters({ ...filters, [c.key]: filters[c.key].filter((x) => x !== c.v) })}
+                  onClick={() => updateFilters({ ...filters, [c.key]: filters[c.key].filter((x) => !c.remove.includes(x)) })}
                   className="inline-flex min-h-8 items-center gap-1 rounded-full border border-border bg-surface px-3 py-1 text-xs font-medium text-ink hover:border-primary"
                 >
                   {c.label}

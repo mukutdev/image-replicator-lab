@@ -8,6 +8,8 @@ import { cn } from "@/lib/utils";
 import { useSessionInfo } from "@/lib/auth";
 import { createJobAlert, emptyAlertFilters, type AlertFilters, type AlertFrequency, type AlertTarget } from "@/lib/db/alerts";
 import { AlertMoreFilters } from "./AlertMoreFilters";
+import { activeCategories, categoryBySlug } from "@/config/categories";
+import { marketsByState } from "@/mocks/markets";
 import { friendlyError } from "@/lib/db/errors";
 
 type Result = { kind: "pending" | "active" | "already"; label?: string | undefined } | null;
@@ -16,8 +18,10 @@ type Result = { kind: "pending" | "active" | "already"; label?: string | undefin
  * "Get alerts for jobs like this" signup box. Creates a real alert via create_job_alert.
  * dark = on the ink card (job page sidebar); light = inside dialogs / light surfaces.
  */
-export function JobAlertBox({ target, dark = false, heading = "Get alerts for jobs like this", subtext }: {
+export function JobAlertBox({ target: initialTarget, dark = false, heading = "Get alerts for jobs like this", subtext, chooseTarget = false }: {
   target: AlertTarget;
+  /** Show Category and Location pickers (starting from `target`), e.g. in the /jobs alert dialog. */
+  chooseTarget?: boolean;
   dark?: boolean;
   heading?: string;
   subtext?: string;
@@ -29,6 +33,8 @@ export function JobAlertBox({ target, dark = false, heading = "Get alerts for jo
   const [result, setResult] = useState<Result>(null);
   const [filters, setFilters] = useState<AlertFilters>(emptyAlertFilters);
   const [emailError, setEmailError] = useState<string | null>(null);
+  const [picked, setPicked] = useState<AlertTarget>(initialTarget);
+  const target = chooseTarget ? picked : initialTarget;
   const fieldId = `job-alert-email-${useId()}`;
 
   // One click for signed-in users: prefill their account email.
@@ -122,6 +128,7 @@ export function JobAlertBox({ target, dark = false, heading = "Get alerts for jo
                 {emailError}
               </p>
             ) : null}
+            {chooseTarget ? <AlertTargetPicker value={picked} onChange={setPicked} dark={dark} /> : null}
             <AlertMoreFilters value={filters} onChange={setFilters} dark={dark} />
             <Button
               type="submit"
@@ -145,4 +152,42 @@ export function JobAlertBox({ target, dark = false, heading = "Get alerts for jo
 export function alertEmailError(email: string): string | null {
   if (!email.trim()) return "Enter your email";
   return emailOk(email) ? null : "That doesn't look like a valid email";
+}
+
+/** Category (+ optional subcategory) and Location for a new alert; empty means "any". */
+function AlertTargetPicker({ value, onChange, dark }: { value: AlertTarget; onChange: (v: AlertTarget) => void; dark: boolean }) {
+  const id = useId();
+  const label = cn("text-xs font-medium", dark ? "text-ink-foreground/85" : "text-muted-foreground");
+  const field = cn("mt-1 h-10 w-full rounded-lg border px-2 text-sm", dark ? "border-ink-foreground/30 bg-ink text-ink-foreground" : "border-input bg-background text-ink");
+  const subs = value.categorySlug ? categoryBySlug(value.categorySlug)?.subcategories ?? [] : [];
+  return (
+    <div className="mt-3 grid gap-3 sm:grid-cols-2">
+      <div>
+        <label htmlFor={`${id}-cat`} className={label}>Category</label>
+        <select id={`${id}-cat`} className={field} value={value.categorySlug ?? ""}
+          onChange={(e) => onChange({ ...value, categorySlug: e.target.value || undefined, subcategorySlug: undefined })}>
+          <option value="">Any category</option>
+          {activeCategories().map((c) => <option key={c.slug} value={c.slug}>{c.name}</option>)}
+        </select>
+      </div>
+      <div>
+        <label htmlFor={`${id}-loc`} className={label}>Location</label>
+        <select id={`${id}-loc`} className={field} value={value.marketSlug ?? ""}
+          onChange={(e) => onChange({ ...value, marketSlug: e.target.value || undefined })}>
+          <option value="">Any location</option>
+          {marketsByState().map((g) => <optgroup key={g.state} label={g.label}>{g.markets.map((m) => <option key={m.slug} value={m.slug}>{m.name}</option>)}</optgroup>)}
+        </select>
+      </div>
+      {subs.length > 1 ? (
+        <div className="sm:col-span-2">
+          <label htmlFor={`${id}-sub`} className={label}>Specialty <span className="font-normal">(optional)</span></label>
+          <select id={`${id}-sub`} className={field} value={value.subcategorySlug ?? ""}
+            onChange={(e) => onChange({ ...value, subcategorySlug: e.target.value || undefined })}>
+            <option value="">Any in this category</option>
+            {subs.map((sub) => <option key={sub.slug} value={sub.slug}>{sub.name}</option>)}
+          </select>
+        </div>
+      ) : null}
+    </div>
+  );
 }
