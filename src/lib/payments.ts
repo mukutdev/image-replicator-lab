@@ -10,7 +10,11 @@ export const TEST_MODE_NOTICE = "Test mode: use card 4242 4242 4242 4242, any fu
 
 export const PAYMENT_SUCCESS = "Payment received. Your job is now waiting for approval.";
 export const PAYMENT_CANCELED = "Payment canceled. Your job is saved as a draft.";
-export const PAYMENT_PENDING = "We're still confirming your payment — it will show on your job shortly.";
+export const PAYMENT_PENDING = "We're still confirming your payment with the bank. You'll get an email receipt as soon as it's done — you can close this page.";
+export const PAYMENT_PROCESSING = "Payment processing…";
+/** Confirm checks every 3 s for up to 60 s while Stripe answers 202 / ok:false. */
+export const CONFIRM_INTERVAL_MS = 3000;
+export const CONFIRM_MAX_ATTEMPTS = 20;
 
 export class PaymentsError extends Error {
   constructor(message: string) {
@@ -18,6 +22,11 @@ export class PaymentsError extends Error {
     this.name = "PaymentsError";
   }
 }
+/** Still processing after 60 s — never a failure. */
+export class PaymentPendingError extends PaymentsError {
+  constructor() { super(PAYMENT_PENDING); this.name = "PaymentPendingError"; }
+}
+export const isPaymentPending = (e: unknown) => e instanceof PaymentPendingError;
 
 type InvokeFn = (body: Record<string, unknown>) => Promise<{ data: unknown; error: unknown; response?: Response }>;
 export const PAYMENT_SUPPORT_EMAIL = "support@jobsanytime.ai";
@@ -112,7 +121,7 @@ export async function confirmPayment(
 ): Promise<unknown> {
   const invoke = opts.invoke ?? defaultInvoke;
   const delay = opts.delay ?? sleep;
-  const maxAttempts = opts.maxAttempts ?? 6;
+  const maxAttempts = opts.maxAttempts ?? CONFIRM_MAX_ATTEMPTS;
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
     const { data, error, response } = await invoke({ action: "confirm", session_id: sessionId });
     const errorResponse = (error as { context?: Response } | null)?.context;
@@ -121,9 +130,9 @@ export async function confirmPayment(
     if (error && status !== 202) throw new PaymentsError(await paymentErrorMessage(error));
     if (status !== 202 && isConfirmComplete(data)) return data;
     if (status !== 202 && (data as { ok?: boolean } | null)?.ok !== false) return data;
-    if (attempt < maxAttempts) await delay(2000);
+    if (attempt < maxAttempts) await delay(CONFIRM_INTERVAL_MS);
   }
-  throw new PaymentsError(PAYMENT_PENDING);
+  throw new PaymentPendingError();
 }
 
 export async function paidSessionReceipt(sessionId: string, opts: { invoke?: InvokeFn } = {}): Promise<PaymentReceipt | null> {
@@ -140,7 +149,8 @@ export async function confirmPaymentReceipt(sessionId: string, opts: { invoke?: 
     const receipt = parsePaymentReceipt(result?.receipt);
     return { ...receipt, ...(result?.job_id ? { job_id: result.job_id } : {}) };
   } catch (error) {
-    const fallback = await (opts.fallback ?? paidSessionReceipt)(sessionId).catch(() => null);
+    // paidSessionReceipt confirms again; skip that 60 s wait when Stripe is still processing.
+    const fallback = await (opts.fallback ?? (isPaymentPending(error) ? async () => null : paidSessionReceipt))(sessionId).catch(() => null);
     if (fallback) return fallback;
     throw error;
   }

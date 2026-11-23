@@ -15,6 +15,8 @@ const RULES: Array<[RegExp, string]> = [
   [/Job is not waiting for approval/i, "This job isn't waiting for approval."],
   [/A reason is required/i, "Please give a reason."],
   [/You cannot suspend yourself/i, "You can't suspend your own account."],
+  [/Invalid job type/i, "Invalid job type"],
+  [/Choose per hour, week, month or year for the minimum pay/i, "Choose per hour, week, month or year for the minimum pay"],
   [/Not signed in|JWT|not authenticated/i, "Please sign in to continue."],
   [/row-level security|permission denied/i, "You don't have permission to do that."],
 ];

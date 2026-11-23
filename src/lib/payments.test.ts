@@ -15,6 +15,7 @@ import {
   confirmPaymentReceipt,
   paidSessionReceipt,
   shortRef,
+  isPaymentPending,
 } from "./payments";
 
 describe("short payment references", () => {
@@ -49,15 +50,16 @@ describe("startCheckout", () => {
 });
 
 describe("confirmPayment", () => {
-  it("fails only after six explicit unsuccessful responses", async () => {
+  it("ok:false is never a failure: it ends as a 'still confirming' pending error after 20 checks", async () => {
     let calls = 0;
-    await expect(confirmPayment("cs_1", { invoke: () => { calls++; return ok({ ok: false }); }, delay: async () => {} })).rejects.toThrow(/still confirming/i);
-    expect(calls).toBe(6);
+    const err = await confirmPayment("cs_1", { invoke: () => { calls++; return ok({ ok: false }); }, delay: async () => {} }).catch((e) => e);
+    expect(isPaymentPending(err)).toBe(true);
+    expect(calls).toBe(20);
   });
   it("resolves on a complete response", async () => {
     await confirmPayment("cs_1", { invoke: () => ok({ ok: true }), delay: () => Promise.resolve() });
   });
-  it("retries pending responses every 2s", async () => {
+  it("retries pending responses every 3s", async () => {
     let calls = 0;
     const waits: number[] = [];
     await confirmPayment("cs_1", {
@@ -65,20 +67,20 @@ describe("confirmPayment", () => {
       delay: (ms) => { waits.push(ms); return Promise.resolve(); },
     });
     expect(calls).toBe(3);
-    expect(waits).toEqual([2000, 2000]);
+    expect(waits).toEqual([3000, 3000]);
   });
-  it("gives up with a friendly error after 6 pending attempts", async () => {
+  it("keeps checking for 60 s (20 attempts) then says it is still confirming", async () => {
     let calls = 0;
     await expect(
       confirmPayment("cs_1", { invoke: () => { calls++; return ok({ ok: false }); }, delay: () => Promise.resolve() }),
-    ).rejects.toThrow(/still confirming/i);
-    expect(calls).toBe(6);
+    ).rejects.toThrow("We're still confirming your payment with the bank. You'll get an email receipt as soon as it's done — you can close this page.");
+    expect(calls).toBe(20);
   });
   it("retries HTTP 202 responses even if the body says ok", async () => {
     let calls = 0;
     const waits: number[] = [];
     await confirmPayment("cs", { invoke: async () => ({ data: { ok: true }, error: null, response: new Response("", { status: ++calls < 6 ? 202 : 200 }) }), delay: async (ms) => { waits.push(ms); } });
-    expect(calls).toBe(6); expect(waits).toEqual([2000, 2000, 2000, 2000, 2000]);
+    expect(calls).toBe(6); expect(waits).toEqual([3000, 3000, 3000, 3000, 3000]);
   });
 });
 

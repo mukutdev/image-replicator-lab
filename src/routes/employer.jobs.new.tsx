@@ -39,7 +39,7 @@ import { formatSalary } from "@/lib/public-jobs";
 import { validateSalary } from "@/lib/employer-jobs";
 import { postTypeFor } from "@/lib/employer-launch";
 import { LocationField } from "@/components/employer/LocationField";
-import { AI_GENERIC_ERROR, AiWriterMessage, generateJobPost, toFormFields, validPair, warmUpJobWriter, type SalaryPeriod } from "@/lib/ai-job-writer";
+import { AI_GENERIC_ERROR, AiWriterMessage, descriptionShowsPay, HIDDEN_SALARY_IN_TEXT, generateJobPost, toFormFields, validPair, warmUpJobWriter, type SalaryPeriod } from "@/lib/ai-job-writer";
 import { AiProgress, AI_GENERATE_STEPS } from "@/components/jobsanytime/AiProgress";
 import { agencyClientsQuery } from "@/lib/agency-clients";
 import { ClientDialog } from "@/components/employer/ClientDialog";
@@ -263,7 +263,7 @@ function NewJob() {
     if (loading) return;
     setLoading(true); setGenError("");
     try {
-      const res = await generateJobPost(prompt.trim());
+      const res = await generateJobPost(prompt.trim(), checkout.hideSalary);
       const f = toFormFields(res);
       setRawTitle("");
       const generated = { ...emptyDraft, aiWritten: jobAiOrigin("generate"), title: f.title, description: f.description, job_type: f.job_type, work_mode: f.work_mode, location: f.location, min: f.min, max: f.max, responsibilities: "", requirements: "", benefits: "" };
@@ -434,10 +434,11 @@ function NewJob() {
               <span className="text-xs text-muted-foreground">We'll also email each new applicant to this address. It's never shown on the job.</span>
             </Field>
           </div>
-          <Field label="Description" className="sm:col-span-2"><RichTextEditor value={d.description} onChange={set("description")} invalid={!!errs.description}
+          <Field label="Description" className="sm:col-span-2"><RichTextEditor value={d.description} onChange={set("description")} invalid={!!errs.description} hideSalary={checkout.hideSalary}
             onAiComplete={(html, previous) => { const next = { ...snapshot, d: { ...d, description: html, aiWritten: jobAiOrigin("rewrite") } }; setD(next.d); autosave.saveNow(next, previous); }}
             hasRecoveredUndo={autosave.hasUndo} onRecoveredUndo={() => { const previous = autosave.undo(); if (previous !== undefined) { const next = { ...snapshot, d: { ...d, description: previous } }; setD(next.d); autosave.saveNow(next); } return previous; }}
-          />{errs.description ? <Err>{errs.description}</Err> : null}</Field>
+          />{errs.description ? <Err>{errs.description}</Err> : null}
+            {checkout.hideSalary && descriptionShowsPay(d.description) ? <p role="status" className="rounded-lg border border-warning/40 bg-warning/10 px-3 py-2 text-sm text-ink">{HIDDEN_SALARY_IN_TEXT}</p> : null}</Field>
           <Button type="button" variant="link" className="h-auto justify-start px-0 text-sm" aria-expanded={separateLists} aria-controls="separate-job-lists" onClick={() => setSeparateLists((v) => !v)}>{separateLists ? "− Hide separate lists (optional)" : "+ Add separate lists (optional)"}</Button>
           {separateLists ? <div id="separate-job-lists" className="space-y-5">
             <Field label="Responsibilities (optional, one per line)"><BufferedTextarea rows={4} value={d.responsibilities} onValueChange={set("responsibilities")} /></Field>

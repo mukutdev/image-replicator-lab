@@ -40,7 +40,30 @@ const createResultSchema = z.object({
 });
 export type CreateAlertResult = z.infer<typeof createResultSchema>;
 
-export async function createJobAlert(email: string, frequency: AlertFrequency, target: AlertTarget): Promise<CreateAlertResult> {
+export const ALERT_JOB_TYPES = [
+  { value: "full_time", label: "Full time" },
+  { value: "part_time", label: "Part time" },
+  { value: "temporary", label: "Temporary" },
+  { value: "contract", label: "Contract" },
+  { value: "internship", label: "Internship" },
+] as const;
+export type PayPeriod = "hour" | "week" | "month" | "year";
+export const PAY_PERIODS: { value: PayPeriod; label: string }[] = [
+  { value: "hour", label: "per hour" }, { value: "week", label: "per week" }, { value: "month", label: "per month" }, { value: "year", label: "per year" },
+];
+export type AlertFilters = { employmentTypes: string[]; minPay: string; minPayPeriod: PayPeriod };
+export const emptyAlertFilters = (): AlertFilters => ({ employmentTypes: [], minPay: "", minPayPeriod: "hour" });
+export const MIN_PAY_NOTE = "Jobs that don't list pay won't be sent when a minimum is set.";
+
+/** Optional create_job_alert filter args; none picked / empty / 0 = null (no filter). */
+export function alertFilterArgs(f: AlertFilters | undefined): { _employment_types: string[] | null; _min_pay: number | null; _min_pay_period: PayPeriod | null } {
+  const types = f?.employmentTypes.filter(Boolean) ?? [];
+  const pay = f ? Number(f.minPay) : NaN;
+  const hasPay = Number.isFinite(pay) && pay > 0;
+  return { _employment_types: types.length ? types : null, _min_pay: hasPay ? pay : null, _min_pay_period: hasPay ? f!.minPayPeriod : null };
+}
+
+export async function createJobAlert(email: string, frequency: AlertFrequency, target: AlertTarget, filters?: AlertFilters): Promise<CreateAlertResult> {
   // exactOptionalPropertyTypes: only include optional args when they have a value.
   const args: { _email: string; _frequency: string; _label: string; _category_slug?: string; _subcategory_slug?: string; _market_slug?: string } = {
     _email: email.trim(),
@@ -50,7 +73,8 @@ export async function createJobAlert(email: string, frequency: AlertFrequency, t
   if (target.categorySlug) args._category_slug = target.categorySlug;
   if (target.subcategorySlug) args._subcategory_slug = target.subcategorySlug;
   if (target.marketSlug) args._market_slug = target.marketSlug;
-  const res = await supabase.rpc("create_job_alert", args);
+  // Generated types mark the filters optional non-null; the RPC treats null as "any".
+  const res = await supabase.rpc("create_job_alert", { ...args, ...alertFilterArgs(filters) } as unknown as typeof args);
   return createResultSchema.parse(unwrap(res));
 }
 
@@ -80,6 +104,9 @@ const alertRowSchema = z.object({
   status: z.string(),
   created_at: z.string(),
   last_sent_at: z.string().nullable(),
+  employment_types: z.array(z.string()).nullable().optional(),
+  min_pay: z.number().nullable().optional(),
+  min_pay_period: z.string().nullable().optional(),
 });
 export type JobAlertRow = z.infer<typeof alertRowSchema>;
 

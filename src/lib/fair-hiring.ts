@@ -1,6 +1,5 @@
 /** Free, local wording check for job ads. Never blocks posting; admin review still checks. */
 const PATTERNS: RegExp[] = [
-  /\bshomer(?:et)?\s+shabb?(?:os|at|es)\b/gi,
   /\bfrum\s+only\b/gi,
   /\bonly\s+frum\b/gi,
   /\bmust\s+be\s+(?:religious|frum|jewish|orthodox|married|single)\b/gi,

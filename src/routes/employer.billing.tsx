@@ -15,6 +15,8 @@ import { PackSection, PlanProblemBanner, PlanSection, useBillingReturn } from "@
 import { publicPricesQuery } from "@/config/plans";
 import { formatCents, promoBreakdown, listPayments, PAYMENT_STATUS_CLASS, paymentProductLabel, paymentStatusLabel, type PaymentRow } from "@/lib/payments";
 
+import { UpgradeJobsCard } from "@/components/employer/UpgradeFeaturedButton";
+
 export const Route = createFileRoute("/employer/billing")({
   head: () => pageHead("Billing", "Your payments and interview credit."),
   validateSearch: (s: Record<string, unknown>): { credits?: string; session_id?: string; plan?: string; pack?: string; portal?: string } => ({
@@ -69,6 +71,7 @@ function Billing() {
       {/* One column: Plan, Pack posts, Interview credit, then Payment history. */}
       <PlanSection userId={session.userId} />
       <PackSection userId={session.userId} />
+      <UpgradeJobsCard userId={session.userId} />
       <InterviewCreditCard userId={session.userId} search={creditSearch} />
       <div className="flex flex-wrap items-end justify-between gap-2 pt-2">
         <h2 className="text-h3 font-semibold text-ink">Payment history</h2>

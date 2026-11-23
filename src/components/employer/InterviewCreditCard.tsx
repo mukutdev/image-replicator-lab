@@ -1,3 +1,4 @@
+import { PRICING } from "@/config/plans";
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -7,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { TableSkeleton } from "@/components/motion/Skeletons";
 import { fmtDate } from "@/config/plans";
-import { confirmPayment, formatCents } from "@/lib/payments";
+import { confirmPayment, isPaymentPending, PAYMENT_PROCESSING, formatCents } from "@/lib/payments";
 import { creditExplainer, creditHistoryCsv, creditLow, creditsQuery, creditUsedFor, creditWhatFull, customCreditError, interviewEstimate, setCreditAlert, signedCents, spendingByJob, startCreditCheckout, startCustomCreditCheckout, type Credits } from "@/lib/credits";
 import { cn } from "@/lib/utils";
 
@@ -97,10 +98,10 @@ export function InterviewCreditCard({ userId, search }: { userId: string; search
     const clear = () => void navigate({ to: "/employer/billing", search: {}, replace: true });
     if (search.credits === "canceled") { toast.info("No payment was made."); clear(); return; }
     if (search.credits === "success" && search.session_id) {
-      confirmPayment(search.session_id, { maxAttempts: 10 })
+      (toast.loading(PAYMENT_PROCESSING, { id: "payment-processing" }), confirmPayment(search.session_id))
         .then(() => { toast.success("Credit added"); })
-        .catch((e) => toast.error(e instanceof Error ? e.message : "We couldn't confirm your payment. Please try again."))
-        .finally(() => { void qc.invalidateQueries({ queryKey: ["employer", "credits", userId] }); void qc.invalidateQueries({ queryKey: ["employer", "billing", userId] }); clear(); });
+        .catch((e) => isPaymentPending(e) ? toast.info(e.message, { duration: 15000 }) : toast.error(e instanceof Error ? e.message : "We couldn't confirm your payment. Please try again."))
+        .finally(() => { toast.dismiss("payment-processing"); void qc.invalidateQueries({ queryKey: ["employer", "credits", userId] }); void qc.invalidateQueries({ queryKey: ["employer", "billing", userId] }); clear(); });
     } else clear();
   }, [search.credits, search.session_id, navigate, qc, userId]);
 
@@ -203,7 +204,7 @@ export function InterviewCreditCard({ userId, search }: { userId: string; search
       {tab === "spending" ? (
         <div>
           <h3 className="mb-2 text-sm font-semibold text-ink">Where your credit went</h3>
-          {!jobs.length ? <p className="rounded-lg border border-dashed border-border p-4 text-center text-sm text-muted-foreground">No credit used yet. Your first 30 interviews on each paid post are included.</p> : (
+          {!jobs.length ? <p className="rounded-lg border border-dashed border-border p-4 text-center text-sm text-muted-foreground">No credit used yet. Your first {PRICING.posts.standard.interviews} screened candidates on each Standard or Featured post are included.</p> : (
             <>
               <div className="hidden overflow-x-auto sm:block">
                 <table className="w-full text-left text-sm">

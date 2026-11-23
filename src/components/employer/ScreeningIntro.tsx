@@ -2,12 +2,15 @@ import { useEffect, useState } from "react";
 import { ChevronDown, ClipboardCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { usePricing } from "@/config/plans";
+import { screeningLimitLines } from "@/config/prescreen";
 
 const KEY = (userId: string) => `ja:screening-intro-seen:${userId}`;
 
 /** Explainer at the top of the screening page: open on the first visit, collapsed afterwards. */
 export function ScreeningIntro({ userId }: { userId: string }) {
   const [open, setOpen] = useState(true);
+  const pricing = usePricing();
   useEffect(() => {
     try {
       if (localStorage.getItem(KEY(userId)) === "1") setOpen(false);
@@ -33,6 +36,8 @@ export function ScreeningIntro({ userId }: { userId: string }) {
                 <li><span className="font-semibold text-primary">2</span> Applicants answer</li>
                 <li><span className="font-semibold text-primary">3</span> Review the results</li>
               </ol>
+              <p className="mt-3 text-sm font-semibold text-ink">How many candidates can be screened</p>
+              <ul className="mt-1 list-disc space-y-0.5 pl-5 text-sm text-foreground">{screeningLimitLines(pricing).map((l) => <li key={l}>{l}</li>)}</ul>
             </>
           ) : null}
         </div>

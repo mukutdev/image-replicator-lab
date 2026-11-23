@@ -28,8 +28,8 @@ export class AiWriterMessage extends Error {}
 export const categoriesForAi = () =>
   activeCategories().map((c) => ({ slug: c.slug, name: c.name, subcategories: c.subcategories.map((s) => ({ slug: s.slug, name: s.name })) }));
 
-export async function generateJobPost(description: string): Promise<AiJobResult> {
-  const { data, error } = await supabase.functions.invoke("ai-job-writer", { body: { description, categories: categoriesForAi() } });
+export async function generateJobPost(description: string, hideSalary = false): Promise<AiJobResult> {
+  const { data, error } = await supabase.functions.invoke("ai-job-writer", { body: { description, categories: categoriesForAi(), hide_salary: hideSalary } });
   if (error) {
     let msg: string | undefined;
     const ctx = (error as { context?: unknown }).context;
@@ -75,8 +75,8 @@ export function toFormFields(r: AiJobResult) {
 export type RewriteMode = "shorten" | "elaborate" | "polish" | "bullets";
 
 /** Rewrites the editor HTML; throws AiWriterMessage with the writer's own message. */
-export async function rewriteDescription(mode: RewriteMode, html: string): Promise<string> {
-  const { data, error } = await supabase.functions.invoke("ai-job-writer", { body: { action: "rewrite", mode, html } });
+export async function rewriteDescription(mode: RewriteMode, html: string, hideSalary = false): Promise<string> {
+  const { data, error } = await supabase.functions.invoke("ai-job-writer", { body: { action: "rewrite", mode, html, hide_salary: hideSalary } });
   if (error) {
     let msg: string | undefined;
     const ctx = (error as { context?: unknown }).context;
@@ -89,3 +89,10 @@ export async function rewriteDescription(mode: RewriteMode, html: string): Promi
   if (typeof data?.html !== "string" || !data.html.trim()) throw new AiWriterMessage("We couldn't rewrite this right now. Please try again.");
   return data.html;
 }
+
+/** Pay amounts written in a description, e.g. "$22", "22/hr", "25 per hour", "50k a year". */
+const PAY_IN_TEXT = /\$\s?\d|\b\d[\d,.]*\s*k?\s*(?:\/\s*(?:hr|hour|h|wk|week|mo|month|yr|year)\b|(?:per|an?|each)\s+(?:hour|hr|week|month|year|annum)\b)/i;
+export function descriptionShowsPay(html: string): boolean {
+  return PAY_IN_TEXT.test(html.replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " "));
+}
+export const HIDDEN_SALARY_IN_TEXT = "Your description shows pay, but the salary is hidden. Candidates will still see it in the text. Remove it from the description to keep it private.";

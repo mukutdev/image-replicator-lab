@@ -26,3 +26,12 @@ export function canStartInterview(used: number, allowance: number, overflowSpent
   if (allowance === 0) return false;
   return limit == null || overflowSpent + overflowPrice(media) <= limit;
 }
+
+/** Screening limits per job, from current plan/price settings (monthly numbers come from the plans table). */
+export function screeningLimitLines(pricing: Pick<typeof PRICING, "posts" | "monthly">): string[] {
+  return [
+    "Free posts: screening not included.",
+    `Standard and Featured posts: up to ${pricing.posts.standard.interviews} screened candidates per job.`,
+    ...pricing.monthly.map((m) => `${m.name}: up to ${m.interviews} screened candidates per job.`),
+  ];
+}

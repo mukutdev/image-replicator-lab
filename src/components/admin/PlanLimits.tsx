@@ -83,7 +83,7 @@ function PlanForm({ plan }: { plan: AdminPlan }) {
       </div>
       <div className="flex flex-wrap gap-6 text-sm">
         <label className="flex items-center gap-2"><Switch checked={voiceFree} onCheckedChange={setVoiceFree} />Voice interviews free</label>
-        <label className="flex items-center gap-2"><Switch checked={search} onCheckedChange={setSearch} />Candidate search</label>
+        <label className="flex items-center gap-2"><Switch checked={search} onCheckedChange={setSearch} />25 matches on free posts</label>
       </div>
       <div><Label htmlFor={id("f")}>Features (one per line, up to 10)</Label><Textarea id={id("f")} rows={4} value={features} onChange={(e) => setFeatures(e.target.value)} /></div>
       {errors.length ? <p className="text-xs text-destructive">{errors[0]}</p> : null}

@@ -131,7 +131,7 @@ const footerCols = [
   {
     title: "Company",
     links: [
-      { to: "/employers", label: "About" },
+      { to: "/employers", label: "For employers" },
       { to: "/help", label: "Help" },
       { to: "/login", label: "Sign in" },
       { to: "/signup", label: "Create account" },

@@ -76,6 +76,7 @@ import { Route as EmployerCompanyRouteImport } from './routes/employer.company'
 import { Route as EmployerInterviewsRouteImport } from './routes/employer.interviews'
 import { Route as EmployerMatchesRouteImport } from './routes/employer.matches'
 import { Route as EmployerMessagesRouteImport } from './routes/employer.messages'
+import { Route as EmployerPlanRouteImport } from './routes/employer.plan'
 import { Route as EmployerRecruitRouteImport } from './routes/employer.recruit'
 import { Route as EmployerReferralsRouteImport } from './routes/employer.referrals'
 import { Route as EmployerSettingsRouteImport } from './routes/employer.settings'
@@ -428,6 +429,11 @@ const EmployerMessagesRoute = EmployerMessagesRouteImport.update({
   path: '/messages',
   getParentRoute: () => EmployerRoute,
 } as any)
+const EmployerPlanRoute = EmployerPlanRouteImport.update({
+  id: '/plan',
+  path: '/plan',
+  getParentRoute: () => EmployerRoute,
+} as any)
 const EmployerRecruitRoute = EmployerRecruitRouteImport.update({
   id: '/recruit',
   path: '/recruit',
@@ -577,6 +583,7 @@ export interface FileRoutesByFullPath {
   '/employer/interviews': typeof EmployerInterviewsRoute
   '/employer/matches': typeof EmployerMatchesRoute
   '/employer/messages': typeof EmployerMessagesRoute
+  '/employer/plan': typeof EmployerPlanRoute
   '/employer/recruit': typeof EmployerRecruitRoute
   '/employer/referrals': typeof EmployerReferralsRoute
   '/employer/settings': typeof EmployerSettingsRoute
@@ -658,6 +665,7 @@ export interface FileRoutesByTo {
   '/employer/interviews': typeof EmployerInterviewsRoute
   '/employer/matches': typeof EmployerMatchesRoute
   '/employer/messages': typeof EmployerMessagesRoute
+  '/employer/plan': typeof EmployerPlanRoute
   '/employer/recruit': typeof EmployerRecruitRoute
   '/employer/referrals': typeof EmployerReferralsRoute
   '/employer/settings': typeof EmployerSettingsRoute
@@ -744,6 +752,7 @@ export interface FileRoutesById {
   '/employer/interviews': typeof EmployerInterviewsRoute
   '/employer/matches': typeof EmployerMatchesRoute
   '/employer/messages': typeof EmployerMessagesRoute
+  '/employer/plan': typeof EmployerPlanRoute
   '/employer/recruit': typeof EmployerRecruitRoute
   '/employer/referrals': typeof EmployerReferralsRoute
   '/employer/settings': typeof EmployerSettingsRoute
@@ -831,6 +840,7 @@ export interface FileRouteTypes {
     | '/employer/interviews'
     | '/employer/matches'
     | '/employer/messages'
+    | '/employer/plan'
     | '/employer/recruit'
     | '/employer/referrals'
     | '/employer/settings'
@@ -912,6 +922,7 @@ export interface FileRouteTypes {
     | '/employer/interviews'
     | '/employer/matches'
     | '/employer/messages'
+    | '/employer/plan'
     | '/employer/recruit'
     | '/employer/referrals'
     | '/employer/settings'
@@ -997,6 +1008,7 @@ export interface FileRouteTypes {
     | '/employer/interviews'
     | '/employer/matches'
     | '/employer/messages'
+    | '/employer/plan'
     | '/employer/recruit'
     | '/employer/referrals'
     | '/employer/settings'
@@ -1514,6 +1526,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EmployerMessagesRouteImport
       parentRoute: typeof EmployerRoute
     }
+    '/employer/plan': {
+      id: '/employer/plan'
+      path: '/plan'
+      fullPath: '/employer/plan'
+      preLoaderRoute: typeof EmployerPlanRouteImport
+      parentRoute: typeof EmployerRoute
+    }
     '/employer/recruit': {
       id: '/employer/recruit'
       path: '/recruit'
@@ -1730,6 +1749,7 @@ interface EmployerRouteChildren {
   EmployerInterviewsRoute: typeof EmployerInterviewsRoute
   EmployerMatchesRoute: typeof EmployerMatchesRoute
   EmployerMessagesRoute: typeof EmployerMessagesRoute
+  EmployerPlanRoute: typeof EmployerPlanRoute
   EmployerRecruitRoute: typeof EmployerRecruitRoute
   EmployerReferralsRoute: typeof EmployerReferralsRoute
   EmployerSettingsRoute: typeof EmployerSettingsRoute
@@ -1752,6 +1772,7 @@ const EmployerRouteChildren: EmployerRouteChildren = {
   EmployerInterviewsRoute: EmployerInterviewsRoute,
   EmployerMatchesRoute: EmployerMatchesRoute,
   EmployerMessagesRoute: EmployerMessagesRoute,
+  EmployerPlanRoute: EmployerPlanRoute,
   EmployerRecruitRoute: EmployerRecruitRoute,
   EmployerReferralsRoute: EmployerReferralsRoute,
   EmployerSettingsRoute: EmployerSettingsRoute,

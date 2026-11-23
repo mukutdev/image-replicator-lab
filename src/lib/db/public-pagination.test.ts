@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 type Row = { id: string; post_type: string; published_at: string };
-const state = vi.hoisted(() => ({ rows: [] as Row[], ranges: [] as number[][] }));
+const state = vi.hoisted(() => ({ rows: [] as Row[], ranges: [] as number[][], badCount: false }));
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { from: () => {
   let rows = [...state.rows]; let head = false;
   const done = () => ({ data: head ? null : rows, count: rows.length, error: null });
@@ -12,7 +12,7 @@ vi.mock("@/integrations/supabase/client", () => ({ supabase: { from: () => {
     then: (res: (v: unknown) => unknown) => Promise.resolve(done()).then(res),
     range: async (a: number, b: number) => {
       state.ranges.push([a, rows.length]);
-      if (a > 0 && a >= rows.length) return { data: null, count: rows.length, error: { code: "PGRST103", message: "Requested range not satisfiable" } };
+      if (a > 0 && a >= rows.length) return { data: null, count: state.badCount ? 1 : rows.length, error: { code: "PGRST103", message: "Requested range not satisfiable" } };
       return { data: rows.slice(a, b + 1), count: rows.length, error: null };
     },
   };
@@ -54,5 +54,11 @@ describe("public job pagination", () => {
   it("PGRST103 never throws", async () => {
     make(0, 36);
     await expect(listPublicJobs({ page: 99, sort: "newest" })).resolves.toEqual({ rows: [], total: 36 });
+  });
+  it("UX-40b: past-end page keeps the real total even when the error response count is wrong", async () => {
+    make(0, 36); state.badCount = true;
+    try {
+      for (const sort of ["featured", "newest"] as const) expect(await listPublicJobs({ page: 9, sort })).toEqual({ rows: [], total: 36 });
+    } finally { state.badCount = false; }
   });
 });

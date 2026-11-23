@@ -15,7 +15,7 @@ const PILLS: { mode: RewriteMode; label: string; icon: typeof Bold }[] = [
   { mode: "bullets", label: "Bullet Points", icon: List },
 ];
 
-export function RichTextEditor({ value, onChange, id, ai = true, invalid, onAiComplete, onRecoveredUndo, hasRecoveredUndo }: { value: string; onChange: (html: string) => void; id?: string; ai?: boolean; invalid?: boolean; onAiComplete?: (html: string, previous: string) => void; onRecoveredUndo?: () => string | undefined; hasRecoveredUndo?: boolean }) {
+export function RichTextEditor({ value, onChange, id, ai = true, invalid, onAiComplete, onRecoveredUndo, hasRecoveredUndo, hideSalary = false }: { hideSalary?: boolean; value: string; onChange: (html: string) => void; id?: string; ai?: boolean; invalid?: boolean; onAiComplete?: (html: string, previous: string) => void; onRecoveredUndo?: () => string | undefined; hasRecoveredUndo?: boolean }) {
   const [busy, setBusy] = useState<RewriteMode | null>(null);
   const [done, setDone] = useState(false);
   const [undoUntil, setUndoUntil] = useState(0);
@@ -72,7 +72,7 @@ export function RichTextEditor({ value, onChange, id, ai = true, invalid, onAiCo
     setBusy(mode);
     try {
       const previous = editor.getHTML();
-      const html = sanitizeDescription(await rewriteDescription(mode, previous));
+      const html = sanitizeDescription(await rewriteDescription(mode, previous, hideSalary));
       // one undoable transaction
       editor.chain().focus().selectAll().insertContent(html).run();
       aiCompleteRef.current?.(editor.getHTML(), previous);

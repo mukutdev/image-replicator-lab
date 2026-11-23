@@ -25,7 +25,8 @@ import { pageHead } from "@/lib/seo";
 import { activeCategories, categoryBySlug, useCategories } from "@/config/categories";
 import { markets } from "@/mocks/markets";
 import { useSessionInfo } from "@/lib/auth";
-import { createJobAlert, myJobAlerts, updateMyJobAlert, type AlertFrequency, type JobAlertRow } from "@/lib/db/alerts";
+import { AlertMoreFilters } from "@/components/jobsanytime/AlertMoreFilters";
+import { createJobAlert, emptyAlertFilters, type AlertFilters, myJobAlerts, updateMyJobAlert, type AlertFrequency, type JobAlertRow } from "@/lib/db/alerts";
 import { friendlyError } from "@/lib/db/errors";
 
 export const Route = createFileRoute("/candidate/alerts")({
@@ -128,6 +129,7 @@ function CreateAlertCard({ email, onCreated }: { email: string; onCreated: () =>
   const [market, setMarket] = useState("");
   const [freq, setFreq] = useState<AlertFrequency>("daily");
   const [busy, setBusy] = useState(false);
+  const [filters, setFilters] = useState<AlertFilters>(emptyAlertFilters);
 
   const subs = category ? (categoryBySlug(category)?.subcategories ?? []) : [];
 
@@ -144,9 +146,10 @@ function CreateAlertCard({ email, onCreated }: { email: string; onCreated: () =>
         categorySlug: category || undefined,
         subcategorySlug: sub || undefined,
         marketSlug: market || undefined,
-      });
-      if (res.already) toast.info("You already have this alert.");
-      else toast.success("Alert created ✓");
+      }, filters);
+      if (res.already) toast.info("You already have this alert.", res.label ? { description: res.label } : undefined);
+      else toast.success("Alert created ✓", res.label ? { description: res.label } : undefined);
+      setFilters(emptyAlertFilters());
       setCategory("");
       setSub("");
       setMarket("");
@@ -187,6 +190,7 @@ function CreateAlertCard({ email, onCreated }: { email: string; onCreated: () =>
           </Select>
         </div>
       </div>
+      <AlertMoreFilters value={filters} onChange={setFilters} />
       <div className="mt-4 flex justify-end">
         <Button type="submit" disabled={busy} className="min-h-11">
           {busy ? "Creating…" : "Create alert"}

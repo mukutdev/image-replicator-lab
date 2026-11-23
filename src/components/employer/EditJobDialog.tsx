@@ -18,6 +18,7 @@ import { canResubmitJob } from "@/lib/job-review";
 import { getHiddenSalary } from "@/lib/payments";
 import { CHANGES_SENT_FOR_REVIEW, friendlyError } from "@/lib/db/errors";
 import { RichTextEditor } from "@/components/jobsanytime/RichTextEditor";
+import { descriptionShowsPay, HIDDEN_SALARY_IN_TEXT } from "@/lib/ai-job-writer";
 import { toEditorHtml } from "@/lib/rich-text";
 import { EMPLOYMENT, EXPERIENCE, labelOf, locationFields, validateJobForm, type ExperienceLevel, type JobFormErrors } from "@/lib/employer-jobs";
 import { useSessionInfo } from "@/lib/auth";
@@ -168,10 +169,11 @@ function EditJobForm({ job, onClose }: { job: { id: string; title: string }; onC
               </div>
             ) : null}
             <div className="space-y-1.5"><Label htmlFor="ej-title">Job title</Label><BufferedInput id="ej-title" maxLength={120} value={f.title} onValueChange={set("title")} />{err("title")}</div>
-            <div className="space-y-1.5"><Label htmlFor="ej-desc">Description</Label><RichTextEditor id="ej-desc" value={f.description} onChange={set("description")} invalid={!!errs.description}
+            <div className="space-y-1.5"><Label htmlFor="ej-desc">Description</Label><RichTextEditor id="ej-desc" value={f.description} onChange={set("description")} invalid={!!errs.description} hideSalary={!free && f.hide}
               onAiComplete={(html, previous) => { const next = { ...f, description: html, aiWritten: jobAiOrigin("rewrite") }; setF(next); autosave.saveNow(next, previous); }}
               hasRecoveredUndo={autosave.hasUndo} onRecoveredUndo={() => { const previous = autosave.undo(); if (previous !== undefined) { const next = { ...f, description: previous }; setF(next); autosave.saveNow(next); } return previous; }}
-            />{err("description")}</div>
+            />{err("description")}
+              {!free && f.hide && descriptionShowsPay(f.description) ? <p role="status" className="rounded-lg border border-warning/40 bg-warning/10 px-3 py-2 text-sm text-ink">{HIDDEN_SALARY_IN_TEXT}</p> : null}</div>
             <div className="space-y-1.5"><Label htmlFor="ej-loc">Location</Label><BufferedInput id="ej-loc" maxLength={120} placeholder="City, ST or street, City, ST ZIP" value={f.location} onValueChange={set("location")} />{err("location")}</div>
             <div className="space-y-1.5">
               <Label>Employment type</Label>

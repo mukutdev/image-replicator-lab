@@ -5,10 +5,11 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useSessionInfo } from "@/lib/auth";
-import { createJobAlert, type AlertFrequency, type AlertTarget } from "@/lib/db/alerts";
+import { createJobAlert, emptyAlertFilters, type AlertFilters, type AlertFrequency, type AlertTarget } from "@/lib/db/alerts";
+import { AlertMoreFilters } from "./AlertMoreFilters";
 import { friendlyError } from "@/lib/db/errors";
 
-type Result = { kind: "pending" | "active" | "already" } | null;
+type Result = { kind: "pending" | "active" | "already"; label?: string | undefined } | null;
 
 /**
  * "Get alerts for jobs like this" signup box. Creates a real alert via create_job_alert.
@@ -25,6 +26,7 @@ export function JobAlertBox({ target, dark = false, heading = "Get alerts for jo
   const [frequency, setFrequency] = useState<AlertFrequency>("daily");
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<Result>(null);
+  const [filters, setFilters] = useState<AlertFilters>(emptyAlertFilters);
 
   // One click for signed-in users: prefill their account email.
   const accountEmail = session.data?.email ?? "";
@@ -38,9 +40,8 @@ export function JobAlertBox({ target, dark = false, heading = "Get alerts for jo
     setBusy(true);
     setResult(null);
     try {
-      const res = await createJobAlert(email, frequency, target);
-      if (res.already || res.status === "active") setResult({ kind: res.already ? "already" : "active" });
-      else setResult({ kind: "pending" });
+      const res = await createJobAlert(email, frequency, target, filters);
+      setResult({ kind: res.already ? "already" : res.status === "active" ? "active" : "pending", label: res.label });
       toast.success(res.already ? "You already have this alert." : res.status === "active" ? "Alert created" : "Check your inbox to confirm your alert.");
     } catch (err) {
       toast.error(friendlyError(err));
@@ -67,6 +68,7 @@ export function JobAlertBox({ target, dark = false, heading = "Get alerts for jo
               : result.kind === "active"
                 ? "Alert created ✓"
                 : "You already have this alert."}
+            {result.label ? <span className="mt-1 block text-xs font-normal opacity-80">{result.label}</span> : null}
           </p>
         ) : (
           <>
@@ -103,6 +105,7 @@ export function JobAlertBox({ target, dark = false, heading = "Get alerts for jo
                   : "border-border bg-background text-ink placeholder:text-muted-foreground focus:border-primary",
               )}
             />
+            <AlertMoreFilters value={filters} onChange={setFilters} dark={dark} />
             <Button
               type="submit"
               disabled={busy}

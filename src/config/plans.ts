@@ -24,7 +24,7 @@ export interface MonthlyPlan {
   maxActivePosts: number | null;
   /** WhatsApp distribution, jobs per day (null = on every post). */
   whatsappJobsPerDay: number | null;
-  /** Interviews included per month, pooled across jobs. */
+  /** Screened candidates included per job (interviews_included in the plans table). */
   interviews: number;
   includes: string[];
 }

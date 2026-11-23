@@ -53,8 +53,15 @@ export async function listPublicJobs(f: PublicJobFilters = {}, client = supabase
   const offset = (p - 1) * size;
   function countBase() { return client.from("jobs").select("id", { count: "exact", head: true }); }
   const newest = () => base().order("published_at", { ascending: false }).order("id");
+  // A page past the end has no reliable count in its response; read the exact total separately.
+  const pastEnd = async <T,>(page: { rows: T[]; total: number }) => {
+    if (offset === 0 || page.rows.length) return page;
+    const head = await filtered(countBase());
+    unwrap(head);
+    return { rows: page.rows, total: head.count ?? page.total };
+  };
   if (f.sort === "newest") {
-    return rangeOrEmpty(await newest().range(offset, offset + size - 1));
+    return pastEnd(rangeOrEmpty(await newest().range(offset, offset + size - 1)));
   }
   if (f.sort === "pay") {
     const first = await newest().range(0, 999);
@@ -84,7 +91,7 @@ export async function listPublicJobs(f: PublicJobFilters = {}, client = supabase
     return { rows: [...f.rows, ...r.rows.slice(0, Math.max(0, need))], total: featuredCount + r.total };
   }
   const r = rangeOrEmpty(await regularRange(offset - featuredCount, size));
-  return { rows: r.rows, total: featuredCount + r.total };
+  return pastEnd({ rows: r.rows, total: featuredCount + r.total });
 }
 export type PublicJob = Awaited<ReturnType<typeof listPublicJobs>>["rows"][number];
 export type PublicJobDetail = NonNullable<Awaited<ReturnType<typeof getPublicJobBySlug>>>;

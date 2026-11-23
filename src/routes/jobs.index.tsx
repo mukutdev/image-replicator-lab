@@ -264,9 +264,9 @@ function JobsPage() {
             <EmptyState
               className="mt-5"
               icon={SearchX}
-              title="No jobs on this page"
+              title="This page is empty"
               description={`There are only ${pages} ${pages === 1 ? "page" : "pages"} of jobs.`}
-              action={<Button variant="outline" onClick={() => setPage(1)}>Back to page 1</Button>}
+              action={<Button variant="outline" onClick={() => setPage(1)}>Go to page 1</Button>}
             />
           ) : (
             <EmptyState

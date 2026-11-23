@@ -20,7 +20,7 @@ import { shareJobOnWhatsApp } from "@/lib/share";
 import { deleteJob, getJobById, setJobStatus, submitFreeJob, type EmployerStatusMove } from "@/lib/db/jobs";
 import { DbFriendlyError, friendlyError, JOB_HAS_APPLICANTS } from "@/lib/db/errors";
 import { EMPLOYMENT, labelOf } from "@/lib/employer-jobs";
-import { startCheckout } from "@/lib/payments";
+import { confirmPayment, isPaymentPending, PAYMENT_PROCESSING, startCheckout } from "@/lib/payments";
 import { JobStatusTracker } from "@/components/employer/JobStatusTracker";
 import { JobPreviewDialog } from "@/components/employer/JobPreviewDialog";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -28,11 +28,15 @@ import { employerDashboardQuery, employerTabCounts } from "@/lib/db/dashboards";
 import { employerJobsPageQuery, getEmployerJobsTabAll, jobClosedDatesQuery, jobExpiry, jobPageNumbers, jobPageParams, MANAGE_TABS, type EmployerJobRow as Job, type ManageTab, type ManageSort } from "@/lib/db/employer-jobs-page";
 import { agencyClientsQuery, filterJobsByClient, jobClientMapQuery, parseClientParam } from "@/lib/agency-clients";
 
+import { canUpgradeToFeatured, UPGRADE_CANCELED, UPGRADE_SUCCESS } from "@/lib/featured-upgrade";
+import { useUpgradeCheckout, useUpgradeLabel } from "@/components/employer/UpgradeFeaturedButton";
+
 export const Route = createFileRoute("/employer/jobs/")({
   head: () => pageHead("Jobs", "Manage your job posts and applicants."),
-  validateSearch: (s: Record<string, unknown>): { tab?: ManageTab; page?: number; q?: string; sort?: ManageSort; highlight?: string; payment?: string; session_id?: string; job?: string; client?: string } => ({ ...jobPageParams({ tab: s["tab"], page: s["page"], q: s["q"], sort: s["sort"], highlight: s["highlight"] }),
+  validateSearch: (s: Record<string, unknown>): { tab?: ManageTab; page?: number; q?: string; sort?: ManageSort; highlight?: string; payment?: string; upgrade?: string; session_id?: string; job?: string; client?: string } => ({ ...jobPageParams({ tab: s["tab"], page: s["page"], q: s["q"], sort: s["sort"], highlight: s["highlight"] }),
     ...(typeof s["highlight"] === "string" ? { highlight: s["highlight"] } : {}),
     ...(typeof s["payment"] === "string" ? { payment: s["payment"] } : {}),
+    ...(typeof s["upgrade"] === "string" ? { upgrade: s["upgrade"] } : {}),
     ...(typeof s["session_id"] === "string" ? { session_id: s["session_id"] } : {}),
     ...(typeof s["job"] === "string" ? { job: s["job"] } : {}),
     ...(typeof s["client"] === "string" ? { client: s["client"] } : {}),
@@ -113,6 +117,21 @@ function EmployerJobs() {
     else if (search.payment === "canceled") void navigate({ to: "/employer/payment/canceled", search: search.job ? { job: search.job } : {}, replace: true });
     else void navigate({ search: { tab: "live", page: 1, q: "", sort: "newest" }, replace: true });
   }, [search.payment]);
+  const handledUpgrade = useRef(false);
+  useEffect(() => {
+    if (handledUpgrade.current || !search.upgrade) return;
+    handledUpgrade.current = true;
+    const clean = () => void navigate({ search: ({ upgrade: _u, session_id: _s, ...rest }) => rest, replace: true });
+    if (search.upgrade === "canceled") { toast.info(UPGRADE_CANCELED); clean(); return; }
+    if (search.upgrade !== "success" || !search.session_id) { clean(); return; }
+    toast.loading(PAYMENT_PROCESSING, { id: "payment-processing" });
+    confirmPayment(search.session_id)
+      .then(() => toast.success(UPGRADE_SUCCESS))
+      .catch((e) => isPaymentPending(e) ? toast.info(e.message, { duration: 15000 }) : toast.error(e instanceof Error ? e.message : "We couldn't confirm your payment. Please try again."))
+      .finally(() => { toast.dismiss("payment-processing"); void qc.invalidateQueries({ queryKey: ["employer"] }); clean(); });
+  }, [search.upgrade, search.session_id]);
+  const upgradeLabel = useUpgradeLabel();
+  const upgrade = useUpgradeCheckout();
   const refresh = () => qc.invalidateQueries({ queryKey: ["employer"] });
   const move = useMutation({
     mutationFn: ({ j, to }: { j: Job; to: EmployerStatusMove | "submit" }) => to === "submit" ? submitFreeJob(j.id) : setJobStatus(j.id, to),
@@ -149,6 +168,7 @@ function EmployerJobs() {
       {j.status === "active" ? <DropdownMenuItem onClick={() => setAsk({ j, to: "paused" })}><Pause className="size-4" />Pause</DropdownMenuItem> : null}
       {j.status === "paused" ? <DropdownMenuItem onClick={() => move.mutate({ j, to: "active" })}><Play className="size-4" />Resume</DropdownMenuItem> : null}
       {j.status === "draft" && j.post_type === "free" ? <DropdownMenuItem onClick={() => move.mutate({ j, to: "submit" })}><Send className="size-4" />Submit for review</DropdownMenuItem> : null}
+      {canUpgradeToFeatured(j) ? <DropdownMenuItem disabled={!!upgrade.busyId} onClick={() => void upgrade.start(j.id)}><Star className="size-4 fill-featured text-featured" />{upgrade.busyId === j.id ? "Opening checkout…" : upgradeLabel}</DropdownMenuItem> : null}
       {unpaid(j) ? <DropdownMenuItem onClick={() => void payForJob(j)}><CreditCard className="size-4" />Pay &amp; submit</DropdownMenuItem> : null}
       {j.status === "rejected" && j.paid ? <DropdownMenuItem onClick={() => move.mutate({ j, to: "submit" })}>Resubmit for review (already paid)</DropdownMenuItem> : null}
       {j.status === "pending_approval" || j.status === "rejected" ? <DropdownMenuItem onClick={() => move.mutate({ j, to: "draft" })}>Move to drafts</DropdownMenuItem> : null}

@@ -15,10 +15,10 @@ import { JobAlertBox } from "@/components/jobsanytime/JobAlertBox";
 import { DbCompanyLogo, FeaturedBadge, PublicJobCard } from "@/components/jobsanytime/PublicJobCard";
 import { SampleTag } from "@/components/jobsanytime/SampleTag";
 import { Button } from "@/components/ui/button";
-import { type PublicJob, type PublicJobDetail } from "@/lib/db/jobs";
+import { type PublicJobDetail } from "@/lib/db/jobs";
 import { getAppliedJob } from "@/lib/applied-job";
 import { TableSkeleton } from "@/components/motion/Skeletons";
-import { cachedRelatedJobs } from "@/lib/related-jobs";
+import { jobRowsFromCache, cachedRelatedJobs } from "@/lib/related-jobs";
 import { hasApplied } from "@/lib/db/applications";
 import { rememberReturnTo, useSessionInfo } from "@/lib/auth";
 import { ARRANGEMENT_LABEL, EMPLOYMENT_LABEL, formatSalary, postedAgo, SAMPLE_CLOSED } from "@/lib/public-jobs";
@@ -124,8 +124,8 @@ function JobDetail({ jobOverride }: { jobOverride?: PublicJobDetail } = {}) {
     },
     enabled: !!job,
   });
-  const lists = client.getQueriesData<{ rows: PublicJob[] } | PublicJob[]>({ predicate: q => ["public-jobs", "home-jobs"].includes(String(q.queryKey[0])) && Date.now() - q.state.dataUpdatedAt < 60_000 })
-    .flatMap(([, data]) => Array.isArray(data) ? [data] : data?.rows ? [data.rows] : []);
+  const lists = client.getQueriesData<unknown>({ predicate: q => ["public-jobs", "home-jobs"].includes(String(q.queryKey[0])) && Date.now() - q.state.dataUpdatedAt < 60_000 })
+    .map(([, data]) => jobRowsFromCache(data)).filter(rows => rows.length > 0);
   const similarRows = cachedRelatedJobs(lists, new Set(similar.data?.map(row => row.id) ?? []), job?.id ?? "");
   const isCandidate = !!session?.roles.includes("candidate");
   const myProfile = useQuery({ queryKey: [...myApplyProfileKey, session?.userId], queryFn: getMyCandidateProfile, enabled: !!session && isCandidate && !!job?.require_resume });

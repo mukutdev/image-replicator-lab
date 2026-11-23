@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { TableSkeleton } from "@/components/motion/Skeletons";
-import { confirmPayment, packOffer, PAYMENTS_TEST_MODE, PROMO_HINT, TEST_MODE_NOTICE } from "@/lib/payments";
+import { confirmPayment, isPaymentPending, PAYMENT_PROCESSING, packOffer, PAYMENTS_TEST_MODE, PROMO_HINT, TEST_MODE_NOTICE } from "@/lib/payments";
 import { publicPricesQuery } from "@/config/plans";
 import {
   cancelPlan, dollars, employerPlanQuery, openBillingPortal, packHistoryText, planProblem, planStatusLabel, resumePlan, shortDate, signed,
@@ -38,7 +38,7 @@ export function useBillingReturn(userId: string, search: BillingReturn) {
     if (kind === "portal") { void syncPlan().catch(() => {}).finally(() => { refetch(); clean(); }); return; }
     if (value === "canceled") { toast.info("Checkout canceled – nothing was charged"); clean(); return; }
     if (value === "success" && search.session_id) {
-      confirmPayment(search.session_id, { maxAttempts: 10 })
+      (toast.loading(PAYMENT_PROCESSING, { id: "payment-processing" }), confirmPayment(search.session_id))
         .then(async (r) => {
           const receipt = (r as { receipt?: { label?: string; quantity?: number } } | null)?.receipt;
           if (kind === "plan") {
@@ -46,8 +46,8 @@ export function useBillingReturn(userId: string, search: BillingReturn) {
             toast.success(`Your ${fresh?.plan?.label ?? receipt?.label ?? "monthly"} plan is active`);
           } else toast.success(`${receipt?.quantity ?? 3} posts added`);
         })
-        .catch((e) => toast.error(errText(e)))
-        .finally(() => { refetch(); clean(); });
+        .catch((e) => isPaymentPending(e) ? toast.info(e.message, { duration: 15000 }) : toast.error(errText(e)))
+        .finally(() => { toast.dismiss("payment-processing"); refetch(); clean(); });
     } else clean();
   }, [search.plan, search.pack, search.portal, search.session_id]);
 }
