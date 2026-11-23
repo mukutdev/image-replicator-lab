@@ -551,6 +551,8 @@ export type Database = {
           account_type: Database["public"]["Enums"]["account_type"]
           city: string | null
           created_at: string
+          hiring_headcount: number | null
+          hiring_headcount_at: string | null
           id: string
           is_demo: boolean
           logo_url: string | null
@@ -566,6 +568,8 @@ export type Database = {
           account_type?: Database["public"]["Enums"]["account_type"]
           city?: string | null
           created_at?: string
+          hiring_headcount?: number | null
+          hiring_headcount_at?: string | null
           id?: string
           is_demo?: boolean
           logo_url?: string | null
@@ -581,6 +585,8 @@ export type Database = {
           account_type?: Database["public"]["Enums"]["account_type"]
           city?: string | null
           created_at?: string
+          hiring_headcount?: number | null
+          hiring_headcount_at?: string | null
           id?: string
           is_demo?: boolean
           logo_url?: string | null
@@ -2356,6 +2362,10 @@ export type Database = {
           notes: string
         }[]
       }
+      ai_guest_allow: {
+        Args: { _ip_hash: string; _kind: string }
+        Returns: boolean
+      }
       application_timeline: {
         Args: { _application_id: string }
         Returns: {
@@ -2989,6 +2999,7 @@ export type Database = {
         Args: { _closed: boolean; _conversation_id: string }
         Returns: undefined
       }
+      set_hiring_headcount: { Args: { _n: number }; Returns: Json }
       set_job_applications_email: {
         Args: { _email: string; _job_id: string }
         Returns: undefined
