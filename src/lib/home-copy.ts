@@ -1,0 +1,22 @@
+/** Homepage headline words, in order. The first is the server-rendered h1 text; the list loops back to it. */
+export const HERO_WORDS = ["Easier.", "Faster.", "Smarter.", "Organized.", "Simpler.", "Better.", "Geshmak."] as const;
+/** Seconds each word stays before the next (must match .hero-rotator-track in styles.css: words x seconds). */
+export const HERO_WORD_SECONDS = 2.2;
+
+/** Shared "For employers" list (homepage block and /employers). */
+export const EMPLOYER_POINTS = [
+  "Post jobs and review real applications in one place.",
+  "Matches ranked Strong / Good / Potential — with the reason why.",
+  "AI writes your job post for you, from a few bullet points (even messy notes).",
+  "Active in NY & NJ communities now, expanding.",
+  "AI voice & video prescreening — candidates screened before you ever get on a call.",
+] as const;
+
+export const EMPLOYER_SPECIAL = "Something special: 10% of proceeds goes to TorahAnytime.";
+
+/** A candidate match is always a tier plus a reason, never a percentage. */
+export const MATCH_TIERS = ["Strong Match", "Good Match", "Potential Match"] as const;
+export type MatchTierLabel = (typeof MATCH_TIERS)[number];
+export function matchLabel(tier: "strong" | "good" | "potential"): MatchTierLabel {
+  return tier === "strong" ? "Strong Match" : tier === "good" ? "Good Match" : "Potential Match";
+}

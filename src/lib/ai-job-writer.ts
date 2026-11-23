@@ -23,7 +23,10 @@ export interface AiJobResult extends Pair {
 export const AI_GENERIC_ERROR = "We couldn't write your job post right now. Please try again.";
 
 /** Thrown when the writer answers with its own message (e.g. description too short). */
-export class AiWriterMessage extends Error {}
+/** A message from the AI writer to show as-is. status 429 = the visitor's hourly AI limit was reached. */
+export class AiWriterMessage extends Error {
+  constructor(message: string, readonly status?: number) { super(message); }
+}
 
 export const categoriesForAi = () =>
   activeCategories().map((c) => ({ slug: c.slug, name: c.name, subcategories: c.subcategories.map((s) => ({ slug: s.slug, name: s.name })) }));
@@ -36,7 +39,7 @@ export async function generateJobPost(description: string, hideSalary = false): 
     if (ctx instanceof Response) {
       try { const j = await ctx.clone().json(); msg = j?.error ?? j?.message; } catch { /* not json */ }
     }
-    if (msg) throw new AiWriterMessage(msg);
+    if (msg) throw new AiWriterMessage(msg, ctx instanceof Response ? ctx.status : undefined);
     throw error;
   }
   if (data?.error) throw new AiWriterMessage(String(data.error));
@@ -83,7 +86,7 @@ export async function rewriteDescription(mode: RewriteMode, html: string, hideSa
     if (ctx instanceof Response) {
       try { const j = await ctx.clone().json(); msg = j?.error ?? j?.message; } catch { /* not json */ }
     }
-    throw new AiWriterMessage(msg ?? "We couldn't rewrite this right now. Please try again.");
+    throw new AiWriterMessage(msg ?? "We couldn't rewrite this right now. Please try again.", ctx instanceof Response ? ctx.status : undefined);
   }
   if (data?.error) throw new AiWriterMessage(String(data.error));
   if (typeof data?.html !== "string" || !data.html.trim()) throw new AiWriterMessage("We couldn't rewrite this right now. Please try again.");

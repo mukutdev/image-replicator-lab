@@ -53,7 +53,7 @@ function WelcomePage() {
       setOk(true);
       await wait(SUCCESS_MS);
       const back = role === "candidate" ? takeReturnTo() : undefined;
-      if (back) await navigate({ to: back } as never);
+      if (back) await navigate({ href: back });
       else await navigate({ to: role === "employer" ? "/setup-company" : "/candidate" });
     } catch (e) {
       setErr(friendlyError(e));

@@ -27,11 +27,13 @@ export function showPostJob(session: SessionInfo | undefined): boolean {
 }
 
 /** Same width as the account button, shown until the session is known (SSR/hydration). */
-export function AccountPlaceholder({ className }: { className?: string }) {
-  return <span aria-hidden className={cn("inline-block h-10 w-36 rounded-full bg-muted/60", className)} />;
+export function AccountPlaceholder({ className, tone = "light" }: { className?: string; tone?: "light" | "dark" }) {
+  return <span aria-hidden className={cn("inline-block h-10 w-36 rounded-full", tone === "dark" ? "bg-ink-foreground/15" : "bg-muted/60", className)} />;
 }
 
-export function PublicAccountMenu({ session }: { session: Session }) {
+/** tone="dark" is for the navy public header (white text). */
+export function PublicAccountMenu({ session, tone = "light" }: { session: Session; tone?: "light" | "dark" }) {
+  const dark = tone === "dark";
   const { signOut, signingOut } = useSignOut();
   const name = session.fullName?.trim() || "";
   const first = shortFirstName(name);
@@ -39,10 +41,10 @@ export function PublicAccountMenu({ session }: { session: Session }) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" className="h-10 min-w-36 shrink-0 justify-start gap-2 rounded-full px-1 pr-2.5" aria-label={`Account menu for ${name || session.email}`}>
+        <Button variant="ghost" className={cn("h-10 min-w-36 shrink-0 justify-start gap-2 rounded-full px-1 pr-2.5", dark && "hover:bg-ink-foreground/10 focus-visible:ring-ink-foreground/70")} aria-label={`Account menu for ${name || session.email}`}>
           <Avatar className="size-8"><AvatarFallback className={cn("text-xs font-semibold", avatarTone(session.userId))}>{initials(name) || "?"}</AvatarFallback></Avatar>
-          <span className="whitespace-nowrap text-left text-sm font-medium text-ink">{first ? `Hello, ${first}` : "Account"}</span>
-          <ChevronDown className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+          <span className={cn("whitespace-nowrap text-left text-sm font-medium", dark ? "text-ink-foreground" : "text-ink")}>{first ? `Hello, ${first}` : "Account"}</span>
+          <ChevronDown className={cn("size-4 shrink-0", dark ? "text-ink-foreground/80" : "text-muted-foreground")} aria-hidden />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-60">

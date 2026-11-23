@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Upload } from "lucide-react";
 import { UploadProgress, type UploadState } from "@/components/ui/upload-progress";
 import { DbFriendlyError } from "@/lib/db/errors";
@@ -13,18 +13,30 @@ interface Props {
   compact?: boolean;
   /** Disables picking a new file (e.g. while the resume is being read). */
   disabled?: boolean;
+  /** Open the file picker once on mount (Resume Hub "Upload Resume"). Browsers may ignore it without a recent click. */
+  autoOpen?: boolean;
 }
 
 const ACCEPT = "application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document";
 
 /** Drag-and-drop resume upload with real progress, cancel, and friendly validation errors. */
-export function ResumeUploadBox({ onUploaded, label = "Upload resume", compact, disabled }: Props) {
+export function ResumeUploadBox({ onUploaded, label = "Upload resume", compact, disabled, autoOpen }: Props) {
   const [fileName, setFileName] = useState("");
   const [pct, setPct] = useState(0);
   const [state, setState] = useState<UploadState | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [dragging, setDragging] = useState(false);
   const abort = useRef<AbortController | null>(null);
+  const input = useRef<HTMLInputElement>(null);
+  const opened = useRef(false);
+  useEffect(() => {
+    if (!autoOpen || opened.current || disabled) return;
+    opened.current = true;
+    const el = input.current;
+    if (!el) return;
+    el.closest("label")?.focus();
+    try { el.showPicker ? el.showPicker() : el.click(); } catch { el.click(); }
+  }, [autoOpen, disabled]);
 
   const start = async (f: File | undefined) => {
     if (!f || state === "uploading" || state === "processing") return;
@@ -77,7 +89,7 @@ export function ResumeUploadBox({ onUploaded, label = "Upload resume", compact, 
         >
           <Upload className="size-4" aria-hidden />
           {compact ? label : <span>Drag your resume here, or <span className="font-semibold text-primary">browse</span> — PDF or Word, up to 5 MB</span>}
-          <input type="file" className="sr-only" accept={ACCEPT} disabled={disabled} onChange={(e) => { void start(e.target.files?.[0]); e.target.value = ""; }} />
+          <input ref={input} type="file" className="sr-only" accept={ACCEPT} disabled={disabled} onChange={(e) => { void start(e.target.files?.[0]); e.target.value = ""; }} />
         </label>
       ) : null}
       {state === "done" && compact ? (

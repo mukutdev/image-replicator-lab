@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import type { User } from "@supabase/supabase-js";
-import { Briefcase, Building2, Check, Search } from "lucide-react";
+import { Briefcase, Building2, Check, Search, Users } from "lucide-react";
 import { toast } from "sonner";
 import { AuthField, AuthLayout, emailOk } from "@/components/layout/AuthLayout";
 import { Button } from "@/components/ui/button";
@@ -11,9 +11,14 @@ import { supabase } from "@/integrations/supabase/client";
 import { loadSignedInInfo, sessionQueryKey, takeReturnTo } from "@/lib/auth";
 import { setMyRole, updateMyProfile } from "@/lib/db/profiles";
 import { EmailCodeStep } from "@/components/auth/EmailCodeStep";
-import { CODE_RESEND_SECONDS, clearPendingSignup, readPendingSignup, savePendingSignup, signupDestination, takeSignupEmail, type SignupRole } from "@/lib/email-code";
+import { GUEST_RETURN_PATH, GUEST_SAVED_NOTE, guestContinueTarget, hasGuestDraft } from "@/lib/guest-post";
+import { CODE_RESEND_SECONDS, clearPendingSignup, readPendingSignup, savePendingSignup, signupDestination, signupRoleFromParam, takeSignupEmail, type SignupRole } from "@/lib/email-code";
 
 export const Route = createFileRoute("/signup")({
+  validateSearch: (search: Record<string, unknown>): { as?: "seeker" | "employer" | "recruiter"; job?: "saved" } => {
+    const as = search["as"];
+    return { ...(as === "seeker" || as === "employer" || as === "recruiter" ? { as } : {}), ...(search["job"] === "saved" ? { job: "saved" as const } : {}) };
+  },
   head: () => pageHead("Create your account", "Join JobsAnytime to find work or hire across Jewish communities nationwide."),
   component: SignupPage,
 });
@@ -21,16 +26,19 @@ export const Route = createFileRoute("/signup")({
 function SignupPage() {
   const navigate = useNavigate();
   const qc = useQueryClient();
+  const { as, job } = Route.useSearch();
   const [f, setF] = useState({ name: "", email: "" });
   const [err, setErr] = useState<Partial<Record<keyof typeof f, string>>>({});
   const [formErr, setFormErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
-  const [role, setRole] = useState<SignupRole>("candidate");
+  const [role, setRole] = useState<SignupRole>(() => signupRoleFromParam(as) ?? "candidate");
   const [resendAt, setResendAt] = useState(0);
   useEffect(() => {
     const pending = readPendingSignup();
-    if (pending) { setF({ name: pending.name, email: pending.email }); setRole(pending.role); setSent(pending.sent); setResendAt(pending.resendAt); }
+    // A link such as ?as=recruiter wins over an older unsent choice.
+    const requested = signupRoleFromParam(as);
+    if (pending) { setF({ name: pending.name, email: pending.email }); setRole(requested && !pending.sent ? requested : pending.role); setSent(pending.sent); setResendAt(pending.resendAt); }
     const prefill = takeSignupEmail();
     if (prefill) { setF(previous => ({ ...previous, email: prefill })); setSent(false); }
   }, []);
@@ -50,8 +58,16 @@ function SignupPage() {
     clearPendingSignup();
     if (result.returning) toast.success("Welcome back — you already have an account.");
     if (!result.returning && role === "exploring") toast.message("You can finish your profile any time.");
-    const back = !result.returning && role === "candidate" ? takeReturnTo() : undefined;
-    await navigate({ to: back ?? result.target } as never);
+    // A job typed on /post-a-job continues on the employer form (company setup first for new employers).
+    const employer = result.returning ? info.roles.includes("employer") : role === "employer" || role === "recruiter";
+    const guestNext = guestContinueTarget({ guestDraft: hasGuestDraft(), employer, needsCompany: !result.returning });
+    if (guestNext === GUEST_RETURN_PATH) { await navigate({ to: "/employer/jobs/new", search: { from: "guest" } }); return; }
+    // Job seekers go back to the page they came from (job apply, resume hub card), new or returning.
+    const seeker = result.returning ? info.roles.includes("candidate") : role === "candidate";
+    const back = seeker ? takeReturnTo() : undefined;
+    if (!back && result.search) { await navigate({ to: "/setup-company", search: result.search }); return; }
+    // href keeps any ?query in a return link (e.g. /candidate/resume?start=upload).
+    await navigate({ href: back ?? result.target });
   };
 
   const submit = async (e: React.FormEvent) => {
@@ -78,11 +94,12 @@ function SignupPage() {
   };
 
   return (
-    <AuthLayout step={sent ? 2 : 1} active={role === "employer" ? "employer" : "seeker"}>
+    <AuthLayout step={sent ? 2 : 1} active={role === "employer" || role === "recruiter" ? "employer" : "seeker"}>
       {sent ? (
         <EmailCodeStep email={f.email.trim()} resendAt={resendAt} onResend={sendCode} onResent={until => { setResendAt(until); persist(true, until); }} onDifferentEmail={() => { setSent(false); persist(false, resendAt); }} onVerified={finish} />
       ) : (
         <>
+          {job === "saved" ? <p role="status" className="mb-4 rounded-lg border border-primary/30 bg-primary/5 px-3 py-2 text-sm font-medium text-ink">{GUEST_SAVED_NOTE} New here? Create your account below; already have one? Enter the same email and we'll sign you in.</p> : null}
           <h1 className="text-2xl font-bold text-ink">Welcome to JobsAnytime</h1>
           <p className="mt-1 text-muted-foreground">Create your account in seconds.</p>
           <form onSubmit={submit} noValidate className="mt-8 space-y-4">
@@ -91,11 +108,12 @@ function SignupPage() {
               value={f.name} onChange={(v) => setF({ ...f, name: v })} error={err.name} />
             <AuthField id="email" label="Email" type="email" autoComplete="email" placeholder="Your email address"
               value={f.email} onChange={(v) => setF({ ...f, email: v })} error={err.email} />
-            <div role="radiogroup" aria-label="Account type" className="grid grid-cols-2 gap-3">
-              {([{ id: "candidate", label: "Job seeker", Icon: Briefcase }, { id: "employer", label: "Employer", Icon: Building2 }] as const).map(option => <Button key={option.id} role="radio" aria-checked={role === option.id} variant={role === option.id ? "secondary" : "outline"} className="h-14 gap-2" type="button" onClick={() => { setRole(option.id); savePendingSignup({ ...f, role: option.id, sent: false, resendAt }); }}><option.Icon className="size-4" />{option.label}{role === option.id ? <Check className="size-4" /> : null}</Button>)}
-              <Button role="radio" aria-checked={role === "exploring"} variant={role === "exploring" ? "secondary" : "outline"} className="col-span-2 h-14 gap-2" type="button" onClick={() => { setRole("exploring"); savePendingSignup({ ...f, role: "exploring", sent: false, resendAt }); }}><Search className="size-4" />Just exploring – browse jobs for now{role === "exploring" ? <Check className="size-4" /> : null}</Button>
+            <div role="radiogroup" aria-label="Account type" className="grid grid-cols-3 gap-2 sm:gap-3">
+              {([{ id: "candidate", label: "Job seeker", Icon: Briefcase }, { id: "employer", label: "Employer", Icon: Building2 }, { id: "recruiter", label: "Recruiter", Icon: Users }] as const).map(option => <Button key={option.id} role="radio" aria-checked={role === option.id} variant={role === option.id ? "secondary" : "outline"} className="h-14 gap-1.5 px-2 text-sm sm:gap-2" type="button" onClick={() => { setRole(option.id); savePendingSignup({ ...f, role: option.id, sent: false, resendAt }); }}><option.Icon className="size-4" />{option.label}{role === option.id ? <Check className="size-4" /> : null}</Button>)}
+              <Button role="radio" aria-checked={role === "exploring"} variant={role === "exploring" ? "secondary" : "outline"} className="col-span-3 h-14 gap-2" type="button" onClick={() => { setRole("exploring"); savePendingSignup({ ...f, role: "exploring", sent: false, resendAt }); }}><Search className="size-4" />Just exploring – browse jobs for now{role === "exploring" ? <Check className="size-4" /> : null}</Button>
             </div>
             {role === "exploring" ? <p className="text-xs text-muted-foreground">You can finish your profile any time.</p> : null}
+            {role === "recruiter" ? <p className="text-xs text-muted-foreground">An employer account set up as a recruiting agency, so you can post jobs for your clients.</p> : null}
             <Button type="submit" size="lg" className="h-11 w-full" loading={busy} loadingText="Creating your account…">
               Create account
             </Button>
@@ -105,7 +123,7 @@ function SignupPage() {
           </form>
           <p className="mt-6 text-center text-sm text-muted-foreground">
             Already have an account?{" "}
-            <Link to="/login" className="font-medium text-primary hover:text-primary-hover">Sign in</Link>
+            <Link to="/login" search={job === "saved" ? { redirect: GUEST_RETURN_PATH } : {}} className="font-medium text-primary hover:text-primary-hover">Sign in</Link>
           </p>
         </>
       )}

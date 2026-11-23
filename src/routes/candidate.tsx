@@ -71,7 +71,7 @@ function CandidateShell() {
       userRole="Job seeker" settingsTo="/candidate/settings" userEmail={session.email} profileLink={{ to: "/candidate/profile", label: "Profile" }} workspaces={otherWorkspaces(session.roles, "candidate")}
       mobileTabs={["/candidate", "/candidate/matches", "/candidate/applications", "/candidate/messages"]}
       quickActions={[
-        { to: "/candidate/resume", label: "Upload or build a resume", icon: ScrollText },
+        { to: "/resume", label: "Upload or build a resume", icon: ScrollText },
         { to: "/jobs", label: "Browse all jobs", icon: Search },
       ]}
       onSignOut={signOut} signingOut={signingOut} notice={<>{session.suspended ? <PausedNotice /> : null}<NameNotice name={session.fullName} settingsTo="/candidate/settings" /></>}>

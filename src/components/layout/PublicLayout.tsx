@@ -15,16 +15,18 @@ import { WhatsAppChatButton } from "@/components/jobsanytime/WhatsAppChatButton"
 import { popularCategories } from "@/config/categories";
 import { POPULAR_AREAS } from "@/lib/home-config";
 import { FACEBOOK_URL, INSTAGRAM_URL, validSocialUrl } from "@/config/contact";
+import { GUEST_POST_PATH, startHiring } from "@/lib/hiring-path";
+import { HiringPromptHost } from "@/components/home/HiringPromptHost";
 
 const navLinks = [
   { to: "/jobs", label: "Find Jobs" },
   { to: "/employers", label: "For Employers" },
 ] as const;
 
-function Logo({ inverted = false }: { inverted?: boolean }) {
+function Logo({ inverted = false, eager = false }: { inverted?: boolean; eager?: boolean }) {
   return (
     <Link to="/" className="flex items-center" aria-label="JobsAnytime home">
-      <BrandLogo variant={inverted ? "dark" : "light"} className="h-9" />
+      <BrandLogo variant={inverted ? "dark" : "light"} eager={eager} className="h-9" />
     </Link>
   );
 }
@@ -35,35 +37,36 @@ function Navbar() {
   const { data: session, known } = useSessionInfo();
   const { signOut, signingOut } = useSignOut();
   const postJob = known && showPostJob(session);
-  const postTo = "/employer/jobs/new";
+  const hire = (e: React.MouseEvent) => { e.preventDefault(); setOpen(false); startHiring(); };
+  const navClass = "rounded-lg px-3 py-2 text-sm font-medium text-ink-foreground/85 transition-colors hover:bg-ink-foreground/10 hover:text-ink-foreground";
 
   return (
-    <header className="sticky top-0 z-40 px-3 pt-3 sm:px-6">
-      <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-4 rounded-2xl border border-border bg-surface/80 pl-3 pr-2 backdrop-blur-xl">
-        <Logo />
+    <header className="sticky top-0 z-40 border-b border-ink-foreground/10 bg-header-dark">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
+        <Logo inverted eager />
 
         <nav className="hidden items-center gap-1 md:flex">
           {navLinks.map((link) => (
             <Link
               key={link.to}
               to={link.to}
-              className="rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-background hover:text-ink"
-              activeProps={{ className: "text-ink" }}
+              className={navClass}
+              activeProps={{ className: "text-ink-foreground" }}
             >
               {link.label}
             </Link>
           ))}
-          <Link {...alertDestination(session?.roles)} className="rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-background hover:text-ink">Job Alerts</Link>
+          <Link {...alertDestination(session?.roles)} className={navClass}>Job Alerts</Link>
         </nav>
 
         <div className="hidden items-center gap-2 md:flex">
           {/* Neutral placeholder until the session is known, so signed-in visitors never see "Sign in" flash. */}
-          {!known ? <AccountPlaceholder /> : session ? <PublicAccountMenu session={session} /> : (
-            <Link to="/login" className="inline-flex h-10 w-36 items-center justify-center rounded-lg px-3 text-sm font-medium text-ink hover:bg-background">Sign in</Link>
+          {!known ? <AccountPlaceholder tone="dark" /> : session ? <PublicAccountMenu session={session} tone="dark" /> : (
+            <Link to="/login" className="inline-flex h-10 w-36 items-center justify-center rounded-lg px-3 text-sm font-medium text-ink-foreground hover:bg-ink-foreground/10">Sign in</Link>
           )}
-          {!known ? <AccountPlaceholder className="w-40 rounded-xl" /> : postJob ? (
+          {!known ? <AccountPlaceholder tone="dark" className="w-40 rounded-xl" /> : postJob ? (
             <Button asChild className="rounded-xl bg-primary text-primary-foreground hover:bg-primary-hover">
-              <Link to={postTo}>Post your job free</Link>
+              <a href={GUEST_POST_PATH} onClick={hire}>Post your job free</a>
             </Button>
           ) : null}
         </div>
@@ -72,7 +75,8 @@ function Navbar() {
           type="button"
           onClick={() => setOpen((v) => !v)}
           aria-label={open ? "Close menu" : "Open menu"}
-          className="flex size-11 items-center justify-center rounded-lg text-ink md:hidden"
+          aria-expanded={open}
+          className="flex size-11 items-center justify-center rounded-lg text-ink-foreground hover:bg-ink-foreground/10 md:hidden"
         >
           {open ? <X className="size-5" /> : <Menu className="size-5" />}
         </button>
@@ -82,7 +86,7 @@ function Navbar() {
       {open ? (
         <motion.div key="mobile-menu" initial={reduce ? false : { opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: reduce ? 1 : 0, x: reduce ? 0 : 24 }}
           transition={{ duration: reduce ? 0 : 0.2, ease: [0.16, 1, 0.3, 1] }}
-          className="mx-auto mt-2 max-w-7xl rounded-2xl border border-border bg-surface p-3 md:hidden">
+          className="mx-3 mb-3 max-w-7xl rounded-2xl border border-border bg-surface p-3 shadow-overlay sm:mx-6 md:hidden">
           <nav className="flex flex-col">
             {navLinks.map((link) => (
               <Link key={link.to} to={link.to} onClick={() => setOpen(false)} className="rounded-lg px-3 py-3 text-base font-medium text-ink hover:bg-background">{link.label}</Link>
@@ -102,7 +106,7 @@ function Navbar() {
           </nav>
           {postJob ? (
             <Button asChild className="mt-2 w-full bg-primary text-primary-foreground hover:bg-primary-hover">
-              <Link to={postTo} onClick={() => setOpen(false)}>Post your job free</Link>
+              <a href={GUEST_POST_PATH} onClick={hire}>Post your job free</a>
             </Button>
           ) : null}
         </motion.div>
@@ -119,6 +123,7 @@ const footerCols = [
       { to: "/jobs", label: "Browse jobs" },
       { to: "/candidate/matches", label: "Jobs for you" },
       { to: "/candidate/alerts", label: "Job Alerts" },
+      { to: "/job-seekers", label: "Job seeker tools" },
     ],
   },
   {
@@ -180,6 +185,7 @@ function Footer() {
                     <li key={l.label}>
                       <Link
                         {...(l.to === "/candidate/alerts" ? alertDestination(session?.roles) : { to: l.to })}
+                        onClick={l.to === "/employer/jobs/new" ? (e) => { e.preventDefault(); startHiring(); } : undefined}
                         className="group inline-flex items-center gap-1 text-ink-foreground/80 hover:text-ink-foreground"
                       >
                         {l.label}
@@ -228,6 +234,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
       <main className="flex-1">{isHome ? children : <PageTransition>{children}</PageTransition>}</main>
       <Footer />
       <WhatsAppChatButton />
+      <HiringPromptHost />
     </div>
   );
 }

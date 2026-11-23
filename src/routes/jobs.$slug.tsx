@@ -189,7 +189,7 @@ function JobDetail({ jobOverride }: { jobOverride?: PublicJobDetail } = {}) {
             ) : needsResume ? (
               <div className="flex-1 rounded-xl border border-border bg-background p-3 text-sm lg:flex-none">
                 <p className="font-medium text-ink">This job asks for a resume</p>
-                <Button asChild variant="link" className="h-auto px-0"><Link to="/candidate/profile">Upload resume</Link></Button>
+                <Button asChild variant="link" className="h-auto px-0"><Link to="/resume">Upload resume</Link></Button>
               </div>
             ) : (
               <Button size="lg" disabled={jobClosed || isApplied} onClick={onApply} className="h-12 flex-1 bg-primary px-8 text-primary-foreground hover:bg-primary-hover lg:flex-none">
@@ -217,7 +217,7 @@ function JobDetail({ jobOverride }: { jobOverride?: PublicJobDetail } = {}) {
             {needsResume ? (
               <div className="flex items-center justify-between gap-3">
                 <p className="text-sm font-medium text-ink">This job asks for a resume</p>
-                <Button asChild size="lg" className="h-12 bg-primary text-primary-foreground hover:bg-primary-hover"><Link to="/candidate/profile">Upload resume</Link></Button>
+                <Button asChild size="lg" className="h-12 bg-primary text-primary-foreground hover:bg-primary-hover"><Link to="/resume">Upload resume</Link></Button>
               </div>
             ) : (
               <Button size="lg" disabled={jobClosed || isApplied} onClick={onApply} className="h-12 w-full bg-primary text-primary-foreground hover:bg-primary-hover">

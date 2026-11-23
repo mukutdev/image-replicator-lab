@@ -72,7 +72,7 @@ function CandidateDashboard() {
         </SectionCard>
         <SectionCard title="Resume">
           <div className="flex items-start gap-3 text-sm"><FileText className="mt-0.5 size-5 shrink-0 text-muted-foreground" aria-hidden /><div className="min-w-0">{d.profile.has_resume ? <><p className="truncate font-medium text-ink">{file ? resumeFileName(file) : "Resume on file"}</p><p className="text-muted-foreground">Employers see it when you apply.</p></> : <p className="text-muted-foreground">No resume yet</p>}</div></div>
-          <Button asChild variant="outline" className="mt-3 min-h-11 w-full"><Link to="/candidate/resume">{d.profile.has_resume ? "Build or update resume" : "Upload or build one"}</Link></Button>
+          <Button asChild variant="outline" className="mt-3 min-h-11 w-full"><Link to={d.profile.has_resume ? "/candidate/resume" : "/resume"}>{d.profile.has_resume ? "Build or update resume" : "Upload or build one"}</Link></Button>
         </SectionCard>
         <SectionCard title="Job alerts">
           <div className="flex items-center gap-3 text-sm"><Bell className="size-5 shrink-0 text-muted-foreground" aria-hidden /><p className="text-muted-foreground">{d.counts.alerts ? `${plural(d.counts.alerts, "alert", "alerts")} on` : "No alerts yet"}</p>{d.counts.saved ? <Badge variant="secondary" className="ml-auto">{plural(d.counts.saved, "saved job", "saved jobs")}</Badge> : null}</div>

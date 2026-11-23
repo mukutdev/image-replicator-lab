@@ -128,6 +128,20 @@ export async function listUsersByRole(role: "candidate" | "employer", search = "
 }
 export type AdminUser = Awaited<ReturnType<typeof listUsersByRole>>["rows"][number];
 
+/** "How many employees?" answers for a page of employer accounts, keyed by user id (two small reads). */
+export async function hiringNeedsFor(userIds: string[]) {
+  const ids = userIds.map((id) => uuid.parse(id));
+  if (!ids.length) return {} as Record<string, { n: number; at: string | null }>;
+  const members = unwrap(await supabase.from("company_members").select("user_id, company_id").in("user_id", ids)) ?? [];
+  const companyIds = [...new Set(members.map((m) => m.company_id))];
+  if (!companyIds.length) return {};
+  const companies = unwrap(await supabase.from("companies").select("id, hiring_headcount, hiring_headcount_at").in("id", companyIds).not("hiring_headcount", "is", null)) ?? [];
+  const byCompany = new Map(companies.map((c) => [c.id, c]));
+  const out: Record<string, { n: number; at: string | null }> = {};
+  for (const m of members) { const c = byCompany.get(m.company_id); if (c?.hiring_headcount != null && !out[m.user_id]) out[m.user_id] = { n: c.hiring_headcount, at: c.hiring_headcount_at }; }
+  return out;
+}
+
 export async function userDetails(userId: string, role: "candidate" | "employer") {
   const id = uuid.parse(userId);
   if (role === "candidate") {
@@ -141,7 +155,7 @@ export async function userDetails(userId: string, role: "candidate" | "employer"
   const m = unwrap(await supabase.from("company_members").select("company_id, member_role").eq("user_id", id).limit(1).maybeSingle());
   if (!m) return { kind: "employer" as const, company: null, jobs: 0 };
   const [c, jobs] = await Promise.all([
-    supabase.from("companies").select("id, name, slug, account_type, city, state").eq("id", m.company_id).maybeSingle(),
+    supabase.from("companies").select("id, name, slug, account_type, city, state, hiring_headcount, hiring_headcount_at").eq("id", m.company_id).maybeSingle(),
     supabase.from("jobs").select("id", { count: "exact", head: true }).eq("company_id", m.company_id),
   ]);
   unwrap(jobs);

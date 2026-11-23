@@ -15,7 +15,7 @@ const PILLS: { mode: RewriteMode; label: string; icon: typeof Bold }[] = [
   { mode: "bullets", label: "Bullet Points", icon: List },
 ];
 
-export function RichTextEditor({ value, onChange, id, ai = true, invalid, onAiComplete, onRecoveredUndo, hasRecoveredUndo, hideSalary = false }: { hideSalary?: boolean; value: string; onChange: (html: string) => void; id?: string; ai?: boolean; invalid?: boolean; onAiComplete?: (html: string, previous: string) => void; onRecoveredUndo?: () => string | undefined; hasRecoveredUndo?: boolean }) {
+export function RichTextEditor({ value, onChange, id, ai = true, invalid, onAiComplete, onRecoveredUndo, hasRecoveredUndo, hideSalary = false, aiSignInHref }: { hideSalary?: boolean; /** Visitors: where "Sign in to keep using AI" returns to when the hourly AI limit is hit. */ aiSignInHref?: string; value: string; onChange: (html: string) => void; id?: string; ai?: boolean; invalid?: boolean; onAiComplete?: (html: string, previous: string) => void; onRecoveredUndo?: () => string | undefined; hasRecoveredUndo?: boolean }) {
   const [busy, setBusy] = useState<RewriteMode | null>(null);
   const [done, setDone] = useState(false);
   const [undoUntil, setUndoUntil] = useState(0);
@@ -80,7 +80,9 @@ export function RichTextEditor({ value, onChange, id, ai = true, invalid, onAiCo
       setDone(true);
       setTimeout(() => setDone(false), 2000);
     } catch (err) {
-      toast.error(err instanceof AiWriterMessage ? err.message : "We couldn't rewrite this right now. Please try again.");
+      const limited = err instanceof AiWriterMessage && err.status === 429 && !!aiSignInHref;
+      toast.error(err instanceof AiWriterMessage ? err.message : "We couldn't rewrite this right now. Please try again.",
+        limited ? { action: { label: "Sign in to keep using AI", onClick: () => { window.location.assign(`/login?redirect=${encodeURIComponent(aiSignInHref)}`); } } } : undefined);
     } finally { setBusy(null); }
   };
 

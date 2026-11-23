@@ -207,7 +207,7 @@ function ProfileForm({ data }: { data: { p: Awaited<ReturnType<typeof getMyProfi
         <ExperienceSkillsCard value={es} onChange={setEs} showParsedBanner={false} />
       </EditableSection>
 
-      <SectionCard title="Resume" action={<Button asChild variant="outline" className="min-h-11"><Link to="/candidate/resume">{resume ? "Update resume" : "Upload or build one"}</Link></Button>}>
+      <SectionCard title="Resume" action={<Button asChild variant="outline" className="min-h-11"><Link to={resume ? "/candidate/resume" : "/resume"}>{resume ? "Update resume" : "Upload or build one"}</Link></Button>}>
         {resume ? <p className="flex min-w-0 items-center gap-2 text-sm text-ink"><FileText className="size-4 shrink-0 text-primary" aria-hidden /><span className="truncate">{resumeFileName(resume)}</span>{lastRead ? <span className="shrink-0 text-muted-foreground">· read {lastRead}</span> : null}</p> : <p className="text-sm text-muted-foreground">No resume yet.</p>}
       </SectionCard>
 

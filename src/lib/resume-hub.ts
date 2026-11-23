@@ -1,0 +1,38 @@
+/** Resume Hub (/resume and /job-seekers): one-click resume actions and where each click goes. */
+export type ResumeStart = "upload" | "guided" | "edit";
+export const RESUME_STARTS: readonly ResumeStart[] = ["upload", "guided", "edit"];
+
+export const RESUME_ACTIONS: ReadonlyArray<{ start: ResumeStart; title: string; text: string }> = [
+  { start: "upload", title: "Upload Resume", text: "Upload a PDF or Word file" },
+  { start: "guided", title: "Build My Resume", text: "Answer a few questions, we write it for you" },
+  { start: "edit", title: "Edit My Resume", text: "Change your resume and profile" },
+];
+
+export const RESUME_PRIVACY = "Only job seekers who turn on \u201cLet employers find me\u201d appear in employer search.";
+
+export function parseResumeStart(value: unknown): ResumeStart | undefined {
+  return typeof value === "string" && (RESUME_STARTS as readonly string[]).includes(value) ? (value as ResumeStart) : undefined;
+}
+
+/** The workspace link for a card (also the return link after sign-up). */
+export function resumeStartPath(start: ResumeStart) {
+  return `/candidate/resume?start=${start}`;
+}
+
+export type ResumeHubTarget =
+  | { kind: "go"; to: "/candidate/resume"; search: { start: ResumeStart } }
+  | { kind: "signup"; returnTo: string }
+  | { kind: "switch" };
+
+/** Signed out -> sign up as a job seeker and come back; job seeker -> straight there; other roles -> switch hint. */
+export function resumeHubTarget(roles: readonly string[] | undefined, start: ResumeStart): ResumeHubTarget {
+  if (!roles) return { kind: "signup", returnTo: resumeStartPath(start) };
+  if (roles.includes("candidate")) return { kind: "go", to: "/candidate/resume", search: { start } };
+  return { kind: "switch" };
+}
+
+/** First screen of the builder for a ?start= value. Without one the page behaves as before. */
+export function builderStartMode(first: "choose" | "upload" | "editor" | string, start: ResumeStart | undefined): "choose" | "guided" | "editor" {
+  if (start === "guided") return "guided";
+  return first === "choose" ? "choose" : "editor";
+}

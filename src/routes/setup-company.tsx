@@ -9,9 +9,11 @@ import { requireRole, PAUSED_MESSAGE } from "@/lib/auth";
 import { createMyCompany, getMyCompany } from "@/lib/db/companies";
 import { friendlyError } from "@/lib/db/errors";
 import { setEmployerType, type EmployerType } from "@/lib/employer-account";
+import { hasGuestDraft } from "@/lib/guest-post";
 
 export const Route = createFileRoute("/setup-company")({
   ssr: false,
+  validateSearch: (search: Record<string, unknown>): { type?: "agency" } => (search["type"] === "agency" ? { type: "agency" } : {}),
   head: () => pageHead("Set up your company", "Add your company details to start hiring on JobsAnytime."),
   beforeLoad: async ({ location, context }) => {
     const ctx = await requireRole("employer", location.href, context.queryClient);
@@ -26,7 +28,9 @@ function SetupCompany() {
   const navigate = useNavigate();
   const { queryClient } = Route.useRouteContext();
   const [f, setF] = useState({ name: "", city: "", state: "" });
-  const [type, setType] = useState<EmployerType>("company");
+  // Recruiters arrive with ?type=agency so the agency choice is already made.
+  const preset = Route.useSearch().type;
+  const [type, setType] = useState<EmployerType>(preset ?? "company");
   const [err, setErr] = useState<Partial<Record<keyof typeof f, string>>>({});
   const [formErr, setFormErr] = useState<string | null>(session.suspended ? PAUSED_MESSAGE : null);
   const [busy, setBusy] = useState(false);
@@ -49,7 +53,9 @@ function SetupCompany() {
       setEmployerType(type);
       setOk(true);
       await wait(SUCCESS_MS);
-      await navigate({ to: "/employer" });
+      // A job started on /post-a-job before sign-in continues on its final step.
+      if (hasGuestDraft()) await navigate({ to: "/employer/jobs/new", search: { from: "guest" } });
+      else await navigate({ to: "/employer" });
     } catch (e2) {
       setFormErr(friendlyError(e2));
       setBusy(false);

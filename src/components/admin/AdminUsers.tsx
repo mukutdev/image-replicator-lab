@@ -7,13 +7,15 @@ import { PageHeader } from "@/components/jobsanytime";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Badge } from "@/components/ui/badge";
-import { listUsersByRole, removeUser, removeUserMessage, setSuspended, userDetails, type AdminUser } from "@/lib/db/admin";
+import { hiringNeedsFor, listUsersByRole, removeUser, removeUserMessage, setSuspended, userDetails, type AdminUser } from "@/lib/db/admin";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { MoreHorizontal } from "lucide-react";
 import { AdminCredit, AdminPackPosts } from "./AdminCredit";
 import { ConfirmDialog, DataList, FilterSelect, fmtDate, Pager, SearchBox } from "./AdminKit";
 
 type Role = "candidate" | "employer";
+/** "Hiring need: 3 · Nov 23, 2026" from the employer's "How many employees?" answer. */
+export function hiringNeedLabel(n: number, at: string | null) { return `Hiring need: ${n}${at ? ` · ${fmtDate(at)}` : ""}`; }
 
 export function AdminUsers({ role, initialQuery = "" }: { role: Role; initialQuery?: string }) {
   const { data: session } = useSessionInfo();
@@ -29,6 +31,7 @@ export function AdminUsers({ role, initialQuery = "" }: { role: Role; initialQue
   const shownName = (u: AdminUser | null) => u?.removed_at ? "Removed user" : u?.full_name || "No name yet";
   const list = useQuery({ queryKey: ["admin", "users", session?.userId, role, q, status, page], queryFn: () => listUsersByRole(role, q, page, status as "" | "active" | "suspended" | "removed") });
   const rows = list.data?.rows ?? [];
+  const needs = useQuery({ queryKey: ["admin", "hiring-needs", session?.userId, rows.map((u) => u.id).join(",")], queryFn: () => hiringNeedsFor(rows.map((u) => u.id)), enabled: role === "employer" && rows.length > 0 });
   const details = useQuery({ queryKey: ["admin", "user", session?.userId, view?.id, role], queryFn: () => userDetails(view!.id, role), enabled: !!view });
   const title = role === "candidate" ? "Job seekers" : "Employers";
 
@@ -42,7 +45,7 @@ export function AdminUsers({ role, initialQuery = "" }: { role: Role; initialQue
       <DataList
         rows={rows} rowKey={(u) => u.id} onOpen={setView} loading={list.isLoading} error={list.error} empty="No accounts match."
         cols={[
-          { label: "Name", render: (u) => <div><p className={u.removed_at ? "font-medium text-muted-foreground" : "font-medium text-ink"}>{shownName(u)}</p>{u.removed_at ? null : <p className="text-xs text-muted-foreground break-all">{u.email}</p>}</div> },
+          { label: "Name", render: (u) => <div><p className={u.removed_at ? "font-medium text-muted-foreground" : "font-medium text-ink"}>{shownName(u)}</p>{u.removed_at ? null : <p className="text-xs text-muted-foreground break-all">{u.email}</p>}{needs.data?.[u.id] ? <p className="mt-1 text-xs font-medium text-ink">{hiringNeedLabel(needs.data[u.id]!.n, needs.data[u.id]!.at)}</p> : null}</div> },
           { label: "Joined", className: "nums", render: (u) => fmtDate(u.created_at) },
           { label: "Status", render: (u) => u.removed_at ? <Badge variant="secondary" className="whitespace-nowrap">Removed {fmtDate(u.removed_at)}</Badge> : u.suspended ? <Badge variant="danger">Suspended</Badge> : <Badge variant="success">Active</Badge> },
         ]}
@@ -81,6 +84,7 @@ export function AdminUsers({ role, initialQuery = "" }: { role: Role; initialQue
                 <Item k="Type" v={details.data.company ? (details.data.company.account_type === "agency" ? "Recruiting agency" : "Company") : "—"} />
                 <Item k="Location" v={[details.data.company?.city, details.data.company?.state].filter(Boolean).join(", ") || "—"} />
                 <Item k="Jobs" v={details.data.jobs} />
+                {details.data.company?.hiring_headcount != null ? <Item k="Hiring need" v={hiringNeedLabel(details.data.company.hiring_headcount, details.data.company.hiring_headcount_at)} /> : null}
                 {details.data.company && !view?.removed_at ? (
                   <div className="mt-4 space-y-2 rounded-lg border border-border bg-background p-3">
                     <p className="font-semibold text-ink">Special offer for this employer</p>

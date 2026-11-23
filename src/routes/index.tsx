@@ -2,7 +2,7 @@ import { SHOW_UPCOMING } from "@/config/features";
 import { useNavigate } from "@tanstack/react-router";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { findMarket, markets, type Market } from "@/mocks/markets";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from "react";
 import { dbJobsNear, nearestMarket, useArea } from "@/lib/area";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useQuery } from "@tanstack/react-query";
@@ -13,6 +13,8 @@ import { JobCardSkeleton } from "@/components/motion/Skeletons";
 import { FEATURED_MAX, FEATURED_MAX_MOBILE, NEARBY_RADIUS_MILES, POPULAR_AREAS } from "@/lib/home-config";
 import {
   ArrowRight,
+  FileUp,
+  Building2,
   MapPin,
   MessageCircle,
   Search,
@@ -29,6 +31,14 @@ import { useSessionInfo } from "@/lib/auth";
 import heroHomeUrl from "@/assets/hero-home-original-transparent.webp";
 import { seoPageQuery, seoPageHead, SEO_DEFAULTS } from "@/lib/seo-pages";
 import { PublicRouteError, PublicRouteNotFound } from "@/components/jobsanytime/PublicRouteStates";
+import { HeroHeadline } from "@/components/home/HeroHeadline";
+import { EmployerPoints } from "@/components/home/EmployerPoints";
+import { WhoChoiceList } from "@/components/home/WhoChoiceList";
+import { GUEST_POST_PATH, startHiring } from "@/lib/hiring-path";
+import { scrollRatio, shouldShowWho, whoSeen } from "@/lib/who-popup";
+
+// Loaded only after the visitor scrolls halfway down (never part of the first page load).
+const WhoAreYouDialog = lazy(() => import("@/components/home/WhoAreYouDialog"));
 
 export const Route = createFileRoute("/")({
   loader: ({ context }) => context.queryClient.ensureQueryData(seoPageQuery("home")),
@@ -49,7 +59,7 @@ const popular = ["Sales", "Office Admin", "Driver", "Bookkeeper", "Warehouse", "
 
 function Home() {
   useCategories();
-  const { data: session } = useSessionInfo();
+  const { data: session, known } = useSessionInfo();
   const [area, setArea] = useArea();
   const navigate = useNavigate();
   const [keyword, setKeyword] = useState("");
@@ -57,28 +67,37 @@ function Home() {
   const facets = useQuery(publicCountsQuery());
   const homeJobs = useQuery({ queryKey: ["home-jobs"], queryFn: () => listHomeJobs(), staleTime: 60_000 });
   const featured = dbJobsNear(homeJobs.data ?? [], area, FEATURED_MAX);
+  const hire = (e: React.MouseEvent) => { e.preventDefault(); startHiring(); };
+  const who = useWhoPopup(!!session, known);
 
   return (
     <PublicLayout>
       {/* Hero */}
-      <section className="relative overflow-hidden bg-hero px-4 pt-8 sm:px-6 lg:pt-16">
-        <div className="mx-auto grid max-w-7xl items-center gap-10 lg:grid-cols-[1.1fr_0.9fr]">
-          <div className="pb-4 lg:pb-20">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-4 py-1.5 text-xs font-semibold tracking-[0.2em] text-ink">
-              <Users className="size-3.5 text-primary" aria-hidden />
+      <section className="relative overflow-hidden bg-hero-dark px-4 pt-6 sm:px-6 lg:pt-14">
+        <div className="mx-auto grid max-w-7xl items-center gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:gap-10">
+          <div className="pb-4 lg:pb-16">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-ink-foreground/20 bg-ink-foreground/10 px-3 py-1 text-[11px] font-semibold tracking-[0.14em] text-ink-foreground sm:px-4 sm:py-1.5 sm:text-xs sm:tracking-[0.2em]">
+              <Users className="size-3.5 shrink-0 text-hero-accent" aria-hidden />
               SERVING JEWISH COMMUNITIES ACROSS AMERICA, AND GROWING
             </span>
-            <h1 className="mt-6 text-[2.25rem] font-bold leading-[1.1] text-ink sm:text-5xl lg:text-[3.5rem]">
-              Hiring Just Got{" "}<span className="text-gradient">Easier.</span>
-            </h1>
-            <p className="mt-6 max-w-xl text-base text-muted-foreground sm:text-lg">
+            <HeroHeadline className="mt-4 text-[2.25rem] font-bold leading-[1.15] text-ink-foreground sm:mt-6 sm:text-5xl lg:text-[3.5rem]" />
+            <p className="mt-3 max-w-xl text-base text-ink-foreground/85 sm:mt-5 sm:text-lg">
               Find local jobs and hire across Jewish communities. Get new jobs by email.{" "}
               {SHOW_UPCOMING ? "AI matching and WhatsApp alerts are coming soon." : "Explore jobs matched to your profile."}
             </p>
 
+            <div className="mt-5 grid gap-3 sm:mt-7 sm:max-w-2xl sm:grid-cols-2">
+              <Button asChild size="lg" className="h-14 rounded-xl bg-surface text-base font-semibold text-ink shadow-raised hover:bg-surface/90">
+                <Link to="/resume"><FileUp className="size-5" aria-hidden />Upload Your Resume — Free</Link>
+              </Button>
+              <Button asChild size="lg" className="h-14 rounded-xl bg-hero-accent text-base font-semibold text-hero-accent-foreground shadow-raised hover:bg-hero-accent/90">
+                <a href={GUEST_POST_PATH} onClick={hire}><Building2 className="size-5" aria-hidden />Post a Job — Free</a>
+              </Button>
+            </div>
+
             <form
               onSubmit={(e) => { e.preventDefault(); void navigate({ to: "/jobs", search: { q: keyword.trim() || undefined, loc: findMarket(searchLocation)?.slug } }); }}
-              className="mt-8 flex max-w-2xl flex-col gap-2 rounded-xl border border-border bg-surface p-2 shadow-card-hover sm:flex-row sm:items-center"
+              className="mt-6 flex max-w-2xl flex-col gap-2 rounded-xl border border-border bg-surface p-2 shadow-card-hover sm:flex-row sm:items-center"
             >
               <label className="flex flex-1 items-center gap-2 px-3 py-3">
                 <Search className="size-5 text-muted-foreground" aria-hidden />
@@ -104,19 +123,19 @@ function Home() {
               </Button>
             </form>
 
-            <div className="mt-6 flex flex-wrap items-center gap-2">
-              <span className="text-sm text-muted-foreground">Popular:</span>
+            <div className="mt-5 flex flex-wrap items-center gap-2">
+              <span className="text-sm text-ink-foreground/80">Popular:</span>
               {popular.map((p) => (
                 <Link
                   key={p}
                   to="/jobs" search={{ q: p }}
-                  className="rounded-full border border-border bg-surface px-3 py-1 text-sm text-foreground transition-colors hover:border-primary hover:text-primary"
+                  className="rounded-full border border-ink-foreground/25 bg-ink-foreground/5 px-3 py-1 text-sm text-ink-foreground transition-colors hover:border-ink-foreground/60 hover:bg-ink-foreground/15"
                 >
                   {p}
                 </Link>
               ))}
             </div>
-            <p className="mt-5 text-sm text-muted-foreground">
+            <p className="mt-5 text-sm text-ink-foreground/80">
               <span className="block">Active in NY &amp; NJ communities now, expanding.</span>
             </p>
           </div>
@@ -175,6 +194,12 @@ function Home() {
       </section>
 
       </Reveal>
+      {/* Who are you? (same choices as the popup) */}
+      <Reveal><section aria-labelledby="who-heading" className="mx-auto max-w-7xl px-4 pb-8 sm:px-6 md:pb-20">
+        <h2 id="who-heading" className="text-2xl font-bold leading-tight text-ink sm:text-[2.5rem]">How can we help?</h2>
+        <p className="mt-1 text-sm text-muted-foreground sm:mt-2 sm:text-base">To better assist you, please tell us if you&apos;re:</p>
+        <div className="mt-5 md:mt-8"><WhoChoiceList /></div>
+      </section></Reveal>
       {/* Browse */}
       <Reveal><section className="bg-surface px-4 py-8 sm:px-6 md:py-20">
         <div className="mx-auto max-w-7xl">
@@ -241,20 +266,36 @@ function Home() {
               <h2 className="mt-4 text-[2rem] font-bold leading-tight text-ink-foreground sm:text-5xl">
                 We find candidates{" "}<span className="text-gradient">for you.</span>
               </h2>
-              <p className="mt-4 max-w-md text-ink-foreground/65">
-                Post a job and review real applications in one place.{SHOW_UPCOMING ? " AI candidate shortlists are coming soon." : " Check suggested candidates for your live jobs."}
-              </p>
               <Button asChild size="lg" className="mt-8 h-12 rounded-xl bg-primary px-8 text-primary-foreground hover:bg-primary-hover">
-                <Link to="/employer/jobs/new">Post your job free</Link>
+                <a href={GUEST_POST_PATH} onClick={hire}>Post your job free</a>
               </Button>
             </div>
+            <EmployerPoints tone="dark" />
 
           </div>
         </div>
       </section>
       </Reveal>
+      {who.open ? <Suspense fallback={null}><WhoAreYouDialog onClose={who.close} /></Suspense> : null}
     </PublicLayout>
   );
+}
+
+/** Opens the "Who are you?" prompt once, at about halfway down, for signed-out visitors who haven't answered. */
+function useWhoPopup(signedIn: boolean, known: boolean) {
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    if (!known || signedIn || whoSeen()) return;
+    let done = false;
+    const check = () => {
+      if (done) return;
+      const ratio = scrollRatio(window.scrollY, document.documentElement.scrollHeight, window.innerHeight);
+      if (shouldShowWho({ known, signedIn, seen: whoSeen(), ratio })) { done = true; setOpen(true); window.removeEventListener("scroll", check); }
+    };
+    window.addEventListener("scroll", check, { passive: true });
+    return () => window.removeEventListener("scroll", check);
+  }, [known, signedIn]);
+  return { open, close: () => setOpen(false) };
 }
 
 function SectionTag({ children, dark = false }: { children: ReactNode; dark?: boolean }) {

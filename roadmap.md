@@ -1,3 +1,18 @@
+# UX-43 Employer path (headcount popup + guest Post a Job)
+- [ ] startHiring(): headcount popup (1-10 + Skip) -> localStorage ja_hiring_headcount -> /employer/jobs/new or /post-a-job.
+- [ ] /post-a-job public page sharing the employer job form; same draft key; Submit -> employer sign-in/up with saved-job note.
+- [ ] Return to /employer/jobs/new?from=guest with the draft restored and final (prices) step; company setup in between.
+- [ ] Send set_hiring_headcount once after sign-in; admin Employers shows "Hiring need: N" with date.
+- [ ] AI writer 429 message + "Sign in to keep using AI" link for visitors; tests; 360/390 checks.
+
+# UX-42 Homepage + Resume Hub + Job seeker page + Recruiter sign-up
+- [x] Navy-to-teal hero + header, rotating headline, two big buttons, startHiring helper.
+- [x] Resume Hub /resume with ?start= handling; Upload resume links point to /resume.
+- [x] "Who are you?" popup (lazy) + permanent cards; /job-seekers page; Recruiter sign-up option.
+- [x] Employer list + TorahAnytime note on homepage and /employers; tests added.
+- [ ] Visual checks, Lighthouse after, tracking docs.
+- [ ] Sitemap entry for /job-seekers: the sitemap is the backend sitemap function (no edge function changes allowed).
+
 ## UX-39 Free employer contact
 - [x] Remove contact upgrade prompts while keeping server permissions and masked names.
 - [x] Clarify admin paid-post match switch; 499 tests passed; tracking updated.
@@ -235,7 +250,7 @@
 - [x] Menu config with visible rules, new labels, live badges, workspace switch
 - [x] Account button in top bar
 - [x] Full width; side column on Profile, Company, Settings, Billing
-- [ ] Post a job side column (not done yet)
+- [x] Post a job side column (done in UX-37)
 - [x] Live Needs your attention, mark seen, New dots
 - [x] Applicant stages, Activity, seeker timeline
 - [x] Seeker fixes (stray icon, strength tip, profile side column)
@@ -250,3 +265,12 @@
 - [x] Jobs ending soon
 - [x] Single timeline request
 - [x] Post a job right column
+
+## UX-42
+- [x] Hero, rotating headline, Who are you popup + cards, Resume hub, /job-seekers, recruiter signup, logos
+- [ ] Add /job-seekers to sitemap: sitemap is a backend function; needs owner approval
+- [ ] Signed-in resume upload auto-open: external Supabase session unavailable
+
+## UX-43
+- [x] How many employees prompt, headcount send after sign-in, public /post-a-job shared form, guest hand-off, admin hiring need, AI limit sign-in link, tests
+- [ ] Signed-in hand-off readback (sign-in → final step, headcount saved): external Supabase session unavailable

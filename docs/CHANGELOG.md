@@ -1,3 +1,10 @@
+## 2026-11-23 — UX-42 Homepage/Resume hub + UX-43 Employer path
+- New dark navy/teal home hero with rotating word, "Who are you?" choice, /resume hub, /job-seekers page, Recruiter sign-up.
+- "How many employees?" prompt (1–10 or Skip) before posting; answer saved to the company after sign-in.
+- Public /post-a-job uses the same form as employers; Submit asks for sign-in and the job continues on the final step.
+- Admin → Employers shows "Hiring need: N" with the date; AI limit message offers "Sign in to keep using AI" for visitors.
+- Post a job form no longer spills off phone screens.
+
 ## 2026-11-23 — UX-41 Audit fixes
 - Job alerts: optional job type and minimum pay filters; Screening list page; /employer/plan opens Billing.
 - AI writer sends hide_salary; amber note when a hidden-salary description shows pay.

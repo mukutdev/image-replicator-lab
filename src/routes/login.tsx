@@ -35,7 +35,8 @@ function LoginPage() {
   const finish = async (user: User) => {
     const info = await loadSignedInInfo(qc, user.id);
     if (!info) { await navigate({ to: "/" } as never); return; }
-    await navigate({ to: loginDestination(info.roles, search.redirect) } as never);
+    // href keeps any ?query in the redirect (e.g. /employer/jobs/new?from=guest).
+    await navigate({ href: loginDestination(info.roles, search.redirect) });
   };
   const sendCode = async () => {
     const { error } = await supabase.auth.signInWithOtp({ email: email.trim(), options: { shouldCreateUser: false } });

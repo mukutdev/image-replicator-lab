@@ -50,12 +50,12 @@ export function OnboardingModal() {
           <div className="mt-6">
             {step === 0 ? (
               <div className="grid gap-3 sm:grid-cols-2">
-                <Link to="/candidate/profile" hash="resume" onClick={close} className="rounded-xl border border-border p-4 transition-colors hover:border-primary">
+                <Link to="/resume" onClick={close} className="rounded-xl border border-border p-4 transition-colors hover:border-primary">
                   <UploadCloud className="size-5 text-primary" />
                   <p className="mt-3 font-semibold text-ink">Upload resume</p>
                   <p className="text-sm text-muted-foreground">PDF or DOCX. We read it for you.</p>
                 </Link>
-                <Link to="/candidate/resume" onClick={close} className="rounded-xl border border-border p-4 transition-colors hover:border-primary">
+                <Link to="/candidate/resume" search={{ start: "guided" }} onClick={close} className="rounded-xl border border-border p-4 transition-colors hover:border-primary">
                   <Sparkles className="size-5 text-primary" />
                   <p className="mt-3 font-semibold text-ink">Build with AI</p>
                   <p className="text-sm text-muted-foreground">No resume? Answer a few questions.</p>

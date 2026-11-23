@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { CODE_RESEND_SECONDS, codeSchema, loginDestination, missingAccount, needsReauthentication, normalizeCode, resendSeconds, signupDestination } from "./email-code";
+import { CODE_RESEND_SECONDS, codeSchema, loginDestination, missingAccount, needsReauthentication, normalizeCode, resendSeconds, signupDestination, signupRoleFromParam } from "./email-code";
 
 describe("email code rules", () => {
   it("requires exactly six digits", () => {
@@ -42,6 +42,19 @@ describe("email code rules", () => {
     const result = await signupDestination([], "exploring", assign);
     expect(assign).toHaveBeenCalledExactlyOnceWith("candidate");
     expect(result).toEqual({ target: "/jobs", returning: false });
+  });
+  it("recruiter signup creates an employer account and opens company setup as an agency", async () => {
+    const assign = vi.fn().mockResolvedValue(undefined);
+    const result = await signupDestination([], "recruiter", assign);
+    expect(assign).toHaveBeenCalledExactlyOnceWith("employer");
+    expect(result).toEqual({ target: "/setup-company", search: { type: "agency" }, returning: false });
+  });
+  it("?as= preselects job seeker, employer or recruiter and ignores anything else", () => {
+    expect(signupRoleFromParam("seeker")).toBe("candidate");
+    expect(signupRoleFromParam("employer")).toBe("employer");
+    expect(signupRoleFromParam("recruiter")).toBe("recruiter");
+    expect(signupRoleFromParam("admin")).toBeUndefined();
+    expect(signupRoleFromParam(undefined)).toBeUndefined();
   });
   it("does not navigate when role assignment fails", async () => {
     await expect(signupDestination([], "employer", async () => { throw new Error("denied"); })).rejects.toThrow("denied");

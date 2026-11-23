@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ChevronDown, Download, Loader2, PenLine, Plus, Sparkles, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
@@ -23,12 +23,18 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 import { ResumeSuggestions, type Proposal } from "@/components/candidate/ResumeSuggestions";
 import { applyPart, suggestionParts, tipTarget, type Decision } from "@/lib/resume-suggestions";
 import { getMyCandidateProfile } from "@/lib/db/profiles";
+import { builderStartMode, parseResumeStart, type ResumeStart } from "@/lib/resume-hub";
 import {
   MAX_JOBS, MAX_LINKS, SUMMARY_MAX, charState, draftResume, emptyJob, emptySchool, exportResumePdf, formatRange, formatResumeDate,
   improveResume, isMonthValue, moveItem, resumeBuilderQuery, saveResume, startMode, type DraftAnswers, type ImproveTarget, type ResumeBuilder, type ResumeContent,
 } from "@/lib/resume-builder";
 
 export const Route = createFileRoute("/candidate/resume")({
+  // ?start=upload|guided|edit comes from the Resume Hub; without it the page works as before.
+  validateSearch: (search: Record<string, unknown>): { start?: ResumeStart } => {
+    const start = parseResumeStart(search["start"]);
+    return start ? { start } : {};
+  },
   head: () => pageHead("Resume builder", "Write a clear resume with AI help, edit it and download it as a PDF."),
   component: ResumeBuilderPage,
 });
@@ -38,12 +44,17 @@ const PRIVACY_NOTE = "Leave out personal details like age, family or religion. E
 function ResumeBuilderPage() {
   const { session } = Route.useRouteContext();
   const userId = session?.userId;
+  const navigate = useNavigate();
+  // Read ?start= once, then drop it from the address so a refresh doesn't reopen the picker.
+  const search = Route.useSearch();
+  const [start] = useState<ResumeStart | undefined>(search.start);
+  useEffect(() => { if (search.start) void navigate({ to: "/candidate/resume", search: {}, replace: true }); }, [search.start, navigate]);
   const q = useQuery(resumeBuilderQuery(userId));
   const hasResume = useQuery({ queryKey: ["resume-builder-has-resume", userId], enabled: !!userId, queryFn: async () => !!(await getMyCandidateProfile())?.resume_path });
   return (
     <PageContainer size="full" className="space-y-6">
       <PageHeader title="Resume" description="Upload your resume file, or build one with AI help." />
-      {userId ? <ResumeFileCard userId={userId} /> : null}
+      {userId ? <ResumeFileCard userId={userId} autoOpen={start === "upload"} /> : null}
       {q.isError ? (
         <div className="rounded-xl border border-border bg-card p-6 text-center">
           <p className="font-medium text-ink">We couldn't load your resume.</p>
@@ -53,15 +64,18 @@ function ResumeBuilderPage() {
       ) : !q.data || hasResume.isPending || !userId ? (
         <div className="grid gap-6 lg:grid-cols-2"><div className="space-y-3"><Skeleton className="h-10 w-1/2" /><Skeleton className="h-32" /><Skeleton className="h-48" /></div><Skeleton className="h-[480px]" /></div>
       ) : (
-        <Builder key={userId} initial={q.data} hasResume={!!hasResume.data || q.data.is_profile_resume} userId={userId} />
+        <Builder key={userId} initial={q.data} hasResume={!!hasResume.data || q.data.is_profile_resume} userId={userId} start={start} />
       )}
     </PageContainer>
   );
 }
 
-export function Builder({ initial, hasResume, userId }: { initial: ResumeBuilder; hasResume: boolean; userId: string }) {
+export function Builder({ initial, hasResume, userId, start }: { initial: ResumeBuilder; hasResume: boolean; userId: string; start?: ResumeStart | undefined }) {
   const first = startMode(initial);
-  const [mode, setMode] = useState<"choose" | "guided" | "editor">(first === "choose" ? "choose" : "editor");
+  const [mode, setMode] = useState<"choose" | "guided" | "editor">(() => builderStartMode(first, start));
+  const top = useRef<HTMLDivElement>(null);
+  // Hub "Build" / "Edit" cards land on the builder itself, below the file card.
+  useEffect(() => { if (start === "guided" || start === "edit") top.current?.scrollIntoView({ block: "start" }); }, [start]);
   const [content, setContent] = useState<ResumeContent>(initial.content);
   const [unsaved, setUnsaved] = useState(!initial.saved);
   const [saving, setSaving] = useState(false);
@@ -110,7 +124,7 @@ export function Builder({ initial, hasResume, userId }: { initial: ResumeBuilder
 
   if (mode === "choose") {
     return (
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div ref={top} className="grid scroll-mt-24 gap-4 sm:grid-cols-2">
         <button type="button" onClick={() => setMode("guided")} className="rounded-xl border border-border bg-card p-6 text-left transition-colors hover:border-primary focus-visible:outline-2 focus-visible:outline-primary">
           <Sparkles className="size-6 text-primary" />
           <p className="mt-3 text-lg font-semibold text-ink">Answer a few questions</p>
@@ -126,14 +140,16 @@ export function Builder({ initial, hasResume, userId }: { initial: ResumeBuilder
     );
   }
   if (mode === "guided") {
-    return <Guided onCancel={() => setMode("choose")} onDone={(c, aiLeft) => { if (aiLeft != null) qc.setQueryData(resumeBuilderQuery(userId).queryKey, (old: ResumeBuilder | undefined) => old ? { ...old, ai_left: aiLeft } : old); update(c); void flush(); setMode("editor"); }} />;
+    return <div ref={top} className="scroll-mt-24"><Guided onCancel={() => setMode(first === "choose" ? "choose" : "editor")} onDone={(c, aiLeft) => { if (aiLeft != null) qc.setQueryData(resumeBuilderQuery(userId).queryKey, (old: ResumeBuilder | undefined) => old ? { ...old, ai_left: aiLeft } : old); update(c); void flush(); setMode("editor"); }} /></div>;
   }
   return (
+    <div ref={top} className="scroll-mt-24">
     <Editor
       content={content} update={update} flush={flush} unsaved={unsaved} saving={saving} savedAt={savedAt} saveError={saveError}
       fromUpload={first === "upload" && !initial.saved} hasResume={hasResume} meta={meta} initialAiLeft={qc.getQueryData<ResumeBuilder>(resumeBuilderQuery(userId).queryKey)?.ai_left ?? initial.ai_left}
       onExported={(m) => { setMeta(m); void qc.invalidateQueries({ queryKey: resumeBuilderQuery(userId).queryKey }); void qc.invalidateQueries({ queryKey: ["resume-builder-has-resume", userId] }); }}
     />
+    </div>
   );
 }
 

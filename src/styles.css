@@ -83,6 +83,9 @@
   --color-foreground: var(--foreground);
   --color-ink: var(--ink);
   --color-ink-foreground: var(--ink-foreground);
+  --color-hero-accent: var(--hero-accent);
+  --color-hero-accent-foreground: var(--hero-accent-foreground);
+  --color-hero-navy: var(--hero-navy);
   --color-ink-soft: var(--ink-soft);
   --color-placeholder: var(--placeholder);
   --color-surface: var(--surface);
@@ -193,6 +196,14 @@
   --accent-cyan: oklch(0.735 0.093 216.3);
   --hero-gradient: linear-gradient(135deg, oklch(0.97 0.012 220), oklch(0.985 0.005 220) 50%, oklch(0.94 0.03 210));
   --text-gradient: linear-gradient(90deg, var(--primary), var(--accent-cyan));
+  /* Public header + home hero: deep navy -> teal (#0B1F3A -> #0E4F5C -> #127C83). White text passes AA on all three. */
+  --hero-navy: oklch(0.2393 0.0581 256.66);
+  --hero-deep-teal: oklch(0.3955 0.0645 214.93);
+  --hero-teal: oklch(0.5355 0.0873 202.1);
+  --hero-accent: oklch(0.8319 0.115 188.22);
+  --hero-accent-foreground: var(--hero-navy);
+  --gradient-hero-dark: linear-gradient(135deg, var(--hero-navy) 0%, var(--hero-navy) 22%, var(--hero-deep-teal) 62%, var(--hero-teal) 100%);
+  --gradient-header-dark: linear-gradient(90deg, var(--hero-navy) 0%, var(--hero-navy) 35%, var(--hero-deep-teal) 100%);
   --wa-bg: oklch(0.2 0.01 200);
   --wa-header: oklch(0.26 0.012 210);
   --wa-bubble: oklch(0.29 0.012 200);
@@ -339,6 +350,31 @@
 }
 
 @utility bg-hero { background-image: var(--hero-gradient); }
+@utility bg-hero-dark { background-color: var(--hero-navy); background-image: var(--gradient-hero-dark); }
+@utility bg-header-dark { background-color: var(--hero-navy); background-image: var(--gradient-header-dark); }
+
+/* Home headline: CSS-only rotating last word. The first word is real text (SEO); the rest come from data-word
+   and are aria-hidden. The inline-block sizes to the widest word, so nothing shifts. 7 words x 2.2s. */
+.hero-rotator { display: inline-block; vertical-align: bottom; height: 1.2em; overflow: hidden; color: var(--hero-accent); text-align: left; }
+.hero-rotator-track { display: block; animation: hero-words 15.4s cubic-bezier(.65,0,.35,1) infinite; }
+.hero-rotator-word { display: block; height: 1.2em; line-height: 1.2em; white-space: nowrap; }
+.hero-rotator-word > span { display: inline-block; line-height: 1.1em; background: linear-gradient(currentColor, currentColor) no-repeat 0 100% / 0% 0.07em; animation: hero-underline 2.2s ease-out infinite; }
+.hero-rotator-word > span[data-word]::before { content: attr(data-word); }
+@keyframes hero-words {
+  0.000%, 11.364% { transform: translateY(0em) }
+  14.286%, 25.649% { transform: translateY(-1.2em) }
+  28.571%, 39.935% { transform: translateY(-2.4em) }
+  42.857%, 54.221% { transform: translateY(-3.6em) }
+  57.143%, 68.506% { transform: translateY(-4.8em) }
+  71.429%, 82.792% { transform: translateY(-6em) }
+  85.714%, 97.078% { transform: translateY(-7.2em) }
+  100% { transform: translateY(-8.4em) }
+}
+@keyframes hero-underline { 0%, 6% { background-size: 0% 0.07em } 34%, 100% { background-size: 100% 0.07em } }
+@media (prefers-reduced-motion: reduce) {
+  .hero-rotator-track { animation: none; transform: none; }
+  .hero-rotator-word > span { animation: none; background-size: 100% 0.07em; }
+}
 @utility text-gradient { background-image: var(--text-gradient); -webkit-background-clip: text; background-clip: text; color: transparent; }
 @utility bg-grid {
   background-image:

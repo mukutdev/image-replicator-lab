@@ -17,13 +17,16 @@ import { Route as EmployerRouteImport } from './routes/employer'
 import { Route as EmployersRouteImport } from './routes/employers'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as HelpRouteImport } from './routes/help'
+import { Route as JobSeekersRouteImport } from './routes/job-seekers'
 import { Route as JobsRouteImport } from './routes/jobs'
 import { Route as LocationsRouteImport } from './routes/locations'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as NotificationsRouteImport } from './routes/notifications'
+import { Route as PostAJobRouteImport } from './routes/post-a-job'
 import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as ReferralsRouteImport } from './routes/referrals'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as ResumeRouteImport } from './routes/resume'
 import { Route as SetupCompanyRouteImport } from './routes/setup-company'
 import { Route as SignupRouteImport } from './routes/signup'
 import { Route as WelcomeRouteImport } from './routes/welcome'
@@ -134,6 +137,11 @@ const HelpRoute = HelpRouteImport.update({
   path: '/help',
   getParentRoute: () => rootRouteImport,
 } as any)
+const JobSeekersRoute = JobSeekersRouteImport.update({
+  id: '/job-seekers',
+  path: '/job-seekers',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const JobsRoute = JobsRouteImport.update({
   id: '/jobs',
   path: '/jobs',
@@ -154,6 +162,11 @@ const NotificationsRoute = NotificationsRouteImport.update({
   path: '/notifications',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PostAJobRoute = PostAJobRouteImport.update({
+  id: '/post-a-job',
+  path: '/post-a-job',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PricingRoute = PricingRouteImport.update({
   id: '/pricing',
   path: '/pricing',
@@ -167,6 +180,11 @@ const ReferralsRoute = ReferralsRouteImport.update({
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
   id: '/reset-password',
   path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResumeRoute = ResumeRouteImport.update({
+  id: '/resume',
+  path: '/resume',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SetupCompanyRoute = SetupCompanyRouteImport.update({
@@ -527,13 +545,16 @@ export interface FileRoutesByFullPath {
   '/employers': typeof EmployersRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/help': typeof HelpRoute
+  '/job-seekers': typeof JobSeekersRoute
   '/jobs': typeof JobsRouteWithChildren
   '/locations': typeof LocationsRoute
   '/login': typeof LoginRoute
   '/notifications': typeof NotificationsRoute
+  '/post-a-job': typeof PostAJobRoute
   '/pricing': typeof PricingRoute
   '/referrals': typeof ReferralsRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/resume': typeof ResumeRoute
   '/setup-company': typeof SetupCompanyRoute
   '/signup': typeof SignupRoute
   '/welcome': typeof WelcomeRoute
@@ -610,12 +631,15 @@ export interface FileRoutesByTo {
   '/employers': typeof EmployersRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/help': typeof HelpRoute
+  '/job-seekers': typeof JobSeekersRoute
   '/locations': typeof LocationsRoute
   '/login': typeof LoginRoute
   '/notifications': typeof NotificationsRoute
+  '/post-a-job': typeof PostAJobRoute
   '/pricing': typeof PricingRoute
   '/referrals': typeof ReferralsRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/resume': typeof ResumeRoute
   '/setup-company': typeof SetupCompanyRoute
   '/signup': typeof SignupRoute
   '/welcome': typeof WelcomeRoute
@@ -696,13 +720,16 @@ export interface FileRoutesById {
   '/employers': typeof EmployersRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/help': typeof HelpRoute
+  '/job-seekers': typeof JobSeekersRoute
   '/jobs': typeof JobsRouteWithChildren
   '/locations': typeof LocationsRoute
   '/login': typeof LoginRoute
   '/notifications': typeof NotificationsRoute
+  '/post-a-job': typeof PostAJobRoute
   '/pricing': typeof PricingRoute
   '/referrals': typeof ReferralsRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/resume': typeof ResumeRoute
   '/setup-company': typeof SetupCompanyRoute
   '/signup': typeof SignupRoute
   '/welcome': typeof WelcomeRoute
@@ -784,13 +811,16 @@ export interface FileRouteTypes {
     | '/employers'
     | '/forgot-password'
     | '/help'
+    | '/job-seekers'
     | '/jobs'
     | '/locations'
     | '/login'
     | '/notifications'
+    | '/post-a-job'
     | '/pricing'
     | '/referrals'
     | '/reset-password'
+    | '/resume'
     | '/setup-company'
     | '/signup'
     | '/welcome'
@@ -867,12 +897,15 @@ export interface FileRouteTypes {
     | '/employers'
     | '/forgot-password'
     | '/help'
+    | '/job-seekers'
     | '/locations'
     | '/login'
     | '/notifications'
+    | '/post-a-job'
     | '/pricing'
     | '/referrals'
     | '/reset-password'
+    | '/resume'
     | '/setup-company'
     | '/signup'
     | '/welcome'
@@ -952,13 +985,16 @@ export interface FileRouteTypes {
     | '/employers'
     | '/forgot-password'
     | '/help'
+    | '/job-seekers'
     | '/jobs'
     | '/locations'
     | '/login'
     | '/notifications'
+    | '/post-a-job'
     | '/pricing'
     | '/referrals'
     | '/reset-password'
+    | '/resume'
     | '/setup-company'
     | '/signup'
     | '/welcome'
@@ -1039,13 +1075,16 @@ export interface RootRouteChildren {
   EmployersRoute: typeof EmployersRoute
   ForgotPasswordRoute: typeof ForgotPasswordRoute
   HelpRoute: typeof HelpRoute
+  JobSeekersRoute: typeof JobSeekersRoute
   JobsRoute: typeof JobsRouteWithChildren
   LocationsRoute: typeof LocationsRoute
   LoginRoute: typeof LoginRoute
   NotificationsRoute: typeof NotificationsRoute
+  PostAJobRoute: typeof PostAJobRoute
   PricingRoute: typeof PricingRoute
   ReferralsRoute: typeof ReferralsRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  ResumeRoute: typeof ResumeRoute
   SetupCompanyRoute: typeof SetupCompanyRoute
   SignupRoute: typeof SignupRoute
   WelcomeRoute: typeof WelcomeRoute
@@ -1113,6 +1152,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof HelpRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/job-seekers': {
+      id: '/job-seekers'
+      path: '/job-seekers'
+      fullPath: '/job-seekers'
+      preLoaderRoute: typeof JobSeekersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/jobs': {
       id: '/jobs'
       path: '/jobs'
@@ -1141,6 +1187,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof NotificationsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/post-a-job': {
+      id: '/post-a-job'
+      path: '/post-a-job'
+      fullPath: '/post-a-job'
+      preLoaderRoute: typeof PostAJobRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/pricing': {
       id: '/pricing'
       path: '/pricing'
@@ -1160,6 +1213,13 @@ declare module '@tanstack/react-router' {
       path: '/reset-password'
       fullPath: '/reset-password'
       preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/resume': {
+      id: '/resume'
+      path: '/resume'
+      fullPath: '/resume'
+      preLoaderRoute: typeof ResumeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/setup-company': {
@@ -1817,13 +1877,16 @@ const rootRouteChildren: RootRouteChildren = {
   EmployersRoute: EmployersRoute,
   ForgotPasswordRoute: ForgotPasswordRoute,
   HelpRoute: HelpRoute,
+  JobSeekersRoute: JobSeekersRoute,
   JobsRoute: JobsRouteWithChildren,
   LocationsRoute: LocationsRoute,
   LoginRoute: LoginRoute,
   NotificationsRoute: NotificationsRoute,
+  PostAJobRoute: PostAJobRoute,
   PricingRoute: PricingRoute,
   ReferralsRoute: ReferralsRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  ResumeRoute: ResumeRoute,
   SetupCompanyRoute: SetupCompanyRoute,
   SignupRoute: SignupRoute,
   WelcomeRoute: WelcomeRoute,

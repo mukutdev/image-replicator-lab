@@ -6,6 +6,8 @@ import { Contact, Gift, Mic, Plus, Settings, UsersRound } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { employerSoon } from "@/lib/employer-launch";
 import { createFileRoute, Outlet, redirect, useLocation } from "@tanstack/react-router";
+import { useEffect } from "react";
+import { sendHiringHeadcount } from "@/lib/db/hiring";
 import { PausedBlock, PausedNotice, useSignOut } from "@/components/layout/AccountChrome";
 import { requireRole } from "@/lib/auth";
 import { getMyCompany } from "@/lib/db/companies";
@@ -66,6 +68,8 @@ function EmployerShell() {
   const attention = useQuery(employerAttentionQuery(session.userId));
   const unread = useQuery(unreadMessagesQuery(session.userId));
   const referrals = useQuery(referralSettingsQuery());
+  // "How many employees?" answer saved before sign-in: send once now that the company exists.
+  useEffect(() => { void sendHiringHeadcount(); }, [company.id]);
   const ctx = { roles: session.roles, accountType: company.account_type, hasCompany: true, referralsEnabled: referrals.data?.enabled ?? false };
   const items = buildNav(visibleNavigation(employerNavItems), ctx, {
     "/employer/applicants": attention.data?.new_applicants,
