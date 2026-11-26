@@ -1,3 +1,9 @@
+## 2026-11-26 — UX-48 Weekly jobs email
+- Added public noindex unsubscribe page with UUID validation and one-call guard.
+- Shared weekly email switch in seeker and employer Settings; server preference and original error text retained.
+- Existing RPCs only; no SQL or backend function changes.
+- 624 tests pass; invalid links checked at phone/desktop sizes and success simulated; real token and signed-in saves unverified.
+
 ## 2026-11-26 — UX-50 Recruiter trial
 - Added recruiter landing and guest/employer bulk paste pages; recruiter choices point to the landing.
 - Trial question and status banners use existing RPCs; Post a Job offers website-only trial posting.

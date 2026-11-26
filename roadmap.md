@@ -1,3 +1,9 @@
+# UX-48 Weekly jobs email
+- [x] Public unsubscribe page with UUID validation and one-call guard.
+- [x] Shared weekly email switch for seeker and employer Settings using existing RPCs.
+- [x] 624 regression tests pass; invalid-token checks at 375px/1337px and simulated success/navigation pass; tracking updated.
+- [ ] Real unsubscribe token and signed-in preference save/readback: no valid token supplied; unmanaged Supabase account session unavailable.
+
 # UX-50 Recruiter trial
 - [x] Public recruiter page and audience links; sign-up/company return flow.
 - [x] Trial question/status and single-job trial posting.

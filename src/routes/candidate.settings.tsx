@@ -4,6 +4,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { OptionalPassword } from "@/components/auth/OptionalPassword";
 import { PageHeader } from "@/components/jobsanytime";
 import { pageHead } from "@/lib/seo";
+import { WeeklyEmailSwitch } from "@/components/jobsanytime/WeeklyEmailSwitch";
 
 export const Route = createFileRoute("/candidate/settings")({
   head: () => pageHead("Job seeker account settings", "Manage optional password sign-in for your JobsAnytime job seeker account."),
@@ -17,6 +18,7 @@ function CandidateSettings() {
       <FormLayout aside={<AccountAside email={session.email} name={session.fullName} roleLabel="Job seeker" />}>
         <SectionCard title="Your name"><AccountNameForm name={session.fullName} /></SectionCard>
         <SectionCard title="Sign-in"><OptionalPassword /></SectionCard>
+        <SectionCard title="Email preferences"><WeeklyEmailSwitch userId={session.userId} /></SectionCard>
       </FormLayout>
     </PageContainer>
   );

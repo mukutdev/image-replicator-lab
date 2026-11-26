@@ -91,6 +91,7 @@ import { Route as JobsIndexRouteImport } from './routes/jobs.index'
 import { Route as JobsSlugRouteImport } from './routes/jobs.$slug'
 import { Route as RecruitersIndexRouteImport } from './routes/recruiters.index'
 import { Route as RecruitersPasteRouteImport } from './routes/recruiters.paste'
+import { Route as WeeklyEmailUnsubscribeRouteImport } from './routes/weekly-email.unsubscribe'
 import { Route as CandidateInterviewSessionIdRouteImport } from './routes/candidate.interview.$sessionId'
 import { Route as EmployerJobsIndexRouteImport } from './routes/employer.jobs.index'
 import { Route as EmployerJobsNewRouteImport } from './routes/employer.jobs.new'
@@ -513,6 +514,11 @@ const RecruitersPasteRoute = RecruitersPasteRouteImport.update({
   path: '/paste',
   getParentRoute: () => RecruitersRoute,
 } as any)
+const WeeklyEmailUnsubscribeRoute = WeeklyEmailUnsubscribeRouteImport.update({
+  id: '/weekly-email/unsubscribe',
+  path: '/weekly-email/unsubscribe',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CandidateInterviewSessionIdRoute =
   CandidateInterviewSessionIdRouteImport.update({
     id: '/interview/$sessionId',
@@ -650,6 +656,7 @@ export interface FileRoutesByFullPath {
   '/employer/team': typeof EmployerTeamRoute
   '/jobs/$slug': typeof JobsSlugRoute
   '/recruiters/paste': typeof RecruitersPasteRoute
+  '/weekly-email/unsubscribe': typeof WeeklyEmailUnsubscribeRoute
   '/admin/': typeof AdminIndexRoute
   '/candidate/': typeof CandidateIndexRoute
   '/employer/': typeof EmployerIndexRoute
@@ -740,6 +747,7 @@ export interface FileRoutesByTo {
   '/employer/team': typeof EmployerTeamRoute
   '/jobs/$slug': typeof JobsSlugRoute
   '/recruiters/paste': typeof RecruitersPasteRoute
+  '/weekly-email/unsubscribe': typeof WeeklyEmailUnsubscribeRoute
   '/admin': typeof AdminIndexRoute
   '/candidate': typeof CandidateIndexRoute
   '/employer': typeof EmployerIndexRoute
@@ -836,6 +844,7 @@ export interface FileRoutesById {
   '/employer/team': typeof EmployerTeamRoute
   '/jobs/$slug': typeof JobsSlugRoute
   '/recruiters/paste': typeof RecruitersPasteRoute
+  '/weekly-email/unsubscribe': typeof WeeklyEmailUnsubscribeRoute
   '/admin/': typeof AdminIndexRoute
   '/candidate/': typeof CandidateIndexRoute
   '/employer/': typeof EmployerIndexRoute
@@ -933,6 +942,7 @@ export interface FileRouteTypes {
     | '/employer/team'
     | '/jobs/$slug'
     | '/recruiters/paste'
+    | '/weekly-email/unsubscribe'
     | '/admin/'
     | '/candidate/'
     | '/employer/'
@@ -1023,6 +1033,7 @@ export interface FileRouteTypes {
     | '/employer/team'
     | '/jobs/$slug'
     | '/recruiters/paste'
+    | '/weekly-email/unsubscribe'
     | '/admin'
     | '/candidate'
     | '/employer'
@@ -1118,6 +1129,7 @@ export interface FileRouteTypes {
     | '/employer/team'
     | '/jobs/$slug'
     | '/recruiters/paste'
+    | '/weekly-email/unsubscribe'
     | '/admin/'
     | '/candidate/'
     | '/employer/'
@@ -1165,6 +1177,7 @@ export interface RootRouteChildren {
   AlertsUnsubscribeRoute: typeof AlertsUnsubscribeRoute
   CompaniesSlugRoute: typeof CompaniesSlugRoute
   DevUiRoute: typeof DevUiRoute
+  WeeklyEmailUnsubscribeRoute: typeof WeeklyEmailUnsubscribeRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -1743,6 +1756,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RecruitersPasteRouteImport
       parentRoute: typeof RecruitersRoute
     }
+    '/weekly-email/unsubscribe': {
+      id: '/weekly-email/unsubscribe'
+      path: '/weekly-email/unsubscribe'
+      fullPath: '/weekly-email/unsubscribe'
+      preLoaderRoute: typeof WeeklyEmailUnsubscribeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/candidate/interview/$sessionId': {
       id: '/candidate/interview/$sessionId'
       path: '/interview/$sessionId'
@@ -2028,6 +2048,7 @@ const rootRouteChildren: RootRouteChildren = {
   AlertsUnsubscribeRoute: AlertsUnsubscribeRoute,
   CompaniesSlugRoute: CompaniesSlugRoute,
   DevUiRoute: DevUiRoute,
+  WeeklyEmailUnsubscribeRoute: WeeklyEmailUnsubscribeRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
