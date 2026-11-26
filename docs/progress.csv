@@ -150,7 +150,7 @@ P-133,Shared components,Unsaved form recovery,/employer/jobs/new + /employer/job
 P-134,Employer,Payment success receipt,/employer/payment/success,Implemented,2026-11-14,Short payment reference and Copy full ID; confirmation and setup unchanged
 P-SHORT-REF,Shared components,Short payment reference and copy control,Payment displays,Implemented,2026-11-14,Shared formatter covers normal short and null IDs; copy preserves full ID
 P-135,Employer,Payment canceled,/employer/payment/canceled,Functional,2026-10-31,Neutral no-charge state; restart checkout using saved job plan
-P-136,Shared components,Job status tracker,/employer/jobs + /employer/payment/success,Functional,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
+P-136,Shared components,Job status tracker,/employer/jobs + /employer/payment/success,Implemented,2026-11-26,Trial progress uses Free trial instead of Paid; payment wording excluded for trial jobs
 P-137,Employer,Private review preview,/employer/jobs,Functional,2026-10-31,Read-only in-review preview with sanitized description and salary display
 S-901,Sitewide,Link previews & app icon,/,Done,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 S-902,Sitewide,Mobile 375px audit,/,Done,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
@@ -270,7 +270,7 @@ UX-46b,Phone polish for job page header and sign-up role cards,/jobs/$slug /sign
 UX-46c,Public site,Job page phone gap removed,/jobs/$slug,Done,2026-11-24,"Screens only; mid-page spacer replaced with page bottom padding"
 UX-47,Round-2 billing statuses seeker employer phone and public audit fixes,Done,2026-11-26,593 tests; public 375px and 1440px checks; screens only no backend changes
 P-UX49,Job seekers,Quick Apply without an account,/jobs/$slug,Implemented,2026-11-26,Signed-out apply sheet + email code; saved applications send later
-P-UX50-LANDING,Public site,Recruiter trial landing,/recruiters,Implemented,2026-11-26,Audience links and five hiring ranges; no card needed; 375px and desktop checked
+P-UX50-LANDING,Public site,Recruiter trial landing,/recruiters,Implemented,2026-11-26,Active employer trial goes to bulk paste without positions; ended trial offers plans; status summary from my_trial
 P-UX50-GUEST,Public site,Guest bulk job paste,/recruiters/paste,Implemented,2026-11-26,Missing AI type or arrangement preserves defaults and shows reminder; recovery retained
 P-UX50-PASTE,Employer,Bulk recruiter job drafts,/employer/recruiter/paste,Implemented,2026-11-26,Friendly field checks and highlights; invalid cards skipped; readable save errors; signed-in writes unverified
 P-UX50B-VALIDATION,Shared components,Bulk draft friendly validation,/recruiters/paste + /employer/recruiter/paste,Implemented,2026-11-26,Tests cover six field messages and partial saves; AI defaults reminder recovery checked at 375px and desktop

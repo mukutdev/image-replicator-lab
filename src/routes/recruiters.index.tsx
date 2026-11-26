@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowRight, ClipboardList, MessagesSquare, Users, Video } from "lucide-react";
 import { toast } from "sonner";
 import { PublicLayout } from "@/components/layout/PublicLayout";
@@ -11,7 +11,7 @@ import { Label } from "@/components/ui/label";
 import { useSessionInfo } from "@/lib/auth";
 import { getMyCompany } from "@/lib/db/companies";
 import { pageHead } from "@/lib/seo";
-import { startTrial, TRIAL_POSITIONS } from "@/lib/recruiter-trial";
+import { recruiterTrialAction, startTrial, trialDaysLeft, trialQuery, TRIAL_POSITIONS } from "@/lib/recruiter-trial";
 import artwork from "@/assets/hero-home-original-transparent.webp";
 export const Route = createFileRoute("/recruiters/")({
   validateSearch: (s: Record<string, unknown>): { start?: string } => typeof s["start"] === "string" || typeof s["start"] === "number" ? { start: String(s["start"]) } : {},
@@ -21,11 +21,18 @@ function RecruitersPage() {
   const { start } = Route.useSearch();
   const { data: session, known } = useSessionInfo();
   const navigate = useNavigate(); const qc = useQueryClient();
+  const isEmployer = !!session?.roles.includes("employer");
+  const trial = useQuery({ ...trialQuery(session?.userId ?? ""), enabled: known && isEmployer, retry: false });
+  const action = recruiterTrialAction(isEmployer, trial.data);
+  const waitingForTrial = isEmployer && trial.isPending;
   const [open, setOpen] = useState(false); const [positions, setPositions] = useState("");
   const [busy, setBusy] = useState(false); const [error, setError] = useState(""); const [ended, setEnded] = useState(false);
   const resumed = useRef(false);
   const begin = async () => {
-    if (busy || !known) return;
+    if (busy || !known || waitingForTrial) return;
+    if (isEmployer && trial.isError) return;
+    if (action === "continue") { await navigate({ to: "/employer/recruiter/paste" }); return; }
+    if (action === "plans") { await navigate({ to: "/employer/billing", hash: "plans" }); return; }
     if (!session) { await navigate({ to: "/signup", search: { as: "recruiter", redirect: "/recruiters?start=1" } }); return; }
     if (!session.roles.includes("employer")) { setError("Please use an employer account to start your recruiter trial."); return; }
     setBusy(true); setError("");
@@ -35,7 +42,7 @@ function RecruitersPage() {
       setOpen(true);
     } catch (err) { setError(err instanceof Error ? err.message : String(err)); } finally { setBusy(false); }
   };
-  useEffect(() => { if (start === "1" && known && !resumed.current) { resumed.current = true; void begin(); } }, [start, known]);
+  useEffect(() => { if (start === "1" && known && !waitingForTrial && !trial.isError && !resumed.current) { resumed.current = true; void begin(); } }, [start, known, waitingForTrial, trial.isError, action]);
   const activate = async () => {
     if (!positions || busy) return;
     setBusy(true); setError("");
@@ -53,8 +60,9 @@ function RecruitersPage() {
       <p className="mb-4 text-sm font-semibold uppercase text-primary">For recruiters</p>
       <h1 className="max-w-xl text-4xl font-bold text-ink sm:text-5xl">Hire faster with JobsAnytime</h1>
       <p className="mt-5 max-w-lg text-lg text-muted-foreground">Post once, get matched candidates, prescreened interviews and community-wide reach.</p>
-      <Button size="lg" className="mt-7 h-auto min-h-12 whitespace-normal" disabled={!known} loading={busy} loadingText="Opening your trial…" onClick={() => void begin()}>Start 14-Day Free Trial <ArrowRight className="size-4 shrink-0" /></Button>
-      <p className="mt-3 max-w-lg text-sm text-muted-foreground">No card needed. Up to 50 active jobs. Jobs show on the website during the trial.</p>
+      <Button size="lg" className="mt-7 h-auto min-h-12 whitespace-normal" disabled={!known || waitingForTrial || (isEmployer && trial.isError)} loading={busy} loadingText="Opening your trial…" onClick={() => void begin()}>{action === "continue" ? "Go to your trial" : action === "plans" ? "See plans" : "Start 14-Day Free Trial"} <ArrowRight className="size-4 shrink-0" /></Button>
+      <p className="mt-3 max-w-lg text-sm text-muted-foreground">{action === "continue" && trial.data ? `Free trial: ${trialDaysLeft(trial.data.ends_at)} days left · ${trial.data.active_posts} / 50 active jobs` : action === "plans" ? "Your free trial has ended." : "No card needed. Up to 50 active jobs. Jobs show on the website during the trial."}</p>
+      {isEmployer && trial.error ? <p role="alert" className="mt-3 text-sm text-destructive">{trial.error.message}</p> : null}
       {!open && error ? <p role="alert" className="mt-3 text-sm text-destructive">{error}</p> : null}
       <Button asChild variant="link" className="mt-3 h-auto px-0"><Link to="/recruiters/paste">Paste your jobs first</Link></Button>
     </div></section>

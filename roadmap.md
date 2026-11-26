@@ -1,3 +1,9 @@
+# UX-50c Trial display
+- [x] Trial progress uses Free trial, never Paid.
+- [x] Recruiter main action and summary follow existing employer trial status without reopening positions.
+- [x] 641 tests pass; visitor recruiter path checked at 375px/1337px; tracking updated.
+- [ ] Real active/ended employer trial navigation and job progress readback: unmanaged Supabase account session unavailable.
+
 # UX-50b Bulk paste messages
 - [x] Friendly per-card checks and field highlights; skip invalid cards while saving others.
 - [x] Preserve AI defaults with a missing-type/arrangement reminder; readable save errors.

@@ -1,3 +1,9 @@
+## 2026-11-26 — UX-50c Trial display
+- Trial progress uses Draft → Free trial → In review → Live; payment wording excluded.
+- Recruiters reads existing employer trial status; active trials go straight to bulk paste and ended trials offer plans.
+- Active trial summary shows days left and active jobs; no backend changes.
+- 641 tests pass; visitor flow checked on phone/desktop; real signed-in trial views unverified.
+
 ## 2026-11-26 — UX-50b Bulk paste messages
 - Save all checks each card first; missing fields and reversed pay show clear red messages and field highlights.
 - Invalid cards are skipped while valid cards save; remaining errors show message text without validation dumps.

@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const { rpc, invoke } = vi.hoisted(() => ({ rpc: vi.fn(), invoke: vi.fn() }));
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { rpc, functions: { invoke } } }));
 vi.mock("@/lib/ai-job-writer", () => ({ categoriesForAi: () => [{ slug: "education", name: "Education", subcategories: [{ slug: "teacher", name: "Teacher" }] }] }));
-import { BULK_MAX_CHARS, bulkJobSchema, hasTrialPay, splitJobs, startTrial, submitTrial, submitTrialBatch, trialDaysLeft, trialQuery, trialSchema, TRIAL_POSITIONS, type BulkDraft } from "./recruiter-trial";
+import { BULK_MAX_CHARS, bulkJobSchema, hasTrialPay, recruiterTrialAction, splitJobs, startTrial, submitTrial, submitTrialBatch, trialDaysLeft, trialQuery, trialSchema, TRIAL_POSITIONS, type BulkDraft } from "./recruiter-trial";
 import { postTypeFor } from "./employer-launch";
 import { jobSchema } from "./db/jobs";
 
@@ -10,6 +10,17 @@ const job = bulkJobSchema.parse({ title: "Teacher", company_name: null, descript
 const id = "00000000-0000-4000-8000-000000000001";
 beforeEach(() => { rpc.mockReset(); invoke.mockReset(); });
 describe("recruiter trial contracts", () => {
+  it("continues an employer's active started trial without starting another", () => {
+    expect(recruiterTrialAction(true, trialSchema.parse({ started: true, active: true }))).toBe("continue");
+  });
+  it("offers plans for an employer's ended trial", () => {
+    expect(recruiterTrialAction(true, trialSchema.parse({ started: true, active: false }))).toBe("plans");
+  });
+  it("keeps the start action for visitors, seekers and employers without a trial", () => {
+    expect(recruiterTrialAction(false, undefined)).toBe("start");
+    expect(recruiterTrialAction(false, trialSchema.parse({ started: true, active: true }))).toBe("start");
+    expect(recruiterTrialAction(true, trialSchema.parse({ started: false }))).toBe("start");
+  });
   it("sends each of the five exact hiring ranges", async () => {
     expect(TRIAL_POSITIONS).toEqual(["1-30", "31-60", "61-100", "101-200", "200+"]);
     rpc.mockResolvedValue({ data: { ok: true, active: true, ends_at: "2026-12-10T12:00:00Z" }, error: null });

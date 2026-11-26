@@ -30,6 +30,10 @@ export async function submitTrial(jobId: string) {
 export function trialDaysLeft(endsAt: string | null, now = Date.now()) {
   return endsAt ? Math.max(0, Math.ceil((Date.parse(endsAt) - now) / 86_400_000)) : 0;
 }
+export function recruiterTrialAction(isEmployer: boolean, trial: z.output<typeof trialSchema> | undefined) {
+  if (!isEmployer || !trial?.started) return "start";
+  return trial.active ? "continue" : "plans";
+}
 export const bulkJobSchema = z.object({
   title: z.string().nullable().transform(v => v ?? ""), company_name: z.string().nullable().optional().transform(v => v ?? ""), description: z.string().nullable().transform(v => v ?? ""),
   category_slug: z.string().nullable().transform(v => v ?? ""), subcategory_slug: z.string().nullable(),
