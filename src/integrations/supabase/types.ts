@@ -458,6 +458,7 @@ export type Database = {
           languages: string[]
           market_slug: string | null
           preferred_categories: string[]
+          resume_file_name: string | null
           resume_parse_status: string
           resume_parsed_at: string | null
           resume_path: string | null
@@ -481,6 +482,7 @@ export type Database = {
           languages?: string[]
           market_slug?: string | null
           preferred_categories?: string[]
+          resume_file_name?: string | null
           resume_parse_status?: string
           resume_parsed_at?: string | null
           resume_path?: string | null
@@ -504,6 +506,7 @@ export type Database = {
           languages?: string[]
           market_slug?: string | null
           preferred_categories?: string[]
+          resume_file_name?: string | null
           resume_parse_status?: string
           resume_parsed_at?: string | null
           resume_path?: string | null
