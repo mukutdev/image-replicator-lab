@@ -563,6 +563,9 @@ export type Database = {
           owner_id: string | null
           slug: string
           state: string | null
+          trial_ends_at: string | null
+          trial_positions: string | null
+          trial_started_at: string | null
           updated_at: string
           website: string | null
         }
@@ -580,6 +583,9 @@ export type Database = {
           owner_id?: string | null
           slug: string
           state?: string | null
+          trial_ends_at?: string | null
+          trial_positions?: string | null
+          trial_started_at?: string | null
           updated_at?: string
           website?: string | null
         }
@@ -597,6 +603,9 @@ export type Database = {
           owner_id?: string | null
           slug?: string
           state?: string | null
+          trial_ends_at?: string | null
+          trial_positions?: string | null
+          trial_started_at?: string | null
           updated_at?: string
           website?: string | null
         }
@@ -2690,6 +2699,7 @@ export type Database = {
       }
       employer_submit_with_pack: { Args: { _job_id: string }; Returns: Json }
       employer_submit_with_plan: { Args: { _job_id: string }; Returns: Json }
+      employer_submit_with_trial: { Args: { _job_id: string }; Returns: Json }
       expire_jobs: { Args: never; Returns: number }
       flag_referral: {
         Args: { _application_id: string; _reason: string }
@@ -2834,6 +2844,7 @@ export type Database = {
       }
       my_referrals: { Args: never; Returns: Json }
       my_resume_builder: { Args: never; Returns: Json }
+      my_trial: { Args: never; Returns: Json }
       my_unread_messages: { Args: never; Returns: number }
       my_weekly_email: { Args: never; Returns: Json }
       prescreen_finalized: { Args: { _session_id: string }; Returns: undefined }
@@ -3054,6 +3065,7 @@ export type Database = {
         Args: { _consent: boolean; _media: string; _session_id: string }
         Returns: Json
       }
+      start_recruiter_trial: { Args: { _positions: string }; Returns: Json }
       submit_prescreen: { Args: { _session_id: string }; Returns: Json }
       sync_company_subscription: { Args: { _s: Json }; Returns: Json }
       unread_notification_count: { Args: never; Returns: number }
@@ -3111,7 +3123,7 @@ export type Database = {
         | "expired"
         | "rejected"
       member_role: "owner" | "member"
-      post_type: "free" | "standard" | "featured" | "plan"
+      post_type: "free" | "standard" | "featured" | "plan" | "trial"
       salary_period: "hour" | "day" | "week" | "month" | "year"
       work_arrangement: "on_site" | "hybrid" | "remote"
     }
@@ -3267,7 +3279,7 @@ export const Constants = {
         "rejected",
       ],
       member_role: ["owner", "member"],
-      post_type: ["free", "standard", "featured", "plan"],
+      post_type: ["free", "standard", "featured", "plan", "trial"],
       salary_period: ["hour", "day", "week", "month", "year"],
       work_arrangement: ["on_site", "hybrid", "remote"],
     },
