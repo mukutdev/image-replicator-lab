@@ -1,3 +1,9 @@
+# UX-50b Bulk paste messages
+- [x] Friendly per-card checks and field highlights; skip invalid cards while saving others.
+- [x] Preserve AI defaults with a missing-type/arrangement reminder; readable save errors.
+- [x] 636 tests pass; 375px/1337px reminder and recovery checks pass; tracking updated.
+- [ ] Real signed-in Save all/readback: unmanaged Supabase account session unavailable; validation/save continuation covered by unit tests.
+
 # UX-48 Weekly jobs email
 - [x] Public unsubscribe page with UUID validation and one-call guard.
 - [x] Shared weekly email switch for seeker and employer Settings using existing RPCs.

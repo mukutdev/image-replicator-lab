@@ -1,3 +1,9 @@
+## 2026-11-26 — UX-50b Bulk paste messages
+- Save all checks each card first; missing fields and reversed pay show clear red messages and field highlights.
+- Invalid cards are skipped while valid cards save; remaining errors show message text without validation dumps.
+- Missing AI job type or arrangement keeps defaults and adds a grey reminder; recovery retains the reminder.
+- 636 tests pass; phone/desktop reminder and recovery checked; real signed-in draft saves unavailable.
+
 ## 2026-11-26 — UX-48 Weekly jobs email
 - Added public noindex unsubscribe page with UUID validation and one-call guard.
 - Shared weekly email switch in seeker and employer Settings; server preference and original error text retained.

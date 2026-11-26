@@ -33,14 +33,14 @@ export function trialDaysLeft(endsAt: string | null, now = Date.now()) {
 export const bulkJobSchema = z.object({
   title: z.string().nullable().transform(v => v ?? ""), company_name: z.string().nullable().optional().transform(v => v ?? ""), description: z.string().nullable().transform(v => v ?? ""),
   category_slug: z.string().nullable().transform(v => v ?? ""), subcategory_slug: z.string().nullable(),
-  employment_type: z.enum(["full_time", "part_time", "temporary", "contract", "internship"]).nullable().transform(v => v ?? "full_time"),
-  work_arrangement: z.enum(["on_site", "hybrid", "remote"]).nullable().transform(v => v ?? "on_site"),
+  employment_type: z.enum(["full_time", "part_time", "temporary", "contract", "internship"]).nullish().transform(v => v ?? "full_time"),
+  work_arrangement: z.enum(["on_site", "hybrid", "remote"]).nullish().transform(v => v ?? "on_site"),
   city: z.string().nullable().transform(v => v ?? ""), state: z.string().nullable().transform(v => v ?? ""),
   salary_min: z.number().nonnegative().nullable(), salary_max: z.number().nonnegative().nullable(),
   salary_period: z.enum(["hour", "day", "week", "month", "year"]).nullable(), notices: z.array(z.string()).nullish().transform(v => v ?? []),
 });
 export type BulkJob = z.output<typeof bulkJobSchema>;
-export type BulkDraft = BulkJob & { key: string; id?: string | undefined; result?: string | undefined; sent?: boolean | undefined; unsaved?: boolean | undefined };
+export type BulkDraft = BulkJob & { key: string; id?: string | undefined; result?: string | undefined; sent?: boolean | undefined; unsaved?: boolean | undefined; check_type_arrangement?: boolean | undefined };
 export async function splitJobs(text: string): Promise<BulkDraft[]> {
   const value = z.string().trim().min(1).max(BULK_MAX_CHARS).parse(text);
   const { data, error } = await supabase.functions.invoke("ai-job-split", { body: { text: value, categories: categoriesForAi() } });
@@ -53,7 +53,8 @@ export async function splitJobs(text: string): Promise<BulkDraft[]> {
     throw new Error(error.message);
   }
   if (typeof data?.error === "string") throw new Error(data.error);
-  return z.object({ jobs: z.array(bulkJobSchema) }).parse(data).jobs.map(job => ({ ...job, key: crypto.randomUUID() }));
+  const jobs = z.object({ jobs: z.array(z.object({ employment_type: z.unknown().optional(), work_arrangement: z.unknown().optional() }).passthrough()) }).parse(data).jobs;
+  return jobs.map(raw => ({ ...bulkJobSchema.parse(raw), key: crypto.randomUUID(), check_type_arrangement: raw.employment_type == null || raw.work_arrangement == null }));
 }
 export function hasTrialPay(job: Pick<BulkJob, "salary_min" | "salary_max">) {
   return job.salary_min != null || job.salary_max != null;

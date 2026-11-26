@@ -59,6 +59,14 @@ describe("recruiter trial contracts", () => {
   });
 });
 describe("bulk jobs", () => {
+  it.each([undefined, null])("keeps defaults and flags omitted or null job type and arrangement (%s)", async (missing) => {
+    invoke.mockResolvedValueOnce({ data: { jobs: [{ ...job, employment_type: missing, work_arrangement: missing }] }, error: null });
+    expect((await splitJobs("Teacher"))[0]).toMatchObject({ employment_type: "full_time", work_arrangement: "on_site", check_type_arrangement: true });
+  });
+  it("flags either missing choice but not explicitly provided choices", async () => {
+    invoke.mockResolvedValueOnce({ data: { jobs: [{ ...job, employment_type: null }, { ...job, work_arrangement: null }, job] }, error: null });
+    expect((await splitJobs("Teachers")).map(draft => draft.check_type_arrangement)).toEqual([true, true, false]);
+  });
   it("sends the same category/subcategory contract as the single writer", async () => {
     invoke.mockResolvedValueOnce({ data: { jobs: [job] }, error: null });
     const result = await splitJobs("Teacher in Brooklyn");

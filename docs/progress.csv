@@ -271,7 +271,8 @@ UX-46c,Public site,Job page phone gap removed,/jobs/$slug,Done,2026-11-24,"Scree
 UX-47,Round-2 billing statuses seeker employer phone and public audit fixes,Done,2026-11-26,593 tests; public 375px and 1440px checks; screens only no backend changes
 P-UX49,Job seekers,Quick Apply without an account,/jobs/$slug,Implemented,2026-11-26,Signed-out apply sheet + email code; saved applications send later
 P-UX50-LANDING,Public site,Recruiter trial landing,/recruiters,Implemented,2026-11-26,Audience links and five hiring ranges; no card needed; 375px and desktop checked
-P-UX50-GUEST,Public site,Guest bulk job paste,/recruiters/paste,Implemented,2026-11-26,Real ai-job-split returned editable jobs; session recovery and signup return checked
-P-UX50-PASTE,Employer,Bulk recruiter job drafts,/employer/recruiter/paste,Implemented,2026-11-26,User-scoped session drafts; shared editor; retry IDs and per-job results; signed-in writes unverified
+P-UX50-GUEST,Public site,Guest bulk job paste,/recruiters/paste,Implemented,2026-11-26,Missing AI type or arrangement preserves defaults and shows reminder; recovery retained
+P-UX50-PASTE,Employer,Bulk recruiter job drafts,/employer/recruiter/paste,Implemented,2026-11-26,Friendly field checks and highlights; invalid cards skipped; readable save errors; signed-in writes unverified
+P-UX50B-VALIDATION,Shared components,Bulk draft friendly validation,/recruiters/paste + /employer/recruiter/paste,Implemented,2026-11-26,Tests cover six field messages and partial saves; AI defaults reminder recovery checked at 375px and desktop
 P-UX50-TRIAL,Employer,Trial banner and posting,/employer + /employer/jobs/new,Implemented,2026-11-26,Existing trial RPCs only; server counts; 615 tests pass; real account unavailable
 P-UX50-SITEMAP,Public site,Recruiters sitemap entry,/recruiters,Blocked,2026-11-26,Public crawlable route and nav done; backend sitemap function unchanged as requested
