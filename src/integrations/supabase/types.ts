@@ -2835,9 +2835,39 @@ export type Database = {
       my_referrals: { Args: never; Returns: Json }
       my_resume_builder: { Args: never; Returns: Json }
       my_unread_messages: { Args: never; Returns: number }
+      my_weekly_email: { Args: never; Returns: Json }
       prescreen_finalized: { Args: { _session_id: string }; Returns: undefined }
       public_job_counts: { Args: never; Returns: Json }
       public_job_prescreen: { Args: { _job_id: string }; Returns: Json }
+      qa_can_start: {
+        Args: { _email: string; _ip_hash: string; _job: string }
+        Returns: string
+      }
+      qa_cleanup: { Args: { _limit?: number }; Returns: string[] }
+      qa_complete: {
+        Args: { _pending: string; _resume_path: string; _user: string }
+        Returns: Json
+      }
+      qa_insert_pending: {
+        Args: {
+          _claim_hash: string
+          _email: string
+          _file_name: string
+          _id: string
+          _ip_hash: string
+          _job: string
+          _name: string
+          _note: string
+          _phone: string
+          _resume_path: string
+          _share: boolean
+        }
+        Returns: string
+      }
+      qa_pending_for_claim: {
+        Args: { _claim_hash: string; _id: string }
+        Returns: Json
+      }
       record_plan_invoice: {
         Args: {
           _amount_cents: number
@@ -3014,6 +3044,7 @@ export type Database = {
         Args: { _role: Database["public"]["Enums"]["app_role"] }
         Returns: undefined
       }
+      set_my_weekly_email: { Args: { _on: boolean }; Returns: Json }
       slugify: { Args: { _text: string }; Returns: string }
       start_conversation: {
         Args: { _candidate_id: string; _job_id?: string }
@@ -3031,6 +3062,29 @@ export type Database = {
         Args: { _frequency?: string; _id: string; _unsubscribe?: boolean }
         Returns: undefined
       }
+      weekly_email_finish: {
+        Args: {
+          _error?: string
+          _id: number
+          _job_ids: string[]
+          _recipients: number
+          _sent: number
+        }
+        Returns: undefined
+      }
+      weekly_email_jobs: {
+        Args: { _limit?: number; _since?: string }
+        Returns: Json
+      }
+      weekly_email_recipients: {
+        Args: never
+        Returns: {
+          email: string
+          token: string
+        }[]
+      }
+      weekly_email_start: { Args: { _test?: boolean }; Returns: number }
+      weekly_unsubscribe: { Args: { _token: string }; Returns: Json }
       wp_import_stage: { Args: { _key: string; _rows: Json }; Returns: number }
     }
     Enums: {
