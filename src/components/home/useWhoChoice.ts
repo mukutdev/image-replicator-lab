@@ -8,7 +8,7 @@ export function useWhoChoice() {
   return (choice: WhoChoice) => {
     markWhoSeen();
     if (choice === "hire") { startHiring(); return; }
-    if (choice === "recruiter") return navigate({ to: "/signup", search: { as: "recruiter" } });
+    if (choice === "recruiter") return navigate({ to: "/recruiters" });
     return navigate({ to: "/job-seekers" });
   };
 }

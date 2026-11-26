@@ -128,7 +128,7 @@ export const seekerMatchSchema = z.object({
   status: z.string().nullable().optional(),
   work_arrangement: z.string().nullable().optional(),
   employment_type: z.string().nullable().optional(),
-  post_type: z.enum(["free", "standard", "featured", "plan"]).default("free"),
+  post_type: z.enum(["free", "standard", "featured", "plan", "trial"]).default("free"),
   published_at: z.string().nullable().optional(),
   salary_min: z.number().nullable().default(null),
   salary_max: z.number().nullable().default(null),

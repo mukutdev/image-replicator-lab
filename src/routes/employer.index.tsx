@@ -28,6 +28,7 @@ import { useQuery } from "@tanstack/react-query";
 import { listEmployerApplicants } from "@/lib/db/applications";
 import { LowCreditBanner } from "@/components/employer/InterviewCreditCard";
 import { dashboardPlanLine, employerPlanQuery } from "@/lib/plans";
+import { TrialBanner } from "@/components/employer/TrialBanner";
 import { employerJobState } from "@/lib/job-status";
 export const Route = createFileRoute("/employer/")({
   head: () => pageHead("Employer dashboard", "Your jobs and real applicant activity at a glance."),
@@ -100,6 +101,7 @@ function EmployerDashboard() {
   const canMarkAll = !!att && att.new_applicants + att.screenings_ready > 0;
   return <PageContainer size="wide" className="space-y-6">
     <PageHeader title={firstName ? `${greeting}, ${firstName}` : greeting} description={summary} action={<Button asChild variant="outline"><Link to="/employer/jobs">View jobs</Link></Button>} />
+    <TrialBanner userId={session.userId} />
     <LowCreditBanner userId={session.userId} />
     <GetStartedChecklist userId={session.userId} role="employer" items={employerChecklist({ ...d, companies: d.companies.map(c => c.id === company.id ? { ...c, logo_url: company.logo_url, about: company.about } : c) }, checkedMatches)} />
     <section aria-label="Hiring numbers" className="grid grid-cols-2 gap-3 lg:grid-cols-4">

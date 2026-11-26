@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { SuccessOverlay, SUCCESS_MS, wait } from "@/components/motion/Motion";
 import { pageHead } from "@/lib/seo";
-import { requireRole, PAUSED_MESSAGE } from "@/lib/auth";
+import { requireRole, safeRedirect, PAUSED_MESSAGE } from "@/lib/auth";
 import { createMyCompany, getMyCompany } from "@/lib/db/companies";
 import { friendlyError } from "@/lib/db/errors";
 import { setEmployerType, type EmployerType } from "@/lib/employer-account";
@@ -13,11 +13,11 @@ import { hasGuestDraft } from "@/lib/guest-post";
 
 export const Route = createFileRoute("/setup-company")({
   ssr: false,
-  validateSearch: (search: Record<string, unknown>): { type?: "agency" } => (search["type"] === "agency" ? { type: "agency" } : {}),
+  validateSearch: (search: Record<string, unknown>): { type?: "agency"; redirect?: string } => { const path = safeRedirect(search["redirect"]); return { ...(search["type"] === "agency" ? { type: "agency" as const } : {}), ...(path ? { redirect: path } : {}) }; },
   head: () => pageHead("Set up your company", "Add your company details to start hiring on JobsAnytime."),
-  beforeLoad: async ({ location, context }) => {
+  beforeLoad: async ({ location, context, search }) => {
     const ctx = await requireRole("employer", location.href, context.queryClient);
-    if (await context.queryClient.fetchQuery({ queryKey: ["employer", "my-company", ctx.session.userId], queryFn: getMyCompany })) throw redirect({ to: "/employer" });
+    if (await context.queryClient.fetchQuery({ queryKey: ["employer", "my-company", ctx.session.userId], queryFn: getMyCompany })) throw redirect({ href: search.redirect ?? "/employer" });
     return ctx;
   },
   component: SetupCompany,
@@ -29,7 +29,7 @@ function SetupCompany() {
   const { queryClient } = Route.useRouteContext();
   const [f, setF] = useState({ name: "", city: "", state: "" });
   // Recruiters arrive with ?type=agency so the agency choice is already made.
-  const preset = Route.useSearch().type;
+  const { type: preset, redirect: returnPath } = Route.useSearch();
   const [type, setType] = useState<EmployerType>(preset ?? "company");
   const [err, setErr] = useState<Partial<Record<keyof typeof f, string>>>({});
   const [formErr, setFormErr] = useState<string | null>(session.suspended ? PAUSED_MESSAGE : null);
@@ -54,7 +54,8 @@ function SetupCompany() {
       setOk(true);
       await wait(SUCCESS_MS);
       // A job started on /post-a-job before sign-in continues on its final step.
-      if (hasGuestDraft()) await navigate({ to: "/employer/jobs/new", search: { from: "guest" } });
+      if (returnPath) await navigate({ href: returnPath });
+      else if (hasGuestDraft()) await navigate({ to: "/employer/jobs/new", search: { from: "guest" } });
       else await navigate({ to: "/employer" });
     } catch (e2) {
       setFormErr(friendlyError(e2));

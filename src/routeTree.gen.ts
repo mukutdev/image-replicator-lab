@@ -25,6 +25,7 @@ import { Route as NotificationsRouteImport } from './routes/notifications'
 import { Route as PostAJobRouteImport } from './routes/post-a-job'
 import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as RecruitersRouteImport } from './routes/recruiters'
 import { Route as ReferralsRouteImport } from './routes/referrals'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as ResumeRouteImport } from './routes/resume'
@@ -88,6 +89,8 @@ import { Route as EmployerSettingsRouteImport } from './routes/employer.settings
 import { Route as EmployerTeamRouteImport } from './routes/employer.team'
 import { Route as JobsIndexRouteImport } from './routes/jobs.index'
 import { Route as JobsSlugRouteImport } from './routes/jobs.$slug'
+import { Route as RecruitersIndexRouteImport } from './routes/recruiters.index'
+import { Route as RecruitersPasteRouteImport } from './routes/recruiters.paste'
 import { Route as CandidateInterviewSessionIdRouteImport } from './routes/candidate.interview.$sessionId'
 import { Route as EmployerJobsIndexRouteImport } from './routes/employer.jobs.index'
 import { Route as EmployerJobsNewRouteImport } from './routes/employer.jobs.new'
@@ -95,6 +98,7 @@ import { Route as EmployerPaymentCanceledRouteImport } from './routes/employer.p
 import { Route as EmployerPaymentSuccessRouteImport } from './routes/employer.payment.success'
 import { Route as EmployerPrescreeningJobIdRouteImport } from './routes/employer.prescreening.$jobId'
 import { Route as EmployerReceiptInvoiceIdRouteImport } from './routes/employer.receipt.$invoiceId'
+import { Route as EmployerRecruiterPasteRouteImport } from './routes/employer.recruiter.paste'
 import { Route as JobsLocationSlugRouteImport } from './routes/jobs.location.$slug'
 import { Route as JobsCategorySlugIndexRouteImport } from './routes/jobs.category.$slug.index'
 import { Route as JobsCategorySlugSubRouteImport } from './routes/jobs.category.$slug.$sub'
@@ -177,6 +181,11 @@ const PricingRoute = PricingRouteImport.update({
 const PrivacyRoute = PrivacyRouteImport.update({
   id: '/privacy',
   path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RecruitersRoute = RecruitersRouteImport.update({
+  id: '/recruiters',
+  path: '/recruiters',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ReferralsRoute = ReferralsRouteImport.update({
@@ -494,6 +503,16 @@ const JobsSlugRoute = JobsSlugRouteImport.update({
   path: '/$slug',
   getParentRoute: () => JobsRoute,
 } as any)
+const RecruitersIndexRoute = RecruitersIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => RecruitersRoute,
+} as any)
+const RecruitersPasteRoute = RecruitersPasteRouteImport.update({
+  id: '/paste',
+  path: '/paste',
+  getParentRoute: () => RecruitersRoute,
+} as any)
 const CandidateInterviewSessionIdRoute =
   CandidateInterviewSessionIdRouteImport.update({
     id: '/interview/$sessionId',
@@ -532,6 +551,11 @@ const EmployerReceiptInvoiceIdRoute =
     path: '/receipt/$invoiceId',
     getParentRoute: () => EmployerRoute,
   } as any)
+const EmployerRecruiterPasteRoute = EmployerRecruiterPasteRouteImport.update({
+  id: '/recruiter/paste',
+  path: '/recruiter/paste',
+  getParentRoute: () => EmployerRoute,
+} as any)
 const JobsLocationSlugRoute = JobsLocationSlugRouteImport.update({
   id: '/location/$slug',
   path: '/location/$slug',
@@ -565,6 +589,7 @@ export interface FileRoutesByFullPath {
   '/post-a-job': typeof PostAJobRoute
   '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
+  '/recruiters': typeof RecruitersRouteWithChildren
   '/referrals': typeof ReferralsRoute
   '/reset-password': typeof ResetPasswordRoute
   '/resume': typeof ResumeRoute
@@ -624,16 +649,19 @@ export interface FileRoutesByFullPath {
   '/employer/settings': typeof EmployerSettingsRoute
   '/employer/team': typeof EmployerTeamRoute
   '/jobs/$slug': typeof JobsSlugRoute
+  '/recruiters/paste': typeof RecruitersPasteRoute
   '/admin/': typeof AdminIndexRoute
   '/candidate/': typeof CandidateIndexRoute
   '/employer/': typeof EmployerIndexRoute
   '/jobs/': typeof JobsIndexRoute
+  '/recruiters/': typeof RecruitersIndexRoute
   '/candidate/interview/$sessionId': typeof CandidateInterviewSessionIdRoute
   '/employer/jobs/new': typeof EmployerJobsNewRoute
   '/employer/payment/canceled': typeof EmployerPaymentCanceledRoute
   '/employer/payment/success': typeof EmployerPaymentSuccessRoute
   '/employer/prescreening/$jobId': typeof EmployerPrescreeningJobIdRoute
   '/employer/receipt/$invoiceId': typeof EmployerReceiptInvoiceIdRoute
+  '/employer/recruiter/paste': typeof EmployerRecruiterPasteRoute
   '/jobs/location/$slug': typeof JobsLocationSlugRoute
   '/employer/jobs/': typeof EmployerJobsIndexRoute
   '/jobs/category/$slug/$sub': typeof JobsCategorySlugSubRoute
@@ -711,16 +739,19 @@ export interface FileRoutesByTo {
   '/employer/settings': typeof EmployerSettingsRoute
   '/employer/team': typeof EmployerTeamRoute
   '/jobs/$slug': typeof JobsSlugRoute
+  '/recruiters/paste': typeof RecruitersPasteRoute
   '/admin': typeof AdminIndexRoute
   '/candidate': typeof CandidateIndexRoute
   '/employer': typeof EmployerIndexRoute
   '/jobs': typeof JobsIndexRoute
+  '/recruiters': typeof RecruitersIndexRoute
   '/candidate/interview/$sessionId': typeof CandidateInterviewSessionIdRoute
   '/employer/jobs/new': typeof EmployerJobsNewRoute
   '/employer/payment/canceled': typeof EmployerPaymentCanceledRoute
   '/employer/payment/success': typeof EmployerPaymentSuccessRoute
   '/employer/prescreening/$jobId': typeof EmployerPrescreeningJobIdRoute
   '/employer/receipt/$invoiceId': typeof EmployerReceiptInvoiceIdRoute
+  '/employer/recruiter/paste': typeof EmployerRecruiterPasteRoute
   '/jobs/location/$slug': typeof JobsLocationSlugRoute
   '/employer/jobs': typeof EmployerJobsIndexRoute
   '/jobs/category/$slug/$sub': typeof JobsCategorySlugSubRoute
@@ -744,6 +775,7 @@ export interface FileRoutesById {
   '/post-a-job': typeof PostAJobRoute
   '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
+  '/recruiters': typeof RecruitersRouteWithChildren
   '/referrals': typeof ReferralsRoute
   '/reset-password': typeof ResetPasswordRoute
   '/resume': typeof ResumeRoute
@@ -803,16 +835,19 @@ export interface FileRoutesById {
   '/employer/settings': typeof EmployerSettingsRoute
   '/employer/team': typeof EmployerTeamRoute
   '/jobs/$slug': typeof JobsSlugRoute
+  '/recruiters/paste': typeof RecruitersPasteRoute
   '/admin/': typeof AdminIndexRoute
   '/candidate/': typeof CandidateIndexRoute
   '/employer/': typeof EmployerIndexRoute
   '/jobs/': typeof JobsIndexRoute
+  '/recruiters/': typeof RecruitersIndexRoute
   '/candidate/interview/$sessionId': typeof CandidateInterviewSessionIdRoute
   '/employer/jobs/new': typeof EmployerJobsNewRoute
   '/employer/payment/canceled': typeof EmployerPaymentCanceledRoute
   '/employer/payment/success': typeof EmployerPaymentSuccessRoute
   '/employer/prescreening/$jobId': typeof EmployerPrescreeningJobIdRoute
   '/employer/receipt/$invoiceId': typeof EmployerReceiptInvoiceIdRoute
+  '/employer/recruiter/paste': typeof EmployerRecruiterPasteRoute
   '/jobs/location/$slug': typeof JobsLocationSlugRoute
   '/employer/jobs/': typeof EmployerJobsIndexRoute
   '/jobs/category/$slug/$sub': typeof JobsCategorySlugSubRoute
@@ -837,6 +872,7 @@ export interface FileRouteTypes {
     | '/post-a-job'
     | '/pricing'
     | '/privacy'
+    | '/recruiters'
     | '/referrals'
     | '/reset-password'
     | '/resume'
@@ -896,16 +932,19 @@ export interface FileRouteTypes {
     | '/employer/settings'
     | '/employer/team'
     | '/jobs/$slug'
+    | '/recruiters/paste'
     | '/admin/'
     | '/candidate/'
     | '/employer/'
     | '/jobs/'
+    | '/recruiters/'
     | '/candidate/interview/$sessionId'
     | '/employer/jobs/new'
     | '/employer/payment/canceled'
     | '/employer/payment/success'
     | '/employer/prescreening/$jobId'
     | '/employer/receipt/$invoiceId'
+    | '/employer/recruiter/paste'
     | '/jobs/location/$slug'
     | '/employer/jobs/'
     | '/jobs/category/$slug/$sub'
@@ -983,16 +1022,19 @@ export interface FileRouteTypes {
     | '/employer/settings'
     | '/employer/team'
     | '/jobs/$slug'
+    | '/recruiters/paste'
     | '/admin'
     | '/candidate'
     | '/employer'
     | '/jobs'
+    | '/recruiters'
     | '/candidate/interview/$sessionId'
     | '/employer/jobs/new'
     | '/employer/payment/canceled'
     | '/employer/payment/success'
     | '/employer/prescreening/$jobId'
     | '/employer/receipt/$invoiceId'
+    | '/employer/recruiter/paste'
     | '/jobs/location/$slug'
     | '/employer/jobs'
     | '/jobs/category/$slug/$sub'
@@ -1015,6 +1057,7 @@ export interface FileRouteTypes {
     | '/post-a-job'
     | '/pricing'
     | '/privacy'
+    | '/recruiters'
     | '/referrals'
     | '/reset-password'
     | '/resume'
@@ -1074,16 +1117,19 @@ export interface FileRouteTypes {
     | '/employer/settings'
     | '/employer/team'
     | '/jobs/$slug'
+    | '/recruiters/paste'
     | '/admin/'
     | '/candidate/'
     | '/employer/'
     | '/jobs/'
+    | '/recruiters/'
     | '/candidate/interview/$sessionId'
     | '/employer/jobs/new'
     | '/employer/payment/canceled'
     | '/employer/payment/success'
     | '/employer/prescreening/$jobId'
     | '/employer/receipt/$invoiceId'
+    | '/employer/recruiter/paste'
     | '/jobs/location/$slug'
     | '/employer/jobs/'
     | '/jobs/category/$slug/$sub'
@@ -1107,6 +1153,7 @@ export interface RootRouteChildren {
   PostAJobRoute: typeof PostAJobRoute
   PricingRoute: typeof PricingRoute
   PrivacyRoute: typeof PrivacyRoute
+  RecruitersRoute: typeof RecruitersRouteWithChildren
   ReferralsRoute: typeof ReferralsRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   ResumeRoute: typeof ResumeRoute
@@ -1232,6 +1279,13 @@ declare module '@tanstack/react-router' {
       path: '/privacy'
       fullPath: '/privacy'
       preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/recruiters': {
+      id: '/recruiters'
+      path: '/recruiters'
+      fullPath: '/recruiters'
+      preLoaderRoute: typeof RecruitersRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/referrals': {
@@ -1675,6 +1729,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof JobsSlugRouteImport
       parentRoute: typeof JobsRoute
     }
+    '/recruiters/': {
+      id: '/recruiters/'
+      path: '/'
+      fullPath: '/recruiters/'
+      preLoaderRoute: typeof RecruitersIndexRouteImport
+      parentRoute: typeof RecruitersRoute
+    }
+    '/recruiters/paste': {
+      id: '/recruiters/paste'
+      path: '/paste'
+      fullPath: '/recruiters/paste'
+      preLoaderRoute: typeof RecruitersPasteRouteImport
+      parentRoute: typeof RecruitersRoute
+    }
     '/candidate/interview/$sessionId': {
       id: '/candidate/interview/$sessionId'
       path: '/interview/$sessionId'
@@ -1722,6 +1790,13 @@ declare module '@tanstack/react-router' {
       path: '/receipt/$invoiceId'
       fullPath: '/employer/receipt/$invoiceId'
       preLoaderRoute: typeof EmployerReceiptInvoiceIdRouteImport
+      parentRoute: typeof EmployerRoute
+    }
+    '/employer/recruiter/paste': {
+      id: '/employer/recruiter/paste'
+      path: '/recruiter/paste'
+      fullPath: '/employer/recruiter/paste'
+      preLoaderRoute: typeof EmployerRecruiterPasteRouteImport
       parentRoute: typeof EmployerRoute
     }
     '/jobs/location/$slug': {
@@ -1860,6 +1935,7 @@ interface EmployerRouteChildren {
   EmployerPaymentSuccessRoute: typeof EmployerPaymentSuccessRoute
   EmployerPrescreeningJobIdRoute: typeof EmployerPrescreeningJobIdRoute
   EmployerReceiptInvoiceIdRoute: typeof EmployerReceiptInvoiceIdRoute
+  EmployerRecruiterPasteRoute: typeof EmployerRecruiterPasteRoute
   EmployerJobsIndexRoute: typeof EmployerJobsIndexRoute
 }
 
@@ -1883,6 +1959,7 @@ const EmployerRouteChildren: EmployerRouteChildren = {
   EmployerPaymentSuccessRoute: EmployerPaymentSuccessRoute,
   EmployerPrescreeningJobIdRoute: EmployerPrescreeningJobIdRoute,
   EmployerReceiptInvoiceIdRoute: EmployerReceiptInvoiceIdRoute,
+  EmployerRecruiterPasteRoute: EmployerRecruiterPasteRoute,
   EmployerJobsIndexRoute: EmployerJobsIndexRoute,
 }
 
@@ -1908,6 +1985,20 @@ const JobsRouteChildren: JobsRouteChildren = {
 
 const JobsRouteWithChildren = JobsRoute._addFileChildren(JobsRouteChildren)
 
+interface RecruitersRouteChildren {
+  RecruitersPasteRoute: typeof RecruitersPasteRoute
+  RecruitersIndexRoute: typeof RecruitersIndexRoute
+}
+
+const RecruitersRouteChildren: RecruitersRouteChildren = {
+  RecruitersPasteRoute: RecruitersPasteRoute,
+  RecruitersIndexRoute: RecruitersIndexRoute,
+}
+
+const RecruitersRouteWithChildren = RecruitersRoute._addFileChildren(
+  RecruitersRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRouteWithChildren,
@@ -1925,6 +2016,7 @@ const rootRouteChildren: RootRouteChildren = {
   PostAJobRoute: PostAJobRoute,
   PricingRoute: PricingRoute,
   PrivacyRoute: PrivacyRoute,
+  RecruitersRoute: RecruitersRouteWithChildren,
   ReferralsRoute: ReferralsRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   ResumeRoute: ResumeRoute,

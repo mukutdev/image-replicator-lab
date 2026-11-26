@@ -155,7 +155,7 @@ export async function userDetails(userId: string, role: "candidate" | "employer"
   const m = unwrap(await supabase.from("company_members").select("company_id, member_role").eq("user_id", id).limit(1).maybeSingle());
   if (!m) return { kind: "employer" as const, company: null, jobs: 0 };
   const [c, jobs] = await Promise.all([
-    supabase.from("companies").select("id, name, slug, account_type, city, state, hiring_headcount, hiring_headcount_at").eq("id", m.company_id).maybeSingle(),
+    supabase.from("companies").select("id, name, slug, account_type, city, state, hiring_headcount, hiring_headcount_at, trial_started_at, trial_ends_at, trial_positions").eq("id", m.company_id).maybeSingle(),
     supabase.from("jobs").select("id", { count: "exact", head: true }).eq("company_id", m.company_id),
   ]);
   unwrap(jobs);

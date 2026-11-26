@@ -84,6 +84,11 @@ export function AdminUsers({ role, initialQuery = "" }: { role: Role; initialQue
                 <Item k="Type" v={details.data.company ? (details.data.company.account_type === "agency" ? "Recruiting agency" : "Company") : "—"} />
                 <Item k="Location" v={[details.data.company?.city, details.data.company?.state].filter(Boolean).join(", ") || "—"} />
                 <Item k="Jobs" v={details.data.jobs} />
+                {details.data.company?.trial_started_at ? <>
+                  <Item k="Trial started" v={fmtDate(details.data.company.trial_started_at)} />
+                  <Item k="Trial ends" v={fmtDate(details.data.company.trial_ends_at)} />
+                  <Item k="Trial positions" v={details.data.company.trial_positions ?? "—"} />
+                </> : null}
                 {details.data.company?.hiring_headcount != null ? <Item k="Hiring need" v={hiringNeedLabel(details.data.company.hiring_headcount, details.data.company.hiring_headcount_at)} /> : null}
                 {details.data.company && !view?.removed_at ? (
                   <div className="mt-4 space-y-2 rounded-lg border border-border bg-background p-3">

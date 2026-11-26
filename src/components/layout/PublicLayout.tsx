@@ -26,6 +26,7 @@ import { HiringPromptHost } from "@/components/home/HiringPromptHost";
 const navLinks = [
   { to: "/jobs", label: "Find Jobs" },
   { to: "/employers", label: "For Employers" },
+  { to: "/recruiters", label: "For Recruiters" },
 ] as const;
 
 function Logo({ inverted = false, eager = false }: { inverted?: boolean; eager?: boolean }) {
@@ -154,6 +155,7 @@ const footerCols = [
     title: "Company",
     links: [
       { to: "/employers", label: "For employers" },
+      { to: "/recruiters", label: "For recruiters" },
       { to: "/help", label: "Help" },
       { to: "/terms", label: "Terms" },
       { to: "/privacy", label: "Privacy Policy" },

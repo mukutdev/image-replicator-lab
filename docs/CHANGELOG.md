@@ -1,3 +1,10 @@
+## 2026-11-26 — UX-50 Recruiter trial
+- Added recruiter landing and guest/employer bulk paste pages; recruiter choices point to the landing.
+- Trial question and status banners use existing RPCs; Post a Job offers website-only trial posting.
+- Real job splitting shares categories and rich editor; session drafts survive signup; batch retries keep per-job results.
+- Employer/admin Trial badges and admin company trial dates/positions; new Paused RPC tab.
+- 615 tests pass; real split/recovery checked at 375px and desktop. Signed-in writes unavailable; backend sitemap unchanged.
+
 ## 2026-11-26 — UX-49 Quick Apply
 - Signed-out visitors apply on the job page (name, email, resume) and confirm with one email code.
 - Saved applications send later when the code is entered or on next sign-in, with a toast.

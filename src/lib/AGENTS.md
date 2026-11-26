@@ -2,3 +2,4 @@
 - Job employer display goes through jobEmployer(); a nonblank employer_label replaces company name, logo and link everywhere so labeled jobs never reveal the company.
 - /jobs URL state is merged through jobs-url helpers that keep q and unrelated params and drop empty values, so filter changes never lose the search.
 - Multi-market areas live only in area-groups (one county/borough per group, never mixing states); popular areas/categories are derived from live counts there, so zero-job entries never appear.
+- Recruiter trial reads/submissions share recruiter-trial and existing Supabase contracts; bulk paste shares one editor across public and employer routes, with user-scoped session drafts and retry IDs to prevent duplicate jobs.

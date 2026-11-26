@@ -13,6 +13,7 @@ import type { PostType } from "@/lib/db/types";
 import { confirmPayment, PAYMENTS_TEST_MODE, PROMO_HINT, startCheckout, TEST_MODE_NOTICE, formatCents, type PaidProduct } from "@/lib/payments";
 import { dollars, perPost, planPostUse, planUsable, postingOptionsQuery, startPackCheckout, submitWithPack, submitWithPlan } from "@/lib/plans";
 import { HelpTip } from "@/components/jobsanytime/HelpTip";
+import { submitTrial, trialQuery } from "@/lib/recruiter-trial";
 import { InterviewSetupCard } from "@/components/employer/InterviewSetupCard";
 
 type Method = PostingMethod;
@@ -22,9 +23,10 @@ export type CheckoutResult = { title: string; text: string; jobId?: string };
 export type SubmitOutcome = { done?: CheckoutResult; jobId?: string };
 
 /** Post-a-job checkout: plan / pack post / Free / Standard / Featured from server posting options → summary → saves the job via onSubmit. */
-export function PostingCheckout({ userId, hasSalary, onSubmit, onSubmitted, onBeforeRedirect, onDone, onBack, savedSelection, onSelectionChange, returnSearch, onReturnHandled }: {
+export function PostingCheckout({ userId, hasSalary, hasTrialSalary, onSubmit, onSubmitted, onBeforeRedirect, onDone, onBack, savedSelection, onSelectionChange, returnSearch, onReturnHandled }: {
   userId: string;
   hasSalary: boolean;
+  hasTrialSalary?: boolean;
   /** Kept for compatibility; the server's free.allowed decides now. */
   freeBlocked?: boolean;
   onSubmit: (o: { postType: PostType; hideSalary: boolean }) => Promise<SubmitOutcome | null>;
@@ -41,6 +43,8 @@ export function PostingCheckout({ userId, hasSalary, onSubmit, onSubmitted, onBe
 }) {
   const pr = usePricing();
   const qc = useQueryClient();
+  const trialQ = useQuery(trialQuery(userId));
+  const trialActive = trialQ.data?.active === true;
   const optsQ = useQuery(postingOptionsQuery(userId));
   const o = optsQ.data;
   const [method, setMethod] = useState<Method>(savedSelection?.method ?? "free");
@@ -92,12 +96,12 @@ export function PostingCheckout({ userId, hasSalary, onSubmit, onSubmitted, onBe
     } else onReturnHandled?.();
   }, [returnSearch?.pack, returnSearch?.session_id]);
 
-  const tier: PostTier = method === "free" ? "free" : method === "featured" ? "featured" : "standard";
-  const freeNoSalary = method === "free" && !hasSalary;
+  const tier: PostTier = method === "trial" || method === "free" ? "free" : method === "featured" ? "featured" : "standard";
+  const freeNoSalary = method === "trial" ? !(hasTrialSalary ?? hasSalary) : method === "free" && !hasSalary;
   const standardCents = o?.standard_cents ?? Math.round(pr.posts.standard.price * 100);
   const featuredCents = o?.featured_cents ?? Math.round(pr.posts.featured.price * 100);
   const priceCents = method === "standard" ? standardCents : method === "featured" ? featuredCents : 0;
-  const ready = !!o && !(method === "free" && (freeNoSalary || !freeAllowed));
+  const ready = !!o && (method === "trial" ? trialActive && !freeNoSalary : !(method === "free" && (freeNoSalary || !freeAllowed)));
 
   const livePaid = method === "standard" || method === "featured";
   const [paying, setPaying] = useState(false);
@@ -108,6 +112,12 @@ export function PostingCheckout({ userId, hasSalary, onSubmit, onSubmitted, onBe
     try {
       const r = await onSubmit({ postType: postTypeFor(method), hideSalary: canHideSalary(tier) && hideSalary });
       if (!r) { setPaying(false); return; }
+      if (r.jobId && method === "trial") {
+        await submitTrial(r.jobId); onSubmitted?.(r.jobId);
+        void qc.invalidateQueries({ queryKey: ["employer"] });
+        setDone({ title: "Sent for review", text: "Your job will show on the website after review, during your free trial.", jobId: r.jobId });
+        setPaying(false); return;
+      }
       if (r.jobId && (method === "plan" || method === "credit")) {
         if (method === "plan") await submitWithPlan(r.jobId); else await submitWithPack(r.jobId);
         onSubmitted?.(r.jobId);
@@ -161,9 +171,10 @@ export function PostingCheckout({ userId, hasSalary, onSubmit, onSubmitted, onBe
     { id: "standard", icon: Ticket, title: pr.posts.standard.name, text: dollars(standardCents) },
     { id: "featured", icon: Star, title: pr.posts.featured.name, text: dollars(featuredCents) },
   );
+  if (trialActive) opts.push({ id: "trial", icon: FileText, title: "Post with free trial (website only)", text: "Pay must be shown · No card needed" });
   const offer = o?.pack.offer;
   const optionCard = (x: Opt) => <div key={x.id} className="space-y-1">
-    <Button variant="outline" type="button" role="radio" aria-checked={method === x.id} disabled={x.disabled} onClick={() => { setPicked(true); setMethod(x.id); setAgree(false); if (x.id === "free") setHideSalary(false); }}
+    <Button variant="outline" type="button" role="radio" aria-checked={method === x.id} disabled={x.disabled} onClick={() => { setPicked(true); setMethod(x.id); setAgree(false); if (x.id === "free" || x.id === "trial") setHideSalary(false); }}
       className={cn("h-auto w-full items-start justify-start gap-3 whitespace-normal rounded-lg border bg-surface p-4 text-left", method === x.id ? "border-primary ring-2 ring-primary/30" : "border-border")}>
       <x.icon className="mt-0.5 size-5 shrink-0 text-primary" />
       <span><span className="block font-semibold text-ink">{x.title}</span><span className="nums block text-sm text-muted-foreground">{x.text}{x.sub ? ` · ${x.sub}` : ""}</span></span>
@@ -177,7 +188,7 @@ export function PostingCheckout({ userId, hasSalary, onSubmit, onSubmitted, onBe
     <section className="space-y-6">
       <div>
         <h2 className="text-xl font-bold text-ink">Choose how to post</h2>
-        <p className="mt-1 text-sm text-muted-foreground">Every job post stays live for 30 days.</p>
+        <p className="mt-1 text-sm text-muted-foreground">Paid and regular free posts stay live for 30 days. Trial posts show during your trial.</p>
       </div>
       {optsQ.isLoading ? <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{[0, 1, 2].map(i => <div key={i} className="h-20 animate-pulse rounded-lg bg-muted" />)}</div>
       : optsQ.isError ? <div role="alert" className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">{optsQ.error instanceof Error ? optsQ.error.message : "Posting options couldn't be loaded."} <Button size="sm" variant="outline" className="ml-2" onClick={() => void optsQ.refetch()}>Try again</Button></div>
@@ -205,15 +216,15 @@ export function PostingCheckout({ userId, hasSalary, onSubmit, onSubmitted, onBe
         </div>
       ) : null}
 
-      {method === "free" && freeAllowed && freeNoSalary ? (
-        <p role="alert" className="rounded-xl border border-destructive/40 bg-destructive/10 p-4 text-sm text-ink">Free posts need a salary range. Go back and add a minimum and maximum salary.</p>
+      {(method === "free" && freeAllowed || method === "trial") && freeNoSalary ? (
+        <p role="alert" className="rounded-xl border border-destructive/40 bg-destructive/10 p-4 text-sm text-ink">Free and trial posts need a salary range. Go back and add a minimum and maximum salary.</p>
       ) : null}
 
       {ready ? (
         <div className="mx-auto max-w-md rounded-xl border border-border bg-surface p-5">
           <h3 className="font-semibold text-ink">Order summary</h3>
           <dl className="nums mt-4 space-y-2 text-sm">
-            <Row k="You get" v={method === "plan" && o?.plan ? `${o.plan.label} plan post · 30 days` : method === "credit" ? `${pr.posts.standard.name} from your pack · 30 days` : `${pr.posts[tier].name} · 30 days`} />
+            <Row k="You get" v={method === "trial" ? "Website only · During your trial" : method === "plan" && o?.plan ? `${o.plan.label} plan post · 30 days` : method === "credit" ? `${pr.posts.standard.name} from your pack · 30 days` : `${pr.posts[tier].name} · 30 days`} />
             <Row k="Price" v={method === "plan" || method === "credit" ? "Included" : priceCents ? dollars(priceCents) : dollars(0)} />
             <div className="border-t border-border pt-2"><Row k="Total today" v={dollars(livePaid ? priceCents : 0)} bold /></div>
           </dl>

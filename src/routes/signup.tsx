@@ -9,16 +9,17 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { pageHead } from "@/lib/seo";
 import { supabase } from "@/integrations/supabase/client";
-import { loadSignedInInfo, sessionQueryKey, takeReturnTo } from "@/lib/auth";
+import { loadSignedInInfo, safeRedirect, sessionQueryKey, takeReturnTo } from "@/lib/auth";
 import { setMyRole, updateMyProfile } from "@/lib/db/profiles";
 import { EmailCodeStep } from "@/components/auth/EmailCodeStep";
 import { GUEST_RETURN_PATH, GUEST_SAVED_NOTE, guestContinueTarget, hasGuestDraft } from "@/lib/guest-post";
 import { CODE_RESEND_SECONDS, clearPendingSignup, readPendingSignup, savePendingSignup, signupDestination, signupRoleFromParam, takeSignupEmail, type SignupRole } from "@/lib/email-code";
 
 export const Route = createFileRoute("/signup")({
-  validateSearch: (search: Record<string, unknown>): { as?: "seeker" | "employer" | "recruiter"; job?: "saved" } => {
+  validateSearch: (search: Record<string, unknown>): { as?: "seeker" | "employer" | "recruiter"; job?: "saved"; redirect?: string } => {
     const as = search["as"];
-    return { ...(as === "seeker" || as === "employer" || as === "recruiter" ? { as } : {}), ...(search["job"] === "saved" ? { job: "saved" as const } : {}) };
+    const redirect = safeRedirect(search["redirect"]);
+    return { ...(redirect ? { redirect } : {}), ...(as === "seeker" || as === "employer" || as === "recruiter" ? { as } : {}), ...(search["job"] === "saved" ? { job: "saved" as const } : {}) };
   },
   head: () => pageHead("Create your account", "Join JobsAnytime to find work or hire across Jewish communities nationwide."),
   component: SignupPage,
@@ -32,7 +33,7 @@ function roleCardClass(selected: boolean, extra: string) {
 function SignupPage() {
   const navigate = useNavigate();
   const qc = useQueryClient();
-  const { as, job } = Route.useSearch();
+  const { as, job, redirect: returnPath } = Route.useSearch();
   const [f, setF] = useState({ name: "", email: "" });
   const [err, setErr] = useState<Partial<Record<keyof typeof f, string>>>({});
   const [formErr, setFormErr] = useState<string | null>(null);
@@ -69,6 +70,10 @@ function SignupPage() {
     if (!result.returning && role === "exploring") toast.message("You can finish your profile any time.");
     // A job typed on /post-a-job continues on the employer form (company setup first for new employers).
     const employer = result.returning ? info.roles.includes("employer") : role === "employer" || role === "recruiter";
+    if (returnPath && employer) {
+      if (!info.company) { await navigate({ to: "/setup-company", search: { ...(role === "recruiter" ? { type: "agency" as const } : {}), redirect: returnPath } }); return; }
+      await navigate({ href: returnPath }); return;
+    }
     const guestNext = guestContinueTarget({ guestDraft: hasGuestDraft(), employer, needsCompany: !result.returning });
     if (guestNext === GUEST_RETURN_PATH) { await navigate({ to: "/employer/jobs/new", search: { from: "guest" } }); return; }
     // Job seekers go back to the page they came from (job apply, resume hub card), new or returning.
@@ -118,7 +123,7 @@ function SignupPage() {
             <AuthField id="email" label="Email" type="email" autoComplete="email" placeholder="Your email address"
               value={f.email} onChange={(v) => setF({ ...f, email: v })} error={err.email} />
             <div role="radiogroup" aria-label="Account type" className="grid grid-cols-3 gap-2 sm:gap-3">
-              {([{ id: "candidate", label: "Job seeker", Icon: Briefcase }, { id: "employer", label: "Employer", Icon: Building2 }, { id: "recruiter", label: "Recruiter", Icon: Users }] as const).map(option => <Button key={option.id} role="radio" aria-checked={role === option.id} variant="outline" className={roleCardClass(role === option.id, "relative h-16 min-w-0 flex-col gap-1 px-1 text-xs sm:h-14 sm:flex-row sm:gap-2 sm:px-2 sm:text-sm")} type="button" onClick={() => setRole(option.id)}><option.Icon className="size-4 shrink-0" aria-hidden /><span className="truncate">{option.label}</span>{role === option.id ? <span className="absolute right-1 top-1 grid size-4 place-items-center rounded-full bg-primary text-primary-foreground"><Check className="size-3" aria-hidden /></span> : null}</Button>)}
+              {([{ id: "candidate", label: "Job seeker", Icon: Briefcase }, { id: "employer", label: "Employer", Icon: Building2 }, { id: "recruiter", label: "Recruiter", Icon: Users }] as const).map(option => <Button key={option.id} role="radio" aria-checked={role === option.id} variant="outline" className={roleCardClass(role === option.id, "relative h-16 min-w-0 flex-col gap-1 px-1 text-xs sm:h-14 sm:flex-row sm:gap-2 sm:px-2 sm:text-sm")} type="button" onClick={() => { if (option.id === "recruiter" && !returnPath) void navigate({ to: "/recruiters" }); else setRole(option.id); }}><option.Icon className="size-4 shrink-0" aria-hidden /><span className="truncate">{option.label}</span>{role === option.id ? <span className="absolute right-1 top-1 grid size-4 place-items-center rounded-full bg-primary text-primary-foreground"><Check className="size-3" aria-hidden /></span> : null}</Button>)}
               <Button role="radio" aria-checked={role === "exploring"} variant="outline" className={roleCardClass(role === "exploring", "relative col-span-3 h-11 gap-2 text-xs sm:h-14 sm:text-sm")} type="button" onClick={() => setRole("exploring")}><Search className="size-4 shrink-0" aria-hidden />Just exploring – browse jobs for now{role === "exploring" ? <span className="absolute right-1 top-1 grid size-4 place-items-center rounded-full bg-primary text-primary-foreground"><Check className="size-3" aria-hidden /></span> : null}</Button>
             </div>
             {role === "exploring" ? <p className="text-xs text-muted-foreground">You can finish your profile any time.</p> : null}
@@ -134,7 +139,7 @@ function SignupPage() {
           </form>
           <p className="mt-6 text-center text-sm text-muted-foreground">
             Already have an account?{" "}
-            <Link to="/login" search={job === "saved" ? { redirect: GUEST_RETURN_PATH } : {}} className="font-medium text-primary hover:text-primary-hover">Sign in</Link>
+            <Link to="/login" search={returnPath ? { redirect: returnPath } : job === "saved" ? { redirect: GUEST_RETURN_PATH } : {}} className="font-medium text-primary hover:text-primary-hover">Sign in</Link>
           </p>
         </>
       )}

@@ -1,3 +1,13 @@
+# UX-50 Recruiter trial
+- [x] Public recruiter page and audience links; sign-up/company return flow.
+- [x] Trial question/status and single-job trial posting.
+- [x] Bulk paste, editable jobs, recoverable drafts and per-job trial submission.
+- [x] Employer/admin trial labels and company trial details.
+- [x] Tests, 375px checks, tracking and commit.
+
+- [ ] Signed-in trial activation, company return, draft saves/submissions and admin readback: unmanaged Supabase session unavailable.
+- [ ] /recruiters sitemap entry: backend function changes prohibited; public route and navigation links are complete.
+
 # UX-47 Round-2 audit fixes
 - [x] Billing: completed-payment history, Finish payment, plan-first final step, Terms link and test-only card hint.
 - [x] Statuses: shared employer labels/counts, no-live-jobs wording and seeker paused/closed wording.

@@ -17,6 +17,11 @@ describe("employer jobs pagination", () => {
     expect(jobPageParams({ tab: "paused", page: -1 })).toEqual({ tab: "paused", page: 1, q: "", sort: "newest" });
     expect(jobPageParams({ tab: "live", page: -1 })).toEqual({ tab: "live", page: 1, q: "", sort: "newest" });
   });
+  it("requests the new paused backend tab", async () => {
+    rpc.mockResolvedValueOnce({ data: { total: 0, limit: 50, offset: 0, jobs: [] }, error: null });
+    await getEmployerJobsPage({ tab: "paused", page: 1, q: "", sort: "newest" });
+    expect(rpc).toHaveBeenLastCalledWith("employer_jobs_page", { _tab: "paused", _q: "", _sort: "newest", _limit: 50, _offset: 0 });
+  });
   it("marks the five-day expiry boundary amber but not six days", () => {
     const now = Date.parse("2026-11-06T12:00:00Z");
     expect(jobExpiry({ status: "active", expired: false, expires_at: "2026-11-11T12:00:00Z" }, now).urgent).toBe(true);

@@ -157,11 +157,12 @@ const jobBase = z.object({
     salary_max: z.number().nonnegative().nullable().optional(),
     salary_period: z.enum(["hour", "day", "week", "month", "year"]).nullable().optional(),
     hide_salary: z.boolean().default(false),
-    post_type: z.enum(["free", "standard", "featured", "plan"]).default("free"),
+    post_type: z.enum(["free", "standard", "featured", "plan", "trial"]).default("free"),
     experience_level: z.enum(["any", "entry", "mid", "senior"]).default("any"),
     require_resume: z.boolean().default(false),
     referral_bonus: z.number().nonnegative().nullable().optional(),
     client_id: z.string().uuid().nullable().optional(),
+    employer_label: z.string().trim().max(120).nullable().optional(),
     ai_written: z.boolean().optional(),
   });
 export const jobSchema = jobBase.refine((v) => v.salary_min == null || v.salary_max == null || v.salary_max >= v.salary_min, {

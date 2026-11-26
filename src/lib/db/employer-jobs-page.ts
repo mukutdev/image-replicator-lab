@@ -8,7 +8,7 @@ export const MANAGE_TABS = ["live", "paused", "in_review", "drafts", "closed"] a
 export const MANAGE_SORTS = ["newest", "applicants", "expiring"] as const;
 export type ManageTab = typeof MANAGE_TABS[number];
 export type ManageSort = typeof MANAGE_SORTS[number];
-type BackendTab = "live" | "in_review" | "drafts" | "needs_changes" | "closed";
+type BackendTab = "paused" | "live" | "in_review" | "drafts" | "needs_changes" | "closed";
 
 export function jobPageParams(s: { tab?: unknown; page?: unknown; q?: unknown; sort?: unknown; highlight?: unknown }) {
   return {
@@ -49,7 +49,7 @@ async function backendTabAll(tab: BackendTab, params: ReturnType<typeof jobPageP
 
 /** Filter after the legacy RPC read: its Live tab also contains Paused, and Needs changes is now Closed. */
 async function manageTabAll(params: ReturnType<typeof jobPageParams>) {
-  const sources: BackendTab[] = params.tab === "closed" ? ["live", "needs_changes", "closed"] : params.tab === "live" || params.tab === "paused" ? ["live"] : [params.tab];
+  const sources: BackendTab[] = params.tab === "closed" ? ["live", "needs_changes", "closed"] : [params.tab];
   const batches = await Promise.all(sources.map(source => backendTabAll(source, params)));
   const unique = new Map(batches.flat().map(job => [job.id, job]));
   const rows = [...unique.values()].filter(job => employerJobState(job) === (params.tab === "drafts" ? "draft" : params.tab));

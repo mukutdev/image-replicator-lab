@@ -1,0 +1,69 @@
+import { useEffect, useRef, useState } from "react";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useQueryClient } from "@tanstack/react-query";
+import { ArrowRight, ClipboardList, MessagesSquare, Users, Video } from "lucide-react";
+import { toast } from "sonner";
+import { PublicLayout } from "@/components/layout/PublicLayout";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Label } from "@/components/ui/label";
+import { useSessionInfo } from "@/lib/auth";
+import { getMyCompany } from "@/lib/db/companies";
+import { pageHead } from "@/lib/seo";
+import { startTrial, TRIAL_POSITIONS } from "@/lib/recruiter-trial";
+import artwork from "@/assets/hero-home-original-transparent.webp";
+export const Route = createFileRoute("/recruiters/")({
+  validateSearch: (s: Record<string, unknown>): { start?: string } => typeof s["start"] === "string" || typeof s["start"] === "number" ? { start: String(s["start"]) } : {},
+  head: () => pageHead("Recruiters · Hire faster", "Post once, get matched candidates, prescreened interviews and community-wide reach. Start a 14-day free trial with no card needed."), component: RecruitersPage,
+});
+function RecruitersPage() {
+  const { start } = Route.useSearch();
+  const { data: session, known } = useSessionInfo();
+  const navigate = useNavigate(); const qc = useQueryClient();
+  const [open, setOpen] = useState(false); const [positions, setPositions] = useState("");
+  const [busy, setBusy] = useState(false); const [error, setError] = useState(""); const [ended, setEnded] = useState(false);
+  const resumed = useRef(false);
+  const begin = async () => {
+    if (busy || !known) return;
+    if (!session) { await navigate({ to: "/signup", search: { as: "recruiter", redirect: "/recruiters?start=1" } }); return; }
+    if (!session.roles.includes("employer")) { setError("Please use an employer account to start your recruiter trial."); return; }
+    setBusy(true); setError("");
+    try {
+      const company = await qc.fetchQuery({ queryKey: ["employer", "my-company", session.userId], queryFn: getMyCompany, staleTime: 60_000 });
+      if (!company) { await navigate({ to: "/setup-company", search: { type: "agency", redirect: "/recruiters?start=1" } }); return; }
+      setOpen(true);
+    } catch (err) { setError(err instanceof Error ? err.message : String(err)); } finally { setBusy(false); }
+  };
+  useEffect(() => { if (start === "1" && known && !resumed.current) { resumed.current = true; void begin(); } }, [start, known]);
+  const activate = async () => {
+    if (!positions || busy) return;
+    setBusy(true); setError("");
+    try {
+      const trial = await startTrial(positions);
+      await Promise.all([qc.invalidateQueries({ queryKey: ["employer"] }), qc.invalidateQueries({ queryKey: ["session-info"] })]);
+      if (trial.already && !trial.active) { setEnded(true); return; }
+      if (trial.already) toast.info("Your trial is already running");
+      await navigate({ to: "/employer/recruiter/paste" });
+    } catch (err) { setError(err instanceof Error ? err.message : String(err)); } finally { setBusy(false); }
+  };
+  return <PublicLayout><section className="relative overflow-hidden bg-surface">
+    <img src={artwork} alt="" className="pointer-events-none absolute right-0 top-8 hidden h-[420px] w-auto lg:block" />
+    <div className="relative mx-auto max-w-7xl px-4 py-12 sm:px-6 md:py-16">
+      <p className="mb-4 text-sm font-semibold uppercase text-primary">For recruiters</p>
+      <h1 className="max-w-xl text-4xl font-bold text-ink sm:text-5xl">Hire faster with JobsAnytime</h1>
+      <p className="mt-5 max-w-lg text-lg text-muted-foreground">Post once, get matched candidates, prescreened interviews and community-wide reach.</p>
+      <Button size="lg" className="mt-7 h-auto min-h-12 whitespace-normal" disabled={!known} loading={busy} loadingText="Opening your trial…" onClick={() => void begin()}>Start 14-Day Free Trial <ArrowRight className="size-4 shrink-0" /></Button>
+      <p className="mt-3 max-w-lg text-sm text-muted-foreground">No card needed. Up to 50 active jobs. Jobs show on the website during the trial.</p>
+      {!open && error ? <p role="alert" className="mt-3 text-sm text-destructive">{error}</p> : null}
+      <Button asChild variant="link" className="mt-3 h-auto px-0"><Link to="/recruiters/paste">Paste your jobs first</Link></Button>
+    </div></section>
+    <section className="mx-auto grid max-w-7xl gap-4 px-4 py-8 sm:grid-cols-2 sm:px-6 lg:grid-cols-4">
+      {([{ title: "Post once", text: "Paste all your jobs at the same time.", Icon: ClipboardList }, { title: "Matched candidates", text: "Find people who fit your open roles.", Icon: Users }, { title: "Prescreened interviews", text: "Review interviews before you meet.", Icon: Video }, { title: "Reach across the community", text: "Active in NY & NJ communities now, expanding.", Icon: MessagesSquare }]).map(({ title, text, Icon }) => <article key={title} className="rounded-lg border border-border bg-surface p-5"><Icon className="mb-4 size-6 text-primary" /><h2 className="font-semibold text-ink">{title}</h2><p className="mt-2 text-sm text-muted-foreground">{text}</p></article>)}
+    </section>
+    <Dialog open={open} onOpenChange={value => { if (!busy) setOpen(value); }}><DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-md"><DialogHeader><DialogTitle>{ended ? "Your free trial has ended" : "How many positions are you hiring for?"}</DialogTitle><DialogDescription>{ended ? "Choose a plan to keep posting." : "Choose the number of positions you need to fill."}</DialogDescription></DialogHeader>
+      {ended ? <Button asChild><Link to="/employer/billing" hash="plans">See plans</Link></Button> : <><RadioGroup value={positions} onValueChange={setPositions} className="gap-3">{TRIAL_POSITIONS.map(value => <Label key={value} htmlFor={`positions-${value}`} className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border border-border px-3"><RadioGroupItem id={`positions-${value}`} value={value} />{value}</Label>)}</RadioGroup><Button disabled={!positions} loading={busy} loadingText="Starting your trial…" onClick={() => void activate()}>Start free trial</Button></>}
+      {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
+    </DialogContent></Dialog>
+  </PublicLayout>;
+}

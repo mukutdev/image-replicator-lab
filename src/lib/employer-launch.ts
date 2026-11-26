@@ -1,8 +1,8 @@
 import type { PostType } from "@/lib/db/types";
 
-export type PostingMethod = "free" | "standard" | "featured" | "credit" | "plan";
+export type PostingMethod = "free" | "standard" | "featured" | "credit" | "plan" | "trial";
 export const postTypeFor = (method: PostingMethod): PostType =>
-  method === "free" ? "free" : method === "featured" ? "featured" : method === "plan" ? "plan" : "standard";
+  method === "trial" ? "trial" : method === "free" ? "free" : method === "featured" ? "featured" : method === "plan" ? "plan" : "standard";
 
 export const EMPLOYER_SOON = {} as const;
 

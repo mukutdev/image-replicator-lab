@@ -206,7 +206,7 @@ export function PostJobForm(props: PostJobFormProps) {
       try { await setJobApplicationsEmail(jobId, d.appEmail); } catch (err) { toast.error(friendlyError(err)); }
     };
     try {
-      if (postType === "standard" || postType === "featured" || postType === "plan") {
+      if (postType === "standard" || postType === "featured" || postType === "plan" || postType === "trial") {
         // Saved as a draft; checkout redirects to Stripe, or the plan/pack submit RPC takes it from here.
         const rememberedId = autosave.checkoutJobId;
         if (rememberedId) {
@@ -501,6 +501,7 @@ export function PostJobForm(props: PostJobFormProps) {
           savedSelection={checkout}
           onSelectionChange={setCheckout}
           hasSalary={!!d.min && !!d.max}
+          hasTrialSalary={!!d.min || !!d.max}
           userId={userId}
           freeBlocked={freeBlocked}
           onSubmit={submit}
