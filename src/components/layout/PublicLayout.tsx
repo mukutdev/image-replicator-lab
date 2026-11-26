@@ -89,7 +89,7 @@ function Navbar() {
 
       <AnimatePresence>
       {open ? (
-        <motion.div key="mobile-menu" initial={reduce ? false : { opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: reduce ? 1 : 0, x: reduce ? 0 : 24 }}
+        <motion.div key="mobile-menu" initial={reduce ? false : { x: 24 }} animate={{ x: 0 }} exit={{ x: reduce ? 0 : 24 }}
           transition={{ duration: reduce ? 0 : 0.2, ease: [0.16, 1, 0.3, 1] }}
           className="mx-3 mb-3 max-h-[calc(100dvh-5rem)] max-w-7xl overflow-y-auto rounded-2xl border border-border bg-surface p-3 pb-[max(1rem,calc(env(safe-area-inset-bottom)+0.75rem))] shadow-overlay sm:mx-6 md:hidden">
           <nav className="flex flex-col">
@@ -257,7 +257,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-screen flex-col bg-background">
       <Navbar />
-      <main id="main-content" tabIndex={-1} className="flex-1 outline-none">{isHome ? children : <PageTransition>{children}</PageTransition>}</main>
+      <main id="main-content" tabIndex={-1} className="flex-1 pb-20 outline-none lg:pb-0">{isHome ? children : <PageTransition>{children}</PageTransition>}</main>
       <Footer />
       <WhatsAppChatButton pathname={pathname} />
       <HiringPromptHost />

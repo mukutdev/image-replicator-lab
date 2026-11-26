@@ -5,11 +5,11 @@ import { type ReactNode } from "react";
 export const EASE = [0.16, 1, 0.3, 1] as const;
 export const STAGGER_S = 0.04;
 
-/** Fade + 8px rise (fade only with reduced motion). Key it by path for route changes. */
+/** Position-only entrance: content stays fully visible throughout. */
 export function FadeUp({ children, className, delay = 0, y = 8 }: { children: ReactNode; className?: string | undefined; delay?: number; y?: number }) {
   const reduce = useReducedMotion();
   return (
-    <motion.div className={className} initial={reduce ? false : { opacity: 0, y }} animate={{ opacity: 1, y: 0 }}
+    <motion.div className={className} initial={reduce ? false : { y }} animate={{ y: 0 }}
       transition={{ duration: reduce ? 0 : 0.22, ease: EASE, delay: reduce ? 0 : delay }}>
       {children}
     </motion.div>
@@ -20,8 +20,8 @@ export function FadeUp({ children, className, delay = 0, y = 8 }: { children: Re
 export function useCardMotion(index = 0): HTMLMotionProps<"article"> {
   const reduce = useReducedMotion();
   return {
-    initial: reduce ? false : { opacity: 0, y: 8 },
-    animate: { opacity: 1, y: 0 },
+    initial: reduce ? false : { y: 8 },
+    animate: { y: 0 },
     transition: { duration: reduce ? 0 : 0.22, ease: EASE, delay: reduce ? 0 : Math.min(index, 12) * STAGGER_S },
   };
 }

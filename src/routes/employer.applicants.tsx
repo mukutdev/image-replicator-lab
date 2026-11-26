@@ -261,7 +261,7 @@ function EmployerApplicants() {
           <ul className="divide-y divide-border">
             {filtered.map((a) => {
               const name = displayName(a.candidate_name);
-              const where = [a.job_title, [a.city, a.state].filter(Boolean).join(", ")].filter(Boolean).join(" · ");
+              const livesIn = [a.city, a.state].filter(Boolean).join(", ");
               const step = NEXT_STEP[a.status];
               const busy = move.isPending && move.variables?.id === a.application_id;
               return (
@@ -271,6 +271,7 @@ function EmployerApplicants() {
                 <Button variant="ghost" onClick={() => setSearch({ app: a.application_id })} className="h-auto min-w-0 justify-start gap-3 whitespace-normal p-0 pr-2 text-left">
                   <ApplicantAvatar name={a.candidate_name} seed={a.candidate_id} />
                   <span className="min-w-0"><span className="flex min-w-0 items-center gap-1.5">{isNew(a.application_id) ? <span role="img" aria-label="New — not opened yet" title="New — not opened yet" className="size-2 shrink-0 rounded-full bg-primary" /> : null}<span className="truncate font-semibold text-ink" title={name}>{name}</span>{extras.get(a.candidate_id)?.recently_active ? <Tooltip><TooltipTrigger asChild><span role="img" aria-label="Active in the last 14 days" className="size-2 shrink-0 rounded-full bg-success-dot" /></TooltipTrigger><TooltipContent>Active in the last 14 days</TooltipContent></Tooltip> : null}</span>
+                    {livesIn ? <span className="mt-0.5 block text-xs text-muted-foreground">Lives in {livesIn}</span> : null}
                     <span className="mt-1 flex flex-wrap gap-1">
                       <ReferredByChip name={a.referred_by_name} bonus={a.referral_bonus} flagged={a.referral_flagged} />
                       <AtsChip userId={session.userId} applicationId={a.application_id} />
@@ -280,7 +281,7 @@ function EmployerApplicants() {
                   </span>
                 </Button>
                 </div>
-                <div className="min-w-0 self-center pr-2"><p className="truncate text-sm text-foreground" title={a.job_title}>{a.job_title}</p><p className="truncate text-xs text-muted-foreground" title={where}>{[a.city, a.state].filter(Boolean).join(", ")}</p></div>
+                <div className="min-w-0 self-center pr-2"><p className="truncate text-sm text-foreground" title={a.job_title}>{a.job_title}</p></div>
                 <TimeAgo iso={a.applied_at} className="nums min-w-0 self-center truncate text-xs text-muted-foreground" />
                 <div className="min-w-0 self-center pr-1"><span title={EMPLOYER_STATUS_LABEL[a.status]} className={cn("inline-block max-w-full truncate rounded-full px-2 py-0.5 text-xs font-semibold", APPLICATION_STATUS_CLASS[a.status])}>{EMPLOYER_STATUS_LABEL[a.status]}</span></div>
                 <div className="flex min-w-0 items-center justify-end gap-1">

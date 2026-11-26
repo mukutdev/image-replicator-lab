@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode } from "react";
+import { Children, cloneElement, isValidElement, useId, useRef, useState, type ReactElement, type ReactNode } from "react";
 import { PageContainer } from "@/components/app";
 import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -171,5 +171,12 @@ function CompanyPage() {
 }
 
 function F({ label, children, className }: { label: string; children: ReactNode; className?: string | undefined }) {
-  return <div className={className}><Label className="mb-1.5 block text-sm font-medium text-ink">{label}</Label>{children}</div>;
+  const id = useId();
+  let labelled = false;
+  const content = Children.map(children, child => {
+    if (labelled || !isValidElement(child)) return child;
+    labelled = true;
+    return cloneElement(child as ReactElement<{ id?: string }>, { id });
+  });
+  return <div className={className}><Label htmlFor={id} className="mb-1.5 block text-sm font-medium text-ink">{label}</Label>{content}</div>;
 }

@@ -11,7 +11,7 @@ export { postTypeFor } from "@/lib/employer-launch";
 import { canHideSalary, usePricing, type MonthlyPlanId, type PostTier } from "@/config/plans";
 import type { PostType } from "@/lib/db/types";
 import { confirmPayment, PAYMENTS_TEST_MODE, PROMO_HINT, startCheckout, TEST_MODE_NOTICE, formatCents, type PaidProduct } from "@/lib/payments";
-import { dollars, perPost, planUsable, postingOptionsQuery, postsLimit, startPackCheckout, submitWithPack, submitWithPlan } from "@/lib/plans";
+import { dollars, perPost, planPostUse, planUsable, postingOptionsQuery, startPackCheckout, submitWithPack, submitWithPlan } from "@/lib/plans";
 import { HelpTip } from "@/components/jobsanytime/HelpTip";
 import { InterviewSetupCard } from "@/components/employer/InterviewSetupCard";
 
@@ -153,7 +153,7 @@ export function PostingCheckout({ userId, hasSalary, onSubmit, onSubmitted, onBe
 
   type Opt = { id: Method; icon: typeof Ticket; title: string; text: string; sub?: string; disabled?: boolean; reason?: ReactNode };
   const opts: Opt[] = [];
-  if (o?.plan) opts.push({ id: "plan", icon: Repeat, title: `Post with your ${o.plan.label} plan`, text: "Included", sub: postsLimit(o.plan.active_posts, o.plan.max_active_posts), disabled: !usablePlan,
+  if (o?.plan) opts.push({ id: "plan", icon: Repeat, title: "Use your plan", text: planPostUse(o.plan.active_posts, o.plan.max_active_posts), disabled: !usablePlan,
     reason: !usablePlan ? <>{o.plan.reason ?? "Your plan can't take another post right now."} <Link to="/employer/billing" hash="plans" className="font-medium text-primary underline">Go to Billing</Link></> : undefined });
   if (packCredits > 0) opts.push({ id: "credit", icon: Package, title: "Use a pack post", text: `${packCredits} left`, sub: "Standard post" });
   opts.push(
@@ -162,6 +162,16 @@ export function PostingCheckout({ userId, hasSalary, onSubmit, onSubmitted, onBe
     { id: "featured", icon: Star, title: pr.posts.featured.name, text: dollars(featuredCents) },
   );
   const offer = o?.pack.offer;
+  const optionCard = (x: Opt) => <div key={x.id} className="space-y-1">
+    <Button variant="outline" type="button" role="radio" aria-checked={method === x.id} disabled={x.disabled} onClick={() => { setPicked(true); setMethod(x.id); setAgree(false); if (x.id === "free") setHideSalary(false); }}
+      className={cn("h-auto w-full items-start justify-start gap-3 whitespace-normal rounded-lg border bg-surface p-4 text-left", method === x.id ? "border-primary ring-2 ring-primary/30" : "border-border")}>
+      <x.icon className="mt-0.5 size-5 shrink-0 text-primary" />
+      <span><span className="block font-semibold text-ink">{x.title}</span><span className="nums block text-sm text-muted-foreground">{x.text}{x.sub ? ` · ${x.sub}` : ""}</span></span>
+    </Button>
+    {x.reason ? <p className="px-1 text-xs text-muted-foreground">{x.reason}</p> : null}
+  </div>;
+  const separatePaid = usablePlan ? opts.filter(x => x.id === "standard" || x.id === "featured") : [];
+  const firstOptions = usablePlan ? opts.filter(x => x.id !== "standard" && x.id !== "featured") : opts;
 
   return (
     <section className="space-y-6">
@@ -172,18 +182,10 @@ export function PostingCheckout({ userId, hasSalary, onSubmit, onSubmitted, onBe
       {optsQ.isLoading ? <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{[0, 1, 2].map(i => <div key={i} className="h-20 animate-pulse rounded-lg bg-muted" />)}</div>
       : optsQ.isError ? <div role="alert" className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">{optsQ.error instanceof Error ? optsQ.error.message : "Posting options couldn't be loaded."} <Button size="sm" variant="outline" className="ml-2" onClick={() => void optsQ.refetch()}>Try again</Button></div>
       : (
-        <div role="radiogroup" aria-label="How to post" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {opts.map((x) => (
-            <div key={x.id} className="space-y-1">
-              <Button variant="outline" type="button" role="radio" aria-checked={method === x.id} disabled={x.disabled} onClick={() => { setPicked(true); setMethod(x.id); setAgree(false); if (x.id === "free") setHideSalary(false); }}
-                className={cn("h-auto w-full items-start justify-start gap-3 whitespace-normal rounded-lg border bg-surface p-4 text-left", method === x.id ? "border-primary ring-2 ring-primary/30" : "border-border")}>
-                <x.icon className="mt-0.5 size-5 shrink-0 text-primary" />
-                <span><span className="block font-semibold text-ink">{x.title}</span><span className="nums block text-sm text-muted-foreground">{x.text}{x.sub ? ` · ${x.sub}` : ""}</span></span>
-              </Button>
-              {x.reason ? <p className="px-1 text-xs text-muted-foreground">{x.reason}</p> : null}
-            </div>
-          ))}
-        </div>
+        <>
+          <div role="radiogroup" aria-label="How to post" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{firstOptions.map(optionCard)}</div>
+          {separatePaid.length ? <div className="mt-5"><p className="mb-2 text-sm font-semibold text-ink">Or pay for this post separately</p><div role="radiogroup" aria-label="Pay for this post separately" className="grid gap-3 sm:grid-cols-2">{separatePaid.map(optionCard)}</div></div> : null}
+        </>
       )}
       {offer ? (
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
@@ -222,7 +224,7 @@ export function PostingCheckout({ userId, hasSalary, onSubmit, onSubmitted, onBe
           </label>
           <label htmlFor="agree" className="mt-4 flex items-start gap-2 text-sm text-ink">
             <Checkbox id="agree" checked={agree} onCheckedChange={(v) => setAgree(v === true)} className="mt-0.5" />
-            I agree to the terms
+            <span>I agree to the <Link to="/terms" target="_blank" rel="noopener noreferrer" onClick={e => e.stopPropagation()} className="font-medium text-primary underline">terms</Link></span>
           </label>
           <Button size="lg" className="mt-4 w-full" disabled={!agree} loading={paying} loadingText={redirectAmount !== null ? `Redirecting to payment · ${formatCents(redirectAmount)}` : livePaid ? "Opening secure checkout…" : "Submitting…"} onClick={() => void pay()}>
             {livePaid ? <><CreditCard className="size-4" />Continue to secure payment</> : "Submit for review"}

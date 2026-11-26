@@ -11,7 +11,7 @@ export function PageTransition({ children, className, variant = "page" }: {
   return (
     variant === "step"
       ? <div key={path} className={cn("animate-step-in", className)}>{children}</div>
-      : <div key={path} className={cn("route-fade-in", className)}>{children}</div>
+      : <div key={path} className={className}>{children}</div>
   );
 }
 

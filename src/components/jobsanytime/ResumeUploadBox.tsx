@@ -4,10 +4,11 @@ import { UploadProgress, type UploadState } from "@/components/ui/upload-progres
 import { DbFriendlyError } from "@/lib/db/errors";
 import { uploadResume } from "@/lib/db/storage";
 import { cn } from "@/lib/utils";
+import { cleanResumeFileName } from "@/lib/resume-file";
 
 interface Props {
-  /** Called with the new resume_path after the file is stored; save it to the profile here. */
-  onUploaded: (path: string) => Promise<void> | void;
+  /** Called with the new resume_path and original file name after the file is stored. */
+  onUploaded: (path: string, fileName: string) => Promise<void> | void;
   /** Compact button style (e.g. "Replace" next to an existing resume). */
   label?: string;
   compact?: boolean;
@@ -50,7 +51,7 @@ export function ResumeUploadBox({ onUploaded, label = "Upload resume", compact, 
       setState("uploading");
       const path = await uploadResume(f, setPct, controller.signal);
       setState("processing");
-      await onUploaded(path);
+      await onUploaded(path, cleanResumeFileName(f.name));
       setState("done");
     } catch (e) {
       setState(null);

@@ -179,7 +179,7 @@ export function DashboardLayout({
           </main>
         </div>
 
-        {primaryAction ? (
+        {primaryAction && path !== "/employer/jobs/new" && path !== "/post-a-job" ? (
           <Link
             to={primaryAction.to}
             aria-label={primaryAction.label}

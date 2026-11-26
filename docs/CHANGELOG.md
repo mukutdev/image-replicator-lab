@@ -1,3 +1,10 @@
+## 2026-11-26 — UX-47 Round-2 audit fixes
+- Billing lists paid/refunded rows only, drafts offer Finish payment, plans are first at checkout, and Terms opens in a new tab.
+- Shared Live, Paused, In review, Draft and Closed wording; seeker paused jobs say On hold and Applications opens on All.
+- Role-aware Home actions, saved original resume filenames, screening note, job-page match reasons and applicant location labels.
+- Company labels, hire/Not a fit confirmations, safer phone floating actions and no page fades.
+- Zero-job towns hidden; one Home location input; consistent market names and Remote arrangement links. 593 tests pass; 375px/1440px public checks.
+
 ## 2026-11-24 — Job page phone gap
 - Removed the tall empty strip between the job summary card and the description on phones; the bottom Apply bar now clears the page end with page padding instead of a mid-page spacer.
 

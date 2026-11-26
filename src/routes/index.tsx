@@ -11,7 +11,7 @@ import { listHomeJobs } from "@/lib/db/jobs";
 import { publicCountsQuery } from "@/lib/public-queries";
 import { PublicJobCard } from "@/components/jobsanytime/PublicJobCard";
 import { JobCardSkeleton } from "@/components/motion/Skeletons";
-import { FEATURED_MAX, FEATURED_MAX_MOBILE, NEARBY_RADIUS_MILES, featuredSectionTitle } from "@/lib/home-config";
+import { FEATURED_MAX, FEATURED_MAX_MOBILE, NEARBY_RADIUS_MILES, featuredSectionTitle, homeAudience } from "@/lib/home-config";
 import { popularAreas, popularCategoriesByCount, type PopularArea } from "@/lib/area-groups";
 import { AreaLink } from "@/components/home/AreaLink";
 import {
@@ -76,6 +76,9 @@ function Home() {
   const liveAreas = facets.data ? popularAreas(facets.data.markets, 8) : null;
   const hire = (e: React.MouseEvent) => { e.preventDefault(); startHiring(); };
   const who = useWhoPopup(!!session, known);
+  const audience = homeAudience(session?.roles ?? []);
+  const employer = audience === "employer";
+  const seeker = audience === "seeker";
 
   return (
     <PublicLayout>
@@ -94,12 +97,16 @@ function Home() {
             </p>
 
             <div className="mt-5 grid gap-3 sm:mt-7 sm:max-w-2xl sm:grid-cols-2">
-              <Button asChild size="lg" className="h-14 rounded-xl bg-surface text-base font-semibold text-ink shadow-raised hover:bg-surface/90">
-                <Link to="/resume"><FileUp className="size-5" aria-hidden />Upload Your Resume — Free</Link>
-              </Button>
-              <Button asChild size="lg" className="h-14 rounded-xl bg-hero-accent text-base font-semibold text-hero-accent-foreground shadow-raised hover:bg-hero-accent/90">
-                <a href={GUEST_POST_PATH} onClick={hire}><Building2 className="size-5" aria-hidden />Post a Job — Free</a>
-              </Button>
+              {seeker ? <>
+                <Button asChild size="lg" className="h-14 rounded-xl bg-surface text-base font-semibold text-ink shadow-raised hover:bg-surface/90"><Link to="/candidate/matches"><FileUp className="size-5" aria-hidden />Your matches</Link></Button>
+                <Button asChild size="lg" className="h-14 rounded-xl bg-hero-accent text-base font-semibold text-hero-accent-foreground shadow-raised hover:bg-hero-accent/90"><Link to="/candidate/applications"><Building2 className="size-5" aria-hidden />My applications</Link></Button>
+              </> : employer ? <>
+                <Button asChild size="lg" className="h-14 rounded-xl bg-surface text-base font-semibold text-ink shadow-raised hover:bg-surface/90"><a href={GUEST_POST_PATH} onClick={hire}><Building2 className="size-5" aria-hidden />Post a job</a></Button>
+                <Button asChild size="lg" className="h-14 rounded-xl bg-hero-accent text-base font-semibold text-hero-accent-foreground shadow-raised hover:bg-hero-accent/90"><Link to="/employer/jobs"><FileUp className="size-5" aria-hidden />My jobs</Link></Button>
+              </> : <>
+                <Button asChild size="lg" className="h-14 rounded-xl bg-surface text-base font-semibold text-ink shadow-raised hover:bg-surface/90"><Link to="/resume"><FileUp className="size-5" aria-hidden />Upload Your Resume — Free</Link></Button>
+                <Button asChild size="lg" className="h-14 rounded-xl bg-hero-accent text-base font-semibold text-hero-accent-foreground shadow-raised hover:bg-hero-accent/90"><a href={GUEST_POST_PATH} onClick={hire}><Building2 className="size-5" aria-hidden />Post a Job — Free</a></Button>
+              </>}
             </div>
 
             <p id="home-search-heading" className="mt-6 text-base font-semibold text-ink-foreground">Find a job in your community</p>
@@ -169,7 +176,7 @@ function Home() {
         </div>
       </section>
 
-      <Reveal><LocationBar area={area} onChange={setArea} areas={liveAreas} /></Reveal>
+      {area ? <section className="border-y border-border bg-surface px-4 py-3 sm:px-6"><p className="mx-auto flex max-w-7xl items-center gap-2 text-sm text-foreground"><MapPin className="size-4 text-primary" aria-hidden />Showing jobs near <span className="font-semibold text-ink">{area.name}</span> · <button type="button" onClick={() => setArea(null)} className="font-semibold text-primary">Change</button></p></section> : null}
 
       {/* Featured jobs */}
       <Reveal><section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 md:py-20">
@@ -282,7 +289,7 @@ function Home() {
       </section></Reveal>
 
       {/* Employer CTA */}
-      <Reveal><section className="px-4 py-8 sm:px-6 md:py-20">
+      {!seeker ? <Reveal><section className="px-4 py-8 sm:px-6 md:py-20">
         <div className="relative mx-auto max-w-7xl overflow-hidden rounded-3xl bg-ink p-8 text-ink-foreground sm:p-14">
           <div className="absolute inset-0 bg-grid" aria-hidden />
           <div className="absolute -right-20 -top-20 size-96 rounded-full bg-primary/30 blur-[100px]" aria-hidden />
@@ -301,7 +308,7 @@ function Home() {
           </div>
         </div>
       </section>
-      </Reveal>
+      </Reveal> : null}
       {who.open ? <Suspense fallback={null}><WhoAreYouDialog onClose={who.close} /></Suspense> : null}
     </PublicLayout>
   );

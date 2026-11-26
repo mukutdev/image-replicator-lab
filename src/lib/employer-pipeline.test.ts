@@ -12,7 +12,7 @@ describe("employer pipeline", () => {
     expect(NEXT_STEP.hired).toBeUndefined();
   });
   it("confirms only Hired and Interview", () => {
-    expect(statusConfirmCopy("hired", "Dina")?.body).toBe("They'll get an email. Any referral bonus becomes due.");
+    expect(statusConfirmCopy("hired", "Dina")?.body).toBe("This emails the candidate. Continue? Any referral bonus becomes due.");
     expect(statusConfirmCopy("interview", "Dina")?.body).toBe("They'll get an email.");
     expect(statusConfirmCopy("reviewed", "Dina")).toBeNull();
   });

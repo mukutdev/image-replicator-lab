@@ -3,6 +3,7 @@ import { queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { unwrap } from "@/lib/db/errors";
 import { aiSearchErrorMessage } from "@/lib/matching";
+import { employerJobState } from "@/lib/job-status";
 
 /** AI Recruit — real backend via the recruit-ai edge function and recruit_* RPCs. No mock data. */
 
@@ -164,15 +165,16 @@ const liveJobSchema = z.object({
   title: z.string(),
   post_type: z.string(),
   created_at: z.string(),
+  expires_at: z.string().nullable().optional(),
 });
 export type RecruitLiveJob = z.infer<typeof liveJobSchema>;
 
 /** Live jobs explicitly scoped to the employer's company; active jobs are publicly readable. */
 export async function myLiveJobs(companyId: string): Promise<RecruitLiveJob[]> {
   const rows = unwrap(
-    await supabase.from("jobs").select("id, title, post_type, created_at").eq("company_id", companyId).eq("status", "active").eq("is_demo", false).order("created_at", { ascending: false }),
+    await supabase.from("jobs").select("id, title, post_type, created_at, expires_at").eq("company_id", companyId).eq("status", "active").eq("is_demo", false).order("created_at", { ascending: false }),
   );
-  return z.array(liveJobSchema).parse(rows);
+  return z.array(liveJobSchema).parse(rows).filter(job => employerJobState({ status: "active", expires_at: job.expires_at }) === "live");
 }
 
 /** Ignore unknown URL job IDs, retaining the default first company job. */

@@ -24,6 +24,7 @@ import { conversationsQuery } from "@/lib/messaging";
 import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogCancel } from "@/components/ui/alert-dialog";
 import { PAGE_SIZE, type ApplicationStatus } from "@/lib/db/types";
 import { myTimelinesQuery } from "@/lib/application-stages";
+import { seekerJobClosed, seekerJobStatusLabel } from "@/lib/job-status";
 
 export const Route = createFileRoute("/candidate/applications")({
   head: () => pageHead("Applications", "Track every job you've applied to and where it stands."),
@@ -126,7 +127,7 @@ function ApplicationProgress({ applicationId, status, appliedAt, userId }: { app
 function ApplicationsPage() {
   const { session } = Route.useRouteContext();
   const [page, setPage] = useState(1);
-  const [filter, setFilter] = useState<ApplicationFilter>("active");
+  const [filter, setFilter] = useState<ApplicationFilter>("all");
   const [withdrawing, setWithdrawing] = useState<{ id: string; title: string } | null>(null);
   const qc = useQueryClient();
   const chats = useQuery(conversationsQuery(session.userId));
@@ -144,13 +145,15 @@ function ApplicationsPage() {
   const ivQ = useQuery({ queryKey: ["candidate", "interview-sessions", session.userId], queryFn: () => myInterviewSessions(session.userId) });
   const ivFor = (id: string) => ivQ.data?.find((s) => s.application_id === id);
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const allClosed = filter === "all" && total > 0 && rows.length === total && rows.every(a => seekerJobClosed(a.job?.status));
 
   return (
     <PageContainer size="default">
       <PageHeader title="Applications" description="Status updates as soon as the employer changes it." />
 
       <InterviewReminder userId={session.userId} />
-      <div role="tablist" aria-label="Application filters" className="flex gap-1 border-b border-border">{(["active", "closed", "all"] as const).map(value => <button key={value} role="tab" aria-selected={filter === value} className={cn("-mb-px min-h-11 border-b-2 px-4 text-sm font-medium capitalize", filter === value ? "border-primary text-ink" : "border-transparent text-muted-foreground hover:text-ink")} onClick={() => { setFilter(value); setPage(1); }}>{value}{filter === value && q.data ? <span className="nums ml-1.5 rounded-full bg-muted px-1.5 text-xs">{q.data.total}</span> : null}</button>)}</div>
+      <div role="tablist" aria-label="Application filters" className="flex gap-1 border-b border-border">{(["all", "active", "closed"] as const).map(value => <button key={value} role="tab" aria-selected={filter === value} className={cn("-mb-px min-h-11 border-b-2 px-4 text-sm font-medium capitalize", filter === value ? "border-primary text-ink" : "border-transparent text-muted-foreground hover:text-ink")} onClick={() => { setFilter(value); setPage(1); }}>{value}{filter === value && q.data ? <span className="nums ml-1.5 rounded-full bg-muted px-1.5 text-xs">{q.data.total}</span> : null}</button>)}</div>
+      {allClosed ? <p role="status" className="rounded-lg border border-border bg-surface px-4 py-3 text-sm text-ink">Your {total} {total === 1 ? "application is" : "applications are"} on jobs that have closed</p> : null}
       {q.isLoading ? <TableSkeleton rows={4} /> : q.isError ? (
         <p role="alert" className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">{friendlyError(q.error)}</p>
       ) : !rows.length ? (
@@ -162,7 +165,7 @@ function ApplicationsPage() {
             {rows.map(a => {
               const chat = a.job ? replyConversation(chats.data ?? [], a.job.id, a.id) : undefined;
               return <li key={a.id} className="min-w-0 rounded-lg border border-border bg-surface p-4 sm:p-5">
-                <div className="flex flex-wrap items-start gap-3"><DbCompanyLogo name={employerName(a.job)} url={jobEmployer(a.job).logoUrl} /><div className="min-w-0 flex-1"><h2 className="break-words font-semibold text-ink">{a.job?.title ?? "Job removed"}</h2><p className="break-words text-sm text-muted-foreground">{a.job ? employerName(a.job) : null}{[a.job?.city, a.job?.state].filter(Boolean).length ? ` · ${[a.job?.city, a.job?.state].filter(Boolean).join(", ")}` : ""}</p><p className="mt-1 text-xs text-muted-foreground">Applied {fmt(a.created_at)}{a.job && a.job.status !== "active" ? " · Job closed" : ""}</p></div><Pill s={a.status} /></div>
+                <div className="flex flex-wrap items-start gap-3"><DbCompanyLogo name={employerName(a.job)} url={jobEmployer(a.job).logoUrl} /><div className="min-w-0 flex-1"><h2 className="break-words font-semibold text-ink">{a.job?.title ?? "Job removed"}</h2><p className="break-words text-sm text-muted-foreground">{a.job ? employerName(a.job) : null}{[a.job?.city, a.job?.state].filter(Boolean).length ? ` · ${[a.job?.city, a.job?.state].filter(Boolean).join(", ")}` : ""}</p><p className="mt-1 text-xs text-muted-foreground">Applied {fmt(a.created_at)}{a.job && seekerJobStatusLabel(a.job.status) ? ` · ${seekerJobStatusLabel(a.job.status)}` : ""}</p></div><Pill s={a.status} /></div>
 <ApplicationProgress applicationId={a.id} status={a.status} appliedAt={a.created_at} userId={session.userId} />
                 <InterviewLink s={ivFor(a.id)} />
                 {a.status === "not_a_fit" ? <><SeekerFeedback f={fbFor(a.id)} /><InterviewTips applicationId={a.id} show={!!ivFor(a.id)} title={a.job?.title ?? "Your application"} /></> : null}

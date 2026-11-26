@@ -71,7 +71,7 @@ function CandidateDashboard() {
             <div className="min-w-0 text-sm">{firstOpen && progress.percent < 100 ? <><p className="text-muted-foreground">Next: {firstOpen.label}</p><Button asChild variant="link" className="h-auto min-h-11 px-0"><Link to={firstOpen.to}>Improve</Link></Button></> : <p className="text-ink">Your profile is complete.</p>}</div></div>
         </SectionCard>
         <SectionCard title="Resume">
-          <div className="flex items-start gap-3 text-sm"><FileText className="mt-0.5 size-5 shrink-0 text-muted-foreground" aria-hidden /><div className="min-w-0">{d.profile.has_resume ? <><p className="truncate font-medium text-ink">{file ? resumeFileName(file) : "Resume on file"}</p><p className="text-muted-foreground">Employers see it when you apply.</p></> : <p className="text-muted-foreground">No resume yet</p>}</div></div>
+          <div className="flex items-start gap-3 text-sm"><FileText className="mt-0.5 size-5 shrink-0 text-muted-foreground" aria-hidden /><div className="min-w-0">{d.profile.has_resume ? <><p className="truncate font-medium text-ink">{file ? resumeFileName(file, live?.resume_file_name) : "Resume on file"}</p><p className="text-muted-foreground">Employers see it when you apply.</p></> : <p className="text-muted-foreground">No resume yet</p>}</div></div>
           <Button asChild variant="outline" className="mt-3 min-h-11 w-full"><Link to={d.profile.has_resume ? "/candidate/resume" : "/resume"}>{d.profile.has_resume ? "Build or update resume" : "Upload or build one"}</Link></Button>
         </SectionCard>
         <SectionCard title="Job alerts">

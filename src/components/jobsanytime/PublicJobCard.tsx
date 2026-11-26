@@ -3,7 +3,7 @@ import { MoreHorizontal, Star } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { PublicJob } from "@/lib/db/jobs";
 import { currentOrigin, sharePayload } from "@/lib/share";
-import { ARRANGEMENT_LABEL, EMPLOYMENT_LABEL, formatSalary, postedAgo } from "@/lib/public-jobs";
+import { ARRANGEMENT_LABEL, EMPLOYMENT_LABEL, formatSalary, jobLocationName, postedAgo } from "@/lib/public-jobs";
 import { experienceLevelLabel } from "@/lib/employer-jobs";
 import { SampleTag } from "./SampleTag";
 import { ShareMenu } from "./ShareMenu";
@@ -72,7 +72,7 @@ export function PublicJobCard({ job, className, note }: { job: PublicJob; classN
         </h3>
         <p className="mt-0.5 truncate text-sm text-muted-foreground">
           {employer.slug ? <Link preload={false} to="/companies/$slug" params={{ slug: employer.slug }} className="relative z-10 hover:text-primary">{employer.name}</Link> : employer.name}
-          {employer.name ? " · " : null}{job.city}, {job.state}
+          {employer.name ? " · " : null}{jobLocationName(job)}
         </p>
         <p className="mt-0.5 text-xs text-muted-foreground">
           {EMPLOYMENT_LABEL[job.employment_type]} · {ARRANGEMENT_LABEL[job.work_arrangement]}

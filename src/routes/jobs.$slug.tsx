@@ -23,7 +23,7 @@ import { TableSkeleton } from "@/components/motion/Skeletons";
 import { jobRowsFromCache, cachedRelatedJobs } from "@/lib/related-jobs";
 import { hasApplied } from "@/lib/db/applications";
 import { rememberReturnTo, useSessionInfo } from "@/lib/auth";
-import { ARRANGEMENT_LABEL, EMPLOYMENT_LABEL, formatSalary, postedAgo, SAMPLE_CLOSED } from "@/lib/public-jobs";
+import { ARRANGEMENT_LABEL, EMPLOYMENT_LABEL, formatSalary, jobLocationName, postedAgo, SAMPLE_CLOSED } from "@/lib/public-jobs";
 import { experienceLevelLabel } from "@/lib/employer-jobs";
 import { myApplyProfileKey } from "@/components/jobsanytime/ApplyDialog";
 import { getMyCandidateProfile } from "@/lib/db/profiles";
@@ -36,6 +36,10 @@ import { jobEmployer } from "@/lib/job-employer";
 
 import { publicJobQuery as jobQuery } from "@/lib/public-queries";
 import { publicPrescreenQuery, publicPrescreenText } from "@/lib/prescreen";
+import { seekerMatchesQuery } from "@/lib/matching";
+import { matchReasons } from "@/lib/candidate-workspace";
+import { seekerJobStatusLabel } from "@/lib/job-status";
+import { MatchBadge } from "@/components/jobsanytime/MatchBadge";
 
 export const Route = createFileRoute("/jobs/$slug")({
   validateSearch: (s: Record<string, unknown>): { ref?: string } => validReferralCode(s["ref"]) ? { ref: s["ref"] } : {},
@@ -134,13 +138,17 @@ function JobDetail({ jobOverride }: { jobOverride?: PublicJobDetail } = {}) {
   const myProfile = useQuery({ queryKey: [...myApplyProfileKey, session?.userId], queryFn: getMyCandidateProfile, enabled: !!session && isCandidate && !!job?.require_resume });
   const prescreen = useQuery({ ...publicPrescreenQuery(job?.id ?? ""), enabled: !!job && !job.is_demo });
   const interviewText = prescreen.data ? publicPrescreenText(prescreen.data) : null;
+  const matches = useQuery({ ...seekerMatchesQuery(session?.userId ?? ""), enabled: isCandidate && !!job });
   if (!job) return <JobNotFound />;
   const employer = jobEmployer(job);
   const salary = formatSalary(job);
+  const match = matches.data?.find(m => m.id === job.id);
+  const matchReasonList = matchReasons(match?.reasons ?? []);
   const level = experienceLevelLabel(job.experience_level);
   const isApplied = justApplied || !!applied.data;
   // The server also blocks applying without a resume; this explains it up front.
   const jobClosed = job.status !== "active";
+  const closedLabel = seekerJobStatusLabel(job.status) ?? "Job closed";
   const needsResume = !jobClosed && !!job.require_resume && isCandidate && !!myProfile.data && !myProfile.data.resume_path;
 
   const share = sharePayload(job, employer.name ?? "JobsAnytime", currentOrigin());
@@ -192,11 +200,12 @@ function JobDetail({ jobOverride }: { jobOverride?: PublicJobDetail } = {}) {
               </div>
               <h1 className="mt-1 text-lg font-bold leading-snug text-ink sm:text-[2rem] sm:leading-tight">{job.title}</h1>
               <dl className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground sm:mt-4 sm:gap-x-5 sm:gap-y-2 sm:text-sm">
-                <dd className="flex items-center gap-1"><MapPin className="size-3.5 shrink-0 sm:size-4" aria-hidden />{job.city}, {job.state} · {ARRANGEMENT_LABEL[job.work_arrangement]}</dd>
+                <dd className="flex items-center gap-1"><MapPin className="size-3.5 shrink-0 sm:size-4" aria-hidden />{jobLocationName(job)} · {ARRANGEMENT_LABEL[job.work_arrangement]}</dd>
                 <dd className="flex items-center gap-1"><Briefcase className="size-3.5 shrink-0 sm:size-4" aria-hidden />{EMPLOYMENT_LABEL[job.employment_type]}</dd>
                 <dd className="flex items-center gap-1"><Clock className="size-3.5 shrink-0 sm:size-4" aria-hidden />{postedAgo(job.published_at)}</dd>
               </dl>
               {salary ? <p className="nums mt-2 text-base font-bold text-ink sm:mt-4 sm:text-xl">{salary}</p> : null}
+              {match?.tier ? <div className="mt-3 flex flex-wrap items-center gap-1.5"><MatchBadge tier={match.tier} reasons={matchReasonList} />{matchReasonList.map(reason => <span key={reason} className="rounded-md bg-muted px-2 py-1 text-xs text-foreground">{reason}</span>)}</div> : null}
             </div>
           </div>
 
@@ -210,11 +219,11 @@ function JobDetail({ jobOverride }: { jobOverride?: PublicJobDetail } = {}) {
               </div>
             ) : (
               <Button size="lg" disabled={jobClosed || isApplied} onClick={onApply} className="h-12 flex-1 max-sm:hidden bg-primary px-8 text-primary-foreground hover:bg-primary-hover lg:flex-none">
-                {jobClosed ? "Job closed" : isApplied ? <><Check className="size-4" aria-hidden />Applied</> : "Apply now"}
+                {jobClosed ? closedLabel : isApplied ? <><Check className="size-4" aria-hidden />Applied</> : "Apply now"}
               </Button>
             )}
             {!job.is_demo && session ? (
-              <ApplyDialog open={applyOpen} onOpenChange={setApplyOpen} jobId={job.id} jobTitle={job.title} company={employer.name ?? "the employer"} onApplied={() => setJustApplied(true)} />
+              <ApplyDialog open={applyOpen} onOpenChange={setApplyOpen} jobId={job.id} jobTitle={job.title} company={employer.name ?? "the employer"} usesScreening={!!prescreen.data && prescreen.data.mode !== "off"} onApplied={() => setJustApplied(true)} />
             ) : null}
             {!job.is_demo ? <span className="max-sm:hidden"><SaveJobButton jobId={job.id} title={job.title} /></span> : null}
             <ShareMenu share={share}>
@@ -237,7 +246,7 @@ function JobDetail({ jobOverride }: { jobOverride?: PublicJobDetail } = {}) {
               </div>
             ) : (
               <Button size="lg" disabled={jobClosed || isApplied} onClick={onApply} className="h-12 w-full bg-primary text-primary-foreground hover:bg-primary-hover">
-                {jobClosed ? "Job closed" : isApplied ? <><Check className="size-4" aria-hidden />Applied</> : "Apply now"}
+                {jobClosed ? closedLabel : isApplied ? <><Check className="size-4" aria-hidden />Applied</> : "Apply now"}
               </Button>
             )}
           </div>

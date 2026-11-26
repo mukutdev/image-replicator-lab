@@ -61,7 +61,7 @@ function CandidateInvites() {
             const canDecline = inv.status === "sent" && !didApply;
             return (
               <CandidateJobCard key={inv.id} userId={session.userId} closed={!open} applied={didApply} sentAt={`Sent ${fmtDay(inv.created_at)}${inv.status === "declined" ? " · Declined" : ""}`}
-                job={{ id: inv.job_id, title: inv.job_title, slug: inv.job_slug, company: inv.company_name || "Employer", city: inv.city, state: inv.state }}
+                job={{ id: inv.job_id, title: inv.job_title, slug: inv.job_slug, company: inv.company_name || "Employer", city: inv.city, state: inv.state, status: inv.job_status }}
                 menu={canDecline ? <DropdownMenu><DropdownMenuTrigger asChild><Button variant="ghost" size="icon" className="size-11 shrink-0" aria-label={`More actions for ${inv.job_title}`}><MoreHorizontal className="size-4" /></Button></DropdownMenuTrigger><DropdownMenuContent align="end"><DropdownMenuItem className="text-destructive" onSelect={() => setDeclining(inv)}>Decline invite</DropdownMenuItem></DropdownMenuContent></DropdownMenu> : null}>
                 {inv.message ? <blockquote className="mt-3 whitespace-pre-line rounded-lg border-l-2 border-primary/40 bg-background px-3 py-2 text-sm italic text-foreground">“{inv.message}”</blockquote> : null}
               </CandidateJobCard>

@@ -13,7 +13,7 @@ import { InterviewCreditCard, LowCreditBanner } from "@/components/employer/Inte
 import { PaymentReference } from "@/components/employer/PaymentReference";
 import { PackSection, PlanProblemBanner, PlanSection, useBillingReturn } from "@/components/employer/PlanBilling";
 import { publicPricesQuery } from "@/config/plans";
-import { formatCents, promoBreakdown, listPayments, PAYMENT_STATUS_CLASS, paymentProductLabel, paymentStatusLabel, type PaymentRow } from "@/lib/payments";
+import { formatCents, promoBreakdown, listPayments, completedPayments, unfinishedPayments, PAYMENT_STATUS_CLASS, paymentProductLabel, paymentStatusLabel, type PaymentRow } from "@/lib/payments";
 
 import { UpgradeJobsCard } from "@/components/employer/UpgradeFeaturedButton";
 
@@ -54,7 +54,9 @@ function Billing() {
   const { session } = Route.useRouteContext();
   const search = Route.useSearch();
   const q = useQuery({ queryKey: ["employer", "billing", session.userId], queryFn: listPayments });
-  const rows = q.data ?? [];
+  const allRows = q.data ?? [];
+  const rows = completedPayments(allRows);
+  const unfinished = unfinishedPayments(allRows);
   useBillingReturn(session.userId, search);
   const prices = useQuery(publicPricesQuery());
   const productLabel = (key: string) => ["standard", "featured", "credits"].includes(key) ? paymentProductLabel(key) : prices.data?.find((r) => r.key === key)?.label ?? paymentProductLabel(key);
@@ -134,6 +136,7 @@ function Billing() {
           </ul>
         </>
       )}
+      {unfinished.length ? <details className="rounded-lg border border-border bg-surface px-4 py-3 text-sm text-muted-foreground"><summary className="font-medium text-ink">Checkouts not completed — nothing was charged ({unfinished.length})</summary><ul className="mt-3 space-y-2">{unfinished.map(p => <li key={`${p.created_at}-${p.job_id ?? p.product}`}>{jobTitle(p)} · {paymentStatusLabel(p.status)}</li>)}</ul></details> : null}
     </PageContainer>
   );
 }

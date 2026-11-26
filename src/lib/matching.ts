@@ -124,6 +124,8 @@ export const seekerMatchSchema = z.object({
   company: companyName,
   city: z.string().nullable().optional(),
   state: z.string().nullable().optional(),
+  market_slug: z.string().nullable().optional(),
+  status: z.string().nullable().optional(),
   work_arrangement: z.string().nullable().optional(),
   employment_type: z.string().nullable().optional(),
   post_type: z.enum(["free", "standard", "featured", "plan"]).default("free"),

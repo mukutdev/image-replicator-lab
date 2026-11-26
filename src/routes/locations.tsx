@@ -20,13 +20,14 @@ export const Route = createFileRoute("/locations")({
 
 function LocationsPage() {
   const facets = useQuery({ queryKey: ["public-facets"], queryFn: listLiveFacets });
+  const groups = marketsByState().map(g => ({ ...g, markets: facets.data ? g.markets.filter(m => (facets.data.markets[m.slug] ?? 0) > 0) : g.markets })).filter(g => g.markets.length);
   return (
     <PublicLayout>
       <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
         <h1 className="text-3xl font-bold text-ink sm:text-4xl">All locations</h1>
         <p className="mt-2 text-muted-foreground">Serving Jewish communities across America, and growing. Active in NY &amp; NJ communities now, expanding.</p>
         <div className="mt-10 columns-1 gap-6 sm:columns-2 lg:columns-3">
-          {marketsByState().map((g) => (
+          {groups.map((g) => (
             <section key={g.state} className="mb-6 break-inside-avoid rounded-xl border border-border bg-surface p-5">
               <h2 className="flex items-center gap-2 font-semibold text-ink"><MapPin className="size-4 text-primary" />{g.label}</h2>
               <ul className="mt-3 space-y-1.5">
@@ -34,7 +35,7 @@ function LocationsPage() {
                   const n = facets.data ? facets.data.markets[m.slug] ?? 0 : undefined;
                   return (
                     <li key={m.slug}>
-                      <Link to="/jobs/location/$slug" params={{ slug: m.slug }} className="flex justify-between gap-2 text-sm text-foreground hover:text-primary">
+                      <Link to="/jobs/location/$slug" params={{ slug: m.slug }} className="flex justify-between gap-2 pr-12 text-sm text-foreground hover:text-primary lg:pr-0">
                         <span>{m.name}</span><span className="nums text-xs text-muted-foreground">{n === undefined ? "—" : n ? `${jobCount(n)}` : "No jobs yet"}</span>
                       </Link>
                     </li>

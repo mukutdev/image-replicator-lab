@@ -129,7 +129,7 @@ export function DesignSystemGallery() {
             <div className="flex flex-wrap gap-2">
               <Badge variant="success" dot>Live</Badge>
               <Badge variant="warning" dot>In review</Badge>
-              <Badge variant="danger" dot>Needs changes</Badge>
+              <Badge variant="danger" dot>Closed</Badge>
               <Badge variant="info" dot>Paused</Badge>
               <Badge variant="featured" dot>Featured</Badge>
               <Badge variant="neutral" dot>Closed</Badge>

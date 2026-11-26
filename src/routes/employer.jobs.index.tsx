@@ -28,6 +28,7 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { employerDashboardQuery, employerTabCounts } from "@/lib/db/dashboards";
 import { employerJobsPageQuery, getEmployerJobsTabAll, jobClosedDatesQuery, jobExpiry, jobPageNumbers, jobPageParams, MANAGE_TABS, type EmployerJobRow as Job, type ManageTab, type ManageSort } from "@/lib/db/employer-jobs-page";
 import { agencyClientsQuery, filterJobsByClient, jobClientMapQuery, parseClientParam } from "@/lib/agency-clients";
+import { employerJobLabel, employerJobState } from "@/lib/job-status";
 
 import { canUpgradeToFeatured, UPGRADE_CANCELED, UPGRADE_SUCCESS } from "@/lib/featured-upgrade";
 import { useUpgradeCheckout, useUpgradeLabel } from "@/components/employer/UpgradeFeaturedButton";
@@ -45,7 +46,7 @@ export const Route = createFileRoute("/employer/jobs/")({
   loaderDeps: ({ search }) => jobPageParams(search),
   loader: async ({ context, deps }) => {
     const [, page] = await Promise.all([context.queryClient.ensureQueryData(employerDashboardQuery(context.session.userId)), context.queryClient.ensureQueryData(employerJobsPageQuery(context.session.userId, deps))]);
-    const closedIds = page.jobs.filter(j => j.status === "closed").map(j => j.id);
+    const closedIds = page.jobs.filter(j => employerJobState(j) === "closed").map(j => j.id);
     if (closedIds.length) await context.queryClient.ensureQueryData(jobClosedDatesQuery(context.session.userId, closedIds));
   },
   errorComponent: JobsError,
@@ -54,9 +55,8 @@ export const Route = createFileRoute("/employer/jobs/")({
   pendingComponent: () => <PageSkeleton path="/employer/jobs/" />,
   component: EmployerJobs,
 });
-const LABELS: Record<ManageTab, string> = { live: "Live", in_review: "In review", drafts: "Drafts", needs_changes: "Needs changes", closed: "Closed" };
-const EMPTY: Record<ManageTab, string> = { live: "No live jobs yet.", in_review: "No jobs in review.", drafts: "No drafts. Start a new job post.", needs_changes: "No jobs need changes.", closed: "No closed jobs." };
-const STATUS: Record<Job["status"], string> = { active: "Live", paused: "Paused", pending_approval: "In review", draft: "Draft", rejected: "Needs changes", closed: "Closed", expired: "Closed" };
+const LABELS: Record<ManageTab, string> = { live: "Live", paused: "Paused", in_review: "In review", drafts: "Draft", closed: "Closed" };
+const EMPTY: Record<ManageTab, string> = { live: "No live jobs yet.", paused: "No paused jobs.", in_review: "No jobs in review.", drafts: "No drafts. Start a new job post.", closed: "No closed jobs." };
 
 function EmployerJobs() {
   const { company, session } = Route.useRouteContext();
@@ -82,7 +82,7 @@ function EmployerJobs() {
   const page = useSuspenseQuery(employerJobsPageQuery(session.userId, params));
   const filtering = clientFilter !== "all";
   const data = filtering ? (filtered.data ?? { total: 0, limit: 20, offset: (params.page - 1) * 20, jobs: [] }) : page.data;
-  const closedIds = useMemo(() => data.jobs.filter(j => j.status === "closed").map(j => j.id), [data.jobs]);
+  const closedIds = useMemo(() => data.jobs.filter(j => employerJobState(j) === "closed").map(j => j.id), [data.jobs]);
   const { data: closedDates } = useQuery(jobClosedDatesQuery(session.userId, closedIds));
   const qc = useQueryClient();
   const navigate = useNavigate({ from: Route.fullPath });
@@ -154,7 +154,7 @@ function EmployerJobs() {
     } catch (e) { toast.error(friendlyError(e)); setPayingId(null); }
   };
   const counts = employerTabCounts(dashboard);
-  const tabCounts = { live: counts.Live, in_review: counts["In review"], drafts: counts.Drafts, needs_changes: counts["Needs changes"], closed: counts.Closed };
+  const tabCounts = { live: counts.Live, paused: counts.Paused, in_review: counts["In review"], drafts: counts.Draft, closed: counts.Closed };
   const pages = Math.max(1, Math.ceil(data.total / 20));
   useEffect(() => { if (params.page > pages) change({ page: pages }); }, [params.page, pages]);
   const unpaid = (j: Job) => j.status === "draft" && ["standard", "featured"].includes(j.post_type) && !j.paid;
@@ -170,7 +170,7 @@ function EmployerJobs() {
       {j.status === "paused" ? <DropdownMenuItem onClick={() => move.mutate({ j, to: "active" })}><Play className="size-4" />Resume</DropdownMenuItem> : null}
       {j.status === "draft" && j.post_type === "free" ? <DropdownMenuItem onClick={() => move.mutate({ j, to: "submit" })}><Send className="size-4" />Submit for review</DropdownMenuItem> : null}
       {canUpgradeToFeatured(j) ? <DropdownMenuItem disabled={!!upgrade.busyId} onClick={() => void upgrade.start(j.id)}><Star className="size-4 fill-featured text-featured" />{upgrade.busyId === j.id ? "Opening checkout…" : upgradeLabel}</DropdownMenuItem> : null}
-      {unpaid(j) ? <DropdownMenuItem onClick={() => void payForJob(j)}><CreditCard className="size-4" />Pay &amp; submit</DropdownMenuItem> : null}
+      {unpaid(j) ? <DropdownMenuItem onClick={() => void payForJob(j)}><CreditCard className="size-4" />Finish payment</DropdownMenuItem> : null}
       {j.status === "rejected" && j.paid ? <DropdownMenuItem onClick={() => move.mutate({ j, to: "submit" })}>Resubmit for review (already paid)</DropdownMenuItem> : null}
       {j.status === "pending_approval" || j.status === "rejected" ? <DropdownMenuItem onClick={() => move.mutate({ j, to: "draft" })}>Move to drafts</DropdownMenuItem> : null}
       {j.status === "active" ? <DropdownMenuItem onSelect={() => void getJobById(j.id).then(job => { if (job) shareJobOnWhatsApp(job, employerName(job, company.name)); }).catch(e => toast.error(friendlyError(e)))}><WhatsAppIcon className="text-wa-green" />Share on WhatsApp</DropdownMenuItem> : null}
@@ -219,7 +219,7 @@ function EmployerJobs() {
             <div className="flex flex-wrap gap-x-6 gap-y-2 xl:border-l xl:border-border xl:pl-6"><Stat label="Applicants" value={j.applicants} extra={j.applicants_new ? `+${j.applicants_new} new` : undefined} />{j.waiting > 0 ? <Stat label="Waiting 7+ days" value={j.waiting} warning /> : null}{j.interview_mode !== "off" ? <Stat label="Screenings done" value={j.interviews_done} /> : null}</div>
             <div className="flex items-center justify-end gap-2">{primary(j)}{actions(j)}</div>
           </div>
-          {["draft", "pending_approval", "rejected"].includes(j.status) ? <div className="mt-4 border-t border-border pt-3"><JobStatusTracker compact stepsOnly job={{ ...j, paid_at: j.paid ? j.created_at : null }} />{j.status === "rejected" && j.rejection_reason ? <p className="mt-2 whitespace-pre-line text-sm text-destructive">{j.rejection_reason}</p> : null}{unpaid(j) ? <Button size="sm" variant="link" className="mt-1 px-0" loading={payingId === j.id} onClick={() => void payForJob(j)}><CreditCard className="size-4" />Pay &amp; submit</Button> : null}</div> : null}
+          {["draft", "pending_approval", "rejected"].includes(j.status) ? <div className="mt-4 border-t border-border pt-3"><JobStatusTracker compact stepsOnly job={{ ...j, paid_at: j.paid ? j.created_at : null }} />{j.status === "rejected" && j.rejection_reason ? <p className="mt-2 whitespace-pre-line text-sm text-destructive">{j.rejection_reason}</p> : null}{unpaid(j) ? <Button size="sm" variant="link" className="mt-1 px-0" loading={payingId === j.id} onClick={() => void payForJob(j)}><CreditCard className="size-4" />Finish payment</Button> : null}</div> : null}
         </li>;
       })}</ul>
       <div className="flex flex-col items-center justify-between gap-3 text-sm sm:flex-row"><p className="nums text-muted-foreground">Showing {data.offset + 1}–{data.offset + data.jobs.length} of {data.total}</p><nav aria-label="Job pages" className="flex flex-wrap items-center justify-center gap-1"><Button size="sm" variant="outline" disabled={params.page <= 1} onClick={() => change({ page: params.page - 1 })}>Previous</Button>{jobPageNumbers(params.page, pages).map((n, i, ns) => <span key={n} className="flex items-center gap-1">{i > 0 && n > (ns[i - 1] ?? 0) + 1 ? <span className="px-1 text-muted-foreground">…</span> : null}<Button size="sm" variant={n === params.page ? "default" : "ghost"} aria-current={n === params.page ? "page" : undefined} onClick={() => change({ page: n })}>{n}</Button></span>)}<Button size="sm" variant="outline" disabled={params.page >= pages} onClick={() => change({ page: params.page + 1 })}>Next</Button></nav></div>
@@ -233,7 +233,7 @@ function Stat({ label, value, extra, warning }: { label: string; value: number; 
   return <div className={cn("min-w-0", warning && "text-warning")}><p className={cn("whitespace-nowrap text-[11px] text-muted-foreground", warning && "text-warning")}>{label}</p><p className="nums mt-0.5 flex flex-wrap items-baseline gap-1.5 text-lg font-semibold">{value}{extra ? <span className="text-xs font-medium text-primary">{extra}</span> : null}</p></div>;
 }
 function StatusPill({ job, className }: { job: Job; className?: string }) {
-  return <span className={cn("inline-flex shrink-0 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold", job.status === "active" && !job.expired ? "bg-match-strong text-match-strong-foreground" : job.status === "rejected" ? "bg-destructive/10 text-destructive" : job.status === "pending_approval" ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground", className)}>{job.expired ? "Closed" : STATUS[job.status]}</span>;
+  return <span className={cn("inline-flex shrink-0 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold", job.status === "active" && !job.expired ? "bg-match-strong text-match-strong-foreground" : job.status === "rejected" ? "bg-destructive/10 text-destructive" : job.status === "pending_approval" ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground", className)}>{employerJobLabel(job)}</span>;
 }
 
 function JobsError({ error }: { error: unknown }) {

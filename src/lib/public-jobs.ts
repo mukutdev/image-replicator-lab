@@ -1,9 +1,18 @@
 import type { PostType, SalaryPeriod } from "@/lib/db/types";
+import { findMarket, markets } from "@/mocks/markets";
 
 export const EMPLOYMENT_LABEL: Record<string, string> = {
   full_time: "Full-time", part_time: "Part-time", temporary: "Temporary", contract: "Contract", internship: "Internship",
 };
 export const ARRANGEMENT_LABEL: Record<string, string> = { on_site: "On-site", hybrid: "Hybrid", remote: "Remote" };
+
+/** Cards and filters share the configured market label (for example Williamsburg, Brooklyn). */
+export function jobLocationName(job: { city?: string | null | undefined; state?: string | null | undefined; market_slug?: string | null | undefined }) {
+  const city = job.city ?? "";
+  const state = job.state ?? "";
+  const market = job.market_slug ? markets.find(m => m.slug === job.market_slug) : findMarket(`${city}, ${state}`);
+  return market?.name ?? [city, state].filter(Boolean).join(", ");
+}
 /** Filter panel uses "onsite"; the database uses "on_site". */
 export const toDbArrangement = (v: string) => (v === "onsite" ? "on_site" : v);
 

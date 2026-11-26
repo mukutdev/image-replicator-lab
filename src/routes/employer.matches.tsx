@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { employerDashboardQuery, employerJobsForPage } from "@/lib/db/dashboards";
 import { jobMatchesQuery } from "@/lib/matching";
 import { pageHead } from "@/lib/seo";
+import { employerJobState } from "@/lib/job-status";
 
 export const Route = createFileRoute("/employer/matches")({
   head: () => pageHead("Matches", "Job seekers whose experience fits your live jobs."),
@@ -32,7 +33,7 @@ function EmployerMatches() {
     queryKey: ["employer", "jobs", "manage", session.userId, company.id, 1, "Live"],
     queryFn: () => employerJobsForPage(d, 1, "Live", company.id),
   });
-  const liveJobs = (liveQ.data?.rows ?? []).filter((j) => j.status === "active");
+  const liveJobs = (liveQ.data?.rows ?? []).filter((j) => employerJobState(j) === "live");
   const counts = useQueries({ queries: liveJobs.map((j) => jobMatchesQuery(session.userId, j.id)) });
   const rows = liveJobs
     .map((job, i) => ({ job, count: counts[i]?.data?.length, loading: counts[i]?.isLoading ?? true }))
@@ -47,7 +48,7 @@ function EmployerMatches() {
       ) : liveQ.isError ? <div role="alert" className="text-sm text-destructive">Your jobs couldn't be loaded. <Button variant="outline" onClick={() => void liveQ.refetch()}>Try again</Button></div> : !liveJobs.length ? (
         <div className="rounded-xl border border-dashed border-border bg-surface p-8 text-center">
           <Sparkles className="mx-auto size-8 text-muted-foreground" aria-hidden />
-          <p className="mt-2 font-semibold text-ink">Suggestions appear once you have a live job.</p>
+          <p className="mt-2 font-semibold text-ink">{d.jobs.length ? "Resume or post a job to see matches" : "Suggestions appear once you have a live job."}</p>
           <Button asChild className="mt-4"><Link to="/employer/jobs/new"><Plus className="size-4" />Post a job</Link></Button>
         </div>
       ) : (

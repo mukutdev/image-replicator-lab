@@ -208,7 +208,7 @@ function ProfileForm({ data }: { data: { p: Awaited<ReturnType<typeof getMyProfi
       </EditableSection>
 
       <SectionCard title="Resume" action={<Button asChild variant="outline" className="min-h-11"><Link to={resume ? "/candidate/resume" : "/resume"}>{resume ? "Update resume" : "Upload or build one"}</Link></Button>}>
-        {resume ? <p className="flex min-w-0 items-center gap-2 text-sm text-ink"><FileText className="size-4 shrink-0 text-primary" aria-hidden /><span className="truncate">{resumeFileName(resume)}</span>{lastRead ? <span className="shrink-0 text-muted-foreground">· read {lastRead}</span> : null}</p> : <p className="text-sm text-muted-foreground">No resume yet.</p>}
+        {resume ? <p className="flex min-w-0 items-center gap-2 text-sm text-ink"><FileText className="size-4 shrink-0 text-primary" aria-hidden /><span className="truncate">{resumeFileName(resume, c?.resume_file_name)}</span>{lastRead ? <span className="shrink-0 text-muted-foreground">· read {lastRead}</span> : null}</p> : <p className="text-sm text-muted-foreground">No resume yet.</p>}
       </SectionCard>
 
       {changed ? <div className="sticky bottom-20 z-20 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-surface p-3 shadow-md lg:bottom-4"><p className="text-sm text-muted-foreground">Unsaved changes</p><Button className="min-h-11" loading={saving} loadingText="Saving…" onClick={() => void save()}>Save changes</Button></div> : null}

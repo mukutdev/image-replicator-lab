@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
@@ -20,6 +21,7 @@ export function NotFitDialog({ applicationId, candidateName, onClose, onDone }: 
   const [reason, setReason] = useState<NotFitReason | "">("");
   const [note, setNote] = useState("");
   const [share, setShare] = useState(false);
+  const [confirming, setConfirming] = useState(false);
   useEffect(() => { if (applicationId) { setReason(""); setNote(""); setShare(false); } }, [applicationId]);
 
   const m = useMutation({
@@ -45,6 +47,7 @@ export function NotFitDialog({ applicationId, candidateName, onClose, onDone }: 
   const sentence = reason ? seekerReasonText(reason) : null;
 
   return (
+    <>
     <Dialog open={!!applicationId} onOpenChange={(v) => !v && !m.isPending && onClose()}>
       <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
@@ -97,9 +100,11 @@ export function NotFitDialog({ applicationId, candidateName, onClose, onDone }: 
         </div>
         <DialogFooter>
           <Button variant="outline" disabled={m.isPending} onClick={onClose}>Cancel</Button>
-          <Button disabled={!reason} loading={m.isPending} onClick={() => m.mutate()}>Send update</Button>
+          <Button disabled={!reason || m.isPending} onClick={() => setConfirming(true)}>Send update</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
+    <AlertDialog open={confirming} onOpenChange={setConfirming}><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>Mark {firstName(candidateName)} as Not a fit?</AlertDialogTitle><AlertDialogDescription>This emails the candidate. Continue?</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel disabled={m.isPending}>Cancel</AlertDialogCancel><AlertDialogAction disabled={m.isPending} onClick={e => { e.preventDefault(); m.mutate(); setConfirming(false); }}>{m.isPending ? "Sending…" : "Continue"}</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
+    </>
   );
 }

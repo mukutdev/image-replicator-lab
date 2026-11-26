@@ -38,7 +38,7 @@ export async function recommendedJobs(dashboard: SeekerDashboard) {
   return unwrap(await supabase.from("jobs").select(JOB_CARD_COLS).in("id", dashboard.recommended_jobs.map(j => j.id)).eq("status", "active").eq("is_demo", false)) ?? [];
 }
 export function employerTabCounts(d: EmployerDashboard): Record<JobTab, number> {
-  return { Live: d.counts.live + d.counts.paused, "In review": d.counts.in_review, Drafts: d.counts.drafts, "Needs changes": d.counts.needs_changes, Closed: d.counts.closed };
+  return { Live: d.counts.live, Paused: d.counts.paused, "In review": d.counts.in_review, Draft: d.counts.drafts, Closed: d.counts.closed + d.counts.needs_changes };
 }
 export async function employerJobsForPage(d: EmployerDashboard, page: number, tab: JobTab, companyId: string) {
   // RPC includes only the newest 50 jobs. Preserve DB filtering/pagination beyond that cap.

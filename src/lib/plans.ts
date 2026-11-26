@@ -101,6 +101,7 @@ export const syncPlan = (invoke?: InvokeFn) => call({ action: "plan_sync" }, inv
 export const dollars = (cents: number) => `$${Number.isInteger(cents / 100) ? cents / 100 : (cents / 100).toFixed(2)}`;
 export const perPost = (o: PackOffer) => dollars(Math.round(o.price_cents / Math.max(1, o.quantity)));
 export const postsLimit = (active: number, max: number | null) => max == null ? "Unlimited posts" : `${active} of ${max} active posts`;
+export const planPostUse = (active: number, max: number | null) => `${max == null ? `${active} posts used` : `${active} of ${max} posts used`}, no charge`;
 export const planProblem = (status: string) => status === "past_due" || status === "unpaid";
 export const shortDate = (s: string | null | undefined) => s ? new Date(s).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "—";
 export function planStatusLabel(p: Pick<CurrentPlan, "status" | "cancel_at_period_end" | "current_period_end">) {

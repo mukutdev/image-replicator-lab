@@ -20,14 +20,13 @@ import { findInterviewSession, getPublicPrescreen } from "@/lib/prescreen";
 import { getMyCandidateProfile, getMyProfile, updateMyProfile, upsertMyCandidateProfile } from "@/lib/db/profiles";
 import { useFormDraft } from "@/hooks/use-form-draft";
 import { HelpTip } from "./HelpTip";
+import { displayResumeFileName } from "@/lib/resume-file";
 
 export const myApplyProfileKey = ["candidate", "apply-profile"] as const;
 
-const fileName = (path: string) => (path.split("/").pop() ?? "Resume").replace(/^[0-9a-f-]{36}/i, "Resume");
-
 /** One-tap apply with the saved profile and resume. Uploads a resume here if none is saved. */
-export function ApplyDialog({ open, onOpenChange, jobId, jobTitle, company, onApplied }: {
-  open: boolean; onOpenChange: (v: boolean) => void; jobId: string; jobTitle: string; company: string; onApplied: () => void;
+export function ApplyDialog({ open, onOpenChange, jobId, jobTitle, company, usesScreening = false, onApplied }: {
+  open: boolean; onOpenChange: (v: boolean) => void; jobId: string; jobTitle: string; company: string; usesScreening?: boolean; onApplied: () => void;
 }) {
   const qc = useQueryClient();
   const { data: session } = useSessionInfo();
@@ -49,8 +48,8 @@ export function ApplyDialog({ open, onOpenChange, jobId, jobTitle, company, onAp
   const [share, setShare] = useState<boolean | null>(null);
   const resume = prof.data?.c?.resume_path ?? null;
 
-  const onUploaded = async (path: string) => {
-    await upsertMyCandidateProfile({ resume_path: path });
+  const onUploaded = async (path: string, fileName: string) => {
+    await upsertMyCandidateProfile({ resume_path: path, resume_file_name: fileName });
     toast.success("Resume uploaded");
     await qc.invalidateQueries({ queryKey: ["candidate"] });
   };
@@ -163,7 +162,7 @@ export function ApplyDialog({ open, onOpenChange, jobId, jobTitle, company, onAp
                 <div className="rounded-lg border border-border bg-background p-4">
                   {resume ? (
                     <div className="space-y-3">
-                      <p className="flex min-w-0 items-center gap-2 text-sm text-ink"><FileText className="size-4 shrink-0 text-primary" /><span className="truncate">{fileName(resume)}</span></p>
+                      <p className="flex min-w-0 items-center gap-2 text-sm text-ink"><FileText className="size-4 shrink-0 text-primary" /><span className="truncate">{displayResumeFileName(c?.resume_file_name)}</span></p>
                       <ResumeUploadBox label="Replace" compact onUploaded={onUploaded} />
                     </div>
                   ) : (
@@ -181,6 +180,7 @@ export function ApplyDialog({ open, onOpenChange, jobId, jobTitle, company, onAp
               </div>
             )}
             <DialogFooter className="flex-col gap-2 sm:flex-col">
+              {usesScreening ? <p className="rounded-lg bg-muted px-3 py-2 text-xs text-muted-foreground">After you apply, this employer may ask you to do a short voice or video interview (about 10 minutes).</p> : null}
               <Button size="lg" className="w-full" disabled={!resume || prof.isLoading} loading={apply.isPending} loadingText="Sending application…" onClick={() => { setErr(null); apply.mutate(); }}>Apply</Button>
               <p className="text-center text-xs text-muted-foreground">
                 By applying you agree to our{" "}

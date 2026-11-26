@@ -5,12 +5,12 @@ import { findMarket } from "@/mocks/markets";
 
 export const JOB_STATUS_LABEL: Record<JobStatus, string> = {
   draft: "Draft",
-  pending_approval: "Pending approval",
-  active: "Active",
+  pending_approval: "In review",
+  active: "Live",
   paused: "Paused",
   closed: "Closed",
-  expired: "Expired",
-  rejected: "Not approved",
+  expired: "Closed",
+  rejected: "Closed",
 };
 
 export const APPLICATION_STATUS_LABEL: Record<ApplicationStatus, string> = {
@@ -58,7 +58,7 @@ export const NEXT_STEP: Partial<Record<ApplicationStatus, { to: ApplicationStatu
 
 /** Moves that email the candidate need a confirmation first. */
 export function statusConfirmCopy(status: ApplicationStatus, name: string): { title: string; body: string } | null {
-  if (status === "hired") return { title: `Mark ${name} as hired?`, body: "They'll get an email. Any referral bonus becomes due." };
+  if (status === "hired") return { title: `Mark ${name} as hired?`, body: "This emails the candidate. Continue? Any referral bonus becomes due." };
   if (status === "interview") return { title: `Invite ${name} to interview?`, body: "They'll get an email." };
   return null;
 }

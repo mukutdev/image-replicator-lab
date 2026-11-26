@@ -28,6 +28,7 @@ import { useQuery } from "@tanstack/react-query";
 import { listEmployerApplicants } from "@/lib/db/applications";
 import { LowCreditBanner } from "@/components/employer/InterviewCreditCard";
 import { dashboardPlanLine, employerPlanQuery } from "@/lib/plans";
+import { employerJobState } from "@/lib/job-status";
 export const Route = createFileRoute("/employer/")({
   head: () => pageHead("Employer dashboard", "Your jobs and real applicant activity at a glance."),
   loader: ({ context }) => {
@@ -48,7 +49,7 @@ function EmployerDashboard() {
   const { session, company } = Route.useRouteContext();
   const { data: d } = useSuspenseQuery(employerDashboardQuery(session.userId));
   const checkedMatches = useChecklistVisit(session.userId);
-  const liveJobs = d.jobs.filter((j) => j.status === "active");
+  const liveJobs = d.jobs.filter((j) => employerJobState(j) === "live");
   const matchSummary = useQuery({ ...matchSummaryQuery(session.userId), enabled: liveJobs.length > 0 });
   const matchesLoading = matchSummary.isLoading;
   const planQ = useQuery(employerPlanQuery(session.userId));
@@ -91,7 +92,7 @@ function EmployerDashboard() {
     { key: "ready", icon: CalendarCheck, tone: "info" as const, text: "Screening results ready", count: att.screenings_ready, link: firstReadyJob ? <Link to="/employer/prescreening/$jobId" params={{ jobId: firstReadyJob }} search={{ tab: "results" }} /> : <Link to="/employer/interviews" /> },
     { key: "wait", icon: Clock, tone: "warning" as const, text: "Applicants waiting 7+ days", count: att.waiting_7_days, link: <Link to="/employer/applicants" search={{ waiting: true }} /> },
     { key: "msg", icon: MessageSquare, tone: "info" as const, text: "Unread messages", count: att.unread_messages, link: <Link to="/employer/messages" /> },
-    { key: "chg", icon: AlertTriangle, tone: "warning" as const, text: "Jobs need changes", count: att.jobs_need_changes, link: <Link to="/employer/jobs" search={{ tab: "needs_changes" }} /> },
+    { key: "chg", icon: AlertTriangle, tone: "warning" as const, text: "Closed jobs need changes", count: att.jobs_need_changes, link: <Link to="/employer/jobs" search={{ tab: "closed" }} /> },
     { key: "pay", icon: CreditCard, tone: "warning" as const, text: "Drafts waiting for payment", count: att.drafts_waiting_payment, link: <Link to="/employer/jobs" search={{ tab: "drafts" }} /> },
     // Not "seen"-based: it clears once the job is renewed or closed.
     { key: "exp", icon: CalendarCheck, tone: "warning" as const, text: att.jobs_expiring_soon === 1 ? "Job ends in the next 3 days" : "Jobs end in the next 3 days", count: att.jobs_expiring_soon, link: <Link to="/employer/jobs" search={{ tab: "live", sort: "expiring" }} /> },
@@ -148,7 +149,7 @@ function EmployerDashboard() {
           <Button asChild variant="outline" size="sm" className="mt-4 w-full"><Link to="/employer/billing">Billing</Link></Button>
         </SectionCard>
         <SectionCard title="Matches">
-          <p className="text-sm text-muted-foreground">{!liveJobs.length ? "Post a live job to see people who match it." : matchesLoading ? <span className="inline-block h-4 w-40 animate-pulse rounded bg-muted" aria-label="Loading suggested candidates" /> : <span className="nums">{suggestedTotal === 1 ? "1 job seeker matches your live jobs" : `${suggestedTotal} job seekers match your live jobs`}</span>}</p>
+          <p className="text-sm text-muted-foreground">{!liveJobs.length ? (d.jobs.length ? "Resume or post a job to see matches" : "Post a live job to see people who match it.") : matchesLoading ? <span className="inline-block h-4 w-40 animate-pulse rounded bg-muted" aria-label="Loading suggested candidates" /> : <span className="nums">{suggestedTotal === 1 ? "1 job seeker matches your live jobs" : `${suggestedTotal} job seekers match your live jobs`}</span>}</p>
           <Button asChild variant="outline" size="sm" className="mt-4 w-full"><Link to="/employer/matches"><Sparkles className="size-4" />See matches</Link></Button>
         </SectionCard>
         <SectionCard title="Quick actions" bodyClassName="p-2">

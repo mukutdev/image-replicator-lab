@@ -11,6 +11,13 @@ export const POPULAR_AREAS: { slug: string; label: string }[] = [
 export const FEATURED_MAX = 6;
 export const FEATURED_MAX_MOBILE = 4;
 
+/** Role-specific hero actions; employers take priority when an account has both roles. */
+export function homeAudience(roles: readonly string[]): "guest" | "seeker" | "employer" {
+  if (roles.includes("employer")) return "employer";
+  if (roles.includes("candidate")) return "seeker";
+  return "guest";
+}
+
 /** Honest heading: "Featured" only when every card shown is a Featured post. */
 export function featuredSectionTitle(featuredCount: number, shown: number, areaName?: string) {
   const base = featuredCount > 0 && featuredCount === shown ? "Featured jobs" : featuredCount > 0 ? "Featured and new jobs" : "New jobs";

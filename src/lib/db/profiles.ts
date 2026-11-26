@@ -40,7 +40,7 @@ export async function setMyRole(role: "candidate" | "employer") {
 
 // Candidate profile
 const CANDIDATE_PROFILE_COLS =
-  "user_id, headline, city, state, market_slug, preferred_categories, resume_path, visible_to_employers, share_contact, summary, skills, job_titles, years_experience, experience, education, languages, certifications, resume_parse_status, resume_parsed_at, updated_at";
+  "user_id, headline, city, state, market_slug, preferred_categories, resume_path, resume_file_name, visible_to_employers, share_contact, summary, skills, job_titles, years_experience, experience, education, languages, certifications, resume_parse_status, resume_parsed_at, updated_at";
 
 export async function getMyCandidateProfile() {
   const u = { user: await sessionUser() };
@@ -87,6 +87,7 @@ export const candidateProfileSchema = z.object({
   market_slug: z.string().trim().max(80).nullable().optional(),
   preferred_categories: z.array(z.string().max(80)).max(31).optional(),
   resume_path: z.string().max(300).nullable().optional(),
+  resume_file_name: z.string().trim().max(160).regex(/^[^<>\\/]*$/, "Resume file name has unsupported characters").nullable().optional(),
   visible_to_employers: z.boolean().optional(),
   share_contact: z.boolean().optional(),
   summary: z.string().trim().max(1500).nullable().optional(),

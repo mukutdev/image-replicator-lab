@@ -166,6 +166,10 @@ export async function listPayments() {
 }
 export type PaymentRow = Awaited<ReturnType<typeof listPayments>>[number];
 
+/** History lists money movements only; unfinished checkouts stay in their collapsed section. */
+export const completedPayments = <T extends { status: string }>(rows: T[]) => rows.filter(p => p.status === "paid" || p.status === "refunded");
+export const unfinishedPayments = <T extends { status: string }>(rows: T[]) => rows.filter(p => p.status !== "paid" && p.status !== "refunded");
+
 /** Employer-only: salary of a paid job with hide_salary (not stored in the jobs row). */
 export async function getHiddenSalary(jobId: string): Promise<{ salary_min: number | null; salary_max: number | null } | null> {
   const res = await supabase.rpc("job_hidden_salary", { _job_id: jobId });
@@ -181,11 +185,12 @@ export const PAYMENT_PRODUCT_LABEL: Record<string, string> = { credits: "Intervi
 };
 export const paymentProductLabel = (p: string) => PAYMENT_PRODUCT_LABEL[p] ?? p;
 
-export const PAYMENT_STATUS_LABEL: Record<string, string> = { paid: "Paid", pending: "Pending", expired: "Checkout not completed", failed: "Failed" };
+export const PAYMENT_STATUS_LABEL: Record<string, string> = { paid: "Paid", refunded: "Refunded", pending: "Pending", expired: "Checkout not completed", failed: "Failed" };
 export const paymentStatusLabel = (s: string) => PAYMENT_STATUS_LABEL[s] ?? s;
 
 export const PAYMENT_STATUS_CLASS: Record<string, string> = {
   paid: "bg-match-strong text-match-strong-foreground",
+  refunded: "bg-muted text-muted-foreground",
   pending: "bg-featured/15 text-ink",
   expired: "bg-muted text-muted-foreground",
   failed: "bg-destructive/10 text-destructive",

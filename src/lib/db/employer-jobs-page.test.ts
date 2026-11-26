@@ -4,13 +4,17 @@ vi.mock("@/integrations/supabase/client", () => ({ supabase: { rpc } }));
 import { getEmployerJobsPage, jobExpiry, jobPageParams, jobPageNumbers } from "./employer-jobs-page";
 
 describe("employer jobs pagination", () => {
-  it("requests 20 rows beyond the dashboard's 50-row cap with search and sort", async () => {
-    rpc.mockResolvedValueOnce({ data: { total: 57, limit: 20, offset: 40, jobs: [] }, error: null });
+  it("filters paused rows out of Live while retaining search, sort and pagination", async () => {
+    const base = { id: "1", title: "Teacher", slug: "teacher", post_type: "free", paid: false, city: null, state: null, employment_type: "full_time", work_arrangement: "on_site", experience_level: null, created_at: "2026-01-01", published_at: null, expires_at: "2099-01-01", rejection_reason: null, applicants: 0, applicants_new: 0, waiting: 0, interview_mode: "off", interviews_done: 0 };
+    rpc.mockResolvedValueOnce({ data: { total: 2, limit: 50, offset: 0, jobs: [{ ...base, status: "active", expired: false }, { ...base, id: "2", status: "paused", expired: false }] }, error: null });
     const result = await getEmployerJobsPage({ tab: "live", q: "teacher", sort: "applicants", page: 3 });
-    expect(rpc).toHaveBeenLastCalledWith("employer_jobs_page", { _tab: "live", _q: "teacher", _sort: "applicants", _limit: 20, _offset: 40 });
-    expect(result.total).toBe(57);
+    expect(rpc).toHaveBeenLastCalledWith("employer_jobs_page", { _tab: "live", _q: "teacher", _sort: "applicants", _limit: 50, _offset: 0 });
+    expect(result.total).toBe(1);
+    expect(result.offset).toBe(40);
+    expect(result.jobs).toEqual([]);
   });
-  it("uses the live server tab including paused jobs and validates URL input", () => {
+  it("accepts the separate Paused tab and validates URL input", () => {
+    expect(jobPageParams({ tab: "paused", page: -1 })).toEqual({ tab: "paused", page: 1, q: "", sort: "newest" });
     expect(jobPageParams({ tab: "live", page: -1 })).toEqual({ tab: "live", page: 1, q: "", sort: "newest" });
   });
   it("marks the five-day expiry boundary amber but not six days", () => {

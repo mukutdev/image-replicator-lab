@@ -196,7 +196,7 @@ export function ApplicantPanel({ applicants, currentId, onSelect, onClose, onVie
                     {current.city || current.state ? (
                       <div className="flex items-center gap-2 text-foreground">
                         <MapPin className="size-4 shrink-0 text-muted-foreground" aria-hidden />
-                        {[current.city, current.state].filter(Boolean).join(", ")}
+                        Lives in {[current.city, current.state].filter(Boolean).join(", ")}
                       </div>
                     ) : null}
                   </dl>

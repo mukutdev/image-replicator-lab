@@ -49,6 +49,7 @@ import {
 } from "@/lib/recruit-api";
 import { pageHead } from "@/lib/seo";
 import { cn } from "@/lib/utils";
+import { employerDashboardQuery } from "@/lib/db/dashboards";
 
 export const Route = createFileRoute("/employer/recruit")({
   validateSearch: (s: { job?: unknown }): { job?: string } => (typeof s.job === "string" ? { job: s.job } : {}),
@@ -61,6 +62,7 @@ function RecruitPage() {
   const search = Route.useSearch();
   const userId = session.userId;
   const jobs = useQuery(liveJobsQuery(userId, company.id));
+  const dashboard = useQuery(employerDashboardQuery(userId));
   const [jobId, setJobId] = useState<string>(search.job ?? "");
   const [tab, setTab] = useState<"find" | "outreach">("find");
   const [openCampaign, setOpenCampaign] = useState<string | null>(null);
@@ -90,7 +92,7 @@ function RecruitPage() {
         <PageHeader title="Recruit" description="Describe who you need and reach out to suitable candidates." />
         <EmptyState
           icon={Megaphone}
-          title="Recruit works with a live job. Post a job first."
+          title={dashboard.data?.jobs.length ? "Resume or post a job to see matches" : "Recruit works with a live job. Post a job first."}
           action={<Button asChild><Link to="/employer/jobs/new">Post a job</Link></Button>}
         />
       </PageContainer>

@@ -1,3 +1,12 @@
+# UX-47 Round-2 audit fixes
+- [x] Billing: completed-payment history, Finish payment, plan-first final step, Terms link and test-only card hint.
+- [x] Statuses: shared employer labels/counts, no-live-jobs wording and seeker paused/closed wording.
+- [x] Seeker: All default/closed notice, role-aware Home actions, saved resume filename, screening note and job match detail.
+- [x] Employer: status-change confirmation, applicant location, labelled company fields and agency-only Clients.
+- [x] Phones: hide floating Post action on posting forms, safe list padding and no 375px overlap/overflow.
+- [x] Public: startHiring footer, populated areas, consistent market names, one Home location input, Remote filters and no fades.
+- [x] Tests, 375px/desktop checks and tracking docs.
+
 # UX-46 Audit fixes part 2 (P2)
 - [x] 1 Area groups (Brooklyn, Monsey area, Lakewood area…), group links to /jobs with heading; live-count popular areas/categories on Home and footer.
 - [x] 2 Help: admin questions only for signed-in admins.

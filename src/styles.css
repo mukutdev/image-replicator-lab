@@ -419,8 +419,8 @@
 }
 
 /* ---------- Motion (150–300ms, never blocks clicks) ---------- */
-@keyframes ja-page-in { from { opacity: 0; transform: translateY(6px) } to { opacity: 1; transform: none } }
-@keyframes ja-step-in { from { opacity: 0; transform: translateX(16px) } to { opacity: 1; transform: none } }
+@keyframes ja-page-in { from { transform: translateY(6px) } to { transform: none } }
+@keyframes ja-step-in { from { transform: translateX(16px) } to { transform: none } }
 @keyframes ja-fade-in { from { opacity: 0 } to { opacity: 1 } }
 @keyframes ja-pop { 0% { opacity: 0; transform: scale(.6) } 70% { opacity: 1; transform: scale(1.06) } 100% { transform: scale(1) } }
 @keyframes ja-float { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-3px) } }
@@ -477,9 +477,6 @@
 @media (prefers-reduced-motion: reduce) { .rt-shimmer { animation: none; background: color-mix(in oklab, var(--primary) 6%, transparent); } }
 
 .navigation-progress { position: fixed; inset: 0 0 auto; height: 3px; z-index: 100; background: var(--emerald); transform-origin: left; pointer-events: none; transition: transform 150ms ease-out, opacity 150ms ease-out; }
-@keyframes route-fade-in { from { opacity: 0; } to { opacity: 1; } }
-.route-fade-in { animation: route-fade-in 150ms ease-out; }
-
 /* Calm feedback: transforms never change document geometry. */
 @media (prefers-reduced-motion: no-preference) {
   /* Position only: text and buttons stay at full strength, never greyed out while revealing. */
