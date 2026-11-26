@@ -267,3 +267,4 @@ P-250,Public site,Privacy Policy,/privacy,Implemented,2026-11-23,Text from src/c
 UX-46b,Phone polish for job page header and sign-up role cards,/jobs/$slug /signup,Done,2026-11-23,Screens only
 UX-46c,Public site,Job page phone gap removed,/jobs/$slug,Done,2026-11-24,"Screens only; mid-page spacer replaced with page bottom padding"
 UX-47,Round-2 billing statuses seeker employer phone and public audit fixes,Done,2026-11-26,593 tests; public 375px and 1440px checks; screens only no backend changes
+Quick Apply (signed-out apply),Done,2026-11-26,Job page sheet + email code; ja_quick_apply saved entries

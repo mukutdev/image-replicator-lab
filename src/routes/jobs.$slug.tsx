@@ -11,6 +11,8 @@ import { createFileRoute, Link, notFound, useLocation, useNavigate } from "@tans
 import { useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { ArrowRight, Briefcase, Check, Clock, Lock, MapPin, Share2 } from "lucide-react";
 import { ApplyDialog } from "@/components/jobsanytime/ApplyDialog";
+import { QuickApplyDialog } from "@/components/jobsanytime/QuickApplyDialog";
+import { entryForJob, readEntries } from "@/lib/quick-apply";
 import { SaveJobButton } from "@/components/jobsanytime/SaveJobButton";
 import { JobAlertBox } from "@/components/jobsanytime/JobAlertBox";
 import { DbCompanyLogo, FeaturedBadge, PublicJobCard } from "@/components/jobsanytime/PublicJobCard";
@@ -121,6 +123,9 @@ function JobDetail({ jobOverride }: { jobOverride?: PublicJobDetail } = {}) {
   const [applyOpen, setApplyOpen] = useState(false);
   const applied = useQuery({ queryKey: ["candidate", "applied", session?.userId, job?.id], queryFn: () => job ? hasApplied(job.id) : false, enabled: !!job && !!session });
   const [justApplied, setJustApplied] = useState(false);
+  const [savedQuick, setSavedQuick] = useState(false);
+  const [quickMode, setQuickMode] = useState(false); // stays on after the code signs them in, so the result screen shows
+  useEffect(() => { if (job && !session) setSavedQuick(!!entryForJob(readEntries(), job.id)); }, [job?.id, session, applyOpen]);
   const client = useQueryClient();
   const similar = useQuery({
     queryKey: ["public-jobs", "similar-category-ids", job?.category_slug],
@@ -154,6 +159,8 @@ function JobDetail({ jobOverride }: { jobOverride?: PublicJobDetail } = {}) {
   const share = sharePayload(job, employer.name ?? "JobsAnytime", currentOrigin());
   const onApply = () => {
     if (jobClosed) return;
+    // Signed-out visitors apply here; a referral link keeps the sign-in flow so the referral is kept.
+    if (!session && !ref) { setQuickMode(true); setApplyOpen(true); return; }
     if (!session) {
       rememberReturnTo(href);
       void navigate({ to: "/login", search: { redirect: href } });
@@ -209,7 +216,12 @@ function JobDetail({ jobOverride }: { jobOverride?: PublicJobDetail } = {}) {
             </div>
           </div>
 
-          <div className="flex flex-col gap-2 empty:hidden lg:shrink-0"><div className={cn("flex gap-2", !job.is_demo && !needsResume && "max-sm:hidden")}>
+          <div className="flex flex-col gap-2 empty:hidden lg:shrink-0">{savedQuick && !session && !jobClosed && !ref ? (
+            <div className="rounded-xl border border-primary/30 bg-primary/5 p-3 text-sm">
+              <p className="font-medium text-ink">Your application is saved — enter the code from your email</p>
+              <Button variant="link" className="h-auto px-0" onClick={() => { setQuickMode(true); setApplyOpen(true); }}>Enter code</Button>
+            </div>
+          ) : null}<div className={cn("flex gap-2", !job.is_demo && !needsResume && "max-sm:hidden")}>
             {job.is_demo ? (
               <Button disabled variant="outline" className="min-h-12 h-auto flex-1 whitespace-normal px-3 py-2 text-sm text-muted-foreground lg:flex-none"><Lock className="size-4 shrink-0" aria-hidden />{SAMPLE_CLOSED}</Button>
             ) : needsResume ? (
@@ -222,8 +234,11 @@ function JobDetail({ jobOverride }: { jobOverride?: PublicJobDetail } = {}) {
                 {jobClosed ? closedLabel : isApplied ? <><Check className="size-4" aria-hidden />Applied</> : "Apply now"}
               </Button>
             )}
-            {!job.is_demo && session ? (
+            {!job.is_demo && session && !quickMode ? (
               <ApplyDialog open={applyOpen} onOpenChange={setApplyOpen} jobId={job.id} jobTitle={job.title} company={employer.name ?? "the employer"} usesScreening={!!prescreen.data && prescreen.data.mode !== "off"} onApplied={() => setJustApplied(true)} />
+            ) : null}
+            {!job.is_demo && !ref && (!session || quickMode) ? (
+              <QuickApplyDialog open={applyOpen} onOpenChange={setApplyOpen} jobId={job.id} jobTitle={job.title} company={employer.name ?? "the employer"} usesScreening={!!prescreen.data && prescreen.data.mode !== "off"} resumeSaved={savedQuick} onApplied={() => setJustApplied(true)} />
             ) : null}
             {!job.is_demo ? <span className="max-sm:hidden"><SaveJobButton jobId={job.id} title={job.title} /></span> : null}
             <ShareMenu share={share}>

@@ -1,3 +1,8 @@
+## 2026-11-26 — UX-49 Quick Apply
+- Signed-out visitors apply on the job page (name, email, resume) and confirm with one email code.
+- Saved applications send later when the code is entered or on next sign-in, with a toast.
+- Referral links keep the sign-in-first flow.
+
 ## 2026-11-26 — UX-47 Round-2 audit fixes
 - Billing lists paid/refunded rows only, drafts offer Finish payment, plans are first at checkout, and Terms opens in a new tab.
 - Shared Live, Paused, In review, Draft and Closed wording; seeker paused jobs say On hold and Applications opens on All.

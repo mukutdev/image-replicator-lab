@@ -18,6 +18,7 @@ import { Toaster } from "@/components/ui/sonner";
 import appCss from "../styles.css?url";
 import { reportError } from "../lib/error-reporting";
 import { AuthProvider } from "@/components/auth/AuthProvider";
+import { QuickApplySender } from "@/components/jobsanytime/QuickApplySender";
 import { NavigationFeedback } from "@/components/navigation/NavigationFeedback";
 import { startPublicPersistence } from "@/lib/query-cache";
 import { SEO_INDEXING } from "@/config/seo";
@@ -195,6 +196,7 @@ function RootComponent() {
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Suspense fallback={<PageSkeleton />}><Outlet /></Suspense>
       <Toaster />
+      <QuickApplySender />
       </AuthProvider>
     </QueryClientProvider>
   );
