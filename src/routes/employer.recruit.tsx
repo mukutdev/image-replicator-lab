@@ -1,5 +1,5 @@
 import { ContactAllowanceBanner } from "@/components/employer/ContactAllowanceBanner";
-import { contactAllowanceQuery, canContactPerson } from "@/lib/package-access";
+import { contactAllowanceQuery, canContactPerson, contactedCandidatesQuery } from "@/lib/package-access";
 import type { ReactNode } from "react";
 import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -144,6 +144,7 @@ function RecruitPage() {
         <FindCandidates
           key={job.id}
           userId={userId}
+          companyId={company.id}
           job={job}
           companyName={company.name}
           jobPicker={
@@ -173,7 +174,7 @@ function RecruitPage() {
   );
 }
 
-function FindCandidates({ userId, job, companyName, jobPicker, onSent }: { userId: string; job: RecruitLiveJob; companyName: string; jobPicker: ReactNode; onSent: (campaignId: string | null) => void }) {
+function FindCandidates({ userId, companyId, job, companyName, jobPicker, onSent }: { userId: string; companyId: string; job: RecruitLiveJob; companyName: string; jobPicker: ReactNode; onSent: (campaignId: string | null) => void }) {
   const qc = useQueryClient();
   const [request, setRequest] = useState("");
   const [criteria, setCriteria] = useState<RecruitCriteria | null>(null);
@@ -257,7 +258,8 @@ function FindCandidates({ userId, job, companyName, jobPicker, onSent }: { userI
   };
 
   const allowance = useQuery(contactAllowanceQuery(userId));
-  const list = (candidates.data ?? []).map(c => ({ ...c, can_contact: c.can_contact && canContactPerson(allowance.data, c) }));
+  const contacted = useQuery(contactedCandidatesQuery(userId, companyId));
+  const list = (candidates.data ?? []).map(c => ({ ...c, can_contact: c.can_contact && canContactPerson(allowance.data, c, contacted.data?.has(c.candidate_id)) }));
   const counts = recruitTierCounts(list);
 
   const canSend = selected.length > 0 && !!message.trim() && selected.every(id => list.some(c => c.candidate_id === id && c.can_contact));
@@ -266,6 +268,7 @@ function FindCandidates({ userId, job, companyName, jobPicker, onSent }: { userI
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start">
     <ol className="min-w-0 space-y-4">
+      {contacted.error ? <li role="alert" className="list-none text-sm text-destructive">{contacted.error.message}</li> : null}
       {skipped.length ? <li className="list-none border-l-2 border-warning px-3 py-2 text-sm">{skipped.map((skip, i) => <p key={i}>{applicantName(list.find(c => c.candidate_id === skip.candidate_id)?.display_name)}: {skip.reason}</p>)}</li> : null}
       <RecruitStep n={1} title="Which job">{jobPicker}</RecruitStep>
       <RecruitStep n={2} title="Who do you need">

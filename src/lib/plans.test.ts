@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";
+import { hydratePackageFixtures } from "@/lib/package-fixtures.test-data";
+import { beforeEach, describe, expect, it } from "vitest";
 import { dashboardPlanLine, employerPlanSchema, packHistoryText, perPost, planStatusLabel, planUsable, postsLimit, safeReturnPath, startPackCheckout, startPlanCheckout } from "./plans";
 import { receiptItem } from "./payments";
 import { pooledUsageText } from "./prescreen";
@@ -24,7 +25,7 @@ describe("plans and packs", () => {
     expect(postsLimit(1, 5)).toBe("1 of 5 active posts");
     expect(postsLimit(3, null)).toBe("Unlimited posts");
     expect(perPost({ key: "pack_3", label: "3-post pack", price_cents: 22500, quantity: 3 })).toBe("$75");
-    expect(packHistoryText({ kind: "purchase", note: null, job_title: null })).toBe("Bought 3-post pack");
+    expect(packHistoryText({ kind: "purchase", note: null, job_title: null })).toBe("Bought Pack posts");
     expect(packHistoryText({ kind: "used", note: null, job_title: "Bookkeeper" })).toBe("Used on Bookkeeper");
     expect(packHistoryText({ kind: "adjustment", note: "Refund", job_title: null })).toBe("Adjusted by support: Refund");
   });
@@ -45,7 +46,7 @@ describe("plans and packs", () => {
     expect(dashboardPlanLine({ plan: null, pack_credits: 2 })).toBe("2 pack posts left");
   });
   it("receipt items for packs and plans", () => {
-    expect(receiptItem({ product: "pack_3", kind: "pack", label: "3-post pack", quantity: 3 })).toBe("3-post pack · 3 Standard posts");
+    expect(receiptItem({ product: "pack_3", kind: "pack", label: "Blast 3-pack", quantity: 3 })).toBe("Blast 3-pack · 3 posts");
     expect(receiptItem({ product: "employer_monthly", kind: "plan", label: "Employer Monthly", quantity: null })).toBe("Employer Monthly plan · monthly");
   });
   it("pooled interview wording", () => {
@@ -54,3 +55,5 @@ describe("plans and packs", () => {
     expect(pooledUsageText({ pooled: false, used: 1, allowance: 30 })).toBeNull();
   });
 });
+
+beforeEach(hydratePackageFixtures);

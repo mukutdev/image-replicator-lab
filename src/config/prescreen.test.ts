@@ -1,10 +1,11 @@
-import { describe, expect, it } from "vitest";
+import { hydratePackageFixtures } from "@/lib/package-fixtures.test-data";
+import { beforeEach, describe, expect, it } from "vitest";
 import { canStartInterview, overflowPrice, postAllowance, PRESCREEN } from "./prescreen";
 
 describe("prescreening allowances", () => {
-  it("Standard and Featured posts include 30 interviews; free posts none", () => {
-    expect(postAllowance("standard")).toBe(30);
-    expect(postAllowance("featured")).toBe(30);
+  it("posts use their separate server interview allowances; free posts none", () => {
+    expect(postAllowance("standard")).toBe(150);
+    expect(postAllowance("featured")).toBe(275);
     expect(postAllowance("free")).toBe(0);
   });
   it("overflow is $0.50 voice and $1 video", () => {
@@ -21,3 +22,5 @@ describe("prescreening allowances", () => {
     expect(canStartInterview(0, 0, 0, null, "voice")).toBe(false);
   });
 });
+
+beforeEach(hydratePackageFixtures);

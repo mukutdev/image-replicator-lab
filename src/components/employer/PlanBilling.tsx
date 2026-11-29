@@ -1,7 +1,7 @@
 import { usePricing } from "@/config/plans";
 import { AgencyVerificationDialog } from "./AgencyVerificationDialog";
 import { agencyVerificationQuery, planStartLabel, planTrialBadge, planTrialTerms } from "@/lib/package-access";
-import { AgencyVerificationRequired } from "@/lib/plans";
+import { createPlanCheckout } from "@/lib/plans";
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -15,7 +15,7 @@ import { confirmPayment, isPaymentPending, PAYMENT_PROCESSING, packOffer, PAYMEN
 import { publicPricesQuery } from "@/config/plans";
 import {
   cancelPlan, dollars, employerPlanQuery, openBillingPortal, packHistoryText, planProblem, planStatusLabel, resumePlan, shortDate, signed,
-  startPackCheckout, startPlanCheckout, syncPlan, type CurrentPlan, type EmployerPlan, type PlanOffer,
+  startPackCheckout, syncPlan, type CurrentPlan, type EmployerPlan, type PlanOffer,
 } from "@/lib/plans";
 import { cn } from "@/lib/utils";
 
@@ -154,21 +154,33 @@ function ActivePlan({ plan, userId }: { plan: CurrentPlan; userId: string }) {
 
 function PlanOffers({ data, userId, returnPath, onBeforeRedirect }: { data: EmployerPlan; userId: string; returnPath: string | undefined; onBeforeRedirect: (() => void) | undefined }) {
   const pricing = usePricing();
+  const publicPrices = useQuery(publicPricesQuery());
   const verification = useQuery(agencyVerificationQuery(userId));
   const [verifyOpen, setVerifyOpen] = useState(false);
   const offers = data.offers.plans.map(p => {
     const live = pricing.monthly.find(m => m.id === p.key);
-    return { ...p, label: live?.name || p.label, features: live?.name ? live.includes : p.features, trial_days: data.last_plan ? 0 : (live?.trialDays ?? p.trial_days), verified_only: live?.verifiedOnly ?? p.verified_only };
+    return { ...p, label: live?.name || p.label, price_cents: live?.name ? Math.round(live.price * 100) : p.price_cents, features: live?.name ? live.includes : p.features, max_active_posts: live?.name ? live.maxActivePosts : p.max_active_posts, interviews_included: live?.name ? live.interviews : p.interviews_included, whatsapp_jobs_per_day: live?.name ? live.whatsappJobsPerDay : p.whatsapp_jobs_per_day, trial_days: data.last_plan ? 0 : (live?.name ? live.trialDays : p.trial_days), verified_only: live?.name ? live.verifiedOnly : p.verified_only };
   });
   const [chosen, setChosen] = useState<PlanOffer | null>(null);
   const [agree, setAgree] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [checkoutUrl, setCheckoutUrl] = useState<string | null>(null);
   const go = async () => {
     if (!chosen) return;
     setBusy(true);
-    try { onBeforeRedirect?.(); window.location.assign(await startPlanCheckout(chosen.key, returnPath ?? "/employer/billing")); }
-    catch (e) { if (e instanceof AgencyVerificationRequired) { setChosen(null); setVerifyOpen(true); } else toast.error(errText(e)); setBusy(false); }
+    try {
+      if (checkoutUrl) { onBeforeRedirect?.(); window.location.assign(checkoutUrl); return; }
+      const result = await createPlanCheckout(chosen.key, returnPath ?? "/employer/billing");
+      if (result?.needs_verification) { setChosen(null); setVerifyOpen(true); setBusy(false); return; }
+      if (!result?.url) throw new Error("Payment couldn't be started. Please try again.");
+      if (chosen.trial_days > 0 && result.trial_days === 0) {
+        setChosen({ ...chosen, trial_days: 0 }); setCheckoutUrl(result.url); setAgree(false); setBusy(false); return;
+      }
+      onBeforeRedirect?.(); window.location.assign(result.url);
+    } catch (e) { toast.error(errText(e)); setBusy(false); }
   };
+  if (publicPrices.isLoading) return <TableSkeleton rows={3} />;
+  if (publicPrices.error) return <p role="alert" className="text-sm text-destructive">{publicPrices.error.message} <Button variant="outline" size="sm" onClick={() => void publicPrices.refetch()}>Try again</Button></p>;
   return (
     <div className="space-y-3">
       {data.last_plan ? <p className="text-sm text-muted-foreground">Your {data.last_plan.label} plan ended on {shortDate(data.last_plan.ended_at)}.</p> : null}
@@ -184,7 +196,7 @@ function PlanOffers({ data, userId, returnPath, onBeforeRedirect }: { data: Empl
               </ul>
               {p.verified_only && verification.data?.status === "rejected" && verification.data.admin_note ? <p className="mt-3 text-sm text-destructive">{verification.data.admin_note}</p> : null}
               {p.verified_only && verification.data?.status === "requested" ? <p className="mt-3 text-sm">We're reviewing your agency. You can start the plan as soon as it's approved.</p> : null}
-              <Button className="mt-4 w-full" disabled={!data.can_buy_plan || (p.verified_only && (!verification.data || verification.data.status === "requested"))} onClick={() => { if (p.verified_only && verification.data?.status !== "verified") setVerifyOpen(true); else { setAgree(false); setChosen(p); } }}>{p.verified_only && verification.data && ["none", "rejected"].includes(verification.data.status) ? "Request verification" : planStartLabel(p.trial_days)}</Button>
+              <Button className="mt-4 w-full" disabled={!data.can_buy_plan || (p.verified_only && (!verification.data || verification.data.status === "requested"))} onClick={() => { if (p.verified_only && verification.data?.status !== "verified") setVerifyOpen(true); else { setAgree(false); setCheckoutUrl(null); setChosen(p); } }}>{p.verified_only && verification.data && ["none", "rejected"].includes(verification.data.status) ? "Request verification" : planStartLabel(p.trial_days)}</Button>
               {p.trial_days > 0 ? <p className="mt-2 text-xs">{planTrialTerms(p.trial_days)}</p> : null}
               <p className="mt-2 text-center text-xs text-muted-foreground">{PROMO_HINT}</p>
             </div>

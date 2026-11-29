@@ -38,11 +38,11 @@ export const PRICING = {
     },
     standard: {
       id: "standard", name: "", price: 0, days: 30, interviews: 0, whatsappRounds: 1,
-      includes: [], trialDays: 0, verifiedOnly: false,
+      includes: [],
     },
     featured: {
       id: "featured", name: "", price: 0, days: 30, interviews: 0, whatsappRounds: 2,
-      includes: [], trialDays: 0, verifiedOnly: false,
+      includes: [],
     },
   } as Record<PostTier, PostProduct>,
   /** Matched resumes unlocked free on a free post. */
@@ -52,22 +52,22 @@ export const PRICING = {
   pack: { id: "pack_3", name: "", posts: 0, price: 0, usableOn: "standard" as PostTier, includes: [] as string[] },
   monthly: [
     {
-      id: "employer_monthly", name: "", price: 0, maxActivePosts: 5, whatsappJobsPerDay: null, interviews: 0,
+      id: "employer_monthly", name: "", price: 0, maxActivePosts: null, whatsappJobsPerDay: null, interviews: 0,
       includes: [], trialDays: 0, verifiedOnly: false,
     },
     {
-      id: "recruiter_pro", name: "", price: 0, maxActivePosts: null, whatsappJobsPerDay: 2, interviews: 0,
+      id: "recruiter_pro", name: "", price: 0, maxActivePosts: null, whatsappJobsPerDay: null, interviews: 0,
       includes: [], trialDays: 0, verifiedOnly: false,
     },
     {
-      id: "recruiter_agency", name: "", price: 0, maxActivePosts: null, whatsappJobsPerDay: 5, interviews: 0,
+      id: "recruiter_agency", name: "", price: 0, maxActivePosts: null, whatsappJobsPerDay: null, interviews: 0,
       includes: [], trialDays: 0, verifiedOnly: false,
     },
   ] as MonthlyPlan[],
   /** Recruiter Pro: extra video interviews. */
-  extraVideo: { price: 5, per: 5 },
-  addOns: { featuredUpgradeLabel: "", featuredUpgrade: 0, extraWhatsAppRound: 35 },
-  overflow: { voice: 0.5, video: 1 },
+  extraVideo: { price: 0, per: 5 },
+  addOns: { featuredUpgradeLabel: "", featuredUpgrade: 0, extraWhatsAppRound: 0 },
+  overflow: { voice: 0, video: 0 },
 };
 export type Pricing = typeof PRICING;
 
@@ -131,6 +131,7 @@ export const publicPricesQuery = () => queryOptions({ queryKey: ["public", "pric
     supabase.from("plans").select("key,label,max_active_posts,interviews_included,whatsapp_jobs_per_day,features,trial_days,verified_only"),
   ]);
   if (error) throw new Error(error.message);
+  if (plans.error) throw new Error(plans.error.message);
   applyPrices(data ?? []);
   applyIncludes(data ?? []);
   if (!plans.error && plans.data) applyPlans(plans.data);

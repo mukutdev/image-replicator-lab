@@ -47,7 +47,7 @@ describe("UX-51", () => {
     applyIncludes([{ key: "post_standard", includes: ["A", " "] }, { key: "pack_3", includes: ["3 posts"] }, { key: "post_featured", includes: [] }]);
     expect(PRICING.posts.standard.includes).toEqual(["A"]);
     expect(PRICING.pack.includes).toEqual(["3 posts"]);
-    expect(PRICING.posts.featured.includes.length).toBeGreaterThan(0);
+    expect(PRICING.posts.featured.includes).toEqual([]);
   });
   it("saved Quick Apply entries last 30 days", () => {
     expect(QUICK_APPLY_TTL_MS).toBe(30 * 24 * 60 * 60 * 1000);

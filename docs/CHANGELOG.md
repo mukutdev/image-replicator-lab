@@ -1,3 +1,10 @@
+## 2026-11-29 — UX-52 package structure
+- Package labels, includes, prices and interview counts come from live settings.
+- Monthly cards add trials, agency verification and first-payment wording.
+- Free contact allowance preserves existing contacts and applicants; skipped reasons stay visible.
+- Admin agency verification queue and plan-access controls use existing RPCs.
+- 672 tests; isolated 375px/desktop checks; real signed-in flows unavailable; backend unchanged.
+
 ## 2026-11-29 — UX-51b
 - Free post card subtitle now says website listing only, no WhatsApp or email distribution.
 

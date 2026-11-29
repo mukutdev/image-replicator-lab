@@ -1,4 +1,5 @@
-import { describe, expect, it, vi } from "vitest";
+import { hydratePackageFixtures } from "@/lib/package-fixtures.test-data";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { from: vi.fn(), functions: { invoke: vi.fn() } } }));
 import { supabase } from "@/integrations/supabase/client";
 import {
@@ -109,7 +110,7 @@ describe("receipt", () => {
     expect(formatCents(receipt.amount_cents)).toBe("$149.00"); expect(receipt.currency).toBe("USD"); expect(receipt.test_mode).toBe(true); expect(receipt.reference).toBe("JA-123");
   });
   it("does not invent a receipt if fields are missing", () => { expect(() => parsePaymentReceipt({ reference: "JA-123" })).toThrow(/receipt isn't ready/); });
-  it("labels the purchased plan for thirty days", () => { expect(receiptPlan("featured")).toBe("Featured job post · 30 days"); expect(receiptPlan("standard")).toBe("Standard job post · 30 days"); });
+  it("labels the purchased plan for thirty days", () => { expect(receiptPlan("featured")).toBe("Advanced · 30 days"); expect(receiptPlan("standard")).toBe("Blast · 30 days"); });
   it("parses a credit receipt with no job and labels it Interview credit", () => {
     const receipt = parsePaymentReceipt({ product: "credits", amount_cents: 2500, paid_at: "2026-11-07T10:00:00Z", reference: "AB12CD34EF", job: null, livemode: false });
     expect(receipt.product).toBe("credits"); expect(receipt.job_title).toBeNull(); expect(receipt.job).toBeNull(); expect(receipt.reference).toBe("AB12CD34EF");
@@ -150,8 +151,8 @@ describe("labels", () => {
     expect(formatCents(14900)).toBe("$149.00");
   });
   it("labels products and statuses", () => {
-    expect(paymentProductLabel("standard")).toBe("Standard post");
-    expect(paymentProductLabel("featured")).toBe("Featured post");
+    expect(paymentProductLabel("standard")).toBe("Blast");
+    expect(paymentProductLabel("featured")).toBe("Advanced");
     expect(paymentStatusLabel("paid")).toBe("Paid");
     expect(paymentStatusLabel("failed")).toBe("Failed");
     expect(paymentStatusLabel("weird")).toBe("weird");
@@ -163,3 +164,5 @@ it("checkout reports its recorded amount instead of current config", async () =>
  await startCheckout("job-1", "standard", "https://x.test", async () => ({ data: { url: "https://checkout.stripe.com/session", amount_cents: 9235 }, error: null }), amount => { cents = amount; });
  expect(cents).toBe(9235);
 });
+
+beforeEach(hydratePackageFixtures);

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { usePricing } from "@/config/plans";
 import { toast } from "sonner";
 import {
   Bell,
@@ -86,6 +87,7 @@ const statusBadge: Record<DemoRow["status"], "success" | "warning" | "neutral"> 
 
 /** Every component and variant in one page. Reached only by URL, and only by admins. */
 export function DesignSystemGallery() {
+  const pricing = usePricing();
   const [market, setMarket] = useState("ny");
   const [chip, setChip] = useState("all");
   const [open, setOpen] = useState(false);
@@ -270,8 +272,8 @@ export function DesignSystemGallery() {
           <div className="space-y-4">
             <DataList
               rows={[
-                { label: "Plan", value: "Standard" },
-                { label: "Interviews used", value: "18 of 30" },
+                { label: "Plan", value: pricing.posts.standard.name },
+                { label: "Interviews used", value: `18 of ${pricing.posts.standard.interviews}` },
                 { label: "Next charge", value: "Nov 30, 2026" },
               ]}
             />

@@ -1,4 +1,5 @@
-import { describe, expect, it, vi } from "vitest";
+import { hydratePackageFixtures } from "@/lib/package-fixtures.test-data";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { from: vi.fn(), rpc: vi.fn(), functions: { invoke: vi.fn() } } }));
 import { alertFilterArgs, emptyAlertFilters } from "@/lib/db/alerts";
 import { friendlyError } from "@/lib/db/errors";
@@ -48,7 +49,7 @@ describe("5 featured upgrade", () => {
     expect(canUpgradeToFeatured({ post_type: "standard", status: "active", expires_at: new Date(Date.now() - 1000).toISOString() })).toBe(false);
     expect(canUpgradeToFeatured({ post_type: "standard", status: "active", expired: true })).toBe(false);
   });
-  it("label uses the configured price", () => expect(upgradeButtonLabel(60)).toBe("Upgrade to Featured – $60"));
+  it("label uses the configured label and price", () => expect(upgradeButtonLabel(60, "Upgrade to Advanced")).toBe("Upgrade to Advanced – $60"));
   it("sends the brief's checkout body and shows the function's error", async () => {
     let body: Record<string, unknown> = {};
     expect(await startUpgradeCheckout("j1", "https://x.test", async (b) => { body = b; return { data: { url: "https://stripe" }, error: null }; })).toBe("https://stripe");
@@ -58,11 +59,11 @@ describe("5 featured upgrade", () => {
 });
 
 describe("7/8 screening limits", () => {
-  it("per job: free none, posts 30, monthly from plans", () => {
+  it("per job: free none, separate post counts, monthly from plans", () => {
     const lines = screeningLimitLines(PRICING);
     expect(lines[0]).toBe("Free posts: screening not included.");
-    expect(lines[1]).toBe("Standard and Featured posts: up to 30 screened candidates per job.");
-    expect(lines.slice(2)).toEqual(["Employer Monthly: up to 100 screened candidates per job.", "Recruiter Pro: up to 50 screened candidates per job.", "Recruiter Agency: up to 200 screened candidates per job."]);
+    expect(lines.slice(1, 3)).toEqual(["Blast: up to 150 screened candidates per job.", "Advanced: up to 275 screened candidates per job."]);
+    expect(lines.slice(3)).toEqual(["Employer Monthly: up to 100 screened candidates per job.", "Agency: up to 500 screened candidates per job.", "Premium: up to 1000 screened candidates per job."]);
   });
   it("screening list row", () => {
     expect(screeningRow({ id: "1", title: "A", post_type: "standard", interview_mode: "ai", interviews_done: 4 }, 30)).toEqual({ on: true, status: "On", usage: "4 of 30 screened", action: "Open" });
@@ -78,3 +79,5 @@ describe("12 fair hiring", () => {
   it("shomer shabbos is allowed", () => expect(findFairHiringIssues("Must be shomer shabbos. Shomer Shabbat preferred.")).toEqual([]));
   it("other patterns still flag", () => expect(findFairHiringIssues("frum only").length).toBeGreaterThan(0));
 });
+
+beforeEach(hydratePackageFixtures);

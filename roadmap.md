@@ -1,8 +1,8 @@
 # UX-52 Package structure
-- [ ] Live package labels, includes and interview counts everywhere.
-- [ ] Monthly trial/verification flows and admin verification/access controls.
-- [ ] Free contact allowance across search, matches, profiles and AI Recruit.
-- [ ] Regression tests, 375px checks and tracking.
+- [x] Live package labels, includes and interview counts everywhere.
+- [x] Monthly trial/verification flows and admin verification/access controls.
+- [x] Free contact allowance across search, matches, profiles and AI Recruit.
+- [x] 672 regression tests; isolated 375px/1414px posting/verification and real Home/admin guard checks; tracking.
 - [ ] Real signed-in checkout/contact/admin readback: user-managed Supabase session unavailable.
 
 # UX-50c Trial display

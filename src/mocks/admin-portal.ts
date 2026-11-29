@@ -64,7 +64,7 @@ export const adminApplications: AdminApplication[] = Array.from({ length: 52 }, 
 export interface AdminSubscription { id: string; employer: string; plan: string; amount: number; interval: string; renews: string; status: RowStatus }
 export const adminSubscriptions: AdminSubscription[] = adminEmployers.filter((e) => e.plan !== "Pay per post").map((e, i) => ({
   id: `sub_${String(i + 1).padStart(3, "0")}`, employer: e.name, plan: e.plan,
-  amount: PRICING.monthly.find((p) => p.name === e.plan)!.price,
+  amount: PRICING.monthly.find((p) => p.name === e.plan)?.price ?? 0,
   interval: "Monthly", renews: day(-(i * 2 + 5)),
   status: i % 7 === 3 ? "pending" : i === 12 ? "blocked" : "active",
 }));

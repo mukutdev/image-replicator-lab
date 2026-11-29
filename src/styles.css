@@ -665,4 +665,4 @@ body:has([role="dialog"][data-state="open"]) .wa-chat, body:has([role="alertdial
 .plan-agency { background: var(--color-plan-agency-bg); border-color: var(--color-plan-agency-fg); color: var(--color-plan-agency-fg); }
 .plan-premium { background: var(--color-plan-premium-bg); border-color: var(--featured); color: var(--color-plan-premium-fg); }
 .plan-premium .text-ink, .plan-premium .text-foreground, .plan-premium .text-muted-foreground { color: var(--color-plan-premium-fg); }
-.plan-premium h3 { color: var(--featured); }
+.plan-premium h3.text-ink { color: var(--featured); }
