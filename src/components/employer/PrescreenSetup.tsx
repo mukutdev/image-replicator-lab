@@ -1,3 +1,4 @@
+import { usePricing } from "@/config/plans";
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ArrowDown, ArrowUp, Plus, Sparkles, Trash2, Ban, FileText, Mic, Video, Users } from "lucide-react";
@@ -14,6 +15,7 @@ import { FAIR_HIRING_NOTE, findFairHiringIssues } from "@/lib/fair-hiring";
 import { prescreenInputSchema, saveJobPrescreen, suggestQuestions, type JobPrescreen, type PrescreenInput } from "@/lib/prescreen";
 
 export function PrescreenSetup({ initial, jobId, hasApplicants }: { initial: JobPrescreen; jobId: string; hasApplicants: boolean }) {
+  const pricing = usePricing();
   const qc = useQueryClient();
   const [form, setForm] = useState<PrescreenInput>(() => ({ ...initial, media: initial.media }));
   const [replace, setReplace] = useState(false);
@@ -57,9 +59,9 @@ export function PrescreenSetup({ initial, jobId, hasApplicants }: { initial: Job
       <div className="space-y-3">
         <Label>Type</Label>
         <div role="group" aria-label="Screening type" className="grid gap-3 sm:grid-cols-3">
-          {([{ value: "off", title: "Off", plan: "", line: "Applications without extra questions.", icon: Ban }, { value: "written", title: "Written questions", plan: "Free on every post", line: "Applicants answer in their own words.", icon: FileText }, { value: "ai", title: "Voice/video interview", plan: "Standard & Featured", line: "Recorded answers with an AI summary.", icon: Mic }] as const).map(item => <Button key={item.value} variant="outline" aria-pressed={form.mode === item.value} disabled={item.value === "ai" && initial.allowance === 0} onClick={() => update({ mode: item.value as PrescreenMode })} className={`h-auto min-h-36 flex-col items-start gap-2 whitespace-normal p-4 text-left ${form.mode === item.value ? "border-primary bg-primary/5 ring-1 ring-primary" : ""}`}><item.icon className="size-5 text-primary" /><span className="font-semibold">{item.title}</span>{item.plan ? <span className="text-xs text-primary">{item.plan}</span> : null}<span className="text-xs font-normal text-muted-foreground">{item.line}</span></Button>)}
+          {([{ value: "off", title: "Off", plan: "", line: "Applications without extra questions.", icon: Ban }, { value: "written", title: "Written questions", plan: "Free on every post", line: "Applicants answer in their own words.", icon: FileText }, { value: "ai", title: "Voice/video interview", plan: `${pricing.posts.standard.name} & ${pricing.posts.featured.name}`, line: "Recorded answers with an AI summary.", icon: Mic }] as const).map(item => <Button key={item.value} variant="outline" aria-pressed={form.mode === item.value} disabled={item.value === "ai" && initial.allowance === 0} onClick={() => update({ mode: item.value as PrescreenMode })} className={`h-auto min-h-36 flex-col items-start gap-2 whitespace-normal p-4 text-left ${form.mode === item.value ? "border-primary bg-primary/5 ring-1 ring-primary" : ""}`}><item.icon className="size-5 text-primary" /><span className="font-semibold">{item.title}</span>{item.plan ? <span className="text-xs text-primary">{item.plan}</span> : null}<span className="text-xs font-normal text-muted-foreground">{item.line}</span></Button>)}
         </div>
-        {initial.allowance === 0 ? <p className="text-xs text-muted-foreground">Voice/video is included with Standard and Featured posts.</p> : null}
+        {initial.allowance === 0 ? <p className="text-xs text-muted-foreground">Voice/video is included with {pricing.posts.standard.name} and {pricing.posts.featured.name} posts.</p> : null}
       </div>
       {form.mode === "ai" ? <div className="space-y-3"><Label>Answer type</Label><div role="group" aria-label="Answer type" className="grid grid-cols-3 gap-2">{([{ value: "choose", title: "Let them choose", icon: Users }, { value: "voice", title: "Voice", icon: Mic }, { value: "video", title: "Video", icon: Video }] as const).map(item => <Button key={item.value} variant="outline" aria-pressed={form.media === item.value} onClick={() => update({ media: item.value as MediaMode })} className={`h-auto min-h-20 flex-col gap-2 whitespace-normal px-2 ${form.media === item.value ? "border-primary bg-primary/5 ring-1 ring-primary" : ""}`}><item.icon className="size-4" /><span className="text-xs">{item.title}</span></Button>)}</div><p className="text-xs text-muted-foreground">Letting them choose gets more people to finish.</p>{initial.allowance > 0 ? <ScreeningUsage jobId={jobId} p={initial} /> : <p className="nums text-sm text-muted-foreground">Voice/video interviews used: {initial.used} of {initial.allowance}</p>}</div> : null}
       {form.mode !== "off" ? <>

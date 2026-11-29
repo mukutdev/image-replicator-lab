@@ -31,6 +31,7 @@ const candidateSchema = z.object({
   // Server returns tiers, never numeric scores; rows arrive sorted best first.
   tier: z.enum(["strong", "good", "potential"]).nullable().optional(),
   reasons: z.array(z.string()).optional().default([]),
+  contacted: z.boolean().optional().default(false),
   applied: z.boolean().optional().default(false),
   invited: z.boolean().optional().default(false),
   can_see_full: z.boolean().optional().default(false),
@@ -164,7 +165,7 @@ export async function aiSearchErrorMessage(error: unknown): Promise<string> {
   if (ctx) {
     try {
       const body = (await ctx.clone().json()) as { message?: string; error?: string };
-      if (body.message || body.error) return body.message ?? body.error!;
+      if (body.message || body.error) return body.message ?? body.error ?? "Search couldn't run. Please try again.";
     } catch {
       /* fall through */
     }

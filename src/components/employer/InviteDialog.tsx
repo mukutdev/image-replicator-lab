@@ -42,12 +42,15 @@ export function InviteDialog({
   const reset = () => { setPickedJob(""); setMessage(""); setError(null); };
 
   const invite = useMutation({
-    mutationFn: () => inviteCandidate(targetJob, candidate!.candidate_id, message),
+    mutationFn: () => inviteCandidate(targetJob, candidate?.candidate_id ?? "", message),
     onSuccess: () => {
       toast.success("Invite sent");
       if (candidate) onInvited(candidate.candidate_id, targetJob);
       void qc.invalidateQueries({ queryKey: ["employer", "job-matches"] });
       void qc.invalidateQueries({ queryKey: ["employer", "candidate-search"] });
+      void qc.invalidateQueries({ queryKey: ["employer", "contact-allowance"] });
+      void qc.invalidateQueries({ queryKey: ["employer", "contacted-candidates"] });
+      void qc.invalidateQueries({ queryKey: ["employer", "candidate-find"] });
       reset();
       onClose();
     },

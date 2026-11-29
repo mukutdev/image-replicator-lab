@@ -1,6 +1,10 @@
+import { getMyCompany } from "@/lib/db/companies";
+import { ContactAllowanceBanner } from "./ContactAllowanceBanner";
+import { canContactPerson, contactAllowanceQuery, contactedCandidatesQuery } from "@/lib/package-access";
+import { usePricing } from "@/config/plans";
 import { useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { UsersRound } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -8,7 +12,7 @@ import { TableSkeleton } from "@/components/motion/Skeletons";
 import { MatchCandidateCard } from "@/components/jobsanytime/MatchCandidateCard";
 import { InviteDialog } from "@/components/employer/InviteDialog";
 import { CandidateDetailSheet } from "@/components/employer/CandidateDetailSheet";
-import { candidateCardExtrasQuery, canContactQuery, extrasByCandidate, jobMatchesQuery, searchContactAction, type MatchedCandidate } from "@/lib/matching";
+import { candidateCardExtrasQuery, extrasByCandidate, jobMatchesQuery, type MatchedCandidate } from "@/lib/matching";
 import { employerDashboardQuery } from "@/lib/db/dashboards";
 import { startConversation } from "@/lib/messaging";
 
@@ -21,17 +25,21 @@ export function SuggestedCandidates({ jobId, userId, jobStatus, postType }: { jo
   const [invitedIds, setInvitedIds] = useState<Set<string>>(new Set());
   const [viewingId, setViewingId] = useState<string | null>(null);
   const navigate = useNavigate();
+  const qc = useQueryClient();
   const q = useQuery({ ...jobMatchesQuery(userId, jobId), enabled: jobStatus === "active" });
-  const canContact = useQuery(canContactQuery(userId)).data === true;
+  const allowance = useQuery(contactAllowanceQuery(userId));
+  const pricing = usePricing();
   const rows = q.data ?? [];
   const extrasQ = useQuery(candidateCardExtrasQuery(userId, rows.map((r) => r.candidate_id)));
   const extras = extrasByCandidate(extrasQ.data);
   const dash = useQuery(employerDashboardQuery(userId));
+  const company = useQuery({ queryKey: ["employer", "my-company", userId], queryFn: getMyCompany });
+  const contacted = useQuery(contactedCandidatesQuery(userId, company.data?.id ?? ""));
   const hasLivePaidPost = (dash.data?.jobs ?? []).some((j) => j.status === "active" && j.post_type !== "free");
 
   const message = useMutation({
     mutationFn: (candidateId: string) => startConversation(candidateId, jobId),
-    onSuccess: (id) => void navigate({ to: "/employer/messages", search: { c: id } }),
+    onSuccess: (id) => { void qc.invalidateQueries({ queryKey: ["employer", "contact-allowance", userId] }); void qc.invalidateQueries({ queryKey: ["employer", "contacted-candidates", userId] }); void navigate({ to: "/employer/messages", search: { c: id } }); },
     onError: (e) => toast.error(e instanceof Error ? e.message : "That didn't go through. Check your connection and try again."),
   });
 
@@ -55,10 +63,12 @@ export function SuggestedCandidates({ jobId, userId, jobStatus, postType }: { jo
   }
 
   const isInvited = (c: MatchedCandidate) => c.invited || invitedIds.has(c.candidate_id);
-  const canMessage = (c: MatchedCandidate) => searchContactAction(c, canContact, invitedIds.has(c.candidate_id)) === "message";
+  const canMessage = (c: MatchedCandidate) => canContactPerson(allowance.data, c, invitedIds.has(c.candidate_id) || contacted.data?.has(c.candidate_id));
 
   return (
     <div className="space-y-3">
+      <ContactAllowanceBanner userId={userId} />
+      {contacted.error ? <p role="alert" className="text-sm text-destructive">{contacted.error.message}</p> : null}
       <p className="text-xs text-muted-foreground">Matches are based on work history, skills, location and the fields the job seeker chose.</p>
       {!rows.length ? (
         <div className="rounded-xl border border-dashed border-border bg-surface p-8 text-center">
@@ -85,7 +95,7 @@ export function SuggestedCandidates({ jobId, userId, jobStatus, postType }: { jo
               ) : isInvited(c) ? (
                 <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary">Invited ✓</span>
               ) : (
-                <Button size="sm" variant="outline" onClick={() => setInviting(c)}>Invite to apply</Button>
+                <Button size="sm" variant="outline" disabled={!canMessage(c)} onClick={() => setInviting(c)}>Invite to apply</Button>
               )
             }
             extraAction={
@@ -97,7 +107,7 @@ export function SuggestedCandidates({ jobId, userId, jobStatus, postType }: { jo
 
       {postType === "free" && rows.length === 5 ? (
         <p className="rounded-lg border border-border bg-background p-3 text-sm text-muted-foreground">
-          Upgrade this post to Standard or Featured to see more matches.
+          Choose {pricing.posts.standard.name} or {pricing.posts.featured.name} to see more matches.
         </p>
       ) : null}
 
@@ -109,6 +119,7 @@ export function SuggestedCandidates({ jobId, userId, jobStatus, postType }: { jo
         onInvited={(candidateId) => setInvitedIds((prev) => new Set([...prev, candidateId]))}
       />
       <CandidateDetailSheet
+        userId={userId}
         candidates={rows}
         currentId={viewingId}
         onSelect={setViewingId}
@@ -123,7 +134,7 @@ export function SuggestedCandidates({ jobId, userId, jobStatus, postType }: { jo
           ) : isInvited(c) ? (
             <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary">Invited ✓</span>
           ) : (
-            <Button size="sm" variant="outline" onClick={() => setInviting(c)}>Invite to apply</Button>
+            <Button size="sm" variant="outline" disabled={!canMessage(c)} onClick={() => setInviting(c)}>Invite to apply</Button>
           )
         }
         extraAction={(c) => (

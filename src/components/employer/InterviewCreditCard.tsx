@@ -1,4 +1,4 @@
-import { PRICING } from "@/config/plans";
+import { PRICING, usePricing } from "@/config/plans";
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -82,6 +82,7 @@ function UsedForCell({ e }: { e: Credits["history"][number] }) {
 }
 
 export function InterviewCreditCard({ userId, search }: { userId: string; search: { credits?: string; session_id?: string } }) {
+  usePricing();
   const q = useQuery(creditsQuery(userId));
   const qc = useQueryClient();
   const navigate = useNavigate();
@@ -204,7 +205,7 @@ export function InterviewCreditCard({ userId, search }: { userId: string; search
       {tab === "spending" ? (
         <div>
           <h3 className="mb-2 text-sm font-semibold text-ink">Where your credit went</h3>
-          {!jobs.length ? <p className="rounded-lg border border-dashed border-border p-4 text-center text-sm text-muted-foreground">No credit used yet. Your first {PRICING.posts.standard.interviews} screened candidates on each Standard or Featured post are included.</p> : (
+          {!jobs.length ? <p className="rounded-lg border border-dashed border-border p-4 text-center text-sm text-muted-foreground">No credit used yet. {PRICING.posts.standard.name} includes {PRICING.posts.standard.interviews} interviews; {PRICING.posts.featured.name} includes {PRICING.posts.featured.interviews}.</p> : (
             <>
               <div className="hidden overflow-x-auto sm:block">
                 <table className="w-full text-left text-sm">

@@ -1,3 +1,4 @@
+import { ContactAllowanceBanner } from "./ContactAllowanceBanner";
 import { ApplicantAvatar } from "@/components/employer/ApplicantAvatar";
 import { applicantName as displayName } from "@/lib/applicant-name";
 import type { ReactNode } from "react";
@@ -17,6 +18,7 @@ const firstName = (display: string) => display.trim().split(/\s+/)[0] ?? display
  */
 export function CandidateDetailSheet({
   candidates,
+  userId,
   currentId,
   onSelect,
   onClose,
@@ -26,6 +28,7 @@ export function CandidateDetailSheet({
   extraAction,
 }: {
   candidates: MatchedCandidate[];
+  userId?: string;
   currentId: string | null;
   onSelect: (id: string) => void;
   onClose: () => void;
@@ -74,6 +77,7 @@ export function CandidateDetailSheet({
             </SheetHeader>
 
             <div className="space-y-5 px-4 pb-6">
+              {userId ? <ContactAllowanceBanner userId={userId} /> : null}
               <ReferredByChip name={c.referred_by_name} bonus={c.referral_bonus} flagged={c.referral_flagged} />
               <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
                 {place ? <span className="inline-flex items-center gap-1"><MapPin className="size-3.5" aria-hidden />{place}</span> : null}

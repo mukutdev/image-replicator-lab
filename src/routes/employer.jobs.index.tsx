@@ -1,3 +1,4 @@
+import { usePricing } from "@/config/plans";
 import { employerName } from "@/lib/job-employer";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { PageContainer } from "@/components/app";
@@ -59,6 +60,7 @@ const LABELS: Record<ManageTab, string> = { live: "Live", paused: "Paused", in_r
 const EMPTY: Record<ManageTab, string> = { live: "No live jobs yet.", paused: "No paused jobs.", in_review: "No jobs in review.", drafts: "No drafts. Start a new job post.", closed: "No closed jobs." };
 
 function EmployerJobs() {
+  const pricing = usePricing();
   const { company, session } = Route.useRouteContext();
   const { data: dashboard } = useSuspenseQuery(employerDashboardQuery(session.userId));
   const search = Route.useSearch();
@@ -209,7 +211,7 @@ function EmployerJobs() {
             <div className="min-w-0">
               <div className="flex items-start justify-between gap-3"><Link to="/employer/applicants" search={{ job: j.id }} className="min-w-0 break-words font-semibold text-ink hover:text-primary">{j.title}</Link><StatusPill job={j} className="shrink-0" /></div>
               <div className="mt-2 flex flex-wrap gap-1.5 text-[11px] font-semibold">
-                <span className={cn("inline-flex items-center gap-1 rounded bg-muted px-2 py-0.5 text-muted-foreground", j.post_type === "featured" && "bg-featured/15 text-ink")}>{j.post_type === "featured" ? <><Star className="size-3 fill-featured text-featured" />Featured</> : j.post_type === "trial" ? "Trial" : j.post_type === "free" ? "Free" : "Standard"}</span>
+                <span className={cn("inline-flex items-center gap-1 rounded bg-muted px-2 py-0.5 text-muted-foreground", j.post_type === "featured" && "bg-featured/15 text-ink")}>{j.post_type === "featured" ? <><Star className="size-3 fill-featured text-featured" />{pricing.posts.featured.name}</> : j.post_type === "trial" ? "Trial" : j.post_type === "free" ? "Free" : j.post_type === "plan" ? "Plan" : pricing.posts.standard.name}</span>
                 {j.interview_mode !== "off" ? <span className="rounded bg-muted px-2 py-0.5 text-muted-foreground">{`Screening · ${j.interviews_done} done`}</span> : null}
                 {j.status === "paused" ? <span className="rounded bg-muted px-2 py-0.5 text-muted-foreground">Paused</span> : null}
                 {isAgency && jobClients.data?.[j.id] && clientById.get(jobClients.data[j.id]!) ? <span className="rounded bg-primary/10 px-2 py-0.5 text-primary">{clientById.get(jobClients.data[j.id]!)}</span> : null}

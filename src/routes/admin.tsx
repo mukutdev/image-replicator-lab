@@ -10,6 +10,7 @@ import { requireRole } from "@/lib/auth";
 import { DashboardLayout, type DashboardNavItem } from "@/components/layout/DashboardLayout";
 import { useQuery } from "@tanstack/react-query";
 import { attentionQuery } from "@/lib/admin-rpc";
+import { adminAgencyQuery } from "@/lib/package-access";
 import { otherWorkspaces } from "@/components/layout/nav-types";
 
 export const adminNavItems: DashboardNavItem[] = [
@@ -19,6 +20,7 @@ export const adminNavItems: DashboardNavItem[] = [
   { section: "Review", to: "/admin/messages", label: "Flagged messages", icon: MessageSquareWarning },
   { section: "Review", to: "/admin/sensitive", label: "Sensitive information", icon: ShieldAlert },
   { section: "Review", to: "/admin/ai-content", label: "AI content", icon: Sparkles },
+  { section: "Review", to: "/admin/agency-verification", label: "Agency verification", icon: Building2 },
   { section: "People", to: "/admin/candidates", label: "Job seekers", icon: Users },
   { section: "People", to: "/admin/employers", label: "Employers", icon: Building2 },
   { section: "People", to: "/admin/applications", label: "Applications", icon: FileText },
@@ -50,9 +52,10 @@ export const Route = createFileRoute("/admin")({
 function AdminShell() {
   const { session } = Route.useRouteContext();
   const attention = useQuery(attentionQuery(session.userId));
+  const agencies = useQuery(adminAgencyQuery(session.userId));
   const { signOut, signingOut } = useSignOut();
   return (
-    <DashboardLayout className="admin-workspace" userId={session.userId} workspaceLabel="Admin" navItems={visibleNavigation(adminNavItems.map(item => item.to === "/admin" ? { ...item, badge: attention.data?.total ?? 0, attention: true } : item))} userName={displayName(session.fullName, "Admin")}
+    <DashboardLayout className="admin-workspace" userId={session.userId} workspaceLabel="Admin" navItems={visibleNavigation(adminNavItems.map(item => item.to === "/admin" ? { ...item, badge: attention.data?.total ?? 0, attention: true } : item.to === "/admin/agency-verification" ? { ...item, badge: agencies.data?.length ?? 0 } : item))} userName={displayName(session.fullName, "Admin")}
       userRole="Platform admin" settingsTo="/admin/settings" userEmail={session.email} workspaces={otherWorkspaces(session.roles, "admin")}
       mobileTabs={["/admin", "/admin/jobs", "/admin/candidates", "/admin/applications"]}
       onSignOut={signOut} signingOut={signingOut} notice={<>{session.suspended ? <PausedNotice /> : null}<NameNotice name={session.fullName} settingsTo="/admin/settings" /></>}>

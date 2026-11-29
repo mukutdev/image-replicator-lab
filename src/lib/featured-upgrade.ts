@@ -15,8 +15,8 @@ export function canUpgradeToFeatured(j: UpgradeCandidate, now = Date.now()): boo
   return !j.expires_at || new Date(j.expires_at).getTime() > now;
 }
 
-export const upgradeButtonLabel = (price: number) => `Upgrade to Featured – $${Number.isInteger(price) ? price : price.toFixed(2)}`;
-export const UPGRADE_SUCCESS = "Your job is now Featured";
+export const upgradeButtonLabel = (price: number, label: string) => `${label} – $${Number.isInteger(price) ? price : price.toFixed(2)}`;
+export const UPGRADE_SUCCESS = "Your job upgrade is complete";
 export const UPGRADE_CANCELED = "Upgrade canceled — nothing was charged";
 
 /** Starts the $-add-on checkout; returns the Stripe URL. Shows the function's own error text. */

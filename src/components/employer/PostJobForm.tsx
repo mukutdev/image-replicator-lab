@@ -199,7 +199,7 @@ export function PostJobForm(props: PostJobFormProps) {
       referral_bonus: referralSettings.data?.enabled && d.referralBonus ? Number(d.referralBonus) : null,
       ...(isAgency ? { client_id: clientId } : {}),
     };
-    const blockedMsg = "You already have an open free post. Close it or choose Standard.";
+    const blockedMsg = "You already have an open free post. Close it or choose a paid post.";
     // Optional extra applications email; the job is already saved, so errors only toast.
     const saveAppEmail = async (jobId: string) => {
       if (!d.appEmail.trim()) return;

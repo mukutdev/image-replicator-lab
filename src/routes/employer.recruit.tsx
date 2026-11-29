@@ -1,3 +1,5 @@
+import { ContactAllowanceBanner } from "@/components/employer/ContactAllowanceBanner";
+import { contactAllowanceQuery, canContactPerson } from "@/lib/package-access";
 import type { ReactNode } from "react";
 import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -102,6 +104,7 @@ function RecruitPage() {
   return (
     <PageContainer size="wide">
       <PageHeader title="Recruit" description="Describe who you need and reach out to suitable candidates." />
+      <ContactAllowanceBanner userId={userId} />
 
       <div role="tablist" aria-label="Recruit" className="flex gap-2 border-b border-border">
         {([["find", "Find candidates"], ["outreach", "Your outreach"]] as const).map(([key, label]) => (
@@ -179,6 +182,7 @@ function FindCandidates({ userId, job, companyName, jobPicker, onSent }: { userI
   const [searched, setSearched] = useState(false);
   const [selected, setSelected] = useState<string[]>([]);
   const [confirming, setConfirming] = useState(false);
+  const [skipped, setSkipped] = useState<{ candidate_id: string; reason: string }[]>([]);
   const [newSkill, setNewSkill] = useState("");
 
   const minYears = criteria?.min_years ?? null;
@@ -210,6 +214,9 @@ function FindCandidates({ userId, job, companyName, jobPicker, onSent }: { userI
     mutationFn: () => recruitSend(job.id, selected, message, request, criteria ?? { skills: [] }),
     onSuccess: (result) => {
       toast.success(`Sent to ${result.sent}`);
+      setSkipped(result.skipped);
+      void qc.invalidateQueries({ queryKey: ["employer", "contact-allowance", userId] });
+      void qc.invalidateQueries({ queryKey: ["employer", "contacted-candidates", userId] });
       const list = candidates.data ?? [];
       for (const skip of result.skipped) {
         const name = applicantName(list.find((c) => c.candidate_id === skip.candidate_id)?.display_name);
@@ -249,15 +256,17 @@ function FindCandidates({ userId, job, companyName, jobPicker, onSent }: { userI
     setNewSkill("");
   };
 
-  const list = candidates.data ?? [];
+  const allowance = useQuery(contactAllowanceQuery(userId));
+  const list = (candidates.data ?? []).map(c => ({ ...c, can_contact: c.can_contact && canContactPerson(allowance.data, c) }));
   const counts = recruitTierCounts(list);
 
-  const canSend = selected.length > 0 && !!message.trim();
+  const canSend = selected.length > 0 && !!message.trim() && selected.every(id => list.some(c => c.candidate_id === id && c.can_contact));
   const criteriaLine = criteria ? [criteria.role, criteria.min_years != null ? `${criteria.min_years}+ years` : null, ...skills].filter(Boolean).join(" · ") : "";
 
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start">
     <ol className="min-w-0 space-y-4">
+      {skipped.length ? <li className="list-none border-l-2 border-warning px-3 py-2 text-sm">{skipped.map((skip, i) => <p key={i}>{applicantName(list.find(c => c.candidate_id === skip.candidate_id)?.display_name)}: {skip.reason}</p>)}</li> : null}
       <RecruitStep n={1} title="Which job">{jobPicker}</RecruitStep>
       <RecruitStep n={2} title="Who do you need">
       <div className="space-y-1.5">

@@ -7,8 +7,10 @@ import { formatCents, promoBreakdown, receiptItem, receiptKind, type PaymentRece
 import { creditsQuery } from "@/lib/credits";
 import { JobStatusTracker } from "@/components/employer/JobStatusTracker";
 import { PaymentReference } from "@/components/employer/PaymentReference";
+import { usePricing } from "@/config/plans";
 
 export function PaymentReceipt({ receipt, userId, fullId }: { receipt: Receipt; userId: string; fullId?: string | undefined }) {
+  usePricing();
   const reduced = useReducedMotion();
   const kind = receiptKind(receipt);
   const isCredit = kind === "credits";
@@ -42,7 +44,7 @@ export function PaymentReceipt({ receipt, userId, fullId }: { receipt: Receipt; 
       <section className="flex items-start gap-3 rounded-lg border border-border bg-background p-4">
         <Wallet className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />
         <div className="text-sm">
-          <p className="text-ink">Your credit is ready to use. It covers voice and video interviews after each paid post's 30 included interviews.</p>
+          <p className="text-ink">Your credit is ready to use. It covers voice and video interviews after the interviews included with your post.</p>
           {credits.data ? <p className="nums mt-1 font-semibold text-ink">Balance: {formatCents(credits.data.balance_cents)}</p> : null}
         </div>
       </section>

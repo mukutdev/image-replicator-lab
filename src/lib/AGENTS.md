@@ -6,3 +6,5 @@
 - Weekly email uses validated existing RPCs and user-scoped private queries; unsubscribe promises stay page-local across effect replay to avoid duplicate writes without storing tokens.
 - Bulk draft field checks and error display share bulk-job-validation; every create/update is gated per card so invalid entries never block valid saves.
 - Hero claims live as text in home-copy HERO_BADGES over a number-free photo, and client logos are listed in config/client-logos over /public/logos, so numbers and logos change without new images.
+- Package access shares validated existing RPCs and user-scoped private queries; contact membership batches company conversations/invites/applications and invalidates after outreach to keep allowed actions current.
+- Package labels/includes/interview counts hydrate reactive pricing from public settings; plan access metadata comes from plans, and checkout-returned trial eligibility overrides displayed trial offers without altering recorded receipts.

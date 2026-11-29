@@ -1,3 +1,4 @@
+import { PRICING } from "@/config/plans";
 import { supabase } from "@/integrations/supabase/client";
 import { unwrap } from "@/lib/db/errors";
 import { z } from "zod";
@@ -47,7 +48,7 @@ export function parsePaymentReceipt(raw: unknown): PaymentReceipt {
   if (!parsed.success) throw new PaymentsError("Your payment is confirmed, but the receipt isn't ready yet. Please retry shortly.");
   return parsed.data;
 }
-export function receiptPlan(product: string): string { return product === "credits" ? "Interview credit" : `${product === "featured" ? "Featured" : "Standard"} job post · 30 days`; }
+export function receiptPlan(product: string, label?: string | null): string { return product === "credits" ? "Interview credit" : `${label || paymentProductLabel(product)} · 30 days`; }
 /** Kind of purchase on a receipt; falls back to the product key. */
 export function receiptKind(r: Pick<PaymentReceipt, "kind" | "product">): "post" | "credits" | "pack" | "plan" {
   if (r.kind) return r.kind;
@@ -59,10 +60,10 @@ export function receiptKind(r: Pick<PaymentReceipt, "kind" | "product">): "post"
 /** "3-post pack · 3 Standard posts" / "Employer Monthly plan · monthly" / post wording. */
 export function receiptItem(r: Pick<PaymentReceipt, "kind" | "product" | "label" | "quantity">): string {
   const k = receiptKind(r);
-  if (k === "pack") return `${r.label ?? "3-post pack"} · ${r.quantity ?? 3} Standard posts`;
+  if (k === "pack") return `${r.label || paymentProductLabel(r.product)}${r.quantity != null ? ` · ${r.quantity} posts` : ""}`;
   if (k === "plan") return `${(r.label ?? "Monthly").replace(/ plan$/i, "")} plan · monthly`;
   if (k === "credits") return "Interview credit";
-  return receiptPlan(r.product);
+  return receiptPlan(r.product, r.label);
 }
 
 const defaultInvoke: InvokeFn = (body) => supabase.functions.invoke("payments", { body });
@@ -73,7 +74,7 @@ export async function paymentErrorMessage(error: unknown): Promise<string> {
   if (ctx) {
     try {
       const body = (await ctx.clone().json()) as { error?: string; message?: string };
-      if (body.error || body.message) return body.error ?? body.message!;
+      if (body.error || body.message) return body.error ?? body.message ?? "Payment couldn't be started. Please try again.";
     } catch {
       /* fall through */
     }
@@ -177,13 +178,13 @@ export async function getHiddenSalary(jobId: string): Promise<{ salary_min: numb
   return rows?.[0] ?? null;
 }
 
-export const PAYMENT_PRODUCT_LABEL: Record<string, string> = { credits: "Interview credit",
-  standard: "Standard post",
-  featured: "Featured post",
-  pack: "3-post pack",
-  plan: "Monthly plan",
+export const paymentProductLabel = (p: string) => {
+  if (p === "standard" || p === "post_standard") return PRICING.posts.standard.name || "Job post";
+  if (p === "featured" || p === "post_featured") return PRICING.posts.featured.name || "Job post";
+  if (p === "pack" || p === "pack_3") return PRICING.pack.name || "Pack posts";
+  if (p === "addon_featured_upgrade") return PRICING.addOns.featuredUpgradeLabel || "Upgrade";
+  return PRICING.monthly.find(m => m.id === p)?.name || (p === "credits" ? "Interview credit" : p === "plan" ? "Monthly plan" : p);
 };
-export const paymentProductLabel = (p: string) => PAYMENT_PRODUCT_LABEL[p] ?? p;
 
 export const PAYMENT_STATUS_LABEL: Record<string, string> = { paid: "Paid", refunded: "Refunded", pending: "Pending", expired: "Checkout not completed", failed: "Failed" };
 export const paymentStatusLabel = (s: string) => PAYMENT_STATUS_LABEL[s] ?? s;

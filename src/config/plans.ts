@@ -19,6 +19,7 @@ export interface PostProduct {
 }
 export type MonthlyPlanId = "employer_monthly" | "recruiter_pro" | "recruiter_agency";
 export interface MonthlyPlan {
+  trialDays: number; verifiedOnly: boolean;
   id: MonthlyPlanId; name: string; price: number;
   /** null = unlimited active posts */
   maxActivePosts: number | null;
@@ -36,36 +37,36 @@ export const PRICING = {
       includes: ["30 days on the website", "Salary range required and shown", "Written screening questions", "Full resumes from applicants", "Matched candidates with reasons"],
     },
     standard: {
-      id: "standard", name: "Standard post", price: 89, days: 30, interviews: 30, whatsappRounds: 1,
-      includes: ["30 days on the website", "Daily digest", "1 WhatsApp distribution round", "Weekly email distribution", "30 voice/video interviews"],
+      id: "standard", name: "", price: 0, days: 30, interviews: 0, whatsappRounds: 1,
+      includes: [], trialDays: 0, verifiedOnly: false,
     },
     featured: {
-      id: "featured", name: "Featured post", price: 149, days: 30, interviews: 30, whatsappRounds: 2,
-      includes: ["Everything in Standard", "Featured at the top of category and location", "2nd WhatsApp round", "Reposted on day 10", "Prominent spot in the weekly email"],
+      id: "featured", name: "", price: 0, days: 30, interviews: 0, whatsappRounds: 2,
+      includes: [], trialDays: 0, verifiedOnly: false,
     },
   } as Record<PostTier, PostProduct>,
   /** Matched resumes unlocked free on a free post. */
   freeUnlockedResumes: 5,
   /** One active free post per employer. */
   maxActiveFreePosts: 1,
-  pack: { id: "pack_3", name: "3-post pack", posts: 3, price: 225, usableOn: "standard" as PostTier, includes: [] as string[] },
+  pack: { id: "pack_3", name: "", posts: 0, price: 0, usableOn: "standard" as PostTier, includes: [] as string[] },
   monthly: [
     {
-      id: "employer_monthly", name: "Employer Monthly", price: 199, maxActivePosts: 5, whatsappJobsPerDay: null, interviews: 100,
-      includes: [],
+      id: "employer_monthly", name: "", price: 0, maxActivePosts: 5, whatsappJobsPerDay: null, interviews: 0,
+      includes: [], trialDays: 0, verifiedOnly: false,
     },
     {
-      id: "recruiter_pro", name: "Recruiter Pro", price: 399, maxActivePosts: null, whatsappJobsPerDay: 2, interviews: 50,
-      includes: [],
+      id: "recruiter_pro", name: "", price: 0, maxActivePosts: null, whatsappJobsPerDay: 2, interviews: 0,
+      includes: [], trialDays: 0, verifiedOnly: false,
     },
     {
-      id: "recruiter_agency", name: "Recruiter Agency", price: 799, maxActivePosts: null, whatsappJobsPerDay: 5, interviews: 200,
-      includes: [],
+      id: "recruiter_agency", name: "", price: 0, maxActivePosts: null, whatsappJobsPerDay: 5, interviews: 0,
+      includes: [], trialDays: 0, verifiedOnly: false,
     },
   ] as MonthlyPlan[],
   /** Recruiter Pro: extra video interviews. */
   extraVideo: { price: 5, per: 5 },
-  addOns: { featuredUpgrade: 60, extraWhatsAppRound: 35 },
+  addOns: { featuredUpgradeLabel: "", featuredUpgrade: 0, extraWhatsAppRound: 35 },
   overflow: { voice: 0.5, video: 1 },
 };
 export type Pricing = typeof PRICING;
@@ -73,7 +74,7 @@ export type Pricing = typeof PRICING;
 /* ---- live edits from Admin → Pricing ---- */
 let version = 0;
 const subs = new Set<() => void>();
-export type PlanRow = { key: string; label?: string | null; max_active_posts: number | null; interviews_included: number; whatsapp_jobs_per_day: number | null; features: string[] | null };
+export type PlanRow = { key: string; label?: string | null; max_active_posts: number | null; interviews_included: number; whatsapp_jobs_per_day: number | null; features: string[] | null; trial_days?: number; verified_only?: boolean };
 /** Server plan limits and feature lists replace the fallback values. */
 export function applyPlans(rows: PlanRow[]) {
   for (const r of rows) {
@@ -84,12 +85,21 @@ export function applyPlans(rows: PlanRow[]) {
     plan.interviews = r.interviews_included;
     plan.whatsappJobsPerDay = r.whatsapp_jobs_per_day;
     plan.includes = r.features ?? [];
+    plan.trialDays = r.trial_days ?? 0;
+    plan.verifiedOnly = r.verified_only ?? false;
   }
   version++; subs.forEach(f => f());
 }
-export function applyPrices(rows: { key: string; cents: number; quantity?: number | null }[]) {
-  for (const { key, cents, quantity } of rows) {
+export function applyPrices(rows: { key: string; cents: number; label?: string; interviews_included?: number | null; quantity?: number | null }[]) {
+  for (const { key, cents, quantity, label, interviews_included } of rows) {
     if (key === "pack_3" && typeof quantity === "number" && quantity > 0) PRICING.pack.posts = quantity;
+    if (key === "post_standard" || key === "post_featured") {
+      const post = PRICING.posts[key === "post_standard" ? "standard" : "featured"];
+      if (label) post.name = label;
+      post.interviews = interviews_included ?? 0;
+    }
+    if (key === "pack_3" && label) PRICING.pack.name = label;
+    if (key === "addon_featured_upgrade" && label) PRICING.addOns.featuredUpgradeLabel = label;
     const price = cents / 100;
     if (!Number.isFinite(price) || price < 0) continue;
     if (key === "post_standard") PRICING.posts.standard.price = price;
@@ -108,7 +118,7 @@ export function applyPrices(rows: { key: string; cents: number; quantity?: numbe
 export function applyIncludes(rows: { key: string; includes?: string[] | null }[]) {
   for (const { key, includes } of rows) {
     const list = (includes ?? []).map(x => x.trim()).filter(Boolean);
-    if (!list.length) continue;
+
     if (key === "post_standard") PRICING.posts.standard.includes = list;
     else if (key === "post_featured") PRICING.posts.featured.includes = list;
     else if (key === "pack_3") PRICING.pack.includes = list;
@@ -117,16 +127,12 @@ export function applyIncludes(rows: { key: string; includes?: string[] | null }[
 }
 export const publicPricesQuery = () => queryOptions({ queryKey: ["public", "prices"], staleTime: 600_000, queryFn: async () => {
   const [{ data, error }, plans] = await Promise.all([
-    supabase.from("price_settings").select("key,label,cents,kind,charged_at_checkout,note,sort_order,quantity"),
-    supabase.from("plans").select("key,label,max_active_posts,interviews_included,whatsapp_jobs_per_day,features"),
+    supabase.from("price_settings").select("key,label,cents,kind,charged_at_checkout,note,sort_order,quantity,includes,interviews_included"),
+    supabase.from("plans").select("key,label,max_active_posts,interviews_included,whatsapp_jobs_per_day,features,trial_days,verified_only"),
   ]);
-  // Separate read so a missing includes list never blocks prices.
-  try {
-    const inc = await supabase.from("price_settings").select("key,includes").in("key", ["post_standard", "post_featured", "pack_3"]);
-    if (!inc.error && inc.data) applyIncludes(inc.data as { key: string; includes: string[] | null }[]);
-  } catch { /* keep fallback lists */ }
   if (error) throw new Error(error.message);
   applyPrices(data ?? []);
+  applyIncludes(data ?? []);
   if (!plans.error && plans.data) applyPlans(plans.data);
   return data ?? [];
 } });

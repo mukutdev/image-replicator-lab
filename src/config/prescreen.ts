@@ -31,7 +31,7 @@ export function canStartInterview(used: number, allowance: number, overflowSpent
 export function screeningLimitLines(pricing: Pick<typeof PRICING, "posts" | "monthly">): string[] {
   return [
     "Free posts: screening not included.",
-    `Standard and Featured posts: up to ${pricing.posts.standard.interviews} screened candidates per job.`,
+    ...([pricing.posts.standard, pricing.posts.featured].map(p => `${p.name}: up to ${p.interviews} screened candidates per job.`)),
     ...pricing.monthly.map((m) => `${m.name}: up to ${m.interviews} screened candidates per job.`),
   ];
 }

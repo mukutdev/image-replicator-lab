@@ -4,7 +4,7 @@ type DbError = { message?: string; code?: string; details?: string | null; hint?
 const RULES: Array<[RegExp, string]> = [
   [/companies_owner_id_key/, "You already have a company profile."],
   [/free_post_shows_salary/, "Free posts need a salary range, shown on the listing."],
-  [/one_open_free_post_per_company/, "You already have an open free post. Close it or choose Standard."],
+  [/one_open_free_post_per_company/, "You already have an open free post. Close it or choose a paid post."],
   [/Paid posts are submitted after payment/i, "Saved as draft. Complete payment before submitting this paid post."],
   [/applications_job_id_candidate_id_key/, "You've already applied to this job."],
   [/These job fields can only be changed by JobsAnytime/i, "Some of these details can only be changed by JobsAnytime."],

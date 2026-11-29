@@ -20,7 +20,7 @@ export function useUpgradeCheckout() {
 
 export function useUpgradeLabel() {
   const pricing = usePricing();
-  return upgradeButtonLabel(pricing.addOns.featuredUpgrade);
+  return upgradeButtonLabel(pricing.addOns.featuredUpgrade, pricing.addOns.featuredUpgradeLabel || "Upgrade");
 }
 
 /** Featured upgrade for one job (job preview); renders nothing when the job can't be upgraded. */
@@ -42,7 +42,7 @@ export function UpgradeJobsCard({ userId }: { userId: string }) {
   if (!jobs.data?.length) return null;
   return (
     <section className="rounded-xl border border-border bg-surface p-5">
-      <h2 className="flex items-center gap-2 text-h3 font-semibold text-ink"><Star className="size-4 fill-featured text-featured" aria-hidden />Upgrade a job to Featured</h2>
+      <h2 className="flex items-center gap-2 text-h3 font-semibold text-ink"><Star className="size-4 fill-featured text-featured" aria-hidden />{label}</h2>
       <ul className="mt-3 divide-y divide-border">
         {jobs.data.map((j) => (
           <li key={j.id} className="flex flex-wrap items-center justify-between gap-2 py-3">

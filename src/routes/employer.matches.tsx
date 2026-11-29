@@ -1,3 +1,5 @@
+import { ContactAllowanceBanner } from "@/components/employer/ContactAllowanceBanner";
+import { usePricing } from "@/config/plans";
 import { useEffect } from "react";
 import { PageContainer } from "@/components/app";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -18,10 +20,11 @@ export const Route = createFileRoute("/employer/matches")({
 });
 
 function PostTypeBadge({ postType }: { postType: string }) {
+  const pricing = usePricing();
   if (postType === "featured") {
-    return <span className="inline-flex items-center gap-1 rounded-full bg-featured/15 px-2 py-0.5 text-[11px] font-semibold text-ink"><Star className="size-3 fill-featured text-featured" />Featured</span>;
+    return <span className="inline-flex items-center gap-1 rounded-full bg-featured/15 px-2 py-0.5 text-[11px] font-semibold text-ink"><Star className="size-3 fill-featured text-featured" />{pricing.posts.featured.name}</span>;
   }
-  return <span className="inline-flex rounded-full bg-muted px-2 py-0.5 text-[11px] font-semibold text-muted-foreground">{postType === "standard" ? "Standard" : postType === "plan" ? "Plan" : "Free"}</span>;
+  return <span className="inline-flex rounded-full bg-muted px-2 py-0.5 text-[11px] font-semibold text-muted-foreground">{postType === "standard" ? pricing.posts.standard.name : postType === "plan" ? "Plan" : "Free"}</span>;
 }
 
 function EmployerMatches() {
@@ -42,6 +45,7 @@ function EmployerMatches() {
   return (
     <PageContainer size="default">
       <PageHeader title="Matches" description="Job seekers whose experience fits your live jobs." />
+      <ContactAllowanceBanner userId={session.userId} />
 
       {liveQ.isLoading ? (
         <TableSkeleton rows={3} />

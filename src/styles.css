@@ -21,6 +21,10 @@
 
   --font-sans: "Figtree Variable", "Figtree", ui-sans-serif, system-ui, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  --color-plan-agency-bg: oklch(0.95 0.025 275);
+  --color-plan-agency-fg: oklch(0.35 0.15 275);
+  --color-plan-premium-bg: oklch(0.25 0.06 260);
+  --color-plan-premium-fg: oklch(0.97 0.01 260);
   --color-search-preview: oklch(0.42 0.2 264);
 
   --text-xs: 0.75rem;
@@ -655,3 +659,10 @@ body:has([role="dialog"][data-state="open"]) .wa-chat, body:has([role="alertdial
   .logo-marquee:hover .logo-marquee-track, .logo-marquee[data-paused="true"] .logo-marquee-track { animation-play-state: paused; }
 }
 @media (prefers-reduced-motion: reduce) { .logo-marquee { overflow-x: auto; } .logo-marquee-track > [aria-hidden="true"] { display: none; } }
+
+/* Monthly offers retain semantic colors on all nested type. */
+.plan-employer { background: var(--brand-50); border-color: var(--primary); }
+.plan-agency { background: var(--color-plan-agency-bg); border-color: var(--color-plan-agency-fg); color: var(--color-plan-agency-fg); }
+.plan-premium { background: var(--color-plan-premium-bg); border-color: var(--featured); color: var(--color-plan-premium-fg); }
+.plan-premium .text-ink, .plan-premium .text-foreground, .plan-premium .text-muted-foreground { color: var(--color-plan-premium-fg); }
+.plan-premium h3 { color: var(--featured); }

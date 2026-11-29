@@ -1,3 +1,5 @@
+import { ContactAllowanceBanner } from "@/components/employer/ContactAllowanceBanner";
+import { canContactPerson, contactAllowanceQuery, contactedCandidatesQuery } from "@/lib/package-access";
 import { useEffect, useState } from "react";
 import { PageContainer } from "@/components/app";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -12,7 +14,7 @@ import { TableSkeleton } from "@/components/motion/Skeletons";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { AI_SEARCH_MIN_CHARS, candidateCardExtrasQuery, candidateFindQuery, canContactQuery, extrasByCandidate, searchContactAction, SEARCH_PAGE_SIZE, type MatchedCandidate } from "@/lib/matching";
+import { AI_SEARCH_MIN_CHARS, candidateCardExtrasQuery, candidateFindQuery, extrasByCandidate, SEARCH_PAGE_SIZE, type MatchedCandidate } from "@/lib/matching";
 import { employerDashboardQuery } from "@/lib/db/dashboards";
 import { markets } from "@/mocks/markets";
 import { categories, useCategories } from "@/config/categories";
@@ -33,10 +35,11 @@ const EXPERIENCE_OPTIONS = [
 
 function EmployerCandidates() {
   const { session } = Route.useRouteContext();
-  return <CandidateSearch userId={session.userId} />;
+  const { company } = Route.useRouteContext();
+  return <CandidateSearch userId={session.userId} companyId={company.id} />;
 }
 
-function CandidateSearch({ userId }: { userId: string }) {
+function CandidateSearch({ userId, companyId }: { userId: string; companyId: string }) {
   useCategories();
   const { data: dashboard } = useSuspenseQuery(employerDashboardQuery(userId));
   const liveJobs = dashboard.jobs.filter((j) => j.status === "active").map((j) => ({ id: j.id, title: j.title }));
@@ -51,9 +54,11 @@ function CandidateSearch({ userId }: { userId: string }) {
   const [messaging, setMessaging] = useState<MatchedCandidate | null>(null);
   const [invitedIds, setInvitedIds] = useState<Set<string>>(new Set());
   const [viewingId, setViewingId] = useState<string | null>(null);
-  const canContact = useQuery(canContactQuery(userId)).data === true;
+  const allowance = useQuery(contactAllowanceQuery(userId));
+  const contacted = useQuery(contactedCandidatesQuery(userId, companyId));
+  const canContact = (c: MatchedCandidate) => canContactPerson(allowance.data, c, invitedIds.has(c.candidate_id) || contacted.data?.has(c.candidate_id));
   const contactButton = (c: MatchedCandidate) => (
-      <Button size="sm" variant="outline" disabled={searchContactAction(c, canContact, invitedIds.has(c.candidate_id)) !== "message"} onClick={() => setMessaging(c)}>Message</Button>
+      <Button size="sm" variant="outline" disabled={!canContact(c)} onClick={() => setMessaging(c)}>Message</Button>
     );
   const hasLivePaidPost = dashboard.jobs.some((j) => j.status === "active" && j.post_type !== "free");
 
@@ -83,6 +88,8 @@ function CandidateSearch({ userId }: { userId: string }) {
   return (
     <PageContainer size="wide" className="space-y-5">
       <PageHeader title="Search candidates" description="Search job seekers who chose to be found by employers." />
+      <ContactAllowanceBanner userId={userId} />
+      {contacted.error ? <p role="alert" className="text-sm text-destructive">{contacted.error.message}</p> : null}
 
       <div className="space-y-2 rounded-xl border border-border bg-surface p-3 shadow-card">
       <div className="grid gap-2 lg:grid-cols-[minmax(0,1fr)_repeat(3,minmax(0,180px))]">
@@ -151,7 +158,7 @@ function CandidateSearch({ userId }: { userId: string }) {
                   ) : c.invited || invitedIds.has(c.candidate_id) ? (
                     <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary">Invited ✓</span>
                   ) : (
-                    <Button size="sm" disabled={!liveJobs.length} onClick={() => setInviting(c)}>Invite to apply</Button>
+                    <Button size="sm" disabled={!liveJobs.length || !canContact(c)} onClick={() => setInviting(c)}>Invite to apply</Button>
                   )
                 }
                 extraAction={contactButton(c)}
@@ -183,6 +190,7 @@ function CandidateSearch({ userId }: { userId: string }) {
         onClose={() => setMessaging(null)}
       />
       <CandidateDetailSheet
+        userId={userId}
         candidates={rows}
         currentId={viewingId}
         onSelect={setViewingId}
@@ -195,7 +203,7 @@ function CandidateSearch({ userId }: { userId: string }) {
           ) : c.invited || invitedIds.has(c.candidate_id) ? (
             <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary">Invited ✓</span>
           ) : (
-            <Button size="sm" variant="outline" disabled={!liveJobs.length} onClick={() => setInviting(c)}>Invite to apply</Button>
+            <Button size="sm" variant="outline" disabled={!liveJobs.length || !canContact(c)} onClick={() => setInviting(c)}>Invite to apply</Button>
           )
         }
         extraAction={contactButton}

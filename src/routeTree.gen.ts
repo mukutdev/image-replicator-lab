@@ -34,6 +34,7 @@ import { Route as SignupRouteImport } from './routes/signup'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as WelcomeRouteImport } from './routes/welcome'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
+import { Route as AdminAgencyVerificationRouteImport } from './routes/admin.agency-verification'
 import { Route as AdminAiContentRouteImport } from './routes/admin.ai-content'
 import { Route as AdminAlertsRouteImport } from './routes/admin.alerts'
 import { Route as AdminAnalyticsRouteImport } from './routes/admin.analytics'
@@ -227,6 +228,11 @@ const WelcomeRoute = WelcomeRouteImport.update({
 const AdminIndexRoute = AdminIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminAgencyVerificationRoute = AdminAgencyVerificationRouteImport.update({
+  id: '/agency-verification',
+  path: '/agency-verification',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminAiContentRoute = AdminAiContentRouteImport.update({
@@ -603,6 +609,7 @@ export interface FileRoutesByFullPath {
   '/signup': typeof SignupRoute
   '/terms': typeof TermsRoute
   '/welcome': typeof WelcomeRoute
+  '/admin/agency-verification': typeof AdminAgencyVerificationRoute
   '/admin/ai-content': typeof AdminAiContentRoute
   '/admin/alerts': typeof AdminAlertsRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
@@ -694,6 +701,7 @@ export interface FileRoutesByTo {
   '/signup': typeof SignupRoute
   '/terms': typeof TermsRoute
   '/welcome': typeof WelcomeRoute
+  '/admin/agency-verification': typeof AdminAgencyVerificationRoute
   '/admin/ai-content': typeof AdminAiContentRoute
   '/admin/alerts': typeof AdminAlertsRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
@@ -791,6 +799,7 @@ export interface FileRoutesById {
   '/signup': typeof SignupRoute
   '/terms': typeof TermsRoute
   '/welcome': typeof WelcomeRoute
+  '/admin/agency-verification': typeof AdminAgencyVerificationRoute
   '/admin/ai-content': typeof AdminAiContentRoute
   '/admin/alerts': typeof AdminAlertsRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
@@ -889,6 +898,7 @@ export interface FileRouteTypes {
     | '/signup'
     | '/terms'
     | '/welcome'
+    | '/admin/agency-verification'
     | '/admin/ai-content'
     | '/admin/alerts'
     | '/admin/analytics'
@@ -980,6 +990,7 @@ export interface FileRouteTypes {
     | '/signup'
     | '/terms'
     | '/welcome'
+    | '/admin/agency-verification'
     | '/admin/ai-content'
     | '/admin/alerts'
     | '/admin/analytics'
@@ -1076,6 +1087,7 @@ export interface FileRouteTypes {
     | '/signup'
     | '/terms'
     | '/welcome'
+    | '/admin/agency-verification'
     | '/admin/ai-content'
     | '/admin/alerts'
     | '/admin/analytics'
@@ -1355,6 +1367,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/admin/'
       preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/agency-verification': {
+      id: '/admin/agency-verification'
+      path: '/agency-verification'
+      fullPath: '/admin/agency-verification'
+      preLoaderRoute: typeof AdminAgencyVerificationRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/ai-content': {
@@ -1844,6 +1863,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface AdminRouteChildren {
+  AdminAgencyVerificationRoute: typeof AdminAgencyVerificationRoute
   AdminAiContentRoute: typeof AdminAiContentRoute
   AdminAlertsRoute: typeof AdminAlertsRoute
   AdminAnalyticsRoute: typeof AdminAnalyticsRoute
@@ -1871,6 +1891,7 @@ interface AdminRouteChildren {
 }
 
 const AdminRouteChildren: AdminRouteChildren = {
+  AdminAgencyVerificationRoute: AdminAgencyVerificationRoute,
   AdminAiContentRoute: AdminAiContentRoute,
   AdminAlertsRoute: AdminAlertsRoute,
   AdminAnalyticsRoute: AdminAnalyticsRoute,

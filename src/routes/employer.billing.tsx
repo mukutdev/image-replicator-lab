@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { TableSkeleton } from "@/components/motion/Skeletons";
 import { cn } from "@/lib/utils";
 import { pageHead } from "@/lib/seo";
-import { fmtDate } from "@/config/plans";
+import { usePricing, fmtDate } from "@/config/plans";
 import { friendlyError } from "@/lib/db/errors";
 import { InterviewCreditCard, LowCreditBanner } from "@/components/employer/InterviewCreditCard";
 import { PaymentReference } from "@/components/employer/PaymentReference";
@@ -52,6 +52,7 @@ function Amount({ p }: { p: PaymentRow }) {
 
 function Billing() {
   const { session } = Route.useRouteContext();
+  const pricing = usePricing();
   const search = Route.useSearch();
   const q = useQuery({ queryKey: ["employer", "billing", session.userId], queryFn: listPayments });
   const allRows = q.data ?? [];
@@ -87,7 +88,7 @@ function Billing() {
         <div className="rounded-xl border border-dashed border-border bg-surface p-8 text-center">
           <CreditCard className="mx-auto size-8 text-muted-foreground" />
           <p className="mt-2 font-semibold text-ink">No payments yet</p>
-          <p className="mt-1 text-sm text-muted-foreground">When you pay for a Standard or Featured post, it shows up here.</p>
+          <p className="mt-1 text-sm text-muted-foreground">When you pay for a {pricing.posts.standard.name} or {pricing.posts.featured.name} post, it shows up here.</p>
           <Button asChild className="mt-4"><Link to="/employer/jobs/new">Post a job</Link></Button>
         </div>
       ) : (

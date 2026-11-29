@@ -1,7 +1,7 @@
 import { applicantName } from "@/lib/applicant-name";
 import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
@@ -27,14 +27,18 @@ export function MessageCandidateDialog({
   onClose: () => void;
 }) {
   const navigate = useNavigate();
+  const qc = useQueryClient();
   const [pickedJob, setPickedJob] = useState("");
   const [error, setError] = useState<string | null>(null);
 
   const reset = () => { setPickedJob(""); setError(null); };
 
   const start = useMutation({
-    mutationFn: () => startConversation(candidate!.candidate_id, jobs.length ? pickedJob : null),
+    mutationFn: () => startConversation(candidate?.candidate_id ?? "", jobs.length ? pickedJob : null),
     onSuccess: (id) => {
+      void qc.invalidateQueries({ queryKey: ["employer", "contact-allowance"] });
+      void qc.invalidateQueries({ queryKey: ["employer", "contacted-candidates"] });
+      void qc.invalidateQueries({ queryKey: ["employer", "candidate-find"] });
       reset();
       onClose();
       void navigate({ to: "/employer/messages", search: { c: id } });

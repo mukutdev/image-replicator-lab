@@ -1,3 +1,4 @@
+import { PlanSection } from "./PlanBilling";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -157,7 +158,7 @@ export function PostingCheckout({ userId, hasSalary, hasTrialSalary, onSubmit, o
   const opts: Opt[] = [];
   if (o?.plan) opts.push({ id: "plan", icon: Repeat, title: "Use your plan", text: planPostUse(o.plan.active_posts, o.plan.max_active_posts), disabled: !usablePlan,
     reason: !usablePlan ? <>{o.plan.reason ?? "Your plan can't take another post right now."} <Link to="/employer/billing" hash="plans" className="font-medium text-primary underline">Go to Billing</Link></> : undefined });
-  if (packCredits > 0) opts.push({ id: "credit", icon: Package, title: "Use a pack post", text: `${packCredits} left`, sub: "Standard post" });
+  if (packCredits > 0) opts.push({ id: "credit", icon: Package, title: "Use a pack post", text: `${packCredits} left`, sub: pr.posts.standard.name });
   opts.push(
     { id: "free", icon: FileText, title: pr.posts.free.name, text: FREE_CARD_SUBTITLE, disabled: !freeAllowed, ...(o && !freeAllowed && o.free.reason ? { reason: o.free.reason } : {}) },
     { id: "standard", icon: Ticket, title: pr.posts.standard.name, text: dollars(standardCents), tone: "teal" },
@@ -175,6 +176,7 @@ export function PostingCheckout({ userId, hasSalary, hasTrialSalary, onSubmit, o
       <x.icon className={cn("mt-0.5 size-5 shrink-0", x.tone === "amber" ? "text-featured-fg" : "text-primary")} />
       <span><span className="block font-semibold text-ink">{x.title}</span><span className="nums block text-sm text-muted-foreground">{x.text}{x.sub ? ` · ${x.sub}` : ""}</span></span>
     </Button>
+    {x.id === "standard" || x.id === "featured" ? <div className="px-1 pt-2 text-sm text-foreground"><p className="font-medium">{pr.posts[x.id].interviews} AI interviews included</p><ul className="mt-1 space-y-1">{pr.posts[x.id].includes.map((f, i) => <li key={i}>✓ {f}</li>)}</ul></div> : null}
     {x.reason ? <p className="px-1 text-xs text-muted-foreground">{x.reason}</p> : null}
   </div>;
   const currentPlan = o?.plan ? pr.monthly.find(p => p.id === o.plan?.key) : undefined;
@@ -212,9 +214,11 @@ export function PostingCheckout({ userId, hasSalary, hasTrialSalary, onSubmit, o
         </div>
       ) : null}
 
+      {!usablePlan ? <PlanSection userId={userId} returnPath="/employer/jobs/new?step=payment" onBeforeRedirect={onBeforeRedirect} /> : null}
+
       {method ? (
         <div className={cn("rounded-xl border bg-surface p-4 text-sm", method === "featured" ? "border-featured/60" : "border-border")}>
-          <p className="flex items-center font-semibold text-ink">{includesTitle} includes{method === "free" ? <HelpTip text="One free post at a time; salary must be shown" /> : null}</p>
+          <p className="flex items-center font-semibold text-ink">{includesTitle} includes{method === "free" ? <HelpTip text="Free eligibility comes from your account; salary must be shown" /> : null}</p>
           <ul className="mt-2 grid gap-1 text-foreground sm:grid-cols-2">
             {includesList.map((f) => <li key={f}>✓ {f}</li>)}
           </ul>

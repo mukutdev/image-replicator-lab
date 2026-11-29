@@ -1,3 +1,7 @@
+import { usePricing } from "@/config/plans";
+import { AgencyVerificationDialog } from "./AgencyVerificationDialog";
+import { agencyVerificationQuery, planStartLabel, planTrialBadge, planTrialTerms } from "@/lib/package-access";
+import { AgencyVerificationRequired } from "@/lib/plans";
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -64,7 +68,7 @@ export function PlanProblemBanner({ userId }: { userId: string }) {
   );
 }
 
-export function PlanSection({ userId }: { userId: string }) {
+export function PlanSection({ userId, returnPath, onBeforeRedirect }: { userId: string; returnPath?: string; onBeforeRedirect?: (() => void) | undefined }) {
   const q = useQuery(employerPlanQuery(userId));
   const synced = useRef(false);
   const qc = useQueryClient();
@@ -78,7 +82,7 @@ export function PlanSection({ userId }: { userId: string }) {
       <h2 className="text-lg font-semibold text-ink">Plan</h2>
       {q.isLoading ? <TableSkeleton rows={2} /> : q.isError || !q.data ? (
         <div role="alert" className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">{errText(q.error)} <Button size="sm" variant="outline" className="ml-2" onClick={() => void q.refetch()}>Try again</Button></div>
-      ) : q.data.plan ? <ActivePlan plan={q.data.plan} userId={userId} /> : <PlanOffers data={q.data} />}
+      ) : q.data.plan ? <ActivePlan plan={q.data.plan} userId={userId} /> : <PlanOffers data={q.data} userId={userId} returnPath={returnPath} onBeforeRedirect={onBeforeRedirect} />}
     </section>
   );
 }
@@ -114,7 +118,7 @@ function ActivePlan({ plan, userId }: { plan: CurrentPlan; userId: string }) {
             {plan.test_mode ? <span className="rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">Test</span> : null}
           </p>
           <p className="nums mt-1 text-sm text-ink">{dollars(plan.price_cents)} per month</p>
-          <p className="mt-0.5 text-sm text-muted-foreground">{plan.cancel_at_period_end ? `Ends on ${shortDate(plan.current_period_end)}` : `Renews on ${shortDate(plan.current_period_end)}`}</p>
+          <p className="mt-0.5 text-sm text-muted-foreground">{plan.status === "trialing" ? `Free trial · first payment on ${shortDate(plan.current_period_end)}` : plan.cancel_at_period_end ? `Ends on ${shortDate(plan.current_period_end)}` : `Renews on ${shortDate(plan.current_period_end)}`}</p>
         </div>
       </div>
       <div className="mt-5 space-y-4">
@@ -148,34 +152,47 @@ function ActivePlan({ plan, userId }: { plan: CurrentPlan; userId: string }) {
   );
 }
 
-function PlanOffers({ data }: { data: EmployerPlan }) {
+function PlanOffers({ data, userId, returnPath, onBeforeRedirect }: { data: EmployerPlan; userId: string; returnPath: string | undefined; onBeforeRedirect: (() => void) | undefined }) {
+  const pricing = usePricing();
+  const verification = useQuery(agencyVerificationQuery(userId));
+  const [verifyOpen, setVerifyOpen] = useState(false);
+  const offers = data.offers.plans.map(p => {
+    const live = pricing.monthly.find(m => m.id === p.key);
+    return { ...p, label: live?.name || p.label, features: live?.name ? live.includes : p.features, trial_days: data.last_plan ? 0 : (live?.trialDays ?? p.trial_days), verified_only: live?.verifiedOnly ?? p.verified_only };
+  });
   const [chosen, setChosen] = useState<PlanOffer | null>(null);
   const [agree, setAgree] = useState(false);
   const [busy, setBusy] = useState(false);
   const go = async () => {
     if (!chosen) return;
     setBusy(true);
-    try { window.location.assign(await startPlanCheckout(chosen.key, "/employer/billing")); }
-    catch (e) { toast.error(errText(e)); setBusy(false); }
+    try { onBeforeRedirect?.(); window.location.assign(await startPlanCheckout(chosen.key, returnPath ?? "/employer/billing")); }
+    catch (e) { if (e instanceof AgencyVerificationRequired) { setChosen(null); setVerifyOpen(true); } else toast.error(errText(e)); setBusy(false); }
   };
   return (
     <div className="space-y-3">
       {data.last_plan ? <p className="text-sm text-muted-foreground">Your {data.last_plan.label} plan ended on {shortDate(data.last_plan.ended_at)}.</p> : null}
       {!data.offers.plans.length ? <p className="rounded-xl border border-dashed border-border bg-surface p-6 text-center text-sm text-muted-foreground">No monthly plans are available right now.</p> : (
         <div className="grid gap-4 md:grid-cols-3">
-          {data.offers.plans.map((p) => (
-            <div key={p.key} className="flex flex-col rounded-xl border border-border bg-surface p-5">
+          {offers.map((p) => (
+            <div key={p.key} className={cn("plan-offer flex min-w-0 flex-col rounded-lg border p-5", p.key === "recruiter_agency" ? "plan-premium" : p.key === "recruiter_pro" ? "plan-agency" : "plan-employer")}>
+              <div className="mb-3 flex flex-wrap gap-1.5">{p.key === "recruiter_pro" ? <span className="rounded bg-featured px-2 py-1 text-xs font-semibold text-featured-foreground">Most popular</span> : null}{p.trial_days > 0 ? <span className="rounded border border-current px-2 py-1 text-xs">{planTrialBadge(p.trial_days)}</span> : null}{p.verified_only ? <span className="rounded border border-current px-2 py-1 text-xs">Verified agencies</span> : null}</div>
               <h3 className="text-lg font-semibold text-ink">{p.label}</h3>
               <p className="nums mt-2 text-3xl font-bold text-ink">{dollars(p.price_cents)}<span className="text-sm font-normal text-muted-foreground"> / month</span></p>
               <ul className="mt-4 flex-1 space-y-2 text-sm text-foreground">
                 {p.features.map((f, index) => <li key={index} className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />{f}</li>)}
               </ul>
-              <Button className="mt-4 w-full" disabled={!data.can_buy_plan} onClick={() => { setAgree(false); setChosen(p); }}>Choose plan</Button>
+              {p.verified_only && verification.data?.status === "rejected" && verification.data.admin_note ? <p className="mt-3 text-sm text-destructive">{verification.data.admin_note}</p> : null}
+              {p.verified_only && verification.data?.status === "requested" ? <p className="mt-3 text-sm">We're reviewing your agency. You can start the plan as soon as it's approved.</p> : null}
+              <Button className="mt-4 w-full" disabled={!data.can_buy_plan || (p.verified_only && (!verification.data || verification.data.status === "requested"))} onClick={() => { if (p.verified_only && verification.data?.status !== "verified") setVerifyOpen(true); else { setAgree(false); setChosen(p); } }}>{p.verified_only && verification.data && ["none", "rejected"].includes(verification.data.status) ? "Request verification" : planStartLabel(p.trial_days)}</Button>
+              {p.trial_days > 0 ? <p className="mt-2 text-xs">{planTrialTerms(p.trial_days)}</p> : null}
               <p className="mt-2 text-center text-xs text-muted-foreground">{PROMO_HINT}</p>
             </div>
           ))}
         </div>
       )}
+      {verification.error ? <p role="alert" className="text-sm text-destructive">{verification.error.message}</p> : null}
+      <AgencyVerificationDialog userId={userId} open={verifyOpen} onOpenChange={setVerifyOpen} />
       <Dialog open={!!chosen} onOpenChange={(o) => { if (!o && !busy) setChosen(null); }}>
         <DialogContent className="max-w-[calc(100vw-2rem)] sm:max-w-md">
           <DialogHeader>
@@ -183,6 +200,7 @@ function PlanOffers({ data }: { data: EmployerPlan }) {
             <DialogDescription className="nums text-base font-semibold text-ink">{chosen ? `${dollars(chosen.price_cents)} per month` : ""}</DialogDescription>
           </DialogHeader>
           <ul className="space-y-1.5 text-sm text-foreground">
+            {chosen && chosen.trial_days > 0 ? <li>{planTrialTerms(chosen.trial_days)}</li> : null}
             <li>Renews every month on the same date until you cancel</li>
             <li>Cancel any time – the plan stays active until the end of the month you paid for</li>
           </ul>
@@ -193,7 +211,7 @@ function PlanOffers({ data }: { data: EmployerPlan }) {
           {PAYMENTS_TEST_MODE ? <p className="rounded-lg bg-muted px-3 py-2 text-center text-xs text-muted-foreground">{TEST_MODE_NOTICE}</p> : null}
           <DialogFooter className="gap-2">
             <Button variant="outline" disabled={busy} onClick={() => setChosen(null)}>Cancel</Button>
-            <Button disabled={!agree} loading={busy} loadingText="Opening secure checkout…" onClick={() => void go()}>Continue to secure payment</Button>
+            <Button disabled={!agree} loading={busy} loadingText="Opening secure checkout…" onClick={() => void go()}>{planStartLabel(chosen?.trial_days ?? 0)}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -208,6 +226,7 @@ export function PackSection({ userId }: { userId: string }) {
   const offer = d?.offers.pack ?? null;
   const prices = useQuery(publicPricesQuery());
   const math = packOffer(prices.data);
+  const pricing = usePricing();
   return (
     <section className="space-y-3">
       <h2 className="text-lg font-semibold text-ink">Pack posts</h2>
@@ -215,21 +234,21 @@ export function PackSection({ userId }: { userId: string }) {
         <div className="rounded-xl border border-border bg-surface p-5">
           <div className="grid gap-5 md:grid-cols-[minmax(0,1fr)_auto] md:items-start">
             <div className="min-w-0">
-              <p className="flex items-center gap-2 text-lg font-semibold text-ink"><Package className="size-5 text-primary" aria-hidden />{math ? `${math.quantity}-post pack` : offer?.label ?? "Pack posts"}</p>
+              <p className="flex items-center gap-2 text-lg font-semibold text-ink"><Package className="size-5 text-primary" aria-hidden />{offer?.label ?? pricing.pack.name ?? "Pack posts"}</p>
               {math ? (
                 <>
                   <p className="nums mt-2 text-3xl font-bold text-ink">{dollars(math.cents)}</p>
                   <p className="nums mt-1 text-sm text-muted-foreground">That's {dollars(math.perPostCents)} per post</p>
-                  {math.savingsCents > 0 ? <p className="nums mt-1 text-sm font-medium text-match-strong-foreground">Save {dollars(math.savingsCents)} compared with buying {math.quantity} Standard posts</p> : null}
+                  {math.savingsCents > 0 ? <p className="nums mt-1 text-sm font-medium text-match-strong-foreground">Save {dollars(math.savingsCents)} compared with buying {math.quantity} {pricing.posts.standard.name} posts</p> : null}
                   <ul className="mt-4 space-y-2 text-sm text-foreground">
-                    {[`${math.quantity} Standard job posts`, "Each post is live for 30 days", "Posts never expire, use them any time", "Use one from Post a job when you publish"].map((f) => <li key={f} className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />{f}</li>)}
+                    {pricing.pack.includes.map((f) => <li key={f} className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />{f}</li>)}
                   </ul>
                 </>
               ) : null}
             </div>
             <div className="flex flex-col gap-2 md:items-end md:text-right">
               <p className="text-sm text-ink">Posts left: <span className="nums font-semibold">{d.pack_credits}</span></p>
-              {offer ? <Button loading={busy} loadingText="Opening secure checkout…" onClick={async () => { setBusy(true); try { window.location.assign(await startPackCheckout("/employer/billing")); } catch (e) { toast.error(errText(e)); setBusy(false); } }}>Buy {math ? `${math.quantity}-post pack` : offer.label}</Button> : null}
+              {offer ? <Button loading={busy} loadingText="Opening secure checkout…" onClick={async () => { setBusy(true); try { window.location.assign(await startPackCheckout("/employer/billing")); } catch (e) { toast.error(errText(e)); setBusy(false); } }}>Buy {offer.label}</Button> : null}
               {offer ? <p className="max-w-xs text-xs text-muted-foreground">{PROMO_HINT}</p> : null}
             </div>
           </div>

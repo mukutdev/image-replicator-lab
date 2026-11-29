@@ -19,6 +19,7 @@ export const planOfferSchema = z.object({
   key: z.string(), label: z.string(), price_cents: n, max_active_posts: nn.optional().transform((v) => v ?? null),
   interviews_included: n.default(0), voice_free: z.boolean().default(false), whatsapp_jobs_per_day: nn.optional().transform((v) => v ?? null),
   candidate_search: z.boolean().default(false), features: features.default([]),
+  trial_days: z.number().default(0), verified_only: z.boolean().default(false),
 });
 export type PlanOffer = z.infer<typeof planOfferSchema>;
 export const packOfferSchema = z.object({ key: z.string(), label: z.string(), price_cents: n, quantity: n });
@@ -81,7 +82,8 @@ export function safeReturnPath(path: string | undefined, fallback = "/employer/b
 async function call(body: Record<string, unknown>, invoke: InvokeFn = defaultInvoke) {
   const { data, error } = await invoke({ ...body, origin: window.location.origin });
   if (error) throw new PaymentsError(await paymentErrorMessage(error));
-  const d = data as { ok?: boolean; error?: string; message?: string; url?: string } | null;
+  const d = data as { ok?: boolean; error?: string; message?: string; url?: string; needs_verification?: boolean; trial_days?: number } | null;
+  if (d?.needs_verification) return d;
   if (d?.ok === false) throw new PaymentsError(d.message ?? d.error ?? "Something went wrong. Please try again.");
   return d;
 }
@@ -91,7 +93,14 @@ async function redirectUrl(body: Record<string, unknown>, invoke?: InvokeFn) {
   return d.url;
 }
 export const startPackCheckout = (returnPath?: string, invoke?: InvokeFn) => redirectUrl({ action: "create_pack_checkout", return_path: safeReturnPath(returnPath) }, invoke);
-export const startPlanCheckout = (plan: string, returnPath?: string, invoke?: InvokeFn) => redirectUrl({ action: "create_plan_checkout", plan, agree: true, return_path: safeReturnPath(returnPath) }, invoke);
+export class AgencyVerificationRequired extends Error { constructor() { super("Request agency verification to start this plan."); } }
+export const createPlanCheckout = (plan: string, returnPath?: string, invoke?: InvokeFn) => call({ action: "create_plan_checkout", plan, agree: true, return_path: safeReturnPath(returnPath) }, invoke);
+export async function startPlanCheckout(plan: string, returnPath?: string, invoke?: InvokeFn) {
+  const result = await createPlanCheckout(plan, returnPath, invoke);
+  if (result?.needs_verification) throw new AgencyVerificationRequired();
+  if (!result?.url) throw new PaymentsError("Payment couldn't be started. Please try again.");
+  return result.url;
+}
 export const openBillingPortal = (invoke?: InvokeFn) => redirectUrl({ action: "billing_portal", return_path: "/employer/billing" }, invoke);
 export const cancelPlan = (invoke?: InvokeFn) => call({ action: "plan_cancel" }, invoke);
 export const resumePlan = (invoke?: InvokeFn) => call({ action: "plan_resume" }, invoke);
@@ -107,9 +116,10 @@ export const shortDate = (s: string | null | undefined) => s ? new Date(s).toLoc
 export function planStatusLabel(p: Pick<CurrentPlan, "status" | "cancel_at_period_end" | "current_period_end">) {
   if (planProblem(p.status)) return "Payment problem";
   if (p.cancel_at_period_end) return `Ends ${shortDate(p.current_period_end)}`;
+  if (p.status === "trialing") return `Free trial · first payment on ${shortDate(p.current_period_end)}`;
   return "Active";
 }
-export function packHistoryText(r: Pick<PackHistoryRow, "kind" | "note" | "job_title">, packLabel = "3-post pack") {
+export function packHistoryText(r: Pick<PackHistoryRow, "kind" | "note" | "job_title">, packLabel = "Pack posts") {
   if (r.kind === "purchase") return `Bought ${packLabel}`;
   if (r.kind === "used") return `Used on ${r.job_title ?? "a job"}`;
   return `Adjusted by support${r.note ? `: ${r.note}` : ""}`;
