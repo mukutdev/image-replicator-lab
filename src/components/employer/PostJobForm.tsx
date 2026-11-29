@@ -62,7 +62,7 @@ interface Draft {
 
 const emptyDraft: Draft = { title: "", category: "", location: "", min: "", max: "", job_type: "Full-time", work_mode: "On-site", description: "", responsibilities: "", requirements: "", benefits: "", experience: "Any level", requireResume: false, appEmail: "", referralBonus: "", aiWritten: jobAiOrigin("manual") };
 
-const steps = ["Describe", "Review details", "Preview", "Choose plan"];
+const steps = ["Describe", "Review details", "Preview", "Choose how to post"];
 type SavedJobForm = { step: number; prompt: string; d: Draft; boost: boolean; cat?: CategoryValue | undefined; alts: CategoryValue[]; aiPick?: CategoryValue | undefined; otherDesc: string; rawTitle: string; period: SalaryPeriod; checkout: CheckoutDraft; notices?: string[]; separateLists?: boolean; manual?: boolean; clientId?: string | null };
 const defaultCheckout: CheckoutDraft = { method: "free", plan: null, hideSalary: false, agree: false };
 
@@ -313,19 +313,19 @@ export function PostJobForm(props: PostJobFormProps) {
   const guestSubmit = () => { if (props.guest) { autosave.saveNow(); props.onGuestSubmit(); } };
 
   return (
-    <PageContainer size="default">
+    <PageContainer size="default" className="mx-auto max-w-[1440px]">
       {guest ? null : <Link to="/employer/jobs" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-primary"><ArrowLeft className="size-4" />Your jobs</Link>}
-      <PageHeader title="AI Job Post Creator" description="Tell us about the role. We'll turn it into a complete, polished job post." />
+      <PageHeader title="Post a job" description={step === 3 ? "Your job is ready. Choose the right reach for your next hire." : "Create a great job post, your way."} />
       {fromGuest ? null : <DraftNotice timestamp={autosave.restoredAt} onDiscard={autosave.discard} />}
-      <FormLayout aside={<PostJobAside step={step} steps={shownSteps} title={d.title} location={d.location} />}>
+      <FormLayout className={step === 3 ? "max-w-none" : ""} aside={step === 3 ? undefined : <PostJobAside step={step} steps={shownSteps} title={d.title} location={d.location} />}>
 
-      <ol className="flex items-center gap-2">
+      <ol aria-label="Posting progress" className="flex items-center gap-2 border-b border-border pb-6">
         {shownSteps.map((s, i) => (
-          <li key={s} className="flex flex-1 items-center gap-2">
+          <li key={s} aria-current={i === step ? "step" : undefined} className="flex min-w-0 flex-1 items-center gap-2">
             <span className={cn("nums flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold", i < step ? "bg-primary text-primary-foreground" : i === step ? "border-2 border-primary text-primary" : "border border-border text-muted-foreground")}>
               {i < step ? <Check className="size-4" /> : i + 1}
             </span>
-            <span className={cn("hidden text-sm sm:inline", i === step ? "font-semibold text-ink" : "text-muted-foreground")}>{s}</span>
+            <span className={cn("hidden text-xs sm:inline lg:text-sm", i === step ? "font-semibold text-ink" : "text-muted-foreground")}>{s}</span>
             {i < shownSteps.length - 1 ? <span className="h-px flex-1 bg-border" /> : null}
           </li>
         ))}
@@ -503,6 +503,8 @@ export function PostJobForm(props: PostJobFormProps) {
           hasSalary={!!d.min && !!d.max}
           hasTrialSalary={!!d.min || !!d.max}
           userId={userId}
+          jobTitle={d.title}
+          jobLocation={d.location}
           freeBlocked={freeBlocked}
           onSubmit={submit}
           onSubmitted={() => { autosave.clear(); void qc.invalidateQueries({ queryKey: ["employer"] }); }}

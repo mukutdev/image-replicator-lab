@@ -2,7 +2,7 @@ import { PlanSection } from "./PlanBilling";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { CheckCircle2, CreditCard, FileText, Package, Repeat, Star, Ticket } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, CheckCircle2, ChevronDown, FileText, LifeBuoy, LockKeyhole, MapPin, Package, Repeat, Star, Ticket } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { cn } from "@/lib/utils";
@@ -25,8 +25,10 @@ export type CheckoutResult = { title: string; text: string; jobId?: string };
 export type SubmitOutcome = { done?: CheckoutResult; jobId?: string };
 
 /** Post-a-job checkout: plan / pack post / Free / Standard / Featured from server posting options → summary → saves the job via onSubmit. */
-export function PostingCheckout({ userId, hasSalary, hasTrialSalary, onSubmit, onSubmitted, onBeforeRedirect, onDone, onBack, savedSelection, onSelectionChange, returnSearch, onReturnHandled }: {
+export function PostingCheckout({ userId, jobTitle, jobLocation, hasSalary, hasTrialSalary, onSubmit, onSubmitted, onBeforeRedirect, onDone, onBack, savedSelection, onSelectionChange, returnSearch, onReturnHandled }: {
   userId: string;
+  jobTitle?: string;
+  jobLocation?: string;
   hasSalary: boolean;
   hasTrialSalary?: boolean;
   /** Kept for compatibility; the server's free.allowed decides now. */
@@ -166,19 +168,35 @@ export function PostingCheckout({ userId, hasSalary, hasTrialSalary, onSubmit, o
   );
   if (trialActive) opts.push({ id: "trial", icon: FileText, title: TRIAL_TITLE, text: "No card needed", ...(!(hasTrialSalary ?? hasSalary) ? { reason: TRIAL_NO_PAY_NOTE } : {}) });
   const offer = o?.pack.offer;
-  const optionCard = (x: Opt) => <div key={x.id} className="relative space-y-1">
-    {x.ribbon ? <span className="absolute -top-2.5 right-3 z-10 rounded-full bg-featured px-2.5 py-0.5 text-xs font-bold text-featured-foreground shadow-sm">{x.ribbon}</span> : null}
-    <Button variant="outline" type="button" role="radio" aria-checked={method === x.id} disabled={x.disabled} onClick={() => { setMethod(x.id); setAgree(false); if (!hideSalaryAllowed(x.id)) setHideSalary(false); }}
-      className={cn("h-auto w-full items-start justify-start gap-3 whitespace-normal rounded-lg border bg-surface p-4 text-left",
-        x.tone === "teal" && "border-l-4 border-l-primary bg-primary/5 hover:bg-primary/10",
-        x.tone === "amber" && "border-l-4 border-l-featured bg-featured-bg hover:bg-featured-bg/80",
-        method === x.id ? (x.tone === "amber" ? "border-featured ring-2 ring-featured/40" : "border-primary ring-2 ring-primary/30") : x.tone ? "" : "border-border")}>
-      <x.icon className={cn("mt-0.5 size-5 shrink-0", x.tone === "amber" ? "text-featured-fg" : "text-primary")} />
-      <span><span className="block font-semibold text-ink">{x.title}</span><span className="nums block text-sm text-muted-foreground">{x.text}{x.sub ? ` · ${x.sub}` : ""}</span></span>
-    </Button>
-    {x.id === "standard" || x.id === "featured" ? <div className="px-1 pt-2 text-sm text-foreground"><p className="font-medium">{pr.posts[x.id].interviews} AI interviews included</p><ul className="mt-1 space-y-1">{pr.posts[x.id].includes.map((f, i) => <li key={i}>✓ {f}</li>)}</ul></div> : null}
-    {x.reason ? <p className="px-1 text-xs text-muted-foreground">{x.reason}</p> : null}
-  </div>;
+  const optionCard = (x: Opt) => {
+    const selected = method === x.id;
+    const paid = x.id === "standard" || x.id === "featured";
+    const features = paid ? pr.posts[x.id as "standard" | "featured"].includes : [];
+    return <div key={x.id} className="flex min-w-0 flex-col">
+      <Button variant="outline" type="button" role="radio" aria-checked={selected} disabled={x.disabled}
+        aria-describedby={x.reason ? `posting-reason-${x.id}` : undefined}
+        onClick={() => { setMethod(x.id); setAgree(false); if (!hideSalaryAllowed(x.id)) setHideSalary(false); }}
+        className={cn("relative h-full min-h-28 w-full items-start justify-start whitespace-normal rounded-lg border-2 p-5 text-left shadow-none transition-colors disabled:opacity-70",
+          x.tone === "amber" ? "bg-featured-bg hover:bg-featured-bg" : "bg-surface hover:bg-primary/5",
+          selected ? (x.tone === "amber" ? "border-featured ring-2 ring-featured/15" : "border-primary bg-primary/5 ring-2 ring-primary/10") : "border-border hover:border-primary/40")}>
+        <span className="block w-full min-w-0">
+          <span className="mb-4 flex items-center justify-between gap-2">
+            <span className={cn("flex size-9 items-center justify-center rounded-lg", x.tone === "amber" ? "bg-featured/15 text-featured-fg" : "bg-primary/10 text-primary")}><x.icon className="size-5" /></span>
+            {x.ribbon ? <span className="rounded border border-featured/30 bg-featured/15 px-2 py-1 text-xs font-semibold text-featured-fg">{x.ribbon}</span> : null}
+            <span className={cn("flex size-5 shrink-0 items-center justify-center rounded-full border", selected ? "border-primary bg-primary text-primary-foreground" : "border-input bg-surface")} aria-hidden>{selected ? <Check className="size-3.5" /> : null}</span>
+          </span>
+          <span className="block text-base font-semibold text-ink">{x.title}</span>
+          <span className={cn("nums mt-1 block", paid ? "text-2xl font-bold text-ink" : "text-sm leading-relaxed text-muted-foreground")}>{x.text}{x.sub ? ` · ${x.sub}` : ""}</span>
+          {paid ? <>
+            <span className="mt-1 block text-xs text-muted-foreground">One-time payment</span>
+            <span className="mt-4 flex items-center gap-2 border-t border-border pt-4 text-sm font-semibold text-ink"><SparklesIcon />{pr.posts[x.id as "standard" | "featured"].interviews} AI interviews included</span>
+            <span className="mt-3 block space-y-2">{features.map((f, i) => <span key={i} className="flex items-start gap-2 text-sm font-normal leading-relaxed text-foreground"><Check className={cn("mt-1 size-3.5 shrink-0", x.tone === "amber" ? "text-featured-fg" : "text-primary")} /><span>{f}</span></span>)}</span>
+          </> : null}
+        </span>
+      </Button>
+      {x.reason ? <p id={`posting-reason-${x.id}`} className="px-1 pt-2 text-xs leading-relaxed text-muted-foreground">{x.reason}</p> : null}
+    </div>;
+  };
   const currentPlan = o?.plan ? pr.monthly.find(p => p.id === o.plan?.key) : undefined;
   const includesTitle = method === "trial" ? "Free trial post" : method === "plan" ? `${o?.plan?.label ?? "Plan"} post` : method === "credit" ? `${pr.posts.standard.name} from your pack` : method ? pr.posts[tier].name : "";
   const includesList: string[] = method === "free" ? [...FREE_INCLUDES]
@@ -186,83 +204,51 @@ export function PostingCheckout({ userId, hasSalary, hasTrialSalary, onSubmit, o
     : method === "plan" ? (currentPlan?.includes.length ? currentPlan.includes : ["30 days on the website"])
     : method === "credit" ? pr.posts.standard.includes
     : method ? pr.posts[tier].includes : [];
-  const separatePaid = usablePlan ? opts.filter(x => x.id === "standard" || x.id === "featured") : [];
-  const firstOptions = usablePlan ? opts.filter(x => x.id !== "standard" && x.id !== "featured") : opts;
+  const paidOptions = opts.filter(x => x.id === "standard" || x.id === "featured");
+  const availableOptions = opts.filter(x => x.id !== "standard" && x.id !== "featured");
 
   return (
     <section className="space-y-6">
-      <div>
-        <h2 className="text-xl font-bold text-ink">Choose how to post</h2>
-        <p className="mt-1 text-sm text-muted-foreground">Paid and regular free posts stay live for 30 days. Trial posts show during your trial.</p>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div><p className="mb-2 text-xs font-semibold uppercase text-primary">Ready to publish</p><h2 className="text-2xl font-bold text-ink">Choose how to post</h2><p className="mt-2 max-w-xl text-sm leading-relaxed text-muted-foreground">Paid and regular free posts stay live for 30 days. Trial posts show during your trial.</p></div>
+        <Link to="/help" className="inline-flex items-center gap-1.5 text-sm font-medium text-primary"><LifeBuoy className="size-4" />Need a hand?</Link>
       </div>
-      {optsQ.isLoading ? <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{[0, 1, 2].map(i => <div key={i} className="h-20 animate-pulse rounded-lg bg-muted" />)}</div>
-      : optsQ.isError ? <div role="alert" className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">{optsQ.error instanceof Error ? optsQ.error.message : "Posting options couldn't be loaded."} <Button size="sm" variant="outline" className="ml-2" onClick={() => void optsQ.refetch()}>Try again</Button></div>
-      : (
-        <>
-          <div role="radiogroup" aria-label="How to post" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{firstOptions.map(optionCard)}</div>
-          {separatePaid.length ? <div className="mt-5"><p className="mb-2 text-sm font-semibold text-ink">Or pay for this post separately</p><div role="radiogroup" aria-label="Pay for this post separately" className="grid gap-3 sm:grid-cols-2">{separatePaid.map(optionCard)}</div></div> : null}
-        </>
-      )}
-      {offer ? (
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
-          <Button variant="link" className="h-auto p-0" loading={buyingPack} loadingText="Opening secure checkout…" onClick={() => void buyPack()}>
-            Buy a {offer.label} – {dollars(offer.price_cents)} ({perPost(offer)} per post, posts never expire)
-          </Button>
-          {packSavingsCents(standardCents, offer) > 0 ? <span className="rounded-full bg-match-strong px-2.5 py-0.5 text-xs font-bold text-match-strong-foreground">Save {dollars(packSavingsCents(standardCents, offer))}</span> : null}
-          <Link to="/employer/billing" hash="plans" className="text-muted-foreground underline hover:text-ink">See monthly plans</Link>
-          {pr.pack.includes.length ? <ul className="w-full space-y-0.5 text-foreground">{pr.pack.includes.map(f => <li key={f}>✓ {f}</li>)}</ul> : null}
+      <div className="grid items-start gap-7 min-[1180px]:grid-cols-[minmax(0,1fr)_340px]">
+        <div className="min-w-0 space-y-6">
+          {method ? <div className="sticky top-20 z-10 flex items-center justify-between gap-3 border-y border-border bg-surface px-3 py-3 min-[1180px]:hidden"><div className="min-w-0"><p className="truncate text-sm font-semibold text-ink">{includesTitle}</p><p className="nums text-xs text-muted-foreground">{dollars(livePaid ? priceCents : 0)} today</p></div><Button variant="outline" size="sm" className="shrink-0" onClick={() => document.getElementById("posting-order-summary")?.scrollIntoView({ behavior: "instant", block: "start" })}>Review summary<ArrowRight className="size-3.5" /></Button></div> : null}
+          {!usablePlan ? <details className="group border-y border-border py-4"><summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-semibold text-ink"><span className="flex items-center gap-2"><Repeat className="size-4 text-primary" />Monthly plans</span><ChevronDown className="size-4 shrink-0 transition-transform group-open:rotate-180" /></summary><div className="pt-5"><PlanSection userId={userId} returnPath="/employer/jobs/new?step=payment" onBeforeRedirect={onBeforeRedirect} /></div></details> : null}
+          {optsQ.isLoading ? <div className="grid gap-4 sm:grid-cols-2" aria-label="Loading posting options">{[0, 1, 2, 3].map(i => <div key={i} className="h-40 animate-pulse rounded-lg bg-muted" />)}</div>
+          : optsQ.isError ? <div role="alert" className="rounded-lg border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">{optsQ.error instanceof Error ? optsQ.error.message : "Posting options couldn't be loaded."} <Button size="sm" variant="outline" className="mt-3" onClick={() => void optsQ.refetch()}>Try again</Button></div>
+          : <>
+            <div><h3 className="mb-3 text-sm font-semibold text-ink">{usablePlan || packCredits > 0 || trialActive ? "Your available options" : "Website listing"}</h3><div role="radiogroup" aria-label="Available posting options" className="grid gap-4 sm:grid-cols-2">{availableOptions.map(optionCard)}</div></div>
+            <div><h3 className="mb-3 text-sm font-semibold text-ink">{usablePlan ? "Or pay for this post separately" : "Reach more job seekers"}</h3><div role="radiogroup" aria-label="Paid posting options" className="grid gap-4 sm:grid-cols-2">{paidOptions.map(optionCard)}</div></div>
+          </>}
+          {offer ? <div className="border-y border-border py-5"><div className="flex flex-wrap items-center justify-between gap-3"><span className="flex items-center gap-2 font-semibold text-ink"><Package className="size-5 text-primary" />{offer.label}</span>{packSavingsCents(standardCents, offer) > 0 ? <span className="rounded border border-success-dot/25 bg-success-bg px-2 py-1 text-xs font-semibold text-success-fg">Save {dollars(packSavingsCents(standardCents, offer))}</span> : null}</div><p className="nums mt-2 text-sm text-muted-foreground">{dollars(offer.price_cents)} · {perPost(offer)} per post · Posts never expire</p>{pr.pack.includes.length ? <ul className="mt-3 space-y-1 text-sm text-foreground">{pr.pack.includes.map(f => <li key={f} className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-primary" />{f}</li>)}</ul> : null}<Button variant="link" className="mt-3 h-auto gap-2 p-0" loading={buyingPack} loadingText="Opening secure checkout…" onClick={() => void buyPack()}>Buy {offer.label}<ArrowRight className="size-4" /></Button></div> : null}
+          <Button variant="ghost" className="gap-2" onClick={onBack}><ArrowLeft className="size-4" />Back to preview</Button>
         </div>
-      ) : null}
-
-      {!usablePlan ? <PlanSection userId={userId} returnPath="/employer/jobs/new?step=payment" onBeforeRedirect={onBeforeRedirect} /> : null}
-
-      {method ? (
-        <div className={cn("rounded-xl border bg-surface p-4 text-sm", method === "featured" ? "border-featured/60" : "border-border")}>
-          <p className="flex items-center font-semibold text-ink">{includesTitle} includes{method === "free" ? <HelpTip text="Free eligibility comes from your account; salary must be shown" /> : null}</p>
-          <ul className="mt-2 grid gap-1 text-foreground sm:grid-cols-2">
-            {includesList.map((f) => <li key={f}>✓ {f}</li>)}
-          </ul>
-        </div>
-      ) : null}
-
-      {method === "free" && freeAllowed && freeNoSalary ? (
-        <p role="alert" className="rounded-xl border border-destructive/40 bg-destructive/10 p-4 text-sm text-ink">Free posts need a salary range. Go back and add a minimum and maximum salary.</p>
-      ) : null}
-
-      {ready && isFreePath(method) ? (
-        <div className="mx-auto max-w-md">
-          <Button size="lg" className="w-full" loading={paying} loadingText="Submitting…" onClick={() => void pay()}>{method === "trial" ? "Post with your trial" : "Post free"}</Button>
-          <p className="mt-2 text-center text-xs text-muted-foreground">By posting, you agree to the <Link to="/terms" target="_blank" rel="noopener noreferrer" className="font-medium text-primary underline">terms</Link>.</p>
-        </div>
-      ) : ready ? (
-        <div className="mx-auto max-w-md rounded-xl border border-border bg-surface p-5">
-          <h3 className="font-semibold text-ink">Order summary</h3>
-          <dl className="nums mt-4 space-y-2 text-sm">
-            <Row k="You get" v={method === "trial" ? "Website only · During your trial" : method === "plan" && o?.plan ? `${o.plan.label} plan post · 30 days` : method === "credit" ? `${pr.posts.standard.name} from your pack · 30 days` : `${pr.posts[tier].name} · 30 days`} />
-            <Row k="Price" v={method === "plan" || method === "credit" ? "Included" : priceCents ? dollars(priceCents) : dollars(0)} />
-            <div className="border-t border-border pt-2"><Row k="Total today" v={dollars(livePaid ? priceCents : 0)} bold /></div>
-          </dl>
-          <label htmlFor="hide-salary" className="mt-3 flex items-start gap-2 text-sm text-ink">
-            <Checkbox id="hide-salary" checked={hideSalary} onCheckedChange={(v) => setHideSalary(v === true)} className="mt-0.5" />
-            <span>Hide salary on the listing</span>
-            <HelpTip text="Paid posts may hide salary. Job seekers won't see a salary range on a hidden-salary listing; free posts must show it." />
-          </label>
-          <label htmlFor="agree" className="mt-4 flex items-start gap-2 text-sm text-ink">
-            <Checkbox id="agree" checked={agree} onCheckedChange={(v) => setAgree(v === true)} className="mt-0.5" />
-            <span>I agree to the <Link to="/terms" target="_blank" rel="noopener noreferrer" onClick={e => e.stopPropagation()} className="font-medium text-primary underline">terms</Link></span>
-          </label>
-          <Button size="lg" className="mt-4 w-full" disabled={!agree} loading={paying} loadingText={redirectAmount !== null ? `Redirecting to payment · ${formatCents(redirectAmount)}` : livePaid ? "Opening secure checkout…" : "Submitting…"} onClick={() => void pay()}>
-            {livePaid ? <><CreditCard className="size-4" />Continue to secure payment</> : "Submit for review"}
-          </Button>
-          {livePaid ? <p className="mt-2 text-center text-xs text-muted-foreground">{PROMO_HINT}</p> : null}
-          {livePaid && PAYMENTS_TEST_MODE ? <p className="mt-2 rounded-lg bg-muted px-3 py-2 text-center text-xs text-muted-foreground">{TEST_MODE_NOTICE}</p> : null}
-        </div>
-      ) : null}
-      <Button variant="ghost" onClick={onBack}>Back to preview</Button>
+        <aside id="posting-order-summary" className="min-w-0 scroll-mt-24 space-y-5 min-[1180px]:sticky min-[1180px]:top-24" aria-label="Your posting summary">
+          <div className="overflow-hidden rounded-lg border border-border bg-surface shadow-card">
+            <div className="border-b border-border bg-primary/5 p-5"><p className="text-xs font-semibold uppercase text-primary">Your job post</p><h3 className="mt-2 break-words text-lg font-semibold text-ink">{jobTitle || "Your job"}</h3>{jobLocation ? <p className="mt-2 flex items-start gap-1.5 text-sm text-muted-foreground"><MapPin className="mt-0.5 size-4 shrink-0" /><span className="break-words">{jobLocation}</span></p> : null}<Button variant="link" className="mt-2 h-auto p-0 text-xs" onClick={onBack}>Review job preview<ArrowRight className="size-3" /></Button></div>
+            <div className="p-5"><h3 className="font-semibold text-ink">Order summary</h3>
+              {method ? <><dl className="nums mt-4 space-y-3 text-sm"><Row k="Selected option" v={includesTitle} /><Row k="Listing duration" v={method === "trial" ? "During your trial" : "30 days"} /><Row k="Price" v={method === "plan" || method === "credit" ? "Included" : dollars(priceCents)} /><div className="border-t border-border pt-4"><Row k="Total today" v={dollars(livePaid ? priceCents : 0)} bold /></div></dl>
+                {method !== "standard" && method !== "featured" ? <ul className="mt-4 space-y-2 border-t border-border pt-4 text-sm text-foreground">{includesList.map(f => <li key={f} className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-primary" />{f}</li>)}</ul> : null}
+              </> : <p className="mt-3 text-sm leading-relaxed text-muted-foreground">Choose a posting option to see your total.</p>}
+              {method === "free" && freeAllowed && freeNoSalary ? <div role="alert" className="mt-4 rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">Free posts need a salary range. Go back and add a minimum and maximum salary.<Button variant="link" className="mt-2 h-auto p-0" onClick={onBack}>Back to preview</Button></div> : null}
+              {ready && !isFreePath(method) ? <div className="mt-5 space-y-4 border-t border-border pt-4"><label htmlFor="hide-salary" className="flex items-start gap-2.5 text-sm text-ink"><Checkbox id="hide-salary" checked={hideSalary} onCheckedChange={v => setHideSalary(v === true)} className="mt-0.5" /><span>Hide salary on the listing</span><HelpTip text="Paid posts may hide salary. Job seekers won't see a salary range on a hidden-salary listing; free posts must show it." /></label><label htmlFor="agree" className="flex items-start gap-2.5 text-sm text-ink"><Checkbox id="agree" checked={agree} onCheckedChange={v => setAgree(v === true)} className="mt-0.5" /><span>I agree to the <Link to="/terms" target="_blank" rel="noopener noreferrer" onClick={e => e.stopPropagation()} className="font-medium text-primary underline">terms</Link></span></label></div> : null}
+              <Button size="lg" className="mt-5 min-h-12 w-full whitespace-normal" disabled={!ready || (!isFreePath(method) && !agree)} loading={paying} loadingText={redirectAmount !== null ? `Redirecting to payment · ${formatCents(redirectAmount)}` : livePaid ? "Opening secure checkout…" : "Submitting…"} onClick={() => void pay()}>{isFreePath(method) ? method === "trial" ? "Post with your trial" : "Post free" : livePaid ? <><LockKeyhole className="size-4 shrink-0" />Continue to secure payment</> : method ? "Submit for review" : "Choose an option"}</Button>
+              {ready && isFreePath(method) ? <p className="mt-3 text-center text-xs text-muted-foreground">By posting, you agree to the <Link to="/terms" target="_blank" rel="noopener noreferrer" className="text-primary underline">terms</Link>.</p> : null}
+              {livePaid ? <p className="mt-3 text-center text-xs leading-relaxed text-muted-foreground">{PROMO_HINT}</p> : null}
+              {livePaid && PAYMENTS_TEST_MODE ? <p className="mt-3 rounded bg-muted p-3 text-xs leading-relaxed text-muted-foreground">{TEST_MODE_NOTICE}</p> : null}
+            </div>
+          </div>
+          <div className="px-1"><h3 className="text-sm font-semibold text-ink">What happens next</h3><ol className="mt-3 space-y-3 text-sm text-muted-foreground"><li className="flex gap-2.5"><span className="nums flex size-5 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary">1</span>We review your post before it goes live.</li><li className="flex gap-2.5"><span className="nums flex size-5 shrink-0 items-center justify-center rounded-full bg-success-bg text-xs font-semibold text-success-fg">2</span>{method === "trial" ? "Your job goes live during your free trial." : "Once approved, your job is live for 30 days."}</li></ol></div>
+        </aside>
+      </div>
     </section>
   );
 }
 
+function SparklesIcon() { return <CheckCircle2 className="size-4 shrink-0 text-primary" />; }
 function Row({ k, v, bold }: { k: string; v: string; bold?: boolean }) {
-  return <div className="flex justify-between gap-3"><dt className="text-muted-foreground">{k}</dt><dd className={cn("text-right text-ink", bold && "font-bold")}>{v}</dd></div>;
+  return <div className="flex justify-between gap-4"><dt className={cn("shrink-0", bold ? "font-semibold text-ink" : "text-muted-foreground")}>{k}</dt><dd className={cn("min-w-0 break-words text-right text-ink", bold && "text-xl font-bold")}>{v}</dd></div>;
 }

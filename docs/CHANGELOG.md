@@ -1,3 +1,10 @@
+## 2026-11-29 — Posting page redesign
+- Clear posting groups and package comparison with visible selection states.
+- Sticky job/order summary keeps price and payment action together.
+- Monthly plans expand on demand; earlier steps retain writing tips.
+- Phone summary shortcut; 70 tests and isolated 375px/1337px checks pass.
+- Existing posting rules unchanged; real signed-in checkout could not be checked.
+
 ## 2026-11-29 — UX-52 package structure
 - Package labels, includes, prices and interview counts come from live settings.
 - Monthly cards add trials, agency verification and first-payment wording.

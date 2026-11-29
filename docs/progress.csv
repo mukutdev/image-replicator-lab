@@ -97,7 +97,7 @@ P-093,Employer,Prescreening setup + credits + review + compare,/employer/prescre
 P-094,Candidate,Step-by-step AI interview (voice/video),/candidate/interview/$sessionId,Implemented,2026-11-06,Polished preparation recorder review and success; fixture desktop/mobile checks; signed-in upload/submit unverified
 P-095,Admin,Prescreening settings + usage + interviews,/admin/prescreening,Implemented,2026-11-07,One mode label; Average review time in minutes/seconds or dash when empty
 P-096,Candidate,Shared alert preferences (categories + locations),/candidate/whatsapp + /candidate/alerts,Not started,2026-11-02,Removed
-P-097,Employer,Post a job: Free / Standard / Featured / pack credit / monthly plan,/employer/jobs/new,Implemented,2026-11-29,Live paid includes and counts; disabled Free reason; monthly access cards
+P-097,Employer,Post a job: Free / Standard / Featured / pack credit / monthly plan,/employer/jobs/new,Implemented,2026-11-29,Redesigned choices and summary; existing live settings and posting rules preserved
 P-098,Shared components,"Testimonials (hidden, kept for later)",—,Not started,2026-11-02,Removed
 P-099,Shared components,Database data layer (profiles/companies/jobs/applications/admin/storage),src/lib/db,Not started,2026-10-30,"Code ready; no page uses it yet; resumes 5 MB, logos 2 MB"
 P-100,Shared components,Friendly database error messages,src/lib/db/errors.ts,Not started,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
@@ -249,7 +249,7 @@ P-240,Signed-in public header/footer account menu (UX-37),Done,2026-11-16,Neutra
 P-241,Admin Remove user + Removed status (UX-37),Done,2026-11-16,admin-users edge function; special offer group
 P-242,Jobs ending in 3 days attention item (UX-37),Done,2026-11-16,jobs_expiring_soon
 P-243,Seeker Applications single timeline request (UX-37),Done,2026-11-16,my_application_timelines
-P-244,Post a job right column (UX-37),Done,2026-11-16,Summary / tips / what's next
+P-244,Post a job right column (UX-37),Done,2026-11-29,Earlier steps retain tips; final step uses job/order summary
 P-245,Admin Payments page (UX-37b),Done,2026-11-16,admin_payments; read-only; CSV export
 P-246,UX-37c small fixes (name length, $0.00, footer Help, stat cards),Done,2026-11-16,
 P-247,Speed pass: one sign-in call + parallel dashboard round (UX-36),Done,2026-11-16,my_context; employer_match_summary; applicants_week
@@ -277,10 +277,11 @@ P-UX50B-VALIDATION,Shared components,Bulk draft friendly validation,/recruiters/
 P-UX50-TRIAL,Employer,Trial banner and posting,/employer + /employer/jobs/new,Implemented,2026-11-26,Existing trial RPCs only; server counts; 615 tests pass; real account unavailable
 P-UX50-SITEMAP,Public site,Recruiters sitemap entry,/recruiters,Blocked,2026-11-26,Public crawlable route and nav done; backend sitemap function unchanged as requested
 P-UX51-LOGOS,Public site,Employer logo strip + text hero badges,/,Implemented,2026-11-29,"Logos in /public/logos; 20,000+ and 10X as text"
-P-UX51-POST,Employer,Choose how to post includes,/employer/jobs/new,Implemented,2026-11-29,UX-51/51b preserved; live names includes counts and server Free reason
+P-UX51-POST,Employer,Choose how to post includes,/employer/jobs/new,Implemented,2026-11-29,Redesigned comparison cards and sticky summary; live settings and Free wording preserved
 UX-52,Home,Employer logos carousel,/,Done,2026-11-29,"Full-colour logos, scrolling on all screens, pause button"
 UX-51b,Employer,Free card wording,/employer/jobs/new,Done,2026-11-29,Free card subtitle states no WhatsApp/email distribution
 P-UX52-AGENCY,Admin,Agency verification,/admin/agency-verification,Implemented,2026-11-29,Requested Verified Rejected All; approve/reject note; menu count; real signed-in unverified
 P-UX52-CONTACT,Employer,Free contact allowance,/employer/candidates + /employer/matches + /employer/recruit,Implemented,2026-11-29,Server allowance; existing contacts and applicants enabled; private company membership
 P-UX52-ACCESS,Employer,Monthly plan trial and verification,/employer/billing + /employer/jobs/new,Verified in isolation,2026-11-29,First-plan eligibility; zero-trial checkout response handled; request note max 500
 P-UX52-TESTS,Shared components,Package structure regressions,—,Verified,2026-11-29,672 tests; live public settings; isolated 375px/1414px posting and verification; no backend edits
+P-POST-REDESIGN,Employer,Posting page redesign,/employer/jobs/new,Implemented,2026-11-29,375px/1337px isolated checks; phone summary shortcut; 70 tests pass; real signed-in checkout unavailable
