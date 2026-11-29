@@ -15,7 +15,7 @@ import { dollars, perPost, planPostUse, planUsable, postingOptionsQuery, startPa
 import { HelpTip } from "@/components/jobsanytime/HelpTip";
 import { submitTrial, trialQuery } from "@/lib/recruiter-trial";
 import { InterviewSetupCard } from "@/components/employer/InterviewSetupCard";
-import { FREE_INCLUDES, TRIAL_NO_PAY_NOTE, TRIAL_TITLE, hideSalaryAllowed, isFreePath, packSavingsCents, showTrialOption } from "@/lib/posting-choice";
+import { FREE_CARD_SUBTITLE, FREE_INCLUDES, TRIAL_NO_PAY_NOTE, TRIAL_TITLE, hideSalaryAllowed, isFreePath, packSavingsCents, showTrialOption } from "@/lib/posting-choice";
 
 type Method = PostingMethod;
 export type CheckoutDraft = { method: Method; plan: MonthlyPlanId | null; hideSalary: boolean; agree: boolean };
@@ -159,7 +159,7 @@ export function PostingCheckout({ userId, hasSalary, hasTrialSalary, onSubmit, o
     reason: !usablePlan ? <>{o.plan.reason ?? "Your plan can't take another post right now."} <Link to="/employer/billing" hash="plans" className="font-medium text-primary underline">Go to Billing</Link></> : undefined });
   if (packCredits > 0) opts.push({ id: "credit", icon: Package, title: "Use a pack post", text: `${packCredits} left`, sub: "Standard post" });
   opts.push(
-    { id: "free", icon: FileText, title: pr.posts.free.name, text: "Website listing only · Free", disabled: !freeAllowed, ...(o && !freeAllowed && o.free.reason ? { reason: o.free.reason } : {}) },
+    { id: "free", icon: FileText, title: pr.posts.free.name, text: FREE_CARD_SUBTITLE, disabled: !freeAllowed, ...(o && !freeAllowed && o.free.reason ? { reason: o.free.reason } : {}) },
     { id: "standard", icon: Ticket, title: pr.posts.standard.name, text: dollars(standardCents), tone: "teal" },
     { id: "featured", icon: Star, title: pr.posts.featured.name, text: dollars(featuredCents), tone: "amber", ribbon: "Most popular" },
   );

@@ -1,3 +1,6 @@
+## 2026-11-29 — UX-51b
+- Free post card subtitle now says website listing only, no WhatsApp or email distribution.
+
 ## 2026-11-29
 - Home employer logos: full colour, scrolling carousel on all screens with pause button.
 

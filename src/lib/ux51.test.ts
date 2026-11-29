@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { FREE_INCLUDES, TRIAL_TITLE, hideSalaryAllowed, isFreePath, packSavingsCents, showTrialOption } from "./posting-choice";
+import { FREE_CARD_SUBTITLE, FREE_INCLUDES, TRIAL_TITLE, hideSalaryAllowed, isFreePath, packSavingsCents, showTrialOption } from "./posting-choice";
 import { CLIENT_LOGOS, logoAlt, logoSrc } from "@/config/client-logos";
 import { HERO_BADGES, HERO_SUBHEAD } from "./home-copy";
 import { QUICK_APPLY_TTL_MS } from "./quick-apply";
@@ -41,6 +41,7 @@ describe("UX-51", () => {
     expect(isFreePath("free")).toBe(true);
     expect(isFreePath("featured")).toBe(false);
     expect(FREE_INCLUDES[0]).toBe("Website listing only — no WhatsApp or email distribution.");
+    expect(FREE_CARD_SUBTITLE).toBe("Website listing only — no WhatsApp or email distribution · Free");
   });
   it("paid includes come from price_settings", () => {
     applyIncludes([{ key: "post_standard", includes: ["A", " "] }, { key: "pack_3", includes: ["3 posts"] }, { key: "post_featured", includes: [] }]);
