@@ -1521,8 +1521,10 @@ export type Database = {
           label: string
           max_active_posts: number | null
           sort_order: number
+          trial_days: number
           updated_at: string
           updated_by: string | null
+          verified_only: boolean
           voice_free: boolean
           whatsapp_jobs_per_day: number | null
         }
@@ -1534,8 +1536,10 @@ export type Database = {
           label: string
           max_active_posts?: number | null
           sort_order?: number
+          trial_days?: number
           updated_at?: string
           updated_by?: string | null
+          verified_only?: boolean
           voice_free?: boolean
           whatsapp_jobs_per_day?: number | null
         }
@@ -1547,8 +1551,10 @@ export type Database = {
           label?: string
           max_active_posts?: number | null
           sort_order?: number
+          trial_days?: number
           updated_at?: string
           updated_by?: string | null
+          verified_only?: boolean
           voice_free?: boolean
           whatsapp_jobs_per_day?: number | null
         }
@@ -1805,6 +1811,7 @@ export type Database = {
           cents: number
           charged_at_checkout: boolean
           includes: string[]
+          interviews_included: number | null
           key: string
           kind: string
           label: string
@@ -1818,6 +1825,7 @@ export type Database = {
           cents: number
           charged_at_checkout?: boolean
           includes?: string[]
+          interviews_included?: number | null
           key: string
           kind: string
           label: string
@@ -1831,6 +1839,7 @@ export type Database = {
           cents?: number
           charged_at_checkout?: boolean
           includes?: string[]
+          interviews_included?: number | null
           key?: string
           kind?: string
           label?: string
@@ -2114,6 +2123,22 @@ export type Database = {
         Args: { _company_id: string; _delta: number; _note: string }
         Returns: Json
       }
+      admin_agency_verifications: {
+        Args: { _status?: string }
+        Returns: {
+          account_type: string
+          admin_note: string
+          city: string
+          company_id: string
+          company_name: string
+          decided_at: string
+          note: string
+          requested_at: string
+          state: string
+          status: string
+          website: string
+        }[]
+      }
       admin_ai_content: {
         Args: { _limit?: number; _type?: string }
         Returns: {
@@ -2321,6 +2346,10 @@ export type Database = {
         }
         Returns: Json
       }
+      admin_set_agency_verification: {
+        Args: { _admin_note?: string; _company: string; _status: string }
+        Returns: Json
+      }
       admin_set_plan: {
         Args: {
           _candidate_search: boolean
@@ -2331,6 +2360,10 @@ export type Database = {
           _voice_free: boolean
           _whatsapp_jobs_per_day: number
         }
+        Returns: Json
+      }
+      admin_set_plan_access: {
+        Args: { _key: string; _trial_days: number; _verified_only: boolean }
         Returns: Json
       }
       admin_set_price: { Args: { _cents: number; _key: string }; Returns: Json }
@@ -2755,6 +2788,7 @@ export type Database = {
         Args: { _application_id: string; _paid_on?: string }
         Returns: Json
       }
+      my_agency_verification: { Args: never; Returns: Json }
       my_application_timelines: {
         Args: never
         Returns: {
@@ -2763,6 +2797,7 @@ export type Database = {
           to_status: Database["public"]["Enums"]["application_status"]
         }[]
       }
+      my_contact_allowance: { Args: never; Returns: Json }
       my_context: { Args: never; Returns: Json }
       my_conversations: {
         Args: never
@@ -2850,6 +2885,10 @@ export type Database = {
       my_trial: { Args: never; Returns: Json }
       my_unread_messages: { Args: never; Returns: number }
       my_weekly_email: { Args: never; Returns: Json }
+      plan_checkout_check: {
+        Args: { _company: string; _plan: string }
+        Returns: Json
+      }
       prescreen_finalized: { Args: { _session_id: string }; Returns: undefined }
       public_job_counts: { Args: never; Returns: Json }
       public_job_prescreen: { Args: { _job_id: string }; Returns: Json }
@@ -2961,6 +3000,7 @@ export type Database = {
         Returns: Json
       }
       referral_settings: { Args: never; Returns: Json }
+      request_agency_verification: { Args: { _note?: string }; Returns: Json }
       resume_ai_cache_get: {
         Args: { _key: string; _user_id: string }
         Returns: Json
