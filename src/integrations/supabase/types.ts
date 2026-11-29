@@ -1804,6 +1804,7 @@ export type Database = {
         Row: {
           cents: number
           charged_at_checkout: boolean
+          includes: string[]
           key: string
           kind: string
           label: string
@@ -1816,6 +1817,7 @@ export type Database = {
         Insert: {
           cents: number
           charged_at_checkout?: boolean
+          includes?: string[]
           key: string
           kind: string
           label: string
@@ -1828,6 +1830,7 @@ export type Database = {
         Update: {
           cents?: number
           charged_at_checkout?: boolean
+          includes?: string[]
           key?: string
           kind?: string
           label?: string
