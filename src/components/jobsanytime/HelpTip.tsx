@@ -1,6 +1,7 @@
 import { CircleHelp } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+/** "?" help: opens on tap/click (works on phones), not only on hover. */
 export function HelpTip({ text }: { text: string }) {
-  return <TooltipProvider delayDuration={150}><Tooltip><TooltipTrigger asChild><Button type="button" variant="ghost" size="icon" aria-label={text} className="size-7 shrink-0 text-muted-foreground"><CircleHelp className="size-4" /></Button></TooltipTrigger><TooltipContent className="max-w-xs">{text}</TooltipContent></Tooltip></TooltipProvider>;
+  return <Popover><PopoverTrigger asChild><Button type="button" variant="ghost" size="icon" aria-label={text} className="size-7 shrink-0 text-muted-foreground" onClick={e => e.stopPropagation()}><CircleHelp className="size-4" /></Button></PopoverTrigger><PopoverContent side="top" className="w-auto max-w-xs p-3 text-sm">{text}</PopoverContent></Popover>;
 }

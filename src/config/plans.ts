@@ -48,7 +48,7 @@ export const PRICING = {
   freeUnlockedResumes: 5,
   /** One active free post per employer. */
   maxActiveFreePosts: 1,
-  pack: { id: "pack_3", name: "3-post pack", posts: 3, price: 225, usableOn: "standard" as PostTier },
+  pack: { id: "pack_3", name: "3-post pack", posts: 3, price: 225, usableOn: "standard" as PostTier, includes: [] as string[] },
   monthly: [
     {
       id: "employer_monthly", name: "Employer Monthly", price: 199, maxActivePosts: 5, whatsappJobsPerDay: null, interviews: 100,
@@ -104,11 +104,27 @@ export function applyPrices(rows: { key: string; cents: number; quantity?: numbe
   }
   version++; subs.forEach(f => f());
 }
+/** price_settings.includes (text[]) for paid posts and the pack; blank lists keep the fallback. */
+export function applyIncludes(rows: { key: string; includes?: string[] | null }[]) {
+  for (const { key, includes } of rows) {
+    const list = (includes ?? []).map(x => x.trim()).filter(Boolean);
+    if (!list.length) continue;
+    if (key === "post_standard") PRICING.posts.standard.includes = list;
+    else if (key === "post_featured") PRICING.posts.featured.includes = list;
+    else if (key === "pack_3") PRICING.pack.includes = list;
+  }
+  version++; subs.forEach(f => f());
+}
 export const publicPricesQuery = () => queryOptions({ queryKey: ["public", "prices"], staleTime: 600_000, queryFn: async () => {
   const [{ data, error }, plans] = await Promise.all([
     supabase.from("price_settings").select("key,label,cents,kind,charged_at_checkout,note,sort_order,quantity"),
     supabase.from("plans").select("key,label,max_active_posts,interviews_included,whatsapp_jobs_per_day,features"),
   ]);
+  // Separate read so a missing includes list never blocks prices.
+  try {
+    const inc = await supabase.from("price_settings").select("key,includes").in("key", ["post_standard", "post_featured", "pack_3"]);
+    if (!inc.error && inc.data) applyIncludes(inc.data as { key: string; includes: string[] | null }[]);
+  } catch { /* keep fallback lists */ }
   if (error) throw new Error(error.message);
   applyPrices(data ?? []);
   if (!plans.error && plans.data) applyPlans(plans.data);

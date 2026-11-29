@@ -3,7 +3,7 @@ import { z } from "zod";
 /** Saved signed-out applications waiting for their email code. Holds only ids, claim token, job title and email — never files. */
 export const QUICK_APPLY_KEY = "ja_quick_apply";
 export const QUICK_APPLY_MAX = 10;
-export const QUICK_APPLY_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+export const QUICK_APPLY_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 export const QUICK_APPLY_MAX_BYTES = 5 * 1024 * 1024;
 
 const entrySchema = z.object({ pending_id: z.string().min(1), claim: z.string().min(1), job_id: z.string().min(1), job_title: z.string(), email: z.string(), saved_at: z.number() });

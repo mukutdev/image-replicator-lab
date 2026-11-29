@@ -31,12 +31,13 @@ import { PublicLayout } from "@/components/layout/PublicLayout";
 import { Button } from "@/components/ui/button";
 import { alertDestination, jobCount } from "@/lib/audit-behavior";
 import { useSessionInfo } from "@/lib/auth";
-import heroHomeUrl from "@/assets/hero-home-original-transparent.webp";
+import { HeroArt, heroPersonUrl as heroHomeUrl } from "@/components/home/HeroArt";
+import { EmployerLogos } from "@/components/home/EmployerLogos";
+import { HERO_SUBHEAD } from "@/lib/home-copy";
 import { seoPageQuery, seoPageHead, SEO_DEFAULTS } from "@/lib/seo-pages";
 import { PublicRouteError, PublicRouteNotFound } from "@/components/jobsanytime/PublicRouteStates";
 import { HeroHeadline } from "@/components/home/HeroHeadline";
 import { EmployerPoints } from "@/components/home/EmployerPoints";
-import { WhoChoiceList } from "@/components/home/WhoChoiceList";
 import { GUEST_POST_PATH, startHiring } from "@/lib/hiring-path";
 import { scrollRatio, shouldShowWho, whoSeen } from "@/lib/who-popup";
 
@@ -91,6 +92,7 @@ function Home() {
               SERVING JEWISH COMMUNITIES ACROSS AMERICA, AND GROWING
             </span>
             <HeroHeadline className="mt-4 text-[2.25rem] font-bold leading-[1.15] text-ink-foreground sm:mt-6 sm:text-5xl lg:text-[3.5rem]" />
+            <p className="mt-2 text-xl font-semibold text-hero-accent sm:text-2xl">{HERO_SUBHEAD}</p>
             <p className="mt-3 max-w-xl text-base text-ink-foreground/85 sm:mt-5 sm:text-lg">
               Find local jobs and hire across Jewish communities. Get new jobs by email.{" "}
               {SHOW_UPCOMING ? "AI matching and WhatsApp alerts are coming soon." : "Explore jobs matched to your profile."}
@@ -162,18 +164,8 @@ function Home() {
             </p>
           </div>
 
-          <div className="relative mx-auto w-full max-w-xl">
-            <img
-              src={heroHomeUrl}
-              alt="Job seeker with a laptop, a teal arch, and three floating job-search cards"
-              width={1536}
-              height={1024}
-              fetchPriority="high"
-              decoding="async"
-              className="relative w-full object-contain drop-shadow-2xl"
-            />
-          </div>
-        </div>
+          <HeroArt />
+                </div>
       </section>
 
       {area ? <section className="border-y border-border bg-surface px-4 py-3 sm:px-6"><p className="mx-auto flex max-w-7xl items-center gap-2 text-sm text-foreground"><MapPin className="size-4 text-primary" aria-hidden />Showing jobs near <span className="font-semibold text-ink">{area.name}</span> · <button type="button" onClick={() => setArea(null)} className="font-semibold text-primary">Change</button></p></section> : null}
@@ -216,12 +208,7 @@ function Home() {
       </section>
 
       </Reveal>
-      {/* Who are you? (same choices as the popup) */}
-      <Reveal><section aria-labelledby="who-heading" className="mx-auto max-w-7xl px-4 pb-8 sm:px-6 md:pb-20">
-        <h2 id="who-heading" className="text-2xl font-bold leading-tight text-ink sm:text-[2.5rem]">How can we help?</h2>
-        <p className="mt-1 text-sm text-muted-foreground sm:mt-2 sm:text-base">To better assist you, please tell us if you&apos;re:</p>
-        <div className="mt-5 md:mt-8"><WhoChoiceList /></div>
-      </section></Reveal>
+      <Reveal><EmployerLogos /></Reveal>
       {/* Browse */}
       <Reveal><section className="bg-surface px-4 py-8 sm:px-6 md:py-20">
         <div className="mx-auto max-w-7xl">

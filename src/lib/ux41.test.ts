@@ -23,7 +23,7 @@ describe("1 job alert filters", () => {
 
 describe("2 pay in a description", () => {
   it.each(["Pays $22", "22/hr", "25 per hour", "50k a year", "<p>$ 30</p>"])("detects %s", (t) => expect(descriptionShowsPay(t)).toBe(true));
-  it.each(["Sunday shifts, 3 days a week", "Team of 25 people", "Call 845-555-0100"])("ignores %s", (t) => expect(descriptionShowsPay(t)).toBe(false));
+  it.each(["Sunday shifts, 3 days a week", "Team of 25 people", "Call 718-555-0100"])("ignores %s", (t) => expect(descriptionShowsPay(t)).toBe(false));
 });
 
 describe("3 similar jobs only from full rows", () => {

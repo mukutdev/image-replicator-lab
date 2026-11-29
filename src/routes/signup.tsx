@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import type { User } from "@supabase/supabase-js";
-import { Briefcase, Building2, Check, Search, Users } from "lucide-react";
+import { Briefcase, Building2, Check, Users } from "lucide-react";
 import { toast } from "sonner";
 import { AuthField, AuthLayout, emailOk } from "@/components/layout/AuthLayout";
 import { Button } from "@/components/ui/button";
@@ -124,15 +124,13 @@ function SignupPage() {
               value={f.email} onChange={(v) => setF({ ...f, email: v })} error={err.email} />
             <div role="radiogroup" aria-label="Account type" className="grid grid-cols-3 gap-2 sm:gap-3">
               {([{ id: "candidate", label: "Job seeker", Icon: Briefcase }, { id: "employer", label: "Employer", Icon: Building2 }, { id: "recruiter", label: "Recruiter", Icon: Users }] as const).map(option => <Button key={option.id} role="radio" aria-checked={role === option.id} variant="outline" className={roleCardClass(role === option.id, "relative h-16 min-w-0 flex-col gap-1 px-1 text-xs sm:h-14 sm:flex-row sm:gap-2 sm:px-2 sm:text-sm")} type="button" onClick={() => { if (option.id === "recruiter" && !returnPath) void navigate({ to: "/recruiters" }); else setRole(option.id); }}><option.Icon className="size-4 shrink-0" aria-hidden /><span className="truncate">{option.label}</span>{role === option.id ? <span className="absolute right-1 top-1 grid size-4 place-items-center rounded-full bg-primary text-primary-foreground"><Check className="size-3" aria-hidden /></span> : null}</Button>)}
-              <Button role="radio" aria-checked={role === "exploring"} variant="outline" className={roleCardClass(role === "exploring", "relative col-span-3 h-11 gap-2 text-xs sm:h-14 sm:text-sm")} type="button" onClick={() => setRole("exploring")}><Search className="size-4 shrink-0" aria-hidden />Just exploring – browse jobs for now{role === "exploring" ? <span className="absolute right-1 top-1 grid size-4 place-items-center rounded-full bg-primary text-primary-foreground"><Check className="size-3" aria-hidden /></span> : null}</Button>
             </div>
-            {role === "exploring" ? <p className="text-xs text-muted-foreground">You can finish your profile any time.</p> : null}
             {role === "recruiter" ? <p className="text-xs text-muted-foreground">An employer account set up as a recruiting agency, so you can post jobs for your clients.</p> : null}
             <Button type="submit" size="lg" className="h-11 w-full" loading={busy} loadingText="Creating your account…">
               Create account
             </Button>
             <p className="text-center text-xs text-muted-foreground">
-              By continuing you agree to our{" "}
+              By continuing, you agree to JobsAnytime&apos;s{" "}
               <Link to="/terms" target="_blank" className="font-medium text-primary underline-offset-2 hover:underline">Terms</Link>{" "}and{" "}
               <Link to="/privacy" target="_blank" className="font-medium text-primary underline-offset-2 hover:underline">Privacy Policy</Link>.
             </p>

@@ -12,7 +12,7 @@ import { useSessionInfo } from "@/lib/auth";
 import { getMyCompany } from "@/lib/db/companies";
 import { pageHead } from "@/lib/seo";
 import { recruiterTrialAction, startTrial, trialDaysLeft, trialQuery, TRIAL_POSITIONS } from "@/lib/recruiter-trial";
-import artwork from "@/assets/hero-home-original-transparent.webp";
+import { HeroArt } from "@/components/home/HeroArt";
 export const Route = createFileRoute("/recruiters/")({
   validateSearch: (s: Record<string, unknown>): { start?: string } => typeof s["start"] === "string" || typeof s["start"] === "number" ? { start: String(s["start"]) } : {},
   head: () => pageHead("Recruiters · Hire faster", "Post once, get matched candidates, prescreened interviews and community-wide reach. Start a 14-day free trial with no card needed."), component: RecruitersPage,
@@ -55,13 +55,13 @@ function RecruitersPage() {
     } catch (err) { setError(err instanceof Error ? err.message : String(err)); } finally { setBusy(false); }
   };
   return <PublicLayout><section className="relative overflow-hidden bg-surface">
-    <img src={artwork} alt="" className="pointer-events-none absolute right-0 top-8 hidden h-[420px] w-auto lg:block" />
+    <HeroArt className="pointer-events-none absolute right-0 top-8 hidden w-[560px] lg:block" />
     <div className="relative mx-auto max-w-7xl px-4 py-12 sm:px-6 md:py-16">
       <p className="mb-4 text-sm font-semibold uppercase text-primary">For recruiters</p>
       <h1 className="max-w-xl text-4xl font-bold text-ink sm:text-5xl">Hire faster with JobsAnytime</h1>
       <p className="mt-5 max-w-lg text-lg text-muted-foreground">Post once, get matched candidates, prescreened interviews and community-wide reach.</p>
       <Button size="lg" className="mt-7 h-auto min-h-12 whitespace-normal" disabled={!known || waitingForTrial || (isEmployer && trial.isError)} loading={busy} loadingText="Opening your trial…" onClick={() => void begin()}>{action === "continue" ? "Go to your trial" : action === "plans" ? "See plans" : "Start 14-Day Free Trial"} <ArrowRight className="size-4 shrink-0" /></Button>
-      <p className="mt-3 max-w-lg text-sm text-muted-foreground">{action === "continue" && trial.data ? `Free trial: ${trialDaysLeft(trial.data.ends_at)} days left · ${trial.data.active_posts} / 50 active jobs` : action === "plans" ? "Your free trial has ended." : "No card needed. Up to 50 active jobs. Jobs show on the website during the trial."}</p>
+      <p className="mt-3 max-w-lg text-sm text-muted-foreground">{action === "continue" && trial.data ? `Free trial: ${trialDaysLeft(trial.data.ends_at)} days left · ${trial.data.active_posts} / 50 active jobs` : action === "plans" ? "Your free trial has ended." : "No card needed · Up to 50 active jobs · Trial jobs show on the website only — no WhatsApp or email distribution."}</p>
       {isEmployer && trial.error ? <p role="alert" className="mt-3 text-sm text-destructive">{trial.error.message}</p> : null}
       {!open && error ? <p role="alert" className="mt-3 text-sm text-destructive">{error}</p> : null}
       <Button asChild variant="link" className="mt-3 h-auto px-0"><Link to="/recruiters/paste">Paste your jobs first</Link></Button>

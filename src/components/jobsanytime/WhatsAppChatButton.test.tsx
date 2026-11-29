@@ -24,9 +24,9 @@ describe("WhatsApp chat button", () => {
   });
 
   it("shows the chat button when a number is set", () => {
-    mockNumber.current = "+1 (845) 213-5591";
+    mockNumber.current = "+1 (329) 236-3223";
     const html = renderToStaticMarkup(<WhatsAppChatButton />);
-    expect(html).toContain('href="https://wa.me/18452135591?text=Hi%20JobsAnytime"');
+    expect(html).toContain('href="https://wa.me/13292363223?text=Hi%20JobsAnytime"');
     expect(html).toContain('aria-label="Chat with JobsAnytime on WhatsApp"');
   });
 
@@ -36,7 +36,7 @@ describe("WhatsApp chat button", () => {
   });
 
   it("is not shown on the job posting form or sign-in pages", () => {
-    mockNumber.current = "+1 (845) 213-5591";
+    mockNumber.current = "+1 (329) 236-3223";
     for (const path of ["/post-a-job", "/employer/jobs/new", "/login", "/signup"]) {
       expect(whatsAppHiddenOn(path)).toBe(true);
       expect(renderToStaticMarkup(<WhatsAppChatButton pathname={path} />)).toBe("");

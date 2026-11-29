@@ -60,11 +60,11 @@ export function ApplyDialog({ open, onOpenChange, jobId, jobTitle, company, uses
       const finalName = (name ?? p?.full_name ?? "").trim();
       if (!finalName) throw new DbFriendlyError("Enter your full name so the employer knows who you are.");
       const finalPhone = (phone ?? p?.phone ?? "").trim();
-      const finalShare = share ?? !!prof.data?.c?.share_contact;
+      const finalShare = share ?? false;
       if (finalName !== (p?.full_name ?? "") || finalPhone !== (p?.phone ?? "")) {
         await updateMyProfile({ full_name: finalName, phone: finalPhone || null });
       }
-      if (finalShare !== !!prof.data?.c?.share_contact) {
+      if (share !== null && finalShare !== !!prof.data?.c?.share_contact) {
         await upsertMyCandidateProfile({ share_contact: finalShare });
       }
       return applyToJob(jobId, note);
@@ -92,7 +92,7 @@ export function ApplyDialog({ open, onOpenChange, jobId, jobTitle, company, uses
   const savedName = prof.data?.p?.full_name?.trim();
   const nameValue = name ?? savedName ?? "";
   const phoneValue = phone ?? prof.data?.p?.phone ?? "";
-  const shareValue = share ?? !!prof.data?.c?.share_contact;
+  const shareValue = share ?? false;
   const c = prof.data?.c;
 
   return (

@@ -5,3 +5,4 @@
 - Recruiter trial reads/submissions share recruiter-trial and existing Supabase contracts; bulk paste shares one editor across public and employer routes, with user-scoped session drafts and retry IDs to prevent duplicate jobs.
 - Weekly email uses validated existing RPCs and user-scoped private queries; unsubscribe promises stay page-local across effect replay to avoid duplicate writes without storing tokens.
 - Bulk draft field checks and error display share bulk-job-validation; every create/update is gated per card so invalid entries never block valid saves.
+- Hero claims live as text in home-copy HERO_BADGES over a number-free photo, and client logos are listed in config/client-logos over /public/logos, so numbers and logos change without new images.

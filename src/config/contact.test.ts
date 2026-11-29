@@ -22,7 +22,7 @@ describe("footer social destinations", () => {
 describe("WhatsApp chat link", () => {
   it("is live: the configured number builds a chat link", () => {
     expect(WHATSAPP_NUMBER).not.toBe("");
-    expect(whatsappChatLink()).toBe("https://wa.me/18452135591?text=Hi%20JobsAnytime");
+    expect(whatsappChatLink()).toBe("https://wa.me/13292363223?text=Hi%20JobsAnytime");
   });
   it("stays hidden while no number is set", () => {
     expect(whatsappChatLink("")).toBeNull();

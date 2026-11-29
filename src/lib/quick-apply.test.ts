@@ -5,7 +5,7 @@ const now = 1_800_000_000_000;
 const e = (id: string, ago = 0, email = "a@x.com"): QuickApplyEntry => ({ pending_id: id, claim: "c" + id, job_id: "j" + id, job_title: "T", email, saved_at: now - ago });
 
 describe("quick apply storage", () => {
-  it("drops entries older than 7 days", () => {
+  it("drops entries older than 30 days", () => {
     expect(pruneEntries([e("1", QUICK_APPLY_TTL_MS + 1), e("2", 1000)], now).map(x => x.pending_id)).toEqual(["2"]);
   });
   it("keeps at most 10, newest first", () => {

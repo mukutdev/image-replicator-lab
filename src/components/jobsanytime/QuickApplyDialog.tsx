@@ -143,7 +143,8 @@ export function QuickApplyDialog({ open, onOpenChange, jobId, jobTitle, company,
               <Button type="submit" className="h-11 w-full" loading={busy} loadingText="Please wait…" disabled={code.length !== 6}>Send application</Button>
             </form>
             <Button variant="outline" className="h-11 w-full" disabled={busy || seconds > 0} onClick={() => void resend()}>{seconds > 0 ? `Resend code in ${seconds}s` : "Resend code"}</Button>
-            <p className="text-xs text-muted-foreground">Your application is saved. If the code is slow, check spam — you can enter it later (within 7 days).</p>
+            <p className="text-xs text-muted-foreground">Code expired? Tap Resend code — your saved application stays here.</p>
+            <p className="text-xs text-muted-foreground">Your application is saved. If the code doesn't arrive in a few minutes, check your spam folder — you can enter it any time within a day.</p>
           </>
         ) : (
           <>

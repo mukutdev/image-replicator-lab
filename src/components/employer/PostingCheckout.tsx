@@ -15,6 +15,7 @@ import { dollars, perPost, planPostUse, planUsable, postingOptionsQuery, startPa
 import { HelpTip } from "@/components/jobsanytime/HelpTip";
 import { submitTrial, trialQuery } from "@/lib/recruiter-trial";
 import { InterviewSetupCard } from "@/components/employer/InterviewSetupCard";
+import { FREE_INCLUDES, TRIAL_NO_PAY_NOTE, TRIAL_TITLE, hideSalaryAllowed, isFreePath, packSavingsCents, showTrialOption } from "@/lib/posting-choice";
 
 type Method = PostingMethod;
 export type CheckoutDraft = { method: Method; plan: MonthlyPlanId | null; hideSalary: boolean; agree: boolean };
@@ -44,34 +45,25 @@ export function PostingCheckout({ userId, hasSalary, hasTrialSalary, onSubmit, o
   const pr = usePricing();
   const qc = useQueryClient();
   const trialQ = useQuery(trialQuery(userId));
-  const trialActive = trialQ.data?.active === true;
+  const trialActive = showTrialOption(trialQ.data);
   const optsQ = useQuery(postingOptionsQuery(userId));
   const o = optsQ.data;
-  const [method, setMethod] = useState<Method>(savedSelection?.method ?? "free");
+  // Nothing is selected until the employer picks an option.
+  const [method, setMethod] = useState<Method | null>(savedSelection?.method ?? null);
   const [hideSalary, setHideSalary] = useState(savedSelection?.hideSalary ?? false);
   const [agree, setAgree] = useState(savedSelection?.agree ?? false);
-  const [picked, setPicked] = useState(!!savedSelection && savedSelection.method !== "free");
-  useEffect(() => { onSelectionChange?.({ method, plan: null, hideSalary, agree }); }, [method, hideSalary, agree]);
+  useEffect(() => { if (method) onSelectionChange?.({ method, plan: null, hideSalary, agree }); }, [method, hideSalary, agree]);
   const [done, setDone] = useState<CheckoutResult | null>(null);
   const [buyingPack, setBuyingPack] = useState(false);
 
   const usablePlan = planUsable(o?.plan ?? null);
   const packCredits = o?.pack.credits ?? 0;
   const freeAllowed = o?.free.allowed ?? true;
-  // Default selection: usable plan, else pack, else keep the saved choice.
-  useEffect(() => {
-    if (!o || picked) return;
-    if (usablePlan) setMethod("plan");
-    else if (packCredits > 0) setMethod("credit");
-    else if (!freeAllowed) setMethod("standard");
-  }, [o, picked, usablePlan, packCredits, freeAllowed]);
   // A stale saved choice that the server no longer allows falls back.
   useEffect(() => {
     if (!o) return;
-    if (method === "plan" && !usablePlan) setMethod(packCredits > 0 ? "credit" : "standard");
-    else if (method === "credit" && packCredits <= 0) setMethod(usablePlan ? "plan" : "standard");
-    else if (method === "free" && !freeAllowed) setMethod(usablePlan ? "plan" : packCredits > 0 ? "credit" : "standard");
-  }, [o, method, usablePlan, packCredits, freeAllowed]);
+    if ((method === "plan" && !usablePlan) || (method === "credit" && packCredits <= 0) || (method === "free" && !freeAllowed) || (method === "trial" && trialQ.isSuccess && !trialActive)) setMethod(null);
+  }, [o, method, usablePlan, packCredits, freeAllowed, trialActive, trialQ.isSuccess]);
 
   // Back from Stripe after buying a pack.
   const handled = useRef(false);
@@ -84,7 +76,7 @@ export function PostingCheckout({ userId, hasSalary, hasTrialSalary, onSubmit, o
         .then((r) => {
           const qty = (r as { receipt?: { quantity?: number } } | null)?.receipt?.quantity ?? o?.pack.offer?.quantity ?? pr.pack.posts;
           toast.success(`${qty} posts added`);
-          setPicked(true); setMethod("credit");
+          setMethod("credit");
         })
         .catch((e) => toast.error(e instanceof Error ? e.message : "We couldn't confirm your payment. Please try again."))
         .finally(() => {
@@ -101,16 +93,16 @@ export function PostingCheckout({ userId, hasSalary, hasTrialSalary, onSubmit, o
   const standardCents = o?.standard_cents ?? Math.round(pr.posts.standard.price * 100);
   const featuredCents = o?.featured_cents ?? Math.round(pr.posts.featured.price * 100);
   const priceCents = method === "standard" ? standardCents : method === "featured" ? featuredCents : 0;
-  const ready = !!o && (method === "trial" ? trialActive && !freeNoSalary : !(method === "free" && (freeNoSalary || !freeAllowed)));
+  const ready = !!o && !!method && (method === "trial" ? trialActive && !freeNoSalary : !(method === "free" && (freeNoSalary || !freeAllowed)));
 
   const livePaid = method === "standard" || method === "featured";
   const [paying, setPaying] = useState(false);
   const [redirectAmount, setRedirectAmount] = useState<number | null>(null);
   const pay = async () => {
-    if (paying) return;
+    if (paying || !method) return;
     setPaying(true);
     try {
-      const r = await onSubmit({ postType: postTypeFor(method), hideSalary: canHideSalary(tier) && hideSalary });
+      const r = await onSubmit({ postType: postTypeFor(method), hideSalary: hideSalaryAllowed(method) && canHideSalary(tier) && hideSalary });
       if (!r) { setPaying(false); return; }
       if (r.jobId && method === "trial") {
         await submitTrial(r.jobId); onSubmitted?.(r.jobId);
@@ -161,26 +153,37 @@ export function PostingCheckout({ userId, hasSalary, hasTrialSalary, onSubmit, o
     );
   }
 
-  type Opt = { id: Method; icon: typeof Ticket; title: string; text: string; sub?: string; disabled?: boolean; reason?: ReactNode };
+  type Opt = { id: Method; icon: typeof Ticket; title: string; text: string; sub?: string; disabled?: boolean; reason?: ReactNode; tone?: "teal" | "amber"; ribbon?: string };
   const opts: Opt[] = [];
   if (o?.plan) opts.push({ id: "plan", icon: Repeat, title: "Use your plan", text: planPostUse(o.plan.active_posts, o.plan.max_active_posts), disabled: !usablePlan,
     reason: !usablePlan ? <>{o.plan.reason ?? "Your plan can't take another post right now."} <Link to="/employer/billing" hash="plans" className="font-medium text-primary underline">Go to Billing</Link></> : undefined });
   if (packCredits > 0) opts.push({ id: "credit", icon: Package, title: "Use a pack post", text: `${packCredits} left`, sub: "Standard post" });
   opts.push(
-    { id: "free", icon: FileText, title: pr.posts.free.name, text: "Website only · Free", disabled: !freeAllowed, ...(o && !freeAllowed && o.free.reason ? { reason: o.free.reason } : {}) },
-    { id: "standard", icon: Ticket, title: pr.posts.standard.name, text: dollars(standardCents) },
-    { id: "featured", icon: Star, title: pr.posts.featured.name, text: dollars(featuredCents) },
+    { id: "free", icon: FileText, title: pr.posts.free.name, text: "Website listing only · Free", disabled: !freeAllowed, ...(o && !freeAllowed && o.free.reason ? { reason: o.free.reason } : {}) },
+    { id: "standard", icon: Ticket, title: pr.posts.standard.name, text: dollars(standardCents), tone: "teal" },
+    { id: "featured", icon: Star, title: pr.posts.featured.name, text: dollars(featuredCents), tone: "amber", ribbon: "Most popular" },
   );
-  if (trialActive) opts.push({ id: "trial", icon: FileText, title: "Post with free trial (website only)", text: "Pay must be shown · No card needed" });
+  if (trialActive) opts.push({ id: "trial", icon: FileText, title: TRIAL_TITLE, text: "No card needed", ...(!(hasTrialSalary ?? hasSalary) ? { reason: TRIAL_NO_PAY_NOTE } : {}) });
   const offer = o?.pack.offer;
-  const optionCard = (x: Opt) => <div key={x.id} className="space-y-1">
-    <Button variant="outline" type="button" role="radio" aria-checked={method === x.id} disabled={x.disabled} onClick={() => { setPicked(true); setMethod(x.id); setAgree(false); if (x.id === "free" || x.id === "trial") setHideSalary(false); }}
-      className={cn("h-auto w-full items-start justify-start gap-3 whitespace-normal rounded-lg border bg-surface p-4 text-left", method === x.id ? "border-primary ring-2 ring-primary/30" : "border-border")}>
-      <x.icon className="mt-0.5 size-5 shrink-0 text-primary" />
+  const optionCard = (x: Opt) => <div key={x.id} className="relative space-y-1">
+    {x.ribbon ? <span className="absolute -top-2.5 right-3 z-10 rounded-full bg-featured px-2.5 py-0.5 text-xs font-bold text-featured-foreground shadow-sm">{x.ribbon}</span> : null}
+    <Button variant="outline" type="button" role="radio" aria-checked={method === x.id} disabled={x.disabled} onClick={() => { setMethod(x.id); setAgree(false); if (!hideSalaryAllowed(x.id)) setHideSalary(false); }}
+      className={cn("h-auto w-full items-start justify-start gap-3 whitespace-normal rounded-lg border bg-surface p-4 text-left",
+        x.tone === "teal" && "border-l-4 border-l-primary bg-primary/5 hover:bg-primary/10",
+        x.tone === "amber" && "border-l-4 border-l-featured bg-featured-bg hover:bg-featured-bg/80",
+        method === x.id ? (x.tone === "amber" ? "border-featured ring-2 ring-featured/40" : "border-primary ring-2 ring-primary/30") : x.tone ? "" : "border-border")}>
+      <x.icon className={cn("mt-0.5 size-5 shrink-0", x.tone === "amber" ? "text-featured-fg" : "text-primary")} />
       <span><span className="block font-semibold text-ink">{x.title}</span><span className="nums block text-sm text-muted-foreground">{x.text}{x.sub ? ` · ${x.sub}` : ""}</span></span>
     </Button>
     {x.reason ? <p className="px-1 text-xs text-muted-foreground">{x.reason}</p> : null}
   </div>;
+  const currentPlan = o?.plan ? pr.monthly.find(p => p.id === o.plan?.key) : undefined;
+  const includesTitle = method === "trial" ? "Free trial post" : method === "plan" ? `${o?.plan?.label ?? "Plan"} post` : method === "credit" ? `${pr.posts.standard.name} from your pack` : method ? pr.posts[tier].name : "";
+  const includesList: string[] = method === "free" ? [...FREE_INCLUDES]
+    : method === "trial" ? ["Website listing only — no WhatsApp or email distribution.", "Shows on the website during your 14-day trial"]
+    : method === "plan" ? (currentPlan?.includes.length ? currentPlan.includes : ["30 days on the website"])
+    : method === "credit" ? pr.posts.standard.includes
+    : method ? pr.posts[tier].includes : [];
   const separatePaid = usablePlan ? opts.filter(x => x.id === "standard" || x.id === "featured") : [];
   const firstOptions = usablePlan ? opts.filter(x => x.id !== "standard" && x.id !== "featured") : opts;
 
@@ -203,24 +206,31 @@ export function PostingCheckout({ userId, hasSalary, hasTrialSalary, onSubmit, o
           <Button variant="link" className="h-auto p-0" loading={buyingPack} loadingText="Opening secure checkout…" onClick={() => void buyPack()}>
             Buy a {offer.label} – {dollars(offer.price_cents)} ({perPost(offer)} per post, posts never expire)
           </Button>
+          {packSavingsCents(standardCents, offer) > 0 ? <span className="rounded-full bg-match-strong px-2.5 py-0.5 text-xs font-bold text-match-strong-foreground">Save {dollars(packSavingsCents(standardCents, offer))}</span> : null}
           <Link to="/employer/billing" hash="plans" className="text-muted-foreground underline hover:text-ink">See monthly plans</Link>
+          {pr.pack.includes.length ? <ul className="w-full space-y-0.5 text-foreground">{pr.pack.includes.map(f => <li key={f}>✓ {f}</li>)}</ul> : null}
         </div>
       ) : null}
 
-      {method === "free" || method === "standard" || method === "featured" ? (
-        <div className="rounded-xl border border-border bg-surface p-4 text-sm">
-          <p className="flex items-center font-semibold text-ink">{pr.posts[tier].name} includes{tier === "free" ? <HelpTip text="One free post at a time; salary must be shown" /> : null}</p>
+      {method ? (
+        <div className={cn("rounded-xl border bg-surface p-4 text-sm", method === "featured" ? "border-featured/60" : "border-border")}>
+          <p className="flex items-center font-semibold text-ink">{includesTitle} includes{method === "free" ? <HelpTip text="One free post at a time; salary must be shown" /> : null}</p>
           <ul className="mt-2 grid gap-1 text-foreground sm:grid-cols-2">
-            {(tier === "free" ? ["30 days on the website", "Salary range shown", "Full resumes from applicants", "Email alerts for new applicants"] : pr.posts[tier].includes).map((f) => <li key={f}>✓ {f}</li>)}
+            {includesList.map((f) => <li key={f}>✓ {f}</li>)}
           </ul>
         </div>
       ) : null}
 
-      {(method === "free" && freeAllowed || method === "trial") && freeNoSalary ? (
-        <p role="alert" className="rounded-xl border border-destructive/40 bg-destructive/10 p-4 text-sm text-ink">Free and trial posts need a salary range. Go back and add a minimum and maximum salary.</p>
+      {method === "free" && freeAllowed && freeNoSalary ? (
+        <p role="alert" className="rounded-xl border border-destructive/40 bg-destructive/10 p-4 text-sm text-ink">Free posts need a salary range. Go back and add a minimum and maximum salary.</p>
       ) : null}
 
-      {ready ? (
+      {ready && isFreePath(method) ? (
+        <div className="mx-auto max-w-md">
+          <Button size="lg" className="w-full" loading={paying} loadingText="Submitting…" onClick={() => void pay()}>{method === "trial" ? "Post with your trial" : "Post free"}</Button>
+          <p className="mt-2 text-center text-xs text-muted-foreground">By posting, you agree to the <Link to="/terms" target="_blank" rel="noopener noreferrer" className="font-medium text-primary underline">terms</Link>.</p>
+        </div>
+      ) : ready ? (
         <div className="mx-auto max-w-md rounded-xl border border-border bg-surface p-5">
           <h3 className="font-semibold text-ink">Order summary</h3>
           <dl className="nums mt-4 space-y-2 text-sm">
@@ -228,9 +238,9 @@ export function PostingCheckout({ userId, hasSalary, hasTrialSalary, onSubmit, o
             <Row k="Price" v={method === "plan" || method === "credit" ? "Included" : priceCents ? dollars(priceCents) : dollars(0)} />
             <div className="border-t border-border pt-2"><Row k="Total today" v={dollars(livePaid ? priceCents : 0)} bold /></div>
           </dl>
-          <label htmlFor="hide-salary" className={cn("mt-3 flex items-start gap-2 text-sm", canHideSalary(tier) ? "text-ink" : "text-muted-foreground")}>
-            <Checkbox id="hide-salary" checked={hideSalary} disabled={!canHideSalary(tier)} onCheckedChange={(v) => setHideSalary(v === true)} className="mt-0.5" />
-            <span>Hide salary on the listing{canHideSalary(tier) ? "" : " (not available on free posts)"}</span>
+          <label htmlFor="hide-salary" className="mt-3 flex items-start gap-2 text-sm text-ink">
+            <Checkbox id="hide-salary" checked={hideSalary} onCheckedChange={(v) => setHideSalary(v === true)} className="mt-0.5" />
+            <span>Hide salary on the listing</span>
             <HelpTip text="Paid posts may hide salary. Job seekers won't see a salary range on a hidden-salary listing; free posts must show it." />
           </label>
           <label htmlFor="agree" className="mt-4 flex items-start gap-2 text-sm text-ink">

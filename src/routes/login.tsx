@@ -89,6 +89,11 @@ function LoginPage() {
       <Button variant="link" className="mt-4 min-h-11 w-full" disabled={busy} onClick={() => { setMode(mode === "code" ? "password" : "code"); setFormErr(null); setNotFound(false); setErr({}); setPw(""); }}>
         {mode === "code" ? "Sign in with a password instead" : "Sign in with a code instead"}
       </Button>
+      <p className="mt-2 text-center text-xs text-muted-foreground">
+        By continuing, you agree to JobsAnytime&apos;s{" "}
+        <Link to="/terms" target="_blank" className="font-medium text-primary underline-offset-2 hover:underline">Terms</Link>{" "}and{" "}
+        <Link to="/privacy" target="_blank" className="font-medium text-primary underline-offset-2 hover:underline">Privacy Policy</Link>.
+      </p>
       <p className="mt-6 text-center text-sm text-muted-foreground">
         {/* A fresh sign-up form: nothing typed here (or its errors) carries over. */}
         New to JobsAnytime? <Link to="/signup" className="font-medium text-primary hover:text-primary-hover">Create an account</Link>

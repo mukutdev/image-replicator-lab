@@ -1,3 +1,10 @@
+## 2026-11-29 — UX-51 Aron's decisions
+- Home: subhead, employer logo strip (/public/logos), "How can we help?" removed, hero badges now real text (20,000+ / 10X); old number-baked hero images removed.
+- WhatsApp number +13292363223 everywhere; Terms/Privacy line on sign-in and sign-up; "Just exploring" removed.
+- Choose how to post: nothing preselected, includes for every option (price_settings.includes), Standard teal / Featured amber "Most popular", pack savings, "Post free" path, trial only when active.
+- Quick Apply: 30-day saved entries, new code wording; contact sharing unticked by default; help tips open on tap.
+- 649 tests pass; signed-in posting step not checked with a real account.
+
 ## 2026-11-26 — UX-50c Trial display
 - Trial progress uses Draft → Free trial → In review → Live; payment wording excluded.
 - Recruiters reads existing employer trial status; active trials go straight to bulk paste and ended trials offer plans.

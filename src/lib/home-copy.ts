@@ -20,3 +20,8 @@ export type MatchTierLabel = (typeof MATCH_TIERS)[number];
 export function matchLabel(tier: "strong" | "good" | "potential"): MatchTierLabel {
   return tier === "strong" ? "Strong Match" : tier === "good" ? "Good Match" : "Potential Match";
 }
+
+/** Hero subhead shown directly under the rotating headline. */
+export const HERO_SUBHEAD = "Your next job is already looking for you.";
+/** Hero picture badges (real text, so they can be edited without a new image). */
+export const HERO_BADGES = { seekers: { value: "20,000+", label: "job seekers on WhatsApp" }, speed: { value: "10X", label: "faster hiring" } } as const;
