@@ -1,3 +1,6 @@
+## 2026-11-29
+- Home employer logos: full colour, scrolling carousel on all screens with pause button.
+
 ## 2026-11-29 — UX-51 Aron's decisions
 - Home: subhead, employer logo strip (/public/logos), "How can we help?" removed, hero badges now real text (20,000+ / 10X); old number-baked hero images removed.
 - WhatsApp number +13292363223 everywhere; Terms/Privacy line on sign-in and sign-up; "Just exploring" removed.

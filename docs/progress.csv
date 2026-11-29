@@ -278,3 +278,4 @@ P-UX50-TRIAL,Employer,Trial banner and posting,/employer + /employer/jobs/new,Im
 P-UX50-SITEMAP,Public site,Recruiters sitemap entry,/recruiters,Blocked,2026-11-26,Public crawlable route and nav done; backend sitemap function unchanged as requested
 P-UX51-LOGOS,Public site,Employer logo strip + text hero badges,/,Implemented,2026-11-29,"Logos in /public/logos; 20,000+ and 10X as text"
 P-UX51-POST,Employer,Choose how to post includes,/employer/jobs/new,Implemented,2026-11-29,No preselect; price_settings.includes; Post free path; real account unavailable
+UX-52,Home,Employer logos carousel,/,Done,2026-11-29,"Full-colour logos, scrolling on all screens, pause button"

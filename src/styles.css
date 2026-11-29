@@ -649,12 +649,9 @@ body:has([role="dialog"][data-state="open"]) .wa-chat, body:has([role="alertdial
 }
 
 /* Employer logo strip: grayscale until hover; auto-scroll on phones only. */
-.logo-gray { filter: grayscale(1); opacity: 0.8; transition: filter 200ms, opacity 200ms; }
-.logo-gray:hover, li:hover > .logo-gray { filter: none; opacity: 1; }
 @keyframes logo-marquee { to { transform: translateX(-50%); } }
-@media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
-  .logo-marquee-track { animation: logo-marquee 40s linear infinite; }
-  .logo-marquee:hover .logo-marquee-track { animation-play-state: paused; }
+@media (prefers-reduced-motion: no-preference) {
+  .logo-marquee-track { animation: logo-marquee 45s linear infinite; }
+  .logo-marquee:hover .logo-marquee-track, .logo-marquee[data-paused="true"] .logo-marquee-track { animation-play-state: paused; }
 }
-@media (max-width: 767px) and (prefers-reduced-motion: reduce) { .logo-marquee { overflow-x: auto; } }
-@media (min-width: 768px) { .logo-marquee-track > [aria-hidden="true"] { display: none; } }
+@media (prefers-reduced-motion: reduce) { .logo-marquee { overflow-x: auto; } .logo-marquee-track > [aria-hidden="true"] { display: none; } }
