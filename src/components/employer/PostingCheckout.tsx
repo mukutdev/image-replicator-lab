@@ -223,7 +223,24 @@ export function PostingCheckout({ userId, jobTitle, jobLocation, hasSalary, hasT
             <div><h3 className="mb-3 text-sm font-semibold text-ink">{usablePlan || packCredits > 0 || trialActive ? "Your available options" : "Website listing"}</h3><div role="radiogroup" aria-label="Available posting options" className="grid gap-4 sm:grid-cols-2">{availableOptions.map(optionCard)}</div></div>
             <div><h3 className="mb-3 text-sm font-semibold text-ink">{usablePlan ? "Or pay for this post separately" : "Reach more job seekers"}</h3><div role="radiogroup" aria-label="Paid posting options" className="grid gap-4 sm:grid-cols-2">{paidOptions.map(optionCard)}</div></div>
           </>}
-          {offer ? <div className="border-y border-border py-5"><div className="flex flex-wrap items-center justify-between gap-3"><span className="flex items-center gap-2 font-semibold text-ink"><Package className="size-5 text-primary" />{offer.label}</span>{packSavingsCents(standardCents, offer) > 0 ? <span className="rounded border border-success-dot/25 bg-success-bg px-2 py-1 text-xs font-semibold text-success-fg">Save {dollars(packSavingsCents(standardCents, offer))}</span> : null}</div><p className="nums mt-2 text-sm text-muted-foreground">{dollars(offer.price_cents)} · {perPost(offer)} per post · Posts never expire</p>{pr.pack.includes.length ? <ul className="mt-3 space-y-1 text-sm text-foreground">{pr.pack.includes.map(f => <li key={f} className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-primary" />{f}</li>)}</ul> : null}<Button variant="link" className="mt-3 h-auto gap-2 p-0" loading={buyingPack} loadingText="Opening secure checkout…" onClick={() => void buyPack()}>Buy {offer.label}<ArrowRight className="size-4" /></Button></div> : null}
+          {offer ? (
+            <article aria-label={offer.label} className="min-w-0 rounded-lg border-2 border-border bg-surface p-5">
+              <div className="mb-4 flex items-center justify-between gap-3">
+                <span className="flex size-9 items-center justify-center rounded-lg bg-primary/10 text-primary"><Package className="size-5" aria-hidden /></span>
+                {packSavingsCents(standardCents, offer) > 0 ? <span className="rounded border border-success-dot/25 bg-success-bg px-2 py-1 text-xs font-semibold text-success-fg">Save {dollars(packSavingsCents(standardCents, offer))}</span> : null}
+              </div>
+              <h3 className="text-base font-semibold text-ink">{offer.label}</h3>
+              <p className="nums mt-1 text-2xl font-bold text-ink">{dollars(offer.price_cents)}</p>
+              <p className="nums mt-1 text-xs text-muted-foreground">{perPost(offer)} per post · One-time payment</p>
+              <div className="mt-4 border-t border-border pt-4">
+                {pr.pack.includes.length ? <ul className="grid gap-2 text-sm leading-relaxed text-foreground sm:grid-cols-2">{pr.pack.includes.map(f => <li key={f} className="flex items-start gap-2"><Check className="mt-1 size-3.5 shrink-0 text-primary" aria-hidden /><span>{f}</span></li>)}</ul> : null}
+                <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                  <p className="text-xs text-muted-foreground">Posts never expire</p>
+                  <Button variant="outline" className="min-h-11 gap-2 whitespace-normal border-primary/40 text-primary hover:bg-primary/5" loading={buyingPack} loadingText="Opening secure checkout…" onClick={() => void buyPack()}>Buy {offer.label}<ArrowRight className="size-4 shrink-0" /></Button>
+                </div>
+              </div>
+            </article>
+          ) : null}
           <Button variant="ghost" className="gap-2" onClick={onBack}><ArrowLeft className="size-4" />Back to preview</Button>
         </div>
         <aside id="posting-order-summary" className="min-w-0 scroll-mt-24 space-y-5 min-[1180px]:sticky min-[1180px]:top-24" aria-label="Your posting summary">

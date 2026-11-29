@@ -1,3 +1,7 @@
+## 2026-11-29 — Blast 3-pack card
+- Pack offer matches the bordered posting cards with prominent price and clear buy button.
+- Live pricing, savings, includes and existing checkout preserved.
+
 ## 2026-11-29 — Posting page redesign
 - Clear posting groups and package comparison with visible selection states.
 - Sticky job/order summary keeps price and payment action together.

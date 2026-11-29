@@ -1,4 +1,5 @@
 # Posting page redesign
+- [x] Blast 3-pack matches the clean bordered package cards with a prominent price and buy button.
 - [x] Clear option groups; integrated package comparison; focused job/order summary; preserved posting rules.
 - [x] 375px/1337px isolated choice/terms/pack/trial interactions; phone summary shortcut; 70 regression tests; actual guest form and employer sign-in guard checked.
 - [ ] Real signed-in posting/payment readback: user-managed Supabase session unavailable.
