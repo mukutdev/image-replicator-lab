@@ -276,9 +276,9 @@ P-UX50-PASTE,Employer,Bulk recruiter job drafts,/employer/recruiter/paste,Implem
 P-UX50B-VALIDATION,Shared components,Bulk draft friendly validation,/recruiters/paste + /employer/recruiter/paste,Implemented,2026-11-26,Tests cover six field messages and partial saves; AI defaults reminder recovery checked at 375px and desktop
 P-UX50-TRIAL,Employer,Trial banner and posting,/employer + /employer/jobs/new,Implemented,2026-11-26,Existing trial RPCs only; server counts; 615 tests pass; real account unavailable
 P-UX50-SITEMAP,Public site,Recruiters sitemap entry,/recruiters,Blocked,2026-11-26,Public crawlable route and nav done; backend sitemap function unchanged as requested
-P-UX51-LOGOS,Public site,Employer logo strip + text hero badges,/,Implemented,2026-11-29,"Logos in /public/logos; 20,000+ and 10X as text"
+P-UX51-LOGOS,Public site,Employer logo strip + text hero badges,/,Implemented,2026-11-30,"Complete supplied wordmarks; contained logos; hero badges below unobscured photo"
 P-UX51-POST,Employer,Choose how to post includes,/employer/jobs/new,Implemented,2026-11-29,Redesigned comparison cards and sticky summary; live settings and Free wording preserved
-UX-52,Home,Employer logos carousel,/,Done,2026-11-29,"Full-colour logos, scrolling on all screens, pause button"
+UX-52,Home,Employer logos carousel,/,Done,2026-11-30,"Full-colour complete logos; larger tiles; manual scrolling; seamless loop and pause"
 UX-51b,Employer,Free card wording,/employer/jobs/new,Done,2026-11-29,Free card subtitle states no WhatsApp/email distribution
 P-UX52-AGENCY,Admin,Agency verification,/admin/agency-verification,Implemented,2026-11-29,Requested Verified Rejected All; approve/reject note; menu count; real signed-in unverified
 P-UX52-CONTACT,Employer,Free contact allowance,/employer/candidates + /employer/matches + /employer/recruit,Implemented,2026-11-29,Server allowance; existing contacts and applicants enabled; private company membership

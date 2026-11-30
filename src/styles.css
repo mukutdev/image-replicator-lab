@@ -652,11 +652,13 @@ body:has([role="dialog"][data-state="open"]) .wa-chat, body:has([role="alertdial
   .resume-toolbar-actions > div > button:last-child { width: 36px; }
 }
 
-/* Employer logo strip: grayscale until hover; auto-scroll on phones only. */
+/* Full-colour, contain-fitted logos; equal-width copies keep the loop seamless. */
+.logo-marquee { scrollbar-width: none; }
+.logo-marquee::-webkit-scrollbar { display: none; }
 @keyframes logo-marquee { to { transform: translateX(-50%); } }
 @media (prefers-reduced-motion: no-preference) {
   .logo-marquee-track { animation: logo-marquee 45s linear infinite; }
-  .logo-marquee:hover .logo-marquee-track, .logo-marquee[data-paused="true"] .logo-marquee-track { animation-play-state: paused; }
+  .logo-marquee:hover .logo-marquee-track, .logo-marquee:focus-within .logo-marquee-track, .logo-marquee[data-paused="true"] .logo-marquee-track { animation-play-state: paused; }
 }
 @media (prefers-reduced-motion: reduce) { .logo-marquee { overflow-x: auto; } .logo-marquee-track > [aria-hidden="true"] { display: none; } }
 

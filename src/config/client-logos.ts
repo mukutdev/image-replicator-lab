@@ -1,13 +1,19 @@
+import figAsset from "@/assets/fig-full.jpeg.asset.json";
+import hireAsset from "@/assets/hire-partners.jpeg.asset.json";
+import culinaryAsset from "@/assets/culinary-depot-full.webp.asset.json";
+import maiAsset from "@/assets/mai-placement-full.webp.asset.json";
+import gridpointAsset from "@/assets/gridpoint-full.webp.asset.json";
+
 /**
  * "Employers hiring on JobsAnytime" logo strip. Files live in /public/logos/; add a file there and one line here.
  * `dark` = white artwork that needs a dark tile to be visible.
  */
-export type ClientLogo = { file: string; dark?: boolean };
+export type ClientLogo = { file: string; dark?: boolean; url?: string; name?: string };
 export const CLIENT_LOGOS: ClientLogo[] = [
-  { file: "accurate-data-services.png" }, { file: "bh-photo.png" }, { file: "bhired.svg" }, { file: "culinary-depot.png" },
-  { file: "eisenstein-realty.png", dark: true }, { file: "elevate-career.svg", dark: true }, { file: "essek-recruiting.svg" }, { file: "fig.png" },
-  { file: "gridpoint.png" }, { file: "hire-solutions.png" }, { file: "ice-breaker-recruiting.png", dark: true }, { file: "kosher-koupon.png" },
-  { file: "mai-placement.png" }, { file: "nevut.png", dark: true }, { file: "ritas.png" }, { file: "sparks-center.png" }, { file: "yedei-chesed.png" },
+  { file: "accurate-data-services.png" }, { file: "bh-photo.png" }, { file: "bhired.svg" }, { file: "culinary-depot.png", url: culinaryAsset.url },
+  { file: "eisenstein-realty.png", dark: true }, { file: "elevate-career.svg", dark: true }, { file: "essek-recruiting.svg" }, { file: "fig.png", url: figAsset.url },
+  { file: "gridpoint.png", url: gridpointAsset.url, dark: true }, { file: "hire-solutions.png", url: hireAsset.url, name: "Hire Partners" }, { file: "ice-breaker-recruiting.png", dark: true }, { file: "kosher-koupon.png" },
+  { file: "mai-placement.png", url: maiAsset.url, dark: true }, { file: "nevut.png", dark: true }, { file: "ritas.png" }, { file: "sparks-center.png" }, { file: "yedei-chesed.png" },
 ];
 const SPECIAL: Record<string, string> = { bh: "B&H", bhired: "BHired", ritas: "Rita's" };
 /** Company name from the file name: "eisenstein-realty.png" → "Eisenstein Realty". */

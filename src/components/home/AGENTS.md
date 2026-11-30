@@ -1,0 +1,2 @@
+- Employer logos use the shared client-logo registry with optional asset URLs and contain-fitted fixed-size tiles; equal-width duplicate groups preserve seamless scrolling without cropping artwork.
+- Hero photo and badge rows have separate layout space so translated text and narrow screens cannot obscure the person.

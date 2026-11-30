@@ -1,3 +1,8 @@
+# Homepage images and logos
+- [x] Replace cropped logo icons with complete supplied wordmarks; contain every logo.
+- [x] Keep hero photo unobscured with badges below it on all screen sizes.
+- [x] All 17 logos loaded at 375/393/768/1024/1440px; no overflow or browser errors; pause/play and reduced-motion scrolling checked; 8 existing tests pass.
+
 # Posting page redesign
 - [x] Blast 3-pack matches the clean bordered package cards with a prominent price and buy button.
 - [x] Clear option groups; integrated package comparison; focused job/order summary; preserved posting rules.

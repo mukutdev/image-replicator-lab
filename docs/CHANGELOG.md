@@ -1,3 +1,9 @@
+## 2026-11-30 — Homepage images and logos
+- Full supplied FIG and Hire Partners logos replace icon-only/older artwork.
+- Complete Culinary Depot, MAI Placement and GridPoint wordmarks; contain-fitted carousel tiles.
+- Hero badges sit below the photo so the person stays visible at every screen size.
+- All 17 logos checked at five widths; pause/play and reduced-motion scrolling work; 8 tests pass.
+
 ## 2026-11-29 — Blast 3-pack card
 - Pack offer matches the bordered posting cards with prominent price and clear buy button.
 - Live pricing, savings, includes and existing checkout preserved.
