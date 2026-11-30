@@ -3152,6 +3152,13 @@ export type Database = {
       weekly_email_start: { Args: { _test?: boolean }; Returns: number }
       weekly_unsubscribe: { Args: { _token: string }; Returns: Json }
       wp_import_stage: { Args: { _key: string; _rows: Json }; Returns: number }
+      wp_sync_apply: { Args: { _rows: Json }; Returns: Json }
+      wp_sync_known: { Args: { _ids: number[] }; Returns: number[] }
+      wp_sync_log: {
+        Args: { _error: string; _found: number; _id: number; _result: Json }
+        Returns: number
+      }
+      wp_sync_may_run: { Args: never; Returns: boolean }
     }
     Enums: {
       account_type: "company" | "agency"
