@@ -448,6 +448,7 @@ export type Database = {
       }
       candidate_profiles: {
         Row: {
+          avatar_path: string | null
           certifications: string[]
           city: string | null
           created_at: string
@@ -472,6 +473,7 @@ export type Database = {
           years_experience: number | null
         }
         Insert: {
+          avatar_path?: string | null
           certifications?: string[]
           city?: string | null
           created_at?: string
@@ -496,6 +498,7 @@ export type Database = {
           years_experience?: number | null
         }
         Update: {
+          avatar_path?: string | null
           certifications?: string[]
           city?: string | null
           created_at?: string
@@ -2450,6 +2453,13 @@ export type Database = {
       }
       can_contact_candidates: { Args: never; Returns: boolean }
       can_search_candidates: { Args: never; Returns: boolean }
+      candidate_avatar_paths: {
+        Args: { _ids: string[] }
+        Returns: {
+          avatar_path: string
+          user_id: string
+        }[]
+      }
       candidate_card_extras: {
         Args: { _ids: string[] }
         Returns: {
@@ -2778,6 +2788,7 @@ export type Database = {
           salary_min: number
         }[]
       }
+      job_search_suggest: { Args: { _q: string }; Returns: Json }
       mark_conversation_read: {
         Args: { _conversation_id: string }
         Returns: undefined
