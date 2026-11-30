@@ -1,0 +1,1 @@
+- Admin Applications and Job seeker details share AdminResume over the employer ResumeViewer; only paths and filenames enter private queries, so fresh signed URLs remain viewer-local and expire unchanged.

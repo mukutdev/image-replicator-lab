@@ -9,6 +9,7 @@ import { listApplicationsForAdmin } from "@/lib/db/admin";
 import type { ApplicationStatus } from "@/lib/db/types";
 import { APPLICATION_STATUS_LABEL } from "@/lib/employer-jobs";
 import { pageHead } from "@/lib/seo";
+import { AdminResume } from "@/components/admin/AdminResume";
 
 export const Route = createFileRoute("/admin/applications")({
   head: () => pageHead("Admin · Applications", "Every application across the platform."),
@@ -30,7 +31,7 @@ function Page() {
         cols={[
           { label: "Job", render: (a) => a.job ? <span className="font-medium text-ink"><Link to="/jobs/$slug" params={{ slug: a.job.slug }} className="hover:text-primary">{a.job.title}</Link><SampleTag isDemo={a.job.is_demo} className="ml-1.5 align-middle" /></span> : "—" },
           { label: "Company", render: (a) => a.job?.company?.name ?? "—" },
-          { label: "Job seeker", render: (a) => <div><p className="text-ink">{a.candidate?.full_name || "No name yet"}</p><p className="text-xs text-muted-foreground break-all">{a.candidate?.email}</p></div> },
+          { label: "Job seeker", render: (a) => <div className="space-y-1.5"><p className="text-ink">{a.candidate?.full_name || "No name yet"}</p><p className="text-xs text-muted-foreground break-all">{a.candidate?.email}</p><AdminResume path={a.resume_path} fileName={a.resume_file_name} name={a.candidate?.full_name || "No name yet"} email={a.candidate?.email ?? null} jobTitle={a.job?.title ?? null} /></div> },
           { label: "Status", render: (a) => <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-ink">{APPLICATION_STATUS_LABEL[a.status]}</span> },
           { label: "Applied", className: "nums", render: (a) => fmtDate(a.created_at) },
         ]}

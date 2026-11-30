@@ -1,3 +1,9 @@
+# UX-53 Admin resume access
+- [x] Applications batches resume paths and filenames; Job seeker details reads filename.
+- [x] Shared outline resume action and phone full-screen right sheet reuse existing viewer.
+- [x] Six regression tests pass; isolated 375px/1440px sheet opens/closes/reopens without overflow or browser errors; preview build clean.
+- [ ] Real signed-in admin resume readback: user-managed Supabase session unavailable.
+
 # Homepage images and logos
 - [x] Replace cropped logo icons with complete supplied wordmarks; contain every logo.
 - [x] Keep hero photo unobscured with badges below it on all screen sizes.

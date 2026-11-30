@@ -12,6 +12,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSepara
 import { MoreHorizontal } from "lucide-react";
 import { AdminCredit, AdminPackPosts } from "./AdminCredit";
 import { ConfirmDialog, DataList, FilterSelect, fmtDate, Pager, SearchBox } from "./AdminKit";
+import { AdminResume } from "./AdminResume";
 
 type Role = "candidate" | "employer";
 /** "Hiring need: 3 · Nov 23, 2026" from the employer's "How many employees?" answer. */
@@ -73,7 +74,7 @@ export function AdminUsers({ role, initialQuery = "" }: { role: Role; initialQue
               <>
                 <Item k="Headline" v={details.data.profile?.headline || "—"} />
                 <Item k="Location" v={[details.data.profile?.city, details.data.profile?.state].filter(Boolean).join(", ") || "—"} />
-                <Item k="Resume" v={details.data.profile?.resume_path ? "Uploaded" : "None"} />
+                <Item k="Resume" v={<AdminResume key={view?.id} path={details.data.profile?.resume_path ?? null} fileName={details.data.profile?.resume_file_name ?? null} name={shownName(view)} email={view?.email ?? null} />} />
                 <Item k="Visible to employers" v={details.data.profile?.visible_to_employers ? "Yes" : "No"} />
                 <Item k="Applications" v={details.data.applications} />
               </>

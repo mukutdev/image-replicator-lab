@@ -1,3 +1,8 @@
+## 2026-11-30 — UX-53 Admin resumes
+- Applications and Job seeker details expose uploaded resumes in a right-side sheet.
+- Full-screen phone viewer reuses existing short-lived signed links; nothing new stored.
+- Added data-read regression tests; real admin access unavailable for verification.
+
 ## 2026-11-30 — Homepage images and logos
 - Full supplied FIG and Hire Partners logos replace icon-only/older artwork.
 - Complete Culinary Depot, MAI Placement and GridPoint wordmarks; contain-fitted carousel tiles.

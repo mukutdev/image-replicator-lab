@@ -31,10 +31,10 @@ P-027,Employer,Recruit campaigns,/employer/recruit,Implemented,2026-11-29,Server
 P-028,Employer,Company profile,/employer/company,Functional,2026-11-26,Every input has a visible linked label; city and state spacing preserved
 P-029,Employer,Billing,/employer/billing,Implemented,2026-11-29,Live package labels; plan trial/verification flows; 375px isolated checks; signed-in unverified
 P-030,Admin,Overview,/admin,Implemented,2026-11-07,Real admin_attention card and badge; minute/focus refresh; real account actions unverified
-P-031,Admin,Candidates,/admin/candidates,Functional,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
+P-031,Admin,Candidates,/admin/candidates,Implemented,2026-11-30,Details opens existing resume viewer; original filename; real admin access unverified
 P-032,Admin,Employers,/admin/employers,Implemented,2026-11-26,Company drawer shows trial start end and positions; real account unverified
 P-033,Admin,Jobs,/admin/jobs,Implemented,2026-11-26,Shared Trial badge on job lists and review; no paid pricing label for trial
-P-034,Admin,Applications,/admin/applications,Functional,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
+P-034,Admin,Applications,/admin/applications,Implemented,2026-11-30,Resume action under seeker name; phone full-screen sheet; real admin access unverified
 P-035,Admin,Subscriptions,/admin/subscriptions,Not started,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 P-036,Admin,Featured jobs,/admin/featured,Implemented,2026-11-07,Featured jobs remaining-day count uses singular/plural
 P-037,Admin,Alerts & opt-ins,/admin/alerts,Implemented,2026-11-07,Real email alerts overview; totals category bars and searchable list
@@ -119,8 +119,8 @@ P-COMPANY-FILTERS,Employer,Company-scoped recruit and client lists,/employer/rec
 P-115,Public site,Category & location job pages on database,/jobs/category/$slug + /jobs/location/$slug,Implemented,2026-11-14,Shared loader/component queries render real first-page cards in server HTML
 P-116,Candidate,Real one-tap Apply,/jobs/$slug,Functional,2026-10-31,Saved profile + resume; note autosaved per user/job and cleared after applying
 P-117,Admin,Jobs approval queue + all jobs on database,/admin/jobs,Functional,2026-10-30,Approve / Reject with reason / Close / Delete; search; status + sample filters
-P-118,Admin,Candidates & Employers on database,/admin/candidates + /admin/employers,Functional,2026-10-30,Search; details drawer; Suspend / Unsuspend
-P-119,Admin,Applications on database,/admin/applications,Functional,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
+P-118,Admin,Candidates & Employers on database,/admin/candidates + /admin/employers,Functional,2026-11-30,Job seeker details adds resume filename and viewer; employer view unchanged
+P-119,Admin,Applications on database,/admin/applications,Implemented,2026-11-30,Batched candidate resume paths and filenames; existing access rules unchanged
 P-120,Admin,Audit log on database,/admin/audit-log,Functional,2026-10-30,Read-only; filter by action type
 P-121,Admin,Sample data card + real Needs attention,/admin,Implemented,2026-11-07,Real operational attention RPC; existing sample controls unchanged
 P-122,Shared components,Public pages request approved columns only,/jobs + /companies/$slug,Functional,2026-10-30,No owner_id / created_by / *
@@ -285,3 +285,4 @@ P-UX52-CONTACT,Employer,Free contact allowance,/employer/candidates + /employer/
 P-UX52-ACCESS,Employer,Monthly plan trial and verification,/employer/billing + /employer/jobs/new,Verified in isolation,2026-11-29,First-plan eligibility; zero-trial checkout response handled; request note max 500
 P-UX52-TESTS,Shared components,Package structure regressions,—,Verified,2026-11-29,672 tests; live public settings; isolated 375px/1414px posting and verification; no backend edits
 P-POST-REDESIGN,Employer,Posting page redesign,/employer/jobs/new,Implemented,2026-11-29,Bordered 3-pack card with clear price and buy button; prior phone checks preserved; real signed-in checkout unavailable
+P-UX53,Admin,Resume access,/admin/applications + /admin/candidates,Implemented,2026-11-30,Shared resume sheet; fresh viewer-local links; no storage or database changes

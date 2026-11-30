@@ -146,7 +146,7 @@ export async function userDetails(userId: string, role: "candidate" | "employer"
   const id = uuid.parse(userId);
   if (role === "candidate") {
     const [cp, apps] = await Promise.all([
-      supabase.from("candidate_profiles").select("headline, city, state, resume_path, visible_to_employers, share_contact").eq("user_id", id).maybeSingle(),
+      supabase.from("candidate_profiles").select("headline, city, state, resume_path, resume_file_name, visible_to_employers, share_contact").eq("user_id", id).maybeSingle(),
       supabase.from("applications").select("id", { count: "exact", head: true }).eq("candidate_id", id),
     ]);
     unwrap(apps);
@@ -173,9 +173,13 @@ export async function listApplicationsForAdmin(f: { status?: string; page?: numb
   const res = await q;
   const { rows } = rangeOrEmpty(res);
   const ids = [...new Set(rows.map((r) => r.candidate_id))];
-  const profs = ids.length ? unwrap(await supabase.from("profiles").select("id, full_name, email").in("id", ids)) ?? [] : [];
+  const [profs, resumes] = ids.length ? await Promise.all([
+    supabase.from("profiles").select("id, full_name, email").in("id", ids).then((r) => unwrap(r) ?? []),
+    supabase.from("candidate_profiles").select("user_id, resume_path, resume_file_name").in("user_id", ids).then((r) => unwrap(r) ?? []),
+  ]) : [[], []];
   const byId = new Map(profs.map((p) => [p.id, p]));
-  return { total: res.count ?? 0, rows: rows.map((r) => ({ ...r, candidate: byId.get(r.candidate_id) ?? null })) };
+  const resumeById = new Map(resumes.map((p) => [p.user_id, p]));
+  return { total: res.count ?? 0, rows: rows.map((r) => ({ ...r, candidate: byId.get(r.candidate_id) ?? null, resume_path: resumeById.get(r.candidate_id)?.resume_path ?? null, resume_file_name: resumeById.get(r.candidate_id)?.resume_file_name ?? null })) };
 }
 
 export async function listAuditLogWithActors(f: { action?: string; page?: number } = {}) {
