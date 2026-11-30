@@ -291,3 +291,4 @@ P-UX55,Shared components,Profile redesign,/candidate/profile + employer profiles
 P-UX56,Public site,Keyword suggestions,/ + /jobs,Verified,2026-11-30,702 tests pass; live public title/category selections; 375/1440px keyboard and dropdown checks
 P-UX57A,Shared components,Employer first-visit help tours,/employer + signed-in headers,Verified in isolation,2026-11-30,717 tests; 375/1440px timing replay guides keyboard and cleanup; real signed-in verification unavailable
 P-UX58,Public site,Main site address,All public pages,Verified,2026-11-30,29 tests; live canonical and JSON-LD verified; 284 sitemap links already correct; no override configured; no redirects or robots changes
+P-UX57B,Job seeker and admin help tours,Done,2026-11-30,Tours via shared engine; employer tours unchanged

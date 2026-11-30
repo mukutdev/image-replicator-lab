@@ -188,6 +188,7 @@ export function AppSidebar({
         ) : null}
 
         <nav
+          data-tour="workspace-nav"
           aria-label="Workspace pages"
           className="min-h-0 flex-1 overflow-y-auto px-3 pb-2 pt-1.5"
         >

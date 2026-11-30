@@ -2,13 +2,19 @@ import type { NavTo } from "@/components/layout/nav-types";
 
 export type TourRole = "employer" | "candidate" | "admin";
 export type TourStep = { target?: string; title: string; body: string; placement?: "top" | "bottom" | "left" | "right" };
-export type HelpTour = { id: string; version: number; role: TourRole; name: string; to: NavTo; steps: TourStep[]; agencyOnly?: boolean };
+export type HelpTour = { id: string; version: number; role: TourRole; name: string; to: NavTo; steps: TourStep[]; agencyOnly?: boolean;
+  /** Path prefix for pages with a parameter (a job page); such guides are listed only while their page is open. */
+  prefix?: string };
 export const TOUR_START_DELAY = 600;
 export const TOUR_PADDING = 8;
 export const tourSeenKey = (userId: string, tour: Pick<HelpTour, "id" | "version">) => `ja-tour:${userId}:${tour.id}:v${tour.version}`;
 const step = (target: string, title: string, body: string): TourStep => ({ target: `[data-tour="${target}"]`, title, body });
 const end: TourStep = { title: "You're ready", body: "Take your time. Open the help guide whenever you want another look." };
-const tour = (id: string, name: string, to: NavTo, steps: TourStep[], agencyOnly = false): HelpTour => ({ id, name, to, version: 1, role: "employer", steps: [...steps, end], agencyOnly });
+const tour = (id: string, name: string, to: NavTo, steps: TourStep[], agencyOnly = false, role: TourRole = "employer"): HelpTour => ({ id, name, to, version: 1, role, steps: [...steps, end], agencyOnly });
+const seeker = (id: string, name: string, to: NavTo, steps: TourStep[], prefix?: string): HelpTour => ({ ...tour(id, name, to, steps, false, "candidate"), ...(prefix ? { prefix } : {}) });
+const admin = (id: string, name: string, to: NavTo, steps: TourStep[]): HelpTour => tour(id, name, to, steps, false, "admin");
+const header = (title: string, body: string) => step("page-header", title, body);
+const replay = step("help-guide", "Help is always here", "Tap the question mark any time to replay this tour or open another guide.");
 
 export const EMPLOYER_TOURS: HelpTour[] = [
   tour("employer-dashboard", "Your dashboard", "/employer", [
@@ -106,14 +112,180 @@ export const EMPLOYER_TOURS: HelpTour[] = [
   ]),
 ];
 
+export const SEEKER_TOURS: HelpTour[] = [
+  seeker("seeker-dashboard", "Your dashboard", "/candidate", [
+    { title: "Welcome to JobsAnytime", body: "This is your home for finding work in your community. Here's a quick look around." },
+    step("seeker-recommended", "Jobs picked for you", "Strong, Good and Potential show how well a job fits your profile. Each card says why it was suggested."),
+    step("seeker-strength", "Profile strength", "A fuller profile helps you get better matches. Follow the next tip to improve it."),
+    step("seeker-applications", "Your applications", "See the jobs you applied to and where each one stands."),
+    step("seeker-alerts", "Job alerts", "Get new jobs by email. Set up or change your alerts here."),
+    replay,
+  ]),
+  seeker("seeker-jobs", "Find jobs", "/jobs", [
+    step("jobs-search", "Search for a job", "Type a job title or keyword. Suggestions appear as you type, so you can pick one quickly."),
+    step("jobs-location", "Choose a location", "Pick a community or area, or keep all locations."),
+    step("jobs-filters", "Narrow your list", "Filter by category, job type, remote or hybrid, when it was posted and experience level."),
+    step("jobs-results", "Look at a job", "Open a card to read the full job. Tap the heart to save it; Featured jobs are marked."),
+    step("jobs-alert", "Get these jobs by email", "Save this search as an email alert so new matching jobs come to you."),
+  ]),
+  seeker("seeker-job-page", "This job page", "/jobs", [
+    step("job-details", "Read the details", "Check the job, location, type and pay before you apply."),
+    step("job-apply", "Apply in one tap", "Your saved profile and resume are used. You can add a short note to the employer before sending."),
+    step("job-save", "Save it for later", "Not ready yet? Save the job and find it under Saved jobs."),
+    step("job-share", "Share or refer", "Send this job to a friend. When the employer offers a referral bonus, you can also get your own referral link."),
+  ], "/jobs/"),
+  seeker("seeker-profile", "Your profile", "/candidate/profile", [
+    header("Your profile", "Employers see this when you apply. Keep it short, clear and up to date."),
+    { title: "Add a photo if you like", body: "A photo is optional. Employers see it only after you apply to their job." },
+    { title: "Headline and summary", body: "Say in a line or two what you do and what you're looking for." },
+    { title: "Experience, education and skills", body: "Add your work history, studies and skills. They help us suggest the right jobs." },
+    { title: "Your resume", body: "Upload a resume or build one. Employers get it when you apply." },
+    { title: "Contact and privacy", body: "Choose whether employers can find you and whether your phone and email are shared." },
+    { title: "Job preferences", body: "Pick the fields and types of work you want, so suggestions fit you better." },
+  ]),
+  seeker("seeker-resume", "Resume builder", "/candidate/resume", [
+    header("Build your resume", "Make a clean resume here, step by step."),
+    { title: "Pick a template", body: "Choose a look and colour. You can change it any time." },
+    { title: "Fill in each section", body: "Add your details, experience, education and skills. Jump between sections from the side." },
+    { title: "Improve it with AI", body: "Ask AI for better wording. You approve or skip each change, nothing is changed without you." },
+    { title: "Download or use it", body: "Download a PDF, or choose Use as my resume so it's sent when you apply." },
+  ]),
+  seeker("seeker-applications", "Your applications", "/candidate/applications", [
+    header("Your applications", "Every job you applied to is listed here."),
+    { title: "What the status means", body: "Applied means it was sent. Reviewed means the employer looked. Interview, Hired and Not a fit show their decision." },
+    { title: "Follow the timeline", body: "Open an application to see each step and when it happened." },
+    { title: "Changed your mind?", body: "You can withdraw an application when that option is shown." },
+  ]),
+  seeker("seeker-saved", "Saved jobs", "/candidate/saved", [
+    header("Saved jobs", "Jobs you saved with the heart are kept here."),
+    { title: "Apply when ready", body: "Open a saved job to apply. Closed jobs are marked so you don't miss a change." },
+    { title: "Clean up your list", body: "Tap the heart again to remove a job you no longer want." },
+  ]),
+  seeker("seeker-invites", "Invites", "/candidate/invites", [
+    header("Invites from employers", "Employers who think you may fit can invite you to apply."),
+    { title: "It's your choice", body: "Open an invite to read the job. Apply only if it suits you." },
+    { title: "Keep an eye out", body: "New invites also show on your dashboard and in your notifications." },
+  ]),
+  seeker("seeker-alerts", "Job alerts", "/candidate/alerts", [
+    header("Job alerts", "Get new jobs by email without searching every day."),
+    { title: "Instant or daily", body: "Choose to hear about new jobs right away or in one daily email." },
+    { title: "Stop any time", body: "Turn off or delete an alert here, or use the unsubscribe link in any alert email." },
+  ]),
+  seeker("seeker-referrals", "Referrals", "/referrals", [
+    header("Your referrals", "See the people you referred and how each referral is going."),
+    { title: "How bonuses work", body: "Some employers pay a bonus if the person you refer is hired. The employer pays it directly." },
+    { title: "Refer from a job", body: "Open a job with a referral bonus and get your own link to share." },
+  ]),
+  seeker("seeker-messages", "Messages", "/candidate/messages", [
+    header("Messages", "Talk with employers about their jobs here."),
+    { title: "Reply in one place", body: "Choose a conversation to read and reply. Unread messages are marked." },
+    { title: "Stay safe", body: "Never send bank details, passwords or your Social Security number in chat. Report anything that feels wrong." },
+  ]),
+  seeker("seeker-interview", "Your interview", "/candidate", [
+    { title: "How this interview works", body: "The employer asks a few short questions. Answer by voice, video or writing, as shown." },
+    { title: "Take your time", body: "Read each question first. You get one retake per question if you want to try again." },
+    { title: "Send when done", body: "When you finish, your answers go to the employer. They make the decision." },
+  ], "/candidate/interview/"),
+  seeker("seeker-settings", "Settings", "/candidate/settings", [
+    header("Settings", "Manage your account here."),
+    { title: "Sign-in and password", body: "You sign in with a code sent to your email. You can also add a password." },
+    { title: "Emails you get", body: "Turn the weekly jobs email on or off." },
+  ]),
+];
+
+export const ADMIN_TOURS: HelpTour[] = [
+  admin("admin-overview", "Overview", "/admin", [
+    step("admin-stats", "Key numbers", "Jobs waiting, live jobs, new sign-ups and applications. Click a number to open its list."),
+    step("admin-attention", "Needs attention", "Items that need an admin decision. Open each one to take care of it."),
+    step("workspace-nav", "Quick links", "Every admin page is in this menu, grouped by area."),
+    replay,
+  ]),
+  admin("admin-jobs", "Jobs", "/admin/jobs", [
+    header("Jobs", "Review new posts before they go live."),
+    { title: "Approval queue", body: "Jobs waiting for approval are listed first. Open one to check it." },
+    { title: "Approve or reject", body: "Approve to publish. When you reject, choose a reason; the employer sees it so they can fix the post." },
+    { title: "Featured and imported jobs", body: "See which jobs are Featured, and review jobs imported from WhatsApp the same way." },
+  ]),
+  admin("admin-seekers", "Job seekers", "/admin/candidates", [
+    header("Job seekers", "Everyone who looks for work on JobsAnytime."),
+    { title: "Search and filter", body: "Search by name or email and filter by status." },
+    { title: "Open details", body: "See a person's profile and open their resume with a short-lived link." },
+    { title: "Block or remove", body: "Block or remove an account only when needed. Read the confirmation first." },
+  ]),
+  admin("admin-employers", "Employers", "/admin/employers", [
+    header("Employers", "Companies and agencies that hire on JobsAnytime."),
+    { title: "The employer list", body: "Open a company to see its jobs, plan and activity." },
+    { title: "Verify agencies", body: "Agency plans need approval. Review requests on the Agency verification page." },
+    { title: "Free posts and credit", body: "Grant free posts or credit from the employer's details when available." },
+  ]),
+  admin("admin-agency", "Agency verification", "/admin/agency-verification", [
+    header("Agency verification", "Agencies ask to be verified before using agency plans."),
+    { title: "Approve or reject", body: "Check the request, then approve or reject with a short note." },
+  ]),
+  admin("admin-applications", "Applications", "/admin/applications", [
+    header("Applications", "Every application sent on JobsAnytime."),
+    { title: "Filter by status", body: "Narrow the list to one status." },
+    { title: "View resume and job", body: "Open the person's resume with View resume, or open the job they applied to." },
+  ]),
+  admin("admin-payments", "Payments", "/admin/payments", [
+    header("Payments", "Every completed and unfinished payment."),
+    { title: "Refunds", body: "Refunds are made in Stripe. This page shows what was paid." },
+  ]),
+  admin("admin-subscriptions", "Subscriptions", "/admin/subscriptions", [
+    header("Subscriptions", "Monthly plans employers have."),
+    { title: "Plan states", body: "See which plans are on trial, active, ending or cancelled." },
+  ]),
+  admin("admin-pricing", "Pricing and packages", "/admin/pricing", [
+    header("Pricing and packages", "Set the names, prices and what each package includes."),
+    { title: "Changes show everywhere", body: "What you save here is shown on the posting step and plans page. Check it before saving." },
+  ]),
+  admin("admin-categories", "Categories", "/admin/categories", [
+    header("Categories", "The job categories people browse and search."),
+    { title: "Add, rename or hide", body: "Add a category, rename it or hide one you no longer use." },
+    { title: "Popular and keywords", body: "Mark popular categories, and add keywords that power the search suggestions." },
+  ]),
+  admin("admin-markets", "Locations and markets", "/admin/markets", [
+    header("Locations and markets", "The communities jobs reach."),
+    { title: "Read-only for now", body: "This list shows the markets in use. Employers only see the community their job reaches." },
+  ]),
+  admin("admin-ai-content", "AI content review", "/admin/ai-content", [
+    header("AI content review", "Check text that AI helped write."),
+    { title: "Review and decide", body: "Filter by type and open an item to review it." },
+  ]),
+  admin("admin-seo", "SEO pages", "/admin/seo", [
+    header("SEO pages", "Titles and descriptions search engines show for each page."),
+    { title: "Edit with care", body: "Choose a page, update its text and save. Keep it short and accurate." },
+  ]),
+  admin("admin-reports", "Reports and moderation", "/admin/reports", [
+    header("Reports and moderation", "Reports from users about jobs, people or messages."),
+    { title: "Flagged messages", body: "Messages flagged for safety are reviewed on the Flagged messages page." },
+  ]),
+  admin("admin-alerts", "Job alerts", "/admin/alerts", [
+    header("Job alerts", "Email alerts people set up for new jobs."),
+    { title: "Search alerts", body: "Find alerts by email to help someone who asks about theirs." },
+  ]),
+];
+
+const ALL_TOURS = [...EMPLOYER_TOURS, ...SEEKER_TOURS, ...ADMIN_TOURS];
+/** Guides for the menu: prefix-only guides (a job page) appear only while that page is open. */
+export const listedGuides = (guides: HelpTour[], current?: HelpTour) => guides.filter(t => !t.prefix || t.id === current?.id);
+/** Signed-in job seekers also get tours on public job and referral pages. */
+export function tourRoleFor(path: string, roles: readonly string[]): TourRole | null {
+  if (path.startsWith("/employer")) return "employer";
+  if (path.startsWith("/candidate")) return "candidate";
+  if (path.startsWith("/admin")) return "admin";
+  const seekerOnly = roles.includes("candidate") && !roles.includes("employer") && !roles.includes("admin");
+  return seekerOnly && (path === "/jobs" || path.startsWith("/jobs/") || path === "/referrals") ? "candidate" : null;
+}
+
 export function toursForRole(role: TourRole | null, isAgency: boolean) {
-  return EMPLOYER_TOURS.filter(t => t.role === role && (!t.agencyOnly || isAgency));
+  return ALL_TOURS.filter(t => t.role === role && (!t.agencyOnly || isAgency));
 }
 export function tourForPage(tours: HelpTour[], pathname: string, suggested = false) {
   const path = pathname.replace(/\/$/, "");
   if (path.startsWith("/employer/prescreening/")) return tours.find(t => t.id === "employer-screening");
   if (path === "/employer/applicants" && suggested) return tours.find(t => t.id === "employer-suggested");
-  return tours.find(t => t.to === path);
+  return tours.find(t => t.prefix ? path.startsWith(t.prefix) && path.length > t.prefix.length : t.to === path && !tours.some(o => o.prefix && path.startsWith(o.prefix)));
 }
 
 export function availableSteps(steps: TourStep[], visible: (selector: string) => boolean) {

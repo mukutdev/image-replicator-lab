@@ -114,7 +114,7 @@ function Overview() {
 
       {q.isError && <p role="alert" className="rounded-lg border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive">Couldn't load the dashboard. {q.error instanceof Error ? q.error.message : ""}</p>}
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div data-tour="admin-stats" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {!d ? Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-[104px] rounded-xl" />) : (
           <>
             <StatCard index={0} label="Waiting for approval" value={n(d.totals.jobs_pending)} hint={d.totals.jobs_pending > 0 ? "Open the queue" : "Nothing waiting"} icon={Clock} onClick={() => void navigate({ to: "/admin/jobs", search: { status: "pending_approval" } })} />
@@ -125,7 +125,7 @@ function Overview() {
         )}
       </div>
 
-      <AttentionCard />
+      <div data-tour="admin-attention"><AttentionCard /></div>
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-3">
         <div className="min-w-0 lg:col-span-2"><RecentActivity d={d} approving={approving} approve={approve} review={setRejecting} /></div>

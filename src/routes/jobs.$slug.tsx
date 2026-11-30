@@ -183,7 +183,7 @@ function JobDetail({ jobOverride }: { jobOverride?: PublicJobDetail } = {}) {
         <span className="truncate font-medium text-ink">{job.title}</span>
       </nav>
 
-      <header className="relative mt-4 rounded-2xl border border-border bg-surface p-4 sm:mt-6 sm:p-8">
+      <header data-tour="job-details" className="relative mt-4 rounded-2xl border border-border bg-surface p-4 sm:mt-6 sm:p-8">
         {!job.is_demo ? (
           // Phones: Save + Share sit in the card's corner; Apply lives in the sticky bar at the bottom.
           <div className="absolute right-2 top-2 flex items-center sm:hidden">
@@ -230,7 +230,7 @@ function JobDetail({ jobOverride }: { jobOverride?: PublicJobDetail } = {}) {
                 <Button asChild variant="link" className="h-auto px-0"><Link to="/resume">Upload resume</Link></Button>
               </div>
             ) : (
-              <Button size="lg" disabled={jobClosed || isApplied} onClick={onApply} className="h-12 flex-1 max-sm:hidden bg-primary px-8 text-primary-foreground hover:bg-primary-hover lg:flex-none">
+              <Button data-tour="job-apply" size="lg" disabled={jobClosed || isApplied} onClick={onApply} className="h-12 flex-1 max-sm:hidden bg-primary px-8 text-primary-foreground hover:bg-primary-hover lg:flex-none">
                 {jobClosed ? closedLabel : isApplied ? <><Check className="size-4" aria-hidden />Applied</> : "Apply now"}
               </Button>
             )}
@@ -240,9 +240,9 @@ function JobDetail({ jobOverride }: { jobOverride?: PublicJobDetail } = {}) {
             {!job.is_demo && !ref && (!session || quickMode) ? (
               <QuickApplyDialog open={applyOpen} onOpenChange={setApplyOpen} jobId={job.id} jobTitle={job.title} company={employer.name ?? "the employer"} usesScreening={!!prescreen.data && prescreen.data.mode !== "off"} resumeSaved={savedQuick} onApplied={() => setJustApplied(true)} />
             ) : null}
-            {!job.is_demo ? <span className="max-sm:hidden"><SaveJobButton jobId={job.id} title={job.title} /></span> : null}
+            {!job.is_demo ? <span data-tour="job-save" className="max-sm:hidden"><SaveJobButton jobId={job.id} title={job.title} /></span> : null}
             <ShareMenu share={share}>
-              <Button size="lg" variant="outline" className={cn("h-12", !job.is_demo && "max-sm:hidden")} aria-label="Share job">
+              <Button data-tour="job-share" size="lg" variant="outline" className={cn("h-12", !job.is_demo && "max-sm:hidden")} aria-label="Share job">
                 <Share2 className="size-4" aria-hidden /><span className="hidden sm:inline">Share</span>
               </Button>
             </ShareMenu>
@@ -260,7 +260,7 @@ function JobDetail({ jobOverride }: { jobOverride?: PublicJobDetail } = {}) {
                 <Button asChild size="lg" className="h-12 bg-primary text-primary-foreground hover:bg-primary-hover"><Link to="/resume">Upload resume</Link></Button>
               </div>
             ) : (
-              <Button size="lg" disabled={jobClosed || isApplied} onClick={onApply} className="h-12 w-full bg-primary text-primary-foreground hover:bg-primary-hover">
+              <Button data-tour="job-apply" size="lg" disabled={jobClosed || isApplied} onClick={onApply} className="h-12 w-full bg-primary text-primary-foreground hover:bg-primary-hover">
                 {jobClosed ? closedLabel : isApplied ? <><Check className="size-4" aria-hidden />Applied</> : "Apply now"}
               </Button>
             )}

@@ -20,6 +20,7 @@ export function PageHeader({ title, description, eyebrow, action, actions, class
   const trailing = actions ?? action;
   return (
     <header
+      data-tour="page-header"
       className={cn(
         "flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between",
         className,

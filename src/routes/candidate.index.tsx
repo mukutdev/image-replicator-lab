@@ -57,16 +57,16 @@ function CandidateDashboard() {
     <NextSteps userId={session.userId} profileStep={progress.percent < 100 && firstOpen ? { left: progress.open.length, to: firstOpen.to } : null} />
     <div className="grid gap-6 lg:grid-cols-3">
       <div className="min-w-0 space-y-6 lg:col-span-2">
-        <SectionCard title="Jobs for you" description="Picked from your profile, work history and the fields you chose." action={<Button asChild variant="link" className="min-h-11"><Link to="/candidate/matches">See all</Link></Button>}>
+        <SectionCard tourTarget="seeker-recommended" title="Jobs for you" description="Picked from your profile, work history and the fields you chose." action={<Button asChild variant="link" className="min-h-11"><Link to="/candidate/matches">See all</Link></Button>}>
           <RecommendedJobs userId={session.userId} limit={5} />
         </SectionCard>
-        <SectionCard title="Your applications" action={<Button asChild variant="link" className="min-h-11"><Link to="/candidate/applications">See all</Link></Button>}>
+        <SectionCard tourTarget="seeker-applications" title="Your applications" action={<Button asChild variant="link" className="min-h-11"><Link to="/candidate/applications">See all</Link></Button>}>
           {d.recent_applications.length ? <ul className="divide-y divide-border">{d.recent_applications.slice(0, 5).map((a) => <li key={a.id} className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0"><div className="min-w-0"><Link preload={false} to="/jobs/$slug" params={{ slug: a.job_slug }} className="block truncate font-semibold text-ink hover:text-primary">{a.job_title}</Link><p className="text-sm text-muted-foreground">{a.company} · <TimeAgo iso={a.applied_at} /></p></div><span className={`inline-flex shrink-0 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold ${CANDIDATE_STATUS[a.status].className}`}>{CANDIDATE_STATUS[a.status].label}</span></li>)}</ul>
             : <div className="py-4 text-sm text-muted-foreground"><p>No applications yet.</p><Button asChild className="mt-3 min-h-11"><Link to="/jobs">Find jobs</Link></Button></div>}
         </SectionCard>
       </div>
       <aside className="min-w-0 space-y-6">
-        <SectionCard title="Profile strength">
+        <SectionCard tourTarget="seeker-strength" title="Profile strength">
           <div className="flex items-center gap-4"><div role="progressbar" aria-label="Profile strength" aria-valuenow={progress.percent} aria-valuemin={0} aria-valuemax={100} className="relative size-16 shrink-0"><svg viewBox="0 0 100 100" className="size-full -rotate-90" aria-hidden><circle cx="50" cy="50" r="42" fill="none" stroke="currentColor" strokeWidth="8" className="text-muted" /><circle cx="50" cy="50" r="42" fill="none" stroke="currentColor" strokeWidth="8" pathLength="100" strokeDasharray={`${progress.percent} 100`} className="text-primary" /></svg><span className="nums absolute inset-0 flex items-center justify-center text-sm font-semibold text-ink">{progress.percent}%</span></div>
             <div className="min-w-0 text-sm">{firstOpen && progress.percent < 100 ? <><p className="text-muted-foreground">Next: {firstOpen.label}</p><Button asChild variant="link" className="h-auto min-h-11 px-0"><Link to={firstOpen.to}>Improve</Link></Button></> : <p className="text-ink">Your profile is complete.</p>}</div></div>
         </SectionCard>
@@ -74,7 +74,7 @@ function CandidateDashboard() {
           <div className="flex items-start gap-3 text-sm"><FileText className="mt-0.5 size-5 shrink-0 text-muted-foreground" aria-hidden /><div className="min-w-0">{d.profile.has_resume ? <><p className="truncate font-medium text-ink">{file ? resumeFileName(file, live?.resume_file_name) : "Resume on file"}</p><p className="text-muted-foreground">Employers see it when you apply.</p></> : <p className="text-muted-foreground">No resume yet</p>}</div></div>
           <Button asChild variant="outline" className="mt-3 min-h-11 w-full"><Link to={d.profile.has_resume ? "/candidate/resume" : "/resume"}>{d.profile.has_resume ? "Build or update resume" : "Upload or build one"}</Link></Button>
         </SectionCard>
-        <SectionCard title="Job alerts">
+        <SectionCard tourTarget="seeker-alerts" title="Job alerts">
           <div className="flex items-center gap-3 text-sm"><Bell className="size-5 shrink-0 text-muted-foreground" aria-hidden /><p className="text-muted-foreground">{d.counts.alerts ? `${plural(d.counts.alerts, "alert", "alerts")} on` : "No alerts yet"}</p>{d.counts.saved ? <Badge variant="secondary" className="ml-auto">{plural(d.counts.saved, "saved job", "saved jobs")}</Badge> : null}</div>
           <Button asChild variant="outline" className="mt-3 min-h-11 w-full"><Link to="/candidate/alerts">Manage</Link></Button>
         </SectionCard>

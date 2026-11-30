@@ -5,11 +5,13 @@ import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { listedGuides } from "@/lib/help-tours";
 import { useTour } from "./TourProvider";
 
 export function TourHelpMenu() {
   const { currentTour, guides, start, openGuide } = useTour();
   const [allOpen, setAllOpen] = useState(false);
+  const list = listedGuides(guides, currentTour);
   return <>
     <DropdownMenu>
       <TooltipProvider><Tooltip><TooltipTrigger asChild>
@@ -25,8 +27,8 @@ export function TourHelpMenu() {
     <Dialog open={allOpen} onOpenChange={setAllOpen}>
       <DialogContent className="max-h-[80dvh] overflow-y-auto rounded-xl">
         <DialogHeader><DialogTitle>All help guides</DialogTitle><DialogDescription>Choose a guide to open its page.</DialogDescription></DialogHeader>
-        {guides.length ? <ul className="divide-y divide-border">{guides.map(t => <li key={t.id}><Button variant="ghost" className="min-h-11 w-full justify-start whitespace-normal text-left" onClick={() => { setAllOpen(false); openGuide(t.id); }}><BookOpen className="size-4 shrink-0 text-primary" />{t.name}</Button></li>)}</ul>
-          : <p className="text-sm text-muted-foreground">Guides for this workspace are coming soon. Visit Help &amp; FAQ for answers.</p>}
+        {list.length ? <ul className="divide-y divide-border">{list.map(t => <li key={t.id}><Button variant="ghost" className="min-h-11 w-full justify-start whitespace-normal text-left" onClick={() => { setAllOpen(false); openGuide(t.id); }}><BookOpen className="size-4 shrink-0 text-primary" />{t.name}</Button></li>)}</ul>
+          : <p className="text-sm text-muted-foreground">There's no guide for this page. Visit Help &amp; FAQ for answers.</p>}
       </DialogContent>
     </Dialog>
   </>;

@@ -1,3 +1,8 @@
+## 2026-11-30 — UX-57b
+- Added first-visit tours for job seekers (dashboard, find jobs, job page, profile, resume, applications, saved, invites, alerts, referrals, messages, interviews, settings).
+- Added admin tours (overview, jobs, job seekers, employers, agency verification, applications, payments, subscriptions, pricing, categories, markets, AI content, SEO, reports, alerts).
+- "All help guides" now lists real guides; placeholder removed.
+
 ## 2026-11-30 — Hero WhatsApp logo
 - Home hero badge uses the real WhatsApp logo.
 

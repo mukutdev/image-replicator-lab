@@ -36,9 +36,6 @@ describe("help tour rules", () => {
     expect(toursForRole("employer", false).some(t => t.id === "employer-clients")).toBe(false);
     expect(toursForRole("employer", true).some(t => t.id === "employer-clients")).toBe(true);
   });
-  it("does not introduce job seeker or admin tours before UX-57b", () => {
-    expect(toursForRole("candidate", false)).toEqual([]); expect(toursForRole("admin", false)).toEqual([]);
-  });
   it("resolves posting separately from job management", () => {
     expect(tourForPage(EMPLOYER_TOURS, "/employer/jobs/new")?.id).toBe("employer-post");
     expect(tourForPage(EMPLOYER_TOURS, "/employer/jobs/")?.id).toBe("employer-jobs");
@@ -59,5 +56,30 @@ describe("help tour rules", () => {
   it("keeps desktop cards within the viewport and caps width at 340", () => {
     const position = tourCardPosition({ top: 760, left: 1260, width: 120, height: 40 }, { width: 1440, height: 900 }, 260);
     expect(position.width).toBe(340); expect(position.left + position.width).toBeLessThanOrEqual(1424); expect(position.top + 260).toBeLessThanOrEqual(884);
+  });
+});
+import { ADMIN_TOURS, SEEKER_TOURS, listedGuides, tourRoleFor } from "./help-tours";
+describe("UX-57b seeker and admin tours", () => {
+  it("lists real guides for job seekers and admins", () => {
+    expect(toursForRole("candidate", false).length).toBe(SEEKER_TOURS.length);
+    expect(toursForRole("admin", false).length).toBe(ADMIN_TOURS.length);
+    expect(toursForRole("employer", false).some(t => t.role !== "employer")).toBe(false);
+  });
+  it("finds the tour for each listed page", () => {
+    for (const t of [...SEEKER_TOURS, ...ADMIN_TOURS].filter(t => !t.prefix)) expect(tourForPage(toursForRole(t.role, false), String(t.to))?.id).toBe(t.id);
+  });
+  it("uses the job page tour only on a job page", () => {
+    const g = toursForRole("candidate", false);
+    expect(tourForPage(g, "/jobs/cook-123")?.id).toBe("seeker-job-page");
+    expect(tourForPage(g, "/jobs")?.id).toBe("seeker-jobs");
+    expect(tourForPage(g, "/candidate/interview/abc")?.id).toBe("seeker-interview");
+    expect(listedGuides(g).some(t => t.prefix)).toBe(false);
+    expect(listedGuides(g, tourForPage(g, "/jobs/x")).some(t => t.id === "seeker-job-page")).toBe(true);
+  });
+  it("gives public job pages a tour only to signed-in job seekers", () => {
+    expect(tourRoleFor("/jobs", ["candidate"])).toBe("candidate");
+    expect(tourRoleFor("/jobs/x", ["employer"])).toBeNull();
+    expect(tourRoleFor("/jobs", [])).toBeNull();
+    expect(tourRoleFor("/admin/jobs", ["admin"])).toBe("admin");
   });
 });

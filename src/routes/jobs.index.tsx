@@ -151,6 +151,7 @@ function JobsPage() {
           </button>
           <form
             id="jobs-search-form"
+            data-tour="jobs-search"
             onSubmit={(e) => { e.preventDefault(); submitSearch(q); }}
             className={cn("mt-3 max-w-3xl flex-col gap-2 rounded-xl border border-border bg-surface p-2 shadow-card-hover sm:mt-6 sm:flex sm:flex-row sm:items-center", searchOpen ? "flex" : "hidden")}
           >
@@ -161,7 +162,7 @@ function JobsPage() {
                 void navigate({ search: (prev: JobsSearch) => suggestionSearch(prev, choice) });
               }} />
             <div className="hidden h-8 w-px bg-border sm:block" />
-            <div className="flex flex-1 items-center gap-2 border-t border-border px-3 py-1 sm:border-t-0">
+            <div data-tour="jobs-location" className="flex flex-1 items-center gap-2 border-t border-border px-3 py-1 sm:border-t-0">
               <MapPin className="size-5 shrink-0 text-muted-foreground" aria-hidden />
               <Select
                 value={group ? `group:${group.id}` : filters.locations[0] ?? "all"}
@@ -191,7 +192,7 @@ function JobsPage() {
       </section>
 
       <div className="mx-auto grid max-w-7xl gap-3 px-4 py-4 sm:px-6 sm:py-8 lg:grid-cols-[280px_1fr] lg:gap-8">
-        <div className="hidden lg:block">
+        <div data-tour="jobs-filters" className="hidden lg:block">
           <FilterPanel
             part="aside"
             className="h-fit lg:sticky lg:top-24"
@@ -210,7 +211,7 @@ function JobsPage() {
             {activeData ? <p><span className="nums font-semibold text-ink">{total}</span> {total === 1 ? "job" : "jobs"} found</p> : <Skeleton className="h-4 w-28" aria-label="Loading jobs" />}
           </div>
           <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 sm:flex sm:flex-wrap sm:justify-end">
-            <div className="lg:hidden">
+            <div data-tour="jobs-filters" className="lg:hidden">
               <FilterPanel
                 part="drawer"
                 value={filters}
@@ -225,7 +226,7 @@ function JobsPage() {
               <SelectTrigger className="h-11 w-full sm:w-44" aria-label="Sort jobs"><SelectValue /></SelectTrigger>
               <SelectContent><SelectItem value="featured">{query.q ? "Best match" : "Featured first"}</SelectItem><SelectItem value="newest">Newest</SelectItem><SelectItem value="pay">Highest pay</SelectItem></SelectContent>
             </Select>
-            <Button type="button" variant="outline" size="sm" className="h-11" onClick={() => setAlertOpen(true)} aria-label="Get these jobs by email">
+            <Button type="button" variant="outline" size="sm" className="h-11" data-tour="jobs-alert" onClick={() => setAlertOpen(true)} aria-label="Get these jobs by email">
               <Mail className="size-4" aria-hidden /><span className="hidden sm:inline">Get these jobs by email</span><span className="sm:hidden">Alerts</span>
             </Button>
           </div>
@@ -276,7 +277,7 @@ function JobsPage() {
           ) : results.isError ? (
             <p role="alert" className="mt-5 rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">{friendlyError(results.error)}</p>
           ) : visible.length ? (
-            <div className={cn("mt-4 grid gap-3 xl:grid-cols-2", results.isFetching && "opacity-70")}>
+            <div data-tour="jobs-results" className={cn("mt-4 grid gap-3 xl:grid-cols-2", results.isFetching && "opacity-70")}>
               {visible.map((job, i) => (
                 <PublicJobCard key={job.id} job={job} index={i} />
               ))}
