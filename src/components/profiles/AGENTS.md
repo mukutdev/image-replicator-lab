@@ -1,0 +1,1 @@
+- ProfilePresentation shares token-based headers, sections and shaped loading states across seeker, employer and admin views; pass only existing permitted payload fields so the redesign never broadens profile visibility or fetches hidden identity data.

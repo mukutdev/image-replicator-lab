@@ -1,3 +1,4 @@
+import { AdminCandidateProfile } from "./AdminCandidateProfile";
 import { CandidateAvatar, CandidateAvatars } from "@/components/jobsanytime/CandidateAvatar";
 import { useState } from "react";
 import { useSessionInfo } from "@/lib/auth";
@@ -65,22 +66,14 @@ export function AdminUsers({ role, initialQuery = "" }: { role: Role; initialQue
       <Pager page={page} total={list.data?.total ?? 0} onPage={setPage} />
 
       <Sheet open={!!view} onOpenChange={(o) => !o && setView(null)}>
-        <SheetContent className="flex w-full flex-col sm:max-w-md">
-          <SheetHeader>{role === "candidate" && view ? <CandidateAvatar userId={view.id} name={shownName(view)} size="lg" /> : null}<SheetTitle>{shownName(view)}</SheetTitle><SheetDescription className="break-all">{view?.removed_at ? `Removed ${fmtDate(view.removed_at)}` : view?.email}</SheetDescription></SheetHeader>
+        <SheetContent className={role === "candidate" ? "flex w-full flex-col overflow-hidden rounded-none bg-background p-4 sm:max-w-5xl sm:rounded-l-2xl sm:p-6 [&>button]:z-10" : "flex w-full flex-col sm:max-w-md"}>
+          {role === "candidate" && view ? <><SheetHeader className="sr-only"><SheetTitle>{shownName(view)}</SheetTitle><SheetDescription>Job seeker account details</SheetDescription></SheetHeader><div className="min-h-0 flex-1 overflow-y-auto pt-7"><AdminCandidateProfile user={view} details={details.data?.kind === "candidate" ? details.data : undefined} loading={details.isLoading} error={details.error} /></div></> : <>
+          <SheetHeader><SheetTitle>{shownName(view)}</SheetTitle><SheetDescription className="break-all">{view?.removed_at ? `Removed ${fmtDate(view.removed_at)}` : view?.email}</SheetDescription></SheetHeader>
           <dl className="mt-4 flex-1 space-y-2 overflow-y-auto text-sm">
             <Item k="Phone" v={view?.phone || "—"} />
             <Item k="Joined" v={fmtDate(view?.created_at)} />
             <Item k="Status" v={view?.removed_at ? <Badge variant="secondary">Removed {fmtDate(view.removed_at)}</Badge> : view?.suspended ? "Suspended" : "Active"} />
             {details.isLoading ? <p className="text-muted-foreground">Loading…</p> : null}
-            {details.data?.kind === "candidate" ? (
-              <>
-                <Item k="Headline" v={details.data.profile?.headline || "—"} />
-                <Item k="Location" v={[details.data.profile?.city, details.data.profile?.state].filter(Boolean).join(", ") || "—"} />
-                <Item k="Resume" v={<AdminResume key={view?.id} path={details.data.profile?.resume_path ?? null} fileName={details.data.profile?.resume_file_name ?? null} name={shownName(view)} email={view?.email ?? null} />} />
-                <Item k="Visible to employers" v={details.data.profile?.visible_to_employers ? "Yes" : "No"} />
-                <Item k="Applications" v={details.data.applications} />
-              </>
-            ) : null}
             {details.data?.kind === "employer" ? (
               <>
                 <Item k="Company" v={details.data.company ? <Link to="/companies/$slug" params={{ slug: details.data.company.slug }} className="text-primary">{details.data.company.name}</Link> : "Not set up yet"} />
@@ -103,7 +96,7 @@ export function AdminUsers({ role, initialQuery = "" }: { role: Role; initialQue
                 ) : null}
               </>
             ) : null}
-          </dl>
+          </dl></>}
           {view && !view.removed_at ? (
             <SheetFooter className="mt-4 flex-col gap-2 border-t border-border pt-4 sm:flex-col sm:justify-start sm:space-x-0">
               <Button variant={view.suspended ? "outline" : "destructive"} className="min-h-11" onClick={() => setToggle(view)}>{view.suspended ? "Activate account" : "Suspend account"}</Button>

@@ -1,10 +1,13 @@
+import { ProfileCard, ProfileHeader, ProfileSections, ProfileSkeleton, profileHeroButton } from "@/components/profiles/ProfilePresentation";
+import { ProfileResumeSheet } from "@/components/profiles/ProfileResumeSheet";
+import { profileDegree, type ProfileContent } from "@/lib/profile-presentation";
 import { ApplicantAvatar } from "@/components/employer/ApplicantAvatar";
 import { ReferredByChip } from "@/components/jobsanytime/ReferralBonus";
 import { applicantName as displayName } from "@/lib/applicant-name";
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Check, ChevronLeft, ChevronRight, Copy, Mail, MapPin, MessageSquare, MoreHorizontal, Phone, RotateCcw } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, Copy, Mail, MapPin, MessageSquare, MoreHorizontal, Phone, RotateCcw, FileText, Activity, ListChecks, CircleUserRound } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { StageDialog, type StageRequest } from "@/components/employer/StageDialogs";
 import { applicationTimelineQuery, canUndoHire, hiredAt, isBackMove, PIPELINE, stageActions } from "@/lib/application-stages";
@@ -47,8 +50,12 @@ export function ApplicantPanel({ applicants, currentId, onSelect, onClose, onVie
   const current = applicants[index] ?? null;
   const [confirm, setConfirm] = useState<ApplicationStatus | null>(null);
   const [notFitId, setNotFitId] = useState<string | null>(null);
+  const [resumeOpen, setResumeOpen] = useState(false);
   const [stage, setStage] = useState<StageRequest | null>(null);
   const userId = useAuth().data?.userId ?? "";
+  const profileQ = useQuery({ queryKey: ["employer", "applicant-profile", userId, current?.candidate_id], queryFn: () => current ? getCandidateProfileForEmployer(current.candidate_id) : Promise.resolve(null), enabled: !!current, staleTime: 60_000 });
+  const parsed = profileQ.data;
+  const profile: ProfileContent = parsed ? { ...parsed, experience: parsed.experience as ProfileContent["experience"], education: parsed.education as ProfileContent["education"] } : {};
   const timelineQ = useQuery({ ...applicationTimelineQuery("employer", userId, current?.application_id ?? ""), enabled: !!current && !!userId });
   const timeline = timelineQ.data ?? [];
   const hiredOn = hiredAt(timeline);
@@ -133,24 +140,13 @@ export function ApplicantPanel({ applicants, currentId, onSelect, onClose, onVie
     <>
       <Sheet open={!!current} onOpenChange={(v) => !v && onClose()}>
         <SheetContent
-          className="w-full overflow-y-auto sm:max-w-3xl lg:max-w-4xl"
+          className="w-full overflow-y-auto rounded-none bg-background p-4 sm:max-w-5xl sm:rounded-l-2xl sm:p-6 [&>button]:z-10"
           onCloseAutoFocus={(e) => e.preventDefault()}
         >
           {current ? (
             <>
-              <SheetHeader className="text-left">
-                <div className="flex items-center justify-between gap-3 pr-8">
-                  <SheetTitle className="flex min-w-0 items-center gap-3">
-                    <ApplicantAvatar name={current.candidate_name} seed={current.candidate_id} />
-                    <span className="min-w-0 truncate">{displayName(current.candidate_name)}</span>
-                    {shownStatus ? <span className={cn("shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold", APPLICATION_STATUS_CLASS[shownStatus])}>{EMPLOYER_STATUS_LABEL[shownStatus]}</span> : null}
-                  </SheetTitle>
-                  <div className="flex flex-wrap items-center justify-end gap-1">
-                    {shownStatus && NEXT_STEP[shownStatus] ? <Button size="sm" disabled={m.isPending} onClick={() => pick(NEXT_STEP[shownStatus]!.to)}>{NEXT_STEP[shownStatus]!.label}</Button> : null}
-                    <Button variant="outline" size="sm" disabled={message.isPending} onClick={() => message.mutate()}>
-                      <MessageSquare className="size-4" />Message
-                    </Button>
-                    {shownStatus ? <StageMenu status={shownStatus} hiredOn={hiredOn} name={displayName(current.candidate_name)} onBack={() => setStage({ kind: shownStatus === "hired" ? "undo" : "back", id: current.application_id, name: displayName(current.candidate_name), status: shownStatus })} onNotFit={() => pick("not_a_fit")} /> : null}
+              <SheetHeader className="sr-only"><SheetTitle>{displayName(current.candidate_name)}</SheetTitle><SheetDescription>Applicant profile for {current.job_title}</SheetDescription></SheetHeader>
+              <div className="mb-4 flex flex-wrap items-center justify-end gap-1 pr-8">                    {shownStatus ? <StageMenu status={shownStatus} hiredOn={hiredOn} name={displayName(current.candidate_name)} onBack={() => setStage({ kind: shownStatus === "hired" ? "undo" : "back", id: current.application_id, name: displayName(current.candidate_name), status: shownStatus })} onNotFit={() => pick("not_a_fit")} /> : null}
                     <Button variant="outline" size="icon" aria-label="Previous applicant" disabled={index <= 0} onClick={() => { const a = applicants[index - 1]; if (a) onSelect(a.application_id); }}>
                       <ChevronLeft className="size-4" />
                     </Button>
@@ -158,21 +154,102 @@ export function ApplicantPanel({ applicants, currentId, onSelect, onClose, onVie
                     <Button variant="outline" size="icon" aria-label="Next applicant" disabled={index >= applicants.length - 1} onClick={() => { const a = applicants[index + 1]; if (a) onSelect(a.application_id); }}>
                       <ChevronRight className="size-4" />
                     </Button>
-                  </div>
-                </div>
-                <SheetDescription>
-                  Applied <TimeAgo iso={current.applied_at} /> to{" "}
-                  <Link to="/jobs/$slug" params={{ slug: current.job_slug }} className="font-medium text-primary hover:underline">{current.job_title}</Link>
-                </SheetDescription>
-              </SheetHeader>
-
-              <div className="grid gap-6 px-4 pb-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
+</div>
+              <ProfileHeader userId={current.candidate_id} name={displayName(current.candidate_name)} headline={current.headline} location={[current.city, current.state].filter(Boolean).join(", ")} years={parsed?.years_experience} degree={profileDegree(profile.education)}
+                badge={shownStatus ? <span className={cn("rounded-full px-3 py-1 text-xs font-semibold", "border border-profile-on-hero/20 bg-profile-on-hero text-profile-action")}>{EMPLOYER_STATUS_LABEL[shownStatus]}</span> : null}
+                actions={<>
+                    {shownStatus && NEXT_STEP[shownStatus] ? <Button size="sm" variant="outline" className={profileHeroButton} disabled={m.isPending} onClick={() => pick(NEXT_STEP[shownStatus]?.to ?? shownStatus)}>{NEXT_STEP[shownStatus]?.label}</Button> : null}
+                    <Button variant="outline" size="sm" className={profileHeroButton} disabled={message.isPending} onClick={() => message.mutate()}>
+                      <MessageSquare className="size-4" />Message
+                    </Button>
+{current.resume_path ? <Button variant="outline" size="sm" className={profileHeroButton} onClick={() => setResumeOpen(true)}><FileText className="size-4" />View resume</Button> : null}
+                </>} />
+              <p className="mb-5 text-xs text-muted-foreground">Applied <TimeAgo iso={current.applied_at} /> to <Link to="/jobs/$slug" params={{ slug: current.job_slug }} className="font-medium text-profile-accent hover:underline">{current.job_title}</Link></p>
+              <div className="grid items-start gap-5 pb-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
                 {/* Left: details + status */}
                 <div className="min-w-0 space-y-4">
-                  {current.headline ? <p className="text-sm text-muted-foreground">{current.headline}</p> : null}
+                  {profileQ.isLoading ? <ProfileSkeleton bodyOnly /> : profileQ.isError ? <p role="alert" className="text-sm text-destructive">{friendlyError(profileQ.error)}</p> : <ProfileSections content={profile} />}
+
                   <ReferredByChip name={current.referred_by_name} bonus={current.referral_bonus} flagged={current.referral_flagged} />
                   <AtsChip userId={userId} applicationId={current.application_id} />
-                  <dl className="space-y-2 text-sm">
+                  {current.note ? (
+                    <div className="rounded-lg bg-background p-3 text-sm">
+                      <p className="font-medium text-ink">Note from the job seeker</p>
+                      <p className="mt-1 whitespace-pre-line text-foreground">{current.note}</p>
+                    </div>
+                  ) : null}
+                  {interview ? (
+                    <div className="rounded-lg bg-background p-3 text-sm">
+                      <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Screening result</p>
+                      {(() => {
+                        const t = applicantInterviewText(interview.status);
+                        return t.ready ? (
+                          <Link to="/employer/prescreening/$jobId" params={{ jobId: current.job_id }} search={{ tab: "results", session: interview.id }} className="mt-0.5 inline-block font-medium text-primary hover:underline">{t.text}</Link>
+                        ) : (
+                          <p className="mt-0.5 text-muted-foreground">{t.text}</p>
+                        );
+                      })()}
+                    </div>
+                  ) : modeQ.data?.mode === "off" ? (
+                    <Link to="/employer/prescreening/$jobId" params={{ jobId: current.job_id }} className="inline-block text-sm font-medium text-primary hover:underline">Add screening questions</Link>
+                  ) : null}
+
+                  <ProfileCard title="Application status" icon={ListChecks}>
+                    <ol className="mt-2 flex flex-wrap items-center gap-1" aria-label="Application status">
+                      {STEPS.map((s, i) => {
+                        const at = shownStatus ? STEPS.indexOf(shownStatus) : -1;
+                        const done = at >= 0 && i < at;
+                        const here = shownStatus === s;
+                        return (
+                          <li key={s} className="flex items-center gap-1" aria-current={here ? "step" : undefined}>
+                            {i > 0 ? <ChevronRight className="size-3.5 text-muted-foreground" aria-hidden /> : null}
+                            <span className={cn("inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-semibold",
+                              here ? "bg-primary text-primary-foreground" : done ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground")}>
+                              {done || here ? <Check className="size-3" aria-hidden /> : null}
+                              {s === "hired" && here && hiredOn ? `Hired on ${fmtDay(hiredOn)}` : EMPLOYER_STATUS_LABEL[s]}
+                            </span>
+                          </li>
+                        );
+                      })}
+                    </ol>
+                    {shownStatus === "not_a_fit" ? (
+                      <div className="mt-3 flex flex-wrap items-center gap-2">
+                        <span className="rounded-full bg-destructive/10 px-2.5 py-1 text-xs font-semibold text-destructive">Not a fit{feedback ? `: ${reasonLabel(feedback.reason)}` : ""}</span>
+                        <Button size="sm" variant="outline" onClick={() => setStage({ kind: "reopen", id: current.application_id, name: displayName(current.candidate_name), status: "not_a_fit" })}><RotateCcw className="size-4" />Reopen</Button>
+                      </div>
+                    ) : null}
+                    {shownStatus && NEXT_STEP[shownStatus] ? (
+                      <div className="mt-3 rounded-lg bg-background p-3">
+                        <Button size="sm" disabled={m.isPending} onClick={() => pick(NEXT_STEP[shownStatus]?.to ?? shownStatus)}>{NEXT_STEP[shownStatus]?.label}</Button>
+                        <p className="mt-1.5 text-xs text-muted-foreground">{NEXT_STEP[shownStatus]?.explain}</p>
+                      </div>
+                    ) : null}
+                    {feedback ? (
+                      <div className="mt-3 rounded-lg bg-background p-3 text-sm">
+                        <p className="font-medium text-ink">Your Not a fit note</p>
+                        {feedback.note ? <p className="mt-1 whitespace-pre-line text-foreground">{feedback.note}</p> : null}
+                        <p className="mt-1 text-xs text-muted-foreground">{feedback.shared ? "Shared with job seeker" : "Private"}</p>
+                      </div>
+                    ) : null}
+                  </ProfileCard>
+
+                  <ProfileCard title="Activity" icon={Activity}>
+                    {timelineQ.isLoading ? <div className="mt-2 h-10 animate-pulse rounded-lg bg-muted" /> : timelineQ.isError ? <p className="mt-2 text-sm text-destructive">{timelineQ.error.message}</p> : timeline.length ? (
+                      <ol className="mt-2 space-y-2 border-l border-border pl-3 text-sm">
+                        {timeline.map((r, i) => (
+                          <li key={`${r.changed_at}-${i}`}>
+                            <p className="text-ink"><span className="font-medium">{isBackMove(r) && r.from_status === "hired" ? "Hire undone" : r.from_status === "not_a_fit" ? "Reopened" : isBackMove(r) ? `Moved back to ${EMPLOYER_STATUS_LABEL[r.to_status]}` : EMPLOYER_STATUS_LABEL[r.to_status]}</span><span className="text-muted-foreground"> · {fmtDay(r.changed_at)}{r.changed_by_name ? ` · by ${r.changed_by_name}` : ""}</span></p>
+                            {r.reason ? <p className="whitespace-pre-line text-xs text-muted-foreground">{r.reason}</p> : null}
+                          </li>
+                        ))}
+                      </ol>
+                    ) : <p className="mt-2 text-sm text-muted-foreground">No changes yet.</p>}
+                  </ProfileCard>
+                </div>
+
+                <aside className="profile-stagger min-w-0 space-y-5">
+                  <ProfileCard title="Resume" icon={FileText}><ResumeViewer key={current.application_id} path={current.resume_path} name={displayName(current.candidate_name)} /></ProfileCard>
+                  <ProfileCard title="Contact" icon={CircleUserRound}>                  <dl className="space-y-2 text-sm">
                     {current.candidate_email ? (
                       <div className="flex items-center gap-2">
                         <Mail className="size-4 shrink-0 text-muted-foreground" aria-hidden />
@@ -200,97 +277,15 @@ export function ApplicantPanel({ applicants, currentId, onSelect, onClose, onVie
                       </div>
                     ) : null}
                   </dl>
-                  {current.note ? (
-                    <div className="rounded-lg bg-background p-3 text-sm">
-                      <p className="font-medium text-ink">Note from the job seeker</p>
-                      <p className="mt-1 whitespace-pre-line text-foreground">{current.note}</p>
-                    </div>
-                  ) : null}
-                  {interview ? (
-                    <div className="rounded-lg bg-background p-3 text-sm">
-                      <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Screening result</p>
-                      {(() => {
-                        const t = applicantInterviewText(interview.status);
-                        return t.ready ? (
-                          <Link to="/employer/prescreening/$jobId" params={{ jobId: current.job_id }} search={{ tab: "results", session: interview.id }} className="mt-0.5 inline-block font-medium text-primary hover:underline">{t.text}</Link>
-                        ) : (
-                          <p className="mt-0.5 text-muted-foreground">{t.text}</p>
-                        );
-                      })()}
-                    </div>
-                  ) : modeQ.data?.mode === "off" ? (
-                    <Link to="/employer/prescreening/$jobId" params={{ jobId: current.job_id }} className="inline-block text-sm font-medium text-primary hover:underline">Add screening questions</Link>
-                  ) : null}
-
-                  <div>
-                    <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Status</p>
-                    <ol className="mt-2 flex flex-wrap items-center gap-1" aria-label="Application status">
-                      {STEPS.map((s, i) => {
-                        const at = shownStatus ? STEPS.indexOf(shownStatus) : -1;
-                        const done = at >= 0 && i < at;
-                        const here = shownStatus === s;
-                        return (
-                          <li key={s} className="flex items-center gap-1" aria-current={here ? "step" : undefined}>
-                            {i > 0 ? <ChevronRight className="size-3.5 text-muted-foreground" aria-hidden /> : null}
-                            <span className={cn("inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-semibold",
-                              here ? "bg-primary text-primary-foreground" : done ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground")}>
-                              {done || here ? <Check className="size-3" aria-hidden /> : null}
-                              {s === "hired" && here && hiredOn ? `Hired on ${fmtDay(hiredOn)}` : EMPLOYER_STATUS_LABEL[s]}
-                            </span>
-                          </li>
-                        );
-                      })}
-                    </ol>
-                    {shownStatus === "not_a_fit" ? (
-                      <div className="mt-3 flex flex-wrap items-center gap-2">
-                        <span className="rounded-full bg-destructive/10 px-2.5 py-1 text-xs font-semibold text-destructive">Not a fit{feedback ? `: ${reasonLabel(feedback.reason)}` : ""}</span>
-                        <Button size="sm" variant="outline" onClick={() => setStage({ kind: "reopen", id: current.application_id, name: displayName(current.candidate_name), status: "not_a_fit" })}><RotateCcw className="size-4" />Reopen</Button>
-                      </div>
-                    ) : null}
-                    {shownStatus && NEXT_STEP[shownStatus] ? (
-                      <div className="mt-3 rounded-lg bg-background p-3">
-                        <Button size="sm" disabled={m.isPending} onClick={() => pick(NEXT_STEP[shownStatus]!.to)}>{NEXT_STEP[shownStatus]!.label}</Button>
-                        <p className="mt-1.5 text-xs text-muted-foreground">{NEXT_STEP[shownStatus]!.explain}</p>
-                      </div>
-                    ) : null}
-                    {feedback ? (
-                      <div className="mt-3 rounded-lg bg-background p-3 text-sm">
-                        <p className="font-medium text-ink">Your Not a fit note</p>
-                        {feedback.note ? <p className="mt-1 whitespace-pre-line text-foreground">{feedback.note}</p> : null}
-                        <p className="mt-1 text-xs text-muted-foreground">{feedback.shared ? "Shared with job seeker" : "Private"}</p>
-                      </div>
-                    ) : null}
-                  </div>
-
-                  <div>
-                    <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Activity</p>
-                    {timelineQ.isLoading ? <div className="mt-2 h-10 animate-pulse rounded-lg bg-muted" /> : timelineQ.isError ? <p className="mt-2 text-sm text-destructive">{timelineQ.error.message}</p> : timeline.length ? (
-                      <ol className="mt-2 space-y-2 border-l border-border pl-3 text-sm">
-                        {timeline.map((r, i) => (
-                          <li key={`${r.changed_at}-${i}`}>
-                            <p className="text-ink"><span className="font-medium">{isBackMove(r) && r.from_status === "hired" ? "Hire undone" : r.from_status === "not_a_fit" ? "Reopened" : isBackMove(r) ? `Moved back to ${EMPLOYER_STATUS_LABEL[r.to_status]}` : EMPLOYER_STATUS_LABEL[r.to_status]}</span><span className="text-muted-foreground"> · {fmtDay(r.changed_at)}{r.changed_by_name ? ` · by ${r.changed_by_name}` : ""}</span></p>
-                            {r.reason ? <p className="whitespace-pre-line text-xs text-muted-foreground">{r.reason}</p> : null}
-                          </li>
-                        ))}
-                      </ol>
-                    ) : <p className="mt-2 text-sm text-muted-foreground">No changes yet.</p>}
-                  </div>
-                </div>
-
-                {/* Right: parsed profile + resume, always open */}
-                <div className="min-w-0 space-y-5">
-                  <ParsedProfile key={`profile-${current.application_id}`} candidateId={current.candidate_id} />
-                  <div>
-                    <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Resume</p>
-                    <ResumeViewer key={current.application_id} path={current.resume_path} name={displayName(current.candidate_name)} />
-                  </div>
-                </div>
+</ProfileCard>
+                </aside>
               </div>
             </>
           ) : null}
         </SheetContent>
       </Sheet>
 
+      <ProfileResumeSheet key={current?.application_id} open={resumeOpen && !!current} onOpenChange={setResumeOpen} path={current?.resume_path ?? null} name={displayName(current?.candidate_name)} />
       <StageDialog request={stage} onClose={() => setStage(null)} />
       <NotFitDialog applicationId={notFitId} candidateName={current?.candidate_name} onClose={() => setNotFitId(null)} />
 
@@ -321,65 +316,5 @@ export function StageMenu({ status, hiredOn, name, onBack, onNotFit, extra }: { 
         {a.notAFit ? <DropdownMenuItem className="text-destructive focus:text-destructive" onClick={onNotFit}>Not a fit</DropdownMenuItem> : null}
       </DropdownMenuContent>
     </DropdownMenu>
-  );
-}
-
-type ParsedRow = {
-  title?: string; company?: string; location?: string; start?: string; end?: string;
-  school?: string; degree?: string; year?: string;
-};
-
-/** What the seeker's parsed profile holds — shown above the resume download. Empty sections are hidden. */
-function ParsedProfile({ candidateId }: { candidateId: string }) {
-  const q = useQuery({
-    queryKey: ["employer", "applicant-profile", candidateId],
-    queryFn: () => getCandidateProfileForEmployer(candidateId),
-    staleTime: 60_000,
-  });
-  const p = q.data;
-  if (!p) return null;
-  const experience = (p.experience ?? []) as ParsedRow[];
-  const education = (p.education ?? []) as ParsedRow[];
-  const hasAny =
-    p.summary || p.years_experience != null || p.skills?.length || p.job_titles?.length ||
-    experience.length || education.length || p.languages?.length || p.certifications?.length;
-  if (!hasAny) return null;
-
-  const shownSkills = (p.skills ?? []).slice(0, 12);
-  const moreSkills = (p.skills?.length ?? 0) - shownSkills.length;
-
-  return (
-    <div className="space-y-3">
-      <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Profile</p>
-      {p.summary ? <p className="text-sm text-foreground">{p.summary}</p> : null}
-      {p.years_experience != null ? <p className="text-sm font-medium text-ink nums">{p.years_experience} yrs experience</p> : null}
-      {shownSkills.length ? (
-        <div className="flex flex-wrap gap-1.5">
-          {shownSkills.map((s) => (
-            <span key={s} className="rounded-full border border-border bg-background px-2.5 py-0.5 text-xs font-medium text-ink">{s}</span>
-          ))}
-          {moreSkills > 0 ? <span className="rounded-full px-2.5 py-0.5 text-xs text-muted-foreground">+{moreSkills} more</span> : null}
-        </div>
-      ) : null}
-      {experience.length ? (
-        <ul className="space-y-1 text-sm text-foreground">
-          {experience.map((r, i) => (
-            <li key={i}>
-              <span className="font-medium text-ink">{r.title}</span>
-              {r.company ? ` · ${r.company}` : ""}
-              {r.start || r.end ? ` · ${[r.start, r.end].filter(Boolean).join("–")}` : ""}
-            </li>
-          ))}
-        </ul>
-      ) : null}
-      {education.length ? (
-        <ul className="space-y-1 text-sm text-foreground">
-          {education.map((r, i) => (
-            <li key={i}>{[r.degree, r.school].filter(Boolean).join(", ")}{r.year ? ` (${r.year})` : ""}</li>
-          ))}
-        </ul>
-      ) : null}
-      {p.languages?.length ? <p className="text-sm text-muted-foreground">Languages: {p.languages.join(", ")}</p> : null}
-    </div>
   );
 }

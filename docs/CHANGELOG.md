@@ -1,3 +1,10 @@
+## 2026-11-30 — UX-55 Profile redesign
+- Shared blue profile headers with large avatars and glass detail chips; Figtree retained.
+- Profile sections use icon cards, experience timelines and twelve-skill previews.
+- Own editing, employer stage/contact/resume actions and admin seeker details retain existing data and permissions.
+- Shaped loading states and reduced-motion-aware entrances; no decorative background circle.
+- 693 tests pass; isolated 375/768/1440px views and actions checked; real signed-in readback unavailable.
+
 ## 2026-11-30 — UX-54 Optional profile photos
 - Job seekers can add/change/remove a photo; centered 512px JPEG crop and 2 MB/type checks.
 - Requested employer/admin views and seeker header menus share permission-filtered photo batches.

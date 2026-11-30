@@ -11,6 +11,17 @@
  */
 
 @theme inline {
+  --color-profile-start: #1E3A8A;
+  --color-profile-middle: #2563EB;
+  --color-profile-end: #38BDF8;
+  --color-profile-on-hero: oklch(1 0 0);
+  --color-profile-action: #1E3A8A;
+  --color-profile-accent: var(--profile-accent);
+  --color-profile-tint: var(--profile-tint);
+  --color-profile-chip: var(--profile-chip);
+  --color-profile-line: var(--profile-line);
+  --color-profile-border: var(--profile-border);
+  --shadow-profile-avatar: 0 4px 16px oklch(0.2 0.05 260 / 18%);
   --color-avatar-border: oklch(1 0 0);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
@@ -669,3 +680,28 @@ body:has([role="dialog"][data-state="open"]) .wa-chat, body:has([role="alertdial
 .plan-premium { background: var(--color-plan-premium-bg); border-color: var(--featured); color: var(--color-plan-premium-fg); }
 .plan-premium .text-ink, .plan-premium .text-foreground, .plan-premium .text-muted-foreground { color: var(--color-plan-premium-fg); }
 .plan-premium h3.text-ink { color: var(--featured); }
+
+:root {
+  --profile-accent: #2563EB;
+  --profile-tint: #EFF6FF;
+  --profile-chip: #1D4ED8;
+  --profile-line: #BFDBFE;
+  --profile-border: #F1F5F9;
+}
+.dark {
+  --profile-accent: oklch(0.78 0.12 255);
+  --profile-tint: oklch(0.28 0.055 255);
+  --profile-chip: oklch(0.85 0.07 255);
+  --profile-line: oklch(0.4 0.06 255);
+  --profile-border: var(--border);
+}
+.profile-header { background: linear-gradient(135deg, var(--color-profile-start) 0%, var(--color-profile-middle) 55%, var(--color-profile-end) 100%); }
+.profile-hero-actions button { white-space: normal; }
+@keyframes profile-arrive { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+.profile-enter { animation: profile-arrive 320ms ease-out both; }
+.profile-stagger > :nth-child(2) { animation-delay: 40ms; }
+.profile-stagger > :nth-child(3) { animation-delay: 80ms; }
+.profile-stagger > :nth-child(4) { animation-delay: 120ms; }
+.profile-stagger > :nth-child(5) { animation-delay: 160ms; }
+.profile-stagger > :nth-child(6) { animation-delay: 200ms; }
+@media (prefers-reduced-motion: reduce) { .profile-enter { animation: none; } }

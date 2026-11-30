@@ -1,3 +1,9 @@
+# UX-55 Profile presentation
+- [x] Shared blue header, cards, timeline, skills, shaped skeletons and reduced-motion entrances.
+- [x] Own profile, employer applicant/profile panels and admin seeker details; preserved existing data/actions.
+- [x] 693 tests pass; isolated 375/768/1440px own editing/save, employer actions/resume, admin resume and loading checks; preview build clean.
+- [ ] Real signed-in saves and employer/admin readback: user-managed Supabase session unavailable.
+
 # UX-54 Optional job seeker photos
 - [x] Shared permission-filtered photo batches and initials fallback.
 - [x] Browser crop/upload/replace/remove and optional strength item.

@@ -1,6 +1,9 @@
+import { ResumeViewer } from "@/components/employer/ResumeViewer";
+import { ProfileCard, ProfileHeader, ProfileSections, ProfileSkeleton, ProfileStrengthRing, profileHeroButton } from "@/components/profiles/ProfilePresentation";
+import { profileDegree } from "@/lib/profile-presentation";
 import { ProfilePhoto } from "@/components/candidate/ProfilePhoto";
 import { SHOW_UPCOMING } from "@/config/features";
-import { FormLayout, PageContainer, SectionCard } from "@/components/app";
+import { PageContainer } from "@/components/app";
 import { seekerDashboardQuery } from "@/lib/db/dashboards";
 import { photoChecklist, seekerChecklist } from "@/lib/get-started";
 import { profileProgress } from "@/lib/candidate-workspace";
@@ -8,7 +11,7 @@ import { resumeFileName } from "@/components/candidate/ResumeFileCard";
 import { HelpTip } from "@/components/jobsanytime/HelpTip";
 import { useState, type ReactNode } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff, Pencil, ShieldCheck, Heart, CircleUserRound, BriefcaseBusiness } from "lucide-react";
 import { toast } from "sonner";
 import { z } from "zod";
 import { ChoiceChip, PageHeader, toggleIn } from "@/components/jobsanytime";
@@ -78,7 +81,7 @@ const cleanExperienceSkills = (v: ExperienceSkillsValue) => ({
 function ProfilePage() {
   const { session } = Route.useRouteContext();
   const q = useQuery({ queryKey: [...profileKey, session.userId], queryFn: async () => { const [p, c] = await Promise.all([getMyProfile(), getMyCandidateProfile()]); return { p, c }; } });
-  if (q.isLoading) return <div className="space-y-4 px-4 py-6 sm:px-6 lg:px-8">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-40 w-full rounded-xl" />)}</div>;
+  if (q.isLoading) return <PageContainer><ProfileSkeleton /></PageContainer>;
   if (q.isError) return <p role="alert" className="mx-auto max-w-3xl rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">{friendlyError(q.error)}</p>;
   if (!q.data) return <div className="space-y-3"><p className="text-muted-foreground">Your profile could not be loaded.</p><Button onClick={() => void q.refetch()}>Try again</Button></div>;
   return <ProfileForm data={q.data} />;
@@ -88,6 +91,13 @@ function ProfileForm({ data }: { data: { p: Awaited<ReturnType<typeof getMyProfi
   const { session } = Route.useRouteContext();
   const qc = useQueryClient();
   const c = data.c;
+  const [editing, setEditing] = useState<string | null>(null);
+  const dash = useQuery(seekerDashboardQuery(session.userId));
+  const progress = profileProgress([...seekerChecklist({ name: data.p?.full_name, counts: { alerts: dash.data?.counts.alerts ?? 0 }, profile: { has_resume: !!c?.resume_path, preferred_categories: c?.preferred_categories ?? [], visible_to_employers: !!c?.visible_to_employers } }), photoChecklist(c?.avatar_path)]);
+  const editSection = (id: string) => {
+    setEditing(id);
+    setTimeout(() => { const section = document.getElementById(id); section?.scrollIntoView({ block: "start", behavior: "instant" }); section?.querySelector<HTMLInputElement | HTMLTextAreaElement>("input:not([disabled]), textarea")?.focus({ preventScroll: true }); }, 0);
+  };
   const [form, setForm] = useState({
     name: data.p?.full_name ?? "", email: session.email, phone: data.p?.phone ?? "",
     city: c?.city ? `${c.city}${c.state ? `, ${c.state}` : ""}` : "", headline: c?.headline ?? "",
@@ -153,12 +163,14 @@ function ProfileForm({ data }: { data: { p: Awaited<ReturnType<typeof getMyProfi
   const yrs = es.years_experience.trim();
 
   return (
-    <PageContainer size="default" className="candidate-profile space-y-4">
-      <PageHeader title="Profile" description="What employers see when you apply or when they find you." />
-      <ProfilePhoto userId={session.userId} name={form.name} path={c?.avatar_path ?? null} />
-      <FormLayout className="[&>div]:space-y-4" aside={<ProfileAside userId={session.userId} name={data.p?.full_name ?? ""} c={c} />}>
-
-      <EditableSection id="about" title="About you" summary={<dl className="grid gap-2 sm:grid-cols-2"><Item k="Name" v={form.name || none} /><Item k="City" v={form.city || none} /><Item k="Headline" v={form.headline || none} wide /></dl>}>
+    <PageContainer size="default" className="candidate-profile space-y-6">
+      <ProfileHeader userId={session.userId} name={form.name || "Your profile"} headline={form.headline} location={form.city} years={es.years_experience} degree={profileDegree(es.education)} openToWork={visible}
+        avatar={<ProfilePhoto compact userId={session.userId} name={form.name} path={c?.avatar_path ?? null} />}
+        strength={<ProfileStrengthRing percent={progress.percent} />}
+        actions={<Button variant="outline" className={profileHeroButton} onClick={() => editSection("about")}><Pencil className="size-4" />Edit profile</Button>} />
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+        <div className="profile-stagger min-w-0 space-y-5">
+      <EditableSection id="about" title="Personal details" icon={CircleUserRound} open={editing === "about"} onToggle={() => setEditing(editing === "about" ? null : "about")} summary={<dl className="grid gap-2 sm:grid-cols-2"><Item k="Name" v={form.name || none} /><Item k="City" v={form.city || none} /><Item k="Headline" v={form.headline || none} wide /></dl>}>
         <div className="grid gap-4 sm:grid-cols-2">{f("name", "Full name")}{f("city", "City")}</div>
         <div className="mt-4 space-y-1.5">
           <Label htmlFor="headline">Headline</Label>
@@ -168,7 +180,18 @@ function ProfileForm({ data }: { data: { p: Awaited<ReturnType<typeof getMyProfi
         </div>
       </EditableSection>
 
-      <EditableSection id="privacy" title="Contact & privacy" summary={<dl className="grid gap-2 sm:grid-cols-2"><Item k="Email" v={form.email} /><Item k="Phone" v={form.phone || none} /><Item k="Employers can find me" v={visible ? "Yes" : "No"} /><Item k="Share phone and email" v={share ? "Yes, when I apply" : "No"} /></dl>}>
+          {editing === "experience" ? (      <EditableSection id="experience" title="Edit experience & skills" open onToggle={() => setEditing(null)} icon={BriefcaseBusiness} summary={null}>
+        <div className="[&>section]:rounded-none [&>section]:border-0 [&>section]:bg-transparent [&>section]:p-0 [&>section>h2]:hidden"><ExperienceSkillsCard value={es} onChange={setEs} showParsedBanner={false} /></div>
+      </EditableSection>
+) : <ProfileSections content={es} onEdit={() => editSection("experience")} />}
+        </div>
+        <aside className="profile-stagger min-w-0 space-y-5">
+      <ProfileCard title="Resume" icon={FileText} action={<Button asChild variant="outline" className="min-h-11"><Link to={resume ? "/candidate/resume" : "/resume"}>{resume ? "Update resume" : "Upload or build one"}</Link></Button>}>
+        {resume ? <p className="flex min-w-0 items-center gap-2 text-sm text-ink"><FileText className="size-4 shrink-0 text-primary" aria-hidden /><span className="truncate">{resumeFileName(resume, c?.resume_file_name)}</span>{lastRead ? <span className="shrink-0 text-muted-foreground">· read {lastRead}</span> : null}</p> : <p className="text-sm text-muted-foreground">No resume yet.</p>}
+        {resume ? <div className="mt-4"><ResumeViewer path={resume} name={form.name || "Your"} /></div> : null}
+      </ProfileCard>
+
+      <EditableSection id="privacy" title="Contact & privacy" icon={ShieldCheck} open={editing === "privacy"} onToggle={() => setEditing(editing === "privacy" ? null : "privacy")} summary={<dl className="grid gap-2 sm:grid-cols-2"><Item k="Email" v={form.email} /><Item k="Phone" v={form.phone || none} /><Item k="Employers can find me" v={visible ? "Yes" : "No"} /><Item k="Share phone and email" v={share ? "Yes, when I apply" : "No"} /></dl>}>
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-1.5"><Label htmlFor="email">Email</Label><Input id="email" value={form.email} disabled /><p className="text-xs text-muted-foreground">Your sign-in email.</p></div>
           {f("phone", "Phone", "tel")}
@@ -190,7 +213,7 @@ function ProfileForm({ data }: { data: { p: Awaited<ReturnType<typeof getMyProfi
         </div>
       </EditableSection>
 
-      <EditableSection id="preferences" title="Job preferences" summary={prefCats.length ? <div className="flex flex-wrap gap-1.5">{prefCats.map(p => <span key={p.category + (p.sub ?? "")} className="rounded-full bg-muted px-2.5 py-1 text-xs text-ink">{categoryLabel(p.category, p.sub)}</span>)}</div> : <p className="text-sm text-muted-foreground">No job fields chosen yet.</p>}>
+      <EditableSection id="preferences" title="Job preferences" icon={Heart} open={editing === "preferences"} onToggle={() => setEditing(editing === "preferences" ? null : "preferences")} summary={prefCats.length ? <div className="flex flex-wrap gap-1.5">{prefCats.map(p => <span key={p.category + (p.sub ?? "")} className="rounded-full bg-muted px-2.5 py-1 text-xs text-ink">{categoryLabel(p.category, p.sub)}</span>)}</div> : <p className="text-sm text-muted-foreground">No job fields chosen yet.</p>}>
         <div className="space-y-2">
           <Label>Preferred categories</Label>
           <CategoryPicker value={undefined} onChange={(v) => { if (!prefCats.some((p) => p.category === v.category && p.sub === v.sub)) setPreferredCategories([...prefCats, v]); }} />
@@ -205,16 +228,10 @@ function ProfileForm({ data }: { data: { p: Awaited<ReturnType<typeof getMyProfi
         </div>
       </EditableSection>
 
-      <EditableSection id="experience" title="Experience & skills" bare summary={<div className="space-y-2 text-sm"><p className="text-ink">{yrs ? `${yrs} ${yrs === "1" ? "year" : "years"} of experience` : none}{es.experience.length ? ` · ${es.experience.length} ${es.experience.length === 1 ? "job" : "jobs"}` : ""}</p>{es.skills.length ? <div className="flex flex-wrap gap-1.5">{es.skills.slice(0, 8).map(sk => <span key={sk} className="rounded-md bg-muted px-2 py-1 text-xs text-foreground">{sk}</span>)}{es.skills.length > 8 ? <span className="px-1 py-1 text-xs text-muted-foreground">+{es.skills.length - 8}</span> : null}</div> : null}</div>}>
-        <ExperienceSkillsCard value={es} onChange={setEs} showParsedBanner={false} />
-      </EditableSection>
-
-      <SectionCard title="Resume" action={<Button asChild variant="outline" className="min-h-11"><Link to={resume ? "/candidate/resume" : "/resume"}>{resume ? "Update resume" : "Upload or build one"}</Link></Button>}>
-        {resume ? <p className="flex min-w-0 items-center gap-2 text-sm text-ink"><FileText className="size-4 shrink-0 text-primary" aria-hidden /><span className="truncate">{resumeFileName(resume, c?.resume_file_name)}</span>{lastRead ? <span className="shrink-0 text-muted-foreground">· read {lastRead}</span> : null}</p> : <p className="text-sm text-muted-foreground">No resume yet.</p>}
-      </SectionCard>
-
+          <ProfileCard title="Profile strength" icon={CircleUserRound}><p className="text-sm text-foreground">{progress.percent === 100 ? "Your profile is complete." : `${progress.percent}% complete`}</p>{progress.open.length ? <ul className="mt-3 space-y-2 text-sm">{progress.open.map(i => <li key={i.id}><Link to={i.to} className="text-profile-accent hover:underline">{i.label}</Link></li>)}</ul> : null}<p className="mt-4 text-xs leading-5 text-muted-foreground">Optional. Employers see your photo only after you apply to their job.</p></ProfileCard>
+        </aside>
+      </div>
       {changed ? <div className="sticky bottom-20 z-20 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-surface p-3 shadow-md lg:bottom-4"><p className="text-sm text-muted-foreground">Unsaved changes</p><Button className="min-h-11" loading={saving} loadingText="Saving…" onClick={() => void save()}>Save changes</Button></div> : null}
-      </FormLayout>
     </PageContainer>
   );
 }
@@ -223,36 +240,7 @@ function Item({ k, v, wide }: { k: string; v: ReactNode; wide?: boolean }) {
   return <div className={wide ? "min-w-0 sm:col-span-2" : "min-w-0"}><dt className="text-xs text-muted-foreground">{k}</dt><dd className="break-words text-sm text-ink">{v}</dd></div>;
 }
 
-/** Summary first; "Edit" opens the fields inline. Changes are kept until saved from the sticky bar. */
-function EditableSection({ id, title, summary, children, bare }: { id: string; title: string; summary: ReactNode; children: ReactNode; bare?: boolean }) {
-  const [editing, setEditing] = useState(false);
-  return <div id={id} className="scroll-mt-24"><SectionCard title={title} bodyClassName={editing && bare ? "p-0" : undefined} action={<Button variant={editing ? "ghost" : "outline"} className="min-h-11" aria-expanded={editing} onClick={() => setEditing(e => !e)}>{editing ? "Done" : "Edit"}</Button>}>
-    {editing ? children : summary}
-  </SectionCard></div>;
-}
-
-/** Sticky right column (≥1280px): strength from the saved profile + what employers see. */
-function ProfileAside({ userId, name, c }: { userId: string; name: string; c: CandidateProfile | null | undefined }) {
-  const dash = useQuery(seekerDashboardQuery(userId));
-  const progress = profileProgress([...seekerChecklist({
-    name, counts: { alerts: dash.data?.counts.alerts ?? 0 },
-    profile: { has_resume: !!c?.resume_path, preferred_categories: c?.preferred_categories ?? [], visible_to_employers: !!c?.visible_to_employers },
-  }), photoChecklist(c?.avatar_path)]);
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  const shownName = parts.length ? `${parts[0]}${parts.length > 1 ? ` ${(parts[parts.length - 1]?.[0] ?? "")}.` : ""}` : "Your name";
-  const skills = (c?.skills ?? []).slice(0, 6);
-  return <>
-    <SectionCard title="Profile strength">
-      <div className="flex items-center gap-3"><div className="h-2 flex-1 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-primary transition-all" style={{ width: `${progress.percent}%` }} /></div><span className="nums text-sm font-semibold text-ink">{progress.percent}%</span></div>
-      {progress.percent < 100 ? <ul className="mt-3 space-y-1.5 text-sm">{progress.open.map((i) => <li key={i.id}><Link to={i.to} className="text-primary hover:underline">{i.label}</Link></li>)}</ul> : <p className="mt-3 text-sm text-ink">Your profile is complete.</p>}
-      <p className="mt-3 text-sm text-muted-foreground">{c?.avatar_path ? "Photo added · Optional" : "Add a profile photo · Optional"}</p>
-    </SectionCard>
-    <SectionCard title="What employers see">
-      <p className="font-semibold text-ink">{shownName}</p>
-      {c?.headline ? <p className="mt-0.5 text-sm text-foreground">{c.headline}</p> : null}
-      {c?.city ? <p className="mt-1 text-sm text-muted-foreground">{[c.city, c.state].filter(Boolean).join(", ")}</p> : null}
-      {skills.length ? <div className="mt-3 flex flex-wrap gap-1.5">{skills.map((k) => <span key={k} className="rounded-full border border-border bg-background px-2.5 py-0.5 text-xs font-medium text-ink">{k}</span>)}</div> : null}
-      <p className="mt-3 border-t border-border pt-3 text-xs text-muted-foreground">{c?.visible_to_employers ? "Employers can find you in search and invite you to apply." : "Only employers you apply to can see your profile."}</p>
-    </SectionCard>
-  </>;
+/** All editors retain unsaved state in ProfileForm; presentation only. */
+function EditableSection({ id, title, summary, children, open = false, onToggle, icon }: { id: string; title: string; summary: ReactNode; children: ReactNode; open?: boolean; onToggle: () => void; icon?: import("lucide-react").LucideIcon }) {
+  return <ProfileCard id={id} title={title} {...(icon ? { icon } : {})} action={<Button variant="ghost" className="min-h-11 text-profile-accent" aria-expanded={open} onClick={onToggle}>{open ? "Done" : "Edit"}</Button>}>{open ? children : summary}</ProfileCard>;
 }
