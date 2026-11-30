@@ -40,6 +40,8 @@ import { HeroHeadline } from "@/components/home/HeroHeadline";
 import { EmployerPoints } from "@/components/home/EmployerPoints";
 import { GUEST_POST_PATH, startHiring } from "@/lib/hiring-path";
 import { scrollRatio, shouldShowWho, whoSeen } from "@/lib/who-popup";
+import { JobSearchSuggest } from "@/components/jobsanytime/JobSearchSuggest";
+import { suggestionSearch } from "@/lib/job-search-suggest";
 
 // Loaded only after the visitor scrolls halfway down (never part of the first page load).
 const WhoAreYouDialog = lazy(() => import("@/components/home/WhoAreYouDialog"));
@@ -117,15 +119,14 @@ function Home() {
               onSubmit={(e) => { e.preventDefault(); const loc = findMarket(searchLocation)?.slug; void navigate({ to: "/jobs", search: { ...(keyword.trim() ? { q: keyword.trim() } : {}), ...(loc ? { loc } : {}) } }); }}
               className="mt-2 flex max-w-2xl flex-col gap-2 rounded-xl border border-border bg-surface p-2 shadow-card-hover [--ring:var(--brand-600)] sm:flex-row sm:items-end"
             >
-              <div className="flex flex-1 flex-col px-3 pt-2">
+              <div className="flex min-w-0 flex-1 flex-col px-3 pt-2">
                 <label htmlFor="home-search-keyword" className="text-xs font-semibold text-ink">What kind of work?</label>
-                <span className="flex items-center gap-2 py-1.5">
-                  <Search className="size-5 shrink-0 text-muted-foreground" aria-hidden />
-                  <input
-                    id="home-search-keyword" placeholder="e.g. Bookkeeper, driver, sales" value={keyword} onChange={e => setKeyword(e.target.value)}
-                    className="w-full bg-transparent text-base text-ink outline-none placeholder:text-muted-foreground"
-                  />
-                </span>
+                <JobSearchSuggest id="home-search-keyword" label="What kind of work?" placeholder="e.g. Bookkeeper, driver, sales" value={keyword} onChange={setKeyword} className="py-1.5"
+                  onChoose={(choice) => {
+                    const loc = findMarket(searchLocation)?.slug;
+                    if (choice.kind === "category") setKeyword(""); else setKeyword(choice.text);
+                    void navigate({ to: "/jobs", search: suggestionSearch(loc ? { loc } : {}, choice) });
+                  }} />
               </div>
               <div className="hidden h-10 w-px self-center bg-border sm:block" />
               <div className="flex flex-1 flex-col border-t border-border px-3 pt-2 sm:border-t-0">

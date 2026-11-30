@@ -29,6 +29,8 @@ import { JobCardSkeleton } from "@/components/motion/Skeletons";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { seoPageQuery, seoPageHead, SEO_DEFAULTS } from "@/lib/seo-pages";
 import { PublicRouteError, PublicRouteNotFound } from "@/components/jobsanytime/PublicRouteStates";
+import { JobSearchSuggest } from "@/components/jobsanytime/JobSearchSuggest";
+import { suggestionSearch } from "@/lib/job-search-suggest";
 
 export const Route = createFileRoute("/jobs/")({
   loader: ({ context }) => context.queryClient.ensureQueryData(seoPageQuery("jobs")),
@@ -152,16 +154,12 @@ function JobsPage() {
             onSubmit={(e) => { e.preventDefault(); submitSearch(q); }}
             className={cn("mt-3 max-w-3xl flex-col gap-2 rounded-xl border border-border bg-surface p-2 shadow-card-hover sm:mt-6 sm:flex sm:flex-row sm:items-center", searchOpen ? "flex" : "hidden")}
           >
-            <label className="flex flex-1 items-center gap-2 px-3 py-2.5">
-              <Search className="size-5 text-muted-foreground" aria-hidden />
-              <input
-                value={q}
-                onChange={(e) => setQ(e.target.value)}
-                placeholder="Job title, keyword or company"
-                aria-label="Keyword"
-                className="w-full bg-transparent text-base text-ink outline-none placeholder:text-muted-foreground"
-              />
-            </label>
+            <JobSearchSuggest value={q} onChange={setQ} placeholder="Job title, keyword or company" className="flex-1 px-3 py-2.5"
+              onChoose={(choice) => {
+                if (choice.kind !== "category") { submitSearch(choice.text); return; }
+                setQ(""); setSearchOpen(false);
+                void navigate({ search: (prev: JobsSearch) => suggestionSearch(prev, choice) });
+              }} />
             <div className="hidden h-8 w-px bg-border sm:block" />
             <div className="flex flex-1 items-center gap-2 border-t border-border px-3 py-1 sm:border-t-0">
               <MapPin className="size-5 shrink-0 text-muted-foreground" aria-hidden />

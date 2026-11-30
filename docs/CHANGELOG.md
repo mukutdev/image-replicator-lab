@@ -1,3 +1,9 @@
+## 2026-11-30 — UX-56 Search suggestions
+- Home and Jobs keyword inputs share title and category suggestions from the public RPC.
+- Debounced cached results; keyboard selection; location retained when selecting categories.
+- Existing search-result reads unchanged.
+- 702 tests pass; live signed-out selections and 375/1440px dropdowns verified.
+
 ## 2026-11-30 — UX-55 Profile redesign
 - Shared blue profile headers with large avatars and glass detail chips; Figtree retained.
 - Profile sections use icon cards, experience timelines and twelve-skill previews.

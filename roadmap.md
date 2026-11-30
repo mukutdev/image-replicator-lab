@@ -1,3 +1,8 @@
+# UX-56 Search suggestions
+- [x] Shared public suggestion RPC, debounced query and keyboard-accessible dropdown on Home and Jobs.
+- [x] Category/title navigation preserves location and existing listing readers.
+- [x] 702 tests pass; live signed-out title/category selection and empty/dismissal states verified; 375/1440px dropdown checks pass without overflow or browser errors.
+
 # UX-55 Profile presentation
 - [x] Shared blue header, cards, timeline, skills, shaped skeletons and reduced-motion entrances.
 - [x] Own profile, employer applicant/profile panels and admin seeker details; preserved existing data/actions.

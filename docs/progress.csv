@@ -1,8 +1,8 @@
 ID,Area,Feature,Route,Status,Last updated,Notes
 P-WEEKLY-UNSUBSCRIBE,Public site,Weekly email unsubscribe,/weekly-email/unsubscribe,Implemented,2026-11-26,Noindex UUID validation and one-call guard; real valid-token readback unverified
 P-WEEKLY-SETTINGS,Shared components,Weekly jobs email preference,/candidate/settings + /employer/settings,Implemented,2026-11-26,Shared account-scoped switch; original RPC errors; real signed-in saves unverified
-P-001,Public site,Home page,/,Implemented,2026-11-26,Recruiter choice opens /recruiters; existing Home content preserved
-P-002,Public site,Job search,/jobs,Implemented,2026-11-23,URL keeps q and filters; keyword relevance order; compact phone search; counts hidden when filtered
+P-001,Public site,Home page,/,Implemented,2026-11-30,UX-56 keyword suggestions; title/category selection retains chosen location
+P-002,Public site,Job search,/jobs,Implemented,2026-11-30,UX-56 suggestions; existing result loading and URL filters unchanged
 P-003,Public site,Job detail,/jobs/$slug,Implemented,2026-11-26,Match level and reasons for signed-in seekers; screening note; shared market name
 P-004,Public site,Jobs by location,/jobs/location/$slug,Implemented,2026-11-14,First-page real job cards in server HTML; loader SEO override; canonical and 404/noindex
 P-005,Public site,All locations,/locations,Implemented,2026-11-26,Only towns with live jobs shown after counts load
@@ -288,3 +288,4 @@ P-POST-REDESIGN,Employer,Posting page redesign,/employer/jobs/new,Implemented,20
 P-UX53,Admin,Resume access,/admin/applications + /admin/candidates,Implemented,2026-11-30,Shared resume sheet; fresh viewer-local links; no storage or database changes
 P-UX54,Shared components,Optional candidate photos,/candidate/profile + employer/admin candidate views,Implemented,2026-11-30,Permission RPC and signing batch; private nine-minute cache; 689 tests pass; real signed-in readback unavailable
 P-UX55,Shared components,Profile redesign,/candidate/profile + employer profiles + admin seeker details,Implemented,2026-11-30,Shared presentation only; 693 tests; 375/768/1440 isolated checks; real signed-in readback unavailable
+P-UX56,Public site,Keyword suggestions,/ + /jobs,Verified,2026-11-30,702 tests pass; live public title/category selections; 375/1440px keyboard and dropdown checks
