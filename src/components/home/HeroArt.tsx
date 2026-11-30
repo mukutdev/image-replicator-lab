@@ -1,4 +1,4 @@
-import { MessageCircle } from "lucide-react";
+import { WhatsAppIcon } from "@/components/jobsanytime/WhatsAppIcon";
 import personUrl from "@/assets/hero-person.webp";
 import { HERO_BADGES } from "@/lib/home-copy";
 import { cn } from "@/lib/utils";
@@ -20,7 +20,7 @@ export function HeroArt({ className }: { className?: string }) {
       </div>
       <div className="relative mt-3 grid grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)] gap-2 sm:gap-3">
       <div className={cn(badge, "flex items-center gap-2")}>
-        <MessageCircle className="size-6 shrink-0 text-whatsapp sm:size-8" aria-hidden />
+        <WhatsAppIcon className="size-6 shrink-0 text-whatsapp sm:size-8" />
         <p className="leading-tight"><span className="nums block text-xl font-bold text-ink sm:text-3xl">{HERO_BADGES.seekers.value}</span><span className="block text-xs text-ink sm:text-sm">{HERO_BADGES.seekers.label}</span></p>
       </div>
       <div className={badge}>

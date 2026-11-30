@@ -1,3 +1,6 @@
+## 2026-11-30 — Hero WhatsApp logo
+- Home hero badge uses the real WhatsApp logo.
+
 ## 2026-11-30 — UX-58 Main site address
 - Main address is staging.jobsanytime.net; VITE_SITE_URL support retained.
 - Canonicals, shares and JSON-LD inherit the new address; live sitemap already uses it.
