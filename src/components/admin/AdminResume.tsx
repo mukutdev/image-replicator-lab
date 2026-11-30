@@ -16,7 +16,7 @@ export function AdminResume({ path, fileName, name, email, jobTitle }: {
   if (!path) return <p className="text-xs text-muted-foreground">No resume</p>;
   return (
     <>
-      <Button variant="outline" size="sm" onClick={() => setOpen(true)}><FileText className="size-4" aria-hidden />View resume</Button>
+      <Button data-tour="admin-view-resume" variant="outline" size="sm" onClick={() => setOpen(true)}><FileText className="size-4" aria-hidden />View resume</Button>
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetContent side="right" className="flex w-full flex-col rounded-none p-4 sm:max-w-3xl sm:rounded-l-2xl sm:p-6">
           <SheetHeader className="shrink-0 pr-8 text-left">

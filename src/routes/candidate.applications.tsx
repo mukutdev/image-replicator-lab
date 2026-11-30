@@ -36,7 +36,7 @@ export { CANDIDATE_STATUS };
 const fmt = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
 
 function Pill({ s }: { s: ApplicationStatus }) {
-  return <span className={cn("inline-flex whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold", CANDIDATE_STATUS[s].className)}>{CANDIDATE_STATUS[s].label}</span>;
+  return <span data-tour="application-status" className={cn("inline-flex whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold", CANDIDATE_STATUS[s].className)}>{CANDIDATE_STATUS[s].label}</span>;
 }
 
 /** Link to the candidate's interview for this application: Start / Continue / Done. */
@@ -110,7 +110,7 @@ function ApplicationProgress({ applicationId, status, appliedAt, userId }: { app
     ? [...SEEKER_STEPS.filter((s) => reachedSet.has(s.status)), { status: "not_a_fit" as const, label: "Not selected" }]
     : SEEKER_STEPS;
   return (
-    <div className="my-4">
+    <div data-tour="application-timeline" className="my-4">
       <ol aria-label="Application progress" className="grid gap-1" style={{ gridTemplateColumns: `repeat(${steps.length}, minmax(0, 1fr))` }}>
         {steps.map((s, i) => {
           const tone = notSelected
@@ -169,7 +169,7 @@ function ApplicationsPage() {
 <ApplicationProgress applicationId={a.id} status={a.status} appliedAt={a.created_at} userId={session.userId} />
                 <InterviewLink s={ivFor(a.id)} />
                 {a.status === "not_a_fit" ? <><SeekerFeedback f={fbFor(a.id)} /><InterviewTips applicationId={a.id} show={!!ivFor(a.id)} title={a.job?.title ?? "Your application"} /></> : null}
-                <div className="mt-4 flex flex-wrap gap-2">{a.job ? <Button asChild variant="outline" className="min-h-11"><Link preload={false} to="/jobs/$slug" params={{ slug: a.job.slug }}>View job</Link></Button> : null}{chat ? <Button asChild variant="outline" className="min-h-11"><Link to="/candidate/messages" search={{ c: chat.id }}>Message</Link></Button> : null}{!hasDecision(a.status) ? <DropdownMenu><DropdownMenuTrigger asChild><Button variant="ghost" size="icon" className="ml-auto size-11" aria-label={`More actions for ${a.job?.title ?? "this application"}`}><MoreHorizontal className="size-4" /></Button></DropdownMenuTrigger><DropdownMenuContent align="end"><DropdownMenuItem className="text-destructive" onSelect={() => setWithdrawing({ id: a.id, title: a.job?.title ?? "this job" })}>Withdraw application</DropdownMenuItem></DropdownMenuContent></DropdownMenu> : null}</div>
+                <div className="mt-4 flex flex-wrap gap-2">{a.job ? <Button asChild variant="outline" className="min-h-11"><Link preload={false} to="/jobs/$slug" params={{ slug: a.job.slug }}>View job</Link></Button> : null}{chat ? <Button asChild variant="outline" className="min-h-11"><Link to="/candidate/messages" search={{ c: chat.id }}>Message</Link></Button> : null}{!hasDecision(a.status) ? <DropdownMenu><DropdownMenuTrigger asChild><Button data-tour="application-withdraw" variant="ghost" size="icon" className="ml-auto size-11" aria-label={`More actions for ${a.job?.title ?? "this application"}`}><MoreHorizontal className="size-4" /></Button></DropdownMenuTrigger><DropdownMenuContent align="end"><DropdownMenuItem className="text-destructive" onSelect={() => setWithdrawing({ id: a.id, title: a.job?.title ?? "this job" })}>Withdraw application</DropdownMenuItem></DropdownMenuContent></DropdownMenu> : null}</div>
               </li>;
             })}
           </ul>

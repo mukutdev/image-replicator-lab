@@ -403,10 +403,10 @@ function Editor({ content, update, flush, unsaved, saving, savedAt, saveError, f
             {saveError && !saving ? <Button variant="link" className="min-h-11 px-1 text-destructive" onClick={() => void flush()}>· Retry</Button> : null}
             {aiLeft != null ? <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-1 text-xs font-medium text-ink"><Sparkles className="size-3" />{aiLeft} AI {aiLeft === 1 ? "use" : "uses"} left today</span> : null}
           </div>
-          <ResumeDesignPicker content={c} onChange={set} />
+          <div data-tour="resume-template" className="flex min-w-0"><ResumeDesignPicker content={c} onChange={set} /></div>
           <div className="resume-toolbar-actions flex flex-wrap items-center gap-2">
-            <ImproveBtn target="all" label="Improve whole resume" />
-            <div className="flex shrink-0">
+            <span data-tour="resume-improve" className="inline-flex"><ImproveBtn target="all" label="Improve whole resume" /></span>
+            <div data-tour="resume-download" className="flex shrink-0">
               <Button className="min-h-11 rounded-r-none" onClick={download} disabled={exporting}>{exporting ? <Loader2 className="size-4 animate-spin" /> : <Download className="size-4" />}Download PDF</Button>
               <Popover><PopoverTrigger asChild><Button className="min-h-11 w-11 rounded-l-none border-l border-primary-foreground/30 px-0" aria-label="Download options" disabled={exporting}><ChevronDown /></Button></PopoverTrigger>
                 <PopoverContent align="end" className="w-80 max-w-[calc(100vw-32px)] rounded-xl">
@@ -441,7 +441,7 @@ function Editor({ content, update, flush, unsaved, saving, savedAt, saveError, f
 
       <div className="resume-editor-layout">
         <div className={`min-w-0 space-y-4 ${view === "preview" ? "hidden lg:block" : ""}`}>
-          <ResumeSectionNav content={c} onGoTo={goTo} />
+          <div data-tour="resume-sections"><ResumeSectionNav content={c} onGoTo={goTo} /></div>
           <ResumeStrengthCard content={c} onGoTo={goTo} />
           <Section id="resume-contact" title="Contact" action={<ImproveBtn target="headline" />}>
             <div className="grid gap-3 sm:grid-cols-2">

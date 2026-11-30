@@ -142,7 +142,7 @@ function WrittenInterview({ sessionId, p, company, title, userId }: { sessionId:
       <PageHeader title={reviewing ? "Review & submit" : "A few short questions"} description={`${company} · ${title}`} />
       {reviewing ? <ul className="divide-y divide-border">{p.questions.map(q => <li key={q.id} className="py-4"><p className="flex items-start gap-2 font-semibold text-ink"><Check className="mt-1 size-4 shrink-0 text-emerald" />{q.text}</p><p className="ml-6 mt-2 whitespace-pre-line text-sm text-foreground">{texts[q.id] || "Skipped"}</p></li>)}</ul> : <div className="space-y-5">
         {p.questions.map((q, i) => (
-          <div key={q.id} className="rounded-xl border border-border bg-surface p-4">
+          <div key={q.id} data-tour="interview-question" className="rounded-xl border border-border bg-surface p-4">
             <Label htmlFor={`q-${q.id}`} className="text-base font-semibold text-ink">
               {i + 1}. {q.text} {q.required ? <span className="text-destructive">*</span> : <span className="text-sm font-normal text-muted-foreground">(optional)</span>}
             </Label>
@@ -254,7 +254,7 @@ function AiIntro({ sessionId, p, company, title, userId }: { sessionId: string; 
     <PageContainer size="narrow">
       <PageHeader title={title} description={company} />
       <InterviewSteps step={1} />
-      <div className="rounded-lg border border-border bg-surface p-5 sm:p-6">
+      <div data-tour="interview-intro" className="rounded-lg border border-border bg-surface p-5 sm:p-6">
         <p className="mt-4 flex flex-wrap items-center gap-2 text-sm text-muted-foreground"><Clock className="size-4" />About {PRESCREEN.totalMinutes} minutes · {p.question_count} {p.question_count === 1 ? "question" : "questions"}</p>
         <p className="mt-1 text-xs text-muted-foreground">Up to 2 minutes each · 1 retake per question</p>
       </div>
@@ -304,7 +304,7 @@ function AiIntro({ sessionId, p, company, title, userId }: { sessionId: string; 
         ) : null}
       </div>
 
-      <label className="flex items-start gap-3 text-sm text-ink">
+      <label data-tour="interview-consent" className="flex items-start gap-3 text-sm text-ink">
         <Checkbox checked={consent} onCheckedChange={(v) => setConsent(v === true)} className="mt-0.5" />
         I agree that my answers are recorded and shared with {company} for this job. Recordings are deleted after {PRESCREEN.retentionDays} days.
       </label>
@@ -406,7 +406,7 @@ function AiInterview({ sessionId, p, company, title, userId }: { sessionId: stri
             <p className="nums text-sm text-muted-foreground">Question {current.questionIndex + 1} of {p.questions.length}</p>
             <Progress className="h-2" value={((current.questionIndex + (current.followUpOf ? 1 : 0)) / p.questions.length) * 100} />
           </div>
-          <div className={current.followUpOf ? "rounded-lg border border-border bg-surface p-5 text-center" : "py-5 text-center"}>
+          <div data-tour="interview-question" className={current.followUpOf ? "rounded-lg border border-border bg-surface p-5 text-center" : "py-5 text-center"}>
             {current.followUpOf ? <><p className="text-xs font-semibold text-primary">Quick follow-up</p><p className="mb-3 mt-1 text-xs text-muted-foreground">Based on what you said</p></> : null}
             <p className="text-2xl font-semibold leading-snug text-ink">{current.prompt}</p>
             <Button variant="ghost" size="icon" aria-label="Read aloud" title="Read aloud" className="mt-3" onClick={() => readAloud(current.prompt)}>

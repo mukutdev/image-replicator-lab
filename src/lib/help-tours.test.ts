@@ -83,3 +83,17 @@ describe("UX-57b seeker and admin tours", () => {
     expect(tourRoleFor("/admin/jobs", ["admin"])).toBe("admin");
   });
 });
+
+describe("UX-57c anchored steps", () => {
+  it("anchors every seeker and admin step except a welcome or final card", () => {
+    for (const t of [...SEEKER_TOURS, ...ADMIN_TOURS]) {
+      const middle = t.steps.slice(1, -1);
+      expect(middle.every(s => !!s.target), t.id).toBe(true);
+    }
+  });
+  it("uses the agreed Employers credit wording", () => {
+    const t = ADMIN_TOURS.find(x => x.id === "admin-employers");
+    expect(t?.steps.some(s => s.body === "Open an employer to add interview credit or free pack posts to their account.")).toBe(true);
+    expect(JSON.stringify(ADMIN_TOURS)).not.toContain("when available");
+  });
+});

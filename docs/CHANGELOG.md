@@ -1,3 +1,8 @@
+## 2026-11-30 — UX-57c
+- Job seeker and admin tour steps now point at the real part of each page; missing parts are skipped.
+- Admin Employers tour: new interview credit / pack posts wording.
+- Help "?" button now on Find jobs and job pages for signed-in job seekers.
+
 ## 2026-11-30 — UX-57b
 - Added first-visit tours for job seekers (dashboard, find jobs, job page, profile, resume, applications, saved, invites, alerts, referrals, messages, interviews, settings).
 - Added admin tours (overview, jobs, job seekers, employers, agency verification, applications, payments, subscriptions, pricing, categories, markets, AI content, SEO, reports, alerts).

@@ -27,11 +27,11 @@ function Page() {
     <CandidateAvatars ids={(list.data?.rows ?? []).map(a => a.candidate_id)}>
     <PageContainer size="default" className="space-y-4">
       <PageHeader title="Applications" description={`${list.data ? list.data.total : "…"} total`} />
-      <FilterSelect label="Status" value={status} onChange={(v) => { setStatus(v); setPage(1); }} options={opts} />
+      <div data-tour="admin-app-status"><FilterSelect label="Status" value={status} onChange={(v) => { setStatus(v); setPage(1); }} options={opts} /></div>
       <DataList
         rows={list.data?.rows ?? []} rowKey={(a) => a.id} loading={list.isLoading} error={list.error} empty="No applications yet."
         cols={[
-          { label: "Job", render: (a) => a.job ? <span className="font-medium text-ink"><Link to="/jobs/$slug" params={{ slug: a.job.slug }} className="hover:text-primary">{a.job.title}</Link><SampleTag isDemo={a.job.is_demo} className="ml-1.5 align-middle" /></span> : "—" },
+          { label: "Job", render: (a) => a.job ? <span className="font-medium text-ink"><Link data-tour="admin-app-job" to="/jobs/$slug" params={{ slug: a.job.slug }} className="hover:text-primary">{a.job.title}</Link><SampleTag isDemo={a.job.is_demo} className="ml-1.5 align-middle" /></span> : "—" },
           { label: "Company", render: (a) => a.job?.company?.name ?? "—" },
           { label: "Job seeker", render: (a) => <div className="space-y-1.5"><CandidateAvatar userId={a.candidate_id} name={a.candidate?.full_name} /><p className="text-ink">{a.candidate?.full_name || "No name yet"}</p><p className="text-xs text-muted-foreground break-all">{a.candidate?.email}</p><AdminResume path={a.resume_path} fileName={a.resume_file_name} name={a.candidate?.full_name || "No name yet"} email={a.candidate?.email ?? null} jobTitle={a.job?.title ?? null} /></div> },
           { label: "Status", render: (a) => <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-ink">{APPLICATION_STATUS_LABEL[a.status]}</span> },

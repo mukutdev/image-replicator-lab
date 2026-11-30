@@ -94,7 +94,7 @@ export function MessagesInbox({ side, userId, initialId }: { side: InboxSide; us
   return (
     <CandidateAvatars ids={side === "employer" ? convs.flatMap(c => c.candidate_id ? [c.candidate_id] : []) : []}>
     <div className="mx-auto flex h-[calc(100dvh-10rem)] max-w-6xl overflow-hidden rounded-xl border border-border bg-surface lg:h-[calc(100dvh-8rem)]">
-      <aside data-tour={side === "employer" ? "message-list" : undefined} className={cn("w-full shrink-0 border-r border-border md:block md:w-80", mobileOpen && "hidden")}>
+      <aside data-tour="message-list" className={cn("w-full shrink-0 border-r border-border md:block md:w-80", mobileOpen && "hidden")}>
         <div className="border-b border-border px-4 py-4">
           <h1 className="text-lg font-semibold text-ink">Messages</h1>
         </div>
@@ -359,7 +359,7 @@ function Thread({ conv, side, userId, onBack }: { conv: Conversation; side: Inbo
               <button type="button" disabled={close.isPending} onClick={() => close.mutate(false)} className="font-medium text-primary hover:underline disabled:opacity-50">Reopen</button>
             </p>
           ) : null}
-          <form data-tour={side === "employer" ? "message-reply" : undefined}
+          <form data-tour="message-reply"
             className="flex items-end gap-2"
             onSubmit={(e) => {
               e.preventDefault();

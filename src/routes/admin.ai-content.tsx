@@ -46,7 +46,7 @@ export function AiContentView({ userId }: { userId: string }) {
   return <PageContainer size="default" className="min-w-0 space-y-6">
     <PageHeader title="AI content" />
     <Tabs value={tab} onValueChange={v => { const next = tabs.find(t => t.value === v); if (next) setTab(next.value); }}>
-      <TabsList className="h-auto w-full flex-wrap justify-start gap-1">
+      <TabsList data-tour="admin-ai-tabs" className="h-auto w-full flex-wrap justify-start gap-1">
         {tabs.map(t => <TabsTrigger key={t.value} value={t.value} className="whitespace-normal">{t.label}</TabsTrigger>)}
       </TabsList>
       {tabs.filter(t => t.value !== "usage").map(t => <TabsContent key={t.value} value={t.value} className="mt-5 space-y-3">
@@ -57,7 +57,7 @@ export function AiContentView({ userId }: { userId: string }) {
       </TabsContent>)}
       <TabsContent value="usage" className="mt-5 space-y-4">
         <Select value={String(days)} onValueChange={v => setDays(Number(v))}>
-          <SelectTrigger aria-label="Usage period" className="w-full sm:w-44"><SelectValue /></SelectTrigger>
+          <SelectTrigger data-tour="admin-ai-period" aria-label="Usage period" className="w-full sm:w-44"><SelectValue /></SelectTrigger>
           <SelectContent>{[7, 30, 90].map(d => <SelectItem key={d} value={String(d)}>Last {d} days</SelectItem>)}</SelectContent>
         </Select>
         <ListState loading={usage.isLoading} error={usage.error} retry={usage.refetch} />

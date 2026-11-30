@@ -13,6 +13,7 @@ import { WhatsAppIcon } from "@/components/jobsanytime/WhatsAppIcon";
 import { Button } from "@/components/ui/button";
 import { BrandLogo } from "@/components/layout/BrandLogo";
 import { homeFor, useSessionInfo } from "@/lib/auth";
+import { PublicTourHelp } from "@/components/tours/TourHelpMenu";
 import { AccountPlaceholder, PublicAccountMenu, publicMenuLinks, showPostJob } from "@/components/layout/PublicAccountMenu";
 import { useSignOut } from "@/components/layout/AccountChrome";
 import { shortFirstName } from "@/components/layout/nav-types";
@@ -65,6 +66,8 @@ function Navbar() {
           <Link {...alertDestination(session?.roles)} className={navClass}>Job Alerts</Link>
         </nav>
 
+        <div className="flex items-center gap-2">
+        {known && session ? <PublicTourHelp /> : null}
         <div className="hidden items-center gap-2 md:flex">
           {/* Neutral placeholder until the session is known, so signed-in visitors never see "Sign in" flash. */}
           {!known ? <AccountPlaceholder tone="dark" /> : session ? <PublicAccountMenu session={session} tone="dark" /> : (
@@ -86,6 +89,7 @@ function Navbar() {
         >
           {open ? <X className="size-5" /> : <Menu className="size-5" />}
         </button>
+        </div>
       </div>
 
       <AnimatePresence>

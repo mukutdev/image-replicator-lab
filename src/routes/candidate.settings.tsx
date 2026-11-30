@@ -16,9 +16,9 @@ function CandidateSettings() {
     <PageContainer size="default" className="space-y-4">
       <PageHeader title="Account settings" description="Your name and how you sign in." />
       <FormLayout aside={<AccountAside email={session.email} name={session.fullName} roleLabel="Job seeker" />}>
-        <SectionCard title="Your name"><AccountNameForm name={session.fullName} /></SectionCard>
-        <SectionCard title="Sign-in"><OptionalPassword /></SectionCard>
-        <SectionCard title="Email preferences"><WeeklyEmailSwitch userId={session.userId} /></SectionCard>
+        <SectionCard tourTarget="settings-name" title="Your name"><AccountNameForm name={session.fullName} /></SectionCard>
+        <SectionCard tourTarget="settings-signin" title="Sign-in"><OptionalPassword /></SectionCard>
+        <SectionCard tourTarget="settings-email" title="Email preferences"><WeeklyEmailSwitch userId={session.userId} /></SectionCard>
       </FormLayout>
     </PageContainer>
   );

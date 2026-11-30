@@ -7,15 +7,22 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { listedGuides } from "@/lib/help-tours";
 import { useTour } from "./TourProvider";
+import { cn } from "@/lib/utils";
 
-export function TourHelpMenu() {
+/** Public pages (Find jobs, job page) show the help button only when they have a tour. */
+export function PublicTourHelp() {
+  const { currentTour } = useTour();
+  return currentTour ? <TourHelpMenu className="text-ink-foreground hover:bg-ink-foreground/10 hover:text-ink-foreground" /> : null;
+}
+
+export function TourHelpMenu({ className }: { className?: string } = {}) {
   const { currentTour, guides, start, openGuide } = useTour();
   const [allOpen, setAllOpen] = useState(false);
   const list = listedGuides(guides, currentTour);
   return <>
     <DropdownMenu>
       <TooltipProvider><Tooltip><TooltipTrigger asChild>
-        <DropdownMenuTrigger asChild><Button data-tour="help-guide" variant="ghost" size="icon" className="shrink-0 rounded-full" aria-label="Help guide"><CircleHelp className="size-5" /></Button></DropdownMenuTrigger>
+        <DropdownMenuTrigger asChild><Button data-tour="help-guide" variant="ghost" size="icon" className={cn("shrink-0 rounded-full", className)} aria-label="Help guide"><CircleHelp className="size-5" /></Button></DropdownMenuTrigger>
       </TooltipTrigger><TooltipContent>Help guide</TooltipContent></Tooltip></TooltipProvider>
       <DropdownMenuContent align="end" className="w-64">
         {currentTour ? <DropdownMenuItem onSelect={() => start()}><RotateCcw className="size-4" />Show the tour for this page</DropdownMenuItem> : null}

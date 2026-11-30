@@ -80,7 +80,7 @@ function Page() {
     <PageContainer size="default" className="space-y-5">
       <PageHeader title="Payments" description="Every payment, promo discounts and Stripe references. Read-only."
         action={<Button variant="outline" onClick={() => void download()} loading={exporting} loadingText="Preparing CSV…" disabled={!q.data?.total_count}><Download className="size-4" />Download CSV</Button>} />
-      {s ? <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+      {s ? <div data-tour="admin-pay-summary" className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         {[["Paid", formatCents(s.paid_cents)], ["Payments", String(s.paid_count)], ["Promo discounts", s.discount_cents > 0 ? `−${formatCents(s.discount_cents)}` : formatCents(0)]].map(([label, value]) => (
           <div key={label} className="rounded-lg border border-border bg-surface p-4">
             <p className="text-xs text-muted-foreground">{label}</p>
@@ -89,7 +89,7 @@ function Page() {
           </div>
         ))}
       </div> : null}
-      <div className="flex flex-col gap-2 lg:flex-row lg:flex-wrap lg:items-center">
+      <div data-tour="admin-pay-filters" className="flex flex-col gap-2 lg:flex-row lg:flex-wrap lg:items-center">
         <SearchBox value={typed} onChange={setTyped} placeholder="Search company, payer, email, promo code, Stripe reference or job" />
         <FilterSelect label="Status" value={status} onChange={reset(setStatus)} options={STATUS} />
         <FilterSelect label="Type" value={kind} onChange={reset(setKind)} options={KINDS} />
@@ -114,7 +114,7 @@ function Page() {
                 <td className="px-3 py-3"><Promo r={r} /></td>
                 <td className="nums px-3 py-3 text-right font-semibold text-ink">{formatCents(r.amount_cents)}</td>
                 <td className="px-3 py-3"><Status s={r.status} /></td>
-                <td className="px-3 py-3"><StripeLink r={r} /></td>
+                <td data-tour="admin-pay-stripe" className="px-3 py-3"><StripeLink r={r} /></td>
               </tr>)}
             </tbody>
           </table>

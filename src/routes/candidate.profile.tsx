@@ -165,7 +165,7 @@ function ProfileForm({ data }: { data: { p: Awaited<ReturnType<typeof getMyProfi
   return (
     <PageContainer size="default" className="candidate-profile space-y-6">
       <ProfileHeader userId={session.userId} name={form.name || "Your profile"} headline={form.headline} location={form.city} years={es.years_experience} degree={profileDegree(es.education)} openToWork={visible}
-        avatar={<ProfilePhoto compact userId={session.userId} name={form.name} path={c?.avatar_path ?? null} />}
+        avatar={<span data-tour="profile-photo" className="inline-block rounded-full"><ProfilePhoto compact userId={session.userId} name={form.name} path={c?.avatar_path ?? null} /></span>}
         strength={<ProfileStrengthRing percent={progress.percent} />}
         actions={<Button variant="outline" className={profileHeroButton} onClick={() => editSection("about")}><Pencil className="size-4" />Edit profile</Button>} />
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
@@ -186,7 +186,7 @@ function ProfileForm({ data }: { data: { p: Awaited<ReturnType<typeof getMyProfi
 ) : <ProfileSections content={es} onEdit={() => editSection("experience")} />}
         </div>
         <aside className="profile-stagger min-w-0 space-y-5">
-      <ProfileCard title="Resume" icon={FileText} action={<Button asChild variant="outline" className="min-h-11"><Link to={resume ? "/candidate/resume" : "/resume"}>{resume ? "Update resume" : "Upload or build one"}</Link></Button>}>
+      <ProfileCard tourTarget="profile-resume" title="Resume" icon={FileText} action={<Button asChild variant="outline" className="min-h-11"><Link to={resume ? "/candidate/resume" : "/resume"}>{resume ? "Update resume" : "Upload or build one"}</Link></Button>}>
         {resume ? <p className="flex min-w-0 items-center gap-2 text-sm text-ink"><FileText className="size-4 shrink-0 text-primary" aria-hidden /><span className="truncate">{resumeFileName(resume, c?.resume_file_name)}</span>{lastRead ? <span className="shrink-0 text-muted-foreground">· read {lastRead}</span> : null}</p> : <p className="text-sm text-muted-foreground">No resume yet.</p>}
         {resume ? <div className="mt-4"><ResumeViewer path={resume} name={form.name || "Your"} /></div> : null}
       </ProfileCard>

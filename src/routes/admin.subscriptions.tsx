@@ -43,15 +43,15 @@ function Page() {
         {TABS.map(([k, label]) => <FilterChip key={k} role="tab" selected={tab === k} onClick={() => setTab(k)}>{label}</FilterChip>)}
       </div>
       <ListState loading={q.isLoading} error={q.error} retry={q.refetch} />
-      {q.data ? <DataList rows={q.data.rows} rowKey={(r) => `${r.company}-${r.plan}-${r.created_at}`} empty="No subscriptions to show." cols={[
+      {q.data ? <div data-tour="admin-subs-list"><DataList rows={q.data.rows} rowKey={(r) => `${r.company}-${r.plan}-${r.created_at}`} empty="No subscriptions to show." cols={[
         { label: "Company", render: (r) => <span className="font-medium text-ink">{r.company ?? "—"}</span> },
         { label: "Plan", render: (r) => <span>{r.plan}{r.test_mode ? <span className="ml-2 rounded bg-muted px-1.5 py-0.5 text-xs text-muted-foreground">Test</span> : null}</span> },
-        { label: "Status", render: (r) => <span className="rounded bg-muted px-2 py-1 text-xs">{statusText(r)}</span> },
+        { label: "Status", render: (r) => <span data-tour="admin-subs-status" className="rounded bg-muted px-2 py-1 text-xs">{statusText(r)}</span> },
         { label: "Price", render: (r) => <span className="tabular-nums">{formatCents(r.price_cents)}/mo</span> },
         { label: "Posts", render: (r) => <span className="tabular-nums">{r.max_active_posts == null ? `${r.active_posts} · Unlimited` : `${r.active_posts} of ${r.max_active_posts}`}</span> },
         { label: "Period ends", render: (r) => fmtDate(r.current_period_end) },
         { label: "Started", render: (r) => fmtDate(r.created_at) },
-      ]} /> : null}
+      ]} /></div> : null}
     </PageContainer>
   );
 }

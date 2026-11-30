@@ -76,19 +76,19 @@ function Page() {
     <PageContainer size="default" className="space-y-6">
       <PageHeader title="Jobs" description={`${all.data ? all.data.total : "…"} total · Click a row to see details and act without leaving the list.`} />
 
-      <section className="space-y-2">
+      <section data-tour="admin-queue" className="space-y-2">
         <h2 className="flex items-center gap-2 text-sm font-semibold text-ink">Waiting for approval <span className="nums rounded-full bg-featured/20 px-2 text-xs">{queue.data ? queue.data.total : <span className="inline-block h-3 w-5 animate-pulse rounded bg-muted" />}</span></h2>
         <DataList
           rows={queue.data?.rows ?? []} rowKey={(j) => j.id} onOpen={setOpen} loading={queue.isLoading} error={queue.error} empty="Nothing waiting for approval."
           cols={[
             { label: "Job", render: (j) => <JobCell j={j} /> },
-            { label: "Post", render: (j) => <PostBadge job={j} /> },
+            { label: "Post", render: (j) => <span data-tour="admin-job-post" className="inline-flex"><PostBadge job={j} /></span> },
             { label: "Submitted", className: "nums", render: (j) => fmtDate(j.created_at) },
           ]}
           actions={(j) => (
             <>
-              <Button size="sm" className="h-7" loading={approving === j.id} loadingText="Approving…" onClick={() => approve(j)}>Approve</Button>
-              <Button size="sm" variant="outline" className="h-7" onClick={() => setAct({ kind: "reject", job: j })}>Reject</Button>
+              <Button data-tour="admin-approve" size="sm" className="h-7" loading={approving === j.id} loadingText="Approving…" onClick={() => approve(j)}>Approve</Button>
+              <Button data-tour="admin-reject" size="sm" variant="outline" className="h-7" onClick={() => setAct({ kind: "reject", job: j })}>Reject</Button>
               <Button size="sm" variant="ghost" className="h-7 text-destructive" onClick={() => setAct({ kind: "close", job: j })}>Close permanently</Button>
             </>
           )}
@@ -97,7 +97,7 @@ function Page() {
 
       <section className="space-y-2">
         <h2 className="text-sm font-semibold text-ink">All jobs</h2>
-        <div className="flex flex-col gap-2 sm:flex-row">
+        <div data-tour="admin-job-filters" className="flex flex-col gap-2 sm:flex-row">
           <SearchBox value={q} onChange={(v) => { setQ(v); setPage(1); }} placeholder="Search job title" />
           <FilterSelect label="Status" value={status} onChange={(v) => { setStatus(v); setPage(1); }} options={statusOpts} />
           <FilterSelect label="Type" value={sample} onChange={(v) => { setSample(v); setPage(1); }} options={[["real", "Real jobs"], ["sample", "Sample jobs"]]} />

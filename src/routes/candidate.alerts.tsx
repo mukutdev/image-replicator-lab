@@ -66,7 +66,7 @@ function AlertsPage() {
     <PageContainer size="default">
       <PageHeader title="Job alerts" description="New matching jobs sent to your email." />
 
-      <Button size="lg" className="min-h-12 w-full sm:w-auto" onClick={() => setCreating(true)}><Plus className="size-4" aria-hidden />Create an alert</Button>
+      <Button data-tour="alert-create" size="lg" className="min-h-12 w-full sm:w-auto" onClick={() => setCreating(true)}><Plus className="size-4" aria-hidden />Create an alert</Button>
 
       {alerts.isLoading ? (
         <div className="space-y-3">{[0, 1].map((i) => <div key={i} className="h-24 animate-pulse rounded-xl border border-border bg-surface" />)}</div>
@@ -84,9 +84,9 @@ function AlertsPage() {
                     {a.last_sent_at ? ` · Last sent ${new Date(a.last_sent_at).toLocaleDateString("en-US", { month: "short", day: "numeric" })}` : ""}
                   </p>
                 </div>
-                <DropdownMenu><DropdownMenuTrigger asChild><Button variant="ghost" size="icon" className="size-11 shrink-0" aria-label={`More actions for ${a.label}`}><MoreHorizontal className="size-4" /></Button></DropdownMenuTrigger><DropdownMenuContent align="end"><DropdownMenuItem className="text-destructive" onSelect={() => setRemoving(a)}><Trash2 className="size-4" aria-hidden />Delete alert</DropdownMenuItem></DropdownMenuContent></DropdownMenu>
+                <DropdownMenu><DropdownMenuTrigger asChild><Button data-tour="alert-actions" variant="ghost" size="icon" className="size-11 shrink-0" aria-label={`More actions for ${a.label}`}><MoreHorizontal className="size-4" /></Button></DropdownMenuTrigger><DropdownMenuContent align="end"><DropdownMenuItem className="text-destructive" onSelect={() => setRemoving(a)}><Trash2 className="size-4" aria-hidden />Delete alert</DropdownMenuItem></DropdownMenuContent></DropdownMenu>
               </div>
-              <div className="mt-3 flex items-center gap-2 border-t border-border pt-3 text-sm">
+              <div data-tour="alert-frequency" className="mt-3 flex items-center gap-2 border-t border-border pt-3 text-sm">
                 <span className="text-muted-foreground">Send me</span>
                 <div role="radiogroup" aria-label={`How often to send ${a.label}`} className="inline-flex rounded-lg border border-border bg-muted p-0.5">
                   {(["instant", "daily"] as const).map((v) => <button key={v} type="button" role="radio" aria-checked={a.frequency === v} disabled={frequency.isPending} onClick={() => { if (a.frequency !== v) frequency.mutate({ id: a.id, freq: v }); }} className={`min-h-11 rounded-md px-4 text-sm font-medium transition-colors ${a.frequency === v ? "bg-surface text-ink shadow-sm" : "text-muted-foreground hover:text-ink"}`}>{v === "instant" ? "Instant" : "Daily"}</button>)}

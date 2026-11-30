@@ -43,10 +43,10 @@ export function AdminUsers({ role, initialQuery = "" }: { role: Role; initialQue
     <div className="space-y-4">
       <PageHeader title={title} description={`${list.data ? list.data.total : "…"} ${role === "candidate" ? "job seekers" : "hiring accounts"}`} />
       <div className="flex flex-col gap-2 sm:flex-row">
-        <SearchBox value={q} onChange={(v) => { setQ(v); setPage(1); }} placeholder="Search name or email" />
-        <FilterSelect label="Status" value={status} onChange={(v) => { setStatus(v); setPage(1); }} options={[["active", "Active"], ["suspended", "Suspended"], ["removed", "Removed"]]} />
+        <div data-tour="admin-user-search" className="min-w-0 flex-1"><SearchBox value={q} onChange={(v) => { setQ(v); setPage(1); }} placeholder="Search name or email" /></div>
+        <div data-tour="admin-user-status"><FilterSelect label="Status" value={status} onChange={(v) => { setStatus(v); setPage(1); }} options={[["active", "Active"], ["suspended", "Suspended"], ["removed", "Removed"]]} /></div>
       </div>
-      <DataList
+      <div data-tour="admin-user-list"><DataList
         rows={rows} rowKey={(u) => u.id} onOpen={setView} loading={list.isLoading} error={list.error} empty="No accounts match."
         cols={[
           { label: "Name", render: (u) => <div>{role === "candidate" ? <CandidateAvatar userId={u.id} name={shownName(u)} className="mb-2" /> : null}<p className={u.removed_at ? "font-medium text-muted-foreground" : "font-medium text-ink"}>{shownName(u)}</p>{u.removed_at ? null : <p className="text-xs text-muted-foreground break-all">{u.email}</p>}{needs.data?.[u.id] ? <p className="mt-1 text-xs font-medium text-ink">{hiringNeedLabel(needs.data[u.id]!.n, needs.data[u.id]!.at)}</p> : null}</div> },
@@ -55,14 +55,14 @@ export function AdminUsers({ role, initialQuery = "" }: { role: Role; initialQue
         ]}
         actions={(u) => u.removed_at ? null : (
           <DropdownMenu>
-            <DropdownMenuTrigger asChild><Button size="icon" variant="ghost" className="size-8" aria-label={`Actions for ${shownName(u)}`}><MoreHorizontal className="size-4" /></Button></DropdownMenuTrigger>
+            <DropdownMenuTrigger asChild><Button data-tour="admin-user-actions" size="icon" variant="ghost" className="size-8" aria-label={`Actions for ${shownName(u)}`}><MoreHorizontal className="size-4" /></Button></DropdownMenuTrigger>
             <DropdownMenuContent align="end">
               <DropdownMenuItem onSelect={() => setToggle(u)}>{u.suspended ? "Activate" : "Suspend"}</DropdownMenuItem>
               {canRemove(u) ? <><DropdownMenuSeparator /><DropdownMenuItem onSelect={() => setRemoving(u)} className="text-destructive focus:text-destructive">Remove user</DropdownMenuItem></> : null}
             </DropdownMenuContent>
           </DropdownMenu>
         )}
-      />
+      /></div>
       <Pager page={page} total={list.data?.total ?? 0} onPage={setPage} />
 
       <Sheet open={!!view} onOpenChange={(o) => !o && setView(null)}>
@@ -87,7 +87,7 @@ export function AdminUsers({ role, initialQuery = "" }: { role: Role; initialQue
                 </> : null}
                 {details.data.company?.hiring_headcount != null ? <Item k="Hiring need" v={hiringNeedLabel(details.data.company.hiring_headcount, details.data.company.hiring_headcount_at)} /> : null}
                 {details.data.company && !view?.removed_at ? (
-                  <div className="mt-4 space-y-2 rounded-lg border border-border bg-background p-3">
+                  <div data-tour="admin-employer-offer" className="mt-4 space-y-2 rounded-lg border border-border bg-background p-3">
                     <p className="font-semibold text-ink">Special offer for this employer</p>
                     <p className="text-xs text-muted-foreground">Give free interview credit or free job posts to this employer.</p>
                     <Item k="Interview credit" v={<AdminCredit userId={session?.userId} companyId={details.data.company.id} />} />
