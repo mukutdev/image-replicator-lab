@@ -10,6 +10,7 @@ interface SectionCardProps {
   children: ReactNode;
   className?: string | undefined;
   bodyClassName?: string | undefined;
+  tourTarget?: string;
 }
 
 /** White card, 1px border, 12px radius: header (title + optional action), body, optional footer. */
@@ -21,9 +22,10 @@ export function SectionCard({
   children,
   className,
   bodyClassName,
+  tourTarget,
 }: SectionCardProps) {
   return (
-    <Card className={className}>
+    <Card className={className} data-tour={tourTarget}>
       <CardHeader className="flex-row flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
           <h2 className="text-h3 font-semibold text-ink">{title}</h2>

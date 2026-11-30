@@ -28,7 +28,7 @@ export function MatchCandidateCard({ candidate, showTier = false, maxReasons = M
   return (
     <article className="job-card-lift flex h-full flex-col rounded-xl border border-border bg-surface p-4 sm:p-5">
       <div className="flex items-start justify-between gap-3">
-        <div className="flex min-w-0 items-center gap-3">
+        <div data-tour={!c.applied ? "candidate-preview" : undefined} className="flex min-w-0 items-center gap-3">
           <ApplicantAvatar name={displayName(c.display_name)} seed={c.candidate_id} className="size-11" />
           <div className="min-w-0">
             <p className="flex items-center gap-2 truncate font-semibold text-ink">
@@ -49,11 +49,11 @@ export function MatchCandidateCard({ candidate, showTier = false, maxReasons = M
             </p>
           </div>
         </div>
-        {showTier && c.tier ? <MatchBadge tier={c.tier} reasons={c.reasons} className="shrink-0" /> : null}
+        {showTier && c.tier ? <MatchBadge tourTarget="candidate-tier" tier={c.tier} reasons={c.reasons} className="shrink-0" /> : null}
       </div>
 
       {c.reasons.length ? (
-        <p className="mt-3 text-xs text-muted-foreground">{c.reasons.slice(0, maxReasons).join(" · ")}</p>
+        <p data-tour="candidate-reasons" className="mt-3 text-xs text-muted-foreground">{c.reasons.slice(0, maxReasons).join(" · ")}</p>
       ) : null}
 
       {skills.length ? (
@@ -80,7 +80,7 @@ export function MatchCandidateCard({ candidate, showTier = false, maxReasons = M
         </ul>
       ) : null}
 
-      {action || extraAction ? <div className="mt-auto flex flex-wrap items-center gap-2 pt-4">{action}{extraAction}</div> : null}
+      {action || extraAction ? <div className="mt-auto flex flex-wrap items-center gap-2 pt-4">{action ? <span data-tour={!c.applied && !c.invited ? "candidate-invite" : undefined} className="inline-flex">{action}</span> : null}{extraAction ? <span data-tour="candidate-message" className="inline-flex">{extraAction}</span> : null}</div> : null}
     </article>
   );
 }

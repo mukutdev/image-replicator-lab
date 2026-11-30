@@ -138,7 +138,7 @@ export function InterviewCreditCard({ userId, search }: { userId: string; search
   const history = c.history.slice(0, shown);
 
   return (
-    <section aria-labelledby="credit-title" className="space-y-4 rounded-xl border border-border bg-surface p-5">
+    <section data-tour="billing-credit" aria-labelledby="credit-title" className="space-y-4 rounded-xl border border-border bg-surface p-5">
       <div className="flex items-start gap-3">
         <Wallet className="mt-1 size-5 shrink-0 text-primary" aria-hidden />
         <div className="min-w-0">

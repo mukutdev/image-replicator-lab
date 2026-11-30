@@ -208,7 +208,7 @@ export function PostingCheckout({ userId, jobTitle, jobLocation, hasSalary, hasT
   const availableOptions = opts.filter(x => x.id !== "standard" && x.id !== "featured");
 
   return (
-    <section className="space-y-6">
+    <section data-tour="post-packages" className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div><p className="mb-2 text-xs font-semibold uppercase text-primary">Ready to publish</p><h2 className="text-2xl font-bold text-ink">Choose how to post</h2><p className="mt-2 max-w-xl text-sm leading-relaxed text-muted-foreground">Paid and regular free posts stay live for 30 days. Trial posts show during your trial.</p></div>
         <Link to="/help" className="inline-flex items-center gap-1.5 text-sm font-medium text-primary"><LifeBuoy className="size-4" />Need a hand?</Link>
@@ -243,7 +243,7 @@ export function PostingCheckout({ userId, jobTitle, jobLocation, hasSalary, hasT
           ) : null}
           <Button variant="ghost" className="gap-2" onClick={onBack}><ArrowLeft className="size-4" />Back to preview</Button>
         </div>
-        <aside id="posting-order-summary" className="min-w-0 scroll-mt-24 space-y-5 min-[1180px]:sticky min-[1180px]:top-24" aria-label="Your posting summary">
+        <aside data-tour="post-summary" id="posting-order-summary" className="min-w-0 scroll-mt-24 space-y-5 min-[1180px]:sticky min-[1180px]:top-24" aria-label="Your posting summary">
           <div className="overflow-hidden rounded-lg border border-border bg-surface shadow-card">
             <div className="border-b border-border bg-primary/5 p-5"><p className="text-xs font-semibold uppercase text-primary">Your job post</p><h3 className="mt-2 break-words text-lg font-semibold text-ink">{jobTitle || "Your job"}</h3>{jobLocation ? <p className="mt-2 flex items-start gap-1.5 text-sm text-muted-foreground"><MapPin className="mt-0.5 size-4 shrink-0" /><span className="break-words">{jobLocation}</span></p> : null}<Button variant="link" className="mt-2 h-auto p-0 text-xs" onClick={onBack}>Review job preview<ArrowRight className="size-3" /></Button></div>
             <div className="p-5"><h3 className="font-semibold text-ink">Order summary</h3>

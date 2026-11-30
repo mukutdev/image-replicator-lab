@@ -159,7 +159,7 @@ export function ApplicantPanel({ applicants, currentId, onSelect, onClose, onVie
                 badge={shownStatus ? <span className={cn("rounded-full px-3 py-1 text-xs font-semibold", "border border-profile-on-hero/20 bg-profile-on-hero text-profile-action")}>{EMPLOYER_STATUS_LABEL[shownStatus]}</span> : null}
                 actions={<>
                     {shownStatus && NEXT_STEP[shownStatus] ? <Button size="sm" variant="outline" className={profileHeroButton} disabled={m.isPending} onClick={() => pick(NEXT_STEP[shownStatus]?.to ?? shownStatus)}>{NEXT_STEP[shownStatus]?.label}</Button> : null}
-                    <Button variant="outline" size="sm" className={profileHeroButton} disabled={message.isPending} onClick={() => message.mutate()}>
+                    <Button data-tour="applicant-message" variant="outline" size="sm" className={profileHeroButton} disabled={message.isPending} onClick={() => message.mutate()}>
                       <MessageSquare className="size-4" />Message
                     </Button>
 {current.resume_path ? <Button variant="outline" size="sm" className={profileHeroButton} onClick={() => setResumeOpen(true)}><FileText className="size-4" />View resume</Button> : null}
@@ -306,14 +306,14 @@ export function StageMenu({ status, hiredOn, name, onBack, onNotFit, extra }: { 
   if (!a.moveBack && !a.undoHire && !a.notAFit && !extra) return null;
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger asChild><Button variant="ghost" size="icon" className="shrink-0" aria-label={`More actions for ${name}`}><MoreHorizontal className="size-4" /></Button></DropdownMenuTrigger>
+      <DropdownMenuTrigger asChild><Button data-tour="applicant-back" variant="ghost" size="icon" className="shrink-0" aria-label={`More actions for ${name}`}><MoreHorizontal className="size-4" /></Button></DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-56">
         {extra}
         {a.moveBack ? <DropdownMenuItem onClick={onBack}>Move back to {EMPLOYER_STATUS_LABEL[a.moveBack]}</DropdownMenuItem> : null}
         {a.undoHire ? (undoOk
           ? <DropdownMenuItem onClick={onBack}>Undo hire</DropdownMenuItem>
           : <DropdownMenuItem disabled className="flex-col items-start gap-0">Undo hire<span className="text-xs text-muted-foreground">Over 14 days — contact support</span></DropdownMenuItem>) : null}
-        {a.notAFit ? <DropdownMenuItem className="text-destructive focus:text-destructive" onClick={onNotFit}>Not a fit</DropdownMenuItem> : null}
+        {a.notAFit ? <DropdownMenuItem data-tour="applicant-not-fit" className="text-destructive focus:text-destructive" onClick={onNotFit}>Not a fit</DropdownMenuItem> : null}
       </DropdownMenuContent>
     </DropdownMenu>
   );

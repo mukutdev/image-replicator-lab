@@ -20,16 +20,16 @@ P-016,Candidate,Job alerts,/candidate/alerts,Implemented,2026-11-07,Alerts first
 P-017,Candidate,WhatsApp verification,/candidate/whatsapp,Not started,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 P-018,Candidate,Messages,/candidate/messages,Functional,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 P-019,Candidate,Profile,/candidate/profile,Implemented,2026-11-30,UX-55 blue profile header; section editing and resume controls preserved; isolated three-width checks
-P-020,Employer,Dashboard,/employer,Implemented,2026-11-26,Slim live trial banner from my_trial; existing dashboard retained
-P-021,Employer,Your jobs,/employer/jobs,Implemented,2026-11-26,New paused RPC tab; trial badges; existing status tabs retained
-P-022,Employer,AI job creator,/employer/jobs/new,Implemented,2026-11-26,Trial posting option uses saved unpaid draft and existing submit RPC
-P-023,Employer,Posting checkout,/employer/jobs/new,Implemented,2026-11-26,Website-only trial posting; no Stripe; regular checkout preserved
-P-024,Employer,AI matches,/employer/matches,Implemented,2026-11-26,Resume or post a job message when no jobs are live
-P-025,Employer,AI candidate search,/employer/candidates,Implemented,2026-11-30,Permission-filtered photos in search cards and detail panel; masked names unchanged
-P-026,Employer,Messages,/employer/messages,Implemented,2026-11-30,Batched photos in employer conversation list and header; existing chat rules unchanged
+P-020,Employer,Dashboard,/employer,Implemented,2026-11-30,UX-57a employer tour targets and shared help menu; existing data and actions unchanged; real account check unavailable
+P-021,Employer,Your jobs,/employer/jobs,Implemented,2026-11-30,UX-57a employer tour targets and shared help menu; existing data and actions unchanged; real account check unavailable
+P-022,Employer,AI job creator,/employer/jobs/new,Implemented,2026-11-30,UX-57a employer tour targets and shared help menu; existing data and actions unchanged; real account check unavailable
+P-023,Employer,Posting checkout,/employer/jobs/new,Implemented,2026-11-30,UX-57a employer tour targets and shared help menu; existing data and actions unchanged; real account check unavailable
+P-024,Employer,AI matches,/employer/matches,Implemented,2026-11-30,UX-57a employer tour targets and shared help menu; existing data and actions unchanged; real account check unavailable
+P-025,Employer,AI candidate search,/employer/candidates,Implemented,2026-11-30,UX-57a employer tour targets and shared help menu; existing data and actions unchanged; real account check unavailable
+P-026,Employer,Messages,/employer/messages,Implemented,2026-11-30,UX-57a employer tour targets and shared help menu; existing data and actions unchanged; real account check unavailable
 P-027,Employer,Recruit campaigns,/employer/recruit,Implemented,2026-11-29,Server contact allowance; skipped reasons retained; signed-in outreach unverified
-P-028,Employer,Company profile,/employer/company,Functional,2026-11-26,Every input has a visible linked label; city and state spacing preserved
-P-029,Employer,Billing,/employer/billing,Implemented,2026-11-29,Live package labels; plan trial/verification flows; 375px isolated checks; signed-in unverified
+P-028,Employer,Company profile,/employer/company,Implemented,2026-11-30,UX-57a employer tour targets and shared help menu; existing data and actions unchanged; real account check unavailable
+P-029,Employer,Billing,/employer/billing,Implemented,2026-11-30,UX-57a employer tour targets and shared help menu; existing data and actions unchanged; real account check unavailable
 P-030,Admin,Overview,/admin,Implemented,2026-11-07,Real admin_attention card and badge; minute/focus refresh; real account actions unverified
 P-031,Admin,Candidates,/admin/candidates,Implemented,2026-11-30,UX-55 seeker details header and cards; existing data only; employer details unchanged
 P-032,Admin,Employers,/admin/employers,Implemented,2026-11-26,Company drawer shows trial start end and positions; real account unverified
@@ -47,14 +47,14 @@ P-043,Admin,Pricing,/admin/pricing,Implemented,2026-11-29,Live labels; trial-day
 P-044,Admin,Markets,/admin/markets,Implemented,2026-11-07,Read-only markets with singular/plural live-job counts
 P-045,Admin,Analytics,/admin/analytics,Not started,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 P-046,Shared components,Public layout header/footer,—,Implemented,2026-11-26,Recruiters header and footer links; existing navigation retained
-P-047,Shared components,Dashboard layout and sidebars,—,Implemented,2026-11-26,Floating Post action hidden on posting forms; safe mobile padding
+P-047,Shared components,Dashboard layout and sidebars,—,Implemented,2026-11-30,UX-57a employer tour targets and shared help menu; existing data and actions unchanged; real account check unavailable
 P-048,Shared components,Auth split layout,—,Static UI,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
-P-049,Shared components,"Job, candidate, match cards",—,Implemented,2026-11-26,Shared market names and paused On hold wording; current Apply wording retained
+P-049,Shared components,"Job, candidate,Implemented,2026-11-30,UX-57a employer tour targets and shared help menu; existing data and actions unchanged; real account check unavailable
 P-050,Shared components,Filter panel,—,Functional,2026-10-11,Markets grouped by state
 P-051,Shared components,Location autocomplete,—,Functional,2026-10-11,"Mock suggestions, auto-maps market"
 P-052,Shared components,Upgrade and reason dialogs,—,Static UI,2026-10-11,Reusable modals
 P-053,Design system,"Tokens, Figtree, blue palette",—,Static UI,2026-11-14,"Brand 50-800, slate neutrals, soft semantic pairs, radius 8/12/16, three shadows, type scale"
-P-054,Design system,shadcn UI components,—,Static UI,2026-11-14,"Buttons, badges, fields, cards, tabs, dialogs, sheets and toasts restyled; shared app component set added"
+P-054,Design system,shadcn UI components,—,Implemented,2026-11-30,UX-57a employer tour targets and shared help menu; existing data and actions unchanged; real account check unavailable
 P-055,Mock data,"Jobs, companies, candidates",—,Retained offline,2026-11-02,Legacy fixtures retained for tests; no record-backed content routes import them
 P-056,Mock data,Portal and moderation data,—,Retained offline,2026-11-02,Legacy portal fixtures disconnected from content routes
 P-057,Mock data,Markets list,—,Functional,2026-10-11,"80 markets with address matching, tested"
@@ -84,7 +84,7 @@ P-080,Public site,Category landing pages,/jobs/category/$slug/$sub,Implemented,2
 P-081,Admin,Categories manager,/admin/categories,Implemented,2026-11-07,Correct singular/plural category and subcategory counts; simulated phone/desktop checks pass
 P-082,Candidate,Preferred categories,/candidate/profile,Functional,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 P-083,Public site,Pricing page,/pricing,Implemented,2026-11-06,Applicant fallback identity in matching/search cards
-P-084,Employer,Clients page (agencies),/employer/clients,Not started,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
+P-084,Employer,Clients page (agencies),/employer/clients,Implemented,2026-11-30,UX-57a employer tour targets and shared help menu; existing data and actions unchanged; real account check unavailable
 P-085,Employer,Post credits and daily-post counters,/employer,Not started,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 P-086,Mock data,Central plans config,—,Implemented,2026-11-07,Public database prices loaded with reactive config fallback
 P-087,Candidate,WhatsApp message-us-first activation + preferences,/candidate/whatsapp,Not started,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
@@ -93,7 +93,7 @@ P-089,Admin,WhatsApp status columns + filters,/admin/alerts,Implemented,2026-11-
 P-090,Employer,AI Recruit: criteria chips + found summary + review/select + outreach,/employer/recruit,Implemented,2026-11-14,Editable criteria chips; 25-cap selection; first-name preview; signed-in flow unverified
 P-091,Employer,Recruit replies in Messages with pipeline stages,/employer/messages,Not started,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 P-092,Employer,Find candidates with AI Recruit from a job,/employer/jobs,Functional,2026-10-15,Job menu + applicants panel
-P-093,Employer,Prescreening setup + credits + review + compare,/employer/prescreening/$jobId,Implemented,2026-11-06,Selectable screening cards; sticky save; aligned matrix; compact evidence and summaries; fixture checks; real readback unverified
+P-093,Employer,Prescreening setup + credits + review + compare,/employer/prescreening/$jobId,Implemented,2026-11-30,UX-57a employer tour targets and shared help menu; existing data and actions unchanged; real account check unavailable
 P-094,Candidate,Step-by-step AI interview (voice/video),/candidate/interview/$sessionId,Implemented,2026-11-06,Polished preparation recorder review and success; fixture desktop/mobile checks; signed-in upload/submit unverified
 P-095,Admin,Prescreening settings + usage + interviews,/admin/prescreening,Implemented,2026-11-07,One mode label; Average review time in minutes/seconds or dash when empty
 P-096,Candidate,Shared alert preferences (categories + locations),/candidate/whatsapp + /candidate/alerts,Not started,2026-11-02,Removed
@@ -137,7 +137,7 @@ P-SOCIAL,Public site,Footer social links,All public pages,Implemented,2026-11-14
 P-NAV-CACHE,Shared components,Instant navigation and safe caching,All pages,Functional,2026-11-02,Card-only lists; five-minute shared RPC counts; 150ms serial detail intent; signed-out flow 8 requests; account UI unverified
 P-FONT-PERF,Design system,Font and image loading,All pages,Functional,2026-10-31,Self-hosted Figtree preload with swap; below-fold logos lazy with dimensions
 P-SAMPLE-ORDER,Public site,Sample badges and real-first ordering,/ + /jobs + job detail,Functional,2026-10-31,Real jobs first before pagination; location top-ups preserved; disabled sample application button
-P-124,Employer,Applicants,/employer/applicants,Implemented,2026-11-30,UX-55 applicant header and profile timeline; status/contact/resume actions preserved
+P-124,Employer,Applicants,/employer/applicants,Implemented,2026-11-30,UX-57a employer tour targets and shared help menu; existing data and actions unchanged; real account check unavailable
 P-125,Shared components,Upload & AI feedback,site-wide,Functional,2026-10-31,"XHR uploads with real %, cancel, drag-and-drop resume box; AI loader with easing bar + rotating steps; toasts 4s dismissible; hoverable relative times"
 P-126,Shared components,Real employer notification count,/employer,Functional,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 P-127,Employer,Paid job posts via Stripe checkout (test mode),/employer/jobs/new + /employer/jobs,Functional,2026-10-31,Legacy return URLs redirect to result pages; six attempts every 2s; canceled draft keeps saved plan
@@ -197,7 +197,7 @@ Not a fit row button,Employer,Functional,2026-11-06,Opens reason dialog from app
 190,Auth,Just exploring signup option,/signup,Functional,2026-11-06,Seeker account straight to /jobs
 191,Public,WhatsApp chat button,src/config/contact.ts,Functional,2026-11-06,Number is set on purpose; button shows when a number is set and is hidden when empty (mocked-config tests)
 192,Apply,Resume-required gate,/jobs/$slug,Functional,2026-11-06,Upload resume link replaces Apply
-P-193,Employer,Interview email redirect,/employer/interviews,Implemented,2026-11-06,Job query redirects to interview setup
+P-193,Employer,Interview email redirect,/employer/interviews,Implemented,2026-11-30,UX-57a employer tour targets and shared help menu; existing data and actions unchanged; real account check unavailable
 P-194,Shared components,Interview setup validation,src/lib/prescreen.test.ts,Verified,2026-11-06,Question limits and RPC/error contracts; 10 tests
 P-195,Employer,Paginated job management,src/lib/db/employer-jobs-page.ts,Implemented,2026-11-26,Paused uses new backend tab; existing filters and pagination preserved
 P-196,Candidate,Interview reminders and review,Interview + dashboard + Applications,Implemented,2026-11-06,Existing private session and answer reads; no backend changes
@@ -221,13 +221,13 @@ P-212,Job seeker,UX-19c section shortcuts and bullets,/candidate/resume,Verified
 P-213,Design system,Noticeable text pills,Whole site,Implemented,2026-11-14,Global pill rule removed; FilterChip and Badge replace it; resume nav keeps its own chip styling
 P-214,Job seeker,UX-19d real PDF preview and Design,/candidate/resume,Verified in isolation,2026-11-08,34 tests; 375/1440px simulated PDF rendering and design save; continuous AI sheet; real server PDF and refresh readback unverified; no database changes
 P-215,Employer,UX-20 plan/pack posting options,/employer/jobs/new,Implemented,2026-11-14,Server posting options; plan/pack submit RPCs; retries reuse unpaid same-company drafts; Stripe test flow unverified
-P-216,Employer,UX-20 Plan and Pack posts on Billing,/employer/billing,Implemented,2026-11-29,Teal Agency indigo Premium navy/gold; verification and first-plan trials
+P-216,Employer,UX-20 Plan and Pack posts on Billing,/employer/billing,Implemented,2026-11-30,UX-57a employer tour targets and shared help menu; existing data and actions unchanged; real account check unavailable
 P-217,Admin,UX-20 Subscriptions and plan limits,/admin/subscriptions,Implemented,2026-11-17,Paid-post switch explains 25 instead of 5 free-post matches within 90 days; existing calls unchanged
 P-218,All roles,My referrals,/referrals,Verified in isolation,2026-11-14,Totals and personal links; 375/1280px simulated checks; real account readback unavailable
-P-219,Employer,Referral bonuses,/employer/referrals,Verified in isolation,2026-11-14,Mark paid and flag dialogs; no future payment dates; real payout readback unavailable
+P-219,Employer,Referral bonuses,/employer/referrals,Implemented,2026-11-30,UX-57a employer tour targets and shared help menu; existing data and actions unchanged; real account check unavailable
 P-220,Admin,Referral controls,/admin/referrals,Verified in isolation,2026-11-14,Settings filters void and clear flag; existing RPCs only; real writes unverified
-P-221,Shared components,UX-20b Monthly plan bullets,Billing and shared pricing cards,Implemented,2026-11-29,Features in server order; trial and verification badges; 375px no overflow
-P-222,Employer,UX-23 Agency clients,/employer/clients,Implemented,2026-11-14,Agency-only clients page with overview numbers and archive/delete; client select on post/edit job; client chip and filter on Your jobs; 407 tests pass; signed-in readback unavailable
+P-221,Shared components,UX-20b Monthly plan bullets,Billing and shared pricing cards,Implemented,2026-11-30,UX-57a employer tour targets and shared help menu; existing data and actions unchanged; real account check unavailable
+P-222,Employer,UX-23 Agency clients,/employer/clients,Implemented,2026-11-30,UX-57a employer tour targets and shared help menu; existing data and actions unchanged; real account check unavailable
 P-223,Employer,UX-24 Prevent duplicate posting drafts,/employer/jobs/new,Implemented,2026-11-14,Reuse versus create eligibility tests; paid plan and pack retries preserve applications email; free path unchanged; signed-in readback unavailable
 P-224,Admin,SEO editor,/admin/seo,Implemented,2026-11-14,Main category subcategory and location editors; counters preview save/default; signed-in save unverified
 P-225,Shared components,UX-31 App shell and navigation,All workspace routes,Implemented,2026-11-14,Grouped role menus with icon rail plus remembered choice; top bar title and Ctrl-K palette; phone tabs plus More sheet; skip link and aria-current; checks at 375 768 1280 1440; signed-in readback unavailable
@@ -289,3 +289,4 @@ P-UX53,Admin,Resume access,/admin/applications + /admin/candidates,Implemented,2
 P-UX54,Shared components,Optional candidate photos,/candidate/profile + employer/admin candidate views,Implemented,2026-11-30,Permission RPC and signing batch; private nine-minute cache; 689 tests pass; real signed-in readback unavailable
 P-UX55,Shared components,Profile redesign,/candidate/profile + employer profiles + admin seeker details,Implemented,2026-11-30,Shared presentation only; 693 tests; 375/768/1440 isolated checks; real signed-in readback unavailable
 P-UX56,Public site,Keyword suggestions,/ + /jobs,Verified,2026-11-30,702 tests pass; live public title/category selections; 375/1440px keyboard and dropdown checks
+P-UX57A,Shared components,Employer first-visit help tours,/employer + signed-in headers,Verified in isolation,2026-11-30,717 tests; 375/1440px timing replay guides keyboard and cleanup; real signed-in verification unavailable

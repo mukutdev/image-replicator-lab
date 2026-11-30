@@ -139,11 +139,11 @@ export function PrescreenResults({ jobId, userId, openSessionId }: { jobId: stri
       {ready.length >= 2 ? (
         <div className="flex items-center justify-between gap-3 rounded-xl border border-border bg-surface p-3">
           <p className="text-xs text-muted-foreground">Tick 2 or 3 ready interviews to compare them side by side.</p>
-          <Button size="sm" disabled={selected.length < 2} onClick={() => setComparing(true)}>Compare{selected.length ? ` (${selected.length})` : ""}</Button>
+          <Button data-tour="screening-compare" size="sm" disabled={selected.length < 2} onClick={() => setComparing(true)}>Compare{selected.length ? ` (${selected.length})` : ""}</Button>
         </div>
       ) : null}
 
-      <ul className="space-y-3">
+      <ul data-tour="screening-results" className="space-y-3">
         {rows.map((r) => {
           const chip = resultStatusChip(r.status);
           const mini = r.status === "processed" ? scorecardCounts(r.scorecard) : "";

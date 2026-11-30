@@ -11,6 +11,7 @@
  */
 
 @theme inline {
+  --color-tour-scrim: oklch(0 0 0 / 50%);
   --color-profile-start: #1E3A8A;
   --color-profile-middle: #2563EB;
   --color-profile-end: #38BDF8;
@@ -705,3 +706,7 @@ body:has([role="dialog"][data-state="open"]) .wa-chat, body:has([role="alertdial
 .profile-stagger > :nth-child(5) { animation-delay: 160ms; }
 .profile-stagger > :nth-child(6) { animation-delay: 200ms; }
 @media (prefers-reduced-motion: reduce) { .profile-enter { animation: none; } }
+
+.tour-cutout { transition: x 180ms ease, y 180ms ease, width 180ms ease, height 180ms ease; }
+.tour-card { transition: top 180ms ease, left 180ms ease; }
+@media (prefers-reduced-motion: reduce) { .tour-cutout, .tour-card { transition: none; } }

@@ -1,3 +1,10 @@
+## 2026-11-30 — UX-57a Employer help tours
+- Lightweight tour engine with per-user/version first-visit memory and manual replay.
+- Employer guides highlight existing controls; hidden or absent targets are skipped.
+- Help menu next to notifications in employer; job seeker and admin headers also share it.
+- No new packages or backend changes; job seeker and admin tours remain for UX-57b.
+- 717 tests pass; isolated phone/desktop tour controls verified; real signed-in readback unavailable.
+
 ## 2026-11-30 — UX-56 Search suggestions
 - Home and Jobs keyword inputs share title and category suggestions from the public RPC.
 - Debounced cached results; keyboard selection; location retained when selecting categories.

@@ -1,0 +1,3 @@
+- TourProvider owns ephemeral tour/queued-navigation state; TourRoot observes shared session and initial active-query readiness, so tours never add data reads or persist account records.
+- Employer tours use data-tour on existing elements and skip hidden or absent targets; do not advance forms, open private records or change application/job state to reveal a step.
+- Seen keys are scoped to user, tour and version; manual replay bypasses seen state, while only one automatic tour can start per pathname visit.

@@ -1,4 +1,5 @@
 import { CandidateAvatar } from "@/components/jobsanytime/CandidateAvatar";
+import { TourHelpMenu } from "@/components/tours/TourHelpMenu";
 import { Link } from "@tanstack/react-router";
 import { ArrowLeftRight, Building2, ChevronDown, HelpCircle, Loader2, LogOut, Search, Settings, User } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -102,6 +103,7 @@ export function AppTopBar({
       </button>
 
       {userId ? <NotificationBell userId={userId} /> : null}
+      {userId ? <TourHelpMenu /> : null}
 
       <DropdownMenu>
         <DropdownMenuTrigger asChild>

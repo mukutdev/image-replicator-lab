@@ -64,7 +64,7 @@ function Billing() {
   const creditSearch = { ...(search.credits ? { credits: search.credits } : {}), ...(search.credits && search.session_id ? { session_id: search.session_id } : {}) };
 
   const jobTitle = (p: PaymentRow) => p.product === "credits" ? "Added to interview credit" : !p.job_id && p.product !== "standard" && p.product !== "featured" ? productLabel(p.product) : (p.job as unknown as { title: string } | null)?.title ?? "—";
-  const receiptButton = (p: PaymentRow) => p.status === "paid" && !p.stripe_session_id ? <span className="text-xs text-muted-foreground">Receipt emailed</span> : p.status === "paid" && p.stripe_session_id ? <Button asChild variant="outline" size="sm"><Link to="/employer/receipt/$invoiceId" params={{ invoiceId: p.stripe_session_id }}><ReceiptText className="size-4" />Receipt</Link></Button> : null;
+  const receiptButton = (p: PaymentRow) => p.status === "paid" && !p.stripe_session_id ? <span className="text-xs text-muted-foreground">Receipt emailed</span> : p.status === "paid" && p.stripe_session_id ? <Button data-tour="billing-receipts" asChild variant="outline" size="sm"><Link to="/employer/receipt/$invoiceId" params={{ invoiceId: p.stripe_session_id }}><ReceiptText className="size-4" />Receipt</Link></Button> : null;
 
   return (
     <PageContainer size="wide">

@@ -14,10 +14,11 @@ interface MatchBadgeProps {
   tier: MatchTier;
   reasons?: string[] | undefined;
   className?: string | undefined;
+  tourTarget?: string;
 }
 
 /** Tier-only badge. Hover or tap shows the full reasons list. */
-export function MatchBadge({ tier, reasons, className }: MatchBadgeProps) {
+export function MatchBadge({ tier, reasons, className, tourTarget }: MatchBadgeProps) {
   const [open, setOpen] = useState(false);
   const badge = (
     <span className={cn("inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold", tierStyles[tier], className)}>
@@ -32,6 +33,7 @@ export function MatchBadge({ tier, reasons, className }: MatchBadgeProps) {
       <Tooltip open={open} onOpenChange={setOpen}>
         <TooltipTrigger asChild>
           <span
+            data-tour={tourTarget}
             role="button"
             tabIndex={0}
             onClick={(e) => { e.stopPropagation(); setOpen((o) => !o); }}

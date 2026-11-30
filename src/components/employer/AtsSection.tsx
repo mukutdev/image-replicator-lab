@@ -32,7 +32,7 @@ export function AtsSection({ userId }: { userId: string }) {
 
   const s = st.data;
   return (
-    <SectionCard title="ATS">
+    <SectionCard tourTarget="ats-section" title="ATS">
       {st.isLoading ? <Skeleton className="h-32 w-full" /> : st.isError ? <p role="alert" className="text-sm text-destructive">{err(st.error)}</p> : !s?.connected || replacing ? (
         <ConnectForm replacing={replacing} defaultProvider={s?.provider} onCancel={replacing ? () => setReplacing(false) : undefined}
           onDone={(r) => { setTest(r); setReplacing(false); refresh(); }} />
@@ -48,7 +48,7 @@ export function AtsSection({ userId }: { userId: string }) {
           </div>
           {test ? <TestLine r={test} /> : null}
           <div className="flex flex-wrap gap-2">
-            <Button variant="outline" size="sm" disabled={check.isPending} onClick={() => check.mutate()}>{check.isPending ? "Checking…" : "Check connection"}</Button>
+            <Button data-tour="ats-connect" variant="outline" size="sm" disabled={check.isPending} onClick={() => check.mutate()}>{check.isPending ? "Checking…" : "Check connection"}</Button>
             <Button variant="outline" size="sm" onClick={() => { setTest(null); setReplacing(true); }}>Replace key</Button>
             <Button variant="outline" size="sm" className="text-destructive" onClick={() => setConfirm(true)}>Disconnect</Button>
           </div>
@@ -106,7 +106,7 @@ function ConnectForm({ replacing, defaultProvider, onCancel, onDone }: { replaci
             className={cn("rounded-lg border p-3 text-left font-semibold transition-colors", provider === x.id ? "border-primary bg-primary/5 text-ink" : "border-border text-foreground hover:border-primary/50")}>{x.name}</button>
         ))}
       </div>
-      <div className="space-y-1.5">
+      <div data-tour="ats-key" className="space-y-1.5">
         <Label htmlFor="ats-key">API key</Label>
         <div className="relative">
           <Input id="ats-key" name="ats-api-key" type={show ? "text" : "password"} autoComplete="off" data-1p-ignore data-lpignore="true" spellCheck={false} autoCapitalize="off" autoCorrect="off" className="pr-11" value={key} onChange={(e) => setKey(e.target.value)} />
@@ -116,7 +116,7 @@ function ConnectForm({ replacing, defaultProvider, onCancel, onDone }: { replaci
       </div>
       {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
       <div className="flex gap-2">
-        <Button type="submit" disabled={!key.trim() || connect.isPending}>{connect.isPending ? "Connecting…" : "Connect"}</Button>
+        <Button data-tour="ats-connect" type="submit" disabled={!key.trim() || connect.isPending}>{connect.isPending ? "Connecting…" : "Connect"}</Button>
         {onCancel ? <Button type="button" variant="ghost" onClick={onCancel}>Cancel</Button> : null}
       </div>
     </form>

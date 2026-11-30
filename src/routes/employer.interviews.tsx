@@ -36,7 +36,7 @@ function ScreeningList() {
       ) : !jobs.length ? (
         <EmptyState icon={Mic} title="Post a job to start screening candidates" action={<Button asChild><Link to="/employer/jobs/new"><Plus className="size-4" />Post a job</Link></Button>} />
       ) : (
-        <ul className="divide-y divide-border rounded-xl border border-border bg-surface">
+        <ul data-tour="screening-jobs" className="divide-y divide-border rounded-xl border border-border bg-surface">
           {jobs.map((j) => {
             const r = screeningRow(j, pricing.posts.standard.interviews);
             return (

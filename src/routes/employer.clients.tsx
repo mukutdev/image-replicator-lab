@@ -61,14 +61,14 @@ function AgencyClients({ userId, companyId }: { userId: string; companyId: strin
 
   return (
     <PageContainer size="default" className="space-y-5">
-      <PageHeader title="Clients" description="The companies you hire for." action={<Button onClick={() => setDialog({ mode: "add" })}><Plus className="size-4" />Add client</Button>} />
+      <PageHeader title="Clients" description="The companies you hire for." action={<Button data-tour="clients-add" onClick={() => setDialog({ mode: "add" })}><Plus className="size-4" />Add client</Button>} />
       {!rows.length ? (
         <div className="border-y border-border py-12 text-center">
           <p className="font-semibold text-ink">Add the companies you hire for, then pick the client when you post a job.</p>
           <Button className="mt-3" onClick={() => setDialog({ mode: "add" })}><Plus className="size-4" />Add client</Button>
         </div>
       ) : (
-        <ul className="grid gap-3 sm:grid-cols-2">
+        <ul data-tour="clients-list" className="grid gap-3 sm:grid-cols-2">
           {active.map((c) => <ClientCard key={c.client_id} client={c} onEdit={() => setDialog({ mode: "edit", client: c })} onArchive={() => archive.mutate({ client: c, archived: true })} onDelete={() => setDel(c)} />)}
         </ul>
       )}

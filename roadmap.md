@@ -1,3 +1,9 @@
+# UX-57a Employer help tours
+- [x] Lightweight tour engine with per-user/version first-visit memory and safe dismissal.
+- [x] Shared header help menu and employer guides linked to real page elements.
+- [x] 717 tests pass; isolated 375/1440px readiness/delay, hidden-step skips, replay, role guides, identity/version and cleanup checks; no backend changes.
+- [ ] Real signed-in employer page readback: user-managed Supabase session unavailable.
+
 # UX-56 Search suggestions
 - [x] Shared public suggestion RPC, debounced query and keyboard-accessible dropdown on Home and Jobs.
 - [x] Category/title navigation preserves location and existing listing readers.

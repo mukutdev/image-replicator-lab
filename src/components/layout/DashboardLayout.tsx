@@ -181,6 +181,7 @@ export function DashboardLayout({
 
         {primaryAction && path !== "/employer/jobs/new" && path !== "/post-a-job" ? (
           <Link
+            data-tour="post-job"
             to={primaryAction.to}
             aria-label={primaryAction.label}
             className="fixed bottom-[calc(4.5rem+env(safe-area-inset-bottom))] right-4 z-40 flex size-14 items-center justify-center rounded-full bg-emerald text-emerald-foreground shadow-overlay transition-colors hover:bg-emerald-hover lg:hidden"

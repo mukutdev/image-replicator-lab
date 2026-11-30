@@ -332,7 +332,7 @@ export function PostJobForm(props: PostJobFormProps) {
       </ol>
 
       {step === 0 ? (
-        <section className="rounded-xl border border-border bg-surface p-5 sm:p-6">
+        <section data-tour="post-ai" className="rounded-xl border border-border bg-surface p-5 sm:p-6">
             <>
               <Label htmlFor="describe" className="text-base font-semibold text-ink">Describe the job in your own words</Label>
               <p className="mt-1 text-sm text-muted-foreground">What will they do, where, what hours, and roughly what it pays. Messy notes are fine.</p>
@@ -351,7 +351,7 @@ export function PostJobForm(props: PostJobFormProps) {
                 <Button size="lg" onClick={() => void generate()} loading={loading} loadingText="Writing your job post…" disabled={prompt.trim().length < 10}><Sparkles className="size-4" />Generate from description</Button>
               </div>
               <div className="mt-5 flex flex-col items-start gap-2 border-t border-border pt-4 text-sm">
-                <button type="button" disabled={loading} className="text-primary hover:underline disabled:opacity-50" onClick={startManual}>I already have a job post – fill it in myself</button>
+                <button data-tour="post-manual" type="button" disabled={loading} className="text-primary hover:underline disabled:opacity-50" onClick={startManual}>I already have a job post – fill it in myself</button>
                 {guest ? null : <button type="button" disabled={loading} className="text-primary hover:underline disabled:opacity-50" aria-expanded={showPast} onClick={openPast}>Copy a previous job</button>}
                 {showPast ? (
                   pastJobs === null ? <p className="text-muted-foreground">Loading your jobs…</p>
@@ -412,23 +412,23 @@ export function PostJobForm(props: PostJobFormProps) {
                 ) : null}
               </div>
             ) : null}
-            <Field label="Category (required) › Subcategory (recommended)" className="sm:col-span-2">
+            <Field tourTarget="post-category" label="Category (required) › Subcategory (recommended)" className="sm:col-span-2">
               <CategoryPicker id="job-category" value={cat} onChange={(v) => { setCat(v); setCatTouched(true); }} />
               {cat && !cat.sub ? <span className="text-xs text-muted-foreground">Adding a subcategory helps the right people find this job.</span> : null}
             </Field>
             {cat?.category === OTHER_SLUG ? (
               <Field label="Describe the job type" className="sm:col-span-2"><BufferedInput value={otherDesc} maxLength={80} placeholder="e.g. Sukkah builder" onValueChange={setOtherDesc} /></Field>
             ) : null}
-            <div><LocationField value={d.location} onChange={set("location")} />{errs.location ? <Err>{errs.location}</Err> : null}</div>
+            <div data-tour="post-location"><LocationField value={d.location} onChange={set("location")} />{errs.location ? <Err>{errs.location}</Err> : null}</div>
             <Field label="Salary period"><Select value={period} onValueChange={(v) => setPeriod(v as SalaryPeriod)}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{(["hour", "day", "week", "month", "year"] as const).map((p) => <SelectItem key={p} value={p}>Per {p}</SelectItem>)}</SelectContent></Select></Field>
-            <Field label="Salary min ($)"><BufferedInput aria-label="Salary minimum" aria-invalid={!!salaryErrors.min} inputMode="numeric" className="nums" value={d.min} onBlur={() => setSalaryTouched(true)} transform={(v) => v.replace(/\D/g, "")} onValueChange={set("min")} />{salaryErrors.min ? <Err>{salaryErrors.min}</Err> : null}</Field>
+            <Field tourTarget="post-salary" label="Salary min ($)"><BufferedInput aria-label="Salary minimum" aria-invalid={!!salaryErrors.min} inputMode="numeric" className="nums" value={d.min} onBlur={() => setSalaryTouched(true)} transform={(v) => v.replace(/\D/g, "")} onValueChange={set("min")} />{salaryErrors.min ? <Err>{salaryErrors.min}</Err> : null}</Field>
             <Field label="Salary max ($)"><BufferedInput aria-label="Salary maximum" aria-invalid={!!salaryErrors.max} inputMode="numeric" className="nums" value={d.max} onBlur={() => setSalaryTouched(true)} transform={(v) => v.replace(/\D/g, "")} onValueChange={set("max")} />{salaryErrors.max ? <Err>{salaryErrors.max}</Err> : null}</Field>
             {salaryErrors.salary ? <p className="text-xs text-destructive sm:col-span-2" role="alert">{salaryErrors.salary}</p> : null}
             <ReferralBonusField value={d.referralBonus} onChange={set("referralBonus")} />
             <Field label="Employment type"><Pick value={d.job_type} options={["Full-time", "Part-time", "Temporary", "Contract", "Internship"]} onChange={set("job_type")} /></Field>
             <Field label="Work arrangement"><Pick value={d.work_mode} options={["On-site", "Hybrid", "Remote"]} onChange={set("work_mode")} /></Field>
             <Field label="Experience level"><Pick value={d.experience} options={["Any level", "Entry level", "Mid level", "Senior level"]} onChange={set("experience")} /></Field>
-            <div className="space-y-1.5">
+            <div data-tour="post-applications" className="space-y-1.5">
               <Label htmlFor="require-resume" className="text-sm font-medium text-ink">Require a resume</Label>
               <div className="flex items-center gap-2 pt-1">
                 <Switch id="require-resume" checked={d.requireResume} onCheckedChange={(v) => { autosave.markChanged(); setD({ ...d, requireResume: v }); }} />
@@ -525,8 +525,8 @@ export function PostJobForm(props: PostJobFormProps) {
 function Err({ children }: { children: ReactNode }) {
   return <span role="alert" className="block text-xs text-destructive">{children}</span>;
 }
-function Field({ label, children, className }: { label: string; children: ReactNode; className?: string | undefined }) {
-  return <div className={cn("space-y-1.5", className)}><Label className="text-sm font-medium text-ink">{label}</Label>{children}</div>;
+function Field({ label, children, className, tourTarget }: { label: string; children: ReactNode; className?: string | undefined; tourTarget?: string }) {
+  return <div data-tour={tourTarget} className={cn("space-y-1.5", className)}><Label className="text-sm font-medium text-ink">{label}</Label>{children}</div>;
 }
 function Pick({ value, options, onChange }: { value: string; options: string[]; onChange: (v: string) => void }) {
   return (

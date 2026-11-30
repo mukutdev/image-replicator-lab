@@ -104,7 +104,7 @@ function EmployerDashboard() {
     <TrialBanner userId={session.userId} />
     <LowCreditBanner userId={session.userId} />
     <GetStartedChecklist userId={session.userId} role="employer" items={employerChecklist({ ...d, companies: d.companies.map(c => c.id === company.id ? { ...c, logo_url: company.logo_url, about: company.about } : c) }, checkedMatches)} />
-    <section aria-label="Hiring numbers" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+    <section data-tour="dashboard-stats" aria-label="Hiring numbers" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
       <StatCard index={0} label="Live jobs" value={d.counts.live} icon={Briefcase} hint={d.counts.paused ? `${d.counts.paused} paused` : "Taking applications"} onClick={() => void navigate({ to: "/employer/jobs", search: { tab: "live" } })} />
       <StatCard index={1} label="New applicants" value={d.counts.applicants_new} icon={Users} hint={newThisWeek == null ? "To review" : `${newThisWeek} this week`} onClick={() => void navigate({ to: "/employer/applicants", search: { status: "applied" } })} />
       <StatCard index={2} label="Interviews" value={d.counts.interviews} icon={CalendarCheck} hint="At interview stage" onClick={() => void navigate({ to: "/employer/applicants", search: { status: "interview" } })} />
@@ -112,7 +112,7 @@ function EmployerDashboard() {
     </section>
     <div className="grid gap-6 lg:grid-cols-3">
       <div className="min-w-0 space-y-6 lg:col-span-2">
-        <SectionCard title="Needs your attention" action={canMarkAll ? <Button variant="link" size="sm" className="h-auto px-0 text-xs" loading={markAll.isPending} loadingText="Marking…" onClick={() => markAll.mutate()}>Mark all as seen</Button> : undefined} bodyClassName="p-0">
+        <SectionCard tourTarget="dashboard-attention" title="Needs your attention" action={canMarkAll ? <Button variant="link" size="sm" className="h-auto px-0 text-xs" loading={markAll.isPending} loadingText="Marking…" onClick={() => markAll.mutate()}>Mark all as seen</Button> : undefined} bodyClassName="p-0">
           {attQ.isLoading ? <div className="space-y-2 p-4" aria-label="Loading">{[0, 1].map((i) => <div key={i} className="h-10 animate-pulse rounded-lg bg-muted" />)}</div>
             : attQ.isError ? <p role="alert" className="px-4 py-4 text-sm text-destructive">{attQ.error.message} <Button size="sm" variant="outline" className="ml-2" onClick={() => void attQ.refetch()}>Try again</Button></p>
             : attention.length ? <ul className="divide-y divide-border">{attention.map((item) => (
@@ -141,7 +141,7 @@ function EmployerDashboard() {
         </SectionCard>
       </div>
       <aside className="min-w-0 space-y-6">
-        <SectionCard title="Your plan & credits">
+        <SectionCard tourTarget="dashboard-plan" title="Your plan & credits">
           <dl className="space-y-3 text-sm">
             <div className="flex items-center justify-between gap-3"><dt className="text-muted-foreground">Plan</dt><dd className="truncate font-medium text-ink">{planQ.data ? (planQ.data.plan?.label ?? "No plan") : <span className="inline-block h-4 w-20 animate-pulse rounded bg-muted" />}</dd></div>
             <div className="flex items-center justify-between gap-3"><dt className="text-muted-foreground">Pack posts left</dt><dd className="nums font-medium text-ink">{planQ.data ? planQ.data.pack_credits : "—"}</dd></div>
@@ -150,7 +150,7 @@ function EmployerDashboard() {
           {planLine ? <p className="mt-3 text-xs text-muted-foreground">{planLine}</p> : null}
           <Button asChild variant="outline" size="sm" className="mt-4 w-full"><Link to="/employer/billing">Billing</Link></Button>
         </SectionCard>
-        <SectionCard title="Matches">
+        <SectionCard tourTarget="dashboard-matches" title="Matches">
           <p className="text-sm text-muted-foreground">{!liveJobs.length ? (d.jobs.length ? "Resume or post a job to see matches" : "Post a live job to see people who match it.") : matchesLoading ? <span className="inline-block h-4 w-40 animate-pulse rounded bg-muted" aria-label="Loading suggested candidates" /> : <span className="nums">{suggestedTotal === 1 ? "1 job seeker matches your live jobs" : `${suggestedTotal} job seekers match your live jobs`}</span>}</p>
           <Button asChild variant="outline" size="sm" className="mt-4 w-full"><Link to="/employer/matches"><Sparkles className="size-4" />See matches</Link></Button>
         </SectionCard>

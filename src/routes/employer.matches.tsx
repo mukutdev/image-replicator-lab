@@ -56,7 +56,7 @@ function EmployerMatches() {
           <Button asChild className="mt-4"><Link to="/employer/jobs/new"><Plus className="size-4" />Post a job</Link></Button>
         </div>
       ) : (
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
+        <ul data-tour="matches-jobs" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
           {rows.map(({ job, count, loading }) => (
             <li key={job.id} className="flex flex-col rounded-xl border border-border bg-surface p-5">
               <p className="flex flex-wrap items-center gap-2 font-semibold text-ink">
@@ -71,7 +71,7 @@ function EmployerMatches() {
                   <span className="nums">{count ?? 0} suggested candidate{count === 1 ? "" : "s"}</span>
                 )}
               </p>
-              <Button asChild variant="outline" size="sm" className="mt-4 self-start">
+              <Button data-tour="matches-open" asChild variant="outline" size="sm" className="mt-4 self-start">
                 <Link to="/employer/applicants" search={{ job: job.id, view: "suggested" }}>See matches</Link>
               </Button>
             </li>

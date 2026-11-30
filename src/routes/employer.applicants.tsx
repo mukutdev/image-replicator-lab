@@ -179,7 +179,7 @@ function EmployerApplicants() {
         value={search.waiting ? "waiting" : tab}
         onValueChange={(v) => setSearch(v === "waiting" ? { waiting: true, status: undefined, app: undefined } : { status: v === "all" ? undefined : v, waiting: undefined, app: undefined })}
       >
-        <TabsList aria-label="Filter by status" className="flex h-auto w-full flex-wrap justify-start gap-1">
+        <TabsList data-tour="applicant-stages" aria-label="Filter by status" className="flex h-auto w-full flex-wrap justify-start gap-1">
           {["all", ...APPLICATION_STATUSES].map((s) => (
             <TabsTrigger key={s} value={s}>
               {TAB_LABEL[s]}
@@ -221,7 +221,7 @@ function EmployerApplicants() {
           />
         </div>
         <Select value={search.job ?? "all"} onValueChange={(v) => setSearch({ job: v === "all" ? undefined : v, app: undefined })}>
-          <SelectTrigger className="sm:w-64" aria-label="Filter by job"><SelectValue placeholder="All jobs" /></SelectTrigger>
+          <SelectTrigger data-tour="applicant-job-filter" className="sm:w-64" aria-label="Filter by job"><SelectValue placeholder="All jobs" /></SelectTrigger>
           <SelectContent>
             <SelectItem value="all">All jobs</SelectItem>
             {jobs.map(([id, title]) => <SelectItem key={id} value={id}>{title}</SelectItem>)}
@@ -270,7 +270,7 @@ function EmployerApplicants() {
               <li key={a.application_id} className="grid grid-cols-1 gap-3 p-4 lg:grid-cols-[35%_30%_10%_10%_15%] lg:gap-0 lg:px-3">
                 <div className="flex min-w-0 items-center gap-2">
                 {atsOn ? <Checkbox aria-label={`Select ${name}`} checked={picked.has(a.application_id)} onCheckedChange={() => togglePick(a.application_id)} /> : null}
-                <Button variant="ghost" onClick={() => setSearch({ app: a.application_id })} className="h-auto min-w-0 justify-start gap-3 whitespace-normal p-0 pr-2 text-left">
+                <Button data-tour="applicant-open" variant="ghost" onClick={() => setSearch({ app: a.application_id })} className="h-auto min-w-0 justify-start gap-3 whitespace-normal p-0 pr-2 text-left">
                   <ApplicantAvatar name={a.candidate_name} seed={a.candidate_id} />
                   <span className="min-w-0"><span className="flex min-w-0 items-center gap-1.5">{isNew(a.application_id) ? <span role="img" aria-label="New — not opened yet" title="New — not opened yet" className="size-2 shrink-0 rounded-full bg-primary" /> : null}<span className="truncate font-semibold text-ink" title={name}>{name}</span>{extras.get(a.candidate_id)?.recently_active ? <Tooltip><TooltipTrigger asChild><span role="img" aria-label="Active in the last 14 days" className="size-2 shrink-0 rounded-full bg-success-dot" /></TooltipTrigger><TooltipContent>Active in the last 14 days</TooltipContent></Tooltip> : null}</span>
                     {livesIn ? <span className="mt-0.5 block text-xs text-muted-foreground">Lives in {livesIn}</span> : null}
@@ -295,7 +295,7 @@ function EmployerApplicants() {
                   extra={<>
                     <DropdownMenuItem onClick={() => setSearch({ app: a.application_id })}>View profile</DropdownMenuItem>
                     {atsOn ? <DropdownMenuItem disabled={sendAts.isPending} onClick={() => sendAts.mutate([a.application_id])}>Send to ATS</DropdownMenuItem> : null}
-                    <DropdownMenuItem disabled={message.isPending} onClick={() => message.mutate({ candidate: a.candidate_id, job: a.job_id })}>Message</DropdownMenuItem>
+                    <DropdownMenuItem data-tour="applicant-message" disabled={message.isPending} onClick={() => message.mutate({ candidate: a.candidate_id, job: a.job_id })}>Message</DropdownMenuItem>
                   </>} />
                 </div>
               </li>

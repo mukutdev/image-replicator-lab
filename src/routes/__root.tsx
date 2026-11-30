@@ -19,6 +19,7 @@ import appCss from "../styles.css?url";
 import { reportError } from "../lib/error-reporting";
 import { AuthProvider } from "@/components/auth/AuthProvider";
 import { QuickApplySender } from "@/components/jobsanytime/QuickApplySender";
+import { TourRoot } from "@/components/tours/TourRoot";
 import { NavigationFeedback } from "@/components/navigation/NavigationFeedback";
 import { startPublicPersistence } from "@/lib/query-cache";
 import { SEO_INDEXING } from "@/config/seo";
@@ -191,12 +192,14 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
+      <TourRoot>
       <SkipLink />
       <NavigationFeedback />
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Suspense fallback={<PageSkeleton />}><Outlet /></Suspense>
       <Toaster />
       <QuickApplySender />
+      </TourRoot>
       </AuthProvider>
     </QueryClientProvider>
   );

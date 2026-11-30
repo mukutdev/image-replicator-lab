@@ -78,7 +78,7 @@ export function PlanSection({ userId, returnPath, onBeforeRedirect }: { userId: 
     void syncPlan().then(() => qc.invalidateQueries({ queryKey: ["employer", "plan", userId] })).catch(() => {});
   }, [q.data?.plan, qc, userId]);
   return (
-    <section id="plans" className="scroll-mt-24 space-y-3">
+    <section data-tour="billing-plan" id="plans" className="scroll-mt-24 space-y-3">
       <h2 className="text-lg font-semibold text-ink">Plan</h2>
       {q.isLoading ? <TableSkeleton rows={2} /> : q.isError || !q.data ? (
         <div role="alert" className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">{errText(q.error)} <Button size="sm" variant="outline" className="ml-2" onClick={() => void q.refetch()}>Try again</Button></div>
@@ -133,7 +133,7 @@ function ActivePlan({ plan, userId }: { plan: CurrentPlan; userId: string }) {
         <Button variant="outline" loading={busy === "portal"} loadingText="Opening…" onClick={async () => { setBusy("portal"); try { window.location.assign(await openBillingPortal()); } catch (e) { toast.error(errText(e)); setBusy(null); } }}>Update card and invoices</Button>
         {plan.cancel_at_period_end
           ? <Button loading={busy === "resume"} loadingText="Saving…" onClick={() => void run("resume", resumePlan, "Your plan will keep renewing")}>Keep my plan</Button>
-          : <Button variant="outline" onClick={() => setConfirmCancel(true)}>Cancel plan</Button>}
+          : <Button data-tour="billing-cancel" variant="outline" onClick={() => setConfirmCancel(true)}>Cancel plan</Button>}
       </div>
       <p className="mt-3 text-xs text-muted-foreground">To change plans, contact support.</p>
       <Dialog open={confirmCancel} onOpenChange={setConfirmCancel}>
@@ -240,7 +240,7 @@ export function PackSection({ userId }: { userId: string }) {
   const math = packOffer(prices.data);
   const pricing = usePricing();
   return (
-    <section className="space-y-3">
+    <section data-tour="billing-pack" className="space-y-3">
       <h2 className="text-lg font-semibold text-ink">Pack posts</h2>
       {q.isLoading ? <TableSkeleton rows={2} /> : !d ? null : (
         <div className="rounded-xl border border-border bg-surface p-5">

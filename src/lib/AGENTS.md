@@ -1,4 +1,5 @@
 # src/lib rules
+- Help tour definitions and storage/placement rules live in help-tours; tour state is UI-only and uses existing session/loading signals, so business actions and private reads stay unchanged.
 - Public keyword suggestions share job-search-suggest and JobSearchSuggest; ephemeral Query results never change listing readers, and category selections preserve location through URL merging.
 - Job employer display goes through jobEmployer(); a nonblank employer_label replaces company name, logo and link everywhere so labeled jobs never reveal the company.
 - /jobs URL state is merged through jobs-url helpers that keep q and unrelated params and drop empty values, so filter changes never lose the search.

@@ -174,7 +174,7 @@ export function AppSidebar({
                     collapsed && "justify-center px-0",
                   )}
                 >
-                  <Link to={primaryAction.to}>
+                  <Link data-tour="post-job" to={primaryAction.to}>
                     <Plus className="size-[18px] shrink-0" aria-hidden />
                     {collapsed ? null : (
                       <span className="min-w-0 flex-1 truncate">{primaryAction.label}</span>

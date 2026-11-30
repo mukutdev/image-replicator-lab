@@ -104,8 +104,8 @@ function CompanyPage() {
     <PageContainer>
       <PageHeader title="Company" description="This is what candidates see on your public company page." />
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,760px)_minmax(340px,1fr)] xl:items-start">
-        <form noValidate className="space-y-5 rounded-xl border border-border bg-surface p-5 sm:p-6" onSubmit={(e) => void save(e)}>
-          <div className="flex items-center gap-4">
+        <form data-tour="company-details" noValidate className="space-y-5 rounded-xl border border-border bg-surface p-5 sm:p-6" onSubmit={(e) => void save(e)}>
+          <div data-tour="company-logo" className="flex items-center gap-4">
             <div className="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-primary">{logoEl}</div>
             <div className="min-w-0 flex-1">
               <Label htmlFor="logo" className={cn("inline-flex cursor-pointer items-center gap-2 rounded-lg border border-border px-3 py-2 text-sm font-medium text-ink hover:bg-muted", uploading && "pointer-events-none opacity-60")}>
@@ -143,7 +143,7 @@ function CompanyPage() {
           <div className="flex justify-end"><Button type="submit" loading={saving} loadingText="Saving…">Save changes</Button></div>
         </form>
 
-        <aside className="h-fit overflow-hidden rounded-xl border border-border bg-surface lg:sticky lg:top-24">
+        <aside data-tour="company-preview" className="h-fit overflow-hidden rounded-xl border border-border bg-surface lg:sticky lg:top-24">
           <p className="border-b border-border px-5 py-2.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Public preview</p>
           <div className="h-20 bg-hero" />
           <div className="-mt-8 px-5 pb-5">

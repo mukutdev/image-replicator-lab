@@ -58,7 +58,7 @@ export function PrescreenSetup({ initial, jobId, hasApplicants }: { initial: Job
     <fieldset disabled={busy} className="space-y-6 disabled:opacity-70">
       <div className="space-y-3">
         <Label>Type</Label>
-        <div role="group" aria-label="Screening type" className="grid gap-3 sm:grid-cols-3">
+        <div data-tour="screening-types" role="group" aria-label="Screening type" className="grid gap-3 sm:grid-cols-3">
           {([{ value: "off", title: "Off", plan: "", line: "Applications without extra questions.", icon: Ban }, { value: "written", title: "Written questions", plan: "Free on every post", line: "Applicants answer in their own words.", icon: FileText }, { value: "ai", title: "Voice/video interview", plan: `${pricing.posts.standard.name} & ${pricing.posts.featured.name}`, line: "Recorded answers with an AI summary.", icon: Mic }] as const).map(item => <Button key={item.value} variant="outline" aria-pressed={form.mode === item.value} disabled={item.value === "ai" && initial.allowance === 0} onClick={() => update({ mode: item.value as PrescreenMode })} className={`h-auto min-h-36 flex-col items-start gap-2 whitespace-normal p-4 text-left ${form.mode === item.value ? "border-primary bg-primary/5 ring-1 ring-primary" : ""}`}><item.icon className="size-5 text-primary" /><span className="font-semibold">{item.title}</span>{item.plan ? <span className="text-xs text-primary">{item.plan}</span> : null}<span className="text-xs font-normal text-muted-foreground">{item.line}</span></Button>)}
         </div>
         {initial.allowance === 0 ? <p className="text-xs text-muted-foreground">Voice/video is included with {pricing.posts.standard.name} and {pricing.posts.featured.name} posts.</p> : null}
@@ -68,7 +68,7 @@ export function PrescreenSetup({ initial, jobId, hasApplicants }: { initial: Job
         <div className="space-y-4 rounded-lg border border-border p-4"><h2 className="text-sm font-semibold text-ink">Options</h2>
         {form.mode === "ai" ? <div><div className="flex items-center justify-between gap-3"><Label htmlFor="follow-ups">Follow-up questions</Label><Switch id="follow-ups" checked={form.follow_ups} onCheckedChange={v => update({ follow_ups: v })} /></div><p className="mt-1 text-xs text-muted-foreground">Ask 1 short follow-up per answer, based on what they said.</p></div> : null}
         <div><div className="flex items-center gap-2"><Switch id="ask-every" checked={form.required} onCheckedChange={v => update({ required: v })} /><Label htmlFor="ask-every">Ask every applicant</Label></div><p className="mt-1 text-xs text-muted-foreground">Applicants can still apply without it; you'll see 'Interview not done'.</p></div></div>
-        <div className="space-y-4">
+        <div data-tour="screening-questions" className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2"><div><h2 className="font-semibold text-ink">Questions</h2><p className="text-xs text-muted-foreground">Up to {PRESCREEN.maxQuestions} short, job-related questions. Mark the ones they must answer.</p></div><Button variant="outline" size="sm" onClick={() => form.questions.length ? setReplace(true) : suggest.mutate()} loading={suggest.isPending}><Sparkles className="size-4" />Suggest questions with AI</Button></div>
           {form.questions.map((q, i) => {
             const issues = findFairHiringIssues(q.text);

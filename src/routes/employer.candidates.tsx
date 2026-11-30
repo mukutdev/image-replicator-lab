@@ -103,7 +103,7 @@ function CandidateSearch({ userId, companyId }: { userId: string; companyId: str
             onChange={(e) => { setQ(e.target.value); resetPage(); }}
             placeholder="Describe who you need, e.g. bookkeeper who knows QuickBooks"
             className="h-11 pl-9 text-base"
-            aria-label="Search candidates"
+            data-tour="candidate-search" aria-label="Search candidates"
           />
         </div>
       </form>
