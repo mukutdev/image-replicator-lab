@@ -2788,6 +2788,7 @@ export type Database = {
           salary_min: number
         }[]
       }
+      job_ingest_apply: { Args: { _map: Json; _src: Json }; Returns: Json }
       job_search_suggest: { Args: { _q: string }; Returns: Json }
       mark_conversation_read: {
         Args: { _conversation_id: string }
