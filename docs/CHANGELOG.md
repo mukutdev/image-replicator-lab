@@ -1,3 +1,10 @@
+## 2026-11-30 — UX-54 Optional profile photos
+- Job seekers can add/change/remove a photo; centered 512px JPEG crop and 2 MB/type checks.
+- Requested employer/admin views and seeker header menus share permission-filtered photo batches.
+- Nine-minute private cache; ten-minute signed links; initials on missing or failed images.
+- Photo is optional and does not affect profile strength; resume and privacy settings unchanged.
+- 689 tests pass; isolated 375px/1440px photo flow checked; real signed-in readback unavailable.
+
 ## 2026-11-30 — UX-53 Admin resumes
 - Applications and Job seeker details expose uploaded resumes in a right-side sheet.
 - Full-screen phone viewer reuses existing short-lived signed links; nothing new stored.

@@ -1,3 +1,4 @@
+import { CandidateAvatar } from "@/components/jobsanytime/CandidateAvatar";
 import { Link } from "@tanstack/react-router";
 import { ArrowLeftRight, Building2, ChevronDown, HelpCircle, Loader2, LogOut, Search, Settings, User } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -109,20 +110,20 @@ export function AppTopBar({
             className="h-10 shrink-0 gap-2 rounded-full px-1 sm:pl-1 sm:pr-2.5"
             aria-label={`Account menu for ${userName}`}
           >
-            <Avatar className="size-8">
+            {settingsTo === "/candidate/settings" && userId ? <CandidateAvatar userId={userId} name={userName} className="size-8" fallbackClassName={avatarTone(userId)} /> : <Avatar className="size-8">
               <AvatarFallback className={cn("text-xs font-semibold", avatarTone(userId))}>
                 {initials(userName) || "?"}
               </AvatarFallback>
-            </Avatar>
+            </Avatar>}
             {firstName ? <span className="hidden whitespace-nowrap text-sm font-medium text-ink sm:inline">Hello, {firstName}</span> : null}
             <ChevronDown className="size-4 text-muted-foreground" aria-hidden />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-64">
           <div className="flex items-start gap-3 px-2 py-2">
-            <Avatar className="size-9 shrink-0">
+            {settingsTo === "/candidate/settings" && userId ? <CandidateAvatar userId={userId} name={userName} className="size-9 shrink-0" fallbackClassName={avatarTone(userId)} /> : <Avatar className="size-9 shrink-0">
               <AvatarFallback className={cn("text-xs font-semibold", avatarTone(userId))}>{initials(userName) || "?"}</AvatarFallback>
-            </Avatar>
+            </Avatar>}
             <div className="min-w-0">
               <p className="truncate text-sm font-semibold text-ink">{userName}</p>
               {userEmail ? <p className="truncate text-xs text-muted-foreground">{userEmail}</p> : null}

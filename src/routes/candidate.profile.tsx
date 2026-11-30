@@ -1,7 +1,8 @@
+import { ProfilePhoto } from "@/components/candidate/ProfilePhoto";
 import { SHOW_UPCOMING } from "@/config/features";
 import { FormLayout, PageContainer, SectionCard } from "@/components/app";
 import { seekerDashboardQuery } from "@/lib/db/dashboards";
-import { seekerChecklist } from "@/lib/get-started";
+import { photoChecklist, seekerChecklist } from "@/lib/get-started";
 import { profileProgress } from "@/lib/candidate-workspace";
 import { resumeFileName } from "@/components/candidate/ResumeFileCard";
 import { HelpTip } from "@/components/jobsanytime/HelpTip";
@@ -154,6 +155,7 @@ function ProfileForm({ data }: { data: { p: Awaited<ReturnType<typeof getMyProfi
   return (
     <PageContainer size="default" className="candidate-profile space-y-4">
       <PageHeader title="Profile" description="What employers see when you apply or when they find you." />
+      <ProfilePhoto userId={session.userId} name={form.name} path={c?.avatar_path ?? null} />
       <FormLayout className="[&>div]:space-y-4" aside={<ProfileAside userId={session.userId} name={data.p?.full_name ?? ""} c={c} />}>
 
       <EditableSection id="about" title="About you" summary={<dl className="grid gap-2 sm:grid-cols-2"><Item k="Name" v={form.name || none} /><Item k="City" v={form.city || none} /><Item k="Headline" v={form.headline || none} wide /></dl>}>
@@ -232,17 +234,18 @@ function EditableSection({ id, title, summary, children, bare }: { id: string; t
 /** Sticky right column (≥1280px): strength from the saved profile + what employers see. */
 function ProfileAside({ userId, name, c }: { userId: string; name: string; c: CandidateProfile | null | undefined }) {
   const dash = useQuery(seekerDashboardQuery(userId));
-  const progress = profileProgress(seekerChecklist({
+  const progress = profileProgress([...seekerChecklist({
     name, counts: { alerts: dash.data?.counts.alerts ?? 0 },
     profile: { has_resume: !!c?.resume_path, preferred_categories: c?.preferred_categories ?? [], visible_to_employers: !!c?.visible_to_employers },
-  }));
+  }), photoChecklist(c?.avatar_path)]);
   const parts = name.trim().split(/\s+/).filter(Boolean);
-  const shownName = parts.length ? `${parts[0]}${parts.length > 1 ? ` ${parts[parts.length - 1]![0]}.` : ""}` : "Your name";
+  const shownName = parts.length ? `${parts[0]}${parts.length > 1 ? ` ${(parts[parts.length - 1]?.[0] ?? "")}.` : ""}` : "Your name";
   const skills = (c?.skills ?? []).slice(0, 6);
   return <>
     <SectionCard title="Profile strength">
       <div className="flex items-center gap-3"><div className="h-2 flex-1 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-primary transition-all" style={{ width: `${progress.percent}%` }} /></div><span className="nums text-sm font-semibold text-ink">{progress.percent}%</span></div>
       {progress.percent < 100 ? <ul className="mt-3 space-y-1.5 text-sm">{progress.open.map((i) => <li key={i.id}><Link to={i.to} className="text-primary hover:underline">{i.label}</Link></li>)}</ul> : <p className="mt-3 text-sm text-ink">Your profile is complete.</p>}
+      <p className="mt-3 text-sm text-muted-foreground">{c?.avatar_path ? "Photo added · Optional" : "Add a profile photo · Optional"}</p>
     </SectionCard>
     <SectionCard title="What employers see">
       <p className="font-semibold text-ink">{shownName}</p>

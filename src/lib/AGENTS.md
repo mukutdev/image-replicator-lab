@@ -8,3 +8,5 @@
 - Hero claims live as text in home-copy HERO_BADGES over a number-free photo, and client logos are listed in config/client-logos over /public/logos, so numbers and logos change without new images.
 - Package access shares validated existing RPCs and user-scoped private queries; contact membership batches company conversations/invites/applications and invalidates after outreach to keep allowed actions current.
 - Package labels/includes/interview counts hydrate reactive pricing from public settings; plan access metadata comes from plans, and checkout-returned trial eligibility overrides displayed trial offers without altering recorded receipts.
+
+- Candidate photos use viewer-scoped nine-minute Query batches over candidate_avatar_paths and ten-minute signed URLs; list providers share results with panels so privacy filtering stays server-authoritative and photos never persist locally. Browser uploads crop to JPEG and save the profile path before deleting the prior file.

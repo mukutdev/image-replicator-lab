@@ -1,3 +1,4 @@
+import { CandidateAvatars } from "@/components/jobsanytime/CandidateAvatar";
 import { getMyCompany } from "@/lib/db/companies";
 import { ContactAllowanceBanner } from "./ContactAllowanceBanner";
 import { canContactPerson, contactAllowanceQuery, contactedCandidatesQuery } from "@/lib/package-access";
@@ -66,6 +67,7 @@ export function SuggestedCandidates({ jobId, userId, jobStatus, postType }: { jo
   const canMessage = (c: MatchedCandidate) => canContactPerson(allowance.data, c, invitedIds.has(c.candidate_id) || contacted.data?.has(c.candidate_id));
 
   return (
+    <CandidateAvatars ids={rows.map(c => c.candidate_id)}>
     <div className="space-y-3">
       <ContactAllowanceBanner userId={userId} />
       {contacted.error ? <p role="alert" className="text-sm text-destructive">{contacted.error.message}</p> : null}
@@ -142,5 +144,6 @@ export function SuggestedCandidates({ jobId, userId, jobStatus, postType }: { jo
         )}
       />
     </div>
+    </CandidateAvatars>
   );
 }

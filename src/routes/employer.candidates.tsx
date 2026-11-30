@@ -1,3 +1,4 @@
+import { CandidateAvatars } from "@/components/jobsanytime/CandidateAvatar";
 import { ContactAllowanceBanner } from "@/components/employer/ContactAllowanceBanner";
 import { canContactPerson, contactAllowanceQuery, contactedCandidatesQuery } from "@/lib/package-access";
 import { useEffect, useState } from "react";
@@ -86,6 +87,7 @@ function CandidateSearch({ userId, companyId }: { userId: string; companyId: str
   const resetPage = () => setPage(1);
 
   return (
+    <CandidateAvatars ids={rows.map(c => c.candidate_id)}>
     <PageContainer size="wide" className="space-y-5">
       <PageHeader title="Search candidates" description="Search job seekers who chose to be found by employers." />
       <ContactAllowanceBanner userId={userId} />
@@ -209,5 +211,6 @@ function CandidateSearch({ userId, companyId }: { userId: string; companyId: str
         extraAction={contactButton}
       />
     </PageContainer>
+    </CandidateAvatars>
   );
 }

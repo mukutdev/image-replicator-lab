@@ -1,3 +1,4 @@
+import { CandidateAvatar, CandidateAvatars } from "@/components/jobsanytime/CandidateAvatar";
 import { useState } from "react";
 import { useSessionInfo } from "@/lib/auth";
 import { Link } from "@tanstack/react-router";
@@ -37,6 +38,7 @@ export function AdminUsers({ role, initialQuery = "" }: { role: Role; initialQue
   const title = role === "candidate" ? "Job seekers" : "Employers";
 
   return (
+    <CandidateAvatars ids={role === "candidate" ? [...rows.map(u => u.id), ...(view ? [view.id] : [])] : []}>
     <div className="space-y-4">
       <PageHeader title={title} description={`${list.data ? list.data.total : "…"} ${role === "candidate" ? "job seekers" : "hiring accounts"}`} />
       <div className="flex flex-col gap-2 sm:flex-row">
@@ -46,7 +48,7 @@ export function AdminUsers({ role, initialQuery = "" }: { role: Role; initialQue
       <DataList
         rows={rows} rowKey={(u) => u.id} onOpen={setView} loading={list.isLoading} error={list.error} empty="No accounts match."
         cols={[
-          { label: "Name", render: (u) => <div><p className={u.removed_at ? "font-medium text-muted-foreground" : "font-medium text-ink"}>{shownName(u)}</p>{u.removed_at ? null : <p className="text-xs text-muted-foreground break-all">{u.email}</p>}{needs.data?.[u.id] ? <p className="mt-1 text-xs font-medium text-ink">{hiringNeedLabel(needs.data[u.id]!.n, needs.data[u.id]!.at)}</p> : null}</div> },
+          { label: "Name", render: (u) => <div>{role === "candidate" ? <CandidateAvatar userId={u.id} name={shownName(u)} className="mb-2" /> : null}<p className={u.removed_at ? "font-medium text-muted-foreground" : "font-medium text-ink"}>{shownName(u)}</p>{u.removed_at ? null : <p className="text-xs text-muted-foreground break-all">{u.email}</p>}{needs.data?.[u.id] ? <p className="mt-1 text-xs font-medium text-ink">{hiringNeedLabel(needs.data[u.id]!.n, needs.data[u.id]!.at)}</p> : null}</div> },
           { label: "Joined", className: "nums", render: (u) => fmtDate(u.created_at) },
           { label: "Status", render: (u) => u.removed_at ? <Badge variant="secondary" className="whitespace-nowrap">Removed {fmtDate(u.removed_at)}</Badge> : u.suspended ? <Badge variant="danger">Suspended</Badge> : <Badge variant="success">Active</Badge> },
         ]}
@@ -64,7 +66,7 @@ export function AdminUsers({ role, initialQuery = "" }: { role: Role; initialQue
 
       <Sheet open={!!view} onOpenChange={(o) => !o && setView(null)}>
         <SheetContent className="flex w-full flex-col sm:max-w-md">
-          <SheetHeader><SheetTitle>{shownName(view)}</SheetTitle><SheetDescription className="break-all">{view?.removed_at ? `Removed ${fmtDate(view.removed_at)}` : view?.email}</SheetDescription></SheetHeader>
+          <SheetHeader>{role === "candidate" && view ? <CandidateAvatar userId={view.id} name={shownName(view)} size="lg" /> : null}<SheetTitle>{shownName(view)}</SheetTitle><SheetDescription className="break-all">{view?.removed_at ? `Removed ${fmtDate(view.removed_at)}` : view?.email}</SheetDescription></SheetHeader>
           <dl className="mt-4 flex-1 space-y-2 overflow-y-auto text-sm">
             <Item k="Phone" v={view?.phone || "—"} />
             <Item k="Joined" v={fmtDate(view?.created_at)} />
@@ -142,6 +144,7 @@ export function AdminUsers({ role, initialQuery = "" }: { role: Role; initialQue
         }}
       />
     </div>
+    </CandidateAvatars>
   );
 }
 

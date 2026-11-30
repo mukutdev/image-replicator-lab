@@ -1,4 +1,7 @@
-export interface ChecklistItem { id: string; label: string; done: boolean; to: "/candidate/settings" | "/candidate/resume" | "/resume" | "/candidate/profile" | "/candidate/alerts" | "/employer/settings" | "/employer/company" | "/employer/jobs/new" | "/employer/matches" }
+export interface ChecklistItem { id: string; label: string; done: boolean; optional?: boolean; to: "/candidate/settings" | "/candidate/resume" | "/resume" | "/candidate/profile" | "/candidate/alerts" | "/employer/settings" | "/employer/company" | "/employer/jobs/new" | "/employer/matches" }
+export function photoChecklist(path: string | null | undefined): ChecklistItem {
+  return { id: "photo", label: "Add a profile photo · Optional", done: !!path, optional: true, to: "/candidate/profile" };
+}
 export function seekerChecklist(d: { name?: string | null | undefined; counts: { alerts: number }; profile: { has_resume: boolean; preferred_categories: string[]; visible_to_employers?: boolean | undefined } }): ChecklistItem[] {
   return [
     { id: "name", label: "Add your name", done: !!d.name?.trim() && !d.name.includes("@"), to: "/candidate/settings" },

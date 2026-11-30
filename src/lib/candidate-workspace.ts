@@ -8,7 +8,8 @@ export function applicationStep(status: ApplicationStatus) {
   return { applied: 0, reviewed: 1, interview: 2, hired: 3, not_a_fit: 3 }[status];
 }
 export function profileProgress(items: ChecklistItem[]) {
-  return { percent: Math.round(items.filter(i => i.done).length / items.length * 100), open: items.filter(i => !i.done) };
+  const required = items.filter(i => !i.optional);
+  return { percent: required.length ? Math.round(required.filter(i => i.done).length / required.length * 100) : 100, open: required.filter(i => !i.done) };
 }
 export const matchReasons = (reasons: string[]) => reasons.filter(Boolean).slice(0, 2);
 export function replyConversation<T extends { job_id?: string | null | undefined; application_id?: string | null | undefined; can_reply: boolean; closed: boolean; blocked: boolean }>(rows: T[], jobId: string, applicationId: string) {

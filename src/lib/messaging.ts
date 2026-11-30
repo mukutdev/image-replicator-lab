@@ -8,6 +8,7 @@ export const MESSAGE_MAX = 4000;
 
 const conversationSchema = z.object({
   id: z.string(),
+  candidate_id: z.string().optional(),
   side: z.enum(["employer", "candidate"]),
   other_name: z.string(),
   other_subtitle: z.string().nullable().optional(),
@@ -57,7 +58,13 @@ function raise(error: { message?: string } | null): never {
 export async function getMyConversations(): Promise<Conversation[]> {
   const { data, error } = await supabase.rpc("my_conversations");
   if (error) raise(error);
-  return z.array(conversationSchema).parse(data ?? []);
+  const rows = z.array(conversationSchema).parse(data ?? []);
+  const ids = rows.filter(row => row.side === "employer").map(row => row.id);
+  if (!ids.length) return rows;
+  const people = await supabase.from("conversations").select("id, candidate_id").in("id", ids);
+  // Photo lookup must never prevent opening an inbox.
+  const byId = new Map((people.data ?? []).map(row => [row.id, row.candidate_id]));
+  return rows.map(row => { const id = byId.get(row.id); return id ? { ...row, candidate_id: id } : row; });
 }
 
 export async function getMessages(conversationId: string): Promise<ChatMessage[]> {

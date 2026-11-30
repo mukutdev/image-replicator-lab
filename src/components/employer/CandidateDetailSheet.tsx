@@ -51,7 +51,7 @@ export function CandidateDetailSheet({
             <SheetHeader className="text-left">
               <div className="flex items-center justify-between gap-3 pr-8">
                 <SheetTitle className="flex min-w-0 items-center gap-3">
-                  <ApplicantAvatar name={displayName(c.display_name)} className="size-11" />
+                  <ApplicantAvatar name={displayName(c.display_name)} seed={c.candidate_id} className="size-11" />
                   <span className="min-w-0">
                     <span className="flex items-center gap-2 truncate">
                       {displayName(c.display_name)}

@@ -1,3 +1,4 @@
+import { CandidateAvatars } from "@/components/jobsanytime/CandidateAvatar";
 import { applicantName as displayName } from "@/lib/applicant-name";
 import { PageContainer } from "@/components/app";
 import { ApplicantAvatar } from "@/components/employer/ApplicantAvatar";
@@ -142,6 +143,7 @@ function EmployerApplicants() {
     void navigate({ search: (prev: ApplicantsSearch) => ({ ...prev, ...patch }), replace: true });
 
   return (
+    <CandidateAvatars ids={all.map(a => a.candidate_id)}>
     <PageContainer size="wide" className="space-y-5">
       <PageHeader title="Applicants" description="Everyone who applied to your jobs, newest first." />
 
@@ -322,5 +324,6 @@ function EmployerApplicants() {
       </>
       )}
     </PageContainer>
+    </CandidateAvatars>
   );
 }

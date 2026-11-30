@@ -1,3 +1,10 @@
+# UX-54 Optional job seeker photos
+- [x] Shared permission-filtered photo batches and initials fallback.
+- [x] Browser crop/upload/replace/remove and optional strength item.
+- [x] Requested employer/admin lists and job seeker header menus.
+- [x] 689 regression tests pass; isolated 375px/1440px upload/crop/replace/remove and broken-image fallback checked; preview build clean.
+- [ ] Real signed-in upload and employer/admin readback: user-managed Supabase session unavailable.
+
 # UX-53 Admin resume access
 - [x] Applications batches resume paths and filenames; Job seeker details reads filename.
 - [x] Shared outline resume action and phone full-screen right sheet reuse existing viewer.

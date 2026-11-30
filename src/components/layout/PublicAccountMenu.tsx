@@ -1,3 +1,4 @@
+import { CandidateAvatar } from "@/components/jobsanytime/CandidateAvatar";
 import { Link } from "@tanstack/react-router";
 import { ChevronDown, LogOut } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -42,7 +43,7 @@ export function PublicAccountMenu({ session, tone = "light" }: { session: Sessio
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" className={cn("h-10 min-w-36 shrink-0 justify-start gap-2 rounded-full px-1 pr-2.5", dark && "hover:bg-ink-foreground/10 focus-visible:ring-ink-foreground/70")} aria-label={`Account menu for ${name || session.email}`}>
-          <Avatar className="size-8"><AvatarFallback className={cn("text-xs font-semibold", avatarTone(session.userId))}>{initials(name) || "?"}</AvatarFallback></Avatar>
+          {role === "Job seeker" ? <CandidateAvatar userId={session.userId} name={name} size="sm" fallbackClassName={avatarTone(session.userId)} /> : <Avatar className="size-8"><AvatarFallback className={cn("text-xs font-semibold", avatarTone(session.userId))}>{initials(name) || "?"}</AvatarFallback></Avatar>}
           <span className={cn("whitespace-nowrap text-left text-sm font-medium", dark ? "text-ink-foreground" : "text-ink")}>{first ? `Hello, ${first}` : "Account"}</span>
           <ChevronDown className={cn("size-4 shrink-0", dark ? "text-ink-foreground/80" : "text-muted-foreground")} aria-hidden />
         </Button>

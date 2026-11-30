@@ -1,3 +1,4 @@
+import { CandidateAvatars } from "@/components/jobsanytime/CandidateAvatar";
 import { ApplicantAvatar } from "@/components/employer/ApplicantAvatar";
 import { applicantName } from "@/lib/applicant-name";
 import { displayName } from "@/lib/display-name";
@@ -91,6 +92,7 @@ export function MessagesInbox({ side, userId, initialId }: { side: InboxSide; us
   };
 
   return (
+    <CandidateAvatars ids={side === "employer" ? convs.flatMap(c => c.candidate_id ? [c.candidate_id] : []) : []}>
     <div className="mx-auto flex h-[calc(100dvh-10rem)] max-w-6xl overflow-hidden rounded-xl border border-border bg-surface lg:h-[calc(100dvh-8rem)]">
       <aside className={cn("w-full shrink-0 border-r border-border md:block md:w-80", mobileOpen && "hidden")}>
         <div className="border-b border-border px-4 py-4">
@@ -111,7 +113,7 @@ export function MessagesInbox({ side, userId, initialId }: { side: InboxSide; us
                   onClick={() => open(c.id)}
                   className={cn("flex w-full gap-3 px-4 py-3 text-left transition-colors hover:bg-background", c.id === activeId && "bg-primary/5")}
                 >
-                  {side === "employer" ? <ApplicantAvatar name={c.other_name} /> : <Avatar className="size-10 shrink-0">
+                  {side === "employer" ? <ApplicantAvatar name={c.other_name} seed={c.candidate_id} /> : <Avatar className="size-10 shrink-0">
                     <AvatarFallback className="bg-ink text-xs font-semibold text-ink-foreground">{initialsOf(displayName(c.other_name, "Employer"))}</AvatarFallback>
                   </Avatar>}
                   <div className="min-w-0 flex-1">
@@ -137,6 +139,7 @@ export function MessagesInbox({ side, userId, initialId }: { side: InboxSide; us
         )}
       </section>
     </div>
+    </CandidateAvatars>
   );
 }
 
@@ -242,7 +245,7 @@ function Thread({ conv, side, userId, onBack }: { conv: Conversation; side: Inbo
         <button type="button" aria-label="Back to conversations" onClick={onBack} className="rounded-md p-1 text-muted-foreground hover:bg-muted md:hidden">
           <ArrowLeft className="size-5" />
         </button>
-        {side === "employer" ? <ApplicantAvatar name={conv.other_name} /> : <Avatar className="size-10 shrink-0">
+        {side === "employer" ? <ApplicantAvatar name={conv.other_name} seed={conv.candidate_id} /> : <Avatar className="size-10 shrink-0">
           <AvatarFallback className="bg-ink text-xs font-semibold text-ink-foreground">{initialsOf(displayName(conv.other_name, "Employer"))}</AvatarFallback>
         </Avatar>}
         <div className="min-w-0 flex-1">

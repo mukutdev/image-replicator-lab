@@ -19,22 +19,22 @@ P-015,Candidate,Resume and visibility,/candidate/resume,Implemented,2026-11-26,U
 P-016,Candidate,Job alerts,/candidate/alerts,Implemented,2026-11-07,Alerts first; create dialog with searchable category picker; Pause unavailable in backend; real readback unverified
 P-017,Candidate,WhatsApp verification,/candidate/whatsapp,Not started,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 P-018,Candidate,Messages,/candidate/messages,Functional,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
-P-019,Candidate,Profile,/candidate/profile,Implemented,2026-11-26,Original resume filename shown; never random storage name
+P-019,Candidate,Profile,/candidate/profile,Implemented,2026-11-30,Optional photo upload/change/remove; 512px centered crop; unchanged resume/privacy; real readback unverified
 P-020,Employer,Dashboard,/employer,Implemented,2026-11-26,Slim live trial banner from my_trial; existing dashboard retained
 P-021,Employer,Your jobs,/employer/jobs,Implemented,2026-11-26,New paused RPC tab; trial badges; existing status tabs retained
 P-022,Employer,AI job creator,/employer/jobs/new,Implemented,2026-11-26,Trial posting option uses saved unpaid draft and existing submit RPC
 P-023,Employer,Posting checkout,/employer/jobs/new,Implemented,2026-11-26,Website-only trial posting; no Stripe; regular checkout preserved
 P-024,Employer,AI matches,/employer/matches,Implemented,2026-11-26,Resume or post a job message when no jobs are live
-P-025,Employer,AI candidate search,/employer/candidates,Implemented,2026-11-17,No contact upgrade prompts; server permission retained; masked names unchanged
-P-026,Employer,Messages,/employer/messages,Implemented,2026-11-06,Employer unnamed contacts use Applicant and person avatar
+P-025,Employer,AI candidate search,/employer/candidates,Implemented,2026-11-30,Permission-filtered photos in search cards and detail panel; masked names unchanged
+P-026,Employer,Messages,/employer/messages,Implemented,2026-11-30,Batched photos in employer conversation list and header; existing chat rules unchanged
 P-027,Employer,Recruit campaigns,/employer/recruit,Implemented,2026-11-29,Server contact allowance; skipped reasons retained; signed-in outreach unverified
 P-028,Employer,Company profile,/employer/company,Functional,2026-11-26,Every input has a visible linked label; city and state spacing preserved
 P-029,Employer,Billing,/employer/billing,Implemented,2026-11-29,Live package labels; plan trial/verification flows; 375px isolated checks; signed-in unverified
 P-030,Admin,Overview,/admin,Implemented,2026-11-07,Real admin_attention card and badge; minute/focus refresh; real account actions unverified
-P-031,Admin,Candidates,/admin/candidates,Implemented,2026-11-30,Details opens existing resume viewer; original filename; real admin access unverified
+P-031,Admin,Candidates,/admin/candidates,Implemented,2026-11-30,Job seeker list/details photo; resume access preserved; real admin readback unverified
 P-032,Admin,Employers,/admin/employers,Implemented,2026-11-26,Company drawer shows trial start end and positions; real account unverified
 P-033,Admin,Jobs,/admin/jobs,Implemented,2026-11-26,Shared Trial badge on job lists and review; no paid pricing label for trial
-P-034,Admin,Applications,/admin/applications,Implemented,2026-11-30,Resume action under seeker name; phone full-screen sheet; real admin access unverified
+P-034,Admin,Applications,/admin/applications,Implemented,2026-11-30,Application seeker photo and resume action; real admin readback unverified
 P-035,Admin,Subscriptions,/admin/subscriptions,Not started,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 P-036,Admin,Featured jobs,/admin/featured,Implemented,2026-11-07,Featured jobs remaining-day count uses singular/plural
 P-037,Admin,Alerts & opt-ins,/admin/alerts,Implemented,2026-11-07,Real email alerts overview; totals category bars and searchable list
@@ -137,7 +137,7 @@ P-SOCIAL,Public site,Footer social links,All public pages,Implemented,2026-11-14
 P-NAV-CACHE,Shared components,Instant navigation and safe caching,All pages,Functional,2026-11-02,Card-only lists; five-minute shared RPC counts; 150ms serial detail intent; signed-out flow 8 requests; account UI unverified
 P-FONT-PERF,Design system,Font and image loading,All pages,Functional,2026-10-31,Self-hosted Figtree preload with swap; below-fold logos lazy with dimensions
 P-SAMPLE-ORDER,Public site,Sample badges and real-first ordering,/ + /jobs + job detail,Functional,2026-10-31,Real jobs first before pagination; location top-ups preserved; disabled sample application button
-P-124,Employer,Applicants,/employer/applicants,Implemented,2026-11-14,Referred-by and flagged chips; hired referral confirmation; real readback unverified
+P-124,Employer,Applicants,/employer/applicants,Implemented,2026-11-30,Batched applicant photos and detail panel; initials fallback; real readback unverified
 P-125,Shared components,Upload & AI feedback,site-wide,Functional,2026-10-31,"XHR uploads with real %, cancel, drag-and-drop resume box; AI loader with easing bar + rotating steps; toasts 4s dismissible; hoverable relative times"
 P-126,Shared components,Real employer notification count,/employer,Functional,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 P-127,Employer,Paid job posts via Stripe checkout (test mode),/employer/jobs/new + /employer/jobs,Functional,2026-10-31,Legacy return URLs redirect to result pages; six attempts every 2s; canceled draft keeps saved plan
@@ -175,7 +175,7 @@ S-920,Employer,Optional password settings,/employer/settings,Implemented,2026-11
 S-921,Admin,Optional password settings,/admin/settings,Implemented,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 S-922,Candidate,Resume parsing,/candidate/profile,Implemented,2026-11-07,Unified resume section; explicit parsed headline action; existing upload/read flow preserved; real readback unverified
 S-923,Employer,Applicant parsed profile,/employer/applicants,Implemented,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
-S-924,Employer,Suggested candidates tab,/employer/applicants?job=…&view=suggested,Implemented,2026-11-02,Live jobs only; match score/reasons; free-post upgrade note; invite dialog
+S-924,Employer,Suggested candidates tab,/employer/applicants?job=…&view=suggested,Implemented,2026-11-30,Permission-filtered suggested candidate photos; existing tiers and outreach retained
 S-925,Candidate,Invites page,/candidate/invites,Implemented,2026-11-07,Already-applied label and View application; decline confirmation; real readback unverified
 S-926,Employer,AI candidate matches page,/employer/matches,Implemented,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 S-927,Employer,Match tiers,/employer/applicants?view=suggested,Implemented,2026-11-03,Tier badges replace % scores; reason chips max 4; server order kept
@@ -286,3 +286,4 @@ P-UX52-ACCESS,Employer,Monthly plan trial and verification,/employer/billing + /
 P-UX52-TESTS,Shared components,Package structure regressions,—,Verified,2026-11-29,672 tests; live public settings; isolated 375px/1414px posting and verification; no backend edits
 P-POST-REDESIGN,Employer,Posting page redesign,/employer/jobs/new,Implemented,2026-11-29,Bordered 3-pack card with clear price and buy button; prior phone checks preserved; real signed-in checkout unavailable
 P-UX53,Admin,Resume access,/admin/applications + /admin/candidates,Implemented,2026-11-30,Shared resume sheet; fresh viewer-local links; no storage or database changes
+P-UX54,Shared components,Optional candidate photos,/candidate/profile + employer/admin candidate views,Implemented,2026-11-30,Permission RPC and signing batch; private nine-minute cache; 689 tests pass; real signed-in readback unavailable
