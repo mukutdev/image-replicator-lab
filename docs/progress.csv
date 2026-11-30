@@ -130,7 +130,7 @@ P-AI-WRITER,Employer,AI job writer on Post a job,/employer/jobs/new,Implemented,
 P-SALARY-FMT,Shared components,Salary format by period,/jobs,Functional,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 P-RICH-DESC,Employer,Rich text job description + AI rewrite pills,/employer/jobs/new,Functional,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 P-ADMIN-DASH,Admin,Admin dashboard home (real stats),/admin,Functional,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
-P-SHARE,Public site,"Share a job (WhatsApp, copy link, phone sheet)",/jobs + /jobs/$slug,Functional,2026-10-30,"wa.me text with title/company/city/salary; ""More…"" only when the phone can share"
+P-SHARE,Public site,"Share a job (WhatsApp, copy link, phone sheet)",/jobs + /jobs/$slug,Functional,2026-11-30,UX-58 shares inherit staging.jobsanytime.net; sharing actions unchanged
 P-SHARE-EMP,Employer,Share own active job to WhatsApp,/employer/jobs,Functional,2026-10-30,Shown for active jobs only
 P-MOTION,Design system,"Site-wide motion (page fade-up, card stagger + lift, button press, shimmer skeletons, animated success check, dialog scale, sliding phone menu, sticky phone Apply bar)",All pages,Implemented,2026-11-14,200ms home reveals; desktop-only lift; 0.98 press; instant reduced motion; dialogs retained
 P-SOCIAL,Public site,Footer social links,All public pages,Implemented,2026-11-14,Facebook and Instagram empty; validated HTTPS links only; accessible new-tab links
@@ -161,7 +161,7 @@ S-906,Public,New hero image,/,Done,2026-11-03,Clear labels and help; unfinished 
 S-907,Public,Hero image transparent bg,/,Done,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 S-908,Public,Job alerts backend,/jobs /jobs/$slug /alerts/confirm /alerts/unsubscribe,Done,2026-11-01,"Real create/confirm/unsubscribe RPCs; job page box, jobs page button + ?market= param"
 S-909,Candidate,Job alerts page,/candidate/alerts,Done,2026-11-01,"Real list from my_job_alerts: frequency switch, delete with confirm, last sent, create form, empty state"
-S-910,Public,Google Jobs JSON-LD,/jobs/$slug,Done,2026-11-01,JobPosting structured data on live job pages; new title format; 155-char description
+S-910,Public,Google Jobs JSON-LD,/jobs/$slug,Done,2026-11-30,UX-58 structured-data URLs inherit staging.jobsanytime.net; indexing rules unchanged
 S-911,Sitewide,SEO staging switch,/,Implemented,2026-11-14,Staging SEO_INDEXING false and robots unchanged; root share-image override removed
 S-912,Sitewide,Sign-out cleanup,/,Done,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 S-913,Sitewide,Real-data-only cleanup and inventory,All pages,Done,2026-11-02,Dashboard RPCs; own save hearts; Soon screens; no DB changes; 152 tests passed; signed-in verification unavailable
@@ -290,3 +290,4 @@ P-UX54,Shared components,Optional candidate photos,/candidate/profile + employer
 P-UX55,Shared components,Profile redesign,/candidate/profile + employer profiles + admin seeker details,Implemented,2026-11-30,Shared presentation only; 693 tests; 375/768/1440 isolated checks; real signed-in readback unavailable
 P-UX56,Public site,Keyword suggestions,/ + /jobs,Verified,2026-11-30,702 tests pass; live public title/category selections; 375/1440px keyboard and dropdown checks
 P-UX57A,Shared components,Employer first-visit help tours,/employer + signed-in headers,Verified in isolation,2026-11-30,717 tests; 375/1440px timing replay guides keyboard and cleanup; real signed-in verification unavailable
+P-UX58,Public site,Main site address,All public pages,Verified,2026-11-30,29 tests; live canonical and JSON-LD verified; 284 sitemap links already correct; no override configured; no redirects or robots changes

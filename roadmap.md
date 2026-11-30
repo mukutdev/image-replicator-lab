@@ -1,3 +1,8 @@
+# UX-58 Main site address
+- [x] Set staging.jobsanytime.net fallback; retain VITE_SITE_URL support and unchanged noindex/robots/domain routing.
+- [x] Confirm live sitemap already uses staging.jobsanytime.net for all 284 URLs.
+- [x] 29 tests pass; live Jobs canonical/og:url and WebSite JSON-LD use staging; noindex retained; no VITE_SITE_URL override configured.
+
 # UX-57a Employer help tours
 - [x] Lightweight tour engine with per-user/version first-visit memory and safe dismissal.
 - [x] Shared header help menu and employer guides linked to real page elements.

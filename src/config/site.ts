@@ -1,4 +1,4 @@
-export const SITE_URL = (import.meta.env["VITE_SITE_URL"] || "https://jobsanytime.mukutdev.site").replace(/\/$/, "");
+export const SITE_URL = (import.meta.env["VITE_SITE_URL"] || "https://staging.jobsanytime.net").replace(/\/$/, "");
 
 /** Self-referencing public URL without search, hash or a trailing path slash. */
 export function canonicalUrl(path: string): string {

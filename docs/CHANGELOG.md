@@ -1,3 +1,9 @@
+## 2026-11-30 — UX-58 Main site address
+- Main address is staging.jobsanytime.net; VITE_SITE_URL support retained.
+- Canonicals, shares and JSON-LD inherit the new address; live sitemap already uses it.
+- Noindex, robots and domain routing unchanged; requires publishing to reach live pages.
+- 29 tests pass; running Jobs canonical and WebSite structured data verified.
+
 ## 2026-11-30 — UX-57a Employer help tours
 - Lightweight tour engine with per-user/version first-visit memory and manual replay.
 - Employer guides highlight existing controls; hidden or absent targets are skipped.
