@@ -66,7 +66,7 @@ describe("Who are you? popup", () => {
 
 describe("Resume Hub", () => {
   it("has Upload, Build and Edit cards", () => {
-    expect(RESUME_ACTIONS.map((a) => a.title)).toEqual(["Upload Resume", "Build My Resume", "Edit My Resume"]);
+    expect(RESUME_ACTIONS.map((a) => a.title)).toEqual(["Upload Resume", "Build My Resume — Free", "Edit My Resume"]);
   });
   it("signed-out visitors sign up as a job seeker and come back to the card's link", () => {
     expect(resumeHubTarget(undefined, "upload")).toEqual({ kind: "signup", returnTo: "/candidate/resume?start=upload" });
