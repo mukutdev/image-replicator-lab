@@ -41,6 +41,8 @@ function SignupPage() {
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
   const [role, setRole] = useState<SignupRole>(() => signupRoleFromParam(as) ?? "candidate");
+  const lockedRole = !!signupRoleFromParam(as);
+  const [changeRole, setChangeRole] = useState(false);
   const [resendAt, setResendAt] = useState(0);
   useEffect(() => {
     const pending = readPendingSignup();
@@ -124,9 +126,17 @@ function SignupPage() {
               value={f.name} onChange={(v) => setF({ ...f, name: v })} error={err.name} />
             <AuthField id="email" label="Email" type="email" autoComplete="email" placeholder="Your email address"
               value={f.email} onChange={(v) => setF({ ...f, email: v })} error={err.email} />
-            <div role="radiogroup" aria-label="Account type" className="grid grid-cols-3 gap-2 sm:gap-3">
+            {/* C41: the link already says who they are (e.g. ?as=seeker from Upload Resume) → show it as a line with "Change", not a third question. */}
+            {lockedRole && !changeRole ? (
+              <p className="flex min-h-11 items-center justify-between gap-2 rounded-lg border border-border bg-muted px-3 text-sm text-ink">
+                <span>Signing up as <strong>{role === "candidate" ? "a job seeker" : role === "recruiter" ? "a recruiter" : "an employer"}</strong></span>
+                <Button type="button" variant="link" className="h-auto min-h-11 px-0" onClick={() => setChangeRole(true)}>Change</Button>
+              </p>
+            ) : (
+              <div role="radiogroup" aria-label="Account type" className="grid grid-cols-3 gap-2 sm:gap-3">
               {([{ id: "candidate", label: "Job seeker", Icon: Briefcase }, { id: "employer", label: "Employer", Icon: Building2 }, { id: "recruiter", label: "Recruiter", Icon: Users }] as const).map(option => <Button key={option.id} role="radio" aria-checked={role === option.id} variant="outline" className={roleCardClass(role === option.id, "relative h-16 min-w-0 flex-col gap-1 px-1 text-xs sm:h-14 sm:flex-row sm:gap-2 sm:px-2 sm:text-sm")} type="button" onClick={() => { if (option.id === "recruiter" && !returnPath) void navigate({ to: "/recruiters" }); else setRole(option.id); }}><option.Icon className="size-4 shrink-0" aria-hidden /><span className="truncate">{option.label}</span>{role === option.id ? <span className="absolute right-1 top-1 grid size-4 place-items-center rounded-full bg-primary text-primary-foreground"><Check className="size-3" aria-hidden /></span> : null}</Button>)}
             </div>
+            )}
             {role === "recruiter" ? <p className="text-xs text-muted-foreground">An employer account set up as a recruiting agency, so you can post jobs for your clients.</p> : null}
             <Button type="submit" size="lg" className="h-11 w-full" loading={busy} loadingText="Creating your account…">
               Create account
