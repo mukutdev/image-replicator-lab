@@ -1,3 +1,6 @@
+## 2026-12-03 — B2 Premium early access to new resumes
+- The first 5 new resumes each day are visible only to Premium employers for 24 hours (search, matches, invites, messages); after that, to every employer.
+
 ## 2026-12-03 — B1b Bomb package
 - Post a job: new "Bomb" option ($249, one-time): everything in Advanced (Featured) plus 2 extra WhatsApp blast rounds. Price editable in Admin → Pricing.
 
