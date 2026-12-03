@@ -1,3 +1,6 @@
+## 2026-12-03 — C17
+- Jobs show one location everywhere (the job's own town, e.g. "Ramsey, NJ" instead of "Monsey"); always written "City, ST"; fixed 7 jobs whose stored neighborhood was wrong.
+
 ## 2026-12-03 — C16
 - Job counts: everyone now sees the same number of live jobs, signed in or not.
 

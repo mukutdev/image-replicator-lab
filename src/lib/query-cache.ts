@@ -3,7 +3,7 @@ import { dehydrate, hydrate, type QueryClient, type QueryKey } from "@tanstack/r
 export const QUERY_STALE_MS = 60_000;
 export const QUERY_GC_MS = 10 * 60_000;
 export const PUBLIC_CACHE_MAX_AGE = 30 * 60_000;
-export const PUBLIC_CACHE_KEY = "ja:public-query-cache:v6";
+export const PUBLIC_CACHE_KEY = "ja:public-query-cache:v7";
 const publicKeys = new Set(["public-jobs", "public-job", "public-facets", "home-jobs"]);
 export function isPersistableQuery(key: QueryKey) { return publicKeys.has(String(key[0])); }
 export function isPublicQuery(key: QueryKey) { return isPersistableQuery(key) || key[0] === "public-company" || (key[0] === "public" && ["category-tree", "prices", "referral-settings"].includes(String(key[1]))); }
@@ -26,8 +26,8 @@ export function currentQueryData<T>(query: { data: T | undefined; isPlaceholderD
 /** Called after hydration only. Explicit allow-list prevents private cache persistence. */
 export function startPublicPersistence(client: QueryClient) {
   try {
-    // Older card projections (v5 had no employer label).
-    for (const old of ["v4", "v5"]) localStorage.removeItem(`ja:public-query-cache:${old}`);
+    // Older card projections (v5 had no employer label; v6 had no market_slug).
+    for (const old of ["v4", "v5", "v6"]) localStorage.removeItem(`ja:public-query-cache:${old}`);
     const raw = localStorage.getItem(PUBLIC_CACHE_KEY);
     if (raw) {
       const stored = JSON.parse(raw);

@@ -1,5 +1,5 @@
 import type { PostType, SalaryPeriod } from "@/lib/db/types";
-import { findMarket, markets } from "@/mocks/markets";
+import { markets } from "@/mocks/markets";
 
 export const EMPLOYMENT_LABEL: Record<string, string> = {
   full_time: "Full-time", part_time: "Part-time", temporary: "Temporary", contract: "Contract", internship: "Internship",
@@ -7,11 +7,19 @@ export const EMPLOYMENT_LABEL: Record<string, string> = {
 export const ARRANGEMENT_LABEL: Record<string, string> = { on_site: "On-site", hybrid: "Hybrid", remote: "Remote" };
 
 /** Cards and filters share the configured market label (for example Williamsburg, Brooklyn). */
+/**
+ * One location for a job everywhere (cards, job page, emails) — Aron C17.
+ * The job's own town wins ("Brooklyn, NY", "Ramsey, NJ"); the area name is used only when it is that same town
+ * ("Williamsburg" -> "Williamsburg, Brooklyn"). Areas still drive filters, never relabel a job. Always "City, ST" with a space.
+ */
 export function jobLocationName(job: { city?: string | null | undefined; state?: string | null | undefined; market_slug?: string | null | undefined }) {
-  const city = job.city ?? "";
-  const state = job.state ?? "";
-  const market = job.market_slug ? markets.find(m => m.slug === job.market_slug) : findMarket(`${city}, ${state}`);
-  return market?.name ?? [city, state].filter(Boolean).join(", ");
+  const city = (job.city ?? "").replace(/\s*,\s*/g, ", ").replace(/\s+/g, " ").trim();
+  const state = (job.state ?? "").trim();
+  const market = job.market_slug ? markets.find(m => m.slug === job.market_slug) : undefined;
+  if (!city) return market?.name ?? state;
+  if (market && market.city.toLowerCase() === city.split(",")[0].trim().toLowerCase()) return market.name;
+  // "Crown Heights, Brooklyn" already names its borough; don't add the state twice.
+  return /,/.test(city) || !state ? city : `${city}, ${state}`;
 }
 /** Filter panel uses "onsite"; the database uses "on_site". */
 export const toDbArrangement = (v: string) => (v === "onsite" ? "on_site" : v);
