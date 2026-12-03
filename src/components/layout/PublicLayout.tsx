@@ -155,6 +155,7 @@ const footerCols = [
   {
     title: "Employers",
     links: [
+      { to: "/employers", label: "For employers" },
       { to: "/employer/jobs/new", label: "Post a job" },
       { to: "/employer/candidates", label: SHOW_UPCOMING ? "AI shortlists · Soon" : "Find candidates" },
     ],
@@ -162,7 +163,6 @@ const footerCols = [
   {
     title: "Company",
     links: [
-      { to: "/employers", label: "For employers" },
       { to: "/recruiters", label: "For recruiters" },
       { to: "/help", label: "Help" },
       { to: "/terms", label: "Terms" },

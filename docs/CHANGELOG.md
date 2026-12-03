@@ -1,3 +1,6 @@
+## 2026-12-03 — C11
+- Footer: "For employers" link now leads the Employers column.
+
 ## 2026-12-03 — C9
 - Disclaimer "JobsAnytime is a job platform, not an employment agency..." added to the site footer and to the footer of all notification, weekly and team-invite emails.
 
