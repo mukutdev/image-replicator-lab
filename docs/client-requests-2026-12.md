@@ -11,7 +11,7 @@
   Changes so far are small text/className edits. Run `bun install && bunx tsc --noEmit && bun test` if possible.
 - Copy of this file also lives in the claude.ai Project "JobsAnytime" docs (claude/client-requests-2026-12.md).
 
-**NEXT STEP:** B4 done (needs a test in preview). B8 done too. Next items not needing answers: B9 (feature switches — config/features.ts UPCOMING_PATHS is the hook), B7 (team; /employer/team is a placeholder path). Still waiting on answers for B1/B2/B3/B5/B6/B10. Suggested order once answered: B6 → B4 → B5 → B1 → B2 → B3 → B8 → B9 → B7 → B10.
+**NEXT STEP:** Mukut tests B4 + B8 in the Lovable preview (could not verify build: no package install here, Chrome extension offline). After OK: Next items not needing answers: B9 (feature switches — config/features.ts UPCOMING_PATHS is the hook), B7 (team; /employer/team is a placeholder path). Still waiting on answers for B1/B2/B3/B5/B6/B10. Suggested order once answered: B6 → B4 → B5 → B1 → B2 → B3 → B8 → B9 → B7 → B10.
 
 ## Database access (found 2026-12-03)
 - Supabase project "jobsanytime web app", id `gipkdgvikgcgrvajruoj` (Lovable Cloud). Reachable via the Supabase connector (execute_sql / apply_migration).
@@ -76,5 +76,7 @@ Status: [ ] todo · [~] in progress · [x] done · [?] waiting on client
 | 2026-12-03 | A5, A6 | ee7578f | PlanBilling.tsx, package-access.ts |
 | 2026-12-03 | A6b | e979ced | PostingCheckout.tsx |
 | 2026-12-03 | A7 | 6b40ef0 | employer.applicants.tsx |
+| 2026-12-03 | B4 | 2705bd6 | admin.promo-codes.tsx, lib/admin-promos.ts, admin.tsx, routeTree.gen.ts + edge fn admin-promos v1 |
+| 2026-12-03 | B8 | 10a1558 | admin.accounts.tsx, lib/admin-accounts.ts, admin.tsx, routeTree.gen.ts + edge fn admin-accounts v1 |
 
-Undo any item: `git revert <commit>` then push.
+Undo any item: `git revert <commit>` then push. New edge functions (admin-promos, admin-accounts) can be deleted in Supabase without affecting anything else.
