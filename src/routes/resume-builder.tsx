@@ -1,4 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useRoleShown } from "@/components/home/useWhoChoice";
 import { PublicLayout } from "@/components/layout/PublicLayout";
 import { PublicRouteError, PublicRouteNotFound } from "@/components/jobsanytime/PublicRouteStates";
 import { Guided } from "@/components/candidate/ResumeGuided";
@@ -16,6 +17,7 @@ export const Route = createFileRoute("/resume-builder")({
 });
 
 function GuestResumeBuilder() {
+  useRoleShown();
   const navigate = useNavigate();
   return (
     <PublicLayout>

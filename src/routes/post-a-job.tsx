@@ -1,4 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useRoleShown } from "@/components/home/useWhoChoice";
 import { PublicLayout } from "@/components/layout/PublicLayout";
 import { PostJobForm } from "@/components/employer/PostJobForm";
 import { useSessionInfo } from "@/lib/auth";
@@ -11,6 +12,7 @@ export const Route = createFileRoute("/post-a-job")({
 });
 
 function PostAJobPage() {
+  useRoleShown();
   const navigate = useNavigate();
   const { data: session } = useSessionInfo();
   // The draft is already saved on this device; sign-in (or an existing session) picks it up on the final step.

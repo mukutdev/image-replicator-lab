@@ -1,4 +1,5 @@
 import { CrumbSep } from "@/components/app/CrumbSep";
+import { useRoleShown } from "@/components/home/useWhoChoice";
 import { RichDescription } from "@/components/jobsanytime/RichDescription";
 import { snippet } from "@/lib/rich-text";
 import type { ReactNode } from "react";
@@ -83,6 +84,7 @@ export const Route = createFileRoute("/jobs/$slug")({
 });
 
 function JobDetailRoute() {
+  useRoleShown();
   const { slug } = Route.useParams();
   return <JobDetail key={slug} />;
 }

@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useRoleShown } from "@/components/home/useWhoChoice";
 import { ArrowRight, BellRing, MousePointerClick, Search, ShieldCheck } from "lucide-react";
 import { PublicLayout } from "@/components/layout/PublicLayout";
 import { ResumeHubCards, hubCardClass } from "@/components/resume/ResumeHubCards";
@@ -13,6 +14,7 @@ export const Route = createFileRoute("/job-seekers")({
 });
 
 function JobSeekersPage() {
+  useRoleShown();
   const { data: session } = useSessionInfo();
   const body = (Icon: typeof Search, title: string, text: string) => <>
     <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary"><Icon className="size-6" aria-hidden /></span>

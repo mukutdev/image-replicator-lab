@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useRoleShown } from "@/components/home/useWhoChoice";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowRight, ClipboardList, MessagesSquare, Users, Video } from "lucide-react";
@@ -18,6 +19,7 @@ export const Route = createFileRoute("/recruiters/")({
   head: () => pageHead("Recruiters · Hire faster", "Post once, get matched candidates, prescreened interviews and community-wide reach. Start a 14-day free trial with no card needed."), component: RecruitersPage,
 });
 function RecruitersPage() {
+  useRoleShown();
   const { start } = Route.useSearch();
   const { data: session, known } = useSessionInfo();
   const navigate = useNavigate(); const qc = useQueryClient();

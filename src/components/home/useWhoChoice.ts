@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { startHiring } from "@/lib/hiring-path";
 import { markWhoSeen, type WhoChoice } from "@/lib/who-popup";
@@ -11,4 +12,9 @@ export function useWhoChoice() {
     if (choice === "recruiter") return navigate({ to: "/recruiters" });
     return navigate({ to: "/job-seekers" });
   };
+}
+
+/** The visitor already showed who they are (opened a job, started a post, started a resume...): never ask "Who are you?" afterwards. */
+export function useRoleShown() {
+  useEffect(() => { markWhoSeen(); }, []);
 }

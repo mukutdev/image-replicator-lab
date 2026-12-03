@@ -1,3 +1,6 @@
+## 2026-12-03 — C40
+- The 'Who are you?' popup no longer asks visitors who already opened a job, started a post or a resume (C40).
+
 ## 2026-12-03 — C3
 - Signed-out visitors can start the free resume builder right away; sign-up comes at the end and keeps their answers (C3).
 

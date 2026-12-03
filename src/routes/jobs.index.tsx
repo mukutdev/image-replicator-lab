@@ -1,4 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useRoleShown } from "@/components/home/useWhoChoice";
 import { milesBetween } from "@/lib/area";
 import { categoryName, subBySlug } from "@/config/categories";
 import { markets } from "@/mocks/markets";
@@ -65,6 +66,7 @@ function marketSlugs(f: JobFilters) {
 }
 
 function JobsPage() {
+  useRoleShown();
   const search = Route.useSearch();
   const navigate = useNavigate({ from: "/jobs/" });
   // The URL is the only source of truth: every change merges into it, never rebuilds it.
