@@ -33,7 +33,7 @@ import { alertDestination, jobCount } from "@/lib/audit-behavior";
 import { useSessionInfo } from "@/lib/auth";
 import { HeroArt, heroPersonUrl as heroHomeUrl } from "@/components/home/HeroArt";
 import { EmployerLogos } from "@/components/home/EmployerLogos";
-import { HERO_SUBHEAD } from "@/lib/home-copy";
+import { HERO_TEXT } from "@/lib/home-copy";
 import { seoPageQuery, seoPageHead, SEO_DEFAULTS } from "@/lib/seo-pages";
 import { PublicRouteError, PublicRouteNotFound } from "@/components/jobsanytime/PublicRouteStates";
 import { HeroHeadline } from "@/components/home/HeroHeadline";
@@ -94,11 +94,7 @@ function Home() {
               SERVING JEWISH COMMUNITIES ACROSS AMERICA, AND GROWING
             </span>
             <HeroHeadline className="mt-4 text-[2.25rem] font-bold leading-[1.15] text-ink-foreground sm:mt-6 sm:text-5xl lg:text-[3.5rem]" />
-            <p className="mt-2 text-xl font-semibold text-hero-accent sm:text-2xl">{HERO_SUBHEAD}</p>
-            <p className="mt-3 max-w-xl text-base text-ink-foreground/85 sm:mt-5 sm:text-lg">
-              Find local jobs and hire across Jewish communities. Get new jobs by email.{" "}
-              {SHOW_UPCOMING ? "AI matching and WhatsApp alerts are coming soon." : "Explore jobs matched to your profile."}
-            </p>
+            <p className="mt-3 max-w-xl text-base text-ink-foreground/85 sm:mt-5 sm:text-lg">{HERO_TEXT}</p>
 
             <div className="mt-5 grid gap-3 sm:mt-7 sm:max-w-2xl sm:grid-cols-2">
               {seeker ? <>

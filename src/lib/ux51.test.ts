@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { FREE_CARD_SUBTITLE, FREE_INCLUDES, TRIAL_TITLE, hideSalaryAllowed, isFreePath, packSavingsCents, showTrialOption } from "./posting-choice";
 import { CLIENT_LOGOS, logoAlt, logoSrc } from "@/config/client-logos";
-import { HERO_BADGES, HERO_SUBHEAD } from "./home-copy";
+import { HERO_BADGES, HERO_TEXT } from "./home-copy";
 import { QUICK_APPLY_TTL_MS } from "./quick-apply";
 import { WHATSAPP_NUMBER, whatsappChatLink } from "@/config/contact";
 import { PRICING, applyIncludes } from "@/config/plans";
@@ -14,7 +14,7 @@ describe("UX-51", () => {
   it("hero badges carry the new numbers as text", () => {
     expect(HERO_BADGES.seekers.value).toBe("20,000+");
     expect(`${HERO_BADGES.speed.value} ${HERO_BADGES.speed.label}`).toBe("10X faster hiring");
-    expect(HERO_SUBHEAD).toBe("Your next job is already looking for you.");
+    expect(HERO_TEXT).toMatch(/^Find local jobs or hire across your community\./);
   });
   it("logo alt text comes from the file name", () => {
     expect(logoAlt("eisenstein-realty.png")).toBe("Eisenstein Realty");
