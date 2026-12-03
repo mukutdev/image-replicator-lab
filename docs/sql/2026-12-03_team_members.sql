@@ -17,11 +17,7 @@ alter table public.company_invites enable row level security;
 drop policy if exists "invites: company members or admin read" on public.company_invites;
 create policy "invites: company members or admin read" on public.company_invites for select to authenticated using (private.is_company_member(company_id) or private.is_admin());
 
-alter table public.notification_queue drop constraint if exists notification_queue_kind_check;
-alter table public.notification_queue add constraint notification_queue_kind_check check (kind = any (array[
-  'application_created','application_status','job_submitted','job_approved','job_rejected','payment_receipt','alert_confirm','job_alert',
-  'job_alert_digest','job_invite','new_message','test','applicants_waiting','job_closed_update','prescreen_invite','prescreen_completed',
-  'credits_low','plan_payment_failed','team_invite']::text[]));
+-- (No change to notification_queue: the invite email is sent by the separate team-invite-email function.)
 
 create or replace function private.is_company_owner(_company_id uuid) returns boolean
 language sql stable security definer set search_path to 'public' as $$
@@ -56,7 +52,6 @@ begin
   update public.company_invites set revoked_at = now() where company_id = c and email = e and accepted_at is null and revoked_at is null;
   insert into public.company_invites (company_id, email, invited_by) values (c, e, auth.uid()) returning id into inv;
   insert into public.audit_log (actor_id, action, target_type, target_id, details) values (auth.uid(), 'team.invited', 'company', c, jsonb_build_object('email', e));
-  perform private.enqueue_notification('team_invite', inv, jsonb_build_object('email', e));
   return jsonb_build_object('ok', true, 'id', inv);
 end $$;
 
