@@ -1,3 +1,6 @@
+## 2026-12-03 — C39
+- Homepage logo strip: MAI and Hire Partners fill their tiles; Sparks and Yedei are larger.
+
 ## 2026-12-03 — C29, C30
 - Employer page: new last bullet "Every paid job featured in our WhatsApp network and weekly email blast."; removed the "+" before the TorahAnytime card.
 

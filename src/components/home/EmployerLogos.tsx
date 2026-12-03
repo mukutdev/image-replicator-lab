@@ -6,8 +6,8 @@ import { Button } from "@/components/ui/button";
 
 function Logo({ logo, hidden }: { logo: ClientLogo; hidden?: boolean }) {
   return (
-    <li aria-hidden={hidden || undefined} className={cn("flex h-24 w-48 shrink-0 items-center justify-center rounded-lg border border-border p-3", logo.dark ? "bg-ink" : "bg-surface")}>
-      <img src={logo.url ?? logoSrc(logo.file)} alt={hidden ? "" : (logo.name ?? logoAlt(logo.file))} loading="lazy" decoding="async" className="block h-full w-full object-contain" />
+    <li aria-hidden={hidden || undefined} className={cn("flex h-24 w-48 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border", logo.fill ? "p-0" : logo.tight ? "p-1.5" : "p-3", logo.dark ? "bg-ink" : "bg-surface")}>
+      <img src={logo.url ?? logoSrc(logo.file)} alt={hidden ? "" : (logo.name ?? logoAlt(logo.file))} loading="lazy" decoding="async" className={cn("block h-full w-full", logo.fill ? "object-cover" : "object-contain")} />
     </li>
   );
 }
