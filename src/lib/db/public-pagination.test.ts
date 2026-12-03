@@ -8,6 +8,7 @@ vi.mock("@/integrations/supabase/client", () => ({ supabase: { from: () => {
     select: (_c: string, o?: { head?: boolean }) => { head = !!o?.head; return chain; },
     eq: (k: string, v: string) => { if (k === "post_type") rows = rows.filter(r => r.post_type === v); return chain; },
     neq: (k: string, v: string) => { if (k === "post_type") rows = rows.filter(r => r.post_type !== v); return chain; },
+    gt: () => chain,
     order: () => chain,
     then: (res: (v: unknown) => unknown) => Promise.resolve(done()).then(res),
     range: async (a: number, b: number) => {
