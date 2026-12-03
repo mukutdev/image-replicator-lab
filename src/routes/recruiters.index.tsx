@@ -11,7 +11,7 @@ import { Label } from "@/components/ui/label";
 import { useSessionInfo } from "@/lib/auth";
 import { getMyCompany } from "@/lib/db/companies";
 import { pageHead } from "@/lib/seo";
-import { recruiterTrialAction, startTrial, trialDaysLeft, trialQuery, TRIAL_POSITIONS } from "@/lib/recruiter-trial";
+import { recruiterTrialAction, startTrial, trialDaysLeft, trialQuery, TRIAL_POSITION_LABEL, TRIAL_POSITIONS } from "@/lib/recruiter-trial";
 import { HeroArt } from "@/components/home/HeroArt";
 export const Route = createFileRoute("/recruiters/")({
   validateSearch: (s: Record<string, unknown>): { start?: string } => typeof s["start"] === "string" || typeof s["start"] === "number" ? { start: String(s["start"]) } : {},
@@ -69,8 +69,8 @@ function RecruitersPage() {
     <section className="mx-auto grid max-w-7xl gap-4 px-4 py-8 sm:grid-cols-2 sm:px-6 lg:grid-cols-4">
       {([{ title: "Post once", text: "Paste all your jobs at the same time.", Icon: ClipboardList }, { title: "Matched candidates", text: "Find people who fit your open roles.", Icon: Users }, { title: "Prescreened interviews", text: "Review interviews before you meet.", Icon: Video }, { title: "Reach across the community", text: "Active in NY & NJ communities now, expanding.", Icon: MessagesSquare }]).map(({ title, text, Icon }) => <article key={title} className="rounded-lg border border-border bg-surface p-5"><Icon className="mb-4 size-6 text-primary" /><h2 className="font-semibold text-ink">{title}</h2><p className="mt-2 text-sm text-muted-foreground">{text}</p></article>)}
     </section>
-    <Dialog open={open} onOpenChange={value => { if (!busy) setOpen(value); }}><DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-md"><DialogHeader><DialogTitle>{ended ? "Your free trial has ended" : "How many positions are you hiring for?"}</DialogTitle><DialogDescription>{ended ? "Choose a plan to keep posting." : "Choose the number of positions you need to fill."}</DialogDescription></DialogHeader>
-      {ended ? <Button asChild><Link to="/employer/billing" hash="plans">See plans</Link></Button> : <><RadioGroup value={positions} onValueChange={setPositions} className="gap-3">{TRIAL_POSITIONS.map(value => <Label key={value} htmlFor={`positions-${value}`} className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border border-border px-3"><RadioGroupItem id={`positions-${value}`} value={value} />{value}</Label>)}</RadioGroup><Button disabled={!positions} loading={busy} loadingText="Starting your trial…" onClick={() => void activate()}>Start free trial</Button></>}
+    <Dialog open={open} onOpenChange={value => { if (!busy) setOpen(value); }}><DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-md"><DialogHeader><DialogTitle>{ended ? "Your free trial has ended" : "How many positions do you currently have open?"}</DialogTitle><DialogDescription>{ended ? "Choose a plan to keep posting." : "Pick one to start your free trial."}</DialogDescription></DialogHeader>
+      {ended ? <Button asChild><Link to="/employer/billing" hash="plans">See plans</Link></Button> : <><RadioGroup value={positions} onValueChange={setPositions} className="gap-3">{TRIAL_POSITIONS.map(value => <Label key={value} htmlFor={`positions-${value}`} className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border border-border px-3"><RadioGroupItem id={`positions-${value}`} value={value} />{TRIAL_POSITION_LABEL[value]}</Label>)}</RadioGroup><Button disabled={!positions} loading={busy} loadingText="Starting your trial…" onClick={() => void activate()}>Start free trial</Button></>}
       {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
     </DialogContent></Dialog>
   </PublicLayout>;

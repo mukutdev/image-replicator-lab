@@ -1,3 +1,6 @@
+## 2026-12-03 — C31
+- Recruiter sign-up: asks "How many positions do you currently have open?" (1–5 / 6–10 / 11–25 / 26–50 / Over 50) before the trial starts.
+
 ## 2026-12-03 — C35
 - My referrals: each link shows clicks, applications and hires.
 

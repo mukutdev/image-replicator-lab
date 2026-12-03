@@ -2,7 +2,9 @@ import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import { categoriesForAi } from "@/lib/ai-job-writer";
 
-export const TRIAL_POSITIONS = ["1-30", "31-60", "61-100", "101-200", "200+"] as const;
+/** Aron C31: "How many positions do you currently have open?" (older answers 1-30 … 200+ stay valid on the server). */
+export const TRIAL_POSITIONS = ["1-5", "6-10", "11-25", "26-50", "50+"] as const;
+export const TRIAL_POSITION_LABEL: Record<(typeof TRIAL_POSITIONS)[number], string> = { "1-5": "1–5", "6-10": "6–10", "11-25": "11–25", "26-50": "26–50", "50+": "Over 50" };
 export const BULK_MAX_CHARS = 15_000;
 export const trialSchema = z.object({ started: z.boolean(), active: z.boolean().default(false), ends_at: z.string().nullable().default(null), positions: z.string().nullable().default(null), active_posts: z.number().default(0), max_active_posts: z.number().default(50) });
 export const trialQuery = (userId: string) => ({ queryKey: ["employer", "trial", userId], staleTime: 60_000, queryFn: async () => {

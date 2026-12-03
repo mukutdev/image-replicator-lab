@@ -22,7 +22,7 @@ describe("recruiter trial contracts", () => {
     expect(recruiterTrialAction(true, trialSchema.parse({ started: false }))).toBe("start");
   });
   it("sends each of the five exact hiring ranges", async () => {
-    expect(TRIAL_POSITIONS).toEqual(["1-30", "31-60", "61-100", "101-200", "200+"]);
+    expect(TRIAL_POSITIONS).toEqual(["1-5", "6-10", "11-25", "26-50", "50+"]);
     rpc.mockResolvedValue({ data: { ok: true, active: true, ends_at: "2026-12-10T12:00:00Z" }, error: null });
     for (const value of TRIAL_POSITIONS) {
       await startTrial(value);
