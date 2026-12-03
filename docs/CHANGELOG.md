@@ -1,3 +1,6 @@
+## 2026-12-03 — Client fix A7
+- Applicants page: small key explaining the blue (new, not opened) and green (active in last 14 days) dots.
+
 ## 2026-12-03 — Client fix A6b
 - Pay-per-post cards (Blast, Advanced, pack): first 2 benefits + "View all benefits", "10% of proceeds go to TorahAnytime" note, "One-time payment · Post stays live 30 days".
 
