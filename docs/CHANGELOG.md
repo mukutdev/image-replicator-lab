@@ -1,3 +1,6 @@
+## 2026-12-03 — C18
+- Removed the old link to the deleted sample company /companies/monsey-provisions (stale saved cards are cleared).
+
 ## 2026-12-03 — C17
 - Jobs show one location everywhere (the job's own town, e.g. "Ramsey, NJ" instead of "Monsey"); always written "City, ST"; fixed 7 jobs whose stored neighborhood was wrong.
 
