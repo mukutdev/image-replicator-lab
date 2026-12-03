@@ -1,3 +1,6 @@
+## 2026-12-03 — B5 custom prices per employer (admin editor)
+- Admin → Employers → open an employer → Custom prices → Set prices: give this employer its own price for Blast, Advanced, each pack and each monthly plan. Empty box = normal price; Reset goes back to the normal price.
+
 ## 2026-12-03 — B6 more pack sizes (step 4: admin)
 - Admin → Pricing: the 5-pack and 10-pack now sit under "Packs" with the 3-pack (sorted by size), each showing how many posts it gives.
 

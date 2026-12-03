@@ -13,6 +13,7 @@ import { hiringNeedsFor, listUsersByRole, removeUser, removeUserMessage, setSusp
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { MoreHorizontal } from "lucide-react";
 import { AdminCredit, AdminPackPosts } from "./AdminCredit";
+import { AdminCompanyPrices } from "./AdminCompanyPrices";
 import { ConfirmDialog, DataList, FilterSelect, fmtDate, Pager, SearchBox } from "./AdminKit";
 import { AdminResume } from "./AdminResume";
 
@@ -89,9 +90,10 @@ export function AdminUsers({ role, initialQuery = "" }: { role: Role; initialQue
                 {details.data.company && !view?.removed_at ? (
                   <div data-tour="admin-employer-offer" className="mt-4 space-y-2 rounded-lg border border-border bg-background p-3">
                     <p className="font-semibold text-ink">Special offer for this employer</p>
-                    <p className="text-xs text-muted-foreground">Give free interview credit or free job posts to this employer.</p>
+                    <p className="text-xs text-muted-foreground">Give free interview credit or free job posts, or set special prices for this employer.</p>
                     <Item k="Interview credit" v={<AdminCredit userId={session?.userId} companyId={details.data.company.id} />} />
                     <Item k="Free job posts" v={<AdminPackPosts companyId={details.data.company.id} />} />
+                    <Item k="Custom prices" v={<AdminCompanyPrices userId={session?.userId} companyId={details.data.company.id} />} />
                   </div>
                 ) : null}
               </>
