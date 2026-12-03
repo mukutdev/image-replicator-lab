@@ -1,3 +1,6 @@
+## 2026-12-03 — C15
+- Job cards: the Save (heart) button works at once for job seekers.
+
 ## 2026-12-03 — C14
 - Job page: "Similar jobs" now always shows real live jobs from the same field.
 
