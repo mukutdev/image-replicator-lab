@@ -1,3 +1,6 @@
+## 2026-12-03 — C20
+- Job seekers can turn on WhatsApp for any job alert; matching jobs are queued for the WhatsApp sender (C20).
+
 ## 2026-12-03 — C32
 - Referral bonuses are paid through JobsAnytime: employer pays on hire, 30-day hold, referrer gets 85% (C32).
 

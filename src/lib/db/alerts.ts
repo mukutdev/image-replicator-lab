@@ -124,3 +124,19 @@ export async function updateMyJobAlert(id: string, update: { frequency?: AlertFr
   });
   unwrap(res);
 }
+
+/* C20: WhatsApp job alerts (opt-in per alert). The site queues matching jobs; the WhatsApp sender delivers them. */
+const whatsappSchema = z.object({ phone: z.string().nullable(), alert_ids: z.array(z.string()) });
+export type AlertWhatsApp = z.infer<typeof whatsappSchema>;
+type RpcFn = (n: string, a?: Record<string, unknown>) => Promise<{ data: unknown; error: { message: string } | null }>;
+export async function myAlertWhatsApp(): Promise<AlertWhatsApp> {
+  const { data, error } = await (supabase.rpc as unknown as RpcFn)("my_alert_whatsapp");
+  if (error) throw new Error(error.message);
+  return whatsappSchema.parse(data);
+}
+export async function setAlertWhatsApp(id: string, on: boolean, phone?: string) {
+  const { error } = await (supabase.rpc as unknown as RpcFn)("set_my_alert_whatsapp", { _id: id, _on: on, ...(phone ? { _phone: phone } : {}) });
+  if (error) throw new Error(error.message);
+}
+/** 10-digit US number (or 11 starting with 1). */
+export const whatsappPhoneOk = (p: string) => { const d = p.replace(/\D/g, ""); return d.length === 10 || (d.length === 11 && d.startsWith("1")); };

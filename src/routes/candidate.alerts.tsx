@@ -26,7 +26,9 @@ import { activeCategories, categoryBySlug, useCategories } from "@/config/catego
 import { markets } from "@/mocks/markets";
 import { useSessionInfo } from "@/lib/auth";
 import { AlertMoreFilters } from "@/components/jobsanytime/AlertMoreFilters";
-import { createJobAlert, emptyAlertFilters, type AlertFilters, myJobAlerts, updateMyJobAlert, type AlertFrequency, type JobAlertRow } from "@/lib/db/alerts";
+import { createJobAlert, emptyAlertFilters, type AlertFilters, myJobAlerts, updateMyJobAlert, type AlertFrequency, type JobAlertRow, myAlertWhatsApp, setAlertWhatsApp, whatsappPhoneOk } from "@/lib/db/alerts";
+import { Switch } from "@/components/ui/switch";
+import { Input } from "@/components/ui/input";
 import { friendlyError } from "@/lib/db/errors";
 import { getMyCandidateProfile } from "@/lib/db/profiles";
 
@@ -56,6 +58,16 @@ function AlertsPage() {
   const defaults = profileAlertDefaults(profile.data as never);
   const openCreate = (useProfile: boolean) => { setFromProfile(useProfile); setCreating(true); };
   const [removing, setRemoving] = useState<JobAlertRow | null>(null);
+  // C20: WhatsApp per alert (opt-in). Phone is asked once and saved on the profile; employers never see it.
+  const wa = useQuery({ queryKey: [...alertsQueryKey, session.data?.userId, "whatsapp"], queryFn: myAlertWhatsApp, enabled: !!session.data?.userId });
+  const [askPhone, setAskPhone] = useState<string | null>(null);
+  const [phone, setPhone] = useState("");
+  const waSet = useMutation({
+    mutationFn: ({ id, on, ph }: { id: string; on: boolean; ph?: string }) => setAlertWhatsApp(id, on, ph),
+    onSuccess: (_d, v) => { toast.success(v.on ? "WhatsApp on for this alert" : "WhatsApp off for this alert"); setAskPhone(null); setPhone(""); void wa.refetch(); },
+    onError: (err) => toast.error(friendlyError(err)),
+  });
+  const toggleWa = (id: string, on: boolean) => { if (on && !wa.data?.phone) { setAskPhone(id); return; } waSet.mutate({ id, on }); };
 
   const refresh = () => queryClient.invalidateQueries({ queryKey: alertsQueryKey });
 
@@ -100,6 +112,7 @@ function AlertsPage() {
                 </div>
                 <DropdownMenu><DropdownMenuTrigger asChild><Button data-tour="alert-actions" variant="ghost" size="icon" className="size-11 shrink-0" aria-label={`More actions for ${a.label}`}><MoreHorizontal className="size-4" /></Button></DropdownMenuTrigger><DropdownMenuContent align="end"><DropdownMenuItem className="text-destructive" onSelect={() => setRemoving(a)}><Trash2 className="size-4" aria-hidden />Delete alert</DropdownMenuItem></DropdownMenuContent></DropdownMenu>
               </div>
+              {a.status === "active" ? <label className="mt-3 flex min-h-11 items-center justify-between gap-2 border-t border-border pt-3 text-sm"><span className="text-ink">Also send on WhatsApp{wa.data?.phone && wa.data.alert_ids.includes(a.id) ? <span className="block text-xs text-muted-foreground">to {wa.data.phone}</span> : null}</span><Switch aria-label={`WhatsApp for ${a.label}`} checked={!!wa.data?.alert_ids.includes(a.id)} disabled={waSet.isPending || wa.isPending} onCheckedChange={(v) => toggleWa(a.id, v)} /></label> : null}
               <div data-tour="alert-frequency" className="mt-3 flex items-center gap-2 border-t border-border pt-3 text-sm">
                 <span className="text-muted-foreground">Send me</span>
                 <div role="radiogroup" aria-label={`How often to send ${a.label}`} className="inline-flex rounded-lg border border-border bg-muted p-0.5">
@@ -113,6 +126,12 @@ function AlertsPage() {
         <EmptyState icon={Bell} title="No alerts yet" description="Get new jobs by email the moment they're posted." action={<Button className="min-h-11" onClick={() => openCreate(!!defaults)}>{defaults ? "Create alert from my profile" : "Create alert"}</Button>} />
       )}
 
+      <Dialog open={!!askPhone} onOpenChange={(o) => { if (!o && !waSet.isPending) setAskPhone(null); }}><DialogContent><DialogHeader><DialogTitle>Your WhatsApp number</DialogTitle></DialogHeader>
+        <p className="text-sm text-muted-foreground">We send matching jobs to this number on WhatsApp. Employers never see it. Reply STOP on WhatsApp anytime to stop.</p>
+        <Input inputMode="tel" autoComplete="tel" placeholder="(845) 555-1234" value={phone} onChange={(e) => setPhone(e.target.value)} aria-label="WhatsApp number" />
+        {phone && !whatsappPhoneOk(phone) ? <p role="alert" className="text-sm text-destructive">Enter a 10-digit US number.</p> : null}
+        <div className="flex justify-end gap-2"><Button variant="outline" disabled={waSet.isPending} onClick={() => setAskPhone(null)}>Cancel</Button><Button disabled={!whatsappPhoneOk(phone) || waSet.isPending} onClick={() => { if (askPhone) waSet.mutate({ id: askPhone, on: true, ph: phone }); }}>Turn on WhatsApp</Button></div>
+      </DialogContent></Dialog>
       <Dialog open={creating} onOpenChange={setCreating}><DialogContent className="max-h-[90dvh] overflow-y-auto"><DialogHeader><DialogTitle>Create an alert</DialogTitle></DialogHeader><CreateAlertCard key={fromProfile ? "profile" : "blank"} defaults={fromProfile ? defaults : null} email={session.data?.email ?? ""} onCreated={() => { void refresh(); setCreating(false); }} /></DialogContent></Dialog>
 
       <AlertDialog open={!!removing} onOpenChange={(open) => !open && setRemoving(null)}>
