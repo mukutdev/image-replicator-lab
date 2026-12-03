@@ -5,6 +5,7 @@ import { sessionDiscount, sessionDone, stripeApi as stripe, syncSubscription, sy
 // Payments via Stripe Checkout. Prices and names come from price_settings (Admin -> Pricing); the browser never decides the amount.
 //   "create_checkout":        { job_id, product: "standard" | "featured" | "bomb", origin? } -> { url }   ("standard" = Blast, "featured" = Advanced, "bomb" = Bomb: Advanced + 2 extra WhatsApp rounds)
 //   "create_upgrade_checkout": { job_id, origin?, return_path? } -> { url }                  live Blast post -> Advanced (same end date)
+//   "create_offer_checkout":   { job_id, offer: "blast" | "blast_featured", origin? } -> { url }  free post just submitted -> Blast / Advanced at the offer price
 //   "create_credit_checkout": { pack: "credits_10" | ... OR amount_cents ($10-$1,000), company_id?, origin? } -> { url }
 //   "create_pack_checkout":   { pack?: "pack_3" | "pack_5" | ..., company_id?, origin?, return_path? } -> { url }   post pack (posts never expire); no pack = first pack
 //   "create_plan_checkout":   { plan, agree: true, company_id?, origin?, return_path? } -> { url, trial_days }   monthly plan (auto-renews)
@@ -24,6 +25,11 @@ const PRODUCTS: Record<string, { key: string; fallback: string; blurb: string }>
   bomb: { key: "post_bomb", fallback: "Bomb", blurb: "30 days on JobsAnytime, featured placement, 2 extra WhatsApp rounds" },
 };
 const UPGRADE_KEY = "addon_featured_upgrade";
+// v17 (Dec 4, C27): free-post offer (price rows offer_free_blast / offer_free_blast_featured). Rollback: remove OFFERS and the create_offer_checkout block.
+const OFFERS: Record<string, { key: string; fallback: string; blurb: string }> = {
+  blast: { key: "offer_free_blast", fallback: "Blast", blurb: "Upgrade your free post to Blast" },
+  blast_featured: { key: "offer_free_blast_featured", fallback: "Blast + Featured", blurb: "Upgrade your free post to Blast with featured placement" },
+};
 const CUSTOM_MIN = 1000, CUSTOM_MAX = 100000; // custom credit top-up limits, in cents
 const DEFAULT_SITE = "https://jobsanytime.mukutdev.site";
 const ORIGIN_OK = [/^https:\/\/jobsanytime\.mukutdev\.site$/, /^https:\/\/([a-z0-9-]+\.)*jobsanytime\.(ai|net|com)$/, /^https:\/\/[a-z0-9-]+\.lovable\.app$/, /^https:\/\/[a-z0-9-]+\.lovableproject\.com$/, /^http:\/\/localhost:\d+$/];
@@ -211,6 +217,58 @@ Deno.serve(async (req: Request) => {
         "metadata[payment_id]": pay.id,
         "metadata[job_id]": job.id,
         "metadata[product]": UPGRADE_KEY,
+        "payment_intent_data[metadata][payment_id]": pay.id,
+        "payment_intent_data[metadata][job_id]": job.id,
+        success_url: returnTo("/employer/jobs", "upgrade=success&session_id={CHECKOUT_SESSION_ID}"),
+        cancel_url: returnTo("/employer/jobs", "upgrade=canceled"),
+        expires_at: String(Math.floor(Date.now() / 1000) + 60 * 60),
+      });
+      await admin.from("payments").update({ stripe_session_id: session.id, livemode: !!session.livemode }).eq("id", pay.id);
+      return json({ url: session.url, test_mode: !session.livemode, amount_cents: cents });
+    } catch (e) {
+      console.error(String(e));
+      await admin.from("payments").update({ status: "failed" }).eq("id", pay.id);
+      return json({ error: "Couldn't open the payment page. Please try again." }, 502);
+    }
+  }
+
+  // ---------- Free post just submitted -> Blast / Blast + Featured at the offer price ----------
+  if (body.action === "create_offer_checkout") {
+    const offer = OFFERS[String(body.offer)];
+    if (!offer) return json({ error: "Please choose an option." }, 400);
+    const { data: price } = await admin.from("price_settings").select("cents, label").eq("key", offer.key).maybeSingle();
+    const listCents = Number(price?.cents);
+    if (!Number.isInteger(listCents) || listCents < 100) { console.error("price missing", offer.key, price); return json({ error: "This offer isn't available right now." }, 503); }
+    const jobId = String(body.job_id ?? "");
+    if (!/^[0-9a-f-]{36}$/.test(jobId)) return json({ error: "Job not found." }, 404);
+    const { data: job } = await admin.from("jobs").select("id, title, status, company_id, post_type, paid_at, expires_at, is_demo").eq("id", jobId).maybeSingle();
+    if (!job) return json({ error: "Job not found." }, 404);
+    const { data: member } = await admin.from("company_members").select("user_id").eq("company_id", job.company_id).eq("user_id", user.id).maybeSingle();
+    if (!member && !isAdmin) return json({ error: "You can only upgrade your own company's jobs." }, 403);
+    if (job.is_demo) return json({ error: "Sample jobs can't be upgraded." }, 400);
+    if (job.post_type !== "free" || job.paid_at) return json({ error: "This offer is only for free posts." }, 409);
+    if (!["active", "pending_approval", "paused"].includes(job.status) || (job.expires_at && new Date(job.expires_at).getTime() <= Date.now())) {
+      return json({ error: "Only live or in-review jobs can be upgraded." }, 409);
+    }
+    const cents = await priceFor(job.company_id, offer.key, listCents);
+    const { data: pay, error: payErr } = await admin.from("payments")
+      .insert({ company_id: job.company_id, job_id: job.id, user_id: user.id, product: offer.key, amount_cents: cents })
+      .select("id").single();
+    if (payErr || !pay) { console.error(payErr); return json({ error: "Couldn't start the payment. Please try again." }, 500); }
+    try {
+      const session = await stripe("checkout/sessions", key, {
+        mode: "payment",
+        "line_items[0][quantity]": "1",
+        "line_items[0][price_data][currency]": "usd",
+        "line_items[0][price_data][unit_amount]": String(cents),
+        "line_items[0][price_data][product_data][name]": price?.label || offer.fallback,
+        allow_promotion_codes: "true",
+        "line_items[0][price_data][product_data][description]": `${job.title.slice(0, 200)} · ${offer.blurb}`,
+        customer_email: user.email ?? "",
+        client_reference_id: pay.id,
+        "metadata[payment_id]": pay.id,
+        "metadata[job_id]": job.id,
+        "metadata[product]": offer.key,
         "payment_intent_data[metadata][payment_id]": pay.id,
         "payment_intent_data[metadata][job_id]": job.id,
         success_url: returnTo("/employer/jobs", "upgrade=success&session_id={CHECKOUT_SESSION_ID}"),

@@ -66,7 +66,7 @@ export const PRICING = {
   ] as MonthlyPlan[],
   /** Recruiter Pro: extra video interviews. */
   extraVideo: { price: 0, per: 5 },
-  addOns: { featuredUpgradeLabel: "", featuredUpgrade: 0, extraWhatsAppRound: 0 },
+  addOns: { featuredUpgradeLabel: "", featuredUpgrade: 0, extraWhatsAppRound: 0, offerBlast: 0, offerBlastFeatured: 0 },
   overflow: { voice: 0, video: 0 },
 };
 export type Pricing = typeof PRICING;
@@ -107,6 +107,8 @@ export function applyPrices(rows: { key: string; cents: number; label?: string; 
     else if (key === "pack_3") PRICING.pack.price = price;
     else if (key === "addon_featured_upgrade") PRICING.addOns.featuredUpgrade = price;
     else if (key === "addon_whatsapp_round") PRICING.addOns.extraWhatsAppRound = price;
+    else if (key === "offer_free_blast") PRICING.addOns.offerBlast = price;
+    else if (key === "offer_free_blast_featured") PRICING.addOns.offerBlastFeatured = price;
     else if (key === "extra_video_5") PRICING.extraVideo.price = price;
     else if (key === "overage_voice") PRICING.overflow.voice = price;
     else if (key === "overage_video") PRICING.overflow.video = price;

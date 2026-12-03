@@ -185,6 +185,8 @@ export const paymentProductLabel = (p: string) => {
   if (p === "bomb" || p === "post_bomb") return "Bomb";
   if (p === "pack" || p === "pack_3") return PRICING.pack.name || "Pack posts";
   if (p === "addon_featured_upgrade") return PRICING.addOns.featuredUpgradeLabel || "Upgrade";
+  if (p === "offer_free_blast") return `${PRICING.posts.standard.name || "Blast"} (free-post offer)`;
+  if (p === "offer_free_blast_featured") return `${PRICING.posts.standard.name || "Blast"} + Featured (free-post offer)`;
   return PRICING.monthly.find(m => m.id === p)?.name || (p === "credits" ? "Interview credit" : p === "plan" ? "Monthly plan" : p);
 };
 

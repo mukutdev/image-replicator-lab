@@ -1,3 +1,6 @@
+## 2026-12-03 — C27
+- Free posts: after submitting, employers get a one-time offer to upgrade to Blast ($59) or Blast + Featured ($99) (C27).
+
 ## 2026-12-03 — C10
 - Terms of Service and Privacy Policy pages now have full text (C10).
 

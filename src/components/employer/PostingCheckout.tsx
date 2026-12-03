@@ -17,6 +17,7 @@ import { PackSizePicker } from "@/components/employer/PackSizePicker";
 import { HelpTip } from "@/components/jobsanytime/HelpTip";
 import { submitTrial, trialQuery } from "@/lib/recruiter-trial";
 import { InterviewSetupCard } from "@/components/employer/InterviewSetupCard";
+import { FreePostOffer } from "@/components/employer/FreePostOffer";
 import { FREE_CARD_SUBTITLE, FREE_INCLUDES, TRIAL_NO_PAY_NOTE, TRIAL_TITLE, hideSalaryAllowed, isFreePath, packSavingsCents, showTrialOption } from "@/lib/posting-choice";
 
 type Method = PostingMethod;
@@ -166,7 +167,7 @@ export function PostingCheckout({ userId, jobTitle, jobLocation, hasSalary, hasT
         <h2 className="mt-3 text-xl font-bold text-ink">{done.title}</h2>
         <p className="mt-1 text-sm text-muted-foreground">{done.text}</p>
         <Button className="mt-4 w-full" onClick={onDone}>Go to your jobs</Button>
-      </section>{done.jobId ? <InterviewSetupCard jobId={done.jobId} /> : null}</div>
+      </section>{done.jobId && method === "free" && done.title !== "Saved as draft" ? <FreePostOffer jobId={done.jobId} onSkip={onDone} /> : null}{done.jobId ? <InterviewSetupCard jobId={done.jobId} /> : null}</div>
     );
   }
 
