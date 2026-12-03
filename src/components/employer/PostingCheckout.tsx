@@ -54,6 +54,7 @@ export function PostingCheckout({ userId, jobTitle, jobLocation, hasSalary, hasT
   // Nothing is selected until the employer picks an option.
   const [method, setMethod] = useState<Method | null>(savedSelection?.method ?? null);
   const [hideSalary, setHideSalary] = useState(savedSelection?.hideSalary ?? false);
+  const [openBenefits, setOpenBenefits] = useState<Record<string, boolean>>({});
   const [agree, setAgree] = useState(savedSelection?.agree ?? false);
   useEffect(() => { if (method) onSelectionChange?.({ method, plan: null, hideSalary, agree }); }, [method, hideSalary, agree]);
   const [done, setDone] = useState<CheckoutResult | null>(null);
@@ -188,12 +189,13 @@ export function PostingCheckout({ userId, jobTitle, jobLocation, hasSalary, hasT
           <span className="block text-base font-semibold text-ink">{x.title}</span>
           <span className={cn("nums mt-1 block", paid ? "text-2xl font-bold text-ink" : "text-sm leading-relaxed text-muted-foreground")}>{x.text}{x.sub ? ` · ${x.sub}` : ""}</span>
           {paid ? <>
-            <span className="mt-1 block text-xs text-muted-foreground">One-time payment</span>
+            <span className="mt-1 block text-xs text-muted-foreground">One-time payment · Post stays live 30 days</span>
             <span className="mt-4 flex items-center gap-2 border-t border-border pt-4 text-sm font-semibold text-ink"><SparklesIcon />{pr.posts[x.id as "standard" | "featured"].interviews} AI interviews included</span>
-            <span className="mt-3 block space-y-2">{features.map((f, i) => <span key={i} className="flex items-start gap-2 text-sm font-normal leading-relaxed text-foreground"><Check className={cn("mt-1 size-3.5 shrink-0", x.tone === "amber" ? "text-featured-fg" : "text-primary")} /><span>{f}</span></span>)}</span>
+            <span className="mt-3 block space-y-2">{(openBenefits[x.id] ? features : features.slice(0, 2)).map((f, i) => <span key={i} className="flex items-start gap-2 text-sm font-normal leading-relaxed text-foreground"><Check className={cn("mt-1 size-3.5 shrink-0", x.tone === "amber" ? "text-featured-fg" : "text-primary")} /><span>{f}</span></span>)}</span>
           </> : null}
         </span>
       </Button>
+      {paid ? <BenefitsExtras open={!!openBenefits[x.id]} more={features.length > 2} onToggle={() => setOpenBenefits(s => ({ ...s, [x.id]: !s[x.id] }))} /> : null}
       {x.reason ? <p id={`posting-reason-${x.id}`} className="px-1 pt-2 text-xs leading-relaxed text-muted-foreground">{x.reason}</p> : null}
     </div>;
   };
@@ -233,7 +235,8 @@ export function PostingCheckout({ userId, jobTitle, jobLocation, hasSalary, hasT
               <p className="nums mt-1 text-2xl font-bold text-ink">{dollars(offer.price_cents)}</p>
               <p className="nums mt-1 text-xs text-muted-foreground">{perPost(offer)} per post · One-time payment</p>
               <div className="mt-4 border-t border-border pt-4">
-                {pr.pack.includes.length ? <ul className="grid gap-2 text-sm leading-relaxed text-foreground sm:grid-cols-2">{pr.pack.includes.map(f => <li key={f} className="flex items-start gap-2"><Check className="mt-1 size-3.5 shrink-0 text-primary" aria-hidden /><span>{f}</span></li>)}</ul> : null}
+                {pr.pack.includes.length ? <ul className="grid gap-2 text-sm leading-relaxed text-foreground sm:grid-cols-2">{(openBenefits.pack ? pr.pack.includes : pr.pack.includes.slice(0, 2)).map(f => <li key={f} className="flex items-start gap-2"><Check className="mt-1 size-3.5 shrink-0 text-primary" aria-hidden /><span>{f}</span></li>)}</ul> : null}
+                <BenefitsExtras open={!!openBenefits.pack} more={pr.pack.includes.length > 2} onToggle={() => setOpenBenefits(s => ({ ...s, pack: !s.pack }))} />
                 <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                   <p className="text-xs text-muted-foreground">Posts never expire</p>
                   <Button variant="outline" className="min-h-11 gap-2 whitespace-normal border-primary/40 text-primary hover:bg-primary/5" loading={buyingPack} loadingText="Opening secure checkout…" onClick={() => void buyPack()}>Buy {offer.label}<ArrowRight className="size-4 shrink-0" /></Button>
@@ -268,4 +271,13 @@ export function PostingCheckout({ userId, jobTitle, jobLocation, hasSalary, hasT
 function SparklesIcon() { return <CheckCircle2 className="size-4 shrink-0 text-primary" />; }
 function Row({ k, v, bold }: { k: string; v: string; bold?: boolean }) {
   return <div className="flex justify-between gap-4"><dt className={cn("shrink-0", bold ? "font-semibold text-ink" : "text-muted-foreground")}>{k}</dt><dd className={cn("min-w-0 break-words text-right text-ink", bold && "text-xl font-bold")}>{v}</dd></div>;
+}
+
+/** Client mockup: TorahAnytime note + "View all benefits" toggle under paid cards (kept outside the radio card button). */
+const PROCEEDS_NOTE = "10% of proceeds go to TorahAnytime";
+function BenefitsExtras({ open, more, onToggle }: { open: boolean; more: boolean; onToggle: () => void }) {
+  return <div className="mt-2 space-y-2">
+    <p className="rounded-md bg-primary/5 px-3 py-1.5 text-xs font-semibold text-primary">{PROCEEDS_NOTE}</p>
+    {more ? <Button type="button" variant="ghost" size="sm" className="w-full text-primary" aria-expanded={open} onClick={onToggle}>{open ? "Hide benefits" : "View all benefits"}</Button> : null}
+  </div>;
 }
