@@ -27,6 +27,8 @@ import { HiringPromptHost } from "@/components/home/HiringPromptHost";
 
 const navLinks = [
   { to: "/jobs", label: "Find Jobs" },
+  { to: "/resume", label: "Resume Builder — Free" },
+  { to: "/employer/candidates", label: "Search Candidates — Free" },
   { to: "/employers", label: "For Employers" },
   { to: "/recruiters", label: "For Recruiters" },
 ] as const;
@@ -53,7 +55,7 @@ function Navbar() {
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
         <Logo inverted eager />
 
-        <nav className="hidden items-center gap-1 md:flex">
+        <nav className="hidden items-center gap-1 xl:flex">
           {navLinks.map((link) => (
             <Link
               key={link.to}
@@ -69,7 +71,7 @@ function Navbar() {
 
         <div className="flex items-center gap-2">
         {known && session ? <PublicTourHelp /> : null}
-        <div className="hidden items-center gap-2 md:flex">
+        <div className="hidden items-center gap-2 xl:flex">
           {/* Neutral placeholder until the session is known, so signed-in visitors never see "Sign in" flash. */}
           {!known ? <AccountPlaceholder tone="dark" /> : session ? <PublicAccountMenu session={session} tone="dark" /> : (
             <Link to="/login" className="inline-flex h-10 w-36 items-center justify-center rounded-lg px-3 text-sm font-medium text-ink-foreground hover:bg-ink-foreground/10">Sign in</Link>
@@ -86,7 +88,7 @@ function Navbar() {
           onClick={() => setOpen((v) => !v)}
           aria-label={open ? "Close menu" : "Open menu"}
           aria-expanded={open}
-          className="flex size-11 items-center justify-center rounded-lg text-ink-foreground hover:bg-ink-foreground/10 md:hidden"
+          className="flex size-11 items-center justify-center rounded-lg text-ink-foreground hover:bg-ink-foreground/10 xl:hidden"
         >
           {open ? <X className="size-5" /> : <Menu className="size-5" />}
         </button>
@@ -97,7 +99,7 @@ function Navbar() {
       {open ? (
         <motion.div key="mobile-menu" initial={reduce ? false : { x: 24 }} animate={{ x: 0 }} exit={{ x: reduce ? 0 : 24 }}
           transition={{ duration: reduce ? 0 : 0.2, ease: [0.16, 1, 0.3, 1] }}
-          className="mx-3 mb-3 max-h-[calc(100dvh-5rem)] max-w-7xl overflow-y-auto rounded-2xl border border-border bg-surface p-3 pb-[max(1rem,calc(env(safe-area-inset-bottom)+0.75rem))] shadow-overlay sm:mx-6 md:hidden">
+          className="mx-3 mb-3 max-h-[calc(100dvh-5rem)] max-w-7xl overflow-y-auto rounded-2xl border border-border bg-surface p-3 pb-[max(1rem,calc(env(safe-area-inset-bottom)+0.75rem))] shadow-overlay sm:mx-6 xl:hidden">
           <nav className="flex flex-col">
             {navLinks.map((link) => (
               <Link key={link.to} to={link.to} onClick={() => setOpen(false)} className="rounded-lg px-3 py-3 text-base font-medium text-ink hover:bg-background">{link.label}</Link>

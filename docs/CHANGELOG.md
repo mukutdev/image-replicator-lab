@@ -1,3 +1,6 @@
+## 2026-12-03 — C8
+- Main menu: added Resume Builder — Free and Search Candidates — Free (above For Employers). Smaller screens use the menu button so the bar never wraps.
+
 ## 2026-12-03 — C5, C6
 - Homepage: new "Search Candidates — Free" card above For employers; link to the job-seeker page in the hero.
 
