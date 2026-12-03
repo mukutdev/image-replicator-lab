@@ -2,11 +2,11 @@ ID,Area,Feature,Route,Status,Last updated,Notes
 P-WEEKLY-UNSUBSCRIBE,Public site,Weekly email unsubscribe,/weekly-email/unsubscribe,Implemented,2026-11-26,Noindex UUID validation and one-call guard; real valid-token readback unverified
 P-WEEKLY-SETTINGS,Shared components,Weekly jobs email preference,/candidate/settings + /employer/settings,Implemented,2026-11-26,Shared account-scoped switch; original RPC errors; real signed-in saves unverified
 P-001,Public site,Home page,/,Implemented,2026-11-30,UX-56 keyword suggestions; title/category selection retains chosen location
-P-002,Public site,Job search,/jobs,Implemented,2026-11-30,UX-56 suggestions; existing result loading and URL filters unchanged
-P-003,Public site,Job detail,/jobs/$slug,Implemented,2026-11-26,Match level and reasons for signed-in seekers; screening note; shared market name
+P-002,Public site,Job search,/jobs,Implemented,2026-12-03,Complete shared company logos; existing location helper type check and listing tests corrected; search unchanged
+P-003,Public site,Job detail,/jobs/$slug,Implemented,2026-12-03,Complete company logos in header and company box; shared contain fit without cropping
 P-004,Public site,Jobs by location,/jobs/location/$slug,Implemented,2026-11-14,First-page real job cards in server HTML; loader SEO override; canonical and 404/noindex
 P-005,Public site,All locations,/locations,Implemented,2026-11-26,Only towns with live jobs shown after counts load
-P-006,Public site,Company profile,/companies/$slug,Implemented,2026-11-14,Self-referencing company canonical and og:url
+P-006,Public site,Company profile,/companies/$slug,Implemented,2026-12-03,Complete shared company logo without cropping; canonical and og:url preserved
 P-007,Public site,For employers,/employers,Implemented,2026-11-14,Loader SEO override and canonical; public footer popular searches
 P-008,Auth,Signup with role choice,/signup,Implemented,2026-11-26,Recruiter choice opens landing; trial and bulk returns survive employer signup
 P-009,Auth,Login,/login,Implemented,2026-11-06,Default email code; password fallback; session info retried once then home; real email flow unverified
@@ -23,7 +23,7 @@ P-019,Candidate,Profile,/candidate/profile,Implemented,2026-11-30,UX-55 blue pro
 P-020,Employer,Dashboard,/employer,Implemented,2026-11-30,UX-57a employer tour targets and shared help menu; existing data and actions unchanged; real account check unavailable
 P-021,Employer,Your jobs,/employer/jobs,Implemented,2026-11-30,UX-57a employer tour targets and shared help menu; existing data and actions unchanged; real account check unavailable
 P-022,Employer,AI job creator,/employer/jobs/new,Implemented,2026-11-30,UX-57a employer tour targets and shared help menu; existing data and actions unchanged; real account check unavailable
-P-023,Employer,Posting checkout,/employer/jobs/new,Implemented,2026-11-30,UX-57a employer tour targets and shared help menu; existing data and actions unchanged; real account check unavailable
+P-023,Employer,Posting checkout,/employer/jobs/new,Implemented,2026-12-03,Existing pack selector and benefit-toggle type errors cleared; behavior unchanged
 P-024,Employer,AI matches,/employer/matches,Implemented,2026-11-30,UX-57a employer tour targets and shared help menu; existing data and actions unchanged; real account check unavailable
 P-025,Employer,AI candidate search,/employer/candidates,Implemented,2026-11-30,UX-57a employer tour targets and shared help menu; existing data and actions unchanged; real account check unavailable
 P-026,Employer,Messages,/employer/messages,Implemented,2026-11-30,UX-57a employer tour targets and shared help menu; existing data and actions unchanged; real account check unavailable

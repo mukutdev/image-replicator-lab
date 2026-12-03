@@ -255,8 +255,8 @@ export function PostingCheckout({ userId, jobTitle, jobLocation, hasSalary, hasT
               <p className="nums mt-1 text-xs text-muted-foreground">{perPost(offer)} per post · One-time payment</p>
               <div className="mt-3"><PackSizePicker packs={packs} value={offer.key} onChange={setPackKey} /></div>
               <div className="mt-4 border-t border-border pt-4">
-                {packList.length ? <ul className="grid gap-2 text-sm leading-relaxed text-foreground sm:grid-cols-2">{(openBenefits.pack ? packList : packList.slice(0, 2)).map(f => <li key={f} className="flex items-start gap-2"><Check className="mt-1 size-3.5 shrink-0 text-primary" aria-hidden /><span>{f}</span></li>)}</ul> : null}
-                <BenefitsExtras open={!!openBenefits.pack} more={packList.length > 2} onToggle={() => setOpenBenefits(s => ({ ...s, pack: !s.pack }))} />
+                {packList.length ? <ul className="grid gap-2 text-sm leading-relaxed text-foreground sm:grid-cols-2">{(openBenefits['pack'] ? packList : packList.slice(0, 2)).map(f => <li key={f} className="flex items-start gap-2"><Check className="mt-1 size-3.5 shrink-0 text-primary" aria-hidden /><span>{f}</span></li>)}</ul> : null}
+                <BenefitsExtras open={!!openBenefits['pack']} more={packList.length > 2} onToggle={() => setOpenBenefits(s => ({ ...s, pack: !s['pack'] }))} />
                 <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                   <p className="text-xs text-muted-foreground">Posts never expire</p>
                   <Button variant="outline" className="min-h-11 gap-2 whitespace-normal border-primary/40 text-primary hover:bg-primary/5" loading={buyingPack} loadingText="Opening secure checkout…" onClick={() => void buyPack()}>Buy {offer.label}<ArrowRight className="size-4 shrink-0" /></Button>

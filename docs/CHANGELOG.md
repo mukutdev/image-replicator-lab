@@ -1,3 +1,7 @@
+## 2026-12-03 — Company logo fit
+- Company logos fit completely in job headers, company boxes and shared job cards without cropping.
+- Cleared existing page-check errors and refreshed outdated job-list test expectations; posting and search behavior unchanged.
+
 ## 2026-12-03 — C20
 - Dec 4: launch runbook updated (WhatsApp job alerts sender, referral payouts routine, sign-in email disclaimer step); all app links re-checked.
 - Job seekers can turn on WhatsApp for any job alert; matching jobs are queued for the WhatsApp sender (C20).

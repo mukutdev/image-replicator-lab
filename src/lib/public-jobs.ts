@@ -17,7 +17,7 @@ export function jobLocationName(job: { city?: string | null | undefined; state?:
   const state = (job.state ?? "").trim();
   const market = job.market_slug ? markets.find(m => m.slug === job.market_slug) : undefined;
   if (!city) return market?.name ?? state;
-  if (market && market.city.toLowerCase() === city.split(",")[0].trim().toLowerCase()) return market.name;
+  if (market && market.city.toLowerCase() === (city.split(",")[0] ?? "").trim().toLowerCase()) return market.name;
   // "Crown Heights, Brooklyn" already names its borough; don't add the state twice.
   return /,/.test(city) || !state ? city : `${city}, ${state}`;
 }

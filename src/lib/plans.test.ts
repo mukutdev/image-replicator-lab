@@ -35,7 +35,7 @@ describe("plans and packs", () => {
     expect(planStatusLabel({ status: "active", cancel_at_period_end: true, current_period_end: "2026-12-14T12:00:00Z" })).toBe("Ends Dec 14, 2026");
   });
   it("plan can post only when the server says ok", () => {
-    const base = { key: "employer_monthly", label: "Employer Monthly", status: "active", reason: null, active_posts: 5, max_active_posts: 5 };
+    const base = { key: "employer_monthly", label: "Employer Monthly", status: "active", reason: null, active_posts: 5, max_active_posts: 5, featured_per_period: 0, featured_left: 0 };
     expect(planUsable({ ...base, can_post: "ok" })).toBe(true);
     expect(planUsable({ ...base, can_post: "limit" })).toBe(false);
     expect(planUsable(null)).toBe(false);

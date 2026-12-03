@@ -15,7 +15,7 @@ export function DbCompanyLogo({ name, url, size = "xs", className }: { name: str
   const s = { xs: "size-10 text-xs", md: "size-12 text-sm", lg: "size-16 text-lg", xl: "size-20 text-xl" }[size];
   return (
     <span className={cn("flex shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border bg-primary font-bold text-primary-foreground", s, className)}>
-      {url ? <img src={url} alt="" loading="lazy" decoding="async" width={80} height={80} className="size-full bg-surface object-cover" /> : name.split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase()}
+      {url ? <img src={url} alt="" loading="lazy" decoding="async" width={80} height={80} className="size-full bg-surface object-contain p-1" /> : name.split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase()}
     </span>
   );
 }
