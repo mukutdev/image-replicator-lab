@@ -51,7 +51,7 @@ describe("recruiter trial contracts", () => {
   });
   it("keeps start errors unchanged", async () => {
     rpc.mockResolvedValueOnce({ data: null, error: { message: "Please set up your company first" } });
-    await expect(startTrial("1-30")).rejects.toThrow("Please set up your company first");
+    await expect(startTrial("1-5")).rejects.toThrow("Please set up your company first");
   });
   it("submits trial drafts by ID without payment", async () => {
     rpc.mockResolvedValueOnce({ data: { ok: true, job_id: id }, error: null });
