@@ -28,6 +28,7 @@ import { referralSettingsQuery } from "@/lib/referrals";
 import { bonusError } from "@/lib/referral-storage";
 import { agencyClientsQuery } from "@/lib/agency-clients";
 import { ClientDialog } from "@/components/employer/ClientDialog";
+import { UpgradeFeaturedAction } from "@/components/employer/UpgradeFeaturedButton";
 import { getMyCompany } from "@/lib/db/companies";
 import { jobAiOrigin } from "@/lib/job-ai-origin";
 
@@ -139,6 +140,7 @@ function EditJobForm({ job, onClose }: { job: { id: string; title: string }; onC
           <DialogDescription>{live ? "Changing the title or description sends a live job back for review." : "Update the details of this post."}</DialogDescription>
         </DialogHeader>
         {q.data ? <JobStatusTracker job={q.data} onEdit={() => document.getElementById("ej-title")?.focus()} /> : null}
+        {q.data ? <UpgradeFeaturedAction job={q.data} jobId={job.id} className="w-fit" /> : null}
         <DraftNotice timestamp={autosave.restoredAt} onDiscard={autosave.discard} />
         <Button variant="link" className="justify-start px-0" onClick={() => {
           if (!autosave.confirmClose()) return;

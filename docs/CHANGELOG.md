@@ -1,3 +1,6 @@
+## 2026-12-03 — C22
+- Upgrade to Featured ($60) is now also on the Edit Job screen (it was already in the job's Actions menu and in Billing).
+
 ## 2026-12-03 — C21
 - Clients page opens only on the Agency plan (Premium includes it); others see a short note with a link to the plan.
 
