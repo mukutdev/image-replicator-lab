@@ -12,7 +12,7 @@ export { postTypeFor } from "@/lib/employer-launch";
 import { canHideSalary, publicPricesQuery, usePricing, type MonthlyPlanId, type PostTier } from "@/config/plans";
 import type { PostType } from "@/lib/db/types";
 import { confirmPayment, PAYMENTS_TEST_MODE, PROMO_HINT, startCheckout, TEST_MODE_NOTICE, formatCents, type PaidProduct } from "@/lib/payments";
-import { dollars, packChoices, packIncludes, perPost, planPostUse, planUsable, postingOptionsQuery, startPackCheckout, submitWithPack, submitWithPlan } from "@/lib/plans";
+import { dollars, packChoices, packIncludes, perPost, planPostUse, planUsable, postingOptionsQuery, startPackCheckout, submitWithPack, submitWithPlan, submitWithPlanFeatured } from "@/lib/plans";
 import { PackSizePicker } from "@/components/employer/PackSizePicker";
 import { HelpTip } from "@/components/jobsanytime/HelpTip";
 import { submitTrial, trialQuery } from "@/lib/recruiter-trial";
@@ -67,13 +67,14 @@ export function PostingCheckout({ userId, jobTitle, jobLocation, hasSalary, hasT
   const packList = packIncludes(priceRows.data, offer?.key, pr.pack.includes);
 
   const usablePlan = planUsable(o?.plan ?? null);
+  const planFeaturedLeft = o?.plan?.featured_left ?? 0;
   const packCredits = o?.pack.credits ?? 0;
   const freeAllowed = o?.free.allowed ?? true;
   // A stale saved choice that the server no longer allows falls back.
   useEffect(() => {
     if (!o) return;
-    if ((method === "plan" && !usablePlan) || (method === "credit" && packCredits <= 0) || (method === "free" && !freeAllowed) || (method === "trial" && trialQ.isSuccess && !trialActive)) setMethod(null);
-  }, [o, method, usablePlan, packCredits, freeAllowed, trialActive, trialQ.isSuccess]);
+    if ((method === "plan" && !usablePlan) || (method === "planFeatured" && (!usablePlan || planFeaturedLeft <= 0)) || (method === "credit" && packCredits <= 0) || (method === "free" && !freeAllowed) || (method === "trial" && trialQ.isSuccess && !trialActive)) setMethod(null);
+  }, [o, method, usablePlan, planFeaturedLeft, packCredits, freeAllowed, trialActive, trialQ.isSuccess]);
 
   // Back from Stripe after buying a pack.
   const handled = useRef(false);
@@ -98,7 +99,7 @@ export function PostingCheckout({ userId, jobTitle, jobLocation, hasSalary, hasT
     } else onReturnHandled?.();
   }, [returnSearch?.pack, returnSearch?.session_id]);
 
-  const tier: PostTier = method === "trial" || method === "free" ? "free" : method === "featured" ? "featured" : "standard";
+  const tier: PostTier = method === "trial" || method === "free" ? "free" : method === "featured" || method === "planFeatured" ? "featured" : "standard";
   const freeNoSalary = method === "trial" ? !(hasTrialSalary ?? hasSalary) : method === "free" && !hasSalary;
   const standardCents = o?.standard_cents ?? Math.round(pr.posts.standard.price * 100);
   const featuredCents = o?.featured_cents ?? Math.round(pr.posts.featured.price * 100);
@@ -120,8 +121,8 @@ export function PostingCheckout({ userId, jobTitle, jobLocation, hasSalary, hasT
         setDone({ title: "Sent for review", text: "Your job will show on the website after review, during your free trial.", jobId: r.jobId });
         setPaying(false); return;
       }
-      if (r.jobId && (method === "plan" || method === "credit")) {
-        if (method === "plan") await submitWithPlan(r.jobId); else await submitWithPack(r.jobId);
+      if (r.jobId && (method === "plan" || method === "planFeatured" || method === "credit")) {
+        if (method === "plan") await submitWithPlan(r.jobId); else if (method === "planFeatured") await submitWithPlanFeatured(r.jobId); else await submitWithPack(r.jobId);
         onSubmitted?.(r.jobId);
         void qc.invalidateQueries({ queryKey: ["employer", "posting-options", userId] });
         void qc.invalidateQueries({ queryKey: ["employer", "plan", userId] });
@@ -167,6 +168,8 @@ export function PostingCheckout({ userId, jobTitle, jobLocation, hasSalary, hasT
   const opts: Opt[] = [];
   if (o?.plan) opts.push({ id: "plan", icon: Repeat, title: "Use your plan", text: planPostUse(o.plan.active_posts, o.plan.max_active_posts), disabled: !usablePlan,
     reason: !usablePlan ? <>{o.plan.reason ?? "Your plan can't take another post right now."} <Link to="/employer/billing" hash="plans" className="font-medium text-primary underline">Go to Billing</Link></> : undefined });
+  if (o?.plan && o.plan.featured_per_period > 0) opts.push({ id: "planFeatured", icon: Star, title: `Featured from your plan`, text: `${planFeaturedLeft} of ${o.plan.featured_per_period} left this month`, sub: pr.posts.featured.name, disabled: !usablePlan || planFeaturedLeft <= 0,
+    ...(usablePlan && planFeaturedLeft <= 0 ? { reason: "You've used this month's Featured posts. They come back when your plan renews." } : {}) });
   if (packCredits > 0) opts.push({ id: "credit", icon: Package, title: "Use a pack post", text: `${packCredits} left`, sub: pr.posts.standard.name });
   opts.push(
     { id: "free", icon: FileText, title: pr.posts.free.name, text: FREE_CARD_SUBTITLE, disabled: !freeAllowed, ...(o && !freeAllowed && o.free.reason ? { reason: o.free.reason } : {}) },
@@ -205,11 +208,12 @@ export function PostingCheckout({ userId, jobTitle, jobLocation, hasSalary, hasT
     </div>;
   };
   const currentPlan = o?.plan ? pr.monthly.find(p => p.id === o.plan?.key) : undefined;
-  const includesTitle = method === "trial" ? "Free trial post" : method === "plan" ? `${o?.plan?.label ?? "Plan"} post` : method === "credit" ? `${pr.posts.standard.name} from your pack` : method ? pr.posts[tier].name : "";
+  const includesTitle = method === "trial" ? "Free trial post" : method === "plan" ? `${o?.plan?.label ?? "Plan"} post` : method === "planFeatured" ? `${o?.plan?.label ?? "Plan"} Featured post` : method === "credit" ? `${pr.posts.standard.name} from your pack` : method ? pr.posts[tier].name : "";
   const includesList: string[] = method === "free" ? [...FREE_INCLUDES]
     : method === "trial" ? ["Website listing only — no WhatsApp or email distribution.", "Shows on the website during your 14-day trial"]
     : method === "plan" ? (currentPlan?.includes.length ? currentPlan.includes : ["30 days on the website"])
     : method === "credit" ? pr.posts.standard.includes
+    : method === "planFeatured" ? ["Featured placement on the website", ...(currentPlan?.includes.length ? currentPlan.includes : ["30 days on the website"])]
     : method ? pr.posts[tier].includes : [];
   const paidOptions = opts.filter(x => x.id === "standard" || x.id === "featured");
   const availableOptions = opts.filter(x => x.id !== "standard" && x.id !== "featured");
@@ -256,7 +260,7 @@ export function PostingCheckout({ userId, jobTitle, jobLocation, hasSalary, hasT
           <div className="overflow-hidden rounded-lg border border-border bg-surface shadow-card">
             <div className="border-b border-border bg-primary/5 p-5"><p className="text-xs font-semibold uppercase text-primary">Your job post</p><h3 className="mt-2 break-words text-lg font-semibold text-ink">{jobTitle || "Your job"}</h3>{jobLocation ? <p className="mt-2 flex items-start gap-1.5 text-sm text-muted-foreground"><MapPin className="mt-0.5 size-4 shrink-0" /><span className="break-words">{jobLocation}</span></p> : null}<Button variant="link" className="mt-2 h-auto p-0 text-xs" onClick={onBack}>Review job preview<ArrowRight className="size-3" /></Button></div>
             <div className="p-5"><h3 className="font-semibold text-ink">Order summary</h3>
-              {method ? <><dl className="nums mt-4 space-y-3 text-sm"><Row k="Selected option" v={includesTitle} /><Row k="Listing duration" v={method === "trial" ? "During your trial" : "30 days"} /><Row k="Price" v={method === "plan" || method === "credit" ? "Included" : dollars(priceCents)} /><div className="border-t border-border pt-4"><Row k="Total today" v={dollars(livePaid ? priceCents : 0)} bold /></div></dl>
+              {method ? <><dl className="nums mt-4 space-y-3 text-sm"><Row k="Selected option" v={includesTitle} /><Row k="Listing duration" v={method === "trial" ? "During your trial" : "30 days"} /><Row k="Price" v={method === "plan" || method === "planFeatured" || method === "credit" ? "Included" : dollars(priceCents)} /><div className="border-t border-border pt-4"><Row k="Total today" v={dollars(livePaid ? priceCents : 0)} bold /></div></dl>
                 {method !== "standard" && method !== "featured" ? <ul className="mt-4 space-y-2 border-t border-border pt-4 text-sm text-foreground">{includesList.map(f => <li key={f} className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-primary" />{f}</li>)}</ul> : null}
               </> : <p className="mt-3 text-sm leading-relaxed text-muted-foreground">Choose a posting option to see your total.</p>}
               {method === "free" && freeAllowed && freeNoSalary ? <div role="alert" className="mt-4 rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">Free posts need a salary range. Go back and add a minimum and maximum salary.<Button variant="link" className="mt-2 h-auto p-0" onClick={onBack}>Back to preview</Button></div> : null}

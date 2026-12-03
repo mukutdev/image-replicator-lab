@@ -1,3 +1,6 @@
+## 2026-12-03 — B1a Premium: 4 Featured posts a month
+- Premium plan: when posting a job, choose "Featured from your plan" (4 a month, resets each billing period). The post gets Featured placement at no extra cost.
+
 ## 2026-12-03 — B5 custom prices (Billing plan cards)
 - Billing: monthly plan cards show the employer's custom plan price when an admin set one (checkout already charged it).
 

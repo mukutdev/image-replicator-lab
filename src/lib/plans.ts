@@ -60,7 +60,7 @@ export const postingOptionsSchema = z.object({
   free: z.object({ allowed: z.boolean(), reason: z.string().nullable().default(null) }),
   standard_cents: n, featured_cents: n,
   pack: z.object({ credits: n.default(0), offer: packOfferSchema.nullable().default(null), offers: z.array(packOfferSchema).default([]) }),
-  plan: z.object({ key: z.string(), label: z.string(), status: z.string(), can_post: z.union([z.boolean(), z.string()]), reason: z.string().nullable().default(null), active_posts: n.default(0), max_active_posts: nn.default(null) }).nullable().default(null),
+  plan: z.object({ key: z.string(), label: z.string(), status: z.string(), can_post: z.union([z.boolean(), z.string()]), reason: z.string().nullable().default(null), active_posts: n.default(0), max_active_posts: nn.default(null), featured_per_period: n.default(0), featured_left: n.default(0) }).nullable().default(null),
 });
 export type PostingOptions = z.infer<typeof postingOptionsSchema>;
 export async function postingOptions(jobId?: string): Promise<PostingOptions> {
@@ -72,6 +72,8 @@ export const planUsable = (p: PostingOptions["plan"]) => !!p && (p.can_post === 
 
 export async function submitWithPack(jobId: string) { return rpc("employer_submit_with_pack", { _job_id: jobId }) as Promise<{ ok: boolean; job_id: string; pack_credits: number }>; }
 export async function submitWithPlan(jobId: string) { return rpc("employer_submit_with_plan", { _job_id: jobId }) as Promise<{ ok: boolean; job_id: string }>; }
+/** Featured post from the plan's monthly Featured allowance (B1). */
+export async function submitWithPlanFeatured(jobId: string) { return rpc("employer_submit_with_plan_featured", { _job_id: jobId }) as Promise<{ ok: boolean; job_id: string; featured_left: number }>; }
 
 type InvokeFn = (body: Record<string, unknown>) => Promise<{ data: unknown; error: unknown }>;
 const defaultInvoke: InvokeFn = (body) => supabase.functions.invoke("payments", { body });

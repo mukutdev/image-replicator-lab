@@ -1,8 +1,9 @@
 import type { PostType } from "@/lib/db/types";
 
-export type PostingMethod = "free" | "standard" | "featured" | "credit" | "plan" | "trial";
+/** planFeatured = a Featured post from the monthly plan allowance (Premium: 4 a month). Its draft is saved as a plan post; the server makes it Featured. */
+export type PostingMethod = "free" | "standard" | "featured" | "credit" | "plan" | "planFeatured" | "trial";
 export const postTypeFor = (method: PostingMethod): PostType =>
-  method === "trial" ? "trial" : method === "free" ? "free" : method === "featured" ? "featured" : method === "plan" ? "plan" : "standard";
+  method === "trial" ? "trial" : method === "free" ? "free" : method === "featured" ? "featured" : method === "plan" || method === "planFeatured" ? "plan" : "standard";
 
 export const EMPLOYER_SOON = {} as const;
 
