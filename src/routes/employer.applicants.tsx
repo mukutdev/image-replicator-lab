@@ -256,6 +256,7 @@ function EmployerApplicants() {
               <Button size="sm" variant="ghost" onClick={() => setPicked(new Set())}>Clear</Button>
             </div>
           ) : null}
+          <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground"><span className="flex items-center gap-1.5"><span aria-hidden className="size-2 rounded-full bg-primary" />New, not opened yet</span><span className="flex items-center gap-1.5"><span aria-hidden className="size-2 rounded-full bg-success-dot" />Active in the last 14 days</span></p>
           <div className="overflow-hidden rounded-xl border border-border bg-surface">
           <div aria-hidden className="hidden border-b border-border bg-muted/40 px-3 py-2 text-xs font-medium text-muted-foreground lg:grid lg:grid-cols-[35%_30%_10%_10%_15%]">
             <span>Candidate</span><span>Job</span><span>Applied</span><span>Stage</span><span className="text-right">Next step</span>
