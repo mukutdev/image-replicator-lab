@@ -29,6 +29,9 @@ export type PublicJobFilters = {
   sort?: PublicSort | undefined;
 };
 
+/** "Now" for the public live-job rule (expires_at > now), shared by lists, counts, similar jobs and the job page. */
+export const liveSince = () => new Date().toISOString();
+
 /** Live jobs only: real before sample, newest within each group, 20 per page. */
 export async function listPublicJobs(f: PublicJobFilters = {}, client = supabase) {
   const size = f.pageSize ?? PAGE_SIZE;
@@ -36,8 +39,10 @@ export async function listPublicJobs(f: PublicJobFilters = {}, client = supabase
   const base = () => filtered(client.from("jobs").select(LIST_COLS, { count: "exact" }));
   // Same filters for the card read and the head-only Featured count.
   function filtered<Q>(input: Q): Q {
+  // Same live rule for every viewer (Aron C16: 129 signed out vs 139 signed in): RLS hides ended jobs from visitors
+  // but shows them to admins/company members, so the end date is filtered here too.
   let q = (input as unknown as ReturnType<typeof countBase>)
-    .eq("status", "active").eq("is_demo", false);
+    .eq("status", "active").eq("is_demo", false).gt("expires_at", liveSince());
   if (f.q?.trim()) q = q.textSearch("search", f.q.trim().slice(0, 200), { type: "websearch" });
   if (f.category) q = q.eq("category_slug", f.category);
   if (f.subcategories?.length) q = q.in("subcategory_slug", f.subcategories);
@@ -111,7 +116,7 @@ export async function listLiveFacets() {
 
 /** Public detail: only live jobs (RLS also hides others from the public). */
 export async function getPublicJobBySlug(slug: string, client = supabase) {
-  return unwrap(await client.from("jobs").select(DETAIL_COLS).eq("slug", slug).eq("status", "active").eq("is_demo", false).maybeSingle());
+  return unwrap(await client.from("jobs").select(DETAIL_COLS).eq("slug", slug).eq("status", "active").eq("is_demo", false).gt("expires_at", liveSince()).maybeSingle());
 }
 
 export async function getJobBySlug(slug: string) {

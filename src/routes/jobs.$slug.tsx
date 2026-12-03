@@ -133,8 +133,8 @@ function JobDetail({ jobOverride }: { jobOverride?: PublicJobDetail } = {}) {
     queryFn: async () => {
       const { supabase } = await import("@/integrations/supabase/client");
       const { unwrap } = await import("@/lib/db/errors");
-      const { JOB_CARD_COLS } = await import("@/lib/db/jobs");
-      return (unwrap(await supabase.from("jobs").select(JOB_CARD_COLS).eq("status", "active").eq("is_demo", false)
+      const { JOB_CARD_COLS, liveSince } = await import("@/lib/db/jobs");
+      return (unwrap(await supabase.from("jobs").select(JOB_CARD_COLS).eq("status", "active").eq("is_demo", false).gt("expires_at", liveSince())
         .eq("category_slug", job?.category_slug ?? "").neq("id", job?.id ?? "").order("published_at", { ascending: false, nullsFirst: false }).limit(12)) ?? []) as unknown[];
     },
     enabled: !!job,

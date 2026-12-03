@@ -1,3 +1,6 @@
+## 2026-12-03 — C16
+- Job counts: everyone now sees the same number of live jobs, signed in or not.
+
 ## 2026-12-03 — C15
 - Job cards: the Save (heart) button works at once for job seekers.
 
