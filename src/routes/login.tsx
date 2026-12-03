@@ -9,6 +9,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { friendlyAuthError, loadSignedInInfo } from "@/lib/auth";
 import { EmailCodeStep } from "@/components/auth/EmailCodeStep";
 import { GoogleSignInButton } from "@/components/auth/GoogleSignInButton";
+import { acceptTeamInvites } from "@/lib/team";
 import { CODE_RESEND_SECONDS, loginDestination, missingAccount, rememberSignupEmail } from "@/lib/email-code";
 import { authSession } from "@/lib/auth-session";
 import type { User } from "@supabase/supabase-js";
@@ -36,6 +37,10 @@ function LoginPage() {
   const finish = async (user: User) => {
     const info = await loadSignedInInfo(qc, user.id);
     if (!info) { await navigate({ to: "/" } as never); return; }
+    // A job seeker invited to an employer team joins it on sign-in (employers and new users are handled on /welcome and /setup-company).
+    if (info.roles.length && !info.roles.includes("employer") && !info.roles.includes("admin") && (await acceptTeamInvites(qc)).joined > 0) {
+      await navigate({ to: "/employer" } as never); return;
+    }
     // href keeps any ?query in the redirect (e.g. /employer/jobs/new?from=guest).
     await navigate({ href: loginDestination(info.roles, search.redirect) });
   };

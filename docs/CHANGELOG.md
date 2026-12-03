@@ -1,3 +1,6 @@
+## 2026-12-03 — Team invite fix
+- Someone invited to an employer team who already had a job-seeker account now joins the team when they sign in.
+
 ## 2026-12-03 — B7 Team: who did it
 - Applicant panel: a Not a fit note written by a teammate shows "by <name>" (status changes already showed who made them).
 
