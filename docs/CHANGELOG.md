@@ -1,3 +1,6 @@
+## 2026-12-03 — C12
+- Help page: every question opens its answer (works even before the page's scripts load).
+
 ## 2026-12-03 — C11
 - Footer: "For employers" link now leads the Employers column.
 
