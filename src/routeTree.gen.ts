@@ -25,17 +25,18 @@ import { Route as NotificationsRouteImport } from './routes/notifications'
 import { Route as PostAJobRouteImport } from './routes/post-a-job'
 import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as PrivacyRouteImport } from './routes/privacy'
-import { Route as ResumeBuilderRouteImport } from './routes/resume-builder'
-import { Route as WhatsappRouteImport } from './routes/whatsapp'
 import { Route as RecruitersRouteImport } from './routes/recruiters'
 import { Route as ReferralsRouteImport } from './routes/referrals'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as ResumeRouteImport } from './routes/resume'
+import { Route as ResumeBuilderRouteImport } from './routes/resume-builder'
 import { Route as SetupCompanyRouteImport } from './routes/setup-company'
 import { Route as SignupRouteImport } from './routes/signup'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as WelcomeRouteImport } from './routes/welcome'
+import { Route as WhatsappRouteImport } from './routes/whatsapp'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
+import { Route as AdminAccountsRouteImport } from './routes/admin.accounts'
 import { Route as AdminAgencyVerificationRouteImport } from './routes/admin.agency-verification'
 import { Route as AdminAiContentRouteImport } from './routes/admin.ai-content'
 import { Route as AdminAlertsRouteImport } from './routes/admin.alerts'
@@ -46,10 +47,8 @@ import { Route as AdminCandidateAccessRouteImport } from './routes/admin.candida
 import { Route as AdminCandidatesRouteImport } from './routes/admin.candidates'
 import { Route as AdminCategoriesRouteImport } from './routes/admin.categories'
 import { Route as AdminEmployersRouteImport } from './routes/admin.employers'
-import { Route as AdminFeaturedRouteImport } from './routes/admin.featured'
 import { Route as AdminFeatureSwitchesRouteImport } from './routes/admin.feature-switches'
-import { Route as AdminAccountsRouteImport } from './routes/admin.accounts'
-import { Route as AdminPromoCodesRouteImport } from './routes/admin.promo-codes'
+import { Route as AdminFeaturedRouteImport } from './routes/admin.featured'
 import { Route as AdminHealthRouteImport } from './routes/admin.health'
 import { Route as AdminJobsRouteImport } from './routes/admin.jobs'
 import { Route as AdminMarketsRouteImport } from './routes/admin.markets'
@@ -57,6 +56,7 @@ import { Route as AdminMessagesRouteImport } from './routes/admin.messages'
 import { Route as AdminPaymentsRouteImport } from './routes/admin.payments'
 import { Route as AdminPrescreeningRouteImport } from './routes/admin.prescreening'
 import { Route as AdminPricingRouteImport } from './routes/admin.pricing'
+import { Route as AdminPromoCodesRouteImport } from './routes/admin.promo-codes'
 import { Route as AdminReferralsRouteImport } from './routes/admin.referrals'
 import { Route as AdminReportsRouteImport } from './routes/admin.reports'
 import { Route as AdminSensitiveRouteImport } from './routes/admin.sensitive'
@@ -190,16 +190,6 @@ const PrivacyRoute = PrivacyRouteImport.update({
   path: '/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ResumeBuilderRoute = ResumeBuilderRouteImport.update({
-  id: '/resume-builder',
-  path: '/resume-builder',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const WhatsappRoute = WhatsappRouteImport.update({
-  id: '/whatsapp',
-  path: '/whatsapp',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const RecruitersRoute = RecruitersRouteImport.update({
   id: '/recruiters',
   path: '/recruiters',
@@ -218,6 +208,11 @@ const ResetPasswordRoute = ResetPasswordRouteImport.update({
 const ResumeRoute = ResumeRouteImport.update({
   id: '/resume',
   path: '/resume',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResumeBuilderRoute = ResumeBuilderRouteImport.update({
+  id: '/resume-builder',
+  path: '/resume-builder',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SetupCompanyRoute = SetupCompanyRouteImport.update({
@@ -240,9 +235,19 @@ const WelcomeRoute = WelcomeRouteImport.update({
   path: '/welcome',
   getParentRoute: () => rootRouteImport,
 } as any)
+const WhatsappRoute = WhatsappRouteImport.update({
+  id: '/whatsapp',
+  path: '/whatsapp',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminIndexRoute = AdminIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminAccountsRoute = AdminAccountsRouteImport.update({
+  id: '/accounts',
+  path: '/accounts',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminAgencyVerificationRoute = AdminAgencyVerificationRouteImport.update({
@@ -295,24 +300,14 @@ const AdminEmployersRoute = AdminEmployersRouteImport.update({
   path: '/employers',
   getParentRoute: () => AdminRoute,
 } as any)
-const AdminFeaturedRoute = AdminFeaturedRouteImport.update({
-  id: '/featured',
-  path: '/featured',
-  getParentRoute: () => AdminRoute,
-} as any)
 const AdminFeatureSwitchesRoute = AdminFeatureSwitchesRouteImport.update({
   id: '/feature-switches',
   path: '/feature-switches',
   getParentRoute: () => AdminRoute,
 } as any)
-const AdminAccountsRoute = AdminAccountsRouteImport.update({
-  id: '/accounts',
-  path: '/accounts',
-  getParentRoute: () => AdminRoute,
-} as any)
-const AdminPromoCodesRoute = AdminPromoCodesRouteImport.update({
-  id: '/promo-codes',
-  path: '/promo-codes',
+const AdminFeaturedRoute = AdminFeaturedRouteImport.update({
+  id: '/featured',
+  path: '/featured',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminHealthRoute = AdminHealthRouteImport.update({
@@ -348,6 +343,11 @@ const AdminPrescreeningRoute = AdminPrescreeningRouteImport.update({
 const AdminPricingRoute = AdminPricingRouteImport.update({
   id: '/pricing',
   path: '/pricing',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminPromoCodesRoute = AdminPromoCodesRouteImport.update({
+  id: '/promo-codes',
+  path: '/promo-codes',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminReferralsRoute = AdminReferralsRouteImport.update({
@@ -631,16 +631,17 @@ export interface FileRoutesByFullPath {
   '/post-a-job': typeof PostAJobRoute
   '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
-  '/resume-builder': typeof ResumeBuilderRoute
-  '/whatsapp': typeof WhatsappRoute
   '/recruiters': typeof RecruitersRouteWithChildren
   '/referrals': typeof ReferralsRoute
   '/reset-password': typeof ResetPasswordRoute
   '/resume': typeof ResumeRoute
+  '/resume-builder': typeof ResumeBuilderRoute
   '/setup-company': typeof SetupCompanyRoute
   '/signup': typeof SignupRoute
   '/terms': typeof TermsRoute
   '/welcome': typeof WelcomeRoute
+  '/whatsapp': typeof WhatsappRoute
+  '/admin/accounts': typeof AdminAccountsRoute
   '/admin/agency-verification': typeof AdminAgencyVerificationRoute
   '/admin/ai-content': typeof AdminAiContentRoute
   '/admin/alerts': typeof AdminAlertsRoute
@@ -651,10 +652,8 @@ export interface FileRoutesByFullPath {
   '/admin/candidates': typeof AdminCandidatesRoute
   '/admin/categories': typeof AdminCategoriesRoute
   '/admin/employers': typeof AdminEmployersRoute
-  '/admin/featured': typeof AdminFeaturedRoute
   '/admin/feature-switches': typeof AdminFeatureSwitchesRoute
-  '/admin/accounts': typeof AdminAccountsRoute
-  '/admin/promo-codes': typeof AdminPromoCodesRoute
+  '/admin/featured': typeof AdminFeaturedRoute
   '/admin/health': typeof AdminHealthRoute
   '/admin/jobs': typeof AdminJobsRoute
   '/admin/markets': typeof AdminMarketsRoute
@@ -662,6 +661,7 @@ export interface FileRoutesByFullPath {
   '/admin/payments': typeof AdminPaymentsRoute
   '/admin/prescreening': typeof AdminPrescreeningRoute
   '/admin/pricing': typeof AdminPricingRoute
+  '/admin/promo-codes': typeof AdminPromoCodesRoute
   '/admin/referrals': typeof AdminReferralsRoute
   '/admin/reports': typeof AdminReportsRoute
   '/admin/sensitive': typeof AdminSensitiveRoute
@@ -729,15 +729,16 @@ export interface FileRoutesByTo {
   '/post-a-job': typeof PostAJobRoute
   '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
-  '/resume-builder': typeof ResumeBuilderRoute
-  '/whatsapp': typeof WhatsappRoute
   '/referrals': typeof ReferralsRoute
   '/reset-password': typeof ResetPasswordRoute
   '/resume': typeof ResumeRoute
+  '/resume-builder': typeof ResumeBuilderRoute
   '/setup-company': typeof SetupCompanyRoute
   '/signup': typeof SignupRoute
   '/terms': typeof TermsRoute
   '/welcome': typeof WelcomeRoute
+  '/whatsapp': typeof WhatsappRoute
+  '/admin/accounts': typeof AdminAccountsRoute
   '/admin/agency-verification': typeof AdminAgencyVerificationRoute
   '/admin/ai-content': typeof AdminAiContentRoute
   '/admin/alerts': typeof AdminAlertsRoute
@@ -748,10 +749,8 @@ export interface FileRoutesByTo {
   '/admin/candidates': typeof AdminCandidatesRoute
   '/admin/categories': typeof AdminCategoriesRoute
   '/admin/employers': typeof AdminEmployersRoute
-  '/admin/featured': typeof AdminFeaturedRoute
   '/admin/feature-switches': typeof AdminFeatureSwitchesRoute
-  '/admin/accounts': typeof AdminAccountsRoute
-  '/admin/promo-codes': typeof AdminPromoCodesRoute
+  '/admin/featured': typeof AdminFeaturedRoute
   '/admin/health': typeof AdminHealthRoute
   '/admin/jobs': typeof AdminJobsRoute
   '/admin/markets': typeof AdminMarketsRoute
@@ -759,6 +758,7 @@ export interface FileRoutesByTo {
   '/admin/payments': typeof AdminPaymentsRoute
   '/admin/prescreening': typeof AdminPrescreeningRoute
   '/admin/pricing': typeof AdminPricingRoute
+  '/admin/promo-codes': typeof AdminPromoCodesRoute
   '/admin/referrals': typeof AdminReferralsRoute
   '/admin/reports': typeof AdminReportsRoute
   '/admin/sensitive': typeof AdminSensitiveRoute
@@ -831,16 +831,17 @@ export interface FileRoutesById {
   '/post-a-job': typeof PostAJobRoute
   '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
-  '/resume-builder': typeof ResumeBuilderRoute
-  '/whatsapp': typeof WhatsappRoute
   '/recruiters': typeof RecruitersRouteWithChildren
   '/referrals': typeof ReferralsRoute
   '/reset-password': typeof ResetPasswordRoute
   '/resume': typeof ResumeRoute
+  '/resume-builder': typeof ResumeBuilderRoute
   '/setup-company': typeof SetupCompanyRoute
   '/signup': typeof SignupRoute
   '/terms': typeof TermsRoute
   '/welcome': typeof WelcomeRoute
+  '/whatsapp': typeof WhatsappRoute
+  '/admin/accounts': typeof AdminAccountsRoute
   '/admin/agency-verification': typeof AdminAgencyVerificationRoute
   '/admin/ai-content': typeof AdminAiContentRoute
   '/admin/alerts': typeof AdminAlertsRoute
@@ -851,10 +852,8 @@ export interface FileRoutesById {
   '/admin/candidates': typeof AdminCandidatesRoute
   '/admin/categories': typeof AdminCategoriesRoute
   '/admin/employers': typeof AdminEmployersRoute
-  '/admin/featured': typeof AdminFeaturedRoute
   '/admin/feature-switches': typeof AdminFeatureSwitchesRoute
-  '/admin/accounts': typeof AdminAccountsRoute
-  '/admin/promo-codes': typeof AdminPromoCodesRoute
+  '/admin/featured': typeof AdminFeaturedRoute
   '/admin/health': typeof AdminHealthRoute
   '/admin/jobs': typeof AdminJobsRoute
   '/admin/markets': typeof AdminMarketsRoute
@@ -862,6 +861,7 @@ export interface FileRoutesById {
   '/admin/payments': typeof AdminPaymentsRoute
   '/admin/prescreening': typeof AdminPrescreeningRoute
   '/admin/pricing': typeof AdminPricingRoute
+  '/admin/promo-codes': typeof AdminPromoCodesRoute
   '/admin/referrals': typeof AdminReferralsRoute
   '/admin/reports': typeof AdminReportsRoute
   '/admin/sensitive': typeof AdminSensitiveRoute
@@ -935,16 +935,17 @@ export interface FileRouteTypes {
     | '/post-a-job'
     | '/pricing'
     | '/privacy'
-    | '/resume-builder'
-    | '/whatsapp'
     | '/recruiters'
     | '/referrals'
     | '/reset-password'
     | '/resume'
+    | '/resume-builder'
     | '/setup-company'
     | '/signup'
     | '/terms'
     | '/welcome'
+    | '/whatsapp'
+    | '/admin/accounts'
     | '/admin/agency-verification'
     | '/admin/ai-content'
     | '/admin/alerts'
@@ -955,10 +956,8 @@ export interface FileRouteTypes {
     | '/admin/candidates'
     | '/admin/categories'
     | '/admin/employers'
-    | '/admin/featured'
     | '/admin/feature-switches'
-    | '/admin/accounts'
-    | '/admin/promo-codes'
+    | '/admin/featured'
     | '/admin/health'
     | '/admin/jobs'
     | '/admin/markets'
@@ -966,6 +965,7 @@ export interface FileRouteTypes {
     | '/admin/payments'
     | '/admin/prescreening'
     | '/admin/pricing'
+    | '/admin/promo-codes'
     | '/admin/referrals'
     | '/admin/reports'
     | '/admin/sensitive'
@@ -1033,15 +1033,16 @@ export interface FileRouteTypes {
     | '/post-a-job'
     | '/pricing'
     | '/privacy'
-    | '/resume-builder'
-    | '/whatsapp'
     | '/referrals'
     | '/reset-password'
     | '/resume'
+    | '/resume-builder'
     | '/setup-company'
     | '/signup'
     | '/terms'
     | '/welcome'
+    | '/whatsapp'
+    | '/admin/accounts'
     | '/admin/agency-verification'
     | '/admin/ai-content'
     | '/admin/alerts'
@@ -1052,10 +1053,8 @@ export interface FileRouteTypes {
     | '/admin/candidates'
     | '/admin/categories'
     | '/admin/employers'
-    | '/admin/featured'
     | '/admin/feature-switches'
-    | '/admin/accounts'
-    | '/admin/promo-codes'
+    | '/admin/featured'
     | '/admin/health'
     | '/admin/jobs'
     | '/admin/markets'
@@ -1063,6 +1062,7 @@ export interface FileRouteTypes {
     | '/admin/payments'
     | '/admin/prescreening'
     | '/admin/pricing'
+    | '/admin/promo-codes'
     | '/admin/referrals'
     | '/admin/reports'
     | '/admin/sensitive'
@@ -1134,16 +1134,17 @@ export interface FileRouteTypes {
     | '/post-a-job'
     | '/pricing'
     | '/privacy'
-    | '/resume-builder'
-    | '/whatsapp'
     | '/recruiters'
     | '/referrals'
     | '/reset-password'
     | '/resume'
+    | '/resume-builder'
     | '/setup-company'
     | '/signup'
     | '/terms'
     | '/welcome'
+    | '/whatsapp'
+    | '/admin/accounts'
     | '/admin/agency-verification'
     | '/admin/ai-content'
     | '/admin/alerts'
@@ -1154,10 +1155,8 @@ export interface FileRouteTypes {
     | '/admin/candidates'
     | '/admin/categories'
     | '/admin/employers'
-    | '/admin/featured'
     | '/admin/feature-switches'
-    | '/admin/accounts'
-    | '/admin/promo-codes'
+    | '/admin/featured'
     | '/admin/health'
     | '/admin/jobs'
     | '/admin/markets'
@@ -1165,6 +1164,7 @@ export interface FileRouteTypes {
     | '/admin/payments'
     | '/admin/prescreening'
     | '/admin/pricing'
+    | '/admin/promo-codes'
     | '/admin/referrals'
     | '/admin/reports'
     | '/admin/sensitive'
@@ -1237,16 +1237,16 @@ export interface RootRouteChildren {
   PostAJobRoute: typeof PostAJobRoute
   PricingRoute: typeof PricingRoute
   PrivacyRoute: typeof PrivacyRoute
-  ResumeBuilderRoute: typeof ResumeBuilderRoute
-  WhatsappRoute: typeof WhatsappRoute
   RecruitersRoute: typeof RecruitersRouteWithChildren
   ReferralsRoute: typeof ReferralsRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   ResumeRoute: typeof ResumeRoute
+  ResumeBuilderRoute: typeof ResumeBuilderRoute
   SetupCompanyRoute: typeof SetupCompanyRoute
   SignupRoute: typeof SignupRoute
   TermsRoute: typeof TermsRoute
   WelcomeRoute: typeof WelcomeRoute
+  WhatsappRoute: typeof WhatsappRoute
   AlertsConfirmRoute: typeof AlertsConfirmRoute
   AlertsUnsubscribeRoute: typeof AlertsUnsubscribeRoute
   CompaniesSlugRoute: typeof CompaniesSlugRoute
@@ -1368,20 +1368,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PrivacyRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/resume-builder': {
-      id: '/resume-builder'
-      path: '/resume-builder'
-      fullPath: '/resume-builder'
-      preLoaderRoute: typeof ResumeBuilderRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/whatsapp': {
-      id: '/whatsapp'
-      path: '/whatsapp'
-      fullPath: '/whatsapp'
-      preLoaderRoute: typeof WhatsappRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/recruiters': {
       id: '/recruiters'
       path: '/recruiters'
@@ -1408,6 +1394,13 @@ declare module '@tanstack/react-router' {
       path: '/resume'
       fullPath: '/resume'
       preLoaderRoute: typeof ResumeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/resume-builder': {
+      id: '/resume-builder'
+      path: '/resume-builder'
+      fullPath: '/resume-builder'
+      preLoaderRoute: typeof ResumeBuilderRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/setup-company': {
@@ -1438,11 +1431,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WelcomeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/whatsapp': {
+      id: '/whatsapp'
+      path: '/whatsapp'
+      fullPath: '/whatsapp'
+      preLoaderRoute: typeof WhatsappRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin/': {
       id: '/admin/'
       path: '/'
       fullPath: '/admin/'
       preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/accounts': {
+      id: '/admin/accounts'
+      path: '/accounts'
+      fullPath: '/admin/accounts'
+      preLoaderRoute: typeof AdminAccountsRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/agency-verification': {
@@ -1515,13 +1522,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminEmployersRouteImport
       parentRoute: typeof AdminRoute
     }
-    '/admin/featured': {
-      id: '/admin/featured'
-      path: '/featured'
-      fullPath: '/admin/featured'
-      preLoaderRoute: typeof AdminFeaturedRouteImport
-      parentRoute: typeof AdminRoute
-    }
     '/admin/feature-switches': {
       id: '/admin/feature-switches'
       path: '/feature-switches'
@@ -1529,18 +1529,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminFeatureSwitchesRouteImport
       parentRoute: typeof AdminRoute
     }
-    '/admin/accounts': {
-      id: '/admin/accounts'
-      path: '/accounts'
-      fullPath: '/admin/accounts'
-      preLoaderRoute: typeof AdminAccountsRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/admin/promo-codes': {
-      id: '/admin/promo-codes'
-      path: '/promo-codes'
-      fullPath: '/admin/promo-codes'
-      preLoaderRoute: typeof AdminPromoCodesRouteImport
+    '/admin/featured': {
+      id: '/admin/featured'
+      path: '/featured'
+      fullPath: '/admin/featured'
+      preLoaderRoute: typeof AdminFeaturedRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/health': {
@@ -1590,6 +1583,13 @@ declare module '@tanstack/react-router' {
       path: '/pricing'
       fullPath: '/admin/pricing'
       preLoaderRoute: typeof AdminPricingRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/promo-codes': {
+      id: '/admin/promo-codes'
+      path: '/promo-codes'
+      fullPath: '/admin/promo-codes'
+      preLoaderRoute: typeof AdminPromoCodesRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/referrals': {
@@ -1960,6 +1960,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface AdminRouteChildren {
+  AdminAccountsRoute: typeof AdminAccountsRoute
   AdminAgencyVerificationRoute: typeof AdminAgencyVerificationRoute
   AdminAiContentRoute: typeof AdminAiContentRoute
   AdminAlertsRoute: typeof AdminAlertsRoute
@@ -1970,10 +1971,8 @@ interface AdminRouteChildren {
   AdminCandidatesRoute: typeof AdminCandidatesRoute
   AdminCategoriesRoute: typeof AdminCategoriesRoute
   AdminEmployersRoute: typeof AdminEmployersRoute
-  AdminFeaturedRoute: typeof AdminFeaturedRoute
   AdminFeatureSwitchesRoute: typeof AdminFeatureSwitchesRoute
-  AdminAccountsRoute: typeof AdminAccountsRoute
-  AdminPromoCodesRoute: typeof AdminPromoCodesRoute
+  AdminFeaturedRoute: typeof AdminFeaturedRoute
   AdminHealthRoute: typeof AdminHealthRoute
   AdminJobsRoute: typeof AdminJobsRoute
   AdminMarketsRoute: typeof AdminMarketsRoute
@@ -1981,6 +1980,7 @@ interface AdminRouteChildren {
   AdminPaymentsRoute: typeof AdminPaymentsRoute
   AdminPrescreeningRoute: typeof AdminPrescreeningRoute
   AdminPricingRoute: typeof AdminPricingRoute
+  AdminPromoCodesRoute: typeof AdminPromoCodesRoute
   AdminReferralsRoute: typeof AdminReferralsRoute
   AdminReportsRoute: typeof AdminReportsRoute
   AdminSensitiveRoute: typeof AdminSensitiveRoute
@@ -1991,6 +1991,7 @@ interface AdminRouteChildren {
 }
 
 const AdminRouteChildren: AdminRouteChildren = {
+  AdminAccountsRoute: AdminAccountsRoute,
   AdminAgencyVerificationRoute: AdminAgencyVerificationRoute,
   AdminAiContentRoute: AdminAiContentRoute,
   AdminAlertsRoute: AdminAlertsRoute,
@@ -2001,10 +2002,8 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminCandidatesRoute: AdminCandidatesRoute,
   AdminCategoriesRoute: AdminCategoriesRoute,
   AdminEmployersRoute: AdminEmployersRoute,
-  AdminFeaturedRoute: AdminFeaturedRoute,
   AdminFeatureSwitchesRoute: AdminFeatureSwitchesRoute,
-  AdminAccountsRoute: AdminAccountsRoute,
-  AdminPromoCodesRoute: AdminPromoCodesRoute,
+  AdminFeaturedRoute: AdminFeaturedRoute,
   AdminHealthRoute: AdminHealthRoute,
   AdminJobsRoute: AdminJobsRoute,
   AdminMarketsRoute: AdminMarketsRoute,
@@ -2012,6 +2011,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminPaymentsRoute: AdminPaymentsRoute,
   AdminPrescreeningRoute: AdminPrescreeningRoute,
   AdminPricingRoute: AdminPricingRoute,
+  AdminPromoCodesRoute: AdminPromoCodesRoute,
   AdminReferralsRoute: AdminReferralsRoute,
   AdminReportsRoute: AdminReportsRoute,
   AdminSensitiveRoute: AdminSensitiveRoute,
@@ -2160,16 +2160,16 @@ const rootRouteChildren: RootRouteChildren = {
   PostAJobRoute: PostAJobRoute,
   PricingRoute: PricingRoute,
   PrivacyRoute: PrivacyRoute,
-  ResumeBuilderRoute: ResumeBuilderRoute,
-  WhatsappRoute: WhatsappRoute,
   RecruitersRoute: RecruitersRouteWithChildren,
   ReferralsRoute: ReferralsRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   ResumeRoute: ResumeRoute,
+  ResumeBuilderRoute: ResumeBuilderRoute,
   SetupCompanyRoute: SetupCompanyRoute,
   SignupRoute: SignupRoute,
   TermsRoute: TermsRoute,
   WelcomeRoute: WelcomeRoute,
+  WhatsappRoute: WhatsappRoute,
   AlertsConfirmRoute: AlertsConfirmRoute,
   AlertsUnsubscribeRoute: AlertsUnsubscribeRoute,
   CompaniesSlugRoute: CompaniesSlugRoute,
