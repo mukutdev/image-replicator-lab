@@ -1,3 +1,6 @@
+## 2026-12-03 — Client fix A6b
+- Pay-per-post cards (Blast, Advanced, pack): first 2 benefits + "View all benefits", "10% of proceeds go to TorahAnytime" note, "One-time payment · Post stays live 30 days".
+
 ## 2026-12-03 — Client fixes A4–A6
 - Free post salary fields marked with * instead of long red messages.
 - Monthly plan cards: "Try now — Free", short benefit list with "View all benefits", no promo line; verification still required on click for agency plans.

@@ -11,7 +11,7 @@
   Changes so far are small text/className edits. Run `bun install && bunx tsc --noEmit && bun test` if possible.
 - Copy of this file also lives in the claude.ai Project "JobsAnytime" docs (claude/client-requests-2026-12.md).
 
-**NEXT STEP:** wait for Mukut to check A4–A6 in Lovable preview + client answer on A7. Then start Batch B, one at a time, B1 first (plan it, ask before DB changes).
+**NEXT STEP:** Mukut checks A4–A6b in Lovable preview; client answers A7. Then start Batch B, one at a time, B1 first (plan it, ask before DB changes).
 
 Status: [ ] todo · [~] in progress · [x] done · [?] waiting on client
 
@@ -22,7 +22,7 @@ Status: [ ] todo · [~] in progress · [x] done · [?] waiting on client
 - [x] A4. Free post salary: red "*" on Salary min/max labels; removed "Free posts need a salary range" + "Enter the min/max salary for a free post" lines in the form (empty field just gets red border). Invalid-number / max<min errors still show. Validation logic unchanged. — src/components/employer/PostJobForm.tsx — b607dd9
 - [x] A5. Monthly plan cards: button "Try now — Free" (trial plans) / "Start plan"; line under it "Free for 7 days, then $X/month. Cancel anytime." Verified-only plans STILL open the verification dialog on click (only the label changed). Checkout confirm dialog keeps "Card needed…" terms. — PlanBilling.tsx, src/lib/package-access.ts (planCardLabel, planCardTerms) — ee7578f
 - [x] A6. Monthly plan cards: show first 2 benefits + "View all benefits / Hide benefits" toggle; removed promo-code line under plan cards and under the pack Buy button. Promo line kept on the post-checkout summary (PostingCheckout.tsx:257) since that's the only hint codes exist. — PlanBilling.tsx — ee7578f
-- [ ] A6b. Pay-per-post cards (Free / Blast / Advanced / Blast 3-pack) to match client mockup (short list, "10% of proceeds go to TorahAnytime" strip, View all benefits, "One-time payment. Post stays live 30 days.") — NOT done yet, bigger; in PostingCheckout.tsx
+- [x] A6b. Pay-per-post cards (Free / Blast / Advanced / Blast 3-pack) to match client mockup (short list, "10% of proceeds go to TorahAnytime" strip, View all benefits, "One-time payment. Post stays live 30 days.") — PostingCheckout.tsx — e979ced. Blast/Advanced/pack cards show first 2 benefits; toggle + TorahAnytime strip sit under each card (outside the radio button); "AI interviews included" line kept visible; Free card unchanged. Benefit wording itself comes from admin pricing config (pr.posts / pr.pack .includes) — reorder lines in admin Pricing to choose which 2 show first.
 - [?] A7. Applicant list dots: blue = new applicant not opened yet; green = job seeker active in last 14 days (src/routes/employer.applicants.tsx:275, PrescreenResults.tsx:163). Tooltip only on hover, so invisible on phones. Proposal: small legend line above list. Waiting on client.
 
 ## Batch B — Paid features (client approved, $200 paid)
@@ -52,5 +52,6 @@ Status: [ ] todo · [~] in progress · [x] done · [?] waiting on client
 | 2026-12-03 | A3 | a7ac3b2 | employer.company.tsx |
 | 2026-12-03 | A4 | b607dd9 | PostJobForm.tsx |
 | 2026-12-03 | A5, A6 | ee7578f | PlanBilling.tsx, package-access.ts |
+| 2026-12-03 | A6b | e979ced | PostingCheckout.tsx |
 
 Undo any item: `git revert <commit>` then push.
