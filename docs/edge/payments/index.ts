@@ -3,7 +3,7 @@ import { createClient } from "jsr:@supabase/supabase-js@2";
 import { sessionDiscount, sessionDone, stripeApi as stripe, syncSubscription, syncWithInvoices } from "./plans.ts";
 
 // Payments via Stripe Checkout. Prices and names come from price_settings (Admin -> Pricing); the browser never decides the amount.
-//   "create_checkout":        { job_id, product: "standard" | "featured", origin? } -> { url }   ("standard" = Blast, "featured" = Advanced)
+//   "create_checkout":        { job_id, product: "standard" | "featured" | "bomb", origin? } -> { url }   ("standard" = Blast, "featured" = Advanced, "bomb" = Bomb: Advanced + 2 extra WhatsApp rounds)
 //   "create_upgrade_checkout": { job_id, origin?, return_path? } -> { url }                  live Blast post -> Advanced (same end date)
 //   "create_credit_checkout": { pack: "credits_10" | ... OR amount_cents ($10-$1,000), company_id?, origin? } -> { url }
 //   "create_pack_checkout":   { pack?: "pack_3" | "pack_5" | ..., company_id?, origin?, return_path? } -> { url }   post pack (posts never expire); no pack = first pack
@@ -17,9 +17,11 @@ import { sessionDiscount, sessionDone, stripeApi as stripe, syncSubscription, sy
 // Promo codes (made in the Stripe dashboard or Admin -> Promo codes) can be typed on the Stripe page for job posts, packs and plans; not for interview credit.
 // Dec 3 (B5/B6/B7): company price overrides (company_price_overrides) apply to posts, packs and plans; pack chosen by key;
 // credit, packs, plans, cancel/resume and the billing portal are for the company OWNER only (team members can still pay for a job post).
+// v16 (Dec 3, B1b): "bomb" product (price row post_bomb). fulfill_job_payment turns a bomb payment into a Featured post. Rollback: remove the bomb line.
 const PRODUCTS: Record<string, { key: string; fallback: string; blurb: string }> = {
   standard: { key: "post_standard", fallback: "Blast", blurb: "30 days on JobsAnytime" },
   featured: { key: "post_featured", fallback: "Advanced", blurb: "30 days on JobsAnytime, featured placement" },
+  bomb: { key: "post_bomb", fallback: "Bomb", blurb: "30 days on JobsAnytime, featured placement, 2 extra WhatsApp rounds" },
 };
 const UPGRADE_KEY = "addon_featured_upgrade";
 const CUSTOM_MIN = 1000, CUSTOM_MAX = 100000; // custom credit top-up limits, in cents

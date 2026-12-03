@@ -3,7 +3,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { unwrap } from "@/lib/db/errors";
 import { z } from "zod";
 
-export type PaidProduct = "standard" | "featured" | "credits";
+/** bomb = Bomb package (B1): Advanced post + 2 extra WhatsApp rounds, price row post_bomb. */
+export type PaidProduct = "standard" | "featured" | "bomb" | "credits";
 
 /** Flip to false when Stripe goes live — removes the test-card notice. */
 export const PAYMENTS_TEST_MODE = true;
@@ -54,7 +55,7 @@ export function receiptKind(r: Pick<PaymentReceipt, "kind" | "product">): "post"
   if (r.kind) return r.kind;
   if (r.product === "credits") return "credits";
   if (r.product.startsWith("pack")) return "pack";
-  if (r.product === "standard" || r.product === "featured") return "post";
+  if (r.product === "standard" || r.product === "featured" || r.product === "bomb") return "post";
   return "plan";
 }
 /** "3-post pack · 3 Standard posts" / "Employer Monthly plan · monthly" / post wording. */
@@ -181,6 +182,7 @@ export async function getHiddenSalary(jobId: string): Promise<{ salary_min: numb
 export const paymentProductLabel = (p: string) => {
   if (p === "standard" || p === "post_standard") return PRICING.posts.standard.name || "Job post";
   if (p === "featured" || p === "post_featured") return PRICING.posts.featured.name || "Job post";
+  if (p === "bomb" || p === "post_bomb") return "Bomb";
   if (p === "pack" || p === "pack_3") return PRICING.pack.name || "Pack posts";
   if (p === "addon_featured_upgrade") return PRICING.addOns.featuredUpgradeLabel || "Upgrade";
   return PRICING.monthly.find(m => m.id === p)?.name || (p === "credits" ? "Interview credit" : p === "plan" ? "Monthly plan" : p);

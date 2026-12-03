@@ -51,7 +51,7 @@ export function PaymentReceipt({ receipt, userId, fullId }: { receipt: Receipt; 
     ) : (
       <section className="space-y-3">
         <h2 className="text-sm font-semibold">What happens next</h2>
-        <JobStatusTracker job={{ status: receipt.job?.status ?? "pending_approval", post_type: receipt.product as "standard" | "featured", paid_at: receipt.date, expires_at: receipt.job?.expires_at ?? null, slug: receipt.job?.slug }} />
+        <JobStatusTracker job={{ status: receipt.job?.status ?? "pending_approval", post_type: (receipt.product === "bomb" ? "featured" : receipt.product) as "standard" | "featured", paid_at: receipt.date, expires_at: receipt.job?.expires_at ?? null, slug: receipt.job?.slug }} />
       </section>
     )}
     <p className="mt-6 flex items-start gap-2 text-xs text-muted-foreground"><LockKeyhole className="size-4 shrink-0" /><span className="break-words">Secure payment processed by Stripe.{receipt.email ? ` A receipt was sent to ${receipt.email}.` : ""}</span></p>

@@ -1,3 +1,6 @@
+## 2026-12-03 — B1b Bomb package
+- Post a job: new "Bomb" option ($249, one-time): everything in Advanced (Featured) plus 2 extra WhatsApp blast rounds. Price editable in Admin → Pricing.
+
 ## 2026-12-03 — B1a Premium: 4 Featured posts a month
 - Premium plan: when posting a job, choose "Featured from your plan" (4 a month, resets each billing period). The post gets Featured placement at no extra cost.
 

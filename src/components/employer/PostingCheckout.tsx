@@ -2,7 +2,7 @@ import { PlanSection } from "./PlanBilling";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, ArrowRight, Check, CheckCircle2, ChevronDown, FileText, LifeBuoy, LockKeyhole, MapPin, Package, Repeat, Star, Ticket } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, CheckCircle2, ChevronDown, FileText, LifeBuoy, LockKeyhole, MapPin, Package, Repeat, Rocket, Star, Ticket } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { cn } from "@/lib/utils";
@@ -65,6 +65,11 @@ export function PostingCheckout({ userId, jobTitle, jobLocation, hasSalary, hasT
   const packs = packChoices(o?.pack.offers, o?.pack.offer);
   const offer = packs.find(p => p.key === packKey) ?? packs[0];
   const packList = packIncludes(priceRows.data, offer?.key, pr.pack.includes);
+  const bombRow = priceRows.data?.find(r => r.key === "post_bomb");
+  /** Card benefits + AI interviews for Blast / Advanced / Bomb (Bomb comes from its price row, falling back to Advanced). */
+  const postInfo = (id: string) => id === "bomb"
+    ? { includes: packIncludes(priceRows.data, "post_bomb", pr.posts.featured.includes), interviews: bombRow?.interviews_included ?? pr.posts.featured.interviews }
+    : id === "featured" ? { includes: pr.posts.featured.includes, interviews: pr.posts.featured.interviews } : { includes: pr.posts.standard.includes, interviews: pr.posts.standard.interviews };
 
   const usablePlan = planUsable(o?.plan ?? null);
   const planFeaturedLeft = o?.plan?.featured_left ?? 0;
@@ -73,7 +78,7 @@ export function PostingCheckout({ userId, jobTitle, jobLocation, hasSalary, hasT
   // A stale saved choice that the server no longer allows falls back.
   useEffect(() => {
     if (!o) return;
-    if ((method === "plan" && !usablePlan) || (method === "planFeatured" && (!usablePlan || planFeaturedLeft <= 0)) || (method === "credit" && packCredits <= 0) || (method === "free" && !freeAllowed) || (method === "trial" && trialQ.isSuccess && !trialActive)) setMethod(null);
+    if ((method === "plan" && !usablePlan) || (method === "planFeatured" && (!usablePlan || planFeaturedLeft <= 0)) || (method === "bomb" && !!o && o.bomb_cents == null) || (method === "credit" && packCredits <= 0) || (method === "free" && !freeAllowed) || (method === "trial" && trialQ.isSuccess && !trialActive)) setMethod(null);
   }, [o, method, usablePlan, planFeaturedLeft, packCredits, freeAllowed, trialActive, trialQ.isSuccess]);
 
   // Back from Stripe after buying a pack.
@@ -99,14 +104,15 @@ export function PostingCheckout({ userId, jobTitle, jobLocation, hasSalary, hasT
     } else onReturnHandled?.();
   }, [returnSearch?.pack, returnSearch?.session_id]);
 
-  const tier: PostTier = method === "trial" || method === "free" ? "free" : method === "featured" || method === "planFeatured" ? "featured" : "standard";
+  const tier: PostTier = method === "trial" || method === "free" ? "free" : method === "featured" || method === "bomb" || method === "planFeatured" ? "featured" : "standard";
   const freeNoSalary = method === "trial" ? !(hasTrialSalary ?? hasSalary) : method === "free" && !hasSalary;
   const standardCents = o?.standard_cents ?? Math.round(pr.posts.standard.price * 100);
   const featuredCents = o?.featured_cents ?? Math.round(pr.posts.featured.price * 100);
-  const priceCents = method === "standard" ? standardCents : method === "featured" ? featuredCents : 0;
+  const bombCents = o?.bomb_cents ?? null;
+  const priceCents = method === "standard" ? standardCents : method === "featured" ? featuredCents : method === "bomb" ? bombCents ?? 0 : 0;
   const ready = !!o && !!method && (method === "trial" ? trialActive && !freeNoSalary : !(method === "free" && (freeNoSalary || !freeAllowed)));
 
-  const livePaid = method === "standard" || method === "featured";
+  const livePaid = method === "standard" || method === "featured" || method === "bomb";
   const [paying, setPaying] = useState(false);
   const [redirectAmount, setRedirectAmount] = useState<number | null>(null);
   const pay = async () => {
@@ -176,11 +182,13 @@ export function PostingCheckout({ userId, jobTitle, jobLocation, hasSalary, hasT
     { id: "standard", icon: Ticket, title: pr.posts.standard.name, text: dollars(standardCents), tone: "teal" },
     { id: "featured", icon: Star, title: pr.posts.featured.name, text: dollars(featuredCents), tone: "amber", ribbon: "Most popular" },
   );
+  if (bombCents != null) opts.push({ id: "bomb", icon: Rocket, title: bombRow?.label || "Bomb", text: dollars(bombCents), tone: "amber", ribbon: "Most reach" });
   if (trialActive) opts.push({ id: "trial", icon: FileText, title: TRIAL_TITLE, text: "No card needed", ...(!(hasTrialSalary ?? hasSalary) ? { reason: TRIAL_NO_PAY_NOTE } : {}) });
   const optionCard = (x: Opt) => {
     const selected = method === x.id;
-    const paid = x.id === "standard" || x.id === "featured";
-    const features = paid ? pr.posts[x.id as "standard" | "featured"].includes : [];
+    const paid = x.id === "standard" || x.id === "featured" || x.id === "bomb";
+    const info = postInfo(x.id);
+    const features = paid ? info.includes : [];
     return <div key={x.id} className="flex min-w-0 flex-col">
       <Button variant="outline" type="button" role="radio" aria-checked={selected} disabled={x.disabled}
         aria-describedby={x.reason ? `posting-reason-${x.id}` : undefined}
@@ -198,7 +206,7 @@ export function PostingCheckout({ userId, jobTitle, jobLocation, hasSalary, hasT
           <span className={cn("nums mt-1 block", paid ? "text-2xl font-bold text-ink" : "text-sm leading-relaxed text-muted-foreground")}>{x.text}{x.sub ? ` · ${x.sub}` : ""}</span>
           {paid ? <>
             <span className="mt-1 block text-xs text-muted-foreground">One-time payment · Post stays live 30 days</span>
-            <span className="mt-4 flex items-center gap-2 border-t border-border pt-4 text-sm font-semibold text-ink"><SparklesIcon />{pr.posts[x.id as "standard" | "featured"].interviews} AI interviews included</span>
+            <span className="mt-4 flex items-center gap-2 border-t border-border pt-4 text-sm font-semibold text-ink"><SparklesIcon />{info.interviews} AI interviews included</span>
             <span className="mt-3 block space-y-2">{(openBenefits[x.id] ? features : features.slice(0, 2)).map((f, i) => <span key={i} className="flex items-start gap-2 text-sm font-normal leading-relaxed text-foreground"><Check className={cn("mt-1 size-3.5 shrink-0", x.tone === "amber" ? "text-featured-fg" : "text-primary")} /><span>{f}</span></span>)}</span>
           </> : null}
         </span>
@@ -208,15 +216,16 @@ export function PostingCheckout({ userId, jobTitle, jobLocation, hasSalary, hasT
     </div>;
   };
   const currentPlan = o?.plan ? pr.monthly.find(p => p.id === o.plan?.key) : undefined;
-  const includesTitle = method === "trial" ? "Free trial post" : method === "plan" ? `${o?.plan?.label ?? "Plan"} post` : method === "planFeatured" ? `${o?.plan?.label ?? "Plan"} Featured post` : method === "credit" ? `${pr.posts.standard.name} from your pack` : method ? pr.posts[tier].name : "";
+  const includesTitle = method === "trial" ? "Free trial post" : method === "plan" ? `${o?.plan?.label ?? "Plan"} post` : method === "planFeatured" ? `${o?.plan?.label ?? "Plan"} Featured post` : method === "credit" ? `${pr.posts.standard.name} from your pack` : method === "bomb" ? (bombRow?.label || "Bomb") : method ? pr.posts[tier].name : "";
   const includesList: string[] = method === "free" ? [...FREE_INCLUDES]
     : method === "trial" ? ["Website listing only — no WhatsApp or email distribution.", "Shows on the website during your 14-day trial"]
     : method === "plan" ? (currentPlan?.includes.length ? currentPlan.includes : ["30 days on the website"])
     : method === "credit" ? pr.posts.standard.includes
+    : method === "bomb" ? postInfo("bomb").includes
     : method === "planFeatured" ? ["Featured placement on the website", ...(currentPlan?.includes.length ? currentPlan.includes : ["30 days on the website"])]
     : method ? pr.posts[tier].includes : [];
-  const paidOptions = opts.filter(x => x.id === "standard" || x.id === "featured");
-  const availableOptions = opts.filter(x => x.id !== "standard" && x.id !== "featured");
+  const paidOptions = opts.filter(x => x.id === "standard" || x.id === "featured" || x.id === "bomb");
+  const availableOptions = opts.filter(x => x.id !== "standard" && x.id !== "featured" && x.id !== "bomb");
 
   return (
     <section data-tour="post-packages" className="space-y-6">

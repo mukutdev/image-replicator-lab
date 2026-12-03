@@ -59,6 +59,8 @@ export const postingOptionsSchema = z.object({
   job_paid: z.boolean().default(false),
   free: z.object({ allowed: z.boolean(), reason: z.string().nullable().default(null) }),
   standard_cents: n, featured_cents: n,
+  /** Bomb package price for this company; null when the Bomb price row is missing/off. */
+  bomb_cents: nn.optional().transform((v) => v ?? null),
   pack: z.object({ credits: n.default(0), offer: packOfferSchema.nullable().default(null), offers: z.array(packOfferSchema).default([]) }),
   plan: z.object({ key: z.string(), label: z.string(), status: z.string(), can_post: z.union([z.boolean(), z.string()]), reason: z.string().nullable().default(null), active_posts: n.default(0), max_active_posts: nn.default(null), featured_per_period: n.default(0), featured_left: n.default(0) }).nullable().default(null),
 });
