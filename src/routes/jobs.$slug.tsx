@@ -16,6 +16,7 @@ import { QuickApplyDialog } from "@/components/jobsanytime/QuickApplyDialog";
 import { entryForJob, readEntries } from "@/lib/quick-apply";
 import { SaveJobButton } from "@/components/jobsanytime/SaveJobButton";
 import { JobAlertBox } from "@/components/jobsanytime/JobAlertBox";
+import { RememberBrowse } from "@/components/jobsanytime/BrowseAlertBar";
 import { DbCompanyLogo, FeaturedBadge, PublicJobCard } from "@/components/jobsanytime/PublicJobCard";
 import { SampleTag } from "@/components/jobsanytime/SampleTag";
 import { Button } from "@/components/ui/button";
@@ -306,6 +307,7 @@ function JobDetail({ jobOverride }: { jobOverride?: PublicJobDetail } = {}) {
             </div>
           ) : null}
 
+          <RememberBrowse target={{ categorySlug: job.category_slug, subcategorySlug: job.subcategory_slug ?? undefined, marketSlug: job.market_slug ?? undefined }} />
           <JobAlertBox
             dark
             target={{ categorySlug: job.category_slug, subcategorySlug: job.subcategory_slug ?? undefined, marketSlug: job.market_slug ?? undefined }}

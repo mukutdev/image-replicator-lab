@@ -1,3 +1,6 @@
+## 2026-12-03 — C42
+- Homepage: 'Who are you?' popup switched off (admin can turn it on); a small bar offers alerts for the kind of job the visitor opened; 'Looking for a job' opens the job list (C42).
+
 ## 2026-12-03 — C41
 - Sign-up no longer asks Job seeker / Employer / Recruiter again when the visitor already chose (C41).
 

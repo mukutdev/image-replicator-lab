@@ -1,4 +1,6 @@
 import { SHOW_UPCOMING } from "@/config/features";
+import { useFeatureStrictOn } from "@/lib/feature-switches";
+import { BrowseAlertBar } from "@/components/jobsanytime/BrowseAlertBar";
 import { popularSearch } from "@/lib/jobs-url";
 import { useNavigate } from "@tanstack/react-router";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -78,7 +80,9 @@ function Home() {
   const liveCategories = facets.data ? popularCategoriesByCount(facets.data.categories, 12) : null;
   const liveAreas = facets.data ? popularAreas(facets.data.markets, 8) : null;
   const hire = (e: React.MouseEvent) => { e.preventDefault(); startHiring(); };
-  const who = useWhoPopup(!!session, known);
+  // Audit R3 p.4: popup is OFF by default (Admin → Feature switches → "Who are you? popup"); the small alerts bar replaces it.
+  const whoOn = useFeatureStrictOn("who_popup");
+  const who = useWhoPopup(!!session, known && whoOn);
   const audience = homeAudience(session?.roles ?? []);
   const employer = audience === "employer";
   const seeker = audience === "seeker";
@@ -309,6 +313,7 @@ function Home() {
       </section>
       </Reveal> : null}
       {who.open ? <Suspense fallback={null}><WhoAreYouDialog onClose={who.close} /></Suspense> : null}
+      {!whoOn ? <BrowseAlertBar /> : null}
     </PublicLayout>
   );
 }

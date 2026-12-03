@@ -7,7 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 const FALLBACK_CLIENT = new QueryClient();
 
 /** B9 admin feature switches (public.feature_switches). Public read, never persisted; admin writes via admin_set_feature_switch. */
-export type FeatureKey = "whatsapp_chat_button" | "help_tours_autostart" | "google_sign_in" | "chat_assistant";
+export type FeatureKey = "whatsapp_chat_button" | "help_tours_autostart" | "google_sign_in" | "chat_assistant" | "who_popup";
 
 const switchSchema = z.object({ key: z.string(), label: z.string(), description: z.string(), enabled: z.boolean(), sort_order: z.number(), updated_at: z.string() });
 export type FeatureSwitch = z.infer<typeof switchSchema>;
@@ -29,6 +29,13 @@ export function useFeatureOn(key: FeatureKey): boolean {
   const q = useQuery({ ...featureSwitchesQuery(), enabled: !!client }, client ?? FALLBACK_CLIENT);
   const row = q.data?.find((s) => s.key === key);
   return row ? row.enabled : true;
+}
+
+/** Off unless an admin switched it ON (stays off while loading or when the read fails). For new things that start switched off. */
+export function useFeatureStrictOn(key: FeatureKey): boolean {
+  const client = useContext(QueryClientContext);
+  const q = useQuery({ ...featureSwitchesQuery(), enabled: !!client }, client ?? FALLBACK_CLIENT);
+  return q.data?.find((s) => s.key === key)?.enabled === true;
 }
 
 export async function setFeatureSwitch(key: string, enabled: boolean): Promise<void> {

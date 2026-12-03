@@ -5,7 +5,7 @@ import { useWhoChoice } from "@/components/home/useWhoChoice";
 import { cn } from "@/lib/utils";
 
 const ICONS = { seeker: Briefcase, hire: Building2, recruiter: Users } as const;
-const HREF: Record<WhoChoice, string> = { seeker: "/job-seekers", hire: GUEST_POST_PATH, recruiter: "/recruiters" };
+const HREF: Record<WhoChoice, string> = { seeker: "/jobs", hire: GUEST_POST_PATH, recruiter: "/recruiters" };
 
 /** The three "Who are you?" choices as large tap targets (real links, routed through one handler). */
 export function WhoChoiceList({ variant = "cards", onChosen }: { variant?: "cards" | "list"; onChosen?: () => void }) {

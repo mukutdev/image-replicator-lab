@@ -10,7 +10,7 @@ export function useWhoChoice() {
     markWhoSeen();
     if (choice === "hire") { startHiring(); return; }
     if (choice === "recruiter") return navigate({ to: "/recruiters" });
-    return navigate({ to: "/job-seekers" });
+    return navigate({ to: "/jobs" });
   };
 }
 

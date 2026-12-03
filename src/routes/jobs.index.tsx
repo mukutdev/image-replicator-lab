@@ -1,4 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { BrowseAlertBar } from "@/components/jobsanytime/BrowseAlertBar";
 import { useRoleShown } from "@/components/home/useWhoChoice";
 import { milesBetween } from "@/lib/area";
 import { categoryName, subBySlug } from "@/config/categories";
@@ -344,6 +345,7 @@ function JobsPage() {
           ) : null}
         </div>
       </div>
+      <BrowseAlertBar />
     </div>
   );
 }
