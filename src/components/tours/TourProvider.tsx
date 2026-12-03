@@ -3,6 +3,7 @@ import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { X, ChevronLeft, ChevronRight } from "lucide-react";
 import { ClientOnly } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
+import { useFeatureOn } from "@/lib/feature-switches";
 import { availableSteps, createTourMemory, TOUR_PADDING, TOUR_START_DELAY, tourCardPosition, tourSeenKey, type HelpTour, type TourRect, type TourStep } from "@/lib/help-tours";
 
 type ActiveTour = { tour: HelpTour; steps: TourStep[]; index: number; userId: string; path: string };
@@ -32,6 +33,7 @@ export function TourProvider({ userId, pathname, ready, guides, currentTour, nav
   navigate: (tour: HelpTour) => void; children: ReactNode;
 }) {
   const [active, setActive] = useState<ActiveTour | null>(null);
+  const autoTours = useFeatureOn("help_tours_autostart");
   const [queued, setQueued] = useState<{ id: string; userId: string } | null>(null);
   const memory = useRef<ReturnType<typeof createTourMemory> | null>(null);
   const view = useRef({ path: pathname, userId, started: false });
