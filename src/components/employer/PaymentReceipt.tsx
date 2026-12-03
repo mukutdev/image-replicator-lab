@@ -44,7 +44,7 @@ export function PaymentReceipt({ receipt, userId, fullId }: { receipt: Receipt; 
       <section className="flex items-start gap-3 rounded-lg border border-border bg-background p-4">
         <Wallet className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />
         <div className="text-sm">
-          <p className="text-ink">Your credit is ready to use. It covers voice and video interviews after the interviews included with your post.</p>
+          <p className="text-ink">Your credit is ready to use. It covers voice and video interviews after the AI interview credits included with your post.</p>
           {credits.data ? <p className="nums mt-1 font-semibold text-ink">Balance: {formatCents(credits.data.balance_cents)}</p> : null}
         </div>
       </section>

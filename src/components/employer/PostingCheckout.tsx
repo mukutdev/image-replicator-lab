@@ -206,7 +206,7 @@ export function PostingCheckout({ userId, jobTitle, jobLocation, hasSalary, hasT
           <span className={cn("nums mt-1 block", paid ? "text-2xl font-bold text-ink" : "text-sm leading-relaxed text-muted-foreground")}>{x.text}{x.sub ? ` · ${x.sub}` : ""}</span>
           {paid ? <>
             <span className="mt-1 block text-xs text-muted-foreground">One-time payment · Post stays live 30 days</span>
-            <span className="mt-4 flex items-center gap-2 border-t border-border pt-4 text-sm font-semibold text-ink"><SparklesIcon />{info.interviews} AI interviews included</span>
+            <span className="mt-4 flex items-center gap-2 border-t border-border pt-4 text-sm font-semibold text-ink"><SparklesIcon />{info.interviews} AI interview credits included</span>
             <span className="mt-3 block space-y-2">{(openBenefits[x.id] ? features : features.slice(0, 2)).map((f, i) => <span key={i} className="flex items-start gap-2 text-sm font-normal leading-relaxed text-foreground"><Check className={cn("mt-1 size-3.5 shrink-0", x.tone === "amber" ? "text-featured-fg" : "text-primary")} /><span>{f}</span></span>)}</span>
           </> : null}
         </span>

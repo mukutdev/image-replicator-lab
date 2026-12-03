@@ -1,3 +1,6 @@
+## 2026-12-03 — C25
+- Paid posts now say AI interview credits: Blast 150, Advanced 275 (no more "30 interviews").
+
 ## 2026-12-03 — C24
 - Hide salary: the posting preview now hides the salary too (the live job, cards and emails already did).
 
