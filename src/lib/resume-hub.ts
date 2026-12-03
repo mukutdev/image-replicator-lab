@@ -4,7 +4,7 @@ export const RESUME_STARTS: readonly ResumeStart[] = ["upload", "guided", "edit"
 
 export const RESUME_ACTIONS: ReadonlyArray<{ start: ResumeStart; title: string; text: string }> = [
   { start: "upload", title: "Upload Resume", text: "Upload a PDF or Word file" },
-  { start: "guided", title: "Build My Resume", text: "Answer a few questions, we write it for you" },
+  { start: "guided", title: "Build My Resume — Free", text: "Answer a few questions, we write it for you" },
   { start: "edit", title: "Edit My Resume", text: "Change your resume and profile" },
 ];
 

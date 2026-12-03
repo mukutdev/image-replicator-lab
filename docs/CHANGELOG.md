@@ -1,3 +1,6 @@
+## 2026-12-03 — C4
+- Resume Hub: the Build button now says "Build My Resume — Free".
+
 ## 2026-12-03 — C2
 - Homepage picture: 10X is now a small round bubble; added Resume Matching / Strong Match / Screening Completed checkmark badges; nothing covers the man's face.
 
