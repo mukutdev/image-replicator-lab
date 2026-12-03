@@ -11,7 +11,7 @@
   Changes so far are small text/className edits. Run `bun install && bunx tsc --noEmit && bun test` if possible.
 - Copy of this file also lives in the claude.ai Project "JobsAnytime" docs (claude/client-requests-2026-12.md).
 
-**NEXT STEP:** B4 done (needs a test in preview). Next items not needing answers: B8 (admin users/roles — check existing AdminUsers.tsx + admin-users fn first), B9 (feature switches — config/features.ts UPCOMING_PATHS is the hook), B7 (team; /employer/team is a placeholder path). Still waiting on answers for B1/B2/B3/B5/B6/B10. Suggested order once answered: B6 → B4 → B5 → B1 → B2 → B3 → B8 → B9 → B7 → B10.
+**NEXT STEP:** B4 done (needs a test in preview). B8 done too. Next items not needing answers: B9 (feature switches — config/features.ts UPCOMING_PATHS is the hook), B7 (team; /employer/team is a placeholder path). Still waiting on answers for B1/B2/B3/B5/B6/B10. Suggested order once answered: B6 → B4 → B5 → B1 → B2 → B3 → B8 → B9 → B7 → B10.
 
 ## Database access (found 2026-12-03)
 - Supabase project "jobsanytime web app", id `gipkdgvikgcgrvajruoj` (Lovable Cloud). Reachable via the Supabase connector (execute_sql / apply_migration).
@@ -55,7 +55,7 @@ Status: [ ] todo · [~] in progress · [x] done · [?] waiting on client
 - [ ] B5. Custom prices for a single employer
 - [ ] B6. More pack sizes
 - [ ] B7. Team members (spec below)
-- [ ] B8. Create users and change roles from admin
+- [x] B8. Create users and change roles from admin — Admin → People → Accounts & roles (/admin/accounts). Create account (email, name, role; confirmed email, they sign in with the normal email code; employers set up company on first sign-in). Search by email/name, switches per role (Job seeker / Employer / Admin); granting Admin asks for confirmation. Guards: can't remove your own admin, can't remove the last admin, removed accounts locked. New edge fn `admin-accounts` (docs/edge/admin-accounts/index.ts); `admin-users` (remove) unchanged. Audit: user.created_by_admin / user.role_added / user.role_removed.
 - [ ] B9. Turn features on/off from admin
 - [ ] B10. Chat assistant for visitors and job seekers
 

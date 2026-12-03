@@ -1,3 +1,7 @@
+## 2026-12-03 — B8 Accounts & roles
+- Admin → People → Accounts & roles: create accounts with a role, search accounts and switch Job seeker / Employer / Admin roles (with safety checks).
+- New admin-only backend function admin-accounts.
+
 ## 2026-12-03 — B4 Promo codes admin page
 - Admin → Money → Promo codes: create Stripe promo codes (percent or dollar off, max uses, end date, first purchase only) and turn them on/off.
 - New admin-only backend function admin-promos; checkout unchanged.
