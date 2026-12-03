@@ -1,3 +1,6 @@
+## 2026-12-03 — B9 Feature switches
+- Admin → System → Feature switches: turn the WhatsApp chat button and automatic first-visit tours on or off for everyone.
+
 ## 2026-12-03 — B8 Accounts & roles
 - Admin → People → Accounts & roles: create accounts with a role, search accounts and switch Job seeker / Employer / Admin roles (with safety checks).
 - New admin-only backend function admin-accounts.

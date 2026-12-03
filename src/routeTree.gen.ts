@@ -45,6 +45,7 @@ import { Route as AdminCandidatesRouteImport } from './routes/admin.candidates'
 import { Route as AdminCategoriesRouteImport } from './routes/admin.categories'
 import { Route as AdminEmployersRouteImport } from './routes/admin.employers'
 import { Route as AdminFeaturedRouteImport } from './routes/admin.featured'
+import { Route as AdminFeatureSwitchesRouteImport } from './routes/admin.feature-switches'
 import { Route as AdminAccountsRouteImport } from './routes/admin.accounts'
 import { Route as AdminPromoCodesRouteImport } from './routes/admin.promo-codes'
 import { Route as AdminHealthRouteImport } from './routes/admin.health'
@@ -285,6 +286,11 @@ const AdminEmployersRoute = AdminEmployersRouteImport.update({
 const AdminFeaturedRoute = AdminFeaturedRouteImport.update({
   id: '/featured',
   path: '/featured',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminFeatureSwitchesRoute = AdminFeatureSwitchesRouteImport.update({
+  id: '/feature-switches',
+  path: '/feature-switches',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminAccountsRoute = AdminAccountsRouteImport.update({
@@ -632,6 +638,7 @@ export interface FileRoutesByFullPath {
   '/admin/categories': typeof AdminCategoriesRoute
   '/admin/employers': typeof AdminEmployersRoute
   '/admin/featured': typeof AdminFeaturedRoute
+  '/admin/feature-switches': typeof AdminFeatureSwitchesRoute
   '/admin/accounts': typeof AdminAccountsRoute
   '/admin/promo-codes': typeof AdminPromoCodesRoute
   '/admin/health': typeof AdminHealthRoute
@@ -726,6 +733,7 @@ export interface FileRoutesByTo {
   '/admin/categories': typeof AdminCategoriesRoute
   '/admin/employers': typeof AdminEmployersRoute
   '/admin/featured': typeof AdminFeaturedRoute
+  '/admin/feature-switches': typeof AdminFeatureSwitchesRoute
   '/admin/accounts': typeof AdminAccountsRoute
   '/admin/promo-codes': typeof AdminPromoCodesRoute
   '/admin/health': typeof AdminHealthRoute
@@ -826,6 +834,7 @@ export interface FileRoutesById {
   '/admin/categories': typeof AdminCategoriesRoute
   '/admin/employers': typeof AdminEmployersRoute
   '/admin/featured': typeof AdminFeaturedRoute
+  '/admin/feature-switches': typeof AdminFeatureSwitchesRoute
   '/admin/accounts': typeof AdminAccountsRoute
   '/admin/promo-codes': typeof AdminPromoCodesRoute
   '/admin/health': typeof AdminHealthRoute
@@ -927,6 +936,7 @@ export interface FileRouteTypes {
     | '/admin/categories'
     | '/admin/employers'
     | '/admin/featured'
+    | '/admin/feature-switches'
     | '/admin/accounts'
     | '/admin/promo-codes'
     | '/admin/health'
@@ -1021,6 +1031,7 @@ export interface FileRouteTypes {
     | '/admin/categories'
     | '/admin/employers'
     | '/admin/featured'
+    | '/admin/feature-switches'
     | '/admin/accounts'
     | '/admin/promo-codes'
     | '/admin/health'
@@ -1120,6 +1131,7 @@ export interface FileRouteTypes {
     | '/admin/categories'
     | '/admin/employers'
     | '/admin/featured'
+    | '/admin/feature-switches'
     | '/admin/accounts'
     | '/admin/promo-codes'
     | '/admin/health'
@@ -1468,6 +1480,13 @@ declare module '@tanstack/react-router' {
       path: '/featured'
       fullPath: '/admin/featured'
       preLoaderRoute: typeof AdminFeaturedRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/feature-switches': {
+      id: '/admin/feature-switches'
+      path: '/feature-switches'
+      fullPath: '/admin/feature-switches'
+      preLoaderRoute: typeof AdminFeatureSwitchesRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/accounts': {
@@ -1912,6 +1931,7 @@ interface AdminRouteChildren {
   AdminCategoriesRoute: typeof AdminCategoriesRoute
   AdminEmployersRoute: typeof AdminEmployersRoute
   AdminFeaturedRoute: typeof AdminFeaturedRoute
+  AdminFeatureSwitchesRoute: typeof AdminFeatureSwitchesRoute
   AdminAccountsRoute: typeof AdminAccountsRoute
   AdminPromoCodesRoute: typeof AdminPromoCodesRoute
   AdminHealthRoute: typeof AdminHealthRoute
@@ -1942,6 +1962,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminCategoriesRoute: AdminCategoriesRoute,
   AdminEmployersRoute: AdminEmployersRoute,
   AdminFeaturedRoute: AdminFeaturedRoute,
+  AdminFeatureSwitchesRoute: AdminFeatureSwitchesRoute,
   AdminAccountsRoute: AdminAccountsRoute,
   AdminPromoCodesRoute: AdminPromoCodesRoute,
   AdminHealthRoute: AdminHealthRoute,

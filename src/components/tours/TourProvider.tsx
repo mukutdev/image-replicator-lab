@@ -73,7 +73,7 @@ export function TourProvider({ userId, pathname, ready, guides, currentTour, nav
     return () => clearTimeout(timer);
   }, [queued, userId, currentTour, ready, begin]);
   useEffect(() => {
-    if (!ready || !userId || !currentTour || active || queued || view.current.started) return;
+    if (!autoTours || !ready || !userId || !currentTour || active || queued || view.current.started) return;
     if (!memory.current) {
       let storage: Storage | null = null;
       try { storage = window.localStorage; } catch { /* Storage is optional. */ }
@@ -82,7 +82,7 @@ export function TourProvider({ userId, pathname, ready, guides, currentTour, nav
     if (memory.current.has(tourSeenKey(userId, currentTour))) return;
     const timer = setTimeout(() => { if (!view.current.started) begin(currentTour); }, TOUR_START_DELAY);
     return () => clearTimeout(timer);
-  }, [ready, userId, currentTour, active, queued, begin]);
+  }, [autoTours, ready, userId, currentTour, active, queued, begin]);
 
   const context = useMemo(() => ({ guides, currentTour, start, openGuide, close }), [guides, currentTour, start, openGuide, close]);
   const move = (direction: number) => {

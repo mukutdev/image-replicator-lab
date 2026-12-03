@@ -1,5 +1,6 @@
 import { whatsappChatLink } from "@/config/contact";
 import { WhatsAppIcon } from "./WhatsAppIcon";
+import { useFeatureOn } from "@/lib/feature-switches";
 
 /** Pages where the floating button would sit over a form or its submit buttons. */
 const HIDDEN_PATHS = ["/post-a-job", "/employer/jobs/new", "/login", "/signup", "/forgot-password", "/reset-password", "/welcome", "/setup-company"];
@@ -28,7 +29,8 @@ const PLACEMENT = {
 
 export function WhatsAppChatButton({ placement = "public", pathname = "" }: { placement?: "public" | "workspace"; pathname?: string }) {
   const link = whatsappChatLink();
-  if (!link || whatsAppHiddenOn(pathname)) return null;
+  const on = useFeatureOn("whatsapp_chat_button");
+  if (!on || !link || whatsAppHiddenOn(pathname)) return null;
   const spot = placement === "workspace" ? PLACEMENT.workspace : hasStickyApplyBar(pathname) ? PLACEMENT.apply : PLACEMENT.public;
   return (
     <a
