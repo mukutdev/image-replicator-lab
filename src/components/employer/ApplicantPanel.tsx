@@ -28,7 +28,7 @@ import { TimeAgo } from "@/components/ui/time-ago";
 import { cn } from "@/lib/utils";
 import { AtsChip } from "@/components/employer/AtsChip";
 import { NotFitDialog } from "@/components/employer/NotFitDialog";
-import { feedbackQuery, reasonLabel } from "@/lib/feedback";
+import { feedbackAuthorsQuery, feedbackQuery, reasonLabel } from "@/lib/feedback";
 import { applicantInterviewText, getApplicantInterview, getJobPrescreen } from "@/lib/prescreen";
 
 const STEPS = PIPELINE;
@@ -62,6 +62,8 @@ export function ApplicantPanel({ applicants, currentId, onSelect, onClose, onVie
   const seenQ = useQuery({ ...seenIdsQuery(userId, "application"), enabled: !!userId });
   const fbQ = useQuery(feedbackQuery("employer", current ? [current.application_id] : []));
   const feedback = current ? fbQ.data?.find((f) => f.application_id === current.application_id) : undefined;
+  const fbAuthorQ = useQuery(feedbackAuthorsQuery(userId, feedback && current ? [current.application_id] : []));
+  const fbAuthor = fbAuthorQ.data?.[0];
   const ivQ = useQuery({
     queryKey: ["employer", "applicant-interview", current?.application_id],
     queryFn: () => getApplicantInterview(current!.application_id),
@@ -226,7 +228,7 @@ export function ApplicantPanel({ applicants, currentId, onSelect, onClose, onVie
                     ) : null}
                     {feedback ? (
                       <div className="mt-3 rounded-lg bg-background p-3 text-sm">
-                        <p className="font-medium text-ink">Your Not a fit note</p>
+                        <p className="font-medium text-ink">{fbAuthor && !fbAuthor.by_me ? <>Not a fit note <span className="font-normal text-muted-foreground">· by {fbAuthor.by_name}</span></> : "Your Not a fit note"}</p>
                         {feedback.note ? <p className="mt-1 whitespace-pre-line text-foreground">{feedback.note}</p> : null}
                         <p className="mt-1 text-xs text-muted-foreground">{feedback.shared ? "Shared with job seeker" : "Private"}</p>
                       </div>

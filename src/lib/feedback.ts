@@ -57,5 +57,18 @@ export async function getFeedback(ids: string[]): Promise<ApplicationFeedback[]>
   return z.array(feedbackSchema).parse(data ?? []);
 }
 
+/** B7: who wrote each Not a fit note (employer team / admin only). */
+const authorSchema = z.object({ application_id: z.string(), by_name: z.string().nullable().transform((v) => v ?? ""), by_me: z.boolean().nullable().transform((v) => !!v) });
+export type FeedbackAuthor = z.infer<typeof authorSchema>;
+export async function getFeedbackAuthors(ids: string[]): Promise<FeedbackAuthor[]> {
+  if (!ids.length) return [];
+  const call = supabase.rpc as unknown as (n: string, a: Record<string, unknown>) => Promise<{ data: unknown; error: { message: string } | null }>;
+  const { data, error } = await call("application_feedback_authors", { _ids: ids });
+  if (error) throw new Error(error.message);
+  return z.array(authorSchema).parse(data ?? []);
+}
+export const feedbackAuthorsQuery = (userId: string, ids: string[]) =>
+  queryOptions({ queryKey: ["employer", "feedback-authors", userId, [...ids].sort()], queryFn: () => getFeedbackAuthors(ids), enabled: !!userId && ids.length > 0 });
+
 export const feedbackQuery = (userId: string, ids: string[]) =>
   queryOptions({ queryKey: ["application-feedback", userId, [...ids].sort()], queryFn: () => getFeedback(ids), enabled: ids.length > 0 });

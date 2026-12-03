@@ -1,3 +1,6 @@
+## 2026-12-03 — B7 Team: who did it
+- Applicant panel: a Not a fit note written by a teammate shows "by <name>" (status changes already showed who made them).
+
 ## 2026-12-03 — B10 Chat assistant
 - Public pages: "Ask JobsAnytime" chat that answers questions about the site and prices and suggests live jobs. Turned on/off in Admin → Feature switches (starts off). Limit 20 messages per visitor a day.
 
