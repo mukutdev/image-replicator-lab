@@ -22,6 +22,7 @@ import { DraftNotice } from "@/components/jobsanytime/DraftNotice";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { referralSettingsQuery } from "@/lib/referrals";
 import { bonusError } from "@/lib/referral-storage";
+import { GuestPostingStep } from "@/components/employer/GuestPostingStep";
 import { ReferralBonusBadge, ReferralBonusField } from "@/components/jobsanytime/ReferralBonus";
 import { RichTextEditor } from "@/components/jobsanytime/RichTextEditor";
 import { RichDescription } from "@/components/jobsanytime/RichDescription";
@@ -310,7 +311,8 @@ export function PostJobForm(props: PostJobFormProps) {
   const previewSalary = formatSalary({ salary_min: d.min ? +d.min : null, salary_max: d.max ? +d.max : null, salary_period: period, hide_salary: checkout.hideSalary && !["free", "trial"].includes(checkout.method ?? "free"), post_type: "standard" });
   const set = (k: keyof Draft) => (v: string) => { autosave.markChanged(); setD({ ...d, [k]: v }); };
   // Visitors never see the plan step here; prices appear only after sign-in, on the final step.
-  const shownSteps = guest ? steps.slice(0, 3) : steps;
+  // Aron C28: visitors see the same 4 steps (the last one shows options + prices, then sign-up).
+  const shownSteps = steps;
   const guestSubmit = () => { if (props.guest) { autosave.saveNow(); props.onGuestSubmit(); } };
 
   return (
@@ -490,13 +492,13 @@ export function PostJobForm(props: PostJobFormProps) {
             </div>
           </article>
           <div className="space-y-4 xl:flex xl:flex-row-reverse xl:justify-start xl:gap-3 xl:space-y-0">
-            {guest ? <Button size="lg" className="w-full xl:w-auto" onClick={guestSubmit}>Submit</Button>
-              : <Button size="lg" className="w-full xl:w-auto" onClick={() => setStep(3)}>Continue to publish</Button>}
+            <Button size="lg" className="w-full xl:w-auto" onClick={() => setStep(3)}>Continue to publish</Button>
             <Button variant="ghost" className="w-full xl:w-auto" onClick={() => setStep(1)}>Back to edit</Button>
           </div>
         </div>
       ) : null}
 
+      {step === 3 && guest ? <GuestPostingStep onContinue={guestSubmit} onBack={() => setStep(2)} /> : null}
       {step === 3 && !guest && userId ? (
         <PostingCheckout
           key={autosave.restoredAt ?? "new"}

@@ -1,3 +1,6 @@
+## 2026-12-03 — C28
+- Post a job: /post-a-job and /employer/jobs/new now show the same steps and the same prices (visitors see the options, then sign up to publish).
+
 ## 2026-12-03 — C31
 - Recruiter sign-up: asks "How many positions do you currently have open?" (1–5 / 6–10 / 11–25 / 26–50 / Over 50) before the trial starts.
 
