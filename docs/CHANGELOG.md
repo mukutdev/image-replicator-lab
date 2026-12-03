@@ -1,3 +1,8 @@
+## 2026-12-03 — Client fixes A4–A6
+- Free post salary fields marked with * instead of long red messages.
+- Monthly plan cards: "Try now — Free", short benefit list with "View all benefits", no promo line; verification still required on click for agency plans.
+- Pack card: promo line removed.
+
 ## 2026-12-03 — Client fix A3
 - Company logo no longer cropped: full logo shown on a white tile on the Company page (edit and preview).
 

@@ -1,17 +1,29 @@
 # Client requests — Dec 2026 (direct code changes, no Lovable credits)
 
-Every change below is committed straight to `main` from Claude. Each item = its own small commit,
-so any one can be reverted with `git revert <hash>` without touching the rest.
-Status: [ ] todo · [~] in progress · [x] done (commit hash noted)
+## HANDOFF — read this first if you are a new Claude session / new account
+- Lovable project: "Pixel Perfect Display" = JobsAnytime (lovable.dev/projects/392c7ab6-ab46-4ac5-a680-10c6d26c2683)
+- GitHub repo: mukutdev/image-replicator-lab, branch `main` (two-way synced with Lovable; pushes show up in Lovable in ~1 min)
+- Work method: clone repo → edit → commit → `git push origin main`. No Lovable chat (saves credits).
+- Rules: read AGENTS.md; never force-push/rebase pushed commits; existing design system only; one small item per commit;
+  DB changes = new file in supabase/migrations (never edit old ones); update THIS file + docs/CHANGELOG.md in every commit.
+- Mukut wants: checklist first, one small change at a time, show it, then continue. No big-bang changes.
+- Build check: `bun install` was blocked by the network proxy in the first session, so tsc/tests were not run.
+  Changes so far are small text/className edits. Run `bun install && bunx tsc --noEmit && bun test` if possible.
+- Copy of this file also lives in the claude.ai Project "JobsAnytime" docs (claude/client-requests-2026-12.md).
 
-## Batch A — Feedback fixes (small, from Aharon's WhatsApp review)
-- [x] A1. Tour typo: "recognisable/recognise" → "recognizable/recognize" (src/lib/help-tours.ts)
-- [x] A2. Apply dialogs privacy tip: "reach you only through JobsAnytime" (ApplyDialog, QuickApplyDialog)
-- [x] A3. Company logo upload preview gets cropped — show whole logo (object-contain), no crop
-- [ ] A4. Free post salary: drop the long red helper lines, show "*" on Salary min/max labels as required
-- [ ] A5. Agency/Premium plan cards: button "Try now — Free" instead of "Request verification" up front (verification asked later in the flow)
-- [ ] A6. Pricing cards: short list + "View all benefits" toggle (client mockup); remove promo code line under cards
-- [ ] A7. Applicant list green/blue dots — explain or remove (confirm meaning with client first)
+**NEXT STEP:** wait for Mukut to check A4–A6 in Lovable preview + client answer on A7. Then start Batch B, one at a time, B1 first (plan it, ask before DB changes).
+
+Status: [ ] todo · [~] in progress · [x] done · [?] waiting on client
+
+## Batch A — Feedback fixes (Aharon's WhatsApp review)
+- [x] A1. Tour typo "recognisable/recognise" → "recognizable/recognize" — src/lib/help-tours.ts — 7ed6054
+- [x] A2. Apply dialogs: "reach you only through JobsAnytime" — ApplyDialog.tsx, QuickApplyDialog.tsx — 7ed6054
+- [x] A3. Company logo no longer cropped (object-contain on white tile) — src/routes/employer.company.tsx — a7ac3b2
+- [x] A4. Free post salary: red "*" on Salary min/max labels; removed "Free posts need a salary range" + "Enter the min/max salary for a free post" lines in the form (empty field just gets red border). Invalid-number / max<min errors still show. Validation logic unchanged. — src/components/employer/PostJobForm.tsx — b607dd9
+- [x] A5. Monthly plan cards: button "Try now — Free" (trial plans) / "Start plan"; line under it "Free for 7 days, then $X/month. Cancel anytime." Verified-only plans STILL open the verification dialog on click (only the label changed). Checkout confirm dialog keeps "Card needed…" terms. — PlanBilling.tsx, src/lib/package-access.ts (planCardLabel, planCardTerms) — ee7578f
+- [x] A6. Monthly plan cards: show first 2 benefits + "View all benefits / Hide benefits" toggle; removed promo-code line under plan cards and under the pack Buy button. Promo line kept on the post-checkout summary (PostingCheckout.tsx:257) since that's the only hint codes exist. — PlanBilling.tsx — ee7578f
+- [ ] A6b. Pay-per-post cards (Free / Blast / Advanced / Blast 3-pack) to match client mockup (short list, "10% of proceeds go to TorahAnytime" strip, View all benefits, "One-time payment. Post stays live 30 days.") — NOT done yet, bigger; in PostingCheckout.tsx
+- [?] A7. Applicant list dots: blue = new applicant not opened yet; green = job seeker active in last 14 days (src/routes/employer.applicants.tsx:275, PrescreenResults.tsx:163). Tooltip only on hover, so invisible on phones. Proposal: small legend line above list. Waiting on client.
 
 ## Batch B — Paid features (client approved, $200 paid)
 - [ ] B1. Bomb package + Premium's 4 Featured listings a month
@@ -33,13 +45,12 @@ Status: [ ] todo · [~] in progress · [x] done (commit hash noted)
 5. Owner can remove anyone anytime; access ends immediately; their jobs/work stay with the company.
 6. Applicant notes and status changes show who did them ("Moved to Interview by Sarah").
 
-## Rules followed
-- Use the existing design system/components only; no restyling.
-- Follow AGENTS.md: never force-push or rewrite pushed history.
-- Database changes go in new supabase/migrations files, never edits to old ones.
-
 ## Log
-| Date | Item | Commit | Notes |
+| Date | Item | Commit | Files |
 |---|---|---|---|
-| 2026-12-03 | A1, A2 | 7ed6054 | Text-only, 3 files |
-| 2026-12-03 | A3 | (see git log) | employer.company.tsx: logo object-contain on white tile, both previews; initials tile unchanged |
+| 2026-12-03 | A1, A2 + checklist | 7ed6054 | help-tours.ts, ApplyDialog.tsx, QuickApplyDialog.tsx |
+| 2026-12-03 | A3 | a7ac3b2 | employer.company.tsx |
+| 2026-12-03 | A4 | b607dd9 | PostJobForm.tsx |
+| 2026-12-03 | A5, A6 | ee7578f | PlanBilling.tsx, package-access.ts |
+
+Undo any item: `git revert <commit>` then push.
