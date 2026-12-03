@@ -125,6 +125,7 @@ function ActivePlan({ plan, userId }: { plan: CurrentPlan; userId: string }) {
       </div>
       <div className="mt-5 space-y-4">
         <Bar label="Active posts" used={plan.active_posts} max={plan.max_active_posts} />
+        {plan.featured_per_period > 0 ? <Bar label="Featured posts this month" used={plan.featured_per_period - plan.featured_left} max={plan.featured_per_period} /> : null}
         <div>
           <Bar label="Interviews this month" used={plan.interviews_used} max={plan.interviews_included} />
           {plan.voice_free ? <p className="mt-1 text-xs text-muted-foreground">Voice interviews are free on your plan</p> : null}
@@ -162,7 +163,7 @@ function PlanOffers({ data, userId, returnPath, onBeforeRedirect }: { data: Empl
   const [openBenefits, setOpenBenefits] = useState<Record<string, boolean>>({});
   const offers = data.offers.plans.map(p => {
     const live = pricing.monthly.find(m => m.id === p.key);
-    return { ...p, label: live?.name || p.label, price_cents: p.price_cents, // server price: list price or this company's custom price (B5) features: live?.name ? live.includes : p.features, max_active_posts: live?.name ? live.maxActivePosts : p.max_active_posts, interviews_included: live?.name ? live.interviews : p.interviews_included, whatsapp_jobs_per_day: live?.name ? live.whatsappJobsPerDay : p.whatsapp_jobs_per_day, trial_days: data.last_plan ? 0 : (live?.name ? live.trialDays : p.trial_days), verified_only: live?.name ? live.verifiedOnly : p.verified_only };
+    return { ...p, label: live?.name || p.label, price_cents: p.price_cents /* server price: list or this company's custom price (B5) */, features: live?.name ? live.includes : p.features, max_active_posts: live?.name ? live.maxActivePosts : p.max_active_posts, interviews_included: live?.name ? live.interviews : p.interviews_included, whatsapp_jobs_per_day: live?.name ? live.whatsappJobsPerDay : p.whatsapp_jobs_per_day, trial_days: data.last_plan ? 0 : (live?.name ? live.trialDays : p.trial_days), verified_only: live?.name ? live.verifiedOnly : p.verified_only };
   });
   const [chosen, setChosen] = useState<PlanOffer | null>(null);
   const [agree, setAgree] = useState(false);

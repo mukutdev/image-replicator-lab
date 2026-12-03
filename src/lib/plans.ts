@@ -33,6 +33,8 @@ export const currentPlanSchema = z.object({
   max_active_posts: nn.default(null), active_posts: n.default(0), interviews_included: n.default(0), interviews_used: n.default(0),
   voice_free: z.boolean().default(false), whatsapp_jobs_per_day: nn.default(null), candidate_search: z.boolean().default(false),
   features: features.default([]), can_post: z.string().default("ok"),
+  /** Premium: Featured posts included per billing period, and how many are left now (B1). */
+  featured_per_period: n.default(0), featured_left: n.default(0),
 });
 export type CurrentPlan = z.infer<typeof currentPlanSchema>;
 export const packHistorySchema = z.object({

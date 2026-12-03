@@ -1,3 +1,7 @@
+## 2026-12-03 — Billing: Premium Featured counter + plan card fix
+- Billing (Premium): shows how many of this month's 4 Featured posts are used.
+- Fixed: monthly plan cards on Billing could lose the free-trial label and verified-agency check after the custom-price change.
+
 ## 2026-12-03 — Bomb payment retry fix
 - If a Bomb checkout is canceled, "Try again" now reopens checkout for Bomb ($249) instead of Advanced.
 
