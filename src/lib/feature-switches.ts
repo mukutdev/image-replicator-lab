@@ -7,7 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 const FALLBACK_CLIENT = new QueryClient();
 
 /** B9 admin feature switches (public.feature_switches). Public read, never persisted; admin writes via admin_set_feature_switch. */
-export type FeatureKey = "whatsapp_chat_button" | "help_tours_autostart";
+export type FeatureKey = "whatsapp_chat_button" | "help_tours_autostart" | "google_sign_in";
 
 const switchSchema = z.object({ key: z.string(), label: z.string(), description: z.string(), enabled: z.boolean(), sort_order: z.number(), updated_at: z.string() });
 export type FeatureSwitch = z.infer<typeof switchSchema>;

@@ -1,3 +1,6 @@
+## 2026-12-03 — B3 Sign in with Google
+- Sign in / Sign up: "Continue with Google" button. Hidden until an admin turns on the "Sign in with Google" feature switch (after Google is enabled in the auth settings).
+
 ## 2026-12-03 — B2 Premium early access to new resumes
 - The first 5 new resumes each day are visible only to Premium employers for 24 hours (search, matches, invites, messages); after that, to every employer.
 

@@ -15,6 +15,7 @@ import { EmailCodeStep } from "@/components/auth/EmailCodeStep";
 import { GUEST_RETURN_PATH, GUEST_SAVED_NOTE, guestContinueTarget, hasGuestDraft } from "@/lib/guest-post";
 import { CODE_RESEND_SECONDS, clearPendingSignup, readPendingSignup, savePendingSignup, signupDestination, signupRoleFromParam, takeSignupEmail, type SignupRole } from "@/lib/email-code";
 
+import { GoogleSignInButton } from "@/components/auth/GoogleSignInButton";
 export const Route = createFileRoute("/signup")({
   validateSearch: (search: Record<string, unknown>): { as?: "seeker" | "employer" | "recruiter"; job?: "saved"; redirect?: string } => {
     const as = search["as"];
@@ -116,6 +117,7 @@ function SignupPage() {
           {job === "saved" ? <p role="status" className="mb-4 rounded-lg border border-primary/30 bg-primary/5 px-3 py-2 text-sm font-medium text-ink">{GUEST_SAVED_NOTE} New here? Create your account below; already have one? Enter the same email and we'll sign you in.</p> : null}
           <h1 className="text-2xl font-bold text-ink">Welcome to JobsAnytime</h1>
           <p className="mt-1 text-muted-foreground">Create your account in seconds.</p>
+          <GoogleSignInButton label="Sign up with Google" />
           <form onSubmit={submit} noValidate className="mt-8 space-y-4">
             {formErr ? <p role="alert" className="rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive">{formErr}</p> : null}
             <AuthField id="name" label="Full name" type="text" autoComplete="name" placeholder="Your full name"

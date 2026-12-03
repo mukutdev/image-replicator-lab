@@ -8,6 +8,7 @@ import { pageHead } from "@/lib/seo";
 import { supabase } from "@/integrations/supabase/client";
 import { friendlyAuthError, loadSignedInInfo } from "@/lib/auth";
 import { EmailCodeStep } from "@/components/auth/EmailCodeStep";
+import { GoogleSignInButton } from "@/components/auth/GoogleSignInButton";
 import { CODE_RESEND_SECONDS, loginDestination, missingAccount, rememberSignupEmail } from "@/lib/email-code";
 import { authSession } from "@/lib/auth-session";
 import type { User } from "@supabase/supabase-js";
@@ -77,6 +78,7 @@ function LoginPage() {
       {sent && mode === "code" ? <EmailCodeStep email={email} resendAt={resendAt} onResend={sendCode} onResent={setResendAt} onDifferentEmail={() => { setSent(false); setFormErr(null); }} onVerified={finish} /> : <>
       <h1 className="text-2xl font-bold text-ink">{mode === "code" ? "Sign in with a code" : "Welcome back"}</h1>
       <p className="mt-1 text-muted-foreground">Sign in to manage your jobs and applications.</p>
+      <GoogleSignInButton />
       <form onSubmit={submit} noValidate className="mt-8 space-y-4">
         {formErr ? <p role="alert" className="rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive">{formErr}</p> : null}
         {notFound ? <Button asChild variant="link" className="min-h-11 px-0"><Link to="/signup" onClick={() => rememberSignupEmail(email.trim())}>Create an account</Link></Button> : null}
