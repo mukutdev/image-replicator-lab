@@ -93,7 +93,7 @@ function CompanyPage() {
   };
 
   const logoEl = logo ? (
-    <img src={logo} alt="Company logo" loading="lazy" decoding="async" width={80} height={80} className="size-full object-cover" />
+    <img src={logo} alt="Company logo" loading="lazy" decoding="async" width={80} height={80} className="size-full object-contain p-1" />
   ) : (
     <span className="text-lg font-bold text-primary-foreground">{c.name.split(" ").map((w) => w[0]).slice(0, 2).join("")}</span>
   );
@@ -106,7 +106,7 @@ function CompanyPage() {
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,760px)_minmax(340px,1fr)] xl:items-start">
         <form data-tour="company-details" noValidate className="space-y-5 rounded-xl border border-border bg-surface p-5 sm:p-6" onSubmit={(e) => void save(e)}>
           <div data-tour="company-logo" className="flex items-center gap-4">
-            <div className="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-primary">{logoEl}</div>
+            <div className={cn("flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-xl", logo ? "border border-border bg-white" : "bg-primary")}>{logoEl}</div>
             <div className="min-w-0 flex-1">
               <Label htmlFor="logo" className={cn("inline-flex cursor-pointer items-center gap-2 rounded-lg border border-border px-3 py-2 text-sm font-medium text-ink hover:bg-muted", uploading && "pointer-events-none opacity-60")}>
                 <Upload className="size-4" />{uploading ? "Uploading…" : "Upload logo"}
@@ -147,7 +147,7 @@ function CompanyPage() {
           <p className="border-b border-border px-5 py-2.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Public preview</p>
           <div className="h-20 bg-hero" />
           <div className="-mt-8 px-5 pb-5">
-            <div className="flex size-16 items-center justify-center overflow-hidden rounded-xl border-4 border-surface bg-primary">{logoEl}</div>
+            <div className={cn("flex size-16 items-center justify-center overflow-hidden rounded-xl border-4 border-surface", logo ? "bg-white" : "bg-primary")}>{logoEl}</div>
             <h3 className="mt-3 text-lg font-bold text-ink">{c.name || "Company name"}</h3>
             <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
               {place ? <span className="flex items-center gap-1"><MapPin className="size-3.5" />{place}</span> : null}

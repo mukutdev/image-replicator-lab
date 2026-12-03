@@ -7,7 +7,7 @@ Status: [ ] todo · [~] in progress · [x] done (commit hash noted)
 ## Batch A — Feedback fixes (small, from Aharon's WhatsApp review)
 - [x] A1. Tour typo: "recognisable/recognise" → "recognizable/recognize" (src/lib/help-tours.ts)
 - [x] A2. Apply dialogs privacy tip: "reach you only through JobsAnytime" (ApplyDialog, QuickApplyDialog)
-- [ ] A3. Company logo upload preview gets cropped — show whole logo (object-contain), no crop
+- [x] A3. Company logo upload preview gets cropped — show whole logo (object-contain), no crop
 - [ ] A4. Free post salary: drop the long red helper lines, show "*" on Salary min/max labels as required
 - [ ] A5. Agency/Premium plan cards: button "Try now — Free" instead of "Request verification" up front (verification asked later in the flow)
 - [ ] A6. Pricing cards: short list + "View all benefits" toggle (client mockup); remove promo code line under cards
@@ -41,4 +41,5 @@ Status: [ ] todo · [~] in progress · [x] done (commit hash noted)
 ## Log
 | Date | Item | Commit | Notes |
 |---|---|---|---|
-| 2026-12-03 | A1, A2 | (this commit) | Text-only, 3 files |
+| 2026-12-03 | A1, A2 | 7ed6054 | Text-only, 3 files |
+| 2026-12-03 | A3 | (see git log) | employer.company.tsx: logo object-contain on white tile, both previews; initials tile unchanged |

@@ -1,3 +1,6 @@
+## 2026-12-03 — Client fix A3
+- Company logo no longer cropped: full logo shown on a white tile on the Company page (edit and preview).
+
 ## 2026-12-03 — Client fixes A1–A2
 - Logo tour step now spells "recognizable/recognize".
 - Apply dialogs: employers can reach you "only" through JobsAnytime when contact sharing is off.
