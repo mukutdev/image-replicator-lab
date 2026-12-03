@@ -22,7 +22,7 @@ import { DraftNotice } from "@/components/jobsanytime/DraftNotice";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { referralSettingsQuery } from "@/lib/referrals";
 import { bonusError } from "@/lib/referral-storage";
-import { ReferralBonusField } from "@/components/jobsanytime/ReferralBonus";
+import { ReferralBonusBadge, ReferralBonusField } from "@/components/jobsanytime/ReferralBonus";
 import { RichTextEditor } from "@/components/jobsanytime/RichTextEditor";
 import { RichDescription } from "@/components/jobsanytime/RichDescription";
 import { htmlToText } from "@/lib/rich-text";
@@ -480,6 +480,8 @@ export function PostJobForm(props: PostJobFormProps) {
               <span className="flex items-center gap-1"><Briefcase className="size-4" />{d.job_type} · {d.work_mode}</span>
               <span className="flex items-center gap-1"><Clock className="size-4" />Just now</span>
             </dl>
+            {/* Aron C34: the referral bonus shows here the same way as on the live job page. */}
+            {Number(d.referralBonus) > 0 && !referralError(d.referralBonus) ? <div className="mt-3"><ReferralBonusBadge bonus={Number(d.referralBonus)} /></div> : null}
             <div className="mt-6 space-y-6 border-t border-border pt-6">
               {htmlToText(d.description) ? <Block title="About the role"><RichDescription value={d.description} className="text-sm" /></Block> : null}
               {d.responsibilities.trim() ? <Block title="Responsibilities"><Bullets text={d.responsibilities} /></Block> : null}
