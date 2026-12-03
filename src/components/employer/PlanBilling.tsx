@@ -1,6 +1,6 @@
 import { usePricing } from "@/config/plans";
 import { AgencyVerificationDialog } from "./AgencyVerificationDialog";
-import { agencyVerificationQuery, planStartLabel, planTrialBadge, planTrialTerms } from "@/lib/package-access";
+import { agencyVerificationQuery, planCardLabel, planCardTerms, planStartLabel, planTrialBadge, planTrialTerms } from "@/lib/package-access";
 import { createPlanCheckout } from "@/lib/plans";
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { TableSkeleton } from "@/components/motion/Skeletons";
-import { confirmPayment, isPaymentPending, PAYMENT_PROCESSING, packOffer, PAYMENTS_TEST_MODE, PROMO_HINT, TEST_MODE_NOTICE } from "@/lib/payments";
+import { confirmPayment, isPaymentPending, PAYMENT_PROCESSING, packOffer, PAYMENTS_TEST_MODE, TEST_MODE_NOTICE } from "@/lib/payments";
 import { publicPricesQuery } from "@/config/plans";
 import {
   cancelPlan, dollars, employerPlanQuery, openBillingPortal, packHistoryText, planProblem, planStatusLabel, resumePlan, shortDate, signed,
@@ -157,6 +157,7 @@ function PlanOffers({ data, userId, returnPath, onBeforeRedirect }: { data: Empl
   const publicPrices = useQuery(publicPricesQuery());
   const verification = useQuery(agencyVerificationQuery(userId));
   const [verifyOpen, setVerifyOpen] = useState(false);
+  const [openBenefits, setOpenBenefits] = useState<Record<string, boolean>>({});
   const offers = data.offers.plans.map(p => {
     const live = pricing.monthly.find(m => m.id === p.key);
     return { ...p, label: live?.name || p.label, price_cents: live?.name ? Math.round(live.price * 100) : p.price_cents, features: live?.name ? live.includes : p.features, max_active_posts: live?.name ? live.maxActivePosts : p.max_active_posts, interviews_included: live?.name ? live.interviews : p.interviews_included, whatsapp_jobs_per_day: live?.name ? live.whatsappJobsPerDay : p.whatsapp_jobs_per_day, trial_days: data.last_plan ? 0 : (live?.name ? live.trialDays : p.trial_days), verified_only: live?.name ? live.verifiedOnly : p.verified_only };
@@ -191,14 +192,15 @@ function PlanOffers({ data, userId, returnPath, onBeforeRedirect }: { data: Empl
               <div className="mb-3 flex flex-wrap gap-1.5">{p.key === "recruiter_pro" ? <span className="rounded bg-featured px-2 py-1 text-xs font-semibold text-featured-foreground">Most popular</span> : null}{p.trial_days > 0 ? <span className="rounded border border-current px-2 py-1 text-xs">{planTrialBadge(p.trial_days)}</span> : null}{p.verified_only ? <span className="rounded border border-current px-2 py-1 text-xs">Verified agencies</span> : null}</div>
               <h3 className="text-lg font-semibold text-ink">{p.label}</h3>
               <p className="nums mt-2 text-3xl font-bold text-ink">{dollars(p.price_cents)}<span className="text-sm font-normal text-muted-foreground"> / month</span></p>
-              <ul className="mt-4 flex-1 space-y-2 text-sm text-foreground">
-                {p.features.map((f, index) => <li key={index} className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />{f}</li>)}
+              <ul className="mt-4 space-y-2 text-sm text-foreground">
+                {(openBenefits[p.key] ? p.features : p.features.slice(0, 2)).map((f, index) => <li key={index} className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />{f}</li>)}
               </ul>
+              {p.features.length > 2 ? <Button variant="ghost" size="sm" className="mt-2 w-full text-primary" aria-expanded={!!openBenefits[p.key]} onClick={() => setOpenBenefits(s => ({ ...s, [p.key]: !s[p.key] }))}>{openBenefits[p.key] ? "Hide benefits" : "View all benefits"}</Button> : null}
+              <div className="flex-1" />
               {p.verified_only && verification.data?.status === "rejected" && verification.data.admin_note ? <p className="mt-3 text-sm text-destructive">{verification.data.admin_note}</p> : null}
               {p.verified_only && verification.data?.status === "requested" ? <p className="mt-3 text-sm">We're reviewing your agency. You can start the plan as soon as it's approved.</p> : null}
-              <Button className="mt-4 w-full" disabled={!data.can_buy_plan || (p.verified_only && (!verification.data || verification.data.status === "requested"))} onClick={() => { if (p.verified_only && verification.data?.status !== "verified") setVerifyOpen(true); else { setAgree(false); setCheckoutUrl(null); setChosen(p); } }}>{p.verified_only && verification.data && ["none", "rejected"].includes(verification.data.status) ? "Request verification" : planStartLabel(p.trial_days)}</Button>
-              {p.trial_days > 0 ? <p className="mt-2 text-xs">{planTrialTerms(p.trial_days)}</p> : null}
-              <p className="mt-2 text-center text-xs text-muted-foreground">{PROMO_HINT}</p>
+              <Button className="mt-4 w-full" disabled={!data.can_buy_plan || (p.verified_only && (!verification.data || verification.data.status === "requested"))} onClick={() => { if (p.verified_only && verification.data?.status !== "verified") setVerifyOpen(true); else { setAgree(false); setCheckoutUrl(null); setChosen(p); } }}>{planCardLabel(p.trial_days)}</Button>
+              <p className="mt-2 text-center text-xs text-muted-foreground">{planCardTerms(p.trial_days, dollars(p.price_cents))}</p>
             </div>
           ))}
         </div>
@@ -261,7 +263,6 @@ export function PackSection({ userId }: { userId: string }) {
             <div className="flex flex-col gap-2 md:items-end md:text-right">
               <p className="text-sm text-ink">Posts left: <span className="nums font-semibold">{d.pack_credits}</span></p>
               {offer ? <Button loading={busy} loadingText="Opening secure checkout…" onClick={async () => { setBusy(true); try { window.location.assign(await startPackCheckout("/employer/billing")); } catch (e) { toast.error(errText(e)); setBusy(false); } }}>Buy {offer.label}</Button> : null}
-              {offer ? <p className="max-w-xs text-xs text-muted-foreground">{PROMO_HINT}</p> : null}
             </div>
           </div>
           {d.pack_history.length ? (

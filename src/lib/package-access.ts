@@ -38,6 +38,9 @@ export const agencyVerificationQuery = (userId: string) => queryOptions({ queryK
 export const verificationNoteSchema = z.string().max(500);
 export const requestAgencyVerification = (note: string) => packageRpc("request_agency_verification", { _note: verificationNoteSchema.parse(note.trim()) });
 export function planStartLabel(trialDays: number) { return trialDays > 0 ? `Start ${trialDays}-day free trial` : "Start plan"; }
+/** Plan card button and line under it (client copy). Checkout dialog keeps planStartLabel/planTrialTerms. */
+export function planCardLabel(trialDays: number) { return trialDays > 0 ? "Try now — Free" : "Start plan"; }
+export function planCardTerms(trialDays: number, price: string) { return trialDays > 0 ? `Free for ${trialDays} days, then ${price}/month. Cancel anytime.` : "Billed monthly. Cancel anytime."; }
 export function planTrialBadge(trialDays: number) { return trialDays === 7 ? "1-week free trial" : `${trialDays}-day free trial`; }
 export function planTrialTerms(trialDays: number) { return `Card needed. First payment after ${trialDays} days. Cancel any time before and you won't be charged.`; }
 export const planAccessSchema = z.object({ trial_days: z.number().int().min(0).max(30), verified_only: z.boolean() });
