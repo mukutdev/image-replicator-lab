@@ -1,3 +1,7 @@
+## 2026-12-03 — Payments update (B5/B6/B7 backend)
+- Team members can no longer buy credit, packs or plans, or open the card portal (owner only). They can still pay for a job post.
+- Backend ready for custom prices per employer and more pack sizes (screens come next).
+
 ## 2026-12-03 — B7 Team members (phase 1)
 - Employer → Team: owner invites colleagues by email, resends or cancels invites, removes members. Invitees join automatically after signing up as an employer.
 - Team members don't see Billing.
