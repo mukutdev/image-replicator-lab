@@ -158,6 +158,7 @@ function Home() {
             </div>
             <p className="mt-5 text-sm text-ink-foreground/80">
               <span className="block">Active in NY &amp; NJ communities now, expanding.</span>
+              {!employer ? <Link to="/job-seekers" className="mt-2 inline-flex items-center gap-1 font-semibold text-hero-accent hover:underline">Everything for job seekers<ArrowRight className="size-4" aria-hidden /></Link> : null}
             </p>
           </div>
 
@@ -271,6 +272,20 @@ function Home() {
           <Button asChild size="lg" className="h-12 w-full shrink-0 rounded-xl sm:w-auto"><Link {...alertDestination(session?.roles)}>Manage email alerts</Link></Button>
         </div>
       </section></Reveal>
+
+      {/* Search candidates (free) — sits above the For employers block (Aron, Dec 1). */}
+      {!seeker ? <Reveal><section className="px-4 pt-8 sm:px-6 md:pt-20">
+        <div className="mx-auto flex max-w-7xl flex-col gap-4 rounded-3xl border border-border bg-surface p-6 shadow-card sm:p-8 md:flex-row md:items-center md:justify-between">
+          <div className="flex min-w-0 items-start gap-4">
+            <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary"><Search className="size-6" aria-hidden /></span>
+            <div className="min-w-0">
+              <h2 className="text-2xl font-bold text-ink">Search Candidates — Free</h2>
+              <p className="mt-1 text-muted-foreground">Browse job seekers in your community who chose to be found by employers.</p>
+            </div>
+          </div>
+          <Button asChild size="lg" className="h-12 w-full shrink-0 rounded-xl sm:w-auto"><Link to="/employer/candidates">Search candidates<ArrowRight className="size-4" aria-hidden /></Link></Button>
+        </div>
+      </section></Reveal> : null}
 
       {/* Employer CTA */}
       {!seeker ? <Reveal><section className="px-4 py-8 sm:px-6 md:py-20">

@@ -1,3 +1,6 @@
+## 2026-12-03 — C5, C6
+- Homepage: new "Search Candidates — Free" card above For employers; link to the job-seeker page in the hero.
+
 ## 2026-12-03 — C4
 - Resume Hub: the Build button now says "Build My Resume — Free".
 

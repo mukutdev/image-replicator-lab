@@ -80,7 +80,7 @@ Status: [ ] todo · [~] in progress · [x] done · [?] waiting on client
 ## Batch C — Aron's Dec 1 fix list (mukut-fix-list-complete-dec1.docx) + logo fixes (WhatsApp Dec 3) — started Dec 3, 23:20
 Mukut: "do all the changes — all permission granted". Aron: "$200 for everything on the list ... I want you to fix all of these issues as well".
 Rule kept: one item (or tiny group) per commit, tracker + CHANGELOG each time. Scope flags (new work, Mukut to decide price) marked [SCOPE].
-Homepage: - [x] C1 subhead removed + new paragraph text  - [x] C2 hero badges (10X round bubble, 3 checkmark badges, face visible)  - [ ] C3 Resume Hub buttons open tool without sign-up first  - [x] C4 "Build My Resume — Free"  - [ ] C5 "Search Candidates — Free" card above For Employers  - [ ] C6 link to /job-seekers on homepage  - [x] C7 keep Who-are-you popup (no change)
+Homepage: - [x] C1 subhead removed + new paragraph text  - [x] C2 hero badges (10X round bubble, 3 checkmark badges, face visible)  - [ ] C3 Resume Hub buttons open tool without sign-up first  - [x] C4 "Build My Resume — Free"  - [x] C5 "Search Candidates — Free" card above For Employers  - [x] C6 link to /job-seekers on homepage  - [x] C7 keep Who-are-you popup (no change)
 Menu: - [ ] C8 menu items "Resume Builder — Free" + "Search Candidates — Free" (above For Employers)
 Footer/legal: - [ ] C9 "not an employment agency" text in site footer + every email footer  - [ ] C10 real Terms + Privacy text  - [ ] C11 footer link to Employers page  - [ ] C12 Help: every question opens an answer
 Jobs/candidates: - [ ] C13 /whatsapp page error  - [ ] C14 "More jobs like this" shows real similar jobs  - [ ] C15 Save button on job cards for job seekers  - [ ] C16 one job count signed in/out  - [ ] C17 one location per job everywhere + "Brooklyn, NY" spacing  - [ ] C18 /companies/monsey-provisions not found  - [ ] C19 job alerts from candidate profile [SCOPE?]  - [ ] C20 WhatsApp job alerts [SCOPE — needs WhatsApp sending]
@@ -129,6 +129,7 @@ Logos: - [ ] C39 employer logos fit their tiles (MAI, hire partners) and are lar
 | 2026-12-03 | C1 | (see git log) | index.tsx, lib/home-copy.ts (HERO_TEXT), ux51.test.ts |
 | 2026-12-03 | C2 | (see git log) | HeroArt.tsx, lib/home-copy.ts (HERO_CHECKS): 10X = round bubble top-left of the picture (outside the arch), 20,000+ card + 3 checkmark pills under the picture |
 | 2026-12-03 | C4 | (see git log) | lib/resume-hub.ts |
+| 2026-12-03 | C5+C6 | (see git log) | index.tsx: 'Search Candidates — Free' card (→ /employer/candidates) above the For employers block; 'Everything for job seekers →' link (→ /job-seekers) in the hero for non-employers |
 | 2026-12-03 | B8 | 10a1558 | admin.accounts.tsx, lib/admin-accounts.ts, admin.tsx, routeTree.gen.ts + edge fn admin-accounts v1 |
 
 Undo any item: `git revert <commit>` then push. PAYMENTS ROLLBACK: v16 → v15 = remove the `bomb` line in PRODUCTS. v14 (before Dec 3) = docs/edge/payments/index.ts with the B5/B6/B7 changes removed (priceFor, ownerOnly, pack key) — see the header comment in that file. New edge functions (admin-promos, admin-accounts, site-assistant) can be deleted in Supabase without affecting anything else.
