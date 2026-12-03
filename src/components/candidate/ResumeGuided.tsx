@@ -1,0 +1,150 @@
+import { useState, type ReactNode } from "react";
+import { ArrowLeft, ArrowRight, Loader2, Plus, Sparkles, Trash2 } from "lucide-react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
+import { Textarea } from "@/components/ui/textarea";
+import { MAX_JOBS, draftResume, isMonthValue, type DraftAnswers, type ResumeContent } from "@/lib/resume-builder";
+
+export const PRIVACY_NOTE = "Leave out personal details like age, family or religion. Employers don't need them.";
+
+/* ---------------- Guided questions ---------------- */
+
+type GJob = DraftAnswers["jobs"][number];
+const blankGJob = (): GJob => ({ title: "", company: "", location: "", start: "", end: "", current: false, notes: "" });
+
+/** Guided questions -> AI resume. `guest`: signed-out visitor (C3) — the last step saves the answers and asks to sign up instead of writing. `initial`: answers kept from a guest visit. */
+export function Guided({ onCancel, onDone, guest, initial }: { onCancel: () => void; onDone?: (c: ResumeContent, aiLeft?: number | null) => void; guest?: { onFinish: (a: DraftAnswers) => void }; initial?: DraftAnswers | null }) {
+  const [step, setStep] = useState(initial ? 4 : 0);
+  const [a, setA] = useState<DraftAnswers>(initial ?? { target_title: "", location: "", about: "", jobs: [blankGJob()], education: [{ school: "", degree: "", field: "", end: "" }], skills: "", languages: "", certifications: "" });
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const set = (p: Partial<DraftAnswers>) => setA((x) => ({ ...x, ...p }));
+  const setJob = (i: number, p: Partial<GJob>) => set({ jobs: a.jobs.map((j, k) => (k === i ? { ...j, ...p } : j)) });
+  const steps = ["Job you want", "Your jobs", "School", "Skills", "Write"];
+
+  const write = async () => {
+    if (busy) return;
+    setBusy(true); setErr(null);
+    try {
+      const answers: DraftAnswers = {
+        ...a,
+        jobs: a.jobs.filter((j) => j.title.trim() || j.company.trim() || j.notes.trim()).map((j) => ({ ...j, end: j.current ? "" : j.end })),
+        education: a.education.filter((e) => e.school.trim() || e.degree.trim()),
+      };
+      if (guest) { guest.onFinish(answers); return; }
+      const r = await draftResume(answers);
+      onDone?.(r.content, r.ai_left);
+    } catch (e) { setErr((e as Error).message); toast.error((e as Error).message); } finally { setBusy(false); }
+  };
+
+  if (busy) {
+    return (
+      <div className="flex flex-col items-center rounded-xl border border-border bg-card p-10 text-center" role="status" aria-live="polite">
+        <Loader2 className="size-8 animate-spin text-primary" />
+        <p className="mt-4 text-lg font-semibold text-ink">Writing your resume… about 10 seconds</p>
+        <p className="mt-1 text-sm text-muted-foreground">You can edit everything once it's ready.</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mx-auto max-w-2xl rounded-xl border border-border bg-card p-5 sm:p-6">
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex gap-1.5" aria-label={`Step ${step + 1} of ${steps.length}`}>
+          {steps.map((s, i) => <span key={s} className={`size-2.5 rounded-full ${i <= step ? "bg-primary" : "bg-muted"}`} />)}
+        </div>
+        <span className="text-xs text-muted-foreground">Step {step + 1} of {steps.length}</span>
+      </div>
+
+      <div className="mt-5 space-y-4">
+        {step === 0 ? (
+          <>
+            <h2 className="text-xl font-semibold text-ink">What job do you want?</h2>
+            <Field label="Job title"><Input value={a.target_title} onChange={(e) => set({ target_title: e.target.value })} placeholder="e.g. Office manager" maxLength={120} /></Field>
+            <Field label="City"><Input value={a.location} onChange={(e) => set({ location: e.target.value })} placeholder="e.g. Lakewood, NJ" maxLength={80} /></Field>
+            <Field label="Anything else about you? (optional)"><Textarea value={a.about} onChange={(e) => set({ about: e.target.value })} rows={3} maxLength={1000} placeholder="What you're good at, what you're looking for" /></Field>
+          </>
+        ) : null}
+        {step === 1 ? (
+          <>
+            <h2 className="text-xl font-semibold text-ink">Your jobs, newest first</h2>
+            {a.jobs.map((j, i) => (
+              <div key={i} className="space-y-3 rounded-lg border border-border p-4">
+                <div className="flex items-center justify-between"><p className="text-sm font-semibold text-ink">Job {i + 1}</p>
+                  {a.jobs.length > 1 ? <Button variant="ghost" size="sm" className="min-h-11" onClick={() => set({ jobs: a.jobs.filter((_, k) => k !== i) })}><Trash2 className="size-4" />Remove</Button> : null}</div>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <Field label="Job title"><Input value={j.title} onChange={(e) => setJob(i, { title: e.target.value })} maxLength={120} /></Field>
+                  <Field label="Company"><Input value={j.company} onChange={(e) => setJob(i, { company: e.target.value })} maxLength={120} /></Field>
+                  <Field label="City"><Input value={j.location} onChange={(e) => setJob(i, { location: e.target.value })} maxLength={80} /></Field>
+                  <Field label="Started"><DateInput value={j.start} onChange={(v) => setJob(i, { start: v })} /></Field>
+                  {!j.current ? <Field label="Ended"><DateInput value={j.end} onChange={(v) => setJob(i, { end: v })} /></Field> : null}
+                  <label className="flex min-h-11 items-center gap-2 text-sm"><Switch checked={j.current} onCheckedChange={(v) => setJob(i, { current: v })} />I work here now</label>
+                </div>
+                <Field label="What did you do there? Just write it in your own words"><Textarea rows={3} value={j.notes} onChange={(e) => setJob(i, { notes: e.target.value })} maxLength={2000} /></Field>
+              </div>
+            ))}
+            {a.jobs.length < MAX_JOBS ? <Button variant="outline" className="min-h-11" onClick={() => set({ jobs: [...a.jobs, blankGJob()] })}><Plus className="size-4" />Add another job</Button> : <p className="text-xs text-muted-foreground">You can add up to {MAX_JOBS} jobs.</p>}
+          </>
+        ) : null}
+        {step === 2 ? (
+          <>
+            <h2 className="text-xl font-semibold text-ink">School or training <span className="text-base font-normal text-muted-foreground">(optional)</span></h2>
+            {a.education.map((ed, i) => (
+              <div key={i} className="grid gap-3 rounded-lg border border-border p-4 sm:grid-cols-2">
+                <Field label="School or program"><Input value={ed.school} onChange={(e) => set({ education: a.education.map((x, k) => (k === i ? { ...x, school: e.target.value } : x)) })} maxLength={120} /></Field>
+                <Field label="Degree or certificate"><Input value={ed.degree} onChange={(e) => set({ education: a.education.map((x, k) => (k === i ? { ...x, degree: e.target.value } : x)) })} maxLength={120} /></Field>
+                <Field label="Field of study"><Input value={ed.field} onChange={(e) => set({ education: a.education.map((x, k) => (k === i ? { ...x, field: e.target.value } : x)) })} maxLength={120} /></Field>
+                <Field label="Finished (year)"><Input inputMode="numeric" value={ed.end} onChange={(e) => set({ education: a.education.map((x, k) => (k === i ? { ...x, end: e.target.value.replace(/\D/g, "").slice(0, 4) } : x)) })} placeholder="2020" /></Field>
+              </div>
+            ))}
+            {a.education.length < 5 ? <Button variant="outline" className="min-h-11" onClick={() => set({ education: [...a.education, { school: "", degree: "", field: "", end: "" }] })}><Plus className="size-4" />Add another</Button> : null}
+          </>
+        ) : null}
+        {step === 3 ? (
+          <>
+            <h2 className="text-xl font-semibold text-ink">Skills, languages and certificates</h2>
+            <Field label="Skills"><Textarea rows={2} value={a.skills} onChange={(e) => set({ skills: e.target.value })} placeholder="e.g. QuickBooks, customer service, scheduling" maxLength={1000} /></Field>
+            <Field label="Languages"><Input value={a.languages} onChange={(e) => set({ languages: e.target.value })} placeholder="e.g. English, Yiddish" maxLength={300} /></Field>
+            <Field label="Certificates"><Input value={a.certifications} onChange={(e) => set({ certifications: e.target.value })} placeholder="e.g. CPR, Food handler" maxLength={500} /></Field>
+          </>
+        ) : null}
+        {step === 4 ? (
+          <>
+            <h2 className="text-xl font-semibold text-ink">Ready to write your resume</h2>
+            <p className="text-sm text-muted-foreground">{guest ? "Create a free account (just your email) and we'll turn your answers into a clear resume. Your answers are kept." : "We'll turn your answers into a clear resume. You can change anything afterwards. We'll save it to your account so you don't lose it."}</p>
+            {err ? <p className="text-sm text-destructive" role="alert">{err}</p> : null}
+            <Button className="min-h-11" onClick={write} disabled={busy}><Sparkles className="size-4" />{guest ? "Create free account & write my resume" : "Write my resume"}</Button>
+          </>
+        ) : null}
+        <p className="text-xs text-muted-foreground">{PRIVACY_NOTE}</p>
+      </div>
+
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-4">
+        <Button variant="ghost" className="min-h-11" onClick={() => (step === 0 ? onCancel() : setStep(step - 1))}><ArrowLeft className="size-4" />Back</Button>
+        <div className="flex gap-2">
+          {step === 1 || step === 2 ? <Button variant="ghost" className="min-h-11" onClick={() => { if (step === 1) set({ jobs: [blankGJob()] }); else set({ education: [] }); setStep(step + 1); }}>Skip</Button> : null}
+          {step < 4 ? <Button className="min-h-11" onClick={() => setStep(step + 1)}>Next<ArrowRight className="size-4" /></Button> : null}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function Field({ label, error, children }: { label: string; error?: string | undefined; children: ReactNode }) {
+  return <div className="space-y-1.5"><Label className="text-sm">{label}</Label>{children}{error ? <p className="text-xs text-destructive">{error}</p> : null}</div>;
+}
+
+/** Month picker for "YYYY-MM"/empty; free text for anything else so existing dates are never changed. */
+export function DateInput({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  const text = !!value && !isMonthValue(value);
+  if (!text) return <Input type="month" value={value} onChange={(e) => onChange(e.target.value)} />;
+  return (
+    <div>
+      <Input value={value} onChange={(e) => onChange(e.target.value)} maxLength={40} />
+      <Button type="button" variant="link" className="h-auto min-h-11 px-0 text-xs" onClick={() => { onChange(""); }}>Pick a month instead</Button>
+    </div>
+  );
+}

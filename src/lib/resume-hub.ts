@@ -22,10 +22,13 @@ export function resumeStartPath(start: ResumeStart) {
 export type ResumeHubTarget =
   | { kind: "go"; to: "/candidate/resume"; search: { start: ResumeStart } }
   | { kind: "signup"; returnTo: string }
+  | { kind: "guest"; to: "/resume-builder" }
   | { kind: "switch" };
 
-/** Signed out -> sign up as a job seeker and come back; job seeker -> straight there; other roles -> switch hint. */
+/** Signed out -> "Build" opens the questions right away (sign-up comes at the end, C3), Upload/Edit sign up first and come back;
+ *  job seeker -> straight there; other roles -> switch hint. */
 export function resumeHubTarget(roles: readonly string[] | undefined, start: ResumeStart): ResumeHubTarget {
+  if (!roles && start === "guided") return { kind: "guest", to: "/resume-builder" };
   if (!roles) return { kind: "signup", returnTo: resumeStartPath(start) };
   if (roles.includes("candidate")) return { kind: "go", to: "/candidate/resume", search: { start } };
   return { kind: "switch" };

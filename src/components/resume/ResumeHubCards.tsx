@@ -27,7 +27,9 @@ export function ResumeHubCards({ className }: { className?: string }) {
           </>;
           return (
             <li key={a.start}>
-              {target.kind === "go" ? (
+              {target.kind === "guest" ? (
+                <Link to={target.to} className={hubCardClass}>{body}</Link>
+              ) : target.kind === "go" ? (
                 <Link to={target.to} search={target.search} className={hubCardClass}>{body}</Link>
               ) : target.kind === "signup" ? (
                 <Link to="/signup" search={{ as: "seeker" }} className={hubCardClass}

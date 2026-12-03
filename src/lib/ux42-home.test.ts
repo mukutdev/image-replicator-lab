@@ -70,6 +70,7 @@ describe("Resume Hub", () => {
   });
   it("signed-out visitors sign up as a job seeker and come back to the card's link", () => {
     expect(resumeHubTarget(undefined, "upload")).toEqual({ kind: "signup", returnTo: "/candidate/resume?start=upload" });
+    expect(resumeHubTarget(undefined, "guided")).toEqual({ kind: "guest", to: "/resume-builder" });
   });
   it("job seekers go straight there in one click", () => {
     expect(resumeHubTarget(["candidate"], "guided")).toEqual({ kind: "go", to: "/candidate/resume", search: { start: "guided" } });

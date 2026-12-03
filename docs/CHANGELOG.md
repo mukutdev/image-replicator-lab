@@ -1,3 +1,6 @@
+## 2026-12-03 — C3
+- Signed-out visitors can start the free resume builder right away; sign-up comes at the end and keeps their answers (C3).
+
 ## 2026-12-03 — C19
 - Job alerts can be created from the candidate's profile in one click (C19).
 
