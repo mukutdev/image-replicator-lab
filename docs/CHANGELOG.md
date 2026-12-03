@@ -1,3 +1,6 @@
+## 2026-12-03 — B6 more pack sizes (step 1: prices)
+- Added Blast 5-pack ($350, $70/post) and Blast 10-pack ($650, $65/post) to pricing. Employers don't see them yet; the pack cards come next.
+
 ## 2026-12-03 — Payments update (B5/B6/B7 backend)
 - Team members can no longer buy credit, packs or plans, or open the card portal (owner only). They can still pay for a job post.
 - Backend ready for custom prices per employer and more pack sizes (screens come next).
