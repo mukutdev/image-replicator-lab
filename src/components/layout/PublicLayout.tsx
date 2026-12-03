@@ -19,6 +19,7 @@ import { useSignOut } from "@/components/layout/AccountChrome";
 import { shortFirstName } from "@/components/layout/nav-types";
 import { alertDestination } from "@/lib/audit-behavior";
 import { WhatsAppChatButton } from "@/components/jobsanytime/WhatsAppChatButton";
+import { SiteAssistant } from "@/components/jobsanytime/SiteAssistant";
 import { useCategories } from "@/config/categories";
 import { FACEBOOK_URL, INSTAGRAM_URL, validSocialUrl } from "@/config/contact";
 import { GUEST_POST_PATH, startHiring } from "@/lib/hiring-path";
@@ -266,6 +267,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
       <main id="main-content" tabIndex={-1} className="flex-1 pb-20 outline-none lg:pb-0">{isHome ? children : <PageTransition>{children}</PageTransition>}</main>
       <Footer />
       <WhatsAppChatButton pathname={pathname} />
+      <SiteAssistant pathname={pathname} />
       <HiringPromptHost />
     </div>
   );

@@ -1,3 +1,6 @@
+## 2026-12-03 — B10 Chat assistant
+- Public pages: "Ask JobsAnytime" chat that answers questions about the site and prices and suggests live jobs. Turned on/off in Admin → Feature switches (starts off). Limit 20 messages per visitor a day.
+
 ## 2026-12-03 — B3 Sign in with Google
 - Sign in / Sign up: "Continue with Google" button. Hidden until an admin turns on the "Sign in with Google" feature switch (after Google is enabled in the auth settings).
 
