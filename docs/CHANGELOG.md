@@ -1,3 +1,6 @@
+## 2026-12-03 — B5 custom prices (Billing plan cards)
+- Billing: monthly plan cards show the employer's custom plan price when an admin set one (checkout already charged it).
+
 ## 2026-12-03 — B5 custom prices per employer (admin editor)
 - Admin → Employers → open an employer → Custom prices → Set prices: give this employer its own price for Blast, Advanced, each pack and each monthly plan. Empty box = normal price; Reset goes back to the normal price.
 
