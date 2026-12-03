@@ -1,3 +1,6 @@
+## 2026-12-03 — C32
+- Referral bonuses are paid through JobsAnytime: employer pays on hire, 30-day hold, referrer gets 85% (C32).
+
 ## 2026-12-03 — C42
 - Homepage: 'Who are you?' popup switched off (admin can turn it on); a small bar offers alerts for the kind of job the visitor opened; 'Looking for a job' opens the job list (C42).
 

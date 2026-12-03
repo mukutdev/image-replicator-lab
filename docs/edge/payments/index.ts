@@ -6,6 +6,8 @@ import { sessionDiscount, sessionDone, stripeApi as stripe, syncSubscription, sy
 //   "create_checkout":        { job_id, product: "standard" | "featured" | "bomb", origin? } -> { url }   ("standard" = Blast, "featured" = Advanced, "bomb" = Bomb: Advanced + 2 extra WhatsApp rounds)
 //   "create_upgrade_checkout": { job_id, origin?, return_path? } -> { url }                  live Blast post -> Advanced (same end date)
 //   "create_offer_checkout":   { job_id, offer: "blast" | "blast_featured", origin? } -> { url }  free post just submitted -> Blast / Advanced at the offer price
+//   "create_referral_checkout": { application_id, origin? } -> { url }   employer pays a referral bonus that is due (hire made) to JobsAnytime; held 30 days
+//   "admin_refund_referral":    { application_id } -> { ok }             admin: refund a held referral bonus to the employer (hire left within 30 days)
 //   "create_credit_checkout": { pack: "credits_10" | ... OR amount_cents ($10-$1,000), company_id?, origin? } -> { url }
 //   "create_pack_checkout":   { pack?: "pack_3" | "pack_5" | ..., company_id?, origin?, return_path? } -> { url }   post pack (posts never expire); no pack = first pack
 //   "create_plan_checkout":   { plan, agree: true, company_id?, origin?, return_path? } -> { url, trial_days }   monthly plan (auto-renews)
@@ -25,6 +27,7 @@ const PRODUCTS: Record<string, { key: string; fallback: string; blurb: string }>
   bomb: { key: "post_bomb", fallback: "Bomb", blurb: "30 days on JobsAnytime, featured placement, 2 extra WhatsApp rounds" },
 };
 const UPGRADE_KEY = "addon_featured_upgrade";
+// v18 (Dec 4, C32): referral bonuses paid through JobsAnytime (create_referral_checkout, admin_refund_referral). Rollback: remove those two blocks.
 // v17 (Dec 4, C27): free-post offer (price rows offer_free_blast / offer_free_blast_featured). Rollback: remove OFFERS and the create_offer_checkout block.
 const OFFERS: Record<string, { key: string; fallback: string; blurb: string }> = {
   blast: { key: "offer_free_blast", fallback: "Blast", blurb: "Upgrade your free post to Blast" },
@@ -282,6 +285,76 @@ Deno.serve(async (req: Request) => {
       await admin.from("payments").update({ status: "failed" }).eq("id", pay.id);
       return json({ error: "Couldn't open the payment page. Please try again." }, 502);
     }
+  }
+
+  // ---------- Referral bonus: employer pays JobsAnytime (C32) ----------
+  if (body.action === "create_referral_checkout") {
+    const appId = String(body.application_id ?? "");
+    if (!/^[0-9a-f-]{36}$/.test(appId)) return json({ error: "Referral not found." }, 404);
+    const { data: app } = await admin.from("applications").select("id, job_id, referral_state, referral_bonus, referrer_id, referral_flagged_at").eq("id", appId).maybeSingle();
+    if (!app || !app.referrer_id) return json({ error: "Referral not found." }, 404);
+    const { data: job } = await admin.from("jobs").select("id, title, company_id").eq("id", app.job_id).maybeSingle();
+    if (!job) return json({ error: "Referral not found." }, 404);
+    const { data: member } = await admin.from("company_members").select("user_id").eq("company_id", job.company_id).eq("user_id", user.id).maybeSingle();
+    if (!member && !isAdmin) return json({ error: "Only the hiring company can pay this bonus." }, 403);
+    if (app.referral_state !== "due") return json({ error: app.referral_state === "held" || app.referral_state === "paid" ? "This bonus is already paid." : "This bonus isn't due yet. It is due once the candidate is marked Hired." }, 409);
+    if (app.referral_flagged_at) return json({ error: "This referral is flagged. Our team will check it first." }, 409);
+    const cents = Math.round(Number(app.referral_bonus) * 100);
+    if (!Number.isInteger(cents) || cents < 100) return json({ error: "This bonus amount can't be paid online. Please contact support." }, 400);
+    const { data: pay, error: payErr } = await admin.from("payments")
+      .insert({ company_id: job.company_id, job_id: job.id, user_id: user.id, product: "referral_bonus", amount_cents: cents })
+      .select("id").single();
+    if (payErr || !pay) { console.error(payErr); return json({ error: "Couldn't start the payment. Please try again." }, 500); }
+    await admin.from("applications").update({ referral_payment_id: pay.id }).eq("id", app.id).eq("referral_state", "due");
+    try {
+      const session = await stripe("checkout/sessions", key, {
+        mode: "payment",
+        "line_items[0][quantity]": "1",
+        "line_items[0][price_data][currency]": "usd",
+        "line_items[0][price_data][unit_amount]": String(cents),
+        "line_items[0][price_data][product_data][name]": "Referral bonus",
+        "line_items[0][price_data][product_data][description]": `${job.title.slice(0, 200)} · Paid to the referrer by JobsAnytime after 30 days; refunded if the hire leaves within 30 days`,
+        customer_email: user.email ?? "",
+        client_reference_id: pay.id,
+        "metadata[payment_id]": pay.id,
+        "metadata[job_id]": job.id,
+        "metadata[product]": "referral_bonus",
+        "metadata[application_id]": app.id,
+        "payment_intent_data[metadata][payment_id]": pay.id,
+        "payment_intent_data[metadata][application_id]": app.id,
+        success_url: returnTo("/employer/referrals", "referral=success&session_id={CHECKOUT_SESSION_ID}"),
+        cancel_url: returnTo("/employer/referrals", "referral=canceled"),
+        expires_at: String(Math.floor(Date.now() / 1000) + 60 * 60),
+      });
+      await admin.from("payments").update({ stripe_session_id: session.id, livemode: !!session.livemode }).eq("id", pay.id);
+      return json({ url: session.url, test_mode: !session.livemode, amount_cents: cents });
+    } catch (e) {
+      console.error(String(e));
+      await admin.from("payments").update({ status: "failed" }).eq("id", pay.id);
+      return json({ error: "Couldn't open the payment page. Please try again." }, 502);
+    }
+  }
+
+  // ---------- Admin: refund a held referral bonus to the employer (C32) ----------
+  if (body.action === "admin_refund_referral") {
+    if (!isAdmin) return json({ error: "Admins only." }, 403);
+    const appId = String(body.application_id ?? "");
+    if (!/^[0-9a-f-]{36}$/.test(appId)) return json({ error: "Referral not found." }, 404);
+    const { data: app } = await admin.from("applications").select("id, referral_state, referral_payment_id, referral_bonus").eq("id", appId).maybeSingle();
+    if (!app) return json({ error: "Referral not found." }, 404);
+    if (app.referral_state !== "held" || !app.referral_payment_id) return json({ error: "Only a bonus that is on hold can be refunded." }, 409);
+    const { data: pay } = await admin.from("payments").select("id, status, stripe_payment_intent, amount_cents").eq("id", app.referral_payment_id).maybeSingle();
+    if (!pay || pay.status !== "paid" || !pay.stripe_payment_intent) return json({ error: "The payment for this bonus wasn't found." }, 409);
+    try {
+      await stripe("refunds", key, { payment_intent: pay.stripe_payment_intent, "metadata[application_id]": app.id, reason: "requested_by_customer" });
+    } catch (e) {
+      console.error("refund", String(e));
+      return json({ error: "Stripe couldn't refund this payment. Please refund it in the Stripe dashboard." }, 502);
+    }
+    await admin.from("payments").update({ status: "refunded" }).eq("id", pay.id);
+    await admin.from("applications").update({ referral_state: "refunded", referral_refunded_at: new Date().toISOString() }).eq("id", app.id);
+    await admin.from("audit_log").insert({ actor_id: user.id, action: "referral_refunded", target_type: "application", target_id: app.id, details: { amount_cents: pay.amount_cents, payment_id: pay.id } });
+    return json({ ok: true });
   }
 
   // ---------- Buy interview credit ----------
