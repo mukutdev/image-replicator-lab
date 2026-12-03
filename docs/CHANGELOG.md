@@ -1,3 +1,6 @@
+## 2026-12-03 — C21
+- Clients page opens only on the Agency plan (Premium includes it); others see a short note with a link to the plan.
+
 ## 2026-12-03 — C18
 - Removed the old link to the deleted sample company /companies/monsey-provisions (stale saved cards are cleared).
 

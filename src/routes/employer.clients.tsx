@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { PageContainer } from "@/components/app";
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
-import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { Archive, ArchiveRestore, Briefcase, ChevronDown, Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/jobsanytime";
@@ -14,6 +14,7 @@ import { cn } from "@/lib/utils";
 import { pageHead } from "@/lib/seo";
 import { agencyClientsOverviewQuery, deleteClient, setClientArchived, type AgencyClientOverview } from "@/lib/agency-clients";
 import { friendlyError } from "@/lib/db/errors";
+import { employerPlanQuery } from "@/lib/plans";
 
 export const Route = createFileRoute("/employer/clients")({
   head: () => pageHead("Clients", "Organize the companies you hire for and the jobs you manage for them."),
@@ -34,7 +35,24 @@ function ClientsPage() {
       </PageContainer>
     );
   }
-  return <AgencyClients userId={session.userId} companyId={company.id} />;
+  return <AgencyPlanGate userId={session.userId}><AgencyClients userId={session.userId} companyId={company.id} /></AgencyPlanGate>;
+}
+
+/** Aron C21: Clients is part of the Agency plan (Premium includes everything in Agency). Other accounts see a short note instead. */
+const CLIENT_PLANS = new Set(["recruiter_pro", "recruiter_agency"]);
+function AgencyPlanGate({ userId, children }: { userId: string; children: React.ReactNode }) {
+  const plan = useQuery(employerPlanQuery(userId));
+  if (plan.isPending) return <PageSkeleton path="/employer/clients" />;
+  const p = plan.data?.plan;
+  const ok = !!p && CLIENT_PLANS.has(p.key) && ["active", "trialing", "past_due"].includes(p.status);
+  if (ok || plan.isError) return <>{children}</>;
+  return (
+    <PageContainer size="narrow" className="space-y-3">
+      <PageHeader title="Clients" />
+      <p className="text-sm text-muted-foreground">The Clients page is part of the Agency plan. It lets you add the companies you hire for and post jobs for them.</p>
+      <Button asChild className="w-fit"><Link to="/employer/billing">See the Agency plan</Link></Button>
+    </PageContainer>
+  );
 }
 
 function AgencyClients({ userId, companyId }: { userId: string; companyId: string }) {
