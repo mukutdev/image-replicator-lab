@@ -11,7 +11,7 @@
   Changes so far are small text/className edits. Run `bun install && bunx tsc --noEmit && bun test` if possible.
 - Copy of this file also lives in the claude.ai Project "JobsAnytime" docs (claude/client-requests-2026-12.md).
 
-**NEXT STEP:** B1/B2 plans below are waiting for Mukut's OK + "Bomb package" details. No DB changes made yet.
+**NEXT STEP:** waiting on answers to the questions below. No DB / edge-function changes made yet. Suggested order once answered: B6 → B4 → B5 → B1 → B2 → B3 → B8 → B9 → B7 → B10.
 
 ## Database access (found 2026-12-03)
 - Supabase project "jobsanytime web app", id `gipkdgvikgcgrvajruoj` (Lovable Cloud). Reachable via the Supabase connector (execute_sql / apply_migration).
@@ -20,6 +20,20 @@
 - employer_posting_options() offers only the FIRST pack (order by sort_order limit 1) — matters for B6.
 - Plan posts are never Featured today; there is no monthly Featured quota anywhere → B1 "Premium 4 Featured/month" is new backend work.
 - No resume-hold logic exists → B2 is new backend work.
+- Backend code (Supabase edge functions) is NOT in the repo: 21 deployed functions incl. payments, stripe-webhook, admin-users, candidate-search, notify, apply-auth-config. Read with get_edge_function; any change = deploy_edge_function (save a copy under docs/edge/<name>/ in the repo first).
+- payments fn: Stripe Checkout; prices from price_settings; promo codes are made in the Stripe dashboard (allow_promotion_codes) and recorded on payments.promo_code/discount_cents → B4 admin page = list/create/disable Stripe promotion codes via a new payments action.
+- create_pack_checkout always uses the first pack row → B6 needs a `pack` key param + all packs in employer_posting_options + UI cards.
+- company_members table already exists (company_id, user_id) and every payment/job check uses it → B7 Team builds on it (add role + invites).
+- admin-users fn exists → B8 likely extends it.
+- Build check blocked: bun/npm installs denied in this sandbox. Verify each push in the Lovable preview instead.
+
+## Questions sent to Mukut (2026-12-03) — need answers before Batch B
+1. Bomb package: price, what's inside, one-time or monthly?
+2. B2 "max 5/day": per Premium employer, or 5 held resumes site-wide per day?
+3. B6 packs: which sizes + prices (e.g. 5-pack $X, 10-pack $Y)?
+4. B5 custom prices: per employer override of which prices (posts, packs, plans)? Set by admin on the employer page?
+5. B3 Google sign-in: Lovable Cloud → Users → Auth → enable Google (managed) — Mukut to switch on, or provide Google OAuth client ID/secret.
+6. B10 chat assistant: answers from site help/FAQ only, or can it search jobs too? Any monthly AI cost cap?
 
 Status: [ ] todo · [~] in progress · [x] done · [?] waiting on client
 
@@ -31,7 +45,7 @@ Status: [ ] todo · [~] in progress · [x] done · [?] waiting on client
 - [x] A5. Monthly plan cards: button "Try now — Free" (trial plans) / "Start plan"; line under it "Free for 7 days, then $X/month. Cancel anytime." Verified-only plans STILL open the verification dialog on click (only the label changed). Checkout confirm dialog keeps "Card needed…" terms. — PlanBilling.tsx, src/lib/package-access.ts (planCardLabel, planCardTerms) — ee7578f
 - [x] A6. Monthly plan cards: show first 2 benefits + "View all benefits / Hide benefits" toggle; removed promo-code line under plan cards and under the pack Buy button. Promo line kept on the post-checkout summary (PostingCheckout.tsx:257) since that's the only hint codes exist. — PlanBilling.tsx — ee7578f
 - [x] A6b. Pay-per-post cards (Free / Blast / Advanced / Blast 3-pack) to match client mockup (short list, "10% of proceeds go to TorahAnytime" strip, View all benefits, "One-time payment. Post stays live 30 days.") — PostingCheckout.tsx — e979ced. Blast/Advanced/pack cards show first 2 benefits; toggle + TorahAnytime strip sit under each card (outside the radio button); "AI interviews included" line kept visible; Free card unchanged. Benefit wording itself comes from admin pricing config (pr.posts / pr.pack .includes) — reorder lines in admin Pricing to choose which 2 show first.
-- [x] A7. Applicant list dots (6b40ef0: key line "● New, not opened yet  ● Active in the last 14 days" above the Applicants list): blue = new applicant not opened yet; green = job seeker active in last 14 days (src/routes/employer.applicants.tsx:275, PrescreenResults.tsx:163). Tooltip only on hover, so invisible on phones. Proposal: small legend line above list. Waiting on client.
+- [x] A7. Applicant list dots (6b40ef0: key line "● New, not opened yet  ● Active in the last 14 days" above the Applicants list): blue = new applicant not opened yet; green = job seeker active in last 14 days (src/routes/employer.applicants.tsx:275, PrescreenResults.tsx:163).
 
 ## Batch B — Paid features (client approved, $200 paid)
 - [ ] B1. Bomb package + Premium's 4 Featured listings a month
