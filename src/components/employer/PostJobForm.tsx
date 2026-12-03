@@ -306,7 +306,8 @@ export function PostJobForm(props: PostJobFormProps) {
       autosave.saveNow({ ...snapshot, d: { ...d, title: titleGuess || d.title }, cat: top, aiPick: top, alts: hits.slice(1, 3).map(toV), rawTitle: firstLine, step: 1, notices: [] }, d.description);
     }
   };
-  const previewSalary = formatSalary({ salary_min: d.min ? +d.min : null, salary_max: d.max ? +d.max : null, salary_period: period, hide_salary: false, post_type: "free" });
+  // Aron C24: once "Hide salary" is chosen (paid options only), the preview hides it too.
+  const previewSalary = formatSalary({ salary_min: d.min ? +d.min : null, salary_max: d.max ? +d.max : null, salary_period: period, hide_salary: checkout.hideSalary && !["free", "trial"].includes(checkout.method ?? "free"), post_type: "standard" });
   const set = (k: keyof Draft) => (v: string) => { autosave.markChanged(); setD({ ...d, [k]: v }); };
   // Visitors never see the plan step here; prices appear only after sign-in, on the final step.
   const shownSteps = guest ? steps.slice(0, 3) : steps;

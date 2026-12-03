@@ -1,3 +1,6 @@
+## 2026-12-03 — C24
+- Hide salary: the posting preview now hides the salary too (the live job, cards and emails already did).
+
 ## 2026-12-03 — C23
 - Employer Monthly says 4 active posts everywhere.
 

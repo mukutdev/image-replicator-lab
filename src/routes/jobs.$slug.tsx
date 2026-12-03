@@ -50,7 +50,7 @@ export const Route = createFileRoute("/jobs/$slug")({
     if (!job) throw notFound();
     return {
       title: job.title, slug: job.slug, company: jobEmployer(job).name, city: job.city, state: job.state,
-      share: `${job.city}, ${job.state} · ${formatSalary(job) ?? EMPLOYMENT_LABEL[job.employment_type]}`,
+      share: `${jobLocationName(job)} · ${formatSalary(job) ?? EMPLOYMENT_LABEL[job.employment_type]}`,
       description: snippet(job.description, 155),
       jsonLd: buildJobPostingJsonLd(job),
     };
