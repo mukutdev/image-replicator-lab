@@ -25,6 +25,7 @@ import { Route as NotificationsRouteImport } from './routes/notifications'
 import { Route as PostAJobRouteImport } from './routes/post-a-job'
 import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as WhatsappRouteImport } from './routes/whatsapp'
 import { Route as RecruitersRouteImport } from './routes/recruiters'
 import { Route as ReferralsRouteImport } from './routes/referrals'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
@@ -186,6 +187,11 @@ const PricingRoute = PricingRouteImport.update({
 const PrivacyRoute = PrivacyRouteImport.update({
   id: '/privacy',
   path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WhatsappRoute = WhatsappRouteImport.update({
+  id: '/whatsapp',
+  path: '/whatsapp',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RecruitersRoute = RecruitersRouteImport.update({
@@ -619,6 +625,7 @@ export interface FileRoutesByFullPath {
   '/post-a-job': typeof PostAJobRoute
   '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
+  '/whatsapp': typeof WhatsappRoute
   '/recruiters': typeof RecruitersRouteWithChildren
   '/referrals': typeof ReferralsRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -715,6 +722,7 @@ export interface FileRoutesByTo {
   '/post-a-job': typeof PostAJobRoute
   '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
+  '/whatsapp': typeof WhatsappRoute
   '/referrals': typeof ReferralsRoute
   '/reset-password': typeof ResetPasswordRoute
   '/resume': typeof ResumeRoute
@@ -815,6 +823,7 @@ export interface FileRoutesById {
   '/post-a-job': typeof PostAJobRoute
   '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
+  '/whatsapp': typeof WhatsappRoute
   '/recruiters': typeof RecruitersRouteWithChildren
   '/referrals': typeof ReferralsRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -917,6 +926,7 @@ export interface FileRouteTypes {
     | '/post-a-job'
     | '/pricing'
     | '/privacy'
+    | '/whatsapp'
     | '/recruiters'
     | '/referrals'
     | '/reset-password'
@@ -1013,6 +1023,7 @@ export interface FileRouteTypes {
     | '/post-a-job'
     | '/pricing'
     | '/privacy'
+    | '/whatsapp'
     | '/referrals'
     | '/reset-password'
     | '/resume'
@@ -1112,6 +1123,7 @@ export interface FileRouteTypes {
     | '/post-a-job'
     | '/pricing'
     | '/privacy'
+    | '/whatsapp'
     | '/recruiters'
     | '/referrals'
     | '/reset-password'
@@ -1213,6 +1225,7 @@ export interface RootRouteChildren {
   PostAJobRoute: typeof PostAJobRoute
   PricingRoute: typeof PricingRoute
   PrivacyRoute: typeof PrivacyRoute
+  WhatsappRoute: typeof WhatsappRoute
   RecruitersRoute: typeof RecruitersRouteWithChildren
   ReferralsRoute: typeof ReferralsRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
@@ -1340,6 +1353,13 @@ declare module '@tanstack/react-router' {
       path: '/privacy'
       fullPath: '/privacy'
       preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/whatsapp': {
+      id: '/whatsapp'
+      path: '/whatsapp'
+      fullPath: '/whatsapp'
+      preLoaderRoute: typeof WhatsappRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/recruiters': {
@@ -2120,6 +2140,7 @@ const rootRouteChildren: RootRouteChildren = {
   PostAJobRoute: PostAJobRoute,
   PricingRoute: PricingRoute,
   PrivacyRoute: PrivacyRoute,
+  WhatsappRoute: WhatsappRoute,
   RecruitersRoute: RecruitersRouteWithChildren,
   ReferralsRoute: ReferralsRoute,
   ResetPasswordRoute: ResetPasswordRoute,

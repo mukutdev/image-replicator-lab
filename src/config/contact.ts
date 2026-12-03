@@ -21,3 +21,10 @@ export function whatsappChatLink(number: string = WHATSAPP_NUMBER): string | nul
   const digits = number.replace(/\D/g, "");
   return digits ? `https://wa.me/${digits}?text=Hi%20JobsAnytime` : null;
 }
+
+/** "+13292363223" -> "1-329-236-3223" */
+export function displayWhatsAppNumber(n: string = WHATSAPP_NUMBER) {
+  const d = n.replace(/\D/g, "");
+  return d.length === 11 ? `${d[0]}-${d.slice(1, 4)}-${d.slice(4, 7)}-${d.slice(7)}` : n;
+}
+
