@@ -20,13 +20,14 @@
 - B2: hold = per Premium employer, up to 5 new resumes a day, 24h before public.
 - B1: Bomb package = one-time $249: Advanced (Featured) post + 2 extra WhatsApp blast rounds. Premium gets 4 Featured posts/month (resets each billing period).
 - B3: Google sign-in button behind a feature switch (off until Google is enabled in Lovable Cloud auth).
-- B10: assistant answers site/help questions and can suggest live jobs; capped (e.g. 20 messages/visitor/day); behind a feature switch. Mukut tests B4 + B7 + B8 + B9 in the Lovable preview (could not verify build: no package install here, Chrome extension offline). After OK: Next item not needing answers: B7 (team; /employer/team is a placeholder path). Still waiting on answers for B1/B2/B3/B5/B6/B10. Suggested order once answered: B6 → B4 → B5 → B1 → B2 → B3 → B8 → B9 → B7 → B10.
+- B10: assistant answers site/help questions and can suggest live jobs; capped (e.g. 20 messages/visitor/day); behind a feature switch.
+- Mukut still to test in preview: B4, B7, B8, B9 (build not verifiable here: no package install, Chrome extension offline).
 
 ## Database access (found 2026-12-03)
 - Supabase project "jobsanytime web app", id `gipkdgvikgcgrvajruoj` (Lovable Cloud). Reachable via the Supabase connector (execute_sql / apply_migration).
 - NO supabase/migrations folder in the repo — DB changes go through apply_migration; save each SQL also as docs/sql/<date>_<name>.sql in the repo so it is tracked.
 - Pricing tables: public.price_settings (post_standard Blast $89, post_featured Advanced $149, pack_3 $225, plans employer_monthly $199 / recruiter_pro "Agency" $450 / recruiter_agency "Premium" $799, addons, credits); public.plans (limits/features per plan).
-- employer_posting_options() offers only the FIRST pack (order by sort_order limit 1) — matters for B6.
+- employer_posting_options() now returns pack.offers (all packs) + company prices (since migration prices_packs_overrides).
 - Plan posts are never Featured today; there is no monthly Featured quota anywhere → B1 "Premium 4 Featured/month" is new backend work.
 - No resume-hold logic exists → B2 is new backend work.
 - Backend code (Supabase edge functions) is NOT in the repo: 21 deployed functions incl. payments, stripe-webhook, admin-users, candidate-search, notify, apply-auth-config. Read with get_edge_function; any change = deploy_edge_function (save a copy under docs/edge/<name>/ in the repo first).
@@ -36,7 +37,7 @@
 - admin-users fn exists → B8 likely extends it.
 - Build check blocked: bun/npm installs denied in this sandbox. Verify each push in the Lovable preview instead.
 
-## Questions sent to Mukut (2026-12-03) — need answers before Batch B
+## Questions sent to Mukut (2026-12-03) — answered with "do what you think best" → see Decisions above
 1. Bomb package: price, what's inside, one-time or monthly?
 2. B2 "max 5/day": per Premium employer, or 5 held resumes site-wide per day?
 3. B6 packs: which sizes + prices (e.g. 5-pack $X, 10-pack $Y)?
