@@ -421,9 +421,8 @@ export function PostJobForm(props: PostJobFormProps) {
             ) : null}
             <div data-tour="post-location"><LocationField value={d.location} onChange={set("location")} />{errs.location ? <Err>{errs.location}</Err> : null}</div>
             <Field label="Salary period"><Select value={period} onValueChange={(v) => setPeriod(v as SalaryPeriod)}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{(["hour", "day", "week", "month", "year"] as const).map((p) => <SelectItem key={p} value={p}>Per {p}</SelectItem>)}</SelectContent></Select></Field>
-            <Field tourTarget="post-salary" label="Salary min ($)"><BufferedInput aria-label="Salary minimum" aria-invalid={!!salaryErrors.min} inputMode="numeric" className="nums" value={d.min} onBlur={() => setSalaryTouched(true)} transform={(v) => v.replace(/\D/g, "")} onValueChange={set("min")} />{salaryErrors.min ? <Err>{salaryErrors.min}</Err> : null}</Field>
-            <Field label="Salary max ($)"><BufferedInput aria-label="Salary maximum" aria-invalid={!!salaryErrors.max} inputMode="numeric" className="nums" value={d.max} onBlur={() => setSalaryTouched(true)} transform={(v) => v.replace(/\D/g, "")} onValueChange={set("max")} />{salaryErrors.max ? <Err>{salaryErrors.max}</Err> : null}</Field>
-            {salaryErrors.salary ? <p className="text-xs text-destructive sm:col-span-2" role="alert">{salaryErrors.salary}</p> : null}
+            <Field tourTarget="post-salary" label="Salary min ($)" required={selectedType === "free"}><BufferedInput aria-label="Salary minimum" aria-invalid={!!salaryErrors.min} inputMode="numeric" className="nums" value={d.min} onBlur={() => setSalaryTouched(true)} transform={(v) => v.replace(/\D/g, "")} onValueChange={set("min")} />{salaryErrors.min && d.min ? <Err>{salaryErrors.min}</Err> : null}</Field>
+            <Field label="Salary max ($)" required={selectedType === "free"}><BufferedInput aria-label="Salary maximum" aria-invalid={!!salaryErrors.max} inputMode="numeric" className="nums" value={d.max} onBlur={() => setSalaryTouched(true)} transform={(v) => v.replace(/\D/g, "")} onValueChange={set("max")} />{salaryErrors.max && d.max ? <Err>{salaryErrors.max}</Err> : null}</Field>
             <ReferralBonusField value={d.referralBonus} onChange={set("referralBonus")} />
             <Field label="Employment type"><Pick value={d.job_type} options={["Full-time", "Part-time", "Temporary", "Contract", "Internship"]} onChange={set("job_type")} /></Field>
             <Field label="Work arrangement"><Pick value={d.work_mode} options={["On-site", "Hybrid", "Remote"]} onChange={set("work_mode")} /></Field>
@@ -525,8 +524,8 @@ export function PostJobForm(props: PostJobFormProps) {
 function Err({ children }: { children: ReactNode }) {
   return <span role="alert" className="block text-xs text-destructive">{children}</span>;
 }
-function Field({ label, children, className, tourTarget }: { label: string; children: ReactNode; className?: string | undefined; tourTarget?: string }) {
-  return <div data-tour={tourTarget} className={cn("space-y-1.5", className)}><Label className="text-sm font-medium text-ink">{label}</Label>{children}</div>;
+function Field({ label, children, className, tourTarget, required }: { label: string; children: ReactNode; className?: string | undefined; tourTarget?: string; required?: boolean }) {
+  return <div data-tour={tourTarget} className={cn("space-y-1.5", className)}><Label className="text-sm font-medium text-ink">{label}{required ? <span className="ml-0.5 text-destructive" aria-hidden="true">*</span> : null}</Label>{children}</div>;
 }
 function Pick({ value, options, onChange }: { value: string; options: string[]; onChange: (v: string) => void }) {
   return (
