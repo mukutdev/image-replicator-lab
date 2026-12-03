@@ -1,3 +1,6 @@
+## 2026-12-03 — C10
+- Terms of Service and Privacy Policy pages now have full text (C10).
+
 ## 2026-12-03 — C28
 - Post a job: /post-a-job and /employer/jobs/new now show the same steps and the same prices (visitors see the options, then sign up to publish).
 
