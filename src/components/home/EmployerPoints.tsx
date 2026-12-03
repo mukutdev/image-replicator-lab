@@ -17,7 +17,7 @@ export function EmployerPoints({ tone = "light", className }: { tone?: "light" |
       </ul>
       <p className={cn("mt-5 flex items-start gap-3 rounded-xl border p-4 text-base font-semibold", dark ? "border-featured/40 bg-featured/15 text-ink-foreground" : "border-featured/40 bg-featured-bg text-ink")}>
         <Sparkles className={cn("mt-0.5 size-5 shrink-0", dark ? "text-featured" : "text-featured-fg")} aria-hidden />
-        <span>+ {EMPLOYER_SPECIAL}</span>
+        <span>{EMPLOYER_SPECIAL}</span>
       </p>
     </div>
   );

@@ -1,3 +1,6 @@
+## 2026-12-03 — C29, C30
+- Employer page: new last bullet "Every paid job featured in our WhatsApp network and weekly email blast."; removed the "+" before the TorahAnytime card.
+
 ## 2026-12-03 — C25
 - Paid posts now say AI interview credits: Blast 150, Advanced 275 (no more "30 interviews").
 

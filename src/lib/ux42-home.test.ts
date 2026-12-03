@@ -27,7 +27,7 @@ describe("matches", () => {
 
 describe("employer list", () => {
   it("has the five agreed lines and the TorahAnytime note", () => {
-    expect(EMPLOYER_POINTS).toHaveLength(5);
+    expect(EMPLOYER_POINTS).toHaveLength(6);
     expect(EMPLOYER_POINTS[1]).toBe("Matches ranked Strong / Good / Potential — with the reason why.");
     expect(EMPLOYER_SPECIAL).toBe("Something special: 10% of proceeds goes to TorahAnytime.");
   });

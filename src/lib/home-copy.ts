@@ -10,6 +10,7 @@ export const EMPLOYER_POINTS = [
   "AI writes your job post for you, from a few bullet points (even messy notes).",
   "Active in NY & NJ communities now, expanding.",
   "AI voice & video prescreening — candidates screened before you ever get on a call.",
+  "Every paid job featured in our WhatsApp network and weekly email blast.",
 ] as const;
 
 export const EMPLOYER_SPECIAL = "Something special: 10% of proceeds goes to TorahAnytime.";
