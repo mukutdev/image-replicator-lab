@@ -25,3 +25,11 @@ export function bonusError(value: string, minimum: number): string | undefined {
 }
 export const localToday = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
 export const validPaidDate = (date: string, today = localToday()) => /^\d{4}-\d{2}-\d{2}$/.test(date) && date <= today && !Number.isNaN(new Date(`${date}T00:00:00`).getTime());
+/** C35: count a referral-link visit once per browser per link per day (best effort; never blocks the page). */
+export function shouldCountReferralClick(code: unknown, now = Date.now()): code is string {
+  if (!validReferralCode(code)) return false;
+  const key = `ja_refclick_${code}`;
+  const day = new Date(now).toISOString().slice(0, 10);
+  try { if (localStorage.getItem(key) === day) return false; localStorage.setItem(key, day); } catch { /* Storage is optional. */ }
+  return true;
+}

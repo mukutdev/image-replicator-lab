@@ -3,7 +3,7 @@ import { RichDescription } from "@/components/jobsanytime/RichDescription";
 import { snippet } from "@/lib/rich-text";
 import type { ReactNode } from "react";
 import { useEffect, useState } from "react";
-import { saveReferral, validReferralCode } from "@/lib/referral-storage";
+import { saveReferral, shouldCountReferralClick, validReferralCode } from "@/lib/referral-storage";
 import { ReferralBonusBadge } from "@/components/jobsanytime/ReferralBonus";
 import { ReferSomeone } from "@/components/jobsanytime/ReferSomeone";
 import { categoryLabel, categoryName, subBySlug } from "@/config/categories";
@@ -116,7 +116,12 @@ function JobDetail({ jobOverride }: { jobOverride?: PublicJobDetail } = {}) {
   const { ref } = Route.useSearch();
   const { data: publicJob } = useSuspenseQuery(jobQuery(slug));
   const job = jobOverride ?? publicJob;
-  useEffect(() => { if (job && ref) saveReferral(job.id, ref); }, [job?.id, ref]);
+  useEffect(() => {
+    if (!job || !ref) return;
+    saveReferral(job.id, ref);
+    // C35: count the click for the referrer's "My referrals" page.
+    if (shouldCountReferralClick(ref)) void import("@/integrations/supabase/client").then(({ supabase }) => (supabase.rpc as unknown as (n: string, a: Record<string, unknown>) => Promise<unknown>)("record_referral_click", { _code: ref })).catch(() => undefined);
+  }, [job?.id, ref]);
   const { data: session } = useSessionInfo();
   const navigate = useNavigate();
   const { href } = useLocation();

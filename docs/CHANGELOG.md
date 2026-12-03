@@ -1,3 +1,6 @@
+## 2026-12-03 — C35
+- My referrals: each link shows clicks, applications and hires.
+
 ## 2026-12-03 — C34
 - Post a job, Step 3 preview: the referral bonus now shows, like on the live job page.
 
