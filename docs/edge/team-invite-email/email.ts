@@ -40,7 +40,8 @@ export function layout(o: { site: string; preheader: string; eyebrow: string; ti
       <tr><td align="center" style="padding:26px 12px 0;font-family:${FONT};font-size:12px;line-height:19px;color:${MUTED};">
         <strong style="color:#64748B;">JobsAnytime</strong> &middot; Hiring just got easier.<br>
         Serving Jewish communities across America.<br><br>
-        ${o.footer ?? "You&rsquo;re receiving this because you have a JobsAnytime account."}
+        ${o.footer ?? "You&rsquo;re receiving this because you have a JobsAnytime account."}<br><br>
+        JobsAnytime is a job platform, not an employment agency or recruiting firm. We provide the tools and the distribution &mdash; employers make their own hiring decisions, and we don&rsquo;t guarantee that a position will be filled or a candidate hired.
       </td></tr>
     </table>
   </td></tr>

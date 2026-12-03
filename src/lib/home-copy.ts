@@ -27,3 +27,6 @@ export const HERO_TEXT = "Find local jobs or hire across your community. New job
 export const HERO_BADGES = { seekers: { value: "20,000+", label: "job seekers on WhatsApp" }, speed: { value: "10X", label: "faster hiring" } } as const;
 /** Small checkmark badges under the hero picture (never over the person). */
 export const HERO_CHECKS = ["Resume Matching", "Strong Match", "Screening Completed"] as const;
+
+/** Platform disclaimer (Aron, Dec 1): site footer and the footer of every email (copy in the notify / weekly-email / team-invite-email edge functions). */
+export const PLATFORM_DISCLAIMER = "JobsAnytime is a job platform, not an employment agency or recruiting firm. We provide the tools and the distribution \u2014 employers make their own hiring decisions, and we don't guarantee that a position will be filled or a candidate hired.";

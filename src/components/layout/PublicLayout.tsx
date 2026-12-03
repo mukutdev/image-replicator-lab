@@ -23,6 +23,7 @@ import { SiteAssistant } from "@/components/jobsanytime/SiteAssistant";
 import { useCategories } from "@/config/categories";
 import { FACEBOOK_URL, INSTAGRAM_URL, validSocialUrl } from "@/config/contact";
 import { GUEST_POST_PATH, startHiring } from "@/lib/hiring-path";
+import { PLATFORM_DISCLAIMER } from "@/lib/home-copy";
 import { HiringPromptHost } from "@/components/home/HiringPromptHost";
 
 const navLinks = [
@@ -251,7 +252,8 @@ function Footer() {
           JobsAnytime
         </p>
 
-        <div className="flex flex-col items-center justify-between gap-3 border-t border-ink-foreground/10 py-6 font-mono text-[11px] text-ink-foreground/75 sm:flex-row">
+        <p className="mx-auto max-w-3xl border-t border-ink-foreground/10 pt-6 text-center text-xs leading-relaxed text-ink-foreground/75">{PLATFORM_DISCLAIMER}</p>
+        <div className="flex flex-col items-center justify-between gap-3 pb-6 pt-4 font-mono text-[11px] text-ink-foreground/75 sm:flex-row">
           <span>© 2026 JobsAnytime · Brooklyn, NY</span>
           {SHOW_UPCOMING ? <span>WhatsApp alerts coming soon</span> : null}
         </div>

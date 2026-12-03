@@ -1,3 +1,6 @@
+## 2026-12-03 — C9
+- Disclaimer "JobsAnytime is a job platform, not an employment agency..." added to the site footer and to the footer of all notification, weekly and team-invite emails.
+
 ## 2026-12-03 — C8
 - Main menu: added Resume Builder — Free and Search Candidates — Free (above For Employers). Smaller screens use the menu button so the bar never wraps.
 
