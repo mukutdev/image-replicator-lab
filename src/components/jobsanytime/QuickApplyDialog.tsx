@@ -173,7 +173,7 @@ export function QuickApplyDialog({ open, onOpenChange, jobId, jobTitle, company,
               <label className="flex items-center gap-2 text-xs text-ink">
                 <Checkbox checked={share} onCheckedChange={v => setShare(v === true)} />
                 Share my phone and email
-                <HelpTip text="When enabled, employers you apply to can see your phone and email. Otherwise they can reach you through JobsAnytime." />
+                <HelpTip text="When enabled, employers you apply to can see your phone and email. Otherwise, they can reach you only through JobsAnytime." />
               </label>
               {err ? <p role="alert" className="rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive">{err}</p> : null}
             </form>

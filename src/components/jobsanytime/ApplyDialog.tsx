@@ -155,7 +155,7 @@ export function ApplyDialog({ open, onOpenChange, jobId, jobTitle, company, uses
                     <label className="flex items-center gap-2 pt-1 text-xs text-ink">
                       <Checkbox checked={shareValue} onCheckedChange={(v) => setShare(v === true)} />
                       Share my phone and email
-                      <HelpTip text="When enabled, employers you apply to can see your phone and email. Otherwise they can reach you through JobsAnytime." />
+                      <HelpTip text="When enabled, employers you apply to can see your phone and email. Otherwise, they can reach you only through JobsAnytime." />
                     </label>
                   </div>
                 </div>

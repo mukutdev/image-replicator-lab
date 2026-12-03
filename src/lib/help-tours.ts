@@ -90,7 +90,7 @@ export const EMPLOYER_TOURS: HelpTour[] = [
     step("billing-cancel", "Manage renewal", "Cancel an active plan here when available. Review the end date in the confirmation first."),
   ]),
   tour("employer-company", "Company profile", "/employer/company", [
-    step("company-logo", "Make your company recognisable", "Add your company logo so job seekers can recognise who is hiring."),
+    step("company-logo", "Make your company recognizable", "Add your company logo so job seekers can recognize who is hiring."),
     step("company-details", "Tell people about your company", "Check your name, website and description. Clear details help people understand the workplace."),
     step("company-preview", "See the public view", "This preview shows how your company details look to job seekers."),
   ]),
