@@ -22,7 +22,7 @@ import { shareJobOnWhatsApp } from "@/lib/share";
 import { deleteJob, getJobById, setJobStatus, submitFreeJob, type EmployerStatusMove } from "@/lib/db/jobs";
 import { DbFriendlyError, friendlyError, JOB_HAS_APPLICANTS } from "@/lib/db/errors";
 import { EMPLOYMENT, labelOf } from "@/lib/employer-jobs";
-import { confirmPayment, isPaymentPending, PAYMENT_PROCESSING, startCheckout } from "@/lib/payments";
+import { confirmPayment, isPaymentPending, PAYMENT_PROCESSING, retryProductFor, startCheckout } from "@/lib/payments";
 import { JobStatusTracker } from "@/components/employer/JobStatusTracker";
 import { JobPreviewDialog } from "@/components/employer/JobPreviewDialog";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -151,7 +151,7 @@ function EmployerJobs() {
     setPayingId(j.id);
     try {
       const job = await getJobById(j.id);
-      const url = await startCheckout(j.id, job?.post_type === "featured" ? "featured" : "standard", window.location.origin);
+      const url = await startCheckout(j.id, await retryProductFor(j.id, job?.post_type), window.location.origin);
       window.location.assign(url);
     } catch (e) { toast.error(friendlyError(e)); setPayingId(null); }
   };

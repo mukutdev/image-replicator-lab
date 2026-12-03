@@ -1,3 +1,6 @@
+## 2026-12-03 — Bomb payment retry fix
+- If a Bomb checkout is canceled, "Try again" now reopens checkout for Bomb ($249) instead of Advanced.
+
 ## 2026-12-03 — Team invite fix
 - Someone invited to an employer team who already had a job-seeker account now joins the team when they sign in.
 

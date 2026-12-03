@@ -228,3 +228,15 @@ export function promoBreakdown(p: { amount_cents: number; list_cents?: number | 
   const list = p.list_cents ?? p.amount_cents + discount;
   return { list: formatCents(list), code: p.promo_code ?? "", discount: `−${formatCents(discount)}`, paid: formatCents(p.amount_cents) };
 }
+
+/**
+ * Product for "pay again" on an unpaid draft: the last post checkout started for this job (so a canceled Bomb checkout restarts as Bomb),
+ * else the draft's post type. RLS: company members only.
+ */
+export async function retryProductFor(jobId: string, postType: string | null | undefined): Promise<"standard" | "featured" | "bomb"> {
+  const fallback = postType === "featured" ? "featured" : "standard";
+  const { data } = await supabase.from("payments").select("product").eq("job_id", jobId).in("product", ["standard", "featured", "bomb"])
+    .order("created_at", { ascending: false }).limit(1).maybeSingle();
+  const last = (data as { product?: string } | null)?.product;
+  return last === "bomb" && postType === "featured" ? "bomb" : fallback;
+}
