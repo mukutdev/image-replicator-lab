@@ -1,3 +1,6 @@
+## 2026-12-03 — B6 more pack sizes (step 4: admin)
+- Admin → Pricing: the 5-pack and 10-pack now sit under "Packs" with the 3-pack (sorted by size), each showing how many posts it gives.
+
 ## 2026-12-03 — B6 more pack sizes (step 2: choose pack size)
 - Post a job and Billing: the pack card now has a 3 / 5 / 10 posts switch. Price, price per post, savings and benefits follow the chosen size; Buy opens checkout for that pack.
 - Billing pack history says "Bought a 5-post pack" etc.
