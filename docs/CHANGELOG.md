@@ -1,3 +1,6 @@
+## 2026-12-03 — C33
+- Referral links now always use jobsanytime.net (not the staging address).
+
 ## 2026-12-03 — C39
 - Homepage logo strip: MAI and Hire Partners fill their tiles; Sparks and Yedei are larger.
 

@@ -11,14 +11,14 @@ import { getReferralLink, referralSettingsQuery } from "@/lib/referrals";
 import { referralLink } from "@/lib/referral-storage";
 import { copyText, type SharePayload } from "@/lib/share";
 import { rememberReturnTo, useSessionInfo } from "@/lib/auth";
-import { SITE_URL } from "@/config/site";
+import { PUBLIC_SITE_URL } from "@/config/site";
 
 export function ReferSomeone({ jobId, bonus, eligible, share }: { jobId: string; bonus: number | null; eligible: boolean; share: SharePayload }) {
   const settings = useQuery(referralSettingsQuery());
   const { data: session } = useSessionInfo();
   const navigate = useNavigate();
   const [url, setUrl] = useState("");
-  const create = useMutation({ mutationFn: () => getReferralLink(jobId), onSuccess: data => { if (!data) { toast.error("This referral link isn't available. Please try again."); return; } setUrl(referralLink(SITE_URL, data.job_slug, data.code)); }, onError: e => toast.error(e instanceof Error ? e.message : "Please try again.") });
+  const create = useMutation({ mutationFn: () => getReferralLink(jobId), onSuccess: data => { if (!data) { toast.error("This referral link isn't available. Please try again."); return; } setUrl(referralLink(PUBLIC_SITE_URL, data.job_slug, data.code)); }, onError: e => toast.error(e instanceof Error ? e.message : "Please try again.") });
   if (!eligible || !bonus || !settings.data?.enabled) return null;
   return <><p className="max-w-sm text-xs text-muted-foreground">Bonus paid by the employer if your referral is hired.</p><Button variant="outline" loading={create.isPending} onClick={() => {
     if (!session) { const path = window.location.pathname + window.location.search; rememberReturnTo(path); void navigate({ to: "/login", search: { redirect: path } }); return; }

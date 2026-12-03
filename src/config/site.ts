@@ -5,3 +5,5 @@ export function canonicalUrl(path: string): string {
   const clean = path.split(/[?#]/)[0]?.replace(/\/+$/, "") || "";
   return `${SITE_URL}${clean.startsWith("/") || !clean ? clean : `/${clean}`}`;
 }
+/** The real public site (Aron C33): links people share (referral links) always use it, never the staging or preview address. */
+export const PUBLIC_SITE_URL = "https://jobsanytime.net";
