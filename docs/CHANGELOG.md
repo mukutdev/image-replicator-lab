@@ -1,3 +1,6 @@
+## 2026-12-03 — C14
+- Job page: "Similar jobs" now always shows real live jobs from the same field.
+
 ## 2026-12-03 — C13
 - New /whatsapp page: our WhatsApp number 1-329-236-3223 with a Chat button.
 

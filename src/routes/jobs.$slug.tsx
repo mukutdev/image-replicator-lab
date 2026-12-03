@@ -8,7 +8,7 @@ import { ReferralBonusBadge } from "@/components/jobsanytime/ReferralBonus";
 import { ReferSomeone } from "@/components/jobsanytime/ReferSomeone";
 import { categoryLabel, categoryName, subBySlug } from "@/config/categories";
 import { createFileRoute, Link, notFound, useLocation, useNavigate } from "@tanstack/react-router";
-import { useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { ArrowRight, Briefcase, Check, Clock, Lock, MapPin, Share2 } from "lucide-react";
 import { ApplyDialog } from "@/components/jobsanytime/ApplyDialog";
 import { QuickApplyDialog } from "@/components/jobsanytime/QuickApplyDialog";
@@ -126,19 +126,23 @@ function JobDetail({ jobOverride }: { jobOverride?: PublicJobDetail } = {}) {
   const [savedQuick, setSavedQuick] = useState(false);
   const [quickMode, setQuickMode] = useState(false); // stays on after the code signs them in, so the result screen shows
   useEffect(() => { if (job && !session) setSavedQuick(!!entryForJob(readEntries(), job.id)); }, [job?.id, session, applyOpen]);
-  const client = useQueryClient();
+  // Similar jobs (Aron C14): read real live jobs of the same field (Featured first, newest), card columns only.
+  // Earlier this used only list caches from the last minute, so a job opened from a link showed none.
   const similar = useQuery({
-    queryKey: ["public-jobs", "similar-category-ids", job?.category_slug],
+    queryKey: ["public-jobs", "similar", job?.category_slug, job?.id],
     queryFn: async () => {
       const { supabase } = await import("@/integrations/supabase/client");
       const { unwrap } = await import("@/lib/db/errors");
-      return unwrap(await supabase.from("jobs").select("id").eq("status", "active").eq("is_demo", false).eq("category_slug", job?.category_slug ?? "").limit(100)) ?? [];
+      const { JOB_CARD_COLS } = await import("@/lib/db/jobs");
+      return (unwrap(await supabase.from("jobs").select(JOB_CARD_COLS).eq("status", "active").eq("is_demo", false)
+        .eq("category_slug", job?.category_slug ?? "").neq("id", job?.id ?? "").order("published_at", { ascending: false, nullsFirst: false }).limit(12)) ?? []) as unknown[];
     },
     enabled: !!job,
+    staleTime: 5 * 60_000,
   });
-  const lists = client.getQueriesData<unknown>({ predicate: q => ["public-jobs", "home-jobs"].includes(String(q.queryKey[0])) && Date.now() - q.state.dataUpdatedAt < 60_000 })
-    .map(([, data]) => jobRowsFromCache(data)).filter(rows => rows.length > 0);
-  const similarRows = cachedRelatedJobs(lists, new Set(similar.data?.map(row => row.id) ?? []), job?.id ?? "");
+  const lists = [jobRowsFromCache(similar.data ?? [])];
+  const featuredFirst = (rows: ReturnType<typeof jobRowsFromCache>) => [...rows].sort((a, b) => Number(b.post_type === "featured") - Number(a.post_type === "featured"));
+  const similarRows = cachedRelatedJobs(lists.map(featuredFirst), new Set(lists.flat().map(row => row.id)), job?.id ?? "");
   const isCandidate = !!session?.roles.includes("candidate");
   const myProfile = useQuery({ queryKey: [...myApplyProfileKey, session?.userId], queryFn: getMyCandidateProfile, enabled: !!session && isCandidate && !!job?.require_resume });
   const prescreen = useQuery({ ...publicPrescreenQuery(job?.id ?? ""), enabled: !!job && !job.is_demo });
