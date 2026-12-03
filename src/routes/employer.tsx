@@ -13,6 +13,7 @@ import { requireRole } from "@/lib/auth";
 import { getMyCompany } from "@/lib/db/companies";
 import { employerAttentionQuery } from "@/lib/employer-seen";
 import { referralSettingsQuery } from "@/lib/referrals";
+import { teamQuery } from "@/lib/team";
 import { buildNav, otherWorkspaces } from "@/components/layout/nav-types";
 import { unreadMessagesQuery } from "@/lib/messaging";
 import {
@@ -38,8 +39,9 @@ export const employerNavItems: DashboardNavItem[] = [
   { section: "Talent", to: "/employer/recruit", label: "Recruit", icon: Megaphone },
   { section: "Business", to: "/employer/clients", label: "Clients", icon: Contact, visible: (c) => c.accountType === "agency" },
   { section: "Business", to: "/employer/referrals", label: "Referrals", icon: Gift, visible: (c) => !!c.referralsEnabled },
-  { section: "Business", to: "/employer/billing", label: "Billing", icon: CreditCard },
+  { section: "Business", to: "/employer/billing", label: "Billing", icon: CreditCard, visible: (c) => c.teamRole !== "member" },
   { section: "Account", to: "/employer/company", label: "Company", icon: Building2, visible: (c) => c.hasCompany !== false },
+  { section: "Account", to: "/employer/team", label: "Team", icon: UsersRound },
   { section: "Account", to: "/employer/settings", label: "Settings", icon: Settings },
 ];
 
@@ -70,7 +72,8 @@ function EmployerShell() {
   const referrals = useQuery(referralSettingsQuery());
   // "How many employees?" answer saved before sign-in: send once now that the company exists.
   useEffect(() => { void sendHiringHeadcount(); }, [company.id]);
-  const ctx = { roles: session.roles, accountType: company.account_type, hasCompany: true, referralsEnabled: referrals.data?.enabled ?? false };
+  const team = useQuery(teamQuery(session.userId));
+  const ctx = { roles: session.roles, accountType: company.account_type, hasCompany: true, referralsEnabled: referrals.data?.enabled ?? false, teamRole: team.data?.my_role };
   const items = buildNav(visibleNavigation(employerNavItems), ctx, {
     "/employer/applicants": attention.data?.new_applicants,
     "/employer/messages": unread.data,

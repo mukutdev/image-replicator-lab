@@ -1,3 +1,7 @@
+## 2026-12-03 — B7 Team members (phase 1)
+- Employer → Team: owner invites colleagues by email, resends or cancels invites, removes members. Invitees join automatically after signing up as an employer.
+- Team members don't see Billing.
+
 ## 2026-12-03 — B9 Feature switches
 - Admin → System → Feature switches: turn the WhatsApp chat button and automatic first-visit tours on or off for everyone.
 

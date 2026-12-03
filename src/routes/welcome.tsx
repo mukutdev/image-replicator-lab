@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 import { SuccessOverlay, SUCCESS_MS, wait } from "@/components/motion/Motion";
 import { pageHead } from "@/lib/seo";
 import { homeFor, requireSignedIn, sessionQueryKey } from "@/lib/auth";
+import { acceptTeamInvites } from "@/lib/team";
 import { setMyRole, updateMyProfile } from "@/lib/db/profiles";
 import { friendlyError } from "@/lib/db/errors";
 
@@ -18,6 +19,8 @@ export const Route = createFileRoute("/welcome")({
   beforeLoad: async ({ location, context }) => {
     const ctx = await requireSignedIn(location.href, context.queryClient);
     if (ctx.session.roles.length) throw redirect({ to: homeFor(ctx.session.roles) } as never);
+    // Invited to a company's team: join it and go straight to the employer area.
+    if ((await acceptTeamInvites(context.queryClient)).joined > 0) throw redirect({ to: "/employer" } as never);
     return ctx;
   },
   component: WelcomePage,

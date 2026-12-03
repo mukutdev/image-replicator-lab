@@ -10,6 +10,7 @@ import { createMyCompany, getMyCompany } from "@/lib/db/companies";
 import { friendlyError } from "@/lib/db/errors";
 import { setEmployerType, type EmployerType } from "@/lib/employer-account";
 import { hasGuestDraft } from "@/lib/guest-post";
+import { acceptTeamInvites } from "@/lib/team";
 
 export const Route = createFileRoute("/setup-company")({
   ssr: false,
@@ -17,6 +18,8 @@ export const Route = createFileRoute("/setup-company")({
   head: () => pageHead("Set up your company", "Add your company details to start hiring on JobsAnytime."),
   beforeLoad: async ({ location, context, search }) => {
     const ctx = await requireRole("employer", location.href, context.queryClient);
+    // Invited to a company's team: join it instead of creating a new company.
+    if ((await acceptTeamInvites(context.queryClient)).joined > 0) throw redirect({ href: "/employer" });
     if (await context.queryClient.fetchQuery({ queryKey: ["employer", "my-company", ctx.session.userId], queryFn: getMyCompany })) throw redirect({ href: search.redirect ?? "/employer" });
     return ctx;
   },

@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { teamQuery } from "@/lib/team";
 import { PageContainer } from "@/components/app";
 import { useQuery } from "@tanstack/react-query";
 import { CreditCard, ReceiptText } from "lucide-react";
@@ -26,7 +27,7 @@ export const Route = createFileRoute("/employer/billing")({
     ...(typeof s["portal"] === "string" ? { portal: s["portal"] } : {}),
     ...(typeof s["session_id"] === "string" ? { session_id: s["session_id"] } : {}),
   }),
-  component: Billing,
+  component: BillingGate,
 });
 
 function StatusPill({ status }: { status: string }) {
@@ -48,6 +49,14 @@ function Amount({ p }: { p: PaymentRow }) {
       <dt className="text-muted-foreground">Paid</dt><dd className="text-sm font-semibold text-ink">{promo.paid}</dd>
     </dl>
   );
+}
+
+/** B7: billing is for the account owner; team members see a short note instead. */
+function BillingGate() {
+  const { session } = Route.useRouteContext();
+  const team = useQuery(teamQuery(session.userId));
+  if (team.data?.my_role === "member") return <PageContainer size="default"><h1 className="text-2xl font-bold text-ink">Billing</h1><p className="mt-2 text-muted-foreground">Billing and plans are managed by your account owner. Ask them if you need more posts or credit.</p></PageContainer>;
+  return <Billing />;
 }
 
 function Billing() {

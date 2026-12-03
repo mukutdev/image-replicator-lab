@@ -26,6 +26,8 @@ export interface NavContext {
   hasCompany?: boolean | undefined;
   referralsEnabled?: boolean | undefined;
   whatsappLive?: boolean | undefined;
+  /** Employer team role; undefined while loading. Members don't see Billing. */
+  teamRole?: "owner" | "member" | null | undefined;
 }
 
 /** Drop items whose visible() rule says no, then attach live counts (0 → no badge). */
