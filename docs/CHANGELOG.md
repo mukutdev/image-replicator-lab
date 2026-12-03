@@ -1,3 +1,6 @@
+## 2026-12-03 — C19
+- Job alerts can be created from the candidate's profile in one click (C19).
+
 ## 2026-12-03 — C27
 - Free posts: after submitting, employers get a one-time offer to upgrade to Blast ($59) or Blast + Featured ($99) (C27).
 

@@ -28,6 +28,15 @@ import { useSessionInfo } from "@/lib/auth";
 import { AlertMoreFilters } from "@/components/jobsanytime/AlertMoreFilters";
 import { createJobAlert, emptyAlertFilters, type AlertFilters, myJobAlerts, updateMyJobAlert, type AlertFrequency, type JobAlertRow } from "@/lib/db/alerts";
 import { friendlyError } from "@/lib/db/errors";
+import { getMyCandidateProfile } from "@/lib/db/profiles";
+
+/** C19: an alert prefilled from the candidate profile (first preferred field + profile area). */
+type AlertDefaults = { category: string; market: string };
+function profileAlertDefaults(p: { preferred_categories?: string[] | null; market_slug?: string | null } | null | undefined): AlertDefaults | null {
+  const category = (p?.preferred_categories ?? []).find((c) => !!categoryBySlug(c)) ?? "";
+  const market = p?.market_slug && markets.some((m) => m.slug === p.market_slug) ? p.market_slug : "";
+  return category || market ? { category, market } : null;
+}
 
 export const Route = createFileRoute("/candidate/alerts")({
   head: () => pageHead("Job alerts", "Choose which new jobs you hear about, and how."),
@@ -42,6 +51,10 @@ function AlertsPage() {
   const queryClient = useQueryClient();
   const alerts = useQuery({ queryKey: [...alertsQueryKey, session.data?.userId], queryFn: myJobAlerts });
   const [creating, setCreating] = useState(false);
+  const [fromProfile, setFromProfile] = useState(false);
+  const profile = useQuery({ queryKey: ["candidate", "alert-profile", session.data?.userId], queryFn: getMyCandidateProfile, enabled: !!session.data?.userId, staleTime: 60_000 });
+  const defaults = profileAlertDefaults(profile.data as never);
+  const openCreate = (useProfile: boolean) => { setFromProfile(useProfile); setCreating(true); };
   const [removing, setRemoving] = useState<JobAlertRow | null>(null);
 
   const refresh = () => queryClient.invalidateQueries({ queryKey: alertsQueryKey });
@@ -66,7 +79,8 @@ function AlertsPage() {
     <PageContainer size="default">
       <PageHeader title="Job alerts" description="New matching jobs sent to your email." />
 
-      <Button data-tour="alert-create" size="lg" className="min-h-12 w-full sm:w-auto" onClick={() => setCreating(true)}><Plus className="size-4" aria-hidden />Create an alert</Button>
+      <Button data-tour="alert-create" size="lg" className="min-h-12 w-full sm:w-auto" onClick={() => openCreate(false)}><Plus className="size-4" aria-hidden />Create an alert</Button>
+      {defaults ? <Button variant="outline" size="lg" className="mt-2 min-h-12 w-full sm:ml-2 sm:mt-0 sm:w-auto" onClick={() => openCreate(true)}><Bell className="size-4" aria-hidden />Alert from my profile</Button> : null}
 
       {alerts.isLoading ? (
         <div className="space-y-3">{[0, 1].map((i) => <div key={i} className="h-24 animate-pulse rounded-xl border border-border bg-surface" />)}</div>
@@ -96,10 +110,10 @@ function AlertsPage() {
           ))}
         </ul>
       ) : (
-        <EmptyState icon={Bell} title="No alerts yet" description="Get new jobs by email the moment they're posted." action={<Button className="min-h-11" onClick={() => setCreating(true)}>Create alert</Button>} />
+        <EmptyState icon={Bell} title="No alerts yet" description="Get new jobs by email the moment they're posted." action={<Button className="min-h-11" onClick={() => openCreate(!!defaults)}>{defaults ? "Create alert from my profile" : "Create alert"}</Button>} />
       )}
 
-      <Dialog open={creating} onOpenChange={setCreating}><DialogContent className="max-h-[90dvh] overflow-y-auto"><DialogHeader><DialogTitle>Create an alert</DialogTitle></DialogHeader><CreateAlertCard email={session.data?.email ?? ""} onCreated={() => { void refresh(); setCreating(false); }} /></DialogContent></Dialog>
+      <Dialog open={creating} onOpenChange={setCreating}><DialogContent className="max-h-[90dvh] overflow-y-auto"><DialogHeader><DialogTitle>Create an alert</DialogTitle></DialogHeader><CreateAlertCard key={fromProfile ? "profile" : "blank"} defaults={fromProfile ? defaults : null} email={session.data?.email ?? ""} onCreated={() => { void refresh(); setCreating(false); }} /></DialogContent></Dialog>
 
       <AlertDialog open={!!removing} onOpenChange={(open) => !open && setRemoving(null)}>
         <AlertDialogContent>
@@ -122,11 +136,11 @@ function AlertsPage() {
   );
 }
 
-function CreateAlertCard({ email, onCreated }: { email: string; onCreated: () => void }) {
+function CreateAlertCard({ email, onCreated, defaults }: { email: string; onCreated: () => void; defaults?: AlertDefaults | null }) {
   useCategories();
-  const [category, setCategory] = useState("");
+  const [category, setCategory] = useState(defaults?.category ?? "");
   const [sub, setSub] = useState("");
-  const [market, setMarket] = useState("");
+  const [market, setMarket] = useState(defaults?.market ?? "");
   const [freq, setFreq] = useState<AlertFrequency>("daily");
   const [busy, setBusy] = useState(false);
   const [filters, setFilters] = useState<AlertFilters>(emptyAlertFilters);
@@ -163,6 +177,7 @@ function CreateAlertCard({ email, onCreated }: { email: string; onCreated: () =>
 
   return (
     <form onSubmit={submit} className="min-w-0 space-y-3">
+      {defaults ? <p className="rounded-lg bg-muted p-3 text-sm text-muted-foreground">Filled in from your profile. Add a job type or minimum pay below if you want only those jobs.</p> : null}
       <div className="mt-4 grid gap-3 sm:grid-cols-2">
         <div className="space-y-1 sm:col-span-2"><p className="text-xs font-medium text-muted-foreground">Category</p><CategoryPicker value={category ? { category, sub } : undefined} onChange={v => { setCategory(v.category); setSub(v.sub ?? ""); }} />{category ? <Button variant="link" className="min-h-11" onClick={() => { setCategory(""); setSub(""); }}>Use all categories</Button> : null}</div>
         <div className="space-y-1.5">
