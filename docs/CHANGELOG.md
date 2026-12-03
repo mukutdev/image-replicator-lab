@@ -1,3 +1,7 @@
+## 2026-12-03 — B4 Promo codes admin page
+- Admin → Money → Promo codes: create Stripe promo codes (percent or dollar off, max uses, end date, first purchase only) and turn them on/off.
+- New admin-only backend function admin-promos; checkout unchanged.
+
 ## 2026-12-03 — Client fix A7
 - Applicants page: small key explaining the blue (new, not opened) and green (active in last 14 days) dots.
 

@@ -5,13 +5,13 @@
 - GitHub repo: mukutdev/image-replicator-lab, branch `main` (two-way synced with Lovable; pushes show up in Lovable in ~1 min)
 - Work method: clone repo → edit → commit → `git push origin main`. No Lovable chat (saves credits).
 - Rules: read AGENTS.md; never force-push/rebase pushed commits; existing design system only; one small item per commit;
-  DB changes = new file in supabase/migrations (never edit old ones); update THIS file + docs/CHANGELOG.md in every commit.
+  DB changes = apply_migration + copy SQL to docs/sql/; edge functions = deploy + copy to docs/edge/<name>/; update THIS file + docs/CHANGELOG.md in every commit.
 - Mukut wants: checklist first, one small change at a time, show it, then continue. No big-bang changes.
 - Build check: `bun install` was blocked by the network proxy in the first session, so tsc/tests were not run.
   Changes so far are small text/className edits. Run `bun install && bunx tsc --noEmit && bun test` if possible.
 - Copy of this file also lives in the claude.ai Project "JobsAnytime" docs (claude/client-requests-2026-12.md).
 
-**NEXT STEP:** waiting on answers to the questions below. No DB / edge-function changes made yet. Suggested order once answered: B6 → B4 → B5 → B1 → B2 → B3 → B8 → B9 → B7 → B10.
+**NEXT STEP:** B4 done (needs a test in preview). Next items not needing answers: B8 (admin users/roles — check existing AdminUsers.tsx + admin-users fn first), B9 (feature switches — config/features.ts UPCOMING_PATHS is the hook), B7 (team; /employer/team is a placeholder path). Still waiting on answers for B1/B2/B3/B5/B6/B10. Suggested order once answered: B6 → B4 → B5 → B1 → B2 → B3 → B8 → B9 → B7 → B10.
 
 ## Database access (found 2026-12-03)
 - Supabase project "jobsanytime web app", id `gipkdgvikgcgrvajruoj` (Lovable Cloud). Reachable via the Supabase connector (execute_sql / apply_migration).
@@ -51,7 +51,7 @@ Status: [ ] todo · [~] in progress · [x] done · [?] waiting on client
 - [ ] B1. Bomb package + Premium's 4 Featured listings a month
 - [ ] B2. Premium: new resumes held 24 hours before going public (max 5/day)
 - [ ] B3. Sign in with Google
-- [ ] B4. Promo codes page in admin
+- [x] B4. Promo codes page in admin — Admin → Money → Promo codes (/admin/promo-codes). Create code (percent or $ off, optional max uses, end date, first-purchase-only), list with uses, on/off switch. Codes are Stripe promotion codes (coupon duration "once" → plans: first month only). New edge function `admin-promos` (admin-only, deployed v1, source docs/edge/admin-promos/index.ts); `payments` function NOT changed. Files: src/lib/admin-promos.ts, src/routes/admin.promo-codes.tsx, admin.tsx nav, routeTree.gen.ts. Audit log: promo.created/enabled/disabled. TEST: create a 10% code in test mode, use it on a Blast checkout.
 - [ ] B5. Custom prices for a single employer
 - [ ] B6. More pack sizes
 - [ ] B7. Team members (spec below)

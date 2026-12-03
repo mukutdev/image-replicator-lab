@@ -45,6 +45,7 @@ import { Route as AdminCandidatesRouteImport } from './routes/admin.candidates'
 import { Route as AdminCategoriesRouteImport } from './routes/admin.categories'
 import { Route as AdminEmployersRouteImport } from './routes/admin.employers'
 import { Route as AdminFeaturedRouteImport } from './routes/admin.featured'
+import { Route as AdminPromoCodesRouteImport } from './routes/admin.promo-codes'
 import { Route as AdminHealthRouteImport } from './routes/admin.health'
 import { Route as AdminJobsRouteImport } from './routes/admin.jobs'
 import { Route as AdminMarketsRouteImport } from './routes/admin.markets'
@@ -283,6 +284,11 @@ const AdminEmployersRoute = AdminEmployersRouteImport.update({
 const AdminFeaturedRoute = AdminFeaturedRouteImport.update({
   id: '/featured',
   path: '/featured',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminPromoCodesRoute = AdminPromoCodesRouteImport.update({
+  id: '/promo-codes',
+  path: '/promo-codes',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminHealthRoute = AdminHealthRouteImport.update({
@@ -620,6 +626,7 @@ export interface FileRoutesByFullPath {
   '/admin/categories': typeof AdminCategoriesRoute
   '/admin/employers': typeof AdminEmployersRoute
   '/admin/featured': typeof AdminFeaturedRoute
+  '/admin/promo-codes': typeof AdminPromoCodesRoute
   '/admin/health': typeof AdminHealthRoute
   '/admin/jobs': typeof AdminJobsRoute
   '/admin/markets': typeof AdminMarketsRoute
@@ -712,6 +719,7 @@ export interface FileRoutesByTo {
   '/admin/categories': typeof AdminCategoriesRoute
   '/admin/employers': typeof AdminEmployersRoute
   '/admin/featured': typeof AdminFeaturedRoute
+  '/admin/promo-codes': typeof AdminPromoCodesRoute
   '/admin/health': typeof AdminHealthRoute
   '/admin/jobs': typeof AdminJobsRoute
   '/admin/markets': typeof AdminMarketsRoute
@@ -810,6 +818,7 @@ export interface FileRoutesById {
   '/admin/categories': typeof AdminCategoriesRoute
   '/admin/employers': typeof AdminEmployersRoute
   '/admin/featured': typeof AdminFeaturedRoute
+  '/admin/promo-codes': typeof AdminPromoCodesRoute
   '/admin/health': typeof AdminHealthRoute
   '/admin/jobs': typeof AdminJobsRoute
   '/admin/markets': typeof AdminMarketsRoute
@@ -909,6 +918,7 @@ export interface FileRouteTypes {
     | '/admin/categories'
     | '/admin/employers'
     | '/admin/featured'
+    | '/admin/promo-codes'
     | '/admin/health'
     | '/admin/jobs'
     | '/admin/markets'
@@ -1001,6 +1011,7 @@ export interface FileRouteTypes {
     | '/admin/categories'
     | '/admin/employers'
     | '/admin/featured'
+    | '/admin/promo-codes'
     | '/admin/health'
     | '/admin/jobs'
     | '/admin/markets'
@@ -1098,6 +1109,7 @@ export interface FileRouteTypes {
     | '/admin/categories'
     | '/admin/employers'
     | '/admin/featured'
+    | '/admin/promo-codes'
     | '/admin/health'
     | '/admin/jobs'
     | '/admin/markets'
@@ -1444,6 +1456,13 @@ declare module '@tanstack/react-router' {
       path: '/featured'
       fullPath: '/admin/featured'
       preLoaderRoute: typeof AdminFeaturedRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/promo-codes': {
+      id: '/admin/promo-codes'
+      path: '/promo-codes'
+      fullPath: '/admin/promo-codes'
+      preLoaderRoute: typeof AdminPromoCodesRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/health': {
@@ -1874,6 +1893,7 @@ interface AdminRouteChildren {
   AdminCategoriesRoute: typeof AdminCategoriesRoute
   AdminEmployersRoute: typeof AdminEmployersRoute
   AdminFeaturedRoute: typeof AdminFeaturedRoute
+  AdminPromoCodesRoute: typeof AdminPromoCodesRoute
   AdminHealthRoute: typeof AdminHealthRoute
   AdminJobsRoute: typeof AdminJobsRoute
   AdminMarketsRoute: typeof AdminMarketsRoute
@@ -1902,6 +1922,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminCategoriesRoute: AdminCategoriesRoute,
   AdminEmployersRoute: AdminEmployersRoute,
   AdminFeaturedRoute: AdminFeaturedRoute,
+  AdminPromoCodesRoute: AdminPromoCodesRoute,
   AdminHealthRoute: AdminHealthRoute,
   AdminJobsRoute: AdminJobsRoute,
   AdminMarketsRoute: AdminMarketsRoute,
