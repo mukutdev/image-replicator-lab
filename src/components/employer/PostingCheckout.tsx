@@ -9,10 +9,11 @@ import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { postTypeFor, type PostingMethod } from "@/lib/employer-launch";
 export { postTypeFor } from "@/lib/employer-launch";
-import { canHideSalary, usePricing, type MonthlyPlanId, type PostTier } from "@/config/plans";
+import { canHideSalary, publicPricesQuery, usePricing, type MonthlyPlanId, type PostTier } from "@/config/plans";
 import type { PostType } from "@/lib/db/types";
 import { confirmPayment, PAYMENTS_TEST_MODE, PROMO_HINT, startCheckout, TEST_MODE_NOTICE, formatCents, type PaidProduct } from "@/lib/payments";
-import { dollars, perPost, planPostUse, planUsable, postingOptionsQuery, startPackCheckout, submitWithPack, submitWithPlan } from "@/lib/plans";
+import { dollars, packChoices, packIncludes, perPost, planPostUse, planUsable, postingOptionsQuery, startPackCheckout, submitWithPack, submitWithPlan } from "@/lib/plans";
+import { PackSizePicker } from "@/components/employer/PackSizePicker";
 import { HelpTip } from "@/components/jobsanytime/HelpTip";
 import { submitTrial, trialQuery } from "@/lib/recruiter-trial";
 import { InterviewSetupCard } from "@/components/employer/InterviewSetupCard";
@@ -59,6 +60,11 @@ export function PostingCheckout({ userId, jobTitle, jobLocation, hasSalary, hasT
   useEffect(() => { if (method) onSelectionChange?.({ method, plan: null, hideSalary, agree }); }, [method, hideSalary, agree]);
   const [done, setDone] = useState<CheckoutResult | null>(null);
   const [buyingPack, setBuyingPack] = useState(false);
+  const [packKey, setPackKey] = useState<string | undefined>(undefined);
+  const priceRows = useQuery(publicPricesQuery());
+  const packs = packChoices(o?.pack.offers, o?.pack.offer);
+  const offer = packs.find(p => p.key === packKey) ?? packs[0];
+  const packList = packIncludes(priceRows.data, offer?.key, pr.pack.includes);
 
   const usablePlan = planUsable(o?.plan ?? null);
   const packCredits = o?.pack.credits ?? 0;
@@ -142,7 +148,7 @@ export function PostingCheckout({ userId, jobTitle, jobLocation, hasSalary, hasT
     setBuyingPack(true);
     try {
       onBeforeRedirect?.();
-      window.location.assign(await startPackCheckout("/employer/jobs/new?step=payment"));
+      window.location.assign(await startPackCheckout("/employer/jobs/new?step=payment", undefined, offer?.key));
     } catch (e) { toast.error(e instanceof Error ? e.message : "Payment couldn't be started. Please try again."); setBuyingPack(false); }
   };
 
@@ -168,7 +174,6 @@ export function PostingCheckout({ userId, jobTitle, jobLocation, hasSalary, hasT
     { id: "featured", icon: Star, title: pr.posts.featured.name, text: dollars(featuredCents), tone: "amber", ribbon: "Most popular" },
   );
   if (trialActive) opts.push({ id: "trial", icon: FileText, title: TRIAL_TITLE, text: "No card needed", ...(!(hasTrialSalary ?? hasSalary) ? { reason: TRIAL_NO_PAY_NOTE } : {}) });
-  const offer = o?.pack.offer;
   const optionCard = (x: Opt) => {
     const selected = method === x.id;
     const paid = x.id === "standard" || x.id === "featured";
@@ -234,9 +239,10 @@ export function PostingCheckout({ userId, jobTitle, jobLocation, hasSalary, hasT
               <h3 className="text-base font-semibold text-ink">{offer.label}</h3>
               <p className="nums mt-1 text-2xl font-bold text-ink">{dollars(offer.price_cents)}</p>
               <p className="nums mt-1 text-xs text-muted-foreground">{perPost(offer)} per post · One-time payment</p>
+              <div className="mt-3"><PackSizePicker packs={packs} value={offer.key} onChange={setPackKey} /></div>
               <div className="mt-4 border-t border-border pt-4">
-                {pr.pack.includes.length ? <ul className="grid gap-2 text-sm leading-relaxed text-foreground sm:grid-cols-2">{(openBenefits.pack ? pr.pack.includes : pr.pack.includes.slice(0, 2)).map(f => <li key={f} className="flex items-start gap-2"><Check className="mt-1 size-3.5 shrink-0 text-primary" aria-hidden /><span>{f}</span></li>)}</ul> : null}
-                <BenefitsExtras open={!!openBenefits.pack} more={pr.pack.includes.length > 2} onToggle={() => setOpenBenefits(s => ({ ...s, pack: !s.pack }))} />
+                {packList.length ? <ul className="grid gap-2 text-sm leading-relaxed text-foreground sm:grid-cols-2">{(openBenefits.pack ? packList : packList.slice(0, 2)).map(f => <li key={f} className="flex items-start gap-2"><Check className="mt-1 size-3.5 shrink-0 text-primary" aria-hidden /><span>{f}</span></li>)}</ul> : null}
+                <BenefitsExtras open={!!openBenefits.pack} more={packList.length > 2} onToggle={() => setOpenBenefits(s => ({ ...s, pack: !s.pack }))} />
                 <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                   <p className="text-xs text-muted-foreground">Posts never expire</p>
                   <Button variant="outline" className="min-h-11 gap-2 whitespace-normal border-primary/40 text-primary hover:bg-primary/5" loading={buyingPack} loadingText="Opening secure checkout…" onClick={() => void buyPack()}>Buy {offer.label}<ArrowRight className="size-4 shrink-0" /></Button>

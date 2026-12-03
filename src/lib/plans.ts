@@ -47,7 +47,7 @@ export const employerPlanSchema = z.object({
   last_plan: z.object({ key: z.string(), label: z.string(), status: z.string(), ended_at: z.string().nullable() }).nullable().default(null),
   pack_credits: n.default(0),
   pack_history: z.array(packHistorySchema).nullable().transform((v) => v ?? []).default([]),
-  offers: z.object({ plans: z.array(planOfferSchema).default([]), pack: packOfferSchema.nullable().default(null) }).default({ plans: [], pack: null }),
+  offers: z.object({ plans: z.array(planOfferSchema).default([]), pack: packOfferSchema.nullable().default(null), packs: z.array(packOfferSchema).default([]) }).default({ plans: [], pack: null, packs: [] }),
   can_buy_plan: z.boolean().default(true),
 });
 export type EmployerPlan = z.infer<typeof employerPlanSchema>;
@@ -59,7 +59,7 @@ export const postingOptionsSchema = z.object({
   job_paid: z.boolean().default(false),
   free: z.object({ allowed: z.boolean(), reason: z.string().nullable().default(null) }),
   standard_cents: n, featured_cents: n,
-  pack: z.object({ credits: n.default(0), offer: packOfferSchema.nullable().default(null) }),
+  pack: z.object({ credits: n.default(0), offer: packOfferSchema.nullable().default(null), offers: z.array(packOfferSchema).default([]) }),
   plan: z.object({ key: z.string(), label: z.string(), status: z.string(), can_post: z.union([z.boolean(), z.string()]), reason: z.string().nullable().default(null), active_posts: n.default(0), max_active_posts: nn.default(null) }).nullable().default(null),
 });
 export type PostingOptions = z.infer<typeof postingOptionsSchema>;
@@ -92,7 +92,8 @@ async function redirectUrl(body: Record<string, unknown>, invoke?: InvokeFn) {
   if (!d?.url) throw new PaymentsError("Payment couldn't be started. Please try again.");
   return d.url;
 }
-export const startPackCheckout = (returnPath?: string, invoke?: InvokeFn) => redirectUrl({ action: "create_pack_checkout", return_path: safeReturnPath(returnPath) }, invoke);
+/** pack = price_settings key (pack_3, pack_5, …); no key = the server's first pack. */
+export const startPackCheckout = (returnPath?: string, invoke?: InvokeFn, pack?: string) => redirectUrl({ action: "create_pack_checkout", return_path: safeReturnPath(returnPath), ...(pack ? { pack } : {}) }, invoke);
 export class AgencyVerificationRequired extends Error { constructor() { super("Request agency verification to start this plan."); } }
 export const createPlanCheckout = (plan: string, returnPath?: string, invoke?: InvokeFn) => call({ action: "create_plan_checkout", plan, agree: true, return_path: safeReturnPath(returnPath) }, invoke);
 export async function startPlanCheckout(plan: string, returnPath?: string, invoke?: InvokeFn) {
@@ -108,6 +109,13 @@ export const syncPlan = (invoke?: InvokeFn) => call({ action: "plan_sync" }, inv
 
 /* ---- presentation helpers ---- */
 export const dollars = (cents: number) => `$${Number.isInteger(cents / 100) ? cents / 100 : (cents / 100).toFixed(2)}`;
+/** Every pack the server offers (smallest first); falls back to the single first pack from older responses. */
+export const packChoices = (offers: PackOffer[] | undefined, first: PackOffer | null | undefined): PackOffer[] => offers?.length ? offers : first ? [first] : [];
+/** Benefit lines for one pack from live price_settings rows; blank/missing lists keep the fallback. */
+export function packIncludes(rows: { key: string; includes?: string[] | null }[] | undefined, key: string | undefined, fallback: string[]): string[] {
+  const list = (rows?.find((r) => r.key === key)?.includes ?? []).map((x) => x.trim()).filter(Boolean);
+  return list.length ? list : fallback;
+}
 export const perPost = (o: PackOffer) => dollars(Math.round(o.price_cents / Math.max(1, o.quantity)));
 export const postsLimit = (active: number, max: number | null) => max == null ? "Unlimited posts" : `${active} of ${max} active posts`;
 export const planPostUse = (active: number, max: number | null) => `${max == null ? `${active} posts used` : `${active} of ${max} posts used`}, no charge`;

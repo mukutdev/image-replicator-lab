@@ -1,3 +1,8 @@
+## 2026-12-03 — B6 more pack sizes (step 2: choose pack size)
+- Post a job and Billing: the pack card now has a 3 / 5 / 10 posts switch. Price, price per post, savings and benefits follow the chosen size; Buy opens checkout for that pack.
+- Billing pack history says "Bought a 5-post pack" etc.
+- Fixed: Billing could show the wrong pack name after the new packs were added.
+
 ## 2026-12-03 — B6 more pack sizes (step 1: prices)
 - Added Blast 5-pack ($350, $70/post) and Blast 10-pack ($650, $65/post) to pricing. Employers don't see them yet; the pack cards come next.
 

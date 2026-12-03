@@ -1,7 +1,9 @@
 import { usePricing } from "@/config/plans";
 import { AgencyVerificationDialog } from "./AgencyVerificationDialog";
 import { agencyVerificationQuery, planCardLabel, planCardTerms, planStartLabel, planTrialBadge, planTrialTerms } from "@/lib/package-access";
-import { createPlanCheckout } from "@/lib/plans";
+import { createPlanCheckout, packChoices, packIncludes } from "@/lib/plans";
+import { PackSizePicker } from "./PackSizePicker";
+import { packSavingsCents } from "@/lib/posting-choice";
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -11,7 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { TableSkeleton } from "@/components/motion/Skeletons";
-import { confirmPayment, isPaymentPending, PAYMENT_PROCESSING, packOffer, PAYMENTS_TEST_MODE, TEST_MODE_NOTICE } from "@/lib/payments";
+import { confirmPayment, isPaymentPending, PAYMENT_PROCESSING, PAYMENTS_TEST_MODE, TEST_MODE_NOTICE } from "@/lib/payments";
 import { publicPricesQuery } from "@/config/plans";
 import {
   cancelPlan, dollars, employerPlanQuery, openBillingPortal, packHistoryText, planProblem, planStatusLabel, resumePlan, shortDate, signed,
@@ -237,10 +239,14 @@ export function PackSection({ userId }: { userId: string }) {
   const q = useQuery(employerPlanQuery(userId));
   const [busy, setBusy] = useState(false);
   const d = q.data;
-  const offer = d?.offers.pack ?? null;
+  const [packKey, setPackKey] = useState<string | undefined>(undefined);
+  const packs = packChoices(d?.offers.packs, d?.offers.pack);
+  const offer = packs.find(p => p.key === packKey) ?? packs[0] ?? null;
   const prices = useQuery(publicPricesQuery());
-  const math = packOffer(prices.data);
   const pricing = usePricing();
+  const standardCents = prices.data?.find(r => r.key === "post_standard")?.cents ?? 0;
+  const math = offer && offer.quantity > 0 ? { cents: offer.price_cents, quantity: offer.quantity, perPostCents: Math.round(offer.price_cents / offer.quantity), savingsCents: standardCents ? packSavingsCents(standardCents, offer) : 0 } : null;
+  const includes = packIncludes(prices.data, offer?.key, pricing.pack.includes);
   return (
     <section data-tour="billing-pack" className="space-y-3">
       <h2 className="text-lg font-semibold text-ink">Pack posts</h2>
@@ -254,15 +260,16 @@ export function PackSection({ userId }: { userId: string }) {
                   <p className="nums mt-2 text-3xl font-bold text-ink">{dollars(math.cents)}</p>
                   <p className="nums mt-1 text-sm text-muted-foreground">That's {dollars(math.perPostCents)} per post</p>
                   {math.savingsCents > 0 ? <p className="nums mt-1 text-sm font-medium text-match-strong-foreground">Save {dollars(math.savingsCents)} compared with buying {math.quantity} {pricing.posts.standard.name} posts</p> : null}
+                  <div className="mt-3"><PackSizePicker packs={packs} value={offer?.key} onChange={setPackKey} /></div>
                   <ul className="mt-4 space-y-2 text-sm text-foreground">
-                    {pricing.pack.includes.map((f) => <li key={f} className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />{f}</li>)}
+                    {includes.map((f) => <li key={f} className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />{f}</li>)}
                   </ul>
                 </>
               ) : null}
             </div>
             <div className="flex flex-col gap-2 md:items-end md:text-right">
               <p className="text-sm text-ink">Posts left: <span className="nums font-semibold">{d.pack_credits}</span></p>
-              {offer ? <Button loading={busy} loadingText="Opening secure checkout…" onClick={async () => { setBusy(true); try { window.location.assign(await startPackCheckout("/employer/billing")); } catch (e) { toast.error(errText(e)); setBusy(false); } }}>Buy {offer.label}</Button> : null}
+              {offer ? <Button loading={busy} loadingText="Opening secure checkout…" onClick={async () => { setBusy(true); try { window.location.assign(await startPackCheckout("/employer/billing", undefined, offer.key)); } catch (e) { toast.error(errText(e)); setBusy(false); } }}>Buy {offer.label}</Button> : null}
             </div>
           </div>
           {d.pack_history.length ? (
@@ -275,7 +282,7 @@ export function PackSection({ userId }: { userId: string }) {
                   {d.pack_history.map((r) => (
                     <tr key={r.id}>
                       <td className="nums py-2.5 pr-3 text-muted-foreground">{shortDate(r.created_at)}</td>
-                      <td className="py-2.5 pr-3 text-ink">{r.kind === "used" && r.job_id ? <>Used on <Link to="/employer/jobs" search={{ highlight: r.job_id }} className="text-primary underline">{r.job_title ?? "a job"}</Link></> : packHistoryText(r, offer?.label)}</td>
+                      <td className="py-2.5 pr-3 text-ink">{r.kind === "used" && r.job_id ? <>Used on <Link to="/employer/jobs" search={{ highlight: r.job_id }} className="text-primary underline">{r.job_title ?? "a job"}</Link></> : packHistoryText(r, `a ${r.delta}-post pack`)}</td>
                       <td className={cn("nums py-2.5 pr-3 text-right font-semibold", r.delta > 0 ? "text-match-strong-foreground" : "text-ink")}>{signed(r.delta)}</td>
                       <td className="nums py-2.5 text-right text-ink">{r.balance_after ?? "—"}</td>
                     </tr>
