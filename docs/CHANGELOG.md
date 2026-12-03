@@ -1,3 +1,6 @@
+## 2026-12-03 — C23
+- Employer Monthly says 4 active posts everywhere.
+
 ## 2026-12-03 — C22
 - Upgrade to Featured ($60) is now also on the Edit Job screen (it was already in the job's Actions menu and in Billing).
 
