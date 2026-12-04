@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { whatsappChatLink } from "@/config/contact";
 import { WhatsAppIcon } from "./WhatsAppIcon";
 import { useFeatureOn } from "@/lib/feature-switches";
@@ -27,10 +28,30 @@ const PLACEMENT = {
   workspace: "bottom-[calc(4.75rem+env(safe-area-inset-bottom))]",
 } as const;
 
+/** Walkthrough Dec 3: on phones the bubble covered the homepage Search button. Hide it (under 1024px) while any
+ *  element marked data-wa-avoid (search boxes) is on screen. */
+function useAvoidedOnScreen(pathname: string) {
+  const [covered, setCovered] = useState(false);
+  useEffect(() => {
+    if (typeof IntersectionObserver === "undefined") return;
+    const els = Array.from(document.querySelectorAll("[data-wa-avoid]"));
+    if (!els.length) { setCovered(false); return; }
+    const seen = new Set<Element>();
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) { if (e.isIntersecting) seen.add(e.target); else seen.delete(e.target); }
+      setCovered(seen.size > 0 && window.innerWidth < 1024);
+    });
+    els.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, [pathname]);
+  return covered;
+}
+
 export function WhatsAppChatButton({ placement = "public", pathname = "" }: { placement?: "public" | "workspace"; pathname?: string }) {
   const link = whatsappChatLink();
   const on = useFeatureOn("whatsapp_chat_button");
-  if (!on || !link || whatsAppHiddenOn(pathname)) return null;
+  const covered = useAvoidedOnScreen(pathname);
+  if (!on || !link || whatsAppHiddenOn(pathname) || covered) return null;
   const spot = placement === "workspace" ? PLACEMENT.workspace : hasStickyApplyBar(pathname) ? PLACEMENT.apply : PLACEMENT.public;
   return (
     <a

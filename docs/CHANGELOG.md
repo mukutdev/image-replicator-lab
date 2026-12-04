@@ -1,3 +1,6 @@
+## 2026-12-04 — D5
+- On phones the WhatsApp bubble no longer covers the Search button (D5).
+
 ## 2026-12-04 — D4
 - Referral bonus badge says who earns it; old 'employer pays directly' wording replaced everywhere (D4).
 

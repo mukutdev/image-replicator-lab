@@ -152,7 +152,7 @@ function JobsPage() {
             <Pencil className="size-4 shrink-0 text-primary" aria-hidden />
             <span className="sr-only">Edit search</span>
           </button>
-          <form
+          <form data-wa-avoid
             id="jobs-search-form"
             data-tour="jobs-search"
             onSubmit={(e) => { e.preventDefault(); submitSearch(q); }}

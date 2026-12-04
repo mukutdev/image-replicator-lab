@@ -115,6 +115,7 @@ function Home() {
 
             <p id="home-search-heading" className="mt-6 text-base font-semibold text-ink-foreground">Find a job in your community</p>
             <form
+              data-wa-avoid
               aria-labelledby="home-search-heading"
               onSubmit={(e) => { e.preventDefault(); const loc = searchLocFor(searchLocation); void navigate({ to: "/jobs", search: { ...(keyword.trim() ? { q: keyword.trim() } : {}), ...(loc ? { loc } : {}) } }); }}
               className="mt-2 flex max-w-2xl flex-col gap-2 rounded-xl border border-border bg-surface p-2 shadow-card-hover [--ring:var(--brand-600)] sm:flex-row sm:items-end"
