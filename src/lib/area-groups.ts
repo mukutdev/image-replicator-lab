@@ -1,4 +1,4 @@
-import { markets } from "@/mocks/markets";
+import { findMarket, markets } from "@/mocks/markets";
 import { activeCategories, type Category } from "@/config/categories";
 
 /**
@@ -22,6 +22,15 @@ export const marketGroup = (slug: string) => groupOf.get(slug);
 
 /** /jobs search for a group: every market in loc (comma list, no empty items). */
 export const groupSearch = (g: AreaGroup) => ({ loc: g.markets.filter(Boolean).join(",") });
+
+/** Walkthrough Dec 3: what the "Where?" box searches. A group name ("Brooklyn", "Queens", "Five Towns", "Monsey area")
+ *  means every neighborhood in it; anything else is one market (city, address or ZIP). Returns the /jobs `loc` value. */
+export function searchLocFor(text: string): string | undefined {
+  const t = text.toLowerCase().replace(/[,.]/g, " ").replace(/\b(ny|new york|nj|new jersey|usa)\b/g, " ").replace(/\s+/g, " ").trim();
+  if (!t) return undefined;
+  const g = AREA_GROUPS.find((x) => x.label.toLowerCase() === t);
+  return g ? groupSearch(g).loc : findMarket(text)?.slug;
+}
 
 /** The group whose markets are exactly the chosen locations (order-free), if any. */
 export function groupForLocations(locs: readonly string[]): AreaGroup | undefined {

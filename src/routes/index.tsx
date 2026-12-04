@@ -14,7 +14,7 @@ import { publicCountsQuery } from "@/lib/public-queries";
 import { PublicJobCard } from "@/components/jobsanytime/PublicJobCard";
 import { JobCardSkeleton } from "@/components/motion/Skeletons";
 import { FEATURED_MAX, FEATURED_MAX_MOBILE, NEARBY_RADIUS_MILES, featuredSectionTitle, homeAudience } from "@/lib/home-config";
-import { popularAreas, popularCategoriesByCount, type PopularArea } from "@/lib/area-groups";
+import { popularAreas, popularCategoriesByCount, searchLocFor, type PopularArea } from "@/lib/area-groups";
 import { AreaLink } from "@/components/home/AreaLink";
 import {
   ArrowRight,
@@ -116,14 +116,14 @@ function Home() {
             <p id="home-search-heading" className="mt-6 text-base font-semibold text-ink-foreground">Find a job in your community</p>
             <form
               aria-labelledby="home-search-heading"
-              onSubmit={(e) => { e.preventDefault(); const loc = findMarket(searchLocation)?.slug; void navigate({ to: "/jobs", search: { ...(keyword.trim() ? { q: keyword.trim() } : {}), ...(loc ? { loc } : {}) } }); }}
+              onSubmit={(e) => { e.preventDefault(); const loc = searchLocFor(searchLocation); void navigate({ to: "/jobs", search: { ...(keyword.trim() ? { q: keyword.trim() } : {}), ...(loc ? { loc } : {}) } }); }}
               className="mt-2 flex max-w-2xl flex-col gap-2 rounded-xl border border-border bg-surface p-2 shadow-card-hover [--ring:var(--brand-600)] sm:flex-row sm:items-end"
             >
               <div className="flex min-w-0 flex-1 flex-col px-3 pt-2">
                 <label htmlFor="home-search-keyword" className="text-xs font-semibold text-ink">What kind of work?</label>
                 <JobSearchSuggest id="home-search-keyword" label="What kind of work?" placeholder="e.g. Bookkeeper, driver, sales" value={keyword} onChange={setKeyword} className="py-1.5"
                   onChoose={(choice) => {
-                    const loc = findMarket(searchLocation)?.slug;
+                    const loc = searchLocFor(searchLocation);
                     if (choice.kind === "category") setKeyword(""); else setKeyword(choice.text);
                     void navigate({ to: "/jobs", search: suggestionSearch(loc ? { loc } : {}, choice) });
                   }} />

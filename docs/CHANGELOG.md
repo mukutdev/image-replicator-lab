@@ -1,3 +1,6 @@
+## 2026-12-04 — D1
+- Searching 'Brooklyn' now shows jobs from all Brooklyn neighborhoods, not only Boro Park (D1).
+
 ## 2026-12-03 — Company logo fit
 - Company logos fit completely in job headers, company boxes and shared job cards without cropping.
 - Cleared existing page-check errors and refreshed outdated job-list test expectations; posting and search behavior unchanged.

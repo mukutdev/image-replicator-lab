@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { markets } from "@/mocks/markets";
-import { AREA_GROUPS, groupForLocations, groupSearch, popularAreas, popularCategoriesByCount } from "@/lib/area-groups";
+import { AREA_GROUPS, groupForLocations, groupSearch, popularAreas, popularCategoriesByCount, searchLocFor } from "@/lib/area-groups";
 import { featuredSectionTitle } from "@/lib/home-config";
 import type { Category } from "@/config/categories";
 
@@ -33,6 +33,16 @@ describe("location groups", () => {
     expect(groupForLocations(["toms-river-nj", "lakewood-nj", "jackson-nj"])?.label).toBe("Lakewood area");
     expect(groupForLocations(["lakewood-nj"])).toBeUndefined();
     expect(groupForLocations(["lakewood-nj", "jackson-nj"])).toBeUndefined();
+  });
+});
+
+describe("Where? box", () => {
+  it("Brooklyn means every Brooklyn neighborhood, a town means one market", () => {
+    const brooklyn = AREA_GROUPS.find((g) => g.id === "brooklyn")!;
+    expect(searchLocFor("Brooklyn")).toBe(groupSearch(brooklyn).loc);
+    expect(searchLocFor("brooklyn, NY")).toBe(groupSearch(brooklyn).loc);
+    expect(searchLocFor("Lakewood, NJ")).toBe("lakewood-nj");
+    expect(searchLocFor("")).toBeUndefined();
   });
 });
 
