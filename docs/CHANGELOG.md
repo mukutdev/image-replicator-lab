@@ -1,3 +1,6 @@
+## 2026-12-04 — D6
+- 'Upload Your Resume' on the homepage goes straight to the upload (D6).
+
 ## 2026-12-04 — D5
 - On phones the WhatsApp bubble no longer covers the Search button (D5).
 
