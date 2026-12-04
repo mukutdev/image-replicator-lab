@@ -1,6 +1,6 @@
 /** Homepage headline words, in order. The first is the server-rendered h1 text; the list loops back to it. */
 export const HERO_WORDS = ["Easier.", "Faster.", "Smarter.", "Organized.", "Simpler.", "Better.", "Geshmak."] as const;
-/** Seconds each word stays before the next (must match .hero-rotator-track in styles.css: words x seconds). */
+/** Seconds each word stays before the next (must match .hero-rotator-word in styles.css: 2.2s slots, 15.4s loop). */
 export const HERO_WORD_SECONDS = 2.2;
 
 /** Shared "For employers" list (homepage block and /employers). */

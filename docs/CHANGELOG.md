@@ -1,3 +1,6 @@
+## 2026-12-04 — D2
+- Homepage headline words now fade from one to the next, so two words never overlap (D2).
+
 ## 2026-12-04 — D1
 - Searching 'Brooklyn' now shows jobs from all Brooklyn neighborhoods, not only Boro Park (D1).
 

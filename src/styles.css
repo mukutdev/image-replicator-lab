@@ -375,25 +375,24 @@
 @utility bg-header-dark { background-color: var(--hero-navy); background-image: var(--gradient-header-dark); }
 
 /* Home headline: CSS-only rotating last word. The first word is real text (SEO); the rest come from data-word
-   and are aria-hidden. The inline-block sizes to the widest word, so nothing shifts. 7 words x 2.2s. */
-.hero-rotator { display: inline-block; vertical-align: bottom; height: 1.2em; overflow: hidden; color: var(--hero-accent); text-align: left; }
-.hero-rotator-track { display: block; animation: hero-words 15.4s cubic-bezier(.65,0,.35,1) infinite; }
-.hero-rotator-word { display: block; height: 1.2em; line-height: 1.2em; white-space: nowrap; }
-.hero-rotator-word > span { display: inline-block; line-height: 1.1em; background: linear-gradient(currentColor, currentColor) no-repeat 0 100% / 0% 0.07em; animation: hero-underline 2.2s ease-out infinite; }
+   and are aria-hidden. All words sit in one grid cell (width = widest word, nothing shifts) and cross-fade:
+   each word shows for its 2.2s slot (delay = --i x 2.2s) and is gone before the next one appears, so two words
+   never show at once. 7 words x 2.2s = 15.4s. */
+.hero-rotator { display: inline-grid; vertical-align: bottom; color: var(--hero-accent); text-align: left; }
+.hero-rotator-word { grid-area: 1 / 1; white-space: nowrap; opacity: 0; animation: hero-fade 15.4s linear infinite; animation-delay: calc(var(--i, 0) * 2.2s); }
+.hero-rotator-word > span { display: inline-block; line-height: 1.1em; background: linear-gradient(currentColor, currentColor) no-repeat 0 100% / 0% 0.07em; animation: hero-underline 2.2s ease-out infinite; animation-delay: calc(var(--i, 0) * 2.2s); }
 .hero-rotator-word > span[data-word]::before { content: attr(data-word); }
-@keyframes hero-words {
-  0.000%, 11.364% { transform: translateY(0em) }
-  14.286%, 25.649% { transform: translateY(-1.2em) }
-  28.571%, 39.935% { transform: translateY(-2.4em) }
-  42.857%, 54.221% { transform: translateY(-3.6em) }
-  57.143%, 68.506% { transform: translateY(-4.8em) }
-  71.429%, 82.792% { transform: translateY(-6em) }
-  85.714%, 97.078% { transform: translateY(-7.2em) }
-  100% { transform: translateY(-8.4em) }
+@keyframes hero-fade {
+  0% { opacity: 0; transform: translateY(0.15em) }
+  2% { opacity: 1; transform: none }
+  12.2% { opacity: 1; transform: none }
+  13.9% { opacity: 0; transform: translateY(-0.15em) }
+  100% { opacity: 0 }
 }
 @keyframes hero-underline { 0%, 6% { background-size: 0% 0.07em } 34%, 100% { background-size: 100% 0.07em } }
 @media (prefers-reduced-motion: reduce) {
-  .hero-rotator-track { animation: none; transform: none; }
+  .hero-rotator-word { animation: none; }
+  .hero-rotator-word:first-child { opacity: 1; }
   .hero-rotator-word > span { animation: none; background-size: 100% 0.07em; }
 }
 @utility text-gradient { background-image: var(--text-gradient); -webkit-background-clip: text; background-clip: text; color: transparent; }
