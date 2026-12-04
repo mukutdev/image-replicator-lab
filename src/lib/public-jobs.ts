@@ -28,7 +28,7 @@ type SalaryJob = { salary_min: number | null; salary_max: number | null; salary_
 
 /** Salary is hidden only when a paid post asked to hide it. Free posts always show it. */
 export function salaryVisible(j: SalaryJob) {
-  return !(j.hide_salary && j.post_type !== "free") && (j.salary_min != null || j.salary_max != null);
+  return !(j.hide_salary && j.post_type !== "free") && ((j.salary_min ?? 0) > 0 || (j.salary_max ?? 0) > 0);
 }
 
 export const SALARY_HIDDEN = "Salary not disclosed";
@@ -38,7 +38,9 @@ const money = (n: number, period: SalaryPeriod | null) =>
 /** One shared salary formatter: "$20 – $24 / hour", "$48K – $60K / year", "From $20 / hour", "Salary not disclosed". Null when no salary. */
 export function formatSalary(j: SalaryJob): string | null {
   if (j.hide_salary && j.post_type !== "free") return SALARY_HIDDEN;
-  const { salary_min: lo, salary_max: hi } = j;
+  // Walkthrough Dec 3: a 0 minimum reads as "unpaid" ("$0 – $400K"); treat 0 as "no minimum given".
+  const lo = j.salary_min && j.salary_min > 0 ? j.salary_min : null;
+  const hi = j.salary_max && j.salary_max > 0 ? j.salary_max : null;
   if (lo == null && hi == null) return null;
   const p = j.salary_period ?? "year";
   const per = ` / ${p}`;

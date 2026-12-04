@@ -1,3 +1,6 @@
+## 2026-12-04 — D3
+- Pay with a $0 minimum now shows as 'Up to $X' instead of '$0 – $X' (D3).
+
 ## 2026-12-04 — D2
 - Homepage headline words now fade from one to the next, so two words never overlap (D2).
 

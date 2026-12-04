@@ -42,6 +42,7 @@ describe("salary visibility", () => {
   });
   it("formats an hourly range", () => {
     expect(formatSalary({ ...base, salary_min: 20, salary_max: 24, salary_period: "hour" })).toBe("$20 – $24 / hour");
+    expect(formatSalary({ ...base, salary_min: 0, salary_max: 400000 })).toBe("Up to $400K / year");
   });
   it("formats day, week and month", () => {
     expect(formatSalary({ ...base, salary_min: 150, salary_max: 200, salary_period: "day" })).toBe("$150 – $200 / day");
