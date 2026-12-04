@@ -20,3 +20,16 @@ describe("keyword search order", () => {
     expect(sorted).toEqual(["Senior Bookkeeper", "Bookkeeper", "Office Manager"]);
   });
 });
+
+describe("field (category) match ranks between title and description matches", () => {
+  it("office: Office Manager, then office-field jobs, then other jobs that only mention it", () => {
+    const base = { post_type: "standard" as const, is_demo: false, published_at: "2026-12-01T00:00:00Z" };
+    const jobs = [
+      { ...base, id: "1", title: "Loan Originator", category_slug: "insurance-banking" },
+      { ...base, id: "2", title: "Full-Time Secretary", category_slug: "office-clerical" },
+      { ...base, id: "3", title: "Office Manager", category_slug: "office-clerical" },
+    ];
+    const names: Record<string, string> = { "office-clerical": "Office & Clerical", "insurance-banking": "Insurance & Banking" };
+    expect([...jobs].sort(relevanceJobOrder("office", (s) => names[s])).map((j) => j.title)).toEqual(["Office Manager", "Full-Time Secretary", "Loan Originator"]);
+  });
+});

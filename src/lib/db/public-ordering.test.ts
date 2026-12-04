@@ -24,7 +24,7 @@ beforeEach(() => { state.calls = []; });
 describe("public ordering before pagination", () => {
   it("requests only the specified card projection, never description", async () => {
     await listPublicJobs();
-    expect(state.calls.filter(c => c[0] === "select").map(c => c[1])).toEqual(Array(2).fill("id, slug, title, company:companies(name, logo_url, slug), city, state, market_slug, work_arrangement, employment_type, salary_min, salary_max, salary_period, hide_salary, post_type, published_at, is_demo, experience_level, referral_bonus, employer_label"));
+    expect(state.calls.filter(c => c[0] === "select").map(c => c[1])).toEqual(Array(2).fill("id, slug, title, company:companies(name, logo_url, slug), city, state, market_slug, category_slug, work_arrangement, employment_type, salary_min, salary_max, salary_period, hide_salary, post_type, published_at, is_demo, experience_level, referral_bonus, employer_label"));
   });
   it("uses active status and excludes expired jobs", async () => {
     await listPublicJobs();

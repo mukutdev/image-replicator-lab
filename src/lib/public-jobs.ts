@@ -96,8 +96,16 @@ export function titleMatchRank(title: string, q: string): 0 | 1 | 2 {
   const hits = words.filter((w) => t.includes(stem(w))).length;
   return hits === words.length ? 0 : hits > 0 ? 1 : 2;
 }
-/** Keyword search order: title matches first, then description-only matches, newest within each. Featured is not pinned. */
-export function relevanceJobOrder(q: string) {
-  return (a: OrderedJob & { title: string }, b: OrderedJob & { title: string }) =>
-    titleMatchRank(a.title, q) - titleMatchRank(b.title, q) || newestJobOrder(a, b);
+/** Keyword search order: title matches first, then jobs whose field (category) names the keyword, then description-only
+ *  matches, newest within each. Featured is not pinned. Walkthrough Dec 3: "office" put Loan Originator next to Office Manager. */
+export function relevanceJobOrder(q: string, categoryName?: (slug: string) => string | undefined) {
+  const words = searchWords(q).map(stem);
+  const rank = (j: OrderedJob & { title: string; category_slug?: string | null }) => {
+    const r = titleMatchRank(j.title, q);
+    if (r < 2 || !categoryName || !j.category_slug) return r;
+    const name = (categoryName(j.category_slug) ?? "").toLowerCase();
+    return words.length && words.some((w) => name.includes(w)) ? 1.5 : 2;
+  };
+  return (a: OrderedJob & { title: string; category_slug?: string | null }, b: OrderedJob & { title: string; category_slug?: string | null }) =>
+    rank(a) - rank(b) || newestJobOrder(a, b);
 }
