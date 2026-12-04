@@ -1,0 +1,5 @@
+-- Dec 5 check of the referral system: admin "Void" was still allowed on a bonus the employer had already paid ('held'),
+-- which would have kept the employer's money with no refund. Now blocked: use "Refund employer" instead.
+-- (Full function body applied via migration referral_void_guard_held; only the two new checks differ from before.)
+--   if _s = 'held' then raise exception 'The employer already paid this bonus. Use Refund employer instead of Void.'; end if;
+--   if _s = 'refunded' then raise exception 'This bonus was refunded to the employer'; end if;
