@@ -6,7 +6,7 @@ import { AuthField, AuthLayout, emailOk } from "@/components/layout/AuthLayout";
 import { Button } from "@/components/ui/button";
 import { pageHead } from "@/lib/seo";
 import { supabase } from "@/integrations/supabase/client";
-import { friendlyAuthError, loadSignedInInfo } from "@/lib/auth";
+import { friendlyAuthError, loadSignedInInfo, rememberReturnTo } from "@/lib/auth";
 import { EmailCodeStep } from "@/components/auth/EmailCodeStep";
 import { GoogleSignInButton } from "@/components/auth/GoogleSignInButton";
 import { acceptTeamInvites } from "@/lib/team";
@@ -82,7 +82,11 @@ function LoginPage() {
     <AuthLayout>
       {sent && mode === "code" ? <EmailCodeStep email={email} resendAt={resendAt} onResend={sendCode} onResent={setResendAt} onDifferentEmail={() => { setSent(false); setFormErr(null); }} onVerified={finish} /> : <>
       <h1 className="text-2xl font-bold text-ink">{mode === "code" ? "Sign in with a code" : "Welcome back"}</h1>
-      <p className="mt-1 text-muted-foreground">Sign in to manage your jobs and applications.</p>
+      {/* Walkthrough Dec 3: "Search Candidates — Free" landed here with a jobs-and-applications line that fit nobody new. */}
+      {search.redirect?.startsWith("/employer/candidates") ? <>
+        <p className="mt-1 text-muted-foreground">Search candidates for free. Sign in, or create a free employer account — you don't need to post a job first.</p>
+        <Button asChild variant="outline" className="mt-3 min-h-11 w-full"><Link to="/signup" search={{ as: "employer" }} onClick={() => rememberReturnTo(search.redirect ?? "/employer/candidates")}>Create a free employer account</Link></Button>
+      </> : <p className="mt-1 text-muted-foreground">Sign in to manage your jobs and applications.</p>}
       <GoogleSignInButton />
       <form onSubmit={submit} noValidate className="mt-8 space-y-4">
         {formErr ? <p role="alert" className="rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive">{formErr}</p> : null}

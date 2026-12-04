@@ -1,3 +1,6 @@
+## 2026-12-04 — D9
+- Search Candidates sign-in page now explains it's free and offers a free employer account (D9).
+
 ## 2026-12-04 — D8
 - Privacy Policy now says correctly when employers see a job seeker's phone and email (D8).
 
