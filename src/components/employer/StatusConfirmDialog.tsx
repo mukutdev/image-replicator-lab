@@ -16,7 +16,7 @@ export function StatusConfirmDialog({ request, pending, onCancel, onConfirm }: {
         <AlertDialogHeader>
           <AlertDialogTitle>{copy?.title}</AlertDialogTitle>
           <AlertDialogDescription>{copy?.body}</AlertDialogDescription>
-          {request?.status === "hired" && request.referred_by_name ? <AlertDialogDescription>This makes a ${request.referral_bonus ?? 0} referral bonus due to {request.referred_by_name}. You pay them directly and mark it paid under Referral bonuses.</AlertDialogDescription> : null}
+          {request?.status === "hired" && request.referred_by_name ? <AlertDialogDescription>This makes a ${request.referral_bonus ?? 0} referral bonus due to {request.referred_by_name}. You pay it through JobsAnytime under Referral bonuses; we pay {request.referred_by_name} after 30 days.</AlertDialogDescription> : null}
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>Cancel</AlertDialogCancel>

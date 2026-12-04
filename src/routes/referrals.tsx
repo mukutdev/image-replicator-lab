@@ -11,7 +11,7 @@ import { employerNavItems } from "./employer";
 import { adminNavItems } from "./admin";
 import { visibleNavigation } from "@/config/features";
 
-export const Route = createFileRoute("/referrals")({ ssr: false, beforeLoad: ({ location, context }) => requireSignedIn(location.href, context.queryClient), head: () => pageHead("My referrals", "Your referral links and bonuses paid directly by employers."), component: ReferralsPage });
+export const Route = createFileRoute("/referrals")({ ssr: false, beforeLoad: ({ location, context }) => requireSignedIn(location.href, context.queryClient), head: () => pageHead("My referrals", "Your referral links and the bonuses JobsAnytime pays you."), component: ReferralsPage });
 function ReferralsPage() {
   const { session } = Route.useRouteContext();
   const { signOut, signingOut } = useSignOut();

@@ -1,3 +1,6 @@
+## 2026-12-04 — D4
+- Referral bonus badge says who earns it; old 'employer pays directly' wording replaced everywhere (D4).
+
 ## 2026-12-04 — D3
 - Pay with a $0 minimum now shows as 'Up to $X' instead of '$0 – $X' (D3).
 

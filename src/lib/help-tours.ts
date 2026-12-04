@@ -100,9 +100,9 @@ export const EMPLOYER_TOURS: HelpTour[] = [
     step("clients-list", "See each client's hiring", "Check their jobs and applicant activity. Open a client action to update their details."),
   ], true),
   tour("employer-referrals", "Referral bonuses", "/employer/referrals", [
-    { title: "Thank someone for a successful referral", body: "Referral bonuses are paid by you directly to the referrer when the person is hired. JobsAnytime does not pay the bonus." },
+    { title: "Thank someone for a successful referral", body: "When you hire a referred person, you pay the bonus here through JobsAnytime. We hold it for 30 days, then pay the referrer; if the hire leaves within 30 days, you get it back." },
     step("referral-list", "Know what is due", "Review who referred each person and the bonus status. Due bonuses appear first."),
-    step("referral-paid", "Record your payment", "Pay the referrer directly, then choose Mark paid. Confirm the date so they can see the update."),
+    step("referral-paid", "Pay the bonus", "Choose Pay bonus to pay it by card. JobsAnytime pays the referrer after 30 days."),
   ]),
   tour("employer-ats", "Connect your hiring software", "/employer/settings", [
     step("ats-section", "Keep your hiring tools together", "Connect Crelate or Recruiterflow to send applicants and available resumes to your hiring software."),
@@ -169,7 +169,7 @@ export const SEEKER_TOURS: HelpTour[] = [
     step("alert-actions", "Stop any time", "Turn off or delete an alert here, or use the unsubscribe link in any alert email."),
   ]),
   seeker("seeker-referrals", "Referrals", "/referrals", [
-    step("seeker-referral-totals", "Your bonuses", "See what you've earned, what's paid and what's still due. Employers pay bonuses directly."),
+    step("seeker-referral-totals", "Your bonuses", "See what you've earned, what's paid and what's still due. JobsAnytime pays you 30 days after the hire."),
     step("seeker-referral-list", "People you referred", "Each referral shows the job, the person and where it stands."),
     step("seeker-referral-links", "Your links", "Your referral links for jobs with a bonus. Share one to refer someone."),
   ]),
