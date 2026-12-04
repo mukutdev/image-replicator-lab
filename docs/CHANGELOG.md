@@ -1,3 +1,6 @@
+## 2026-12-04 — D8
+- Privacy Policy now says correctly when employers see a job seeker's phone and email (D8).
+
 ## 2026-12-04 — D7
 - Keyword search ranks title matches first, then jobs in the matching field, then jobs that only mention the word (D7).
 

@@ -1,4 +1,4 @@
-Last updated: December 3, 2026
+Last updated: December 4, 2026
 
 # Privacy Policy
 
@@ -31,7 +31,8 @@ We do not sell your personal information.
 
 ## What employers can see
 
-- Employers can never see a candidate's phone number or email address on JobsAnytime. Conversations happen through JobsAnytime messages.
+- Employers see your phone number and email only if you turn on "Share my phone and email" (on your profile or when you apply). Otherwise they contact you through JobsAnytime messages.
+- Your resume file is sent as you uploaded it, so it shows any contact details you put in it.
 - If you turn on "Let employers find me", employers can find your first name and last initial, headline, city, skills and work history.
 - When you apply to a job, that employer can see your full name, profile, resume and any interview answers for that application.
 - You can turn "Let employers find me" off at any time in your profile.
