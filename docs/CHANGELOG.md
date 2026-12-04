@@ -1,3 +1,6 @@
+## 2026-12-04 — D11
+- Employers page: How it works, a prescreening example, and the TorahAnytime note at the top (D11).
+
 ## 2026-12-04 — D9
 - Search Candidates sign-in page now explains it's free and offers a free employer account (D9).
 
