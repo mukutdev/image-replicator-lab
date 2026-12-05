@@ -1,20 +1,17 @@
-import { lazy, Suspense } from "react";
+import { useEffect } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { useSessionInfo } from "@/lib/auth";
-import { closeHiringPrompt, hiringDestination, saveHeadcount, useHiringPromptOpen } from "@/lib/hiring-path";
+import { closeHiringPrompt, hiringDestination, useHiringPromptOpen } from "@/lib/hiring-path";
 
-const HeadcountDialog = lazy(() => import("@/components/home/HeadcountDialog"));
-
-/** Mounted once in PublicLayout: shows the headcount prompt opened by startHiring(), then opens the job form. */
+/** Mounted once in PublicLayout: startHiring() goes straight to the right job form (the "How many employees?" question was removed, Aron Dec 5). */
 export function HiringPromptHost() {
   const open = useHiringPromptOpen();
   const navigate = useNavigate();
   const { data: session } = useSessionInfo();
-  if (!open) return null;
-  const done = (n: number | null) => {
-    saveHeadcount(n);
+  useEffect(() => {
+    if (!open) return;
     closeHiringPrompt();
     void navigate({ to: hiringDestination(session?.roles) });
-  };
-  return <Suspense fallback={null}><HeadcountDialog onDone={done} /></Suspense>;
+  }, [open, navigate, session?.roles]);
+  return null;
 }

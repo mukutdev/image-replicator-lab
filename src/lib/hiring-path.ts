@@ -2,7 +2,7 @@ import { useSyncExternalStore } from "react";
 
 /**
  * The one place that decides where "Post a job" / "Looking to hire" goes.
- * startHiring() opens the optional "How many employees?" prompt (HiringPromptHost in PublicLayout),
+ * startHiring() sends the visitor to the job form (HiringPromptHost in PublicLayout; the old "How many employees?" prompt was removed Dec 5),
  * remembers the answer on this device, then goes to the job form.
  */
 export const HIRING_PATH = "/employer/jobs/new" as const;

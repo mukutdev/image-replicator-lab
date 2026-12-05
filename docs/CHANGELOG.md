@@ -1,3 +1,6 @@
+## 2026-12-05 — E2
+- Removed the "How many employees?" question before posting a job (E2).
+
 ## 2026-12-05 — E1b
 - The homepage resume button opens the resume page with Build and Upload choices; visitors no longer see "Edit My Resume" (E1b).
 
