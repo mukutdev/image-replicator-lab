@@ -16,8 +16,8 @@ export function ResumeHubCards({ className }: { className?: string }) {
   const roles = session?.roles;
   return (
     <div className={className}>
-      <ul className="grid gap-3 md:grid-cols-3">
-        {RESUME_ACTIONS.map((a) => {
+      <ul className={`grid gap-3 ${roles ? "md:grid-cols-3" : "md:grid-cols-2"}`}>
+        {RESUME_ACTIONS.filter((a) => roles || a.start !== "edit").map((a) => {
           const Icon = ICONS[a.start];
           const target = resumeHubTarget(roles, a.start);
           const body = <>

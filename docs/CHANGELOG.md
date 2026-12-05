@@ -1,3 +1,6 @@
+## 2026-12-05 — E1b
+- The homepage resume button opens the resume page with Build and Upload choices; visitors no longer see "Edit My Resume" (E1b).
+
 ## 2026-12-05 — E1
 - Homepage buttons: "Create or Upload Your Resume — FREE" with "Under 2 Minutes • No Experience Needed", and "Paid options benefit TorahAnytime" under Post a Job — Free (E1).
 

@@ -1,5 +1,4 @@
 import { SHOW_UPCOMING } from "@/config/features";
-import { resumeStartPath } from "@/lib/resume-hub";
 import { useFeatureStrictOn } from "@/lib/feature-switches";
 import { BrowseAlertBar } from "@/components/jobsanytime/BrowseAlertBar";
 import { popularSearch } from "@/lib/jobs-url";
@@ -33,7 +32,7 @@ import { useCategories } from "@/config/categories";
 import { PublicLayout } from "@/components/layout/PublicLayout";
 import { Button } from "@/components/ui/button";
 import { alertDestination, jobCount } from "@/lib/audit-behavior";
-import { rememberReturnTo, useSessionInfo } from "@/lib/auth";
+import { useSessionInfo } from "@/lib/auth";
 import { HeroArt, heroPersonUrl as heroHomeUrl } from "@/components/home/HeroArt";
 import { EmployerLogos } from "@/components/home/EmployerLogos";
 import { HERO_TEXT } from "@/lib/home-copy";
@@ -109,7 +108,7 @@ function Home() {
                 <Button asChild size="lg" className="h-14 rounded-xl bg-surface text-base font-semibold text-ink shadow-raised hover:bg-surface/90"><a href={GUEST_POST_PATH} onClick={hire}><Building2 className="size-5" aria-hidden />Post a job</a></Button>
                 <Button asChild size="lg" className="h-14 rounded-xl bg-hero-accent text-base font-semibold text-hero-accent-foreground shadow-raised hover:bg-hero-accent/90"><Link to="/employer/jobs"><FileUp className="size-5" aria-hidden />My jobs</Link></Button>
               </> : <>
-                <div className="grid gap-1.5"><Button asChild size="lg" className="h-14 rounded-xl bg-surface text-base font-semibold text-ink shadow-raised hover:bg-surface/90"><Link to="/signup" search={{ as: "seeker" }} onClick={(e) => { e.preventDefault(); rememberReturnTo(resumeStartPath("upload")); void navigate({ to: "/signup", search: { as: "seeker" } }); }}><FileUp className="size-5" aria-hidden />Create or Upload Your Resume — FREE</Link></Button><p className="text-center text-xs text-ink-foreground/80">Under 2 Minutes • No Experience Needed</p></div>
+                <div className="grid gap-1.5"><Button asChild size="lg" className="h-14 rounded-xl bg-surface text-base font-semibold text-ink shadow-raised hover:bg-surface/90"><Link to="/resume"><FileUp className="size-5" aria-hidden />Create or Upload Your Resume — FREE</Link></Button><p className="text-center text-xs text-ink-foreground/80">Under 2 Minutes • No Experience Needed</p></div>
                 <div className="grid gap-1.5"><Button asChild size="lg" className="h-14 rounded-xl bg-hero-accent text-base font-semibold text-hero-accent-foreground shadow-raised hover:bg-hero-accent/90"><a href={GUEST_POST_PATH} onClick={hire}><Building2 className="size-5" aria-hidden />Post a Job — Free</a></Button><p className="text-center text-xs text-ink-foreground/80">Paid options benefit TorahAnytime</p></div>
               </>}
             </div>
