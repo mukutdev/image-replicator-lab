@@ -1,3 +1,6 @@
+## 2026-12-05 — E1
+- Homepage buttons: "Create or Upload Your Resume — FREE" with "Under 2 Minutes • No Experience Needed", and "Paid options benefit TorahAnytime" under Post a Job — Free (E1).
+
 ## 2026-12-05 — D12
 - Admin can mark a referral bonus paid to the referrer right away, with a warning if the 30-day hold hasn't ended (D12).
 
