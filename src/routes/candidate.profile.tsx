@@ -104,7 +104,7 @@ function ProfileForm({ data }: { data: { p: Awaited<ReturnType<typeof getMyProfi
   });
   const resume = c?.resume_path ?? null;
   const [saving, setSaving] = useState(false);
-  const [share, setShare] = useState(!!c?.share_contact);
+  const [share, setShare] = useState(c ? !!c.share_contact : true);
   const [es, setEs] = useState<ExperienceSkillsValue>(() => toExperienceSkills(c));
 
   const [errors, setErrors] = useState<Record<string, string>>({});

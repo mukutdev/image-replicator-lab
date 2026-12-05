@@ -46,6 +46,8 @@ export function ApplyDialog({ open, onOpenChange, jobId, jobTitle, company, uses
   const [name, setName] = useState<string | null>(null); // null = not initialized from profile yet
   const [phone, setPhone] = useState<string | null>(null);
   const [share, setShare] = useState<boolean | null>(null);
+  // Starts ON (Aron Dec 5) unless the seeker already set it on their profile.
+  const storedShare = prof.data?.c ? !!prof.data.c.share_contact : undefined;
   const resume = prof.data?.c?.resume_path ?? null;
 
   const onUploaded = async (path: string, fileName: string) => {
@@ -60,11 +62,11 @@ export function ApplyDialog({ open, onOpenChange, jobId, jobTitle, company, uses
       const finalName = (name ?? p?.full_name ?? "").trim();
       if (!finalName) throw new DbFriendlyError("Enter your full name so the employer knows who you are.");
       const finalPhone = (phone ?? p?.phone ?? "").trim();
-      const finalShare = share ?? false;
+      const finalShare = share ?? storedShare ?? true;
       if (finalName !== (p?.full_name ?? "") || finalPhone !== (p?.phone ?? "")) {
         await updateMyProfile({ full_name: finalName, phone: finalPhone || null });
       }
-      if (share !== null && finalShare !== !!prof.data?.c?.share_contact) {
+      if (finalShare !== storedShare) {
         await upsertMyCandidateProfile({ share_contact: finalShare });
       }
       return applyToJob(jobId, note);
@@ -92,7 +94,7 @@ export function ApplyDialog({ open, onOpenChange, jobId, jobTitle, company, uses
   const savedName = prof.data?.p?.full_name?.trim();
   const nameValue = name ?? savedName ?? "";
   const phoneValue = phone ?? prof.data?.p?.phone ?? "";
-  const shareValue = share ?? false;
+  const shareValue = share ?? storedShare ?? true;
   const c = prof.data?.c;
 
   return (

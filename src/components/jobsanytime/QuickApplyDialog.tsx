@@ -25,7 +25,7 @@ export function QuickApplyDialog({ open, onOpenChange, jobId, jobTitle, company,
   const qc = useQueryClient();
   const [step, setStep] = useState<Step>("form");
   const [name, setName] = useState(""); const [phone, setPhone] = useState(""); const [email, setEmail] = useState("");
-  const [note, setNote] = useState(""); const [share, setShare] = useState(false); const [file, setFile] = useState<File | null>(null);
+  const [note, setNote] = useState(""); const [share, setShare] = useState(true); const [file, setFile] = useState<File | null>(null);
   const [err, setErr] = useState<string | null>(null); const [busy, setBusy] = useState(false);
   const [code, setCode] = useState(""); const [codeErr, setCodeErr] = useState<string | null>(null);
   const [resendAt, setResendAt] = useState(0); const [seconds, setSeconds] = useState(0);

@@ -1,3 +1,6 @@
+## 2026-12-05 — E3
+- "Share my phone and email" is now on by default for new job seekers; the Privacy Policy says so (E3).
+
 ## 2026-12-05 — E2
 - Removed the "How many employees?" question before posting a job (E2).
 
