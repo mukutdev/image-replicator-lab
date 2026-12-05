@@ -9,8 +9,8 @@ import { categoryBySlug } from "@/config/categories";
 /** Public-safe columns only. Never add companies.owner_id or jobs.created_by here. */
 export const PUBLIC_COMPANY_COLS = "id, name, slug, account_type, logo_url, about, website, city, state, is_demo, created_at";
 export const PUBLIC_JOB_COLS =
-  "id, company_id, title, slug, description, category_slug, subcategory_slug, employment_type, work_arrangement, address, city, state, zip, market_slug, salary_min, salary_max, salary_period, hide_salary, post_type, status, published_at, expires_at, is_demo, created_at, experience_level, require_resume, referral_bonus, employer_label";
-export const JOB_CARD_COLS = "id, slug, title, company:companies(name, logo_url, slug), city, state, market_slug, category_slug, work_arrangement, employment_type, salary_min, salary_max, salary_period, hide_salary, post_type, published_at, is_demo, experience_level, referral_bonus, employer_label";
+  "id, company_id, title, slug, description, category_slug, subcategory_slug, employment_type, work_arrangement, address, city, state, zip, market_slug, salary_min, salary_max, salary_period, hide_salary, post_type, status, published_at, expires_at, is_demo, created_at, experience_level, require_resume, referral_bonus, employer_label, commission_only";
+export const JOB_CARD_COLS = "id, slug, title, company:companies(name, logo_url, slug), city, state, market_slug, category_slug, work_arrangement, employment_type, salary_min, salary_max, salary_period, hide_salary, post_type, published_at, is_demo, experience_level, referral_bonus, employer_label, commission_only";
 const LIST_COLS = JOB_CARD_COLS;
 const DETAIL_COLS = `${PUBLIC_JOB_COLS}, company:companies(${PUBLIC_COMPANY_COLS})`;
 
@@ -163,6 +163,7 @@ const jobBase = z.object({
     salary_max: z.number().nonnegative().nullable().optional(),
     salary_period: z.enum(["hour", "day", "week", "month", "year"]).nullable().optional(),
     hide_salary: z.boolean().default(false),
+    commission_only: z.boolean().default(false),
     post_type: z.enum(["free", "standard", "featured", "plan", "trial"]).default("free"),
     experience_level: z.enum(["any", "entry", "mid", "senior"]).default("any"),
     require_resume: z.boolean().default(false),

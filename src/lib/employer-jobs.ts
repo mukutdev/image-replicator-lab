@@ -93,15 +93,20 @@ export const jobFormSchema = z
     location: z.string().refine((v) => !!parseLocation(v), "Pick a location like “Lakewood, NJ” from the list"),
     min: z.string(),
     max: z.string(),
+    commission: z.boolean().optional(),
   })
   .refine((v) => !v.min || !v.max || +v.max >= +v.min, { message: "Maximum salary must be at least the minimum", path: ["max"] });
 
 export type JobFormErrors = Partial<Record<"title" | "description" | "category" | "employment" | "location" | "min" | "max" | "salary", string>>;
 
-export function validateSalary(min: string, max: string, postType?: PostType): JobFormErrors {
+export const SALARY_ZERO_MIN = "The minimum can't be $0. For a commission-only job, tick Commission only.";
+export function validateSalary(min: string, max: string, postType?: PostType, commission = false): JobFormErrors {
   const errors: JobFormErrors = {};
+  if (commission) return errors; // Commission only: no numbers needed (shown as "Commission only")
   if (min && (!Number.isFinite(Number(min)) || Number(min) < 0)) errors.min = "Enter a valid minimum salary.";
+  else if (min && Number(min) === 0) errors.min = SALARY_ZERO_MIN;
   if (max && (!Number.isFinite(Number(max)) || Number(max) < 0)) errors.max = "Enter a valid maximum salary.";
+  else if (max && Number(max) === 0) errors.max = "The maximum can't be $0.";
   if (min && max && Number(max) < Number(min)) errors.max = "Maximum salary must be at least the minimum";
   if (postType === "free" && (!min || !max)) {
     errors.salary = "Free posts need a salary range, shown on the listing.";
@@ -116,7 +121,7 @@ export function validateJobForm(v: z.input<typeof jobFormSchema>, postType?: Pos
   const r = jobFormSchema.safeParse(v);
   const errs: JobFormErrors = {};
   if (!r.success) for (const i of r.error.issues) errs[i.path[0] as keyof JobFormErrors] ??= i.message;
-  return { ...errs, ...validateSalary(v.min, v.max, postType) };
+  return { ...errs, ...validateSalary(v.min, v.max, postType, !!v.commission) };
 }
 
 /** Joins the extra sections into one HTML description. */

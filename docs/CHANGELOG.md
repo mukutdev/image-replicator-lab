@@ -1,3 +1,6 @@
+## 2026-12-05 — E4
+- Job posts can no longer have a $0 minimum salary; a new "Commission only" option shows "Commission only" instead of a salary (E4).
+
 ## 2026-12-05 — E3
 - "Share my phone and email" is now on by default for new job seekers; the Privacy Policy says so (E3).
 

@@ -59,6 +59,7 @@ interface Draft {
   responsibilities: string; requirements: string; benefits: string;
   experience: string; requireResume: boolean; appEmail: string; referralBonus: string;
   aiWritten?: boolean;
+  commission?: boolean;
 }
 
 const emptyDraft: Draft = { title: "", category: "", location: "", min: "", max: "", job_type: "Full-time", work_mode: "On-site", description: "", responsibilities: "", requirements: "", benefits: "", experience: "Any level", requireResume: false, appEmail: "", referralBonus: "", aiWritten: jobAiOrigin("manual") };
@@ -124,7 +125,7 @@ export function PostJobForm(props: PostJobFormProps) {
   const [errs, setErrs] = useState<JobFormErrors>({});
   const [salaryTouched, setSalaryTouched] = useState(false);
   const selectedType = postTypeFor(checkout.method);
-  const salaryErrors = salaryTouched ? validateSalary(d.min, d.max, selectedType) : {};
+  const salaryErrors = salaryTouched ? validateSalary(d.min, d.max, selectedType, !!d.commission) : {};
   const [freeBlocked, setFreeBlocked] = useState(false);
   const warmed = useRef(false);
   // Warm the AI writer only once the employer starts describing the job, so the manual paths send no AI request.
@@ -158,7 +159,7 @@ export function PostJobForm(props: PostJobFormProps) {
       if (!j) throw new Error();
       const draft: Draft = { ...emptyDraft, aiWritten: jobAiOrigin("copy", j.ai_written), title: `${j.title} (copy)`.slice(0, 120), description: j.description ?? "",
         location: [j.address, j.city, `${j.state}${j.zip ? ` ${j.zip}` : ""}`].filter(Boolean).join(", "),
-        min: j.salary_min != null ? String(j.salary_min) : "", max: j.salary_max != null ? String(j.salary_max) : "",
+        min: j.salary_min != null ? String(j.salary_min) : "", max: j.salary_max != null ? String(j.salary_max) : "", commission: !!j.commission_only,
         job_type: labelOf(EMPLOYMENT, j.employment_type), work_mode: labelOf(ARRANGEMENT, j.work_arrangement),
         experience: labelOf(EXPERIENCE, (j.experience_level ?? "any") as ExperienceLevel), requireResume: j.require_resume ?? false, referralBonus: j.referral_bonus == null ? "" : String(j.referral_bonus) };
       const c = j.category_slug ? { category: j.category_slug, sub: j.subcategory_slug ?? undefined } : undefined;
@@ -169,7 +170,7 @@ export function PostJobForm(props: PostJobFormProps) {
     finally { setCopying(""); }
   };
   useEffect(() => { if (step === 3 && company) void hasOpenFreePost(company.id).then(setFreeBlocked).catch(() => {}); }, [step, company]);
-  const form = () => ({ title: d.title, description: d.description, category: cat?.category ?? "", employment: d.job_type, location: d.location, min: d.min, max: d.max });
+  const form = () => ({ title: d.title, description: d.description, category: cat?.category ?? "", employment: d.job_type, location: d.location, min: d.min, max: d.max, commission: !!d.commission });
   const toPreview = () => {
     const bonusIssue = referralError(d.referralBonus);
     if (bonusIssue) { toast.error(bonusIssue); return; }
@@ -194,8 +195,9 @@ export function PostJobForm(props: PostJobFormProps) {
       category_slug: category.category, subcategory_slug: category.sub ?? null,
       employment_type: employment, work_arrangement: ARRANGEMENT[d.work_mode] ?? "on_site",
       ...locationFields(d.location),
-      salary_min: d.min ? +d.min : null, salary_max: d.max ? +d.max : null, salary_period: d.min || d.max ? period : null,
-      hide_salary: hideSalary, post_type: postType,
+      commission_only: !!d.commission,
+      salary_min: !d.commission && d.min ? +d.min : null, salary_max: !d.commission && d.max ? +d.max : null, salary_period: !d.commission && (d.min || d.max) ? period : null,
+      hide_salary: d.commission ? false : hideSalary, post_type: postType,
       experience_level: EXPERIENCE[d.experience] ?? "any", require_resume: d.requireResume,
       referral_bonus: referralSettings.data?.enabled && d.referralBonus ? Number(d.referralBonus) : null,
       ...(isAgency ? { client_id: clientId } : {}),
@@ -308,7 +310,7 @@ export function PostJobForm(props: PostJobFormProps) {
     }
   };
   // Aron C24: once "Hide salary" is chosen (paid options only), the preview hides it too.
-  const previewSalary = formatSalary({ salary_min: d.min ? +d.min : null, salary_max: d.max ? +d.max : null, salary_period: period, hide_salary: checkout.hideSalary && !["free", "trial"].includes(checkout.method ?? "free"), post_type: "standard" });
+  const previewSalary = formatSalary({ commission_only: !!d.commission, salary_min: d.min ? +d.min : null, salary_max: d.max ? +d.max : null, salary_period: period, hide_salary: checkout.hideSalary && !["free", "trial"].includes(checkout.method ?? "free"), post_type: "standard" });
   const set = (k: keyof Draft) => (v: string) => { autosave.markChanged(); setD({ ...d, [k]: v }); };
   // Visitors never see the plan step here; prices appear only after sign-in, on the final step.
   // Aron C28: visitors see the same 4 steps (the last one shows options + prices, then sign-up).
@@ -423,9 +425,10 @@ export function PostJobForm(props: PostJobFormProps) {
               <Field label="Describe the job type" className="sm:col-span-2"><BufferedInput value={otherDesc} maxLength={80} placeholder="e.g. Sukkah builder" onValueChange={setOtherDesc} /></Field>
             ) : null}
             <div data-tour="post-location"><LocationField value={d.location} onChange={set("location")} />{errs.location ? <Err>{errs.location}</Err> : null}</div>
-            <Field label="Salary period"><Select value={period} onValueChange={(v) => setPeriod(v as SalaryPeriod)}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{(["hour", "day", "week", "month", "year"] as const).map((p) => <SelectItem key={p} value={p}>Per {p}</SelectItem>)}</SelectContent></Select></Field>
-            <Field tourTarget="post-salary" label="Salary min ($)" required={selectedType === "free"}><BufferedInput aria-label="Salary minimum" aria-invalid={!!salaryErrors.min} inputMode="numeric" className="nums" value={d.min} onBlur={() => setSalaryTouched(true)} transform={(v) => v.replace(/\D/g, "")} onValueChange={set("min")} />{salaryErrors.min && d.min ? <Err>{salaryErrors.min}</Err> : null}</Field>
-            <Field label="Salary max ($)" required={selectedType === "free"}><BufferedInput aria-label="Salary maximum" aria-invalid={!!salaryErrors.max} inputMode="numeric" className="nums" value={d.max} onBlur={() => setSalaryTouched(true)} transform={(v) => v.replace(/\D/g, "")} onValueChange={set("max")} />{salaryErrors.max && d.max ? <Err>{salaryErrors.max}</Err> : null}</Field>
+            <Field label="Salary period"><Select disabled={!!d.commission} value={period} onValueChange={(v) => setPeriod(v as SalaryPeriod)}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{(["hour", "day", "week", "month", "year"] as const).map((p) => <SelectItem key={p} value={p}>Per {p}</SelectItem>)}</SelectContent></Select></Field>
+            <Field tourTarget="post-salary" label="Salary min ($)" required={selectedType === "free" && !d.commission}><BufferedInput disabled={!!d.commission} aria-label="Salary minimum" aria-invalid={!!salaryErrors.min} inputMode="numeric" className="nums" value={d.min} onBlur={() => setSalaryTouched(true)} transform={(v) => v.replace(/\D/g, "")} onValueChange={set("min")} />{salaryErrors.min && d.min ? <Err>{salaryErrors.min}</Err> : null}</Field>
+            <Field label="Salary max ($)" required={selectedType === "free" && !d.commission}><BufferedInput disabled={!!d.commission} aria-label="Salary maximum" aria-invalid={!!salaryErrors.max} inputMode="numeric" className="nums" value={d.max} onBlur={() => setSalaryTouched(true)} transform={(v) => v.replace(/\D/g, "")} onValueChange={set("max")} />{salaryErrors.max && d.max ? <Err>{salaryErrors.max}</Err> : null}</Field>
+            <label className="flex items-center gap-2 text-sm text-ink sm:col-span-2"><Checkbox checked={!!d.commission} onCheckedChange={(v) => { autosave.markChanged(); setD({ ...d, commission: v === true, ...(v === true ? { min: "", max: "" } : {}) }); }} />Commission only (no base pay) — shows as "Commission only" instead of a salary</label>
             <ReferralBonusField value={d.referralBonus} onChange={set("referralBonus")} />
             <Field label="Employment type"><Pick value={d.job_type} options={["Full-time", "Part-time", "Temporary", "Contract", "Internship"]} onChange={set("job_type")} /></Field>
             <Field label="Work arrangement"><Pick value={d.work_mode} options={["On-site", "Hybrid", "Remote"]} onChange={set("work_mode")} /></Field>
@@ -504,8 +507,8 @@ export function PostJobForm(props: PostJobFormProps) {
           key={autosave.restoredAt ?? "new"}
           savedSelection={checkout}
           onSelectionChange={setCheckout}
-          hasSalary={!!d.min && !!d.max}
-          hasTrialSalary={!!d.min || !!d.max}
+          hasSalary={!!d.commission || (!!d.min && !!d.max)}
+          hasTrialSalary={!!d.commission || !!d.min || !!d.max}
           userId={userId}
           jobTitle={d.title}
           jobLocation={d.location}

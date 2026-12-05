@@ -3,7 +3,7 @@ import { dehydrate, hydrate, type QueryClient, type QueryKey } from "@tanstack/r
 export const QUERY_STALE_MS = 60_000;
 export const QUERY_GC_MS = 10 * 60_000;
 export const PUBLIC_CACHE_MAX_AGE = 30 * 60_000;
-export const PUBLIC_CACHE_KEY = "ja:public-query-cache:v8";
+export const PUBLIC_CACHE_KEY = "ja:public-query-cache:v9";
 const publicKeys = new Set(["public-jobs", "public-job", "public-facets", "home-jobs"]);
 export function isPersistableQuery(key: QueryKey) { return publicKeys.has(String(key[0])); }
 export function isPublicQuery(key: QueryKey) { return isPersistableQuery(key) || key[0] === "public-company" || (key[0] === "public" && ["category-tree", "prices", "referral-settings"].includes(String(key[1]))); }

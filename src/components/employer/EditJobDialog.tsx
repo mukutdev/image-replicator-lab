@@ -32,7 +32,7 @@ import { UpgradeFeaturedAction } from "@/components/employer/UpgradeFeaturedButt
 import { getMyCompany } from "@/lib/db/companies";
 import { jobAiOrigin } from "@/lib/job-ai-origin";
 
-type F = { title: string; description: string; location: string; employment: string; min: string; max: string; hide: boolean; experience: string; requireResume: boolean; appEmail: string; referralBonus: string; clientId: string; aiWritten?: boolean };
+type F = { title: string; description: string; location: string; employment: string; min: string; max: string; hide: boolean; commission?: boolean; experience: string; requireResume: boolean; appEmail: string; referralBonus: string; clientId: string; aiWritten?: boolean };
 
 export function EditJobDialog({ job, onClose }: { job: { id: string; title: string } | null; onClose: () => void }) {
   return job ? <EditJobForm key={job.id} job={job} onClose={onClose} /> : null;
@@ -68,6 +68,7 @@ function EditJobForm({ job, onClose }: { job: { id: string; title: string }; onC
         employment: labelOf(EMPLOYMENT, j.employment_type),
         min: min != null ? String(min) : "", max: max != null ? String(max) : "",
         hide: j.hide_salary,
+        commission: !!j.commission_only,
         experience: labelOf(EXPERIENCE, (j.experience_level ?? "any") as ExperienceLevel),
         requireResume: j.require_resume ?? false,
         appEmail,
@@ -98,9 +99,10 @@ function EditJobForm({ job, onClose }: { job: { id: string; title: string }; onC
         ...(textChanged ? { title: v.title, description: v.description } : {}),
         employment_type: employment,
         ...locationFields(v.location),
-        salary_min: v.min ? +v.min : null, salary_max: v.max ? +v.max : null,
-        salary_period: v.min || v.max ? (j.salary_period ?? "year") : null,
-        hide_salary: free ? false : v.hide,
+        commission_only: !!v.commission,
+        salary_min: !v.commission && v.min ? +v.min : null, salary_max: !v.commission && v.max ? +v.max : null,
+        salary_period: !v.commission && (v.min || v.max) ? (j.salary_period ?? "year") : null,
+        hide_salary: free || v.commission ? false : v.hide,
         experience_level: EXPERIENCE[v.experience] ?? "any",
         require_resume: v.requireResume,
         ...(referralSettings.data?.enabled ? { referral_bonus: v.referralBonus ? Number(v.referralBonus) : null } : {}),
@@ -124,7 +126,7 @@ function EditJobForm({ job, onClose }: { job: { id: string; title: string }; onC
     if (!f || !q.data) return;
     const bonusIssue = referralSettings.data?.enabled ? bonusError(f.referralBonus ?? "", referralSettings.data.min_bonus) : undefined;
     if (bonusIssue) { toast.error(bonusIssue); return; }
-    const e = validateJobForm({ title: f.title, description: f.description, category: q.data.category_slug, employment: f.employment, location: f.location, min: f.min, max: f.max }, free ? "free" : "standard");
+    const e = validateJobForm({ title: f.title, description: f.description, category: q.data.category_slug, employment: f.employment, location: f.location, min: f.min, max: f.max, commission: !!f.commission }, free ? "free" : "standard");
     setErrs(e);
     if (!Object.keys(e).length) save.mutate(f);
   };
@@ -203,10 +205,14 @@ function EditJobForm({ job, onClose }: { job: { id: string; title: string }; onC
             </div>
             <ReferralBonusField value={f.referralBonus ?? ""} onChange={set("referralBonus")} />
             <div className="grid grid-cols-2 gap-3">
-              <div className="space-y-1.5"><Label htmlFor="ej-min">Salary min</Label><BufferedInput id="ej-min" inputMode="numeric" className="nums" value={f.min} transform={(v) => v.replace(/\D/g, "")} onValueChange={set("min")} /></div>
-              <div className="space-y-1.5"><Label htmlFor="ej-max">Salary max</Label><BufferedInput id="ej-max" inputMode="numeric" className="nums" value={f.max} transform={(v) => v.replace(/\D/g, "")} onValueChange={set("max")} />{err("max")}</div>
+              <div className="space-y-1.5"><Label htmlFor="ej-min">Salary min</Label><BufferedInput id="ej-min" disabled={!!f.commission} inputMode="numeric" className="nums" value={f.min} transform={(v) => v.replace(/\D/g, "")} onValueChange={set("min")} /></div>
+              <div className="space-y-1.5"><Label htmlFor="ej-max">Salary max</Label><BufferedInput id="ej-max" disabled={!!f.commission} inputMode="numeric" className="nums" value={f.max} transform={(v) => v.replace(/\D/g, "")} onValueChange={set("max")} />{err("max")}</div>
             </div>
-            {err("salary")}
+            {err("salary")}{err("min")}
+            <label className="flex items-center gap-2 text-sm text-ink">
+              <Checkbox checked={!!f.commission} onCheckedChange={(v) => setF({ ...f, commission: v === true, ...(v === true ? { min: "", max: "" } : {}) })} />
+              Commission only (no base pay) — shows as "Commission only"
+            </label>
             <label className="flex items-center gap-2 text-sm text-ink">
               <Checkbox checked={!free && f.hide} disabled={free} onCheckedChange={(v) => setF({ ...f, hide: v === true })} />
               Hide salary on the listing{free ? " (not available on free posts)" : ""}

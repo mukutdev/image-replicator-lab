@@ -24,19 +24,22 @@ export function jobLocationName(job: { city?: string | null | undefined; state?:
 /** Filter panel uses "onsite"; the database uses "on_site". */
 export const toDbArrangement = (v: string) => (v === "onsite" ? "on_site" : v);
 
-type SalaryJob = { salary_min: number | null; salary_max: number | null; salary_period: SalaryPeriod | null; hide_salary: boolean; post_type: PostType };
+type SalaryJob = { salary_min: number | null; salary_max: number | null; salary_period: SalaryPeriod | null; hide_salary: boolean; post_type: PostType; commission_only?: boolean | null };
 
 /** Salary is hidden only when a paid post asked to hide it. Free posts always show it. */
 export function salaryVisible(j: SalaryJob) {
+  if (j.commission_only) return true;
   return !(j.hide_salary && j.post_type !== "free") && ((j.salary_min ?? 0) > 0 || (j.salary_max ?? 0) > 0);
 }
 
 export const SALARY_HIDDEN = "Salary not disclosed";
+export const COMMISSION_ONLY = "Commission only";
 const money = (n: number, period: SalaryPeriod | null) =>
   period === "year" && n >= 1000 ? `$${Math.round(n / 1000)}K` : `$${n.toLocaleString("en-US", { maximumFractionDigits: 2 })}`;
 
 /** One shared salary formatter: "$20 – $24 / hour", "$48K – $60K / year", "From $20 / hour", "Salary not disclosed". Null when no salary. */
 export function formatSalary(j: SalaryJob): string | null {
+  if (j.commission_only) return COMMISSION_ONLY; // Aron Dec 5: never "$0 – $X" for commission jobs
   if (j.hide_salary && j.post_type !== "free") return SALARY_HIDDEN;
   // Walkthrough Dec 3: a 0 minimum reads as "unpaid" ("$0 – $400K"); treat 0 as "no minimum given".
   const lo = j.salary_min && j.salary_min > 0 ? j.salary_min : null;

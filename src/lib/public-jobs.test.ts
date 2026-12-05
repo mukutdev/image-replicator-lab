@@ -56,3 +56,11 @@ describe("salary visibility", () => {
     expect(formatSalary({ ...base, hide_salary: true })).toBe("Salary not disclosed");
   });
 });
+
+describe("Commission only (Aron Dec 5)", () => {
+  it("shows Commission only instead of a salary range", () => {
+    const j = { salary_min: null, salary_max: null, salary_period: null, hide_salary: false, post_type: "free" as const, commission_only: true };
+    expect(formatSalary(j)).toBe("Commission only");
+    expect(salaryVisible(j)).toBe(true);
+  });
+});

@@ -37,3 +37,11 @@ describe("experience level", () => {
     expect(experienceLevelLabel("bogus")).toBeNull();
   });
 });
+
+describe("Aron Dec 5: no $0 minimum, Commission only", () => {
+  it("rejects a $0 minimum and accepts commission-only with no numbers, even on a free post", () => {
+    expect(validateSalary("0", "400000").min).toMatch(/can't be \$0/);
+    expect(validateSalary("", "", "free", true)).toEqual({});
+    expect(validateJobForm({ ...ok, min: "", max: "", commission: true }, "free")).toEqual({});
+  });
+});

@@ -1337,6 +1337,7 @@ export type Database = {
           category_slug: string
           city: string
           client_id: string | null
+          commission_only: boolean
           company_id: string
           created_at: string
           created_by: string | null
@@ -1376,6 +1377,7 @@ export type Database = {
           category_slug: string
           city: string
           client_id?: string | null
+          commission_only?: boolean
           company_id: string
           created_at?: string
           created_by?: string | null
@@ -1414,6 +1416,7 @@ export type Database = {
           category_slug?: string
           city?: string
           client_id?: string | null
+          commission_only?: boolean
           company_id?: string
           created_at?: string
           created_by?: string | null
