@@ -1,3 +1,6 @@
+## 2026-12-05 — E5
+- Added a "Join our WhatsApp job group" button for visitors (shows once the group link is added) (E5).
+
 ## 2026-12-05 — E4
 - Job posts can no longer have a $0 minimum salary; a new "Commission only" option shows "Commission only" instead of a salary (E4).
 

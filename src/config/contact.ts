@@ -16,6 +16,15 @@ export function validSocialUrl(value: string): string | null {
 /** WhatsApp chat number, digits only (country code first). Empty = the chat button stays hidden. */
 export const WHATSAPP_NUMBER = "+13292363223";
 
+/** Public WhatsApp job group invite link (https://chat.whatsapp.com/...). Empty = "Join our WhatsApp job group" buttons stay hidden. */
+export const WHATSAPP_GROUP_URL = "";
+
+/** The group invite link, only if it is a real https://chat.whatsapp.com/ link. */
+export function whatsappGroupLink(url: string = WHATSAPP_GROUP_URL): string | null {
+  const v = validSocialUrl(url);
+  return v && new URL(v).hostname === "chat.whatsapp.com" ? v : null;
+}
+
 /** wa.me chat link for the configured number, or null while no number is set. */
 export function whatsappChatLink(number: string = WHATSAPP_NUMBER): string | null {
   const digits = number.replace(/\D/g, "");

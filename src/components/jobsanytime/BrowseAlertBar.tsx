@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { WhatsAppGroupButton } from "@/components/jobsanytime/WhatsAppGroupButton";
 import { Bell, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -39,7 +40,7 @@ export function BrowseAlertBar() {
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-h-[90dvh] overflow-y-auto">
           <DialogHeader><DialogTitle>{label}</DialogTitle></DialogHeader>
-          <JobAlertBox target={target} heading="Get these jobs by email" subtext="Free. Unsubscribe anytime." />
+          <JobAlertBox target={target} heading="Get these jobs by email" subtext="Free. Unsubscribe anytime." /><WhatsAppGroupButton size="sm" className="min-h-11 w-full" />
         </DialogContent>
       </Dialog>
     </>

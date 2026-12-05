@@ -3,6 +3,7 @@ import { BellRing, CheckCircle2, MessageCircle, Users } from "lucide-react";
 import { PublicLayout } from "@/components/layout/PublicLayout";
 import { Button } from "@/components/ui/button";
 import { WhatsAppIcon } from "@/components/jobsanytime/WhatsAppIcon";
+import { WhatsAppGroupButton } from "@/components/jobsanytime/WhatsAppGroupButton";
 import { PublicRouteError, PublicRouteNotFound } from "@/components/jobsanytime/PublicRouteStates";
 import { displayWhatsAppNumber, whatsappChatLink } from "@/config/contact";
 import { HERO_BADGES } from "@/lib/home-copy";
@@ -34,6 +35,7 @@ function WhatsAppPage() {
             <li key={text} className="flex items-start gap-3 text-ink"><Icon className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />{text}</li>
           ))}
         </ul>
+        <WhatsAppGroupButton className="mt-8 h-12 w-full sm:w-auto" />
         <div className="mt-8 rounded-2xl border border-border bg-surface p-6 shadow-card">
           <p className="text-sm text-muted-foreground">Our WhatsApp number</p>
           <p className="nums mt-1 text-2xl font-bold text-ink">{displayWhatsAppNumber()}</p>
