@@ -1,3 +1,6 @@
+## 2026-12-05 — E1c
+- Fixed the homepage buttons running into each other (E1c).
+
 ## 2026-12-05 — E5
 - Added a "Join our WhatsApp job group" button for visitors (shows once the group link is added) (E5).
 
