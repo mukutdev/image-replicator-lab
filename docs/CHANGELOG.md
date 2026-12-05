@@ -1,3 +1,6 @@
+## 2026-12-05 — D12
+- Admin can mark a referral bonus paid to the referrer right away, with a warning if the 30-day hold hasn't ended (D12).
+
 ## 2026-12-04 — D11
 - Dec 5: referral system checked end to end; job page now shows the referrer's 85% share and the pay-through-JobsAnytime wording; Void blocked on paid bonuses.
 - Employers page: How it works, a prescreening example, and the TorahAnytime note at the top (D11).
