@@ -1,3 +1,6 @@
+## 2026-12-05 — E1d
+- Homepage buttons now keep their text on one line (E1d).
+
 ## 2026-12-05 — E1c
 - Fixed the homepage buttons running into each other (E1c).
 

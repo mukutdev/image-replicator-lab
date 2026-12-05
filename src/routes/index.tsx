@@ -100,7 +100,7 @@ function Home() {
             <HeroHeadline className="mt-4 text-[2.25rem] font-bold leading-[1.15] text-ink-foreground sm:mt-6 sm:text-5xl lg:text-[3.5rem]" />
             <p className="mt-3 max-w-xl text-base text-ink-foreground/85 sm:mt-5 sm:text-lg">{HERO_TEXT}</p>
 
-            <div className="mt-5 grid gap-3 sm:mt-7 sm:max-w-2xl sm:grid-cols-2">
+            <div className="mt-5 flex flex-wrap gap-3 sm:mt-7 sm:max-w-2xl [&>*]:min-w-[12rem] [&>*]:flex-[1_1_auto]">
               {seeker ? <>
                 <Button asChild size="lg" className="h-14 rounded-xl bg-surface text-base font-semibold text-ink shadow-raised hover:bg-surface/90"><Link to="/candidate/matches"><FileUp className="size-5" aria-hidden />Your matches</Link></Button>
                 <Button asChild size="lg" className="h-14 rounded-xl bg-hero-accent text-base font-semibold text-hero-accent-foreground shadow-raised hover:bg-hero-accent/90"><Link to="/candidate/applications"><Building2 className="size-5" aria-hidden />My applications</Link></Button>
@@ -108,8 +108,8 @@ function Home() {
                 <Button asChild size="lg" className="h-14 rounded-xl bg-surface text-base font-semibold text-ink shadow-raised hover:bg-surface/90"><a href={GUEST_POST_PATH} onClick={hire}><Building2 className="size-5" aria-hidden />Post a job</a></Button>
                 <Button asChild size="lg" className="h-14 rounded-xl bg-hero-accent text-base font-semibold text-hero-accent-foreground shadow-raised hover:bg-hero-accent/90"><Link to="/employer/jobs"><FileUp className="size-5" aria-hidden />My jobs</Link></Button>
               </> : <>
-                <div className="grid min-w-0 gap-1.5"><Button asChild size="lg" className="h-auto min-h-14 whitespace-normal py-3 text-center leading-tight rounded-xl bg-surface text-base font-semibold text-ink shadow-raised hover:bg-surface/90"><Link to="/resume"><FileUp className="size-5" aria-hidden />Create or Upload Your Resume — FREE</Link></Button><p className="text-center text-xs text-ink-foreground/80">Under 2 Minutes • No Experience Needed</p></div>
-                <div className="grid min-w-0 gap-1.5"><Button asChild size="lg" className="h-auto min-h-14 whitespace-normal py-3 text-center leading-tight rounded-xl bg-hero-accent text-base font-semibold text-hero-accent-foreground shadow-raised hover:bg-hero-accent/90"><a href={GUEST_POST_PATH} onClick={hire}><Building2 className="size-5" aria-hidden />Post a Job — Free</a></Button><p className="text-center text-xs text-ink-foreground/80">Paid options benefit TorahAnytime</p></div>
+                <div className="grid gap-1.5"><Button asChild size="lg" className="h-14 whitespace-nowrap px-5 rounded-xl bg-surface text-base font-semibold text-ink shadow-raised hover:bg-surface/90"><Link to="/resume"><FileUp className="size-5" aria-hidden />Create or Upload Your Resume — FREE</Link></Button><p className="text-center text-xs text-ink-foreground/80">Under 2 Minutes • No Experience Needed</p></div>
+                <div className="grid gap-1.5"><Button asChild size="lg" className="h-14 whitespace-nowrap px-5 rounded-xl bg-hero-accent text-base font-semibold text-hero-accent-foreground shadow-raised hover:bg-hero-accent/90"><a href={GUEST_POST_PATH} onClick={hire}><Building2 className="size-5" aria-hidden />Post a Job — Free</a></Button><p className="text-center text-xs text-ink-foreground/80">Paid options benefit TorahAnytime</p></div>
               </>}
             </div>
 
