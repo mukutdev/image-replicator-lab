@@ -7,10 +7,11 @@ describe("waiting 7+ days", () => {
   it("flags applied and reviewed older than 7 days", () => {
     expect(isWaiting({ status: "applied", updated_at: daysAgo(8) }, now)).toBe(true);
     expect(isWaiting({ status: "reviewed", updated_at: daysAgo(7.5) }, now)).toBe(true);
+    expect(isWaiting({ status: "interview", updated_at: daysAgo(30) }, now)).toBe(true); // Dec 6: no decision after interview
   });
   it("ignores recent or answered applicants", () => {
     expect(isWaiting({ status: "applied", updated_at: daysAgo(6) }, now)).toBe(false);
-    expect(isWaiting({ status: "interview", updated_at: daysAgo(30) }, now)).toBe(false);
+    expect(isWaiting({ status: "hired", updated_at: daysAgo(30) }, now)).toBe(false);
     expect(isWaiting({ status: "not_a_fit", updated_at: daysAgo(30) }, now)).toBe(false);
   });
 });

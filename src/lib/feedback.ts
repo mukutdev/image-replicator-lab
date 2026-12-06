@@ -28,7 +28,7 @@ export const seekerReasonText = (r: string) => (r in SEEKER_REASON_TEXT ? SEEKER
 export const WAITING_DAYS = 7;
 /** Applied/reviewed and untouched for more than 7 days. */
 export function isWaiting(a: { status: string; updated_at: string }, now = Date.now()): boolean {
-  if (a.status !== "applied" && a.status !== "reviewed") return false;
+  if (a.status !== "applied" && a.status !== "reviewed" && a.status !== "interview") return false; // interview added Dec 6 (no decision after interview = waiting)
   const t = new Date(a.updated_at).getTime();
   return Number.isFinite(t) && now - t > WAITING_DAYS * 86_400_000;
 }
