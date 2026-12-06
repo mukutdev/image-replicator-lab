@@ -1,3 +1,6 @@
+## 2026-12-05 — E10
+- Help guides no longer point at the page behind an open pop-up (E10).
+
 ## 2026-12-05 — E9
 - Fixed the Applications guide text about what "Shortlisted" means (E9).
 

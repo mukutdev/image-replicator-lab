@@ -27,6 +27,11 @@ function visibleTarget(selector: string): HTMLElement | null {
   } catch { return null; }
 }
 
+/** True while a site pop-up (dialog) is open. Tours must not point at the page behind it (Aron Dec 6: "Apply in one tap" step showed behind the Apply pop-up). */
+function pageDialogOpen(): boolean {
+  try { return !!document.querySelector('[role="dialog"][data-state="open"], [role="alertdialog"][data-state="open"]'); } catch { return false; }
+}
+
 /** UI-only tour state; no account records, navigation side effects or seen keys during SSR. */
 export function TourProvider({ userId, pathname, ready, guides, currentTour, navigate, children }: {
   userId: string | null; pathname: string; ready: boolean; guides: HelpTour[]; currentTour?: HelpTour | undefined;
@@ -82,7 +87,7 @@ export function TourProvider({ userId, pathname, ready, guides, currentTour, nav
       memory.current = createTourMemory(storage);
     }
     if (memory.current.has(tourSeenKey(userId, currentTour))) return;
-    const timer = setTimeout(() => { if (!view.current.started) begin(currentTour); }, TOUR_START_DELAY);
+    const timer = setTimeout(() => { if (!view.current.started && !pageDialogOpen()) begin(currentTour); }, TOUR_START_DELAY);
     return () => clearTimeout(timer);
   }, [autoTours, ready, userId, currentTour, active, queued, begin]);
 
@@ -113,6 +118,10 @@ function TourOverlay({ active, close, move }: { active: ActiveTour; close: () =>
     if (!step) return;
     const target = step.target ? visibleTarget(step.target) : null;
     if (step.target && !target) { move(1); return; }
+    // A pop-up opened over the page: end the tour instead of pointing behind it (Help can replay it).
+    const behindDialog = () => pageDialogOpen() && !(target && target.closest('[role="dialog"], [role="alertdialog"]'));
+    if (behindDialog()) { close(); return; }
+    const dialogWatch = window.setInterval(() => { if (behindDialog()) close(); }, 400);
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     target?.scrollIntoView({ block: "center", inline: "nearest", behavior: reduced ? "instant" : "smooth" });
     const update = () => {
@@ -129,7 +138,7 @@ function TourOverlay({ active, close, move }: { active: ActiveTour; close: () =>
     mutations.observe(document.getElementById("main-content") ?? document.body, { childList: true, subtree: true });
     window.addEventListener("scroll", update, true); window.addEventListener("resize", update);
     window.visualViewport?.addEventListener("resize", update);
-    return () => { observer.disconnect(); mutations.disconnect(); window.removeEventListener("scroll", update, true); window.removeEventListener("resize", update); window.visualViewport?.removeEventListener("resize", update); };
+    return () => { window.clearInterval(dialogWatch); observer.disconnect(); mutations.disconnect(); window.removeEventListener("scroll", update, true); window.removeEventListener("resize", update); window.visualViewport?.removeEventListener("resize", update); };
   }, [step]); // move always acts on the current step; tracking listeners are rebuilt for each step.
   if (!step) return null;
   const position = tourCardPosition(rect, viewport, cardHeight, step.placement);
