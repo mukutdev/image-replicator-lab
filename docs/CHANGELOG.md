@@ -1,3 +1,6 @@
+## 2026-12-05 — E9
+- Fixed the Applications guide text about what "Shortlisted" means (E9).
+
 ## 2026-12-05 — E8
 - If the site was updated while a page was open, it now reloads itself once instead of showing "This page didn't load" (E8).
 
