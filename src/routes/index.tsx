@@ -97,7 +97,12 @@ function Home() {
               <Users className="size-3.5 shrink-0 text-hero-accent" aria-hidden />
               SERVING JEWISH COMMUNITIES ACROSS AMERICA, AND GROWING
             </span>
-            <HeroHeadline className="mt-4 text-[2.25rem] font-bold leading-[1.15] text-ink-foreground sm:mt-6 sm:text-5xl lg:text-[3.5rem]" />
+            {seeker ? (
+              // Aron Dec 6: signed-in job seekers see this instead of "Hiring Just Got …" (public homepage unchanged).
+              <h1 className="mt-4 text-[2.25rem] font-bold leading-[1.15] text-ink-foreground sm:mt-6 sm:text-5xl lg:text-[3.5rem]">Your dream job is <span className="text-hero-accent">already looking for you.</span></h1>
+            ) : (
+              <HeroHeadline className="mt-4 text-[2.25rem] font-bold leading-[1.15] text-ink-foreground sm:mt-6 sm:text-5xl lg:text-[3.5rem]" />
+            )}
             <p className="mt-3 max-w-xl text-base text-ink-foreground/85 sm:mt-5 sm:text-lg">{HERO_TEXT}</p>
 
             <div className="mt-5 flex flex-wrap gap-3 sm:mt-7 sm:max-w-2xl [&>*]:min-w-[12rem] [&>*]:flex-[1_1_auto]">

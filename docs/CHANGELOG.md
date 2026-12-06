@@ -1,3 +1,6 @@
+## 2026-12-05 — E7
+- Signed-in job seekers now see "Your dream job is already looking for you." on the homepage (E7).
+
 ## 2026-12-05 — E6
 - The "Join our WhatsApp job group" button now shows (group link added) (E6).
 
