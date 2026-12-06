@@ -53,3 +53,12 @@ describe("resume look settings", () => {
     expect(contentSchema.parse({ template: "fancy" })).toMatchObject({ template: "classic", accent: "blue" });
   });
 });
+
+describe("toggleTone (Dec 6)", () => {
+  it("adds and removes voices, max 3", async () => {
+    const { toggleTone } = await import("./resume-builder");
+    expect(toggleTone(undefined, "warm")).toEqual(["warm"]);
+    expect(toggleTone(["warm"], "warm")).toEqual([]);
+    expect(toggleTone(["warm", "confident", "technical"], "results")).toEqual(["warm", "confident", "technical"]);
+  });
+});

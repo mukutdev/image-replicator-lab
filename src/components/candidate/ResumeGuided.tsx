@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
-import { MAX_JOBS, draftResume, isMonthValue, type DraftAnswers, type ResumeContent } from "@/lib/resume-builder";
+import { MAX_JOBS, draftResume, isMonthValue, type DraftAnswers, type ResumeContent, RESUME_TONES, RESUME_DETAILS, toggleTone } from "@/lib/resume-builder";
 
 export const PRIVACY_NOTE = "Leave out personal details like age, family or religion. Employers don't need them.";
 
@@ -109,12 +109,31 @@ export function Guided({ onCancel, onDone, guest, initial }: { onCancel: () => v
             <Field label="Skills"><Textarea rows={2} value={a.skills} onChange={(e) => set({ skills: e.target.value })} placeholder="e.g. QuickBooks, customer service, scheduling" maxLength={1000} /></Field>
             <Field label="Languages"><Input value={a.languages} onChange={(e) => set({ languages: e.target.value })} placeholder="e.g. English, Yiddish" maxLength={300} /></Field>
             <Field label="Certificates"><Input value={a.certifications} onChange={(e) => set({ certifications: e.target.value })} placeholder="e.g. CPR, Food handler" maxLength={500} /></Field>
+            <Field label="Anything else? (optional)"><Textarea rows={2} value={a.extra ?? ""} onChange={(e) => set({ extra: e.target.value })} placeholder="e.g. volunteer work, or a gap or career change you'd like explained briefly" maxLength={600} /></Field>
           </>
         ) : null}
         {step === 4 ? (
           <>
             <h2 className="text-xl font-semibold text-ink">Ready to write your resume</h2>
             <p className="text-sm text-muted-foreground">{guest ? "Create a free account (just your email) and we'll turn your answers into a clear resume. Your answers are kept." : "We'll turn your answers into a clear resume. You can change anything afterwards. We'll save it to your account so you don't lose it."}</p>
+            <div>
+              <p className="text-sm font-medium text-ink">How should it sound? <span className="font-normal text-muted-foreground">(optional, pick up to 3)</span></p>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {RESUME_TONES.map((t) => {
+                  const on = !!a.tone?.includes(t.id);
+                  return <Button key={t.id} type="button" size="sm" variant={on ? "default" : "outline"} aria-pressed={on} className="min-h-10 rounded-full" onClick={() => set({ tone: toggleTone(a.tone, t.id) })}>{t.label}</Button>;
+                })}
+              </div>
+            </div>
+            <div>
+              <p className="text-sm font-medium text-ink">How much detail?</p>
+              <div className="mt-2 inline-flex rounded-lg border border-border p-0.5" role="radiogroup" aria-label="How much detail">
+                {RESUME_DETAILS.map((d) => {
+                  const on = (a.detail ?? "balanced") === d.id;
+                  return <button key={d.id} type="button" role="radio" aria-checked={on} className={`min-h-10 rounded-md px-4 text-sm font-medium ${on ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-ink"}`} onClick={() => set({ detail: d.id })}>{d.label}</button>;
+                })}
+              </div>
+            </div>
             {err ? <p className="text-sm text-destructive" role="alert">{err}</p> : null}
             <Button className="min-h-11" onClick={write} disabled={busy}><Sparkles className="size-4" />{guest ? "Create free account & write my resume" : "Write my resume"}</Button>
           </>

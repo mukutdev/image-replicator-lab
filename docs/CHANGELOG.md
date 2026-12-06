@@ -1,3 +1,6 @@
+## 2026-12-05 — E15
+- The AI resume builder now lets job seekers pick a tone, the level of detail, and add extra context like volunteer work or a gap (E15).
+
 ## 2026-12-05 — E14
 - Applicants left at "Interview" for 7+ days with no decision now count as waiting, so employers get reminded (E14).
 

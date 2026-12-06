@@ -133,6 +133,21 @@ export interface DraftAnswers {
   jobs: { title: string; company: string; location: string; start: string; end: string; current: boolean; notes: string }[];
   education: { school: string; degree: string; field: string; end: string }[];
   skills: string; languages: string; certifications: string;
+  /** Dec 6: optional writing style (up to 3 voices), length and extra context (volunteer work, a gap, a career change). */
+  tone?: ResumeTone[]; detail?: ResumeDetail; extra?: string;
+}
+export const RESUME_TONES = [
+  { id: "professional", label: "Professional" }, { id: "confident", label: "Confident" }, { id: "results", label: "Results-driven" },
+  { id: "leadership", label: "Leadership" }, { id: "technical", label: "Technical" }, { id: "warm", label: "Warm" },
+] as const;
+export type ResumeTone = (typeof RESUME_TONES)[number]["id"];
+export const RESUME_DETAILS = [{ id: "concise", label: "Short" }, { id: "balanced", label: "Balanced" }, { id: "detailed", label: "Detailed" }] as const;
+export type ResumeDetail = (typeof RESUME_DETAILS)[number]["id"];
+/** Adds or removes a voice, keeping at most 3. */
+export function toggleTone(list: ResumeTone[] | undefined, id: ResumeTone): ResumeTone[] {
+  const cur = list ?? [];
+  if (cur.includes(id)) return cur.filter((t) => t !== id);
+  return cur.length >= 3 ? cur : [...cur, id];
 }
 
 export async function draftResume(answers: DraftAnswers) {
