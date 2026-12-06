@@ -12,7 +12,7 @@ import { Check, ChevronLeft, ChevronRight, Copy, Mail, MapPin, MessageSquare, Mo
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { StageDialog, type StageRequest } from "@/components/employer/StageDialogs";
 import { applicationTimelineQuery, canUndoHire, hiredAt, isBackMove, PIPELINE, stageActions } from "@/lib/application-stages";
-import { markSeen, seenIdsQuery } from "@/lib/employer-seen";
+import { markSeen, seenIdsQuery, markApplicationViewed } from "@/lib/employer-seen";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { toast } from "sonner";
 import { ResumeViewer } from "@/components/employer/ResumeViewer";
@@ -99,6 +99,7 @@ export function ApplicantPanel({ applicants, currentId, onSelect, onClose, onVie
     const id = current?.application_id;
     if (!id) return;
     onViewed?.(id);
+    void markApplicationViewed(id).catch(() => { /* best-effort */ });
     if (!seenSet || seenSet.has(id)) return;
     void markSeen("application", [id]).then(() => {
       void qc.invalidateQueries({ queryKey: ["employer", "attention"] });

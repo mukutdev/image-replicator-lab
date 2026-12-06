@@ -102,3 +102,16 @@ export const myTimelinesQuery = (userId: string) =>
       return groupTimelines((data ?? []) as TimelineFirst[]);
     },
   });
+
+/** When the employer first viewed each of my applications (opened it, or moved it past Applied). Aron Dec 6. */
+export const myApplicationViewsQuery = (userId: string) =>
+  queryOptions({
+    queryKey: ["candidate", "application-views", userId],
+    staleTime: 30_000,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("my_application_views" as never);
+      if (error) throw new Error(error.message);
+      const rows = z.array(z.object({ application_id: z.string(), viewed_at: z.string() })).catch([]).parse(data ?? []);
+      return new Map(rows.map((r) => [r.application_id, r.viewed_at]));
+    },
+  });

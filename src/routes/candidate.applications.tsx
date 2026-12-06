@@ -23,7 +23,7 @@ import { MoreHorizontal } from "lucide-react";
 import { conversationsQuery } from "@/lib/messaging";
 import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogCancel } from "@/components/ui/alert-dialog";
 import { PAGE_SIZE, type ApplicationStatus } from "@/lib/db/types";
-import { myTimelinesQuery } from "@/lib/application-stages";
+import { myTimelinesQuery, myApplicationViewsQuery } from "@/lib/application-stages";
 import { seekerJobClosed, seekerJobStatusLabel } from "@/lib/job-status";
 
 export const Route = createFileRoute("/candidate/applications")({
@@ -101,6 +101,8 @@ const fmtShort = (iso: string) => new Date(iso).toLocaleDateString("en-US", { mo
 function ApplicationProgress({ applicationId, status, appliedAt, userId }: { applicationId: string; status: ApplicationStatus; appliedAt: string; userId: string }) {
   // One shared request for every card (my_application_timelines), grouped per application.
   const q = useQuery(myTimelinesQuery(userId));
+  const views = useQuery(myApplicationViewsQuery(userId));
+  const viewedAt = views.data?.get(applicationId);
   const reached = [...(q.data?.get(applicationId) ?? [])].filter((r) => r.status !== "not_a_fit");
   if (!reached.some((r) => r.status === "applied")) reached.unshift({ status: "applied", at: appliedAt });
   const notSelected = status === "not_a_fit";
@@ -119,7 +121,11 @@ function ApplicationProgress({ applicationId, status, appliedAt, userId }: { app
           return <li key={s.status} className={cn("min-w-0 border-t-2 pt-2 text-center text-[11px]", tone)} aria-current={(notSelected ? s.status === "not_a_fit" : i === step) ? "step" : undefined}>{s.label}</li>;
         })}
       </ol>
-      <p className="mt-2 text-xs text-muted-foreground">{reached.map((r) => `${CANDIDATE_STATUS[r.status].label} ${fmtShort(r.at)}`).join(" → ")}</p>
+      <p className="mt-2 text-xs text-muted-foreground">{[
+        ...reached.map((r) => ({ text: `${CANDIDATE_STATUS[r.status].label} ${fmtShort(r.at)}`, at: r.at })),
+        ...(viewedAt ? [{ text: `Viewed by employer ${fmtShort(viewedAt)}`, at: viewedAt }] : []),
+      ].sort((a, b) => Date.parse(a.at) - Date.parse(b.at)).map((x) => x.text).join(" → ")}</p>
+      {!viewedAt && step === 0 && !notSelected ? <p className="mt-1 text-xs text-muted-foreground">Not viewed by the employer yet.</p> : null}
     </div>
   );
 }

@@ -1,3 +1,6 @@
+## 2026-12-05 — E13
+- Job seekers now see when the employer viewed their application (E13).
+
 ## 2026-12-05 — E12
 - The "Shortlist" button now explains what it does on hover (press and hold on phones) (E12).
 

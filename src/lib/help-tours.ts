@@ -151,7 +151,7 @@ export const SEEKER_TOURS: HelpTour[] = [
     step("resume-download", "Download or use it", "Download a PDF. Open the arrow to choose \"Use as my resume when I apply\"."),
   ]),
   seeker("seeker-applications", "Your applications", "/candidate/applications", [
-    step("application-status", "What the status means", "Applied means it was sent. Shortlisted means the employer picked you for a closer look. Interview, Hired and Not a fit show their decision."),
+    step("application-status", "What the status means", "Applied means it was sent, and the date line shows when the employer viewed it. Shortlisted means they picked you for a closer look. Interview, Hired and Not a fit show their decision."),
     step("application-timeline", "Follow the timeline", "Each step lights up as your application moves, with the date it happened."),
     step("application-withdraw", "Changed your mind?", "Open this menu to withdraw an application that hasn't been decided yet."),
   ]),

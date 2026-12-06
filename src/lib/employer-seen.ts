@@ -44,3 +44,10 @@ export const seenIdsQuery = (userId: string, kind: SeenKind) =>
 
 /** Unopened = not in the seen set. Unknown set (loading) → nothing marked new. */
 export const unseen = <T,>(items: T[], idOf: (t: T) => string, seen: Set<string> | undefined) => (seen ? items.filter((t) => !seen.has(idOf(t))) : []);
+
+/** Records that the company opened this applicant, so the job seeker sees "Viewed by employer". Best-effort; first view only. */
+export async function markApplicationViewed(id: string) {
+  if (!z.string().uuid().safeParse(id).success) return;
+  const { error } = await supabase.rpc("employer_mark_viewed" as never, { _application_id: id } as never);
+  if (error) throw new Error(error.message);
+}
