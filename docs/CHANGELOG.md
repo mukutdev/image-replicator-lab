@@ -1,3 +1,6 @@
+## 2026-12-05 — E16
+- The weekly jobs email now starts with a short "Your week" summary for job seekers who applied recently (E16).
+
 ## 2026-12-05 — E15
 - The AI resume builder now lets job seekers pick a tone, the level of detail, and add extra context like volunteer work or a gap (E15).
 
