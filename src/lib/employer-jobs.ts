@@ -50,8 +50,8 @@ export const STAGE_HINT: Partial<Record<ApplicationStatus, string>> = {
 };
 
 /** The recommended next move for each stage. */
-export const NEXT_STEP: Partial<Record<ApplicationStatus, { to: ApplicationStatus; label: string; explain: string }>> = {
-  applied: { to: "reviewed", label: "Shortlist", explain: "Keep this applicant on your shortlist so you can message them next." },
+export const NEXT_STEP: Partial<Record<ApplicationStatus, { to: ApplicationStatus; label: string; explain: string; hint?: string }>> = {
+  applied: { to: "reviewed", label: "Shortlist", explain: "Keep this applicant on your shortlist so you can message them next.", hint: "Move this candidate to your shortlist — your list of top picks to contact. The candidate is not notified." },
   reviewed: { to: "interview", label: "Invite to interview", explain: "They get an email that you want to interview them." },
   interview: { to: "hired", label: "Mark as hired", explain: "This tells them they got the job and sends them an email." },
 };

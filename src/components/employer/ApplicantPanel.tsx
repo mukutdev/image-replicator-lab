@@ -1,4 +1,5 @@
 import { ProfileCard, ProfileHeader, ProfileSections, ProfileSkeleton, profileHeroButton } from "@/components/profiles/ProfilePresentation";
+import { StepHint } from "@/components/employer/StepHint";
 import { ProfileResumeSheet } from "@/components/profiles/ProfileResumeSheet";
 import { profileDegree, type ProfileContent } from "@/lib/profile-presentation";
 import { ApplicantAvatar } from "@/components/employer/ApplicantAvatar";
@@ -160,7 +161,7 @@ export function ApplicantPanel({ applicants, currentId, onSelect, onClose, onVie
               <ProfileHeader userId={current.candidate_id} name={displayName(current.candidate_name)} headline={current.headline} location={[current.city, current.state].filter(Boolean).join(", ")} years={parsed?.years_experience} degree={profileDegree(profile.education)}
                 badge={shownStatus ? <span className={cn("rounded-full px-3 py-1 text-xs font-semibold", "border border-profile-on-hero/20 bg-profile-on-hero text-profile-action")}>{EMPLOYER_STATUS_LABEL[shownStatus]}</span> : null}
                 actions={<>
-                    {shownStatus && NEXT_STEP[shownStatus] ? <Button size="sm" variant="outline" className={profileHeroButton} disabled={m.isPending} onClick={() => pick(NEXT_STEP[shownStatus]?.to ?? shownStatus)}>{NEXT_STEP[shownStatus]?.label}</Button> : null}
+                    {shownStatus && NEXT_STEP[shownStatus] ? <StepHint text={NEXT_STEP[shownStatus]?.hint}><Button size="sm" variant="outline" className={profileHeroButton} disabled={m.isPending} onClick={() => pick(NEXT_STEP[shownStatus]?.to ?? shownStatus)}>{NEXT_STEP[shownStatus]?.label}</Button></StepHint> : null}
                     <Button data-tour="applicant-message" variant="outline" size="sm" className={profileHeroButton} disabled={message.isPending} onClick={() => message.mutate()}>
                       <MessageSquare className="size-4" />Message
                     </Button>
@@ -222,7 +223,7 @@ export function ApplicantPanel({ applicants, currentId, onSelect, onClose, onVie
                     ) : null}
                     {shownStatus && NEXT_STEP[shownStatus] ? (
                       <div className="mt-3 rounded-lg bg-background p-3">
-                        <Button size="sm" disabled={m.isPending} onClick={() => pick(NEXT_STEP[shownStatus]?.to ?? shownStatus)}>{NEXT_STEP[shownStatus]?.label}</Button>
+                        <StepHint text={NEXT_STEP[shownStatus]?.hint}><Button size="sm" disabled={m.isPending} onClick={() => pick(NEXT_STEP[shownStatus]?.to ?? shownStatus)}>{NEXT_STEP[shownStatus]?.label}</Button></StepHint>
                         <p className="mt-1.5 text-xs text-muted-foreground">{NEXT_STEP[shownStatus]?.explain}</p>
                       </div>
                     ) : null}

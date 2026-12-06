@@ -1,3 +1,6 @@
+## 2026-12-05 — E12
+- The "Shortlist" button now explains what it does on hover (press and hold on phones) (E12).
+
 ## 2026-12-05 — E11
 - The referral earnings line now sits under the "Refer someone" button (E11).
 

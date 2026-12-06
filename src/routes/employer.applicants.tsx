@@ -1,4 +1,5 @@
 import { CandidateAvatars } from "@/components/jobsanytime/CandidateAvatar";
+import { StepHint } from "@/components/employer/StepHint";
 import { applicantName as displayName } from "@/lib/applicant-name";
 import { PageContainer } from "@/components/app";
 import { ApplicantAvatar } from "@/components/employer/ApplicantAvatar";
@@ -288,7 +289,7 @@ function EmployerApplicants() {
                 <TimeAgo iso={a.applied_at} className="nums min-w-0 self-center truncate text-xs text-muted-foreground" />
                 <div className="min-w-0 self-center pr-1"><span title={EMPLOYER_STATUS_LABEL[a.status]} className={cn("inline-block max-w-full truncate rounded-full px-2 py-0.5 text-xs font-semibold", APPLICATION_STATUS_CLASS[a.status])}>{EMPLOYER_STATUS_LABEL[a.status]}</span></div>
                 <div className="flex min-w-0 items-center justify-end gap-1">
-                {step ? <Button type="button" size="sm" variant="outline" className="min-h-11 min-w-0 flex-1 px-1 text-xs" title={step.label} disabled={busy} onClick={() => nextStep(a.application_id, step.to, displayName(a.candidate_name))}><span className="truncate">{step.label}</span></Button> : null}
+                {step ? <StepHint text={step.hint}><Button type="button" size="sm" variant="outline" className="min-h-11 min-w-0 flex-1 px-1 text-xs" title={step.hint ? undefined : step.label} disabled={busy} onClick={() => nextStep(a.application_id, step.to, displayName(a.candidate_name))}><span className="truncate">{step.label}</span></Button></StepHint> : null}
                 {a.status === "not_a_fit" ? <Button type="button" size="sm" variant="outline" className="min-h-11 min-w-0 flex-1 px-1 text-xs" onClick={() => setStage({ kind: "reopen", id: a.application_id, name, status: a.status })}><RotateCcw className="size-3.5" />Reopen</Button> : null}
                 <StageMenu status={a.status} name={name}
                   onBack={() => setStage({ kind: a.status === "hired" ? "undo" : "back", id: a.application_id, name, status: a.status })}
