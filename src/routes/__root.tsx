@@ -17,6 +17,7 @@ import { PageSkeleton } from "@/components/motion/Skeletons";
 import { Toaster } from "@/components/ui/sonner";
 import appCss from "../styles.css?url";
 import { reportError } from "../lib/error-reporting";
+import { isChunkLoadError, reloadOnceForNewVersion } from "../lib/chunk-reload";
 import { AuthProvider } from "@/components/auth/AuthProvider";
 import { QuickApplySender } from "@/components/jobsanytime/QuickApplySender";
 import { TourRoot } from "@/components/tours/TourRoot";
@@ -54,6 +55,8 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
   console.error(error);
   const router = useRouter();
   useEffect(() => {
+    // Old page code after a publish: reload once to get the new version instead of showing the error.
+    if (isChunkLoadError(error) && reloadOnceForNewVersion()) return;
     reportError(error, { boundary: "tanstack_root_error_component" });
   }, [error]);
 
@@ -69,6 +72,7 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <button
             onClick={() => {
+              if (isChunkLoadError(error)) { window.location.reload(); return; }
               router.invalidate();
               reset();
             }}
@@ -176,6 +180,12 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const router = useRouter();
   const hydrated = useHydrated();
+  useEffect(() => {
+    // Vite fires this when a page's code file can't load (usually right after a publish).
+    const onPreloadError = (e: Event) => { if (reloadOnceForNewVersion()) e.preventDefault(); };
+    window.addEventListener("vite:preloadError", onPreloadError);
+    return () => window.removeEventListener("vite:preloadError", onPreloadError);
+  }, []);
   useEffect(() => {
     if (!hydrated) return;
     const showError = (e: unknown) => toast.error(e instanceof Error ? e.message : "Couldn't load site settings.");

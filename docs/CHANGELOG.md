@@ -1,3 +1,6 @@
+## 2026-12-05 — E8
+- If the site was updated while a page was open, it now reloads itself once instead of showing "This page didn't load" (E8).
+
 ## 2026-12-05 — E7
 - Signed-in job seekers now see "Your dream job is already looking for you." on the homepage (E7).
 
