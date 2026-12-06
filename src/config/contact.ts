@@ -17,7 +17,7 @@ export function validSocialUrl(value: string): string | null {
 export const WHATSAPP_NUMBER = "+13292363223";
 
 /** Public WhatsApp job group invite link (https://chat.whatsapp.com/...). Empty = "Join our WhatsApp job group" buttons stay hidden. */
-export const WHATSAPP_GROUP_URL = "";
+export const WHATSAPP_GROUP_URL = "https://chat.whatsapp.com/JWZBLpKSEvt4MTjXtBKD4c";
 
 /** The group invite link, only if it is a real https://chat.whatsapp.com/ link. */
 export function whatsappGroupLink(url: string = WHATSAPP_GROUP_URL): string | null {

@@ -1,3 +1,6 @@
+## 2026-12-05 — E6
+- The "Join our WhatsApp job group" button now shows (group link added) (E6).
+
 ## 2026-12-05 — E1d
 - Homepage buttons now keep their text on one line (E1d).
 
