@@ -18,7 +18,7 @@ Company name, logo and details, the name and email of the people on the account,
 
 ## Information collected automatically
 
-When you use the site we record basic technical details (such as pages visited, device and browser type, and approximate location from your IP address) to keep the service secure, count visits and fix problems. Our visit counter stores a random ID in your browser (not linked to your name or email) so we can count unique visitors; visit records are deleted after 13 months. We may also use analytics tools such as Google Analytics and Lucky Orange, which use cookies to show how pages are used (for example which buttons are clicked); typed passwords and payment details are never recorded.
+When you use the site we record basic technical details (such as pages visited, device and browser type, and approximate location from your IP address) to keep the service secure, count visits and fix problems. Our visit counter stores a random ID in your browser (not linked to your name or email) so we can count unique visitors; visit records are deleted after 13 months. We may also use analytics tools such as Google Analytics, PostHog and Lucky Orange, which use cookies to show how pages are used (for example which buttons are clicked); typed passwords and payment details are never recorded.
 
 ## How we use information
 

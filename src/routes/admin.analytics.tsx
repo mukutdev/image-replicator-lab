@@ -8,7 +8,7 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { useSessionInfo } from "@/lib/auth";
 import { pageHead } from "@/lib/seo";
 import { ANALYTICS_RANGES, pageLabel, share, siteAnalyticsQuery, sourceLabel } from "@/lib/admin-analytics";
-import { GA_MEASUREMENT_ID, LUCKY_ORANGE_SITE_ID } from "@/config/analytics";
+import { GA_MEASUREMENT_ID, LUCKY_ORANGE_SITE_ID, POSTHOG_KEY } from "@/config/analytics";
 
 // Charts load only when this page renders, so recharts never ships with the first admin paint.
 const VisitorsChart = lazy(() => import("@/components/admin/VisitorsChart"));
@@ -96,7 +96,8 @@ function Analytics() {
         </dl> : <Skeleton className="h-20 w-full" />}
         <p className="mt-4 text-xs text-muted-foreground">
           Google Analytics: {GA_MEASUREMENT_ID ? <>on ({GA_MEASUREMENT_ID}) · <a className="text-primary underline" href="https://analytics.google.com/" target="_blank" rel="noreferrer">open</a></> : "not connected yet"}.{" "}
-          Lucky Orange (click maps and recordings): {LUCKY_ORANGE_SITE_ID ? <>on · <a className="text-primary underline" href="https://app.luckyorange.com/" target="_blank" rel="noreferrer">open</a></> : "not connected yet"}.
+          Lucky Orange (click maps and recordings): {LUCKY_ORANGE_SITE_ID ? <>on · <a className="text-primary underline" href="https://app.luckyorange.com/" target="_blank" rel="noreferrer">open</a></> : "not connected yet"}.{" "}
+          PostHog: {POSTHOG_KEY ? <>on · <a className="text-primary underline" href="https://us.posthog.com/" target="_blank" rel="noreferrer">open</a></> : "not connected yet"}.
         </p>
       </SectionCard>
     </PageContainer>

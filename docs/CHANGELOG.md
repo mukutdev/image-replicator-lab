@@ -1,3 +1,6 @@
+## 2026-12-07 — E27
+- PostHog is ready and switches on once its project key is added. (E27).
+
 ## 2026-12-07 — E26
 - Google Analytics is connected. (E26).
 
