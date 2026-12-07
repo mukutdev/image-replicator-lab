@@ -1,3 +1,6 @@
+## 2026-12-05 — E20
+- Phone menu now floats over the page and closes instantly. (E20).
+
 ## 2026-12-05 — E19
 - Tagline is now "Serving Jewish communities across America" and fits on one line. (E19).
 
