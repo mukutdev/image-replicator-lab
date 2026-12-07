@@ -1,3 +1,6 @@
+## 2026-12-07 — E29
+- Post a job: the three paid options now sit side by side on tablets and computers. (E29).
+
 ## 2026-12-07 — E28
 - Job seekers now get a friendly "Application received" email right after applying. (E28).
 

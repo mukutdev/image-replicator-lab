@@ -242,7 +242,7 @@ export function PostingCheckout({ userId, jobTitle, jobLocation, hasSalary, hasT
           : optsQ.isError ? <div role="alert" className="rounded-lg border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">{optsQ.error instanceof Error ? optsQ.error.message : "Posting options couldn't be loaded."} <Button size="sm" variant="outline" className="mt-3" onClick={() => void optsQ.refetch()}>Try again</Button></div>
           : <>
             <div><h3 className="mb-3 text-sm font-semibold text-ink">{usablePlan || packCredits > 0 || trialActive ? "Your available options" : "Website listing"}</h3><div role="radiogroup" aria-label="Available posting options" className="grid gap-4 sm:grid-cols-2">{availableOptions.map(optionCard)}</div></div>
-            <div><h3 className="mb-3 text-sm font-semibold text-ink">{usablePlan ? "Or pay for this post separately" : "Reach more job seekers"}</h3><div role="radiogroup" aria-label="Paid posting options" className="grid gap-4 sm:grid-cols-2">{paidOptions.map(optionCard)}</div></div>
+            <div><h3 className="mb-3 text-sm font-semibold text-ink">{usablePlan ? "Or pay for this post separately" : "Reach more job seekers"}</h3><div role="radiogroup" aria-label="Paid posting options" className={cn("grid gap-4 sm:grid-cols-2", paidOptions.length === 3 && "lg:grid-cols-3")}>{paidOptions.map(optionCard)}</div></div>
           </>}
           {offer ? (
             <article aria-label={offer.label} className="min-w-0 rounded-lg border-2 border-border bg-surface p-5">
