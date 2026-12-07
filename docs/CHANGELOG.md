@@ -1,25 +1,25 @@
-## 2026-12-05 — E24
+## 2026-12-07 — E24
 - Admin → Analytics now shows visitors, top pages, traffic sources and devices; Google Analytics and Lucky Orange switch on once their IDs are added. (E24).
 
-## 2026-12-05 — E23
+## 2026-12-07 — E23
 - New employers start with $10 free interview credit. (E23).
 
-## 2026-12-05 — E22
+## 2026-12-07 — E22
 - Homepage "Popular" chips now show the job types with the most open jobs and always open real listings. (E22).
 
-## 2026-12-05 — E21
+## 2026-12-07 — E21
 - Homepage picture: the 20,000+ / 10X / check badges now sit beside the person instead of below. (E21).
 
-## 2026-12-05 — E20
+## 2026-12-07 — E20
 - Phone menu now floats over the page and closes instantly. (E20).
 
-## 2026-12-05 — E19
+## 2026-12-07 — E19
 - Tagline is now "Serving Jewish communities across America" and fits on one line. (E19).
 
-## 2026-12-05 — E18
+## 2026-12-07 — E18
 - Homepage search fields now have a visible border and padding; label reads "What kind of work are you looking for?". (E18).
 
-## 2026-12-05 — E17
+## 2026-12-07 — E17
 - AI job writer keeps town names exactly as typed (Monsey stays Monsey). (E17).
 
 ## 2026-12-05 — E16
