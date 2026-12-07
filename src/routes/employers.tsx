@@ -28,7 +28,7 @@ function EmployersPage() {
         <PageHeader
           eyebrow="For employers"
           title="Hire across Jewish communities"
-          description="Serving Jewish communities across America, and growing. Your team spends time on the right conversations."
+          description="Serving Jewish communities across America. Your team spends time on the right conversations."
           action={
             <Button asChild className="bg-primary text-primary-foreground hover:bg-primary-hover">
               <a href={GUEST_POST_PATH} onClick={(e) => { e.preventDefault(); startHiring(); }}>Post your job free</a>

@@ -25,7 +25,7 @@ function LocationsPage() {
     <PublicLayout>
       <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
         <h1 className="text-3xl font-bold text-ink sm:text-4xl">All locations</h1>
-        <p className="mt-2 text-muted-foreground">Serving Jewish communities across America, and growing. Active in NY &amp; NJ communities now, expanding.</p>
+        <p className="mt-2 text-muted-foreground">Serving Jewish communities across America. Active in NY &amp; NJ communities now, expanding.</p>
         <div className="mt-10 columns-1 gap-6 sm:columns-2 lg:columns-3">
           {groups.map((g) => (
             <section key={g.state} className="mb-6 break-inside-avoid rounded-xl border border-border bg-surface p-5">

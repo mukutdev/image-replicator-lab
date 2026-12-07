@@ -93,9 +93,9 @@ function Home() {
       <section className="relative overflow-hidden bg-hero-dark px-4 pt-6 sm:px-6 lg:pt-14">
         <div className="mx-auto grid max-w-7xl items-center gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:gap-10">
           <div className="pb-4 lg:pb-16">
-            <span className="inline-flex items-center gap-1.5 rounded-2xl border border-ink-foreground/20 bg-ink-foreground/10 px-3 py-1.5 text-[11px] font-semibold leading-snug tracking-[0.1em] text-ink-foreground sm:rounded-full sm:px-4 sm:text-xs sm:tracking-[0.2em]">
+            <span className="inline-flex max-w-full items-center gap-1.5 whitespace-nowrap rounded-full border border-ink-foreground/20 bg-ink-foreground/10 px-2.5 py-1.5 text-[10px] font-semibold leading-none tracking-[0.04em] text-ink-foreground min-[400px]:px-3 min-[400px]:text-[11px] min-[400px]:tracking-[0.1em] sm:px-4 sm:text-xs sm:tracking-[0.2em]">
               <Users className="size-3.5 shrink-0 text-hero-accent" aria-hidden />
-              SERVING JEWISH COMMUNITIES ACROSS AMERICA, AND GROWING
+              SERVING JEWISH COMMUNITIES ACROSS AMERICA
             </span>
             {seeker ? (
               // Aron Dec 6: signed-in job seekers see this instead of "Hiring Just Got …" (public homepage unchanged).

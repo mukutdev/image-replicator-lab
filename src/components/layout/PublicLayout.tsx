@@ -192,7 +192,7 @@ function Footer() {
           <div>
             <Logo inverted />
             <p className="mt-4 max-w-sm text-sm text-ink-foreground/85">
-              Serving Jewish communities across America, and growing. Active in NY &amp; NJ communities
+              Serving Jewish communities across America. Active in NY &amp; NJ communities
               now, expanding.
             </p>
             <Link

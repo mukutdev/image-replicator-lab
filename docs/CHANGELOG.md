@@ -1,3 +1,6 @@
+## 2026-12-05 — E19
+- Tagline is now "Serving Jewish communities across America" and fits on one line. (E19).
+
 ## 2026-12-05 — E18
 - Homepage search fields now have a visible border and padding; label reads "What kind of work are you looking for?". (E18).
 
