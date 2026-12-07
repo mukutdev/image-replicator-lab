@@ -11,7 +11,7 @@ export const LUCKY_ORANGE_SITE_ID = "";
  * PostHog (Aron, Dec 7): Project settings → "Project API key" (starts with phc_) and the region host
  * (US: https://us.i.posthog.com, EU: https://eu.i.posthog.com). This key is meant to be public.
  */
-export const POSTHOG_KEY = "";
+export const POSTHOG_KEY = "phc_mrDiZX57BS2Nm56hk8d7z3UsL6RFtE9qUrpXwQ7ZJo4p"; // Aron's PostHog project 795940 (US Cloud), Dec 7
 export const POSTHOG_HOST = "https://us.i.posthog.com";
 
 /** Only real site addresses are counted (not the editor preview or a developer's computer). */

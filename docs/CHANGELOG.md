@@ -1,3 +1,6 @@
+## 2026-12-07 — E30
+- PostHog analytics connected. (E30).
+
 ## 2026-12-07 — E29
 - Post a job: the three paid options now sit side by side on tablets and computers. (E29).
 
