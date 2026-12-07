@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { markets } from "@/mocks/markets";
-import { AREA_GROUPS, groupForLocations, groupSearch, popularAreas, popularCategoriesByCount, searchLocFor } from "@/lib/area-groups";
+import { AREA_GROUPS, groupForLocations, groupSearch, popularAreas, popularCategoriesByCount, popularSubcategories, searchLocFor } from "@/lib/area-groups";
 import { featuredSectionTitle } from "@/lib/home-config";
 import type { Category } from "@/config/categories";
 
@@ -51,6 +51,14 @@ describe("popular lists from live counts", () => {
     const areas = popularAreas({ "boro-park-ny": 5, "williamsburg-brooklyn": 4, "monsey-ny": 3, "passaic-nj": 0, "chicago-il": 1 });
     expect(areas.map((a) => [a.label, a.count])).toEqual([["Brooklyn", 9], ["Monsey area", 3], ["Chicago, IL", 1]]);
     expect(areas.some((a) => a.label.startsWith("Passaic"))).toBe(false);
+  });
+
+  it("popular chips: busiest job types first, never empty, ambiguous slugs skipped", () => {
+    const sub = (slug: string) => ({ id: slug, slug, name: slug.toUpperCase(), keywords: [] });
+    const cat = (slug: string, sortOrder: number, subs: string[]) => ({ slug, name: slug, sortOrder, subcategories: subs.map(sub) }) as unknown as Category;
+    const list = [cat("money", 1, ["bookkeeper", "accountant", "other"]), cat("mgmt", 2, ["project-manager", "other"])];
+    const chips = popularSubcategories({ bookkeeper: 3, accountant: 0, "project-manager": 9, other: 12 }, 6, list);
+    expect(chips).toEqual([{ category: "mgmt", sub: "project-manager", name: "PROJECT-MANAGER", count: 9 }, { category: "money", sub: "bookkeeper", name: "BOOKKEEPER", count: 3 }]);
   });
 
   it("categories: only non-zero, sorted by count", () => {

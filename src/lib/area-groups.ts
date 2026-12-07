@@ -49,6 +49,21 @@ export function popularAreas(counts: Readonly<Record<string, number>>, max = 8):
 }
 
 /** Popular categories from live counts: only non-zero, most jobs first. */
+/**
+ * Home "Popular" chips (Aron Dec 7): the job types with the most live jobs right now, from the same
+ * counts the jobs page uses, so every chip opens real jobs. A subcategory slug used under two
+ * categories is skipped (its count can't be split reliably).
+ */
+export function popularSubcategories(counts: Readonly<Record<string, number>>, max = 6, list: readonly Category[] = activeCategories()) {
+  const seen = new Map<string, number>();
+  for (const c of list) for (const s of c.subcategories ?? []) seen.set(s.slug, (seen.get(s.slug) ?? 0) + 1);
+  return list.flatMap((c) => (c.subcategories ?? []).map((s) => ({ category: c.slug, sub: s.slug, name: s.name, count: counts[s.slug] ?? 0, order: c.sortOrder })))
+    .filter((x) => x.count > 0 && seen.get(x.sub) === 1)
+    .sort((a, b) => b.count - a.count || a.order - b.order || a.name.localeCompare(b.name))
+    .slice(0, max)
+    .map(({ category, sub, name, count }) => ({ category, sub, name, count }));
+}
+
 export function popularCategoriesByCount(counts: Readonly<Record<string, number>>, max = 12, list: readonly Category[] = activeCategories()) {
   return list.map((c) => ({ c, count: counts[c.slug] ?? 0 })).filter((x) => x.count > 0).sort((a, b) => b.count - a.count || a.c.sortOrder - b.c.sortOrder).slice(0, max);
 }

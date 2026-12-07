@@ -1,7 +1,6 @@
 import { SHOW_UPCOMING } from "@/config/features";
 import { useFeatureStrictOn } from "@/lib/feature-switches";
 import { BrowseAlertBar } from "@/components/jobsanytime/BrowseAlertBar";
-import { popularSearch } from "@/lib/jobs-url";
 import { useNavigate } from "@tanstack/react-router";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { findMarket, markets, type Market } from "@/mocks/markets";
@@ -14,7 +13,7 @@ import { publicCountsQuery } from "@/lib/public-queries";
 import { PublicJobCard } from "@/components/jobsanytime/PublicJobCard";
 import { JobCardSkeleton } from "@/components/motion/Skeletons";
 import { FEATURED_MAX, FEATURED_MAX_MOBILE, NEARBY_RADIUS_MILES, featuredSectionTitle, homeAudience } from "@/lib/home-config";
-import { popularAreas, popularCategoriesByCount, searchLocFor, type PopularArea } from "@/lib/area-groups";
+import { popularAreas, popularCategoriesByCount, popularSubcategories, searchLocFor, type PopularArea } from "@/lib/area-groups";
 import { AreaLink } from "@/components/home/AreaLink";
 import {
   ArrowRight,
@@ -59,7 +58,6 @@ export const Route = createFileRoute("/")({
   component: Home,
 });
 
-const popular = ["Sales", "Office Admin", "Driver", "Bookkeeper", "Warehouse", "Remote"];
 
 
 
@@ -78,6 +76,7 @@ function Home() {
   const featuredCount = featured.filter(({ job }) => job.post_type === "featured").length;
   // Live counts only: zero-job areas/categories are never offered.
   const liveCategories = facets.data ? popularCategoriesByCount(facets.data.categories, 12) : null;
+  const popular = facets.data ? popularSubcategories(facets.data.subs, 6) : null;
   const liveAreas = facets.data ? popularAreas(facets.data.markets, 8) : null;
   const hire = (e: React.MouseEvent) => { e.preventDefault(); startHiring(); };
   // Audit R3 p.4: popup is OFF by default (Admin → Feature switches → "Who are you? popup"); the small alerts bar replaces it.
@@ -153,18 +152,19 @@ function Home() {
               </Button>
             </form>
 
-            <div className="mt-5 flex flex-wrap items-center gap-2">
+            {popular === null || popular.length ? <div className="mt-5 flex flex-wrap items-center gap-2">
               <span className="text-sm text-ink-foreground/80">Popular:</span>
-              {popular.map((p) => (
+              {popular === null ? Array.from({ length: 5 }, (_, i) => <span key={i} className="h-7 w-20 animate-pulse rounded-full bg-ink-foreground/10" aria-hidden />) : null}
+              {popular?.map((p) => (
                 <Link
-                  key={p}
-                  to="/jobs" search={popularSearch(p)}
+                  key={`${p.category}/${p.sub}`}
+                  to="/jobs" search={{ category: p.category, sub: p.sub }}
                   className="rounded-full border border-ink-foreground/25 bg-ink-foreground/5 px-3 py-1 text-sm text-ink-foreground transition-colors hover:border-ink-foreground/60 hover:bg-ink-foreground/15"
                 >
-                  {p}
+                  {p.name}
                 </Link>
               ))}
-            </div>
+            </div> : null}
             <p className="mt-5 text-sm text-ink-foreground/80">
               <span className="block">Active in NY &amp; NJ communities now, expanding.</span>
               {!employer ? <Link to="/job-seekers" className="mt-2 inline-flex items-center gap-1 font-semibold text-hero-accent hover:underline">Everything for job seekers<ArrowRight className="size-4" aria-hidden /></Link> : null}

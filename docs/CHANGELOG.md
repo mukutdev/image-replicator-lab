@@ -1,3 +1,6 @@
+## 2026-12-05 — E22
+- Homepage "Popular" chips now show the job types with the most open jobs and always open real listings. (E22).
+
 ## 2026-12-05 — E21
 - Homepage picture: the 20,000+ / 10X / check badges now sit beside the person instead of below. (E21).
 
