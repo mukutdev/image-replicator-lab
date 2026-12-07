@@ -9,6 +9,7 @@ describe("interview credit", () => {
     expect(creditWhat({ kind: "topup", note: null })).toBe("Credit added");
     expect(creditWhat({ kind: "usage", note: "Voice interview" })).toBe("Voice interview");
     expect(creditWhat({ kind: "adjustment", note: "Goodwill" })).toBe("Adjustment: Goodwill");
+    expect(creditWhat({ kind: "adjustment", note: "Welcome credit" })).toBe("Welcome credit (free)");
     expect(creditWhat({ kind: "refund", note: "x" })).toBe("Refund");
   });
   it("signs amounts", () => { expect(signedCents(2500)).toBe("+$25.00"); expect(signedCents(-50)).toBe("−$0.50"); });
@@ -43,6 +44,7 @@ describe("interview credit", () => {
     expect(creditUsedFor({ kind: "topup", job_id: null, job_title: null, stripe_session_id: "cs_1", candidate_name: null })).toEqual({ label: "Card payment", jobId: null, sessionId: "cs_1" });
     expect(creditUsedFor({ kind: "topup", job_id: null, job_title: null, stripe_session_id: null, candidate_name: null })).toEqual({ label: "Card payment", jobId: null, sessionId: null });
     expect(creditUsedFor({ kind: "adjustment", job_id: null, job_title: null, stripe_session_id: null, candidate_name: null })).toEqual({ label: "By JobsAnytime support", jobId: null, sessionId: null });
+    expect(creditUsedFor({ kind: "adjustment", note: "Welcome credit", job_id: null, job_title: null, stripe_session_id: null, candidate_name: null })).toEqual({ label: "Free from JobsAnytime", jobId: null, sessionId: null });
     expect(creditUsedFor({ kind: "other", job_id: null, job_title: null, stripe_session_id: null, candidate_name: null })).toEqual({ label: "Account credit", jobId: null, sessionId: null });
   });
   it("labels usage What from media", () => {

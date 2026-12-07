@@ -49,9 +49,12 @@ export const shortMoney = (cents: number) => cents % 100 === 0 ? `$${cents / 100
 export function creditExplainer(c: Pick<Credits, "included_per_post" | "price_voice_cents" | "price_video_cents">) {
   return `Each paid post includes ${c.included_per_post} voice or video interviews. After that, each interview uses ${shortMoney(c.price_voice_cents)} (voice) or ${shortMoney(c.price_video_cents)} (video) from this credit.`;
 }
+/** Note on the free starting credit every new employer gets (database trigger companies_welcome_credit). */
+export const WELCOME_NOTE = "Welcome credit";
 export function creditWhat(e: Pick<CreditEntry, "kind" | "note">) {
   if (e.kind === "topup") return "Credit added";
   if (e.kind === "usage") return e.note || "Interview";
+  if (e.kind === "adjustment" && e.note === WELCOME_NOTE) return "Welcome credit (free)";
   if (e.kind === "adjustment") return `Adjustment: ${e.note ?? ""}`.trim();
   if (e.kind === "refund") return "Refund";
   return e.note || e.kind;
@@ -59,12 +62,13 @@ export function creditWhat(e: Pick<CreditEntry, "kind" | "note">) {
 export const signedCents = (cents: number) => `${cents < 0 ? "−" : "+"}${formatCents(Math.abs(cents))}`;
 
 /** "Used for" cell content for a credit history row; never a bare dash. */
-export function creditUsedFor(e: Pick<CreditEntry, "kind" | "job_id" | "job_title" | "stripe_session_id" | "candidate_name">): { label: string; jobId: string | null; sessionId: string | null } {
+export function creditUsedFor(e: Pick<CreditEntry, "kind" | "job_id" | "job_title" | "stripe_session_id" | "candidate_name"> & { note?: string | null }): { label: string; jobId: string | null; sessionId: string | null } {
   if (e.kind === "usage") {
     const label = [e.candidate_name, e.job_title].filter(Boolean).join(" · ") || "Interview";
     return { label, jobId: e.job_id, sessionId: null };
   }
   if (e.kind === "topup") return { label: "Card payment", jobId: null, sessionId: e.stripe_session_id };
+  if (e.kind === "adjustment" && e.note === WELCOME_NOTE) return { label: "Free from JobsAnytime", jobId: null, sessionId: null };
   if (e.kind === "adjustment") return { label: "By JobsAnytime support", jobId: null, sessionId: null };
   if (e.kind === "refund") return { label: "Card refund", jobId: null, sessionId: e.stripe_session_id };
   return { label: "Account credit", jobId: null, sessionId: null };

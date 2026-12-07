@@ -1,3 +1,6 @@
+## 2026-12-05 — E23
+- New employers start with $10 free interview credit. (E23).
+
 ## 2026-12-05 — E22
 - Homepage "Popular" chips now show the job types with the most open jobs and always open real listings. (E22).
 
