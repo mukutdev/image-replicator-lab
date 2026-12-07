@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 const ICONS: Record<ResumeStart, typeof FileUp> = { upload: FileUp, guided: Sparkles, edit: PenLine };
 export const hubCardClass = "group flex h-full min-h-24 items-center gap-4 rounded-2xl border border-border bg-surface p-5 text-left shadow-card transition-colors hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:p-6";
 
-/** Upload / Build / Edit resume: one click for job seekers, sign-up-then-return for visitors, a hint for employers. */
+/** Upload / Build / Edit resume: one click for job seekers; visitors sign up (Upload) or sign in (Edit) and come back; a hint for employers. */
 export function ResumeHubCards({ className }: { className?: string }) {
   const { data: session } = useSessionInfo();
   const navigate = useNavigate();
@@ -16,8 +16,8 @@ export function ResumeHubCards({ className }: { className?: string }) {
   const roles = session?.roles;
   return (
     <div className={className}>
-      <ul className={`grid gap-3 ${roles ? "md:grid-cols-3" : "md:grid-cols-2"}`}>
-        {RESUME_ACTIONS.filter((a) => roles || a.start !== "edit").map((a) => {
+      <ul className="grid gap-3 md:grid-cols-3">
+        {RESUME_ACTIONS.map((a) => {
           const Icon = ICONS[a.start];
           const target = resumeHubTarget(roles, a.start);
           const body = <>
@@ -31,6 +31,8 @@ export function ResumeHubCards({ className }: { className?: string }) {
                 <Link to={target.to} className={hubCardClass}>{body}</Link>
               ) : target.kind === "go" ? (
                 <Link to={target.to} search={target.search} className={hubCardClass}>{body}</Link>
+              ) : target.kind === "signin" ? (
+                <Link to="/login" search={{ redirect: target.redirect }} className={hubCardClass}>{body}</Link>
               ) : target.kind === "signup" ? (
                 <Link to="/signup" search={{ as: "seeker" }} className={hubCardClass}
                   onClick={(e) => { e.preventDefault(); rememberReturnTo(target.returnTo); void navigate({ to: "/signup", search: { as: "seeker" } }); }}>{body}</Link>

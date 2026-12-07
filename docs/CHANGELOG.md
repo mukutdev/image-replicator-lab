@@ -1,3 +1,6 @@
+## 2026-12-07 — E25
+- "Edit My Resume" shows again for signed-out visitors; it asks them to sign in and opens their resume. (E25).
+
 ## 2026-12-07 — E24
 - Admin → Analytics now shows visitors, top pages, traffic sources and devices; Google Analytics and Lucky Orange switch on once their IDs are added. (E24).
 

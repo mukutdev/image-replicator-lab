@@ -22,6 +22,7 @@ export function resumeStartPath(start: ResumeStart) {
 export type ResumeHubTarget =
   | { kind: "go"; to: "/candidate/resume"; search: { start: ResumeStart } }
   | { kind: "signup"; returnTo: string }
+  | { kind: "signin"; redirect: string }
   | { kind: "guest"; to: "/resume-builder" }
   | { kind: "switch" };
 
@@ -29,6 +30,8 @@ export type ResumeHubTarget =
  *  job seeker -> straight there; other roles -> switch hint. */
 export function resumeHubTarget(roles: readonly string[] | undefined, start: ResumeStart): ResumeHubTarget {
   if (!roles && start === "guided") return { kind: "guest", to: "/resume-builder" };
+  // Edit is for people who already have a resume, so signed-out visitors sign in (not sign up) and come back to it.
+  if (!roles && start === "edit") return { kind: "signin", redirect: resumeStartPath(start) };
   if (!roles) return { kind: "signup", returnTo: resumeStartPath(start) };
   if (roles.includes("candidate")) return { kind: "go", to: "/candidate/resume", search: { start } };
   return { kind: "switch" };
