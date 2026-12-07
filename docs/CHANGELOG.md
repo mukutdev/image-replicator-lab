@@ -1,3 +1,6 @@
+## 2026-12-05 — E21
+- Homepage picture: the 20,000+ / 10X / check badges now sit beside the person instead of below. (E21).
+
 ## 2026-12-05 — E20
 - Phone menu now floats over the page and closes instantly. (E20).
 

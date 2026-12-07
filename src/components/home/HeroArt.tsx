@@ -8,31 +8,28 @@ export const heroPersonUrl = personUrl;
 
 /** Hero picture: teal arch + number-free photo, with the claims as real text badges on top. */
 export function HeroArt({ className }: { className?: string }) {
-  const badge = "min-w-0 rounded-lg border-2 border-primary/40 bg-surface px-3 py-3 shadow-raised sm:px-4";
+  // Aron Dec 7: no separate block under the picture (less scrolling). The person fills the middle ~27-74%
+  // of the image, so the claims sit in the empty side columns: 10X + 20,000+ on the left, checks on the right.
   return (
-    <div className={cn("relative mx-auto w-full min-w-0 max-w-xl pb-6 lg:pb-12", className)}>
+    <div className={cn("relative mx-auto w-full min-w-0 max-w-xl pb-2 lg:pb-12", className)}>
       <div className="relative aspect-[3/2] w-full">
       <div className="absolute inset-x-[26%] bottom-[14%] top-[2%] rounded-t-full bg-hero-arch" aria-hidden />
-      {/* "10X faster hiring": small round bubble in the empty top-left corner, outside the arch (never over the face). */}
-      <div className="absolute left-0 top-[3%] flex size-16 flex-col items-center justify-center rounded-full border-2 border-primary/40 bg-surface text-center shadow-raised sm:size-20">
-        <span className="nums text-lg font-bold leading-none text-ink sm:text-2xl">{HERO_BADGES.speed.value}</span>
-        <span className="mt-0.5 px-1 text-[9px] font-medium leading-tight text-ink sm:text-[11px]">{HERO_BADGES.speed.label}</span>
-      </div>
       <img src={personUrl} alt="Smiling job seeker with a laptop giving a thumbs up" width={1000} height={662} fetchPriority="high" decoding="async" className="relative h-full w-full object-contain drop-shadow-2xl" />
-      <div className="absolute bottom-[12%] right-0 hidden rounded-lg border-2 border-primary/40 bg-surface px-3 py-2 shadow-raised xl:block" aria-hidden>
-        <p className="font-bold text-ink">New job alert</p>
-        <p className="text-sm text-muted-foreground">Bookkeeper · Brooklyn</p>
+      <div className="absolute inset-y-[3%] left-0 flex w-[25%] flex-col items-start justify-between">
+        <div className="flex size-14 flex-col items-center justify-center rounded-full border-2 border-primary/40 bg-surface text-center shadow-raised sm:size-20">
+          <span className="nums text-base font-bold leading-none text-ink sm:text-2xl">{HERO_BADGES.speed.value}</span>
+          <span className="mt-0.5 px-1 text-[8px] font-medium leading-tight text-ink sm:text-[11px]">{HERO_BADGES.speed.label}</span>
+        </div>
+        <div className="w-full rounded-lg border-2 border-primary/40 bg-surface p-1.5 shadow-raised sm:p-2.5">
+          <WhatsAppIcon className="size-4 text-whatsapp sm:size-6" />
+          <p className="nums mt-0.5 text-sm font-bold leading-none text-ink sm:text-2xl">{HERO_BADGES.seekers.value}</p>
+          <p className="mt-0.5 text-[9px] leading-tight text-ink sm:text-xs">{HERO_BADGES.seekers.label}</p>
+        </div>
       </div>
-      </div>
-      <div className="relative mt-3 space-y-2 sm:space-y-3">
-      <div className={cn(badge, "flex items-center gap-2")}>
-        <WhatsAppIcon className="size-6 shrink-0 text-whatsapp sm:size-8" />
-        <p className="leading-tight"><span className="nums text-xl font-bold text-ink sm:text-3xl">{HERO_BADGES.seekers.value}</span> <span className="text-xs text-ink sm:text-sm">{HERO_BADGES.seekers.label}</span></p>
-      </div>
-      <ul className="flex flex-wrap gap-2" aria-label="What JobsAnytime does for you">
+      <ul className="absolute inset-y-[3%] right-0 flex w-[25%] flex-col items-end justify-center gap-1.5 sm:gap-2.5" aria-label="What JobsAnytime does for you">
         {HERO_CHECKS.map((c) => (
-          <li key={c} className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-surface px-3 py-1.5 text-xs font-semibold text-ink shadow-raised sm:text-sm">
-            {c}<CheckCircle2 className="size-4 shrink-0 text-match-strong-foreground" aria-hidden />
+          <li key={c} className="flex w-full items-center gap-1 rounded-lg border border-primary/30 bg-surface px-1.5 py-1 text-[9px] font-semibold leading-tight text-ink shadow-raised sm:gap-1.5 sm:px-2.5 sm:py-1.5 sm:text-sm">
+            <CheckCircle2 className="size-3 shrink-0 text-match-strong-foreground sm:size-4" aria-hidden /><span className="min-w-0">{c}</span>
           </li>
         ))}
       </ul>
