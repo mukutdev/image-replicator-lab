@@ -1,3 +1,6 @@
+## 2026-12-05 — E18
+- Homepage search fields now have a visible border and padding; label reads "What kind of work are you looking for?". (E18).
+
 ## 2026-12-05 — E17
 - AI job writer keeps town names exactly as typed (Monsey stays Monsey). (E17).
 
