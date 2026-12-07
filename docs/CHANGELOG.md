@@ -1,3 +1,6 @@
+## 2026-12-07 — E26
+- Google Analytics is connected. (E26).
+
 ## 2026-12-07 — E25
 - "Edit My Resume" shows again for signed-out visitors; it asks them to sign in and opens their resume. (E25).
 
