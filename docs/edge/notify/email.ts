@@ -1,5 +1,5 @@
 // JobsAnytime notification email design (same look as the sign-in emails).
-// v24 (Dec 3, Aron C9): every email footer carries the platform disclaimer (DISCLAIMER below). index.ts of notify unchanged since v23.
+// v24 (Dec 3, Aron C9): every email footer carries the platform disclaimer (DISCLAIMER below). v25 (Dec 7): index.ts adds the job seeker "Application received" email; this file unchanged.
 const BLUE = "#2563EB", WORD_BLUE = "#1D8CF8", INK = "#0F172A", BODY = "#475569", MUTED = "#94A3B8";
 const FONT = "'Figtree','Segoe UI',Helvetica,Arial,sans-serif";
 export const DISCLAIMER = "JobsAnytime is a job platform, not an employment agency or recruiting firm. We provide the tools and the distribution &mdash; employers make their own hiring decisions, and we don&rsquo;t guarantee that a position will be filled or a candidate hired.";

@@ -1,3 +1,6 @@
+## 2026-12-07 — E28
+- Job seekers now get a friendly "Application received" email right after applying. (E28).
+
 ## 2026-12-07 — E27
 - PostHog is ready and switches on once its project key is added. (E27).
 
