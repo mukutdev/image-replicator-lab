@@ -28,6 +28,7 @@ import { SITE_URL } from "@/config/site";
 import figtreeFont from "@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2?url";
 import { loadCategories, useCategories } from "@/config/categories";
 import { toast } from "sonner";
+import { loadAnalyticsTags, trackPageView } from "@/lib/site-analytics";
 
 function NotFoundComponent() {
   return (
@@ -186,6 +187,14 @@ function RootComponent() {
     window.addEventListener("vite:preloadError", onPreloadError);
     return () => window.removeEventListener("vite:preloadError", onPreloadError);
   }, []);
+  useEffect(() => {
+    if (!hydrated) return;
+    // Visitor counter (Admin → Analytics) + optional Google Analytics / Lucky Orange; real site addresses only.
+    loadAnalyticsTags();
+    const track = () => trackPageView(router.state.location.pathname, window.location.search);
+    track();
+    return router.subscribe("onResolved", track);
+  }, [router, hydrated]);
   useEffect(() => {
     if (!hydrated) return;
     const showError = (e: unknown) => toast.error(e instanceof Error ? e.message : "Couldn't load site settings.");

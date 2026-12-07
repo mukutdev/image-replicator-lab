@@ -1,3 +1,6 @@
+## 2026-12-05 — E24
+- Admin → Analytics now shows visitors, top pages, traffic sources and devices; Google Analytics and Lucky Orange switch on once their IDs are added. (E24).
+
 ## 2026-12-05 — E23
 - New employers start with $10 free interview credit. (E23).
 

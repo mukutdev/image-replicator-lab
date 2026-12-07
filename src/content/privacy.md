@@ -18,7 +18,7 @@ Company name, logo and details, the name and email of the people on the account,
 
 ## Information collected automatically
 
-When you use the site we record basic technical details (such as pages visited, device and browser type, and approximate location from your IP address) to keep the service secure, count visits and fix problems.
+When you use the site we record basic technical details (such as pages visited, device and browser type, and approximate location from your IP address) to keep the service secure, count visits and fix problems. Our visit counter stores a random ID in your browser (not linked to your name or email) so we can count unique visitors; visit records are deleted after 13 months. We may also use analytics tools such as Google Analytics and Lucky Orange, which use cookies to show how pages are used (for example which buttons are clicked); typed passwords and payment details are never recorded.
 
 ## How we use information
 
@@ -40,7 +40,7 @@ We do not sell your personal information.
 ## Who we share information with
 
 - Employers, as described above, when you apply or choose to be found.
-- Service providers that help us run JobsAnytime (hosting and database, email sending, payments, WhatsApp messaging and AI processing). They may use the information only to provide their service to us.
+- Service providers that help us run JobsAnytime (hosting and database, email sending, payments, WhatsApp messaging, AI processing and website analytics). They may use the information only to provide their service to us.
 - Authorities, if the law requires it or to protect people from harm.
 - If an employer connects their applicant tracking system, applications to their jobs may be sent there; your contact details are shared only with your consent.
 

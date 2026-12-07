@@ -3,7 +3,7 @@ export const SHOW_UPCOMING = false;
 
 export const UPCOMING_PATHS = new Set([
   "/candidate/whatsapp",
-  "/admin/reports", "/admin/sensitive", "/admin/analytics",
+  "/admin/reports", "/admin/sensitive",
 ]);
 
 export function visibleNavigation<T extends { to: string; soon?: boolean }>(items: readonly T[], showUpcoming = SHOW_UPCOMING): T[] {

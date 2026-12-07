@@ -2658,6 +2658,10 @@ export type Database = {
       }
       admin_retry_email: { Args: { _queue_id: string }; Returns: Json }
       admin_retry_review: { Args: { _session_id: string }; Returns: Json }
+      admin_site_analytics: {
+        Args: { _days?: number }
+        Returns: Json
+      }
       admin_save_category: {
         Args: {
           _active?: boolean
@@ -3531,6 +3535,17 @@ export type Database = {
         Returns: Json
       }
       team_revoke_invite: { Args: { _invite_id: string }; Returns: Json }
+      track_page_view: {
+        Args: {
+          _device?: string
+          _path: string
+          _referrer?: string
+          _session: string
+          _utm?: string
+          _visitor: string
+        }
+        Returns: undefined
+      }
       unread_notification_count: {
         Args: Record<PropertyKey, never>
         Returns: number
