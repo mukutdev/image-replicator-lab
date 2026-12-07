@@ -1,3 +1,6 @@
+## 2026-12-05 — E17
+- AI job writer keeps town names exactly as typed (Monsey stays Monsey). (E17).
+
 ## 2026-12-05 — E16
 - The weekly jobs email now starts with a short "Your week" summary for job seekers who applied recently (E16).
 
