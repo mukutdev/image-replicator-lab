@@ -1,3 +1,6 @@
+## 2026-12-09 — E31
+- Homepage search box is now a dark blue gradient card with clean fields. (E31).
+
 ## 2026-12-07 — E30
 - PostHog analytics connected. (E30).
 

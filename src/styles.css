@@ -372,6 +372,8 @@
 
 @utility bg-hero { background-image: var(--hero-gradient); }
 @utility bg-hero-dark { background-color: var(--hero-navy); background-image: var(--gradient-hero-dark); }
+/* Homepage search card (Aron Dec 9): sleek dark blue gradient on the hero. */
+@utility bg-search-card { background-color: var(--hero-navy); background-image: linear-gradient(135deg, oklch(0.2 0.06 262) 0%, oklch(0.29 0.1 258) 55%, oklch(0.36 0.12 252) 100%); }
 @utility bg-header-dark { background-color: var(--hero-navy); background-image: var(--gradient-header-dark); }
 
 /* Home headline: CSS-only rotating last word. The first word is real text (SEO); the rest come from data-word

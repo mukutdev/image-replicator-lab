@@ -122,11 +122,11 @@ function Home() {
               data-wa-avoid
               aria-labelledby="home-search-heading"
               onSubmit={(e) => { e.preventDefault(); const loc = searchLocFor(searchLocation); void navigate({ to: "/jobs", search: { ...(keyword.trim() ? { q: keyword.trim() } : {}), ...(loc ? { loc } : {}) } }); }}
-              className="mt-2 flex max-w-2xl flex-col gap-3 rounded-xl border border-border bg-surface p-3 shadow-card-hover [--ring:var(--brand-600)] sm:flex-row sm:items-end"
+              className="mt-2 flex max-w-2xl flex-col gap-3 rounded-2xl border border-white/15 bg-search-card p-4 shadow-card-hover [--ring:var(--brand-600)] sm:flex-row sm:items-end"
             >
               <div className="flex min-w-0 flex-1 flex-col gap-1.5 px-1 pt-1">
-                <label htmlFor="home-search-keyword" className="text-xs font-semibold text-ink">What kind of work are you looking for?</label>
-                <JobSearchSuggest id="home-search-keyword" label="What kind of work are you looking for?" placeholder="e.g. Bookkeeper, driver, sales" value={keyword} onChange={setKeyword} className="rounded-lg border border-input bg-background px-3 py-2.5 transition-colors focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/25"
+                <label htmlFor="home-search-keyword" className="text-xs font-semibold text-ink-foreground">What kind of work are you looking for?</label>
+                <JobSearchSuggest id="home-search-keyword" label="What kind of work are you looking for?" placeholder="e.g. Bookkeeper, driver, sales" value={keyword} onChange={setKeyword} className="rounded-lg bg-surface px-3 py-2.5 shadow-sm ring-1 ring-transparent transition focus-within:ring-2 focus-within:ring-hero-accent"
                   onChoose={(choice) => {
                     const loc = searchLocFor(searchLocation);
                     if (choice.kind === "category") setKeyword(""); else setKeyword(choice.text);
@@ -134,8 +134,8 @@ function Home() {
                   }} />
               </div>
               <div className="flex flex-1 flex-col gap-1.5 px-1 pt-1">
-                <label htmlFor="home-search-location" className="text-xs font-semibold text-ink">Where?</label>
-                <span className="flex items-center gap-2 rounded-lg border border-input bg-background px-3 py-2.5 transition-colors focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/25">
+                <label htmlFor="home-search-location" className="text-xs font-semibold text-ink-foreground">Where?</label>
+                <span className="flex items-center gap-2 rounded-lg bg-surface px-3 py-2.5 shadow-sm ring-1 ring-transparent transition focus-within:ring-2 focus-within:ring-hero-accent">
                   <MapPin className="size-5 shrink-0 text-muted-foreground" aria-hidden />
                   <input
                     id="home-search-location" placeholder="City, area or ZIP" value={searchLocation} onChange={e => setSearchLocation(e.target.value)}
@@ -146,7 +146,7 @@ function Home() {
               <Button
                 type="submit"
                 size="lg"
-                className="h-12 bg-primary px-8 text-primary-foreground hover:bg-primary-hover"
+                className="h-12 bg-hero-accent px-8 font-semibold text-hero-accent-foreground hover:bg-hero-accent/90"
               >
                 Search
               </Button>
