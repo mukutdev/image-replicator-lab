@@ -524,6 +524,8 @@ input, textarea, [contenteditable="true"] { cursor: text; }
 .bg-header-dark, .bg-hero-dark, .bg-ink { --ring: var(--hero-accent); }
 /* One ring per control: components that draw a box-shadow ring don't also get the outline. */
 [class*="focus-visible:ring-2"]:focus-visible { outline: none; }
+/* Fields that show their own focus ring around the whole box (homepage search): no second outline on the input inside. */
+.field-ring input:focus-visible, .field-ring input:focus { outline: none; }
 
 /* "Skip to main content": hidden until focused, then a solid pill above everything. */
 .skip-link {

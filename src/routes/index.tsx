@@ -126,7 +126,7 @@ function Home() {
             >
               <div className="flex min-w-0 flex-1 flex-col gap-1.5 px-1 pt-1">
                 <label htmlFor="home-search-keyword" className="text-xs font-semibold text-ink-foreground">What kind of work are you looking for?</label>
-                <JobSearchSuggest id="home-search-keyword" label="What kind of work are you looking for?" placeholder="e.g. Bookkeeper, driver, sales" value={keyword} onChange={setKeyword} className="rounded-lg bg-surface px-3 py-2.5 shadow-sm ring-1 ring-transparent transition focus-within:ring-2 focus-within:ring-hero-accent"
+                <JobSearchSuggest id="home-search-keyword" label="What kind of work are you looking for?" placeholder="e.g. Bookkeeper, driver, sales" value={keyword} onChange={setKeyword} className="field-ring rounded-lg bg-surface px-3 py-2.5 shadow-sm ring-1 ring-transparent transition focus-within:ring-2 focus-within:ring-hero-accent"
                   onChoose={(choice) => {
                     const loc = searchLocFor(searchLocation);
                     if (choice.kind === "category") setKeyword(""); else setKeyword(choice.text);
@@ -135,7 +135,7 @@ function Home() {
               </div>
               <div className="flex flex-1 flex-col gap-1.5 px-1 pt-1">
                 <label htmlFor="home-search-location" className="text-xs font-semibold text-ink-foreground">Where?</label>
-                <span className="flex items-center gap-2 rounded-lg bg-surface px-3 py-2.5 shadow-sm ring-1 ring-transparent transition focus-within:ring-2 focus-within:ring-hero-accent">
+                <span className="field-ring flex items-center gap-2 rounded-lg bg-surface px-3 py-2.5 shadow-sm ring-1 ring-transparent transition focus-within:ring-2 focus-within:ring-hero-accent">
                   <MapPin className="size-5 shrink-0 text-muted-foreground" aria-hidden />
                   <input
                     id="home-search-location" placeholder="City, area or ZIP" value={searchLocation} onChange={e => setSearchLocation(e.target.value)}

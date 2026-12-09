@@ -1,3 +1,6 @@
+## 2026-12-09 — E37
+- Homepage search fields show a single focus outline. (E37).
+
 ## 2026-12-09 — E36
 - PostHog: personal details, resumes, passwords and payment details are masked and never captured. (E36).
 
