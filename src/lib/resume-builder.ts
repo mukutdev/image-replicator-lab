@@ -62,6 +62,18 @@ export function startMode(b: Pick<ResumeBuilder, "saved" | "content" | "from_upl
 /** True for "" or "YYYY-MM" (what a month picker can show). */
 export const isMonthValue = (v: string) => v === "" || /^\d{4}-\d{2}$/.test(v);
 
+/**
+ * Typed dates (Aron Dec 9: the month picker is hard on phones). "03/2021", "3-2021" or "3 2021" are stored as "2021-03";
+ * anything else ("2021", "Summer 2019") is kept as typed text. Stored "2021-03" shows as "03/2021".
+ */
+export function typedMonthToValue(t: string): string {
+  const v = t.trim();
+  const m = v.match(/^(\d{1,2})\s*[/.\- ]\s*(\d{4})$/);
+  if (m) { const mm = Number(m[1]); if (mm >= 1 && mm <= 12) return `${m[2]}-${String(mm).padStart(2, "0")}`; }
+  return v;
+}
+export const monthValueToTyped = (v: string) => (/^\d{4}-\d{2}$/.test(v) ? `${v.slice(5, 7)}/${v.slice(0, 4)}` : v);
+
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 export function formatResumeDate(d: string): string {
   const m = /^(\d{4})(?:-(\d{2}))?$/.exec(d.trim());
@@ -130,6 +142,8 @@ async function callBuilder<T>(body: Record<string, unknown>): Promise<T> {
 
 export interface DraftAnswers {
   target_title: string; location: string; about: string;
+  /** Dec 9: name typed on step 1 ("Let's start with you"); empty = the name on the account. */
+  full_name?: string;
   jobs: { title: string; company: string; location: string; start: string; end: string; current: boolean; notes: string }[];
   education: { school: string; degree: string; field: string; end: string }[];
   skills: string; languages: string; certifications: string;

@@ -1,3 +1,6 @@
+## 2026-12-09 — E35
+- Resume builder: starts with your name and city, asks the job you want at the end, dates are typed as MM/YYYY, and every step can be skipped. (E35).
+
 ## 2026-12-09 — E34
 - The "Ask JobsAnytime" chat bubble is now on for visitors. (E34).
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { accentHex, charState, contentSchema, isMonthValue, emptyContent, formatRange, moveItem, pdfPageStatus, previewDesignKey, startMode } from "./resume-builder";
+import { accentHex, charState, contentSchema, isMonthValue, monthValueToTyped, typedMonthToValue, emptyContent, formatRange, moveItem, pdfPageStatus, previewDesignKey, startMode } from "./resume-builder";
 
 describe("resume builder", () => {
   it("shows the two choices for a new empty resume", () => expect(startMode({ saved: false, content: emptyContent(), from_upload: false })).toBe("choose"));
@@ -9,6 +9,15 @@ describe("resume builder", () => {
   it("formats year-only ranges", () => expect(formatRange("2018", "2020-06", false)).toBe("2018 – Jun 2020"));
   it("turns amber near the bullet limit", () => { expect(charState(270, 300)).toBe("near"); expect(charState(100, 300)).toBe("ok"); expect(charState(301, 300)).toBe("over"); });
   it("reorders jobs", () => expect(moveItem(["a", "b", "c"], 2, 1)).toEqual(["a", "c", "b"]));
+  it("reads typed month/year and shows stored months as MM/YYYY", () => {
+    expect(typedMonthToValue("03/2021")).toBe("2021-03");
+    expect(typedMonthToValue("3-2021")).toBe("2021-03");
+    expect(typedMonthToValue(" 12 2019 ")).toBe("2019-12");
+    expect(typedMonthToValue("13/2021")).toBe("13/2021");
+    expect(typedMonthToValue("2021")).toBe("2021");
+    expect(monthValueToTyped("2021-03")).toBe("03/2021");
+    expect(monthValueToTyped("Summer 2019")).toBe("Summer 2019");
+  });
   it("keeps year-only dates as text", () => { expect(isMonthValue("2021")).toBe(false); expect(isMonthValue("2019 (expected)")).toBe(false); expect(isMonthValue("2021-03")).toBe(true); expect(isMonthValue("")).toBe(true); });
 });
 

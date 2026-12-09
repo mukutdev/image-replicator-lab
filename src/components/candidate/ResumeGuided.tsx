@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { ArrowLeft, ArrowRight, Loader2, Plus, Sparkles, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
-import { MAX_JOBS, draftResume, isMonthValue, type DraftAnswers, type ResumeContent, RESUME_TONES, RESUME_DETAILS, toggleTone } from "@/lib/resume-builder";
+import { MAX_JOBS, draftResume, monthValueToTyped, typedMonthToValue, type DraftAnswers, type ResumeContent, RESUME_TONES, RESUME_DETAILS, toggleTone } from "@/lib/resume-builder";
 
 export const PRIVACY_NOTE = "Leave out personal details like age, family or religion. Employers don't need them.";
 
@@ -23,7 +23,8 @@ export function Guided({ onCancel, onDone, guest, initial }: { onCancel: () => v
   const [err, setErr] = useState<string | null>(null);
   const set = (p: Partial<DraftAnswers>) => setA((x) => ({ ...x, ...p }));
   const setJob = (i: number, p: Partial<GJob>) => set({ jobs: a.jobs.map((j, k) => (k === i ? { ...j, ...p } : j)) });
-  const steps = ["Job you want", "Your jobs", "School", "Skills", "Write"];
+  // Aron Dec 9: start with the person; the job they want is asked last, next to the style choices.
+  const steps = ["You", "Your work", "School", "Skills", "Job you want"];
 
   const write = async () => {
     if (busy) return;
@@ -36,7 +37,8 @@ export function Guided({ onCancel, onDone, guest, initial }: { onCancel: () => v
       };
       if (guest) { guest.onFinish(answers); return; }
       const r = await draftResume(answers);
-      onDone?.(r.content, r.ai_left);
+      const name = a.full_name?.trim();
+      onDone?.(name ? { ...r.content, name } : r.content, r.ai_left);
     } catch (e) { setErr((e as Error).message); toast.error((e as Error).message); } finally { setBusy(false); }
   };
 
@@ -62,15 +64,15 @@ export function Guided({ onCancel, onDone, guest, initial }: { onCancel: () => v
       <div className="mt-5 space-y-4">
         {step === 0 ? (
           <>
-            <h2 className="text-xl font-semibold text-ink">What job do you want?</h2>
-            <Field label="Job title"><Input value={a.target_title} onChange={(e) => set({ target_title: e.target.value })} placeholder="e.g. Office manager" maxLength={120} /></Field>
-            <Field label="City"><Input value={a.location} onChange={(e) => set({ location: e.target.value })} placeholder="e.g. Lakewood, NJ" maxLength={80} /></Field>
-            <Field label="Anything else about you? (optional)"><Textarea value={a.about} onChange={(e) => set({ about: e.target.value })} rows={3} maxLength={1000} placeholder="What you're good at, what you're looking for" /></Field>
+            <h2 className="text-xl font-semibold text-ink">Let's start with you</h2>
+            <Field label="Full name (optional)"><Input value={a.full_name ?? ""} onChange={(e) => set({ full_name: e.target.value })} placeholder={guest ? "e.g. Sarah Cohen" : "Leave empty to use the name on your account"} maxLength={100} autoComplete="name" /></Field>
+            <Field label="City (optional)"><Input value={a.location} onChange={(e) => set({ location: e.target.value })} placeholder="e.g. Lakewood, NJ" maxLength={80} autoComplete="address-level2" /></Field>
           </>
         ) : null}
         {step === 1 ? (
           <>
-            <h2 className="text-xl font-semibold text-ink">Your jobs, newest first</h2>
+            <h2 className="text-xl font-semibold text-ink">What work have you done before?</h2>
+            <p className="-mt-2 text-sm text-muted-foreground">Paid or unpaid — anything counts. Newest first.</p>
             {a.jobs.map((j, i) => (
               <div key={i} className="space-y-3 rounded-lg border border-border p-4">
                 <div className="flex items-center justify-between"><p className="text-sm font-semibold text-ink">Job {i + 1}</p>
@@ -84,6 +86,7 @@ export function Guided({ onCancel, onDone, guest, initial }: { onCancel: () => v
                   <label className="flex min-h-11 items-center gap-2 text-sm"><Switch checked={j.current} onCheckedChange={(v) => setJob(i, { current: v })} />I work here now</label>
                 </div>
                 <Field label="What did you do there? Just write it in your own words"><Textarea rows={3} value={j.notes} onChange={(e) => setJob(i, { notes: e.target.value })} maxLength={2000} /></Field>
+                {i === 0 ? <p className="-mt-2 text-xs text-muted-foreground">{PRIVACY_NOTE}</p> : null}
               </div>
             ))}
             {a.jobs.length < MAX_JOBS ? <Button variant="outline" className="min-h-11" onClick={() => set({ jobs: [...a.jobs, blankGJob()] })}><Plus className="size-4" />Add another job</Button> : <p className="text-xs text-muted-foreground">You can add up to {MAX_JOBS} jobs.</p>}
@@ -105,7 +108,7 @@ export function Guided({ onCancel, onDone, guest, initial }: { onCancel: () => v
         ) : null}
         {step === 3 ? (
           <>
-            <h2 className="text-xl font-semibold text-ink">Skills, languages and certificates</h2>
+            <h2 className="text-xl font-semibold text-ink">Skills, languages and certificates <span className="text-base font-normal text-muted-foreground">(optional)</span></h2>
             <Field label="Skills"><Textarea rows={2} value={a.skills} onChange={(e) => set({ skills: e.target.value })} placeholder="e.g. QuickBooks, customer service, scheduling" maxLength={1000} /></Field>
             <Field label="Languages"><Input value={a.languages} onChange={(e) => set({ languages: e.target.value })} placeholder="e.g. English, Yiddish" maxLength={300} /></Field>
             <Field label="Certificates"><Input value={a.certifications} onChange={(e) => set({ certifications: e.target.value })} placeholder="e.g. CPR, Food handler" maxLength={500} /></Field>
@@ -114,7 +117,8 @@ export function Guided({ onCancel, onDone, guest, initial }: { onCancel: () => v
         ) : null}
         {step === 4 ? (
           <>
-            <h2 className="text-xl font-semibold text-ink">Ready to write your resume</h2>
+            <h2 className="text-xl font-semibold text-ink">What kind of work are you looking for?</h2>
+            <Field label="Job title (optional)"><Input value={a.target_title} onChange={(e) => set({ target_title: e.target.value })} placeholder="e.g. Office manager" maxLength={120} /></Field>
             <p className="text-sm text-muted-foreground">{guest ? "Create a free account (just your email) and we'll turn your answers into a clear resume. Your answers are kept." : "We'll turn your answers into a clear resume. You can change anything afterwards. We'll save it to your account so you don't lose it."}</p>
             <div>
               <p className="text-sm font-medium text-ink">How should it sound? <span className="font-normal text-muted-foreground">(optional, pick up to 3)</span></p>
@@ -138,13 +142,12 @@ export function Guided({ onCancel, onDone, guest, initial }: { onCancel: () => v
             <Button className="min-h-11" onClick={write} disabled={busy}><Sparkles className="size-4" />{guest ? "Create free account & write my resume" : "Write my resume"}</Button>
           </>
         ) : null}
-        <p className="text-xs text-muted-foreground">{PRIVACY_NOTE}</p>
       </div>
 
       <div className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-4">
         <Button variant="ghost" className="min-h-11" onClick={() => (step === 0 ? onCancel() : setStep(step - 1))}><ArrowLeft className="size-4" />Back</Button>
         <div className="flex gap-2">
-          {step === 1 || step === 2 ? <Button variant="ghost" className="min-h-11" onClick={() => { if (step === 1) set({ jobs: [blankGJob()] }); else set({ education: [] }); setStep(step + 1); }}>Skip</Button> : null}
+          {step < 4 ? <Button variant="ghost" className="min-h-11" onClick={() => { if (step === 1) set({ jobs: [blankGJob()] }); else if (step === 2) set({ education: [] }); setStep(step + 1); }}>Skip</Button> : null}
           {step < 4 ? <Button className="min-h-11" onClick={() => setStep(step + 1)}>Next<ArrowRight className="size-4" /></Button> : null}
         </div>
       </div>
@@ -156,14 +159,18 @@ export function Field({ label, error, children }: { label: string; error?: strin
   return <div className="space-y-1.5"><Label className="text-sm">{label}</Label>{children}{error ? <p className="text-xs text-destructive">{error}</p> : null}</div>;
 }
 
-/** Month picker for "YYYY-MM"/empty; free text for anything else so existing dates are never changed. */
+/**
+ * Month and year typed as MM/YYYY (Aron Dec 9: the month picker is hard to use on phones). "03/2021" is saved as 2021-03;
+ * anything else ("2021", "Summer 2019") is saved as typed, so existing dates are never changed.
+ */
 export function DateInput({ value, onChange }: { value: string; onChange: (v: string) => void }) {
-  const text = !!value && !isMonthValue(value);
-  if (!text) return <Input type="month" value={value} onChange={(e) => onChange(e.target.value)} />;
-  return (
-    <div>
-      <Input value={value} onChange={(e) => onChange(e.target.value)} maxLength={40} />
-      <Button type="button" variant="link" className="h-auto min-h-11 px-0 text-xs" onClick={() => { onChange(""); }}>Pick a month instead</Button>
-    </div>
-  );
+  const [text, setText] = useState(() => monthValueToTyped(value));
+  useEffect(() => { if (typedMonthToValue(text) !== value) setText(monthValueToTyped(value)); }, [value]); // eslint-disable-line react-hooks/exhaustive-deps
+  const type = (raw: string) => {
+    // "03" typed -> "03/" so people only type numbers
+    const t = /^\d{2}$/.test(raw) && raw.length > text.length ? `${raw}/` : raw;
+    setText(t);
+    onChange(typedMonthToValue(t));
+  };
+  return <Input value={text} onChange={(e) => type(e.target.value)} placeholder="MM/YYYY" maxLength={40} />;
 }
