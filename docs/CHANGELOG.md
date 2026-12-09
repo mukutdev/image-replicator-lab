@@ -1,3 +1,6 @@
+## 2026-12-09 — E34
+- The "Ask JobsAnytime" chat bubble is now on for visitors. (E34).
+
 ## 2026-12-09 — E33
 - Choose how to post: Advanced is selected by default, Free moved to the end, and "Bomb" is now "Bombard". (E33).
 
