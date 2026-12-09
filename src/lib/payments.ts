@@ -182,7 +182,7 @@ export async function getHiddenSalary(jobId: string): Promise<{ salary_min: numb
 export const paymentProductLabel = (p: string) => {
   if (p === "standard" || p === "post_standard") return PRICING.posts.standard.name || "Job post";
   if (p === "featured" || p === "post_featured") return PRICING.posts.featured.name || "Job post";
-  if (p === "bomb" || p === "post_bomb") return "Bomb";
+  if (p === "bomb" || p === "post_bomb") return "Bombard";
   if (p === "pack" || p === "pack_3") return PRICING.pack.name || "Pack posts";
   if (p === "addon_featured_upgrade") return PRICING.addOns.featuredUpgradeLabel || "Upgrade";
   if (p === "referral_bonus") return "Referral bonus";

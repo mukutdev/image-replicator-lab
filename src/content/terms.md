@@ -38,7 +38,7 @@ JobsAnytime uses AI to help write job posts, match candidates to jobs and run op
 ## Payments
 
 - Prices are shown before you pay and are charged in US dollars through our payment provider. We do not store your card number.
-- Paid job posts (such as Blast, Advanced and Bomb) run for 30 days from when they go live.
+- Paid job posts (such as Blast, Advanced and Bombard) run for 30 days from when they go live.
 - Post packs give you a number of posts to use whenever you like; unused posts do not expire.
 - Interview credit pays for voice and video interviews after the AI interview credits included with a post or plan.
 - Promo codes have their own terms, shown when the code is offered.

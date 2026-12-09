@@ -1,3 +1,6 @@
+## 2026-12-09 — E33
+- Choose how to post: Advanced is selected by default, Free moved to the end, and "Bomb" is now "Bombard". (E33).
+
 ## 2026-12-09 — E32
 - Post a job: each step now opens at the top of the page. (E32).
 

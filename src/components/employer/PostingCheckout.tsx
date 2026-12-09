@@ -82,6 +82,14 @@ export function PostingCheckout({ userId, jobTitle, jobLocation, hasSalary, hasT
     if ((method === "plan" && !usablePlan) || (method === "planFeatured" && (!usablePlan || planFeaturedLeft <= 0)) || (method === "bomb" && !!o && o.bomb_cents == null) || (method === "credit" && packCredits <= 0) || (method === "free" && !freeAllowed) || (method === "trial" && trialQ.isSuccess && !trialActive)) setMethod(null);
   }, [o, method, usablePlan, planFeaturedLeft, packCredits, freeAllowed, trialActive, trialQ.isSuccess]);
 
+  // Aron Dec 9: the page opens on Advanced ("Most popular") instead of nothing / Free, unless the employer has a plan, pack posts or a trial to use.
+  const defaulted = useRef(false);
+  useEffect(() => {
+    if (defaulted.current || method || savedSelection?.method || returnSearch?.pack || !o || trialQ.isLoading) return;
+    defaulted.current = true;
+    if (!usablePlan && packCredits <= 0 && !trialActive) setMethod("featured");
+  }, [o, method, savedSelection?.method, returnSearch?.pack, usablePlan, packCredits, trialActive, trialQ.isLoading]);
+
   // Back from Stripe after buying a pack.
   const handled = useRef(false);
   useEffect(() => {
@@ -183,7 +191,7 @@ export function PostingCheckout({ userId, jobTitle, jobLocation, hasSalary, hasT
     { id: "standard", icon: Ticket, title: pr.posts.standard.name, text: dollars(standardCents), tone: "teal" },
     { id: "featured", icon: Star, title: pr.posts.featured.name, text: dollars(featuredCents), tone: "amber", ribbon: "Most popular" },
   );
-  if (bombCents != null) opts.push({ id: "bomb", icon: Rocket, title: bombRow?.label || "Bomb", text: dollars(bombCents), tone: "amber", ribbon: "Most reach" });
+  if (bombCents != null) opts.push({ id: "bomb", icon: Rocket, title: bombRow?.label || "Bombard", text: dollars(bombCents), tone: "amber", ribbon: "Most reach" });
   if (trialActive) opts.push({ id: "trial", icon: FileText, title: TRIAL_TITLE, text: "No card needed", ...(!(hasTrialSalary ?? hasSalary) ? { reason: TRIAL_NO_PAY_NOTE } : {}) });
   const optionCard = (x: Opt) => {
     const selected = method === x.id;
@@ -217,7 +225,7 @@ export function PostingCheckout({ userId, jobTitle, jobLocation, hasSalary, hasT
     </div>;
   };
   const currentPlan = o?.plan ? pr.monthly.find(p => p.id === o.plan?.key) : undefined;
-  const includesTitle = method === "trial" ? "Free trial post" : method === "plan" ? `${o?.plan?.label ?? "Plan"} post` : method === "planFeatured" ? `${o?.plan?.label ?? "Plan"} Featured post` : method === "credit" ? `${pr.posts.standard.name} from your pack` : method === "bomb" ? (bombRow?.label || "Bomb") : method ? pr.posts[tier].name : "";
+  const includesTitle = method === "trial" ? "Free trial post" : method === "plan" ? `${o?.plan?.label ?? "Plan"} post` : method === "planFeatured" ? `${o?.plan?.label ?? "Plan"} Featured post` : method === "credit" ? `${pr.posts.standard.name} from your pack` : method === "bomb" ? (bombRow?.label || "Bombard") : method ? pr.posts[tier].name : "";
   const includesList: string[] = method === "free" ? [...FREE_INCLUDES]
     : method === "trial" ? ["Website listing only — no WhatsApp or email distribution.", "Shows on the website during your 14-day trial"]
     : method === "plan" ? (currentPlan?.includes.length ? currentPlan.includes : ["30 days on the website"])
@@ -225,8 +233,9 @@ export function PostingCheckout({ userId, jobTitle, jobLocation, hasSalary, hasT
     : method === "bomb" ? postInfo("bomb").includes
     : method === "planFeatured" ? ["Featured placement on the website", ...(currentPlan?.includes.length ? currentPlan.includes : ["30 days on the website"])]
     : method ? pr.posts[tier].includes : [];
-  const paidOptions = opts.filter(x => x.id === "standard" || x.id === "featured" || x.id === "bomb");
-  const availableOptions = opts.filter(x => x.id !== "standard" && x.id !== "featured" && x.id !== "bomb");
+  // Aron Dec 9: Blast / Advanced / Bombard first and Free last (right of Bombard); plan, pack and trial options stay on top.
+  const postOptions = [...opts.filter(x => x.id === "standard" || x.id === "featured" || x.id === "bomb"), ...opts.filter(x => x.id === "free")];
+  const availableOptions = opts.filter(x => x.id !== "standard" && x.id !== "featured" && x.id !== "bomb" && x.id !== "free");
 
   return (
     <section data-tour="post-packages" className="space-y-6">
@@ -241,8 +250,8 @@ export function PostingCheckout({ userId, jobTitle, jobLocation, hasSalary, hasT
           {optsQ.isLoading ? <div className="grid gap-4 sm:grid-cols-2" aria-label="Loading posting options">{[0, 1, 2, 3].map(i => <div key={i} className="h-40 animate-pulse rounded-lg bg-muted" />)}</div>
           : optsQ.isError ? <div role="alert" className="rounded-lg border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">{optsQ.error instanceof Error ? optsQ.error.message : "Posting options couldn't be loaded."} <Button size="sm" variant="outline" className="mt-3" onClick={() => void optsQ.refetch()}>Try again</Button></div>
           : <>
-            <div><h3 className="mb-3 text-sm font-semibold text-ink">{usablePlan || packCredits > 0 || trialActive ? "Your available options" : "Website listing"}</h3><div role="radiogroup" aria-label="Available posting options" className="grid gap-4 sm:grid-cols-2">{availableOptions.map(optionCard)}</div></div>
-            <div><h3 className="mb-3 text-sm font-semibold text-ink">{usablePlan ? "Or pay for this post separately" : "Reach more job seekers"}</h3><div role="radiogroup" aria-label="Paid posting options" className={cn("grid gap-4 sm:grid-cols-2", paidOptions.length === 3 && "lg:grid-cols-3")}>{paidOptions.map(optionCard)}</div></div>
+            {availableOptions.length ? <div><h3 className="mb-3 text-sm font-semibold text-ink">Your available options</h3><div role="radiogroup" aria-label="Available posting options" className="grid gap-4 sm:grid-cols-2">{availableOptions.map(optionCard)}</div></div> : null}
+            <div><h3 className="mb-3 text-sm font-semibold text-ink">{usablePlan ? "Or pay for this post separately" : "Reach more job seekers"}</h3><div role="radiogroup" aria-label="Posting options" className={cn("grid gap-4 sm:grid-cols-2", postOptions.length === 4 && "2xl:grid-cols-4")}>{postOptions.map(optionCard)}</div></div>
           </>}
           {offer ? (
             <article aria-label={offer.label} className="min-w-0 rounded-lg border-2 border-border bg-surface p-5">
