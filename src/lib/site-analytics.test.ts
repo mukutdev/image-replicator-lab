@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BOT_UA, deviceFor, isCountedHost, utmSource, visitorIds } from "./site-analytics";
+import { BOT_UA, deviceFor, isCountedHost, isPublicPath, safeUrl, scrubEvent, utmSource, visitorIds } from "./site-analytics";
 
 function memoryStore(): Storage {
   const m = new Map<string, string>();
@@ -34,5 +34,23 @@ describe("site analytics", () => {
     expect(BOT_UA.test("WhatsApp/2.23.20.0")).toBe(true);
     expect(BOT_UA.test("Googlebot/2.1")).toBe(true);
     expect(BOT_UA.test("Mozilla/5.0 (iPhone)")).toBe(false);
+  });
+  it("PostHog privacy: public pages vs masked pages", () => {
+    expect(isPublicPath("/")).toBe(true);
+    expect(isPublicPath("/jobs/bookkeeper-abc123")).toBe(true);
+    expect(isPublicPath("/resume-builder")).toBe(true);
+    expect(isPublicPath("/candidate/resume")).toBe(false);
+    expect(isPublicPath("/employer/applicants")).toBe(false);
+    expect(isPublicPath("/welcome")).toBe(false);
+  });
+  it("PostHog privacy: strips tokens from links, drops admin, removes click text on private pages", () => {
+    expect(safeUrl("https://jobsanytime.net/alerts/confirm?token=abc&utm_source=email")).toBe("https://jobsanytime.net/alerts/confirm?utm_source=email");
+    expect(safeUrl("https://jobsanytime.net/employer/payment/success?session_id=cs_123")).toBe("https://jobsanytime.net/employer/payment/success");
+    expect(scrubEvent({ event: "$pageview", properties: { $pathname: "/admin/users" } })).toBeNull();
+    const e = scrubEvent({ event: "$autocapture", properties: { $pathname: "/employer/applicants", $el_text: "Sarah Cohen", $elements_chain: 'a:text="Sarah Cohen"nth-child="1"' } });
+    expect(e?.properties?.$el_text).toBeUndefined();
+    expect(String(e?.properties?.$elements_chain)).not.toContain("Sarah");
+    const pub = scrubEvent({ event: "$autocapture", properties: { $pathname: "/jobs", $el_text: "Apply now" } });
+    expect(pub?.properties?.$el_text).toBe("Apply now");
   });
 });

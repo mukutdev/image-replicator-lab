@@ -41,6 +41,43 @@ export function visitorIds(now = Date.now(), local = globalThis.localStorage, se
   return { visitor, visit };
 }
 
+/**
+ * PostHog privacy (Aron Dec 9: resumes, personal details, passwords and payments must never be captured).
+ * Public marketing/job pages are listed here; on every other page (dashboards, admin, account, sign-up steps, pop-up panels)
+ * all text in recordings is masked and click text is dropped. Typed text is always masked; payments happen on Stripe's own page.
+ */
+const PUBLIC_PREFIXES = ["/jobs", "/employers", "/recruiters", "/job-seekers", "/help", "/whatsapp", "/locations", "/companies", "/categories", "/terms", "/privacy", "/post-a-job", "/pricing", "/resume", "/login", "/signup", "/referrals"];
+export function isPublicPath(path: string) {
+  return path === "/" || PUBLIC_PREFIXES.some((p) => path === p || path.startsWith(`${p}/`) || (p === "/resume" && path === "/resume-builder"));
+}
+/** Query keys that may be sent to analytics; everything else (sign-in codes, tokens, Stripe session ids, emails) is removed. */
+const SAFE_PARAMS = new Set(["q", "loc", "category", "sub", "market", "sort", "page", "type", "as", "start", "utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"]);
+export function safeUrl(url: unknown): unknown {
+  if (typeof url !== "string" || !url.includes("?")) return url;
+  try {
+    const u = new URL(url);
+    for (const k of [...u.searchParams.keys()]) if (!SAFE_PARAMS.has(k)) u.searchParams.delete(k);
+    return u.toString();
+  } catch { return url.split("?")[0]; }
+}
+type PhEvent = { event?: string; properties?: Record<string, unknown> } | null;
+export function scrubEvent(e: PhEvent): PhEvent {
+  if (!e?.properties) return e;
+  const p = e.properties;
+  const path = String(p.$pathname ?? "");
+  if (path.startsWith("/admin")) return null;
+  for (const k of ["$current_url", "$referrer", "$initial_current_url", "$initial_referrer", "$session_entry_url"]) if (k in p) p[k] = safeUrl(p[k]);
+  if (!isPublicPath(path)) {
+    delete p.$el_text;
+    if (Array.isArray(p.$elements)) p.$elements = (p.$elements as Record<string, unknown>[]).map((el) => { const { $el_text: _t, ...rest } = el; return rest; });
+    if (typeof p.$elements_chain === "string") p.$elements_chain = p.$elements_chain.replace(/text="(?:[^"\\]|\\.)*"/g, "");
+  }
+  return e;
+}
+function markPrivacy(path: string) {
+  try { if (isPublicPath(path)) delete document.body.dataset.phMask; else document.body.dataset.phMask = "1"; } catch { /* no body yet */ }
+}
+
 let firstView = true;
 let lastPath = "";
 
@@ -48,6 +85,7 @@ let lastPath = "";
 export function trackPageView(pathname: string, search = "") {
   if (typeof window === "undefined" || !isCountedHost(location.hostname)) return;
   if (navigator.webdriver || BOT_UA.test(navigator.userAgent)) return;
+  markPrivacy(pathname);
   if (pathname === lastPath) return;
   lastPath = pathname;
   const { visitor, visit } = visitorIds();
@@ -64,7 +102,7 @@ export function trackPageView(pathname: string, search = "") {
 }
 
 declare global {
-  interface Window { dataLayer?: unknown[]; gtag?: (...args: unknown[]) => void }
+  interface Window { dataLayer?: unknown[]; gtag?: (...args: unknown[]) => void; __jaPhBeforeSend?: (e: PhEvent) => PhEvent }
 }
 
 let tagsLoaded = false;
@@ -90,7 +128,10 @@ export function loadAnalyticsTags() {
  */
 const POSTHOG_SNIPPET = `!function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="init capture register register_once register_for_session unregister unregister_for_session getFeatureFlag getFeatureFlagPayload isFeatureEnabled reloadFeatureFlags updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures on onFeatureFlags onSessionId getSurveys getActiveMatchingSurveys renderSurvey canRenderSurvey getNextSurveyStep identify setPersonProperties group resetGroups setPersonPropertiesForFlags resetPersonPropertiesForFlags setGroupPropertiesForFlags resetGroupPropertiesForFlags reset get_distinct_id getGroups get_session_id get_session_replay_url alias set_config startSessionRecording stopSessionRecording sessionRecordingStarted captureException loadToolbar get_property getSessionProperty createPersonProfile opt_in_capturing opt_out_capturing has_opted_in_capturing has_opted_out_capturing clear_opt_in_out_capturing debug".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);`;
 function loadPostHog() {
-  const init = `posthog.init(${JSON.stringify(POSTHOG_KEY)},{api_host:${JSON.stringify(POSTHOG_HOST)},person_profiles:"identified_only",capture_pageview:"history_change",session_recording:{maskAllInputs:true},before_send:function(e){return e&&e.properties&&String(e.properties.$pathname||"").indexOf("/admin")===0?null:e}});`;
+  window.__jaPhBeforeSend = scrubEvent;
+  markPrivacy(location.pathname);
+  // maskTextSelector: every page not in PUBLIC_PREFIXES sets body[data-ph-mask] (covers pop-up panels too); ph-no-capture blocks an element entirely.
+  const init = `posthog.init(${JSON.stringify(POSTHOG_KEY)},{api_host:${JSON.stringify(POSTHOG_HOST)},person_profiles:"identified_only",capture_pageview:"history_change",capture_pageleave:true,session_recording:{maskAllInputs:true,maskTextSelector:"[data-ph-mask], [data-ph-mask] *, .ph-mask",blockClass:"ph-no-capture"},before_send:function(e){return window.__jaPhBeforeSend?window.__jaPhBeforeSend(e):e}});`;
   const s = document.createElement("script");
   s.textContent = POSTHOG_SNIPPET + init;
   document.head.appendChild(s);
