@@ -1,3 +1,6 @@
+## 2026-12-09 — E38
+- Post a job: visitors go from Preview straight to sign-up and then choose how to post once. (E38).
+
 ## 2026-12-09 — E37
 - Homepage search fields show a single focus outline. (E37).
 

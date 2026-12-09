@@ -22,7 +22,6 @@ import { DraftNotice } from "@/components/jobsanytime/DraftNotice";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { referralSettingsQuery } from "@/lib/referrals";
 import { bonusError } from "@/lib/referral-storage";
-import { GuestPostingStep } from "@/components/employer/GuestPostingStep";
 import { ReferralBonusBadge, ReferralBonusField } from "@/components/jobsanytime/ReferralBonus";
 import { RichTextEditor } from "@/components/jobsanytime/RichTextEditor";
 import { RichDescription } from "@/components/jobsanytime/RichDescription";
@@ -112,7 +111,7 @@ export function PostJobForm(props: PostJobFormProps) {
   }, [isAgency, clientId, search.client, clients.data, activeClients]);
   const snapshot: SavedJobForm = { step, prompt, d, boost, cat, alts, aiPick, otherDesc, rawTitle, period, checkout, notices, separateLists, manual, clientId };
   const restore = (s: SavedJobForm) => {
-    setStep(Math.max(0, Math.min(3, s.step))); setPrompt(s.prompt); setD({ ...emptyDraft, ...s.d }); setBoost(s.boost);
+    setStep(Math.max(0, Math.min(guest ? 2 : 3, s.step))); setPrompt(s.prompt); setD({ ...emptyDraft, ...s.d }); setBoost(s.boost);
     setCat(s.cat); setAlts(s.alts); setAiPick(s.aiPick); setOtherDesc(s.otherDesc); setRawTitle(s.rawTitle); setPeriod(s.period); setCheckout(s.checkout ?? defaultCheckout);
     setManual(!!s.manual); setCatTouched(false); setClientId(s.clientId ?? null);
     setNotices(s.notices ?? []); setSeparateLists(s.separateLists ?? !!(s.d.responsibilities.trim() || s.d.requirements.trim() || s.d.benefits.trim()));
@@ -503,13 +502,14 @@ export function PostJobForm(props: PostJobFormProps) {
             </div>
           </article>
           <div className="space-y-4 xl:flex xl:flex-row-reverse xl:justify-start xl:gap-3 xl:space-y-0">
-            <Button size="lg" className="w-full xl:w-auto" onClick={() => setStep(3)}>Continue to publish</Button>
+            {/* Aron Dec 9: visitors no longer get an extra "Choose how to post" page before signing up (they chose again after sign-up).
+                They go straight to the free sign-up, which brings them back to the real Choose how to post step with this job kept. */}
+            <Button size="lg" className="w-full xl:w-auto" onClick={guest ? guestSubmit : () => setStep(3)}>Continue to publish</Button>
             <Button variant="ghost" className="w-full xl:w-auto" onClick={() => setStep(1)}>Back to edit</Button>
           </div>
         </div>
       ) : null}
 
-      {step === 3 && guest ? <GuestPostingStep onContinue={guestSubmit} onBack={() => setStep(2)} /> : null}
       {step === 3 && !guest && userId ? (
         <PostingCheckout
           key={autosave.restoredAt ?? "new"}
