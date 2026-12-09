@@ -1,3 +1,6 @@
+## 2026-12-09 — E32
+- Post a job: each step now opens at the top of the page. (E32).
+
 ## 2026-12-09 — E31
 - Homepage search box is now a dark blue gradient card with clean fields. (E31).
 

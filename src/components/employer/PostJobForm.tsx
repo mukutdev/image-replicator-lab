@@ -128,6 +128,13 @@ export function PostJobForm(props: PostJobFormProps) {
   const salaryErrors = salaryTouched ? validateSalary(d.min, d.max, selectedType, !!d.commission) : {};
   const [freeBlocked, setFreeBlocked] = useState(false);
   const warmed = useRef(false);
+  // Every step (e.g. "Preview job", "Continue to publish") opens at the top, not where the last step was scrolled to (Aron Dec 9).
+  const topRef = useRef<HTMLDivElement>(null);
+  const firstStep = useRef(true);
+  useEffect(() => {
+    if (firstStep.current) { firstStep.current = false; return; }
+    topRef.current?.scrollIntoView({ block: "start" });
+  }, [step]);
   // Warm the AI writer only once the employer starts describing the job, so the manual paths send no AI request.
   const warmUp = () => { if (warmed.current) return; warmed.current = true; warmUpJobWriter(); };
   // Manual path: free keyword category suggestion from the title (no AI).
@@ -319,6 +326,7 @@ export function PostJobForm(props: PostJobFormProps) {
 
   return (
     <PageContainer size="default" className="mx-auto max-w-[1440px]">
+      <div ref={topRef} className="scroll-mt-24" aria-hidden />
       {guest ? null : <Link to="/employer/jobs" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-primary"><ArrowLeft className="size-4" />Your jobs</Link>}
       <PageHeader title="Post a job" description={step === 3 ? "Your job is ready. Choose the right reach for your next hire." : "Create a great job post, your way."} />
       {fromGuest ? null : <DraftNotice timestamp={autosave.restoredAt} onDiscard={autosave.discard} />}
