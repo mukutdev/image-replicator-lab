@@ -1,3 +1,6 @@
+## 2026-12-10 — E41
+- Homepage search: white search card as before; the two text boxes now have a dark blue gradient rim. (E41).
+
 ## 2026-12-10 — E40
 - Post a job: the "Use an example" text is now the new Lakewood showroom example. (E40).
 

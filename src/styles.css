@@ -526,6 +526,8 @@ input, textarea, [contenteditable="true"] { cursor: text; }
 [class*="focus-visible:ring-2"]:focus-visible { outline: none; }
 /* Fields that show their own focus ring around the whole box (homepage search): no second outline on the input inside. */
 .field-ring input:focus-visible, .field-ring input:focus { outline: none; }
+/* Home search fields: white inside, dark blue rim with a shiny gradient (Aron, Dec 10). */
+.field-rim { border: 2px solid transparent; background: linear-gradient(var(--surface), var(--surface)) padding-box, linear-gradient(135deg, oklch(0.22 0.07 262) 0%, oklch(0.42 0.14 255) 35%, oklch(0.7 0.1 240) 50%, oklch(0.42 0.14 255) 65%, oklch(0.22 0.07 262) 100%) border-box; }
 
 /* "Skip to main content": hidden until focused, then a solid pill above everything. */
 .skip-link {
