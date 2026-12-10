@@ -1,3 +1,6 @@
+## 2026-12-10 — E43
+- Terms and Privacy Policy updated: referral process, free posts, pay ranges, governing law, session recording, cookies and your privacy rights. (E43).
+
 ## 2026-12-10 — E42
 - Chat assistant: price questions now get the official JobsAnytime answer and a "See posting options" button; it never quotes prices. (E42).
 
