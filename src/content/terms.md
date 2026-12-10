@@ -1,8 +1,10 @@
-Last updated: December 3, 2026
+Last updated: December 10, 2026
 
 # Terms of Service
 
-These terms explain how JobsAnytime works and the rules for using it. By creating an account, posting a job, applying for a job or otherwise using JobsAnytime (the website, its emails and its WhatsApp messages), you agree to these terms. If you don't agree, please don't use JobsAnytime.
+Effective date: December 10, 2026
+
+These terms are an agreement between you and Networking Anytime LLC, which runs JobsAnytime ("JobsAnytime", "we", "us"). They explain how JobsAnytime works and the rules for using it. By creating an account, posting a job, applying for a job or otherwise using JobsAnytime (the website, its emails and its WhatsApp messages), you agree to these terms and to our Privacy Policy. If you don't agree, please don't use JobsAnytime.
 
 ## What JobsAnytime is
 
@@ -19,13 +21,21 @@ JobsAnytime provides a platform where employers post and distribute jobs, and ca
 
 Employers and recruiters agree that every job they post:
 
-- Is a real, open position they are authorized to fill.
+- Is a real, open position they are authorized to fill. Staffing agencies and recruiters posting for a client confirm, for every post, that the client has authorized them to post that job and to receive applications for it.
 - Describes the job, pay and location honestly.
+- Includes a pay range wherever the law requires one (for example, New York State and New York City require a good-faith pay range in covered job postings). The employer is responsible for its posts meeting pay-transparency laws, including when a paid option lets it hide pay on the listing.
 - Follows the law, including fair-hiring laws. Posts may not ask for or prefer candidates by age, gender, marital or family status, pregnancy, religion, race, national origin, disability or any other protected trait.
 - Does not ask candidates to pay anything to apply or to be hired, and is not a pyramid scheme, "work from home" scam or a way to collect personal data.
 - Does not include another company's private information without permission.
 
-Our team reviews posts before they go live and may edit wording to meet these rules, ask for changes, or decline a post. A paid post that needs changes can be fixed and resubmitted at no extra cost.
+We may review posts before or after they go live, and we may edit wording to meet these rules, ask for changes, decline a post or take a post down.
+
+## Free job posts
+
+- An employer can publish one free job post every 6 months.
+- A free post appears on the JobsAnytime website for 30 days. It is not sent on WhatsApp, in the weekly email or in job alerts, and it does not include AI interview credits.
+- Free posts must show a salary range.
+- A free account can start a conversation with one job seeker. Contacting more job seekers needs a paid post or a monthly plan.
 
 ## How jobs are shared
 
@@ -40,8 +50,9 @@ JobsAnytime uses AI to help write job posts, match candidates to jobs and run op
 - Prices are shown before you pay and are charged in US dollars through our payment provider. We do not store your card number.
 - Paid job posts (such as Blast, Advanced and Bombard) run for 30 days from when they go live.
 - Post packs give you a number of posts to use whenever you like; unused posts do not expire.
-- Interview credit pays for voice and video interviews after the AI interview credits included with a post or plan.
+- Interview credits pay for AI prescreening interviews. Paid posts and monthly plans include a set number of interview credits, shown on each option before you pay, and you can buy more in Billing. Credits are used as candidates complete interviews.
 - Promo codes have their own terms, shown when the code is offered.
+- TorahAnytime: 10% of the amount paid for each paid job post and post pack goes to TorahAnytime.
 
 ## Monthly plans, renewal and cancellation
 
@@ -52,13 +63,23 @@ JobsAnytime uses AI to help write job posts, match candidates to jobs and run op
 
 ## Refunds
 
-- If we cannot publish a paid job post at all, we refund it.
-- Payments for posts that went live, months of a plan that already started, and interview credit that was used are not refundable.
-- For unused packs or credit, or if you think you were charged by mistake, write to support@jobsanytime.net within 14 days of the payment and we will look at it.
+- If we decline a paid job post, or cannot publish it at all, we refund it in full, unless you choose to fix it and resubmit it at no extra cost.
+- A paid post can be refunded until it has been sent on WhatsApp or by email. After that it is not refundable.
+- Months of a plan that already started, and interview credits that were used, are not refundable.
+- Unused post packs and unused interview credits can be refunded only if you ask within 14 days of the payment. After 14 days they stay in your account to use any time, but they can't be refunded.
+- To ask for a refund, or if you think you were charged by mistake, write to support@jobsanytime.net.
 
 ## Referral bonuses
 
-Some jobs offer a referral bonus for referring a candidate who is hired. Referral bonuses are paid through JobsAnytime, not directly by the employer to the referrer. When the employer marks a referred candidate as hired, the bonus is charged to the employer through JobsAnytime and held for 30 days. If the candidate is still working after 30 days, JobsAnytime pays the referrer; if the candidate leaves within 30 days, the employer is refunded. JobsAnytime keeps 15% of each bonus as its fee, and the referrer receives 85%. We may cancel a referral that looks fraudulent, for example a self-referral or a fake hire.
+Some jobs offer a referral bonus for referring a candidate who is hired. Referral bonuses are paid through JobsAnytime, not directly by the employer to the referrer. JobsAnytime keeps 15% of each bonus as its fee, and the referrer receives 85%.
+
+- Before posting a job with a bonus, the employer keeps a valid payment method on file, accepts these referral terms, and authorizes JobsAnytime to charge that payment method for the bonus after a verified hire.
+- The first valid referral of a candidate to an employer owns that referral. A referral expires if the candidate is not hired within 12 months of being referred. If the employer hires the referred candidate within those 12 months, the bonus is owed, even if the hire happened outside JobsAnytime.
+- Hire first, charge second. We charge the employer only after the hire is verified. If the employer reports the hire, we confirm the start date with the candidate. If the candidate or the referrer reports it, we tell the employer, who has 5 business days to dispute it. With no dispute, the hire is approved. A dispute goes to JobsAnytime, and our decision is final.
+- Once the hire is approved, the full bonus is charged to the employer's payment method (or invoiced if none is on file). An employer with an unpaid referral bonus cannot publish new jobs until it is paid.
+- The referrer is paid after the candidate has worked 30 days, counted from the candidate's first day of work, and after the employer's payment has cleared.
+- There are no automatic refunds. If the candidate leaves within those 30 days, the employer can send a refund request with the departure date and reason, within 30 days of the departure. We review every request and approve or reject it. "Not a good fit" is not a reason for a refund. No refund is possible once the referrer has been paid.
+- We may cancel a referral that looks fraudulent, for example a self-referral, a fake hire or a candidate who did not agree to be referred.
 
 ## Content you share
 
@@ -75,10 +96,26 @@ You keep ownership of what you post (job posts, resumes, profile details, messag
 
 JobsAnytime is provided "as is". We work to keep it running and accurate, but we don't promise it will always be available or error-free, and we are not responsible for what employers or candidates say or do, including hiring decisions, job offers or employment terms. To the extent the law allows, our total liability for any claim about JobsAnytime is limited to the amount you paid us in the 12 months before the claim. We are not liable for indirect or lost-profit damages.
 
+## Your responsibility to us
+
+You agree to cover JobsAnytime (Networking Anytime LLC and its owners and staff) for any claims, losses and reasonable legal costs that come from your job posts, your content, your hiring or job-search decisions, or your breaking these terms or the law.
+
+## Governing law and disputes
+
+These terms are governed by the laws of the State of New York, without regard to its conflict-of-law rules. Any dispute about JobsAnytime or these terms will be heard only in the state or federal courts located in New York, and you and we agree to those courts' jurisdiction. Before going to court, please write to us first so we can try to resolve it.
+
 ## Changes to these terms
 
-We may update these terms as JobsAnytime changes. When we make important changes we will update the date at the top and, where it makes sense, let you know by email or on the site. Continuing to use JobsAnytime after a change means you accept the new terms.
+We may update these terms as JobsAnytime changes. When we make important changes we will update the date at the top and tell you by email or with a notice on the site. Continuing to use JobsAnytime after a change means you accept the new terms.
+
+## Other legal terms
+
+- Entire agreement: these terms and our Privacy Policy are the whole agreement between you and JobsAnytime about using the service.
+- Severability: if any part of these terms can't be enforced, the rest stays in effect.
+- No waiver: if we don't enforce a term right away, we can still enforce it later.
+- Assignment: you may not transfer your account or these terms to someone else without our written OK. We may transfer them, for example if the business is sold.
+- Notices: we send notices to the email on your account. You can send notices to support@jobsanytime.net.
 
 ## Contact
 
-Questions about these terms: support@jobsanytime.net
+Networking Anytime LLC (JobsAnytime). Questions about these terms: support@jobsanytime.net
