@@ -1,3 +1,6 @@
+## 2026-12-10 — E40
+- Post a job: the "Use an example" text is now the new Lakewood showroom example. (E40).
+
 ## 2026-12-10 — E39
 - Homepage and WhatsApp page now say 30,000+ job seekers on WhatsApp. (E39).
 

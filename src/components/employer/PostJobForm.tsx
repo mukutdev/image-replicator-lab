@@ -350,7 +350,7 @@ export function PostJobForm(props: PostJobFormProps) {
               <p className="mt-1 text-sm text-muted-foreground">What will they do, where, what hours, and roughly what it pays. Messy notes are fine.</p>
               <div className="relative mt-4">
               <BufferedTextarea id="describe" rows={8} maxLength={3000} value={prompt} disabled={loading} onFocus={warmUp} onValueChange={(v) => { setPrompt(v); setGenError(""); }} className="text-base"
-                placeholder="e.g. Need a friendly salesperson for our Lakewood furniture showroom, full time, Sundays required, around $50–60k plus commission…" />
+                placeholder="e.g. Need a friendly salesperson for our furniture showroom in Lakewood, on Route 9. Hours, pay, what they will do…" />
               {loading ? (
                 <div className="absolute inset-0 flex items-center justify-center rounded-md bg-surface/90 p-4">
                   <AiProgress active={loading} steps={AI_GENERATE_STEPS} className="w-full max-w-md" />
@@ -359,7 +359,7 @@ export function PostJobForm(props: PostJobFormProps) {
               </div>
               {genError ? <p className="mt-2 text-sm text-destructive" role="alert">{genError}{aiLimited && props.guest ? <> <Link to="/login" search={{ redirect: props.aiSignInHref }} className="font-semibold text-primary underline">Sign in to keep using AI</Link></> : null}</p> : null}
               <div className="mt-4 flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <button type="button" disabled={loading} className="text-sm text-primary hover:underline disabled:opacity-50" onClick={() => setPrompt("Need a friendly salesperson for our Lakewood furniture showroom, full time, Sundays required, around $50-60k plus commission. Closed Shabbos.")}>Use an example</button>
+                <button type="button" disabled={loading} className="text-sm text-primary hover:underline disabled:opacity-50" onClick={() => setPrompt("Need a friendly salesperson for our furniture showroom in Lakewood, on Route 9. You'll help customers on the floor, follow up on leads, and keep the displays looking sharp. Hours: Mon–Thu 10–7, Fri 10–3, Sun 11–5. Full time. Some sales or retail experience preferred, but we'll train the right person. Pays $50–60k a year plus commission.")}>Use an example</button>
                 <Button size="lg" onClick={() => void generate()} loading={loading} loadingText="Writing your job post…" disabled={prompt.trim().length < 10}><Sparkles className="size-4" />Generate from description</Button>
               </div>
               <div className="mt-5 flex flex-col items-start gap-2 border-t border-border pt-4 text-sm">
