@@ -5,6 +5,7 @@ import { createClient } from "jsr:@supabase/supabase-js@2";
 //   { messages: [{ role: "user" | "assistant", content }] } -> { answer, jobs: [{ title, slug, city, state, featured }], left }
 // Answers only about JobsAnytime (help/FAQ) and suggests live jobs (search by keywords the AI picks).
 // v2 (Dec 10): never quotes prices. Any price question gets PRICE_ANSWER word for word (Aron's text) + a link to the posting page.
+// v3 (Dec 10, E45): answers also use the best-matching help articles (knowledge base) and returns links to them.
 // Off unless feature switch chat_assistant is on. Limits: 20 messages per visitor per day, 1,500 a day site-wide.
 // Same AI keys as the other AI functions (OPENAI_API_KEY or OPENROUTER_API_KEY, AI_MODEL optional).
 const cors = {
@@ -73,10 +74,18 @@ Deno.serve(async (req: Request) => {
   const endpoint = openaiKey ? "https://api.openai.com/v1/chat/completions" : "https://openrouter.ai/api/v1/chat/completions";
   const models = (Deno.env.get("AI_MODEL") ? [Deno.env.get("AI_MODEL")!] : ["gpt-4.1-mini", "gpt-5-mini"]).map((m) => (openaiKey || m.includes("/") ? m : `openai/${m}`));
 
+  // Knowledge base: up to 3 articles matching the question, used as facts and shown as links under the answer.
+  const lastQ = turns[turns.length - 1].content;
+  const { data: hits } = await admin.rpc("search_help_articles", { _q: lastQ, _limit: 3 });
+  const slugs = (Array.isArray(hits) ? hits : []).map((h: { slug: string }) => h.slug);
+  const { data: arts } = slugs.length ? await admin.from("help_articles").select("slug, title, body").in("slug", slugs) : { data: [] };
+  const articles = slugs.map((s: string) => (arts ?? []).find((a: { slug: string }) => a.slug === s)).filter(Boolean) as { slug: string; title: string; body: string }[];
+  const articleText = articles.map((a) => `### ${a.title}\n${a.body.slice(0, 1500)}`).join("\n\n");
+
   const system = `You are the JobsAnytime website assistant. Be warm, short (max 4 sentences) and practical. Answer ONLY about JobsAnytime and job searching/hiring on it.
 Facts you may use (never invent others):
 ${SITE_FACTS}
-Prices: you never quote any price, amount or plan cost. If the question is about prices, cost, fees, plans, packs, credits or paying in any way, set about_prices to true (the website then shows the official answer and a link to the posting page, where prices are shown). Otherwise about_prices is false.
+${articleText ? `Help articles (most relevant first):\n${articleText}\n` : ""}Prices: you never quote any price, amount or plan cost. If the question is about prices, cost, fees, plans, packs, credits or paying in any way, set about_prices to true (the website then shows the official answer and a link to the posting page, where prices are shown). Otherwise about_prices is false.
 Rules: Don't give legal, immigration, medical or financial advice. Don't ask for or repeat personal details (phone, email, ID). Don't promise jobs or outcomes. If you don't know, say so and point to the Help page. Never mention AI models or how you were built.
 If the person is looking for work, set job_query to 1-4 search keywords (role and/or town, e.g. "bookkeeper lakewood"); the website shows matching live jobs under your answer, so never list or invent specific jobs yourself. Otherwise job_query is null.
 Reply ONLY as JSON: {"answer": "...", "job_query": "..." | null, "about_prices": true | false}`;
@@ -105,5 +114,5 @@ Reply ONLY as JSON: {"answer": "...", "job_query": "..." | null, "about_prices":
     jobs = Array.isArray(data) ? data : [];
   }
   await admin.from("assistant_usage").insert({ visitor_hash: visitor, user_id: user?.id ?? null });
-  return json({ answer, jobs, link: priceAnswer ? PRICE_LINK : null, left: Math.max(PER_VISITOR_DAY - (mine ?? 0) - 1, 0) });
+  return json({ answer, jobs, link: priceAnswer ? PRICE_LINK : null, articles: articles.map((a) => ({ slug: a.slug, title: a.title })), left: Math.max(PER_VISITOR_DAY - (mine ?? 0) - 1, 0) });
 });

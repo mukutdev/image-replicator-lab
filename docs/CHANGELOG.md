@@ -1,3 +1,6 @@
+## 2026-12-10 — E45
+- New help centre: searchable help articles that pop up while you type, on the Help page and in the chat. (E45).
+
 ## 2026-12-10 — E44
 - Analytics: key steps (search, apply, resume builder, sign-up, job posting, payments) and site errors are now tracked. (E44).
 

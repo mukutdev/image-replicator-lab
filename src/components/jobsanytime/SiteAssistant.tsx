@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { track } from "@/lib/site-analytics";
+import { HelpArticleHits } from "@/components/jobsanytime/HelpSuggestions";
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { MessageCircle, Send, Star } from "lucide-react";
@@ -14,7 +15,7 @@ import { cn } from "@/lib/utils";
 
 /** B10 "Ask JobsAnytime" chat (public pages). Only when the chat_assistant switch is ON (stays hidden while loading). Conversation lives in page memory only. */
 type Job = { title: string; slug: string; city: string | null; state: string | null; featured: boolean };
-type Msg = { role: "user" | "assistant"; content: string; jobs?: Job[]; link?: boolean };
+type Msg = { role: "user" | "assistant"; content: string; jobs?: Job[]; link?: boolean; articles?: { slug: string; title: string }[] };
 const GREETING = "Hi! Ask me anything about JobsAnytime: finding a job, applying, posting a job or prices.";
 const SUGGESTIONS = ["How do I apply for a job?", "How much does it cost to post a job?", "Show me bookkeeping jobs"];
 
@@ -39,9 +40,9 @@ export function SiteAssistant({ pathname = "" }: { pathname?: string }) {
     try {
       const { data, error } = await supabase.functions.invoke("site-assistant", { body: { messages: next.map(({ role, content: c }) => ({ role, content: c })) } });
       if (error) throw new Error(await aiSearchErrorMessage(error));
-      const d = data as { answer?: string; jobs?: Job[]; link?: { to?: string } | null; error?: string } | null;
+      const d = data as { answer?: string; jobs?: Job[]; link?: { to?: string } | null; articles?: { slug: string; title: string }[]; error?: string } | null;
       if (!d?.answer) throw new Error(d?.error ?? "The assistant couldn't answer. Please try again.");
-      setMsgs([...next, { role: "assistant", content: d.answer, jobs: Array.isArray(d.jobs) ? d.jobs.slice(0, 3) : [], link: d.link?.to === "/post-a-job" }]);
+      setMsgs([...next, { role: "assistant", content: d.answer, jobs: Array.isArray(d.jobs) ? d.jobs.slice(0, 3) : [], link: d.link?.to === "/post-a-job", articles: Array.isArray(d.articles) ? d.articles.slice(0, 1) : [] }]);
     } catch (e) {
       setErr(e instanceof Error ? e.message : "The assistant couldn't answer. Please try again.");
     } finally { setBusy(false); }
@@ -72,6 +73,7 @@ export function SiteAssistant({ pathname = "" }: { pathname?: string }) {
                     {j.city || j.state ? <span className="block text-xs text-muted-foreground">{[j.city, j.state].filter(Boolean).join(", ")}</span> : null}
                   </Link></li>
                 ))}</ul> : null}
+                {m.articles?.length ? <p className="text-xs text-muted-foreground">Read more: {m.articles.map((a, k) => <span key={a.slug}>{k ? " · " : ""}<Link to="/help/$slug" params={{ slug: a.slug }} onClick={() => setOpen(false)} className="font-medium text-primary hover:underline">{a.title}</Link></span>)}</p> : null}
                 {m.link ? <Button asChild size="sm"><Link to="/post-a-job" onClick={() => setOpen(false)}>See posting options</Link></Button> : null}
               </div>
             ))}
@@ -79,6 +81,8 @@ export function SiteAssistant({ pathname = "" }: { pathname?: string }) {
             {err ? <p role="alert" className="rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive">{err}</p> : null}
             <div ref={end} />
           </div>
+          {/* E45: matching help articles while typing */}
+          <HelpArticleHits text={text} limit={3} compact onOpen={() => setOpen(false)} className="max-h-48 overflow-y-auto border-t border-border px-3 pt-3" />
           <form className="flex items-end gap-2 border-t border-border p-3" onSubmit={(e) => { e.preventDefault(); void send(text); }}>
             <Textarea aria-label="Your question" rows={2} maxLength={500} value={text} onChange={(e) => setText(e.target.value)} placeholder="Type your question…" className="min-h-11 resize-none"
               onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void send(text); } }} />

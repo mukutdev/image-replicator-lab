@@ -2,7 +2,7 @@ import { ShellSkeleton } from "@/components/layout/ShellSkeleton";
 import { NameNotice } from "@/components/layout/NameNotice";
 import { displayName } from "@/lib/display-name";
 import { visibleNavigation } from "@/config/features";
-import { Gift, Mic, Tags, TicketPercent, ToggleRight, UserCog } from "lucide-react";
+import { Gift, Mic, Tags, TicketPercent, ToggleRight, UserCog, BookOpen } from "lucide-react";
 import { createFileRoute, Outlet } from "@tanstack/react-router";
 import { Eye, Map, DollarSign, BarChart3, Bell, Flag, MessageSquareWarning, ShieldAlert, ScrollText, Briefcase, Building2, CreditCard, ReceiptText, FileText, LayoutDashboard, Settings, Sparkles, Star, Users } from "lucide-react";
 import { PausedNotice, useSignOut } from "@/components/layout/AccountChrome";
@@ -35,6 +35,7 @@ export const adminNavItems: DashboardNavItem[] = [
   { section: "Content", to: "/admin/markets", label: "Locations & markets", icon: Map },
   { section: "Content", to: "/admin/seo", label: "SEO", icon: Eye },
   { section: "Content", to: "/admin/alerts", label: "Job alerts", icon: Bell },
+  { section: "Content", to: "/admin/help-articles", label: "Help articles", icon: BookOpen },
   { section: "Content", to: "/admin/prescreening", label: "Candidate screening", icon: Mic },
   { section: "System", to: "/admin/analytics", label: "Analytics", icon: BarChart3 },
   { section: "System", to: "/admin/health", label: "System health", icon: ShieldAlert },
