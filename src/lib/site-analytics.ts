@@ -102,7 +102,7 @@ export function trackPageView(pathname: string, search = "") {
 }
 
 declare global {
-  interface Window { dataLayer?: unknown[]; gtag?: (...args: unknown[]) => void; __jaPhBeforeSend?: (e: PhEvent) => PhEvent }
+  interface Window { dataLayer?: unknown[]; gtag?: (...args: unknown[]) => void; __jaPhBeforeSend?: (e: PhEvent) => PhEvent; posthog?: { capture?: (e: string, p?: Record<string, unknown>) => void; identify?: (id: string, p?: Record<string, unknown>) => void; reset?: () => void } }
 }
 
 let tagsLoaded = false;
@@ -118,7 +118,7 @@ export function loadAnalyticsTags() {
     window.gtag("config", GA_MEASUREMENT_ID, { send_page_view: false, anonymize_ip: true });
     addScript(`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(GA_MEASUREMENT_ID)}`);
   }
-  if (POSTHOG_KEY) loadPostHog();
+  if (POSTHOG_KEY) { loadPostHog(); if (pendingIdentity) { const p = pendingIdentity; pendingIdentity = null; identifyUser(p.id, p.role); } }
   if (LUCKY_ORANGE_SITE_ID) addScript(`https://tools.luckyorange.com/core/lo.js?site-id=${encodeURIComponent(LUCKY_ORANGE_SITE_ID)}`);
 }
 /**
@@ -131,7 +131,7 @@ function loadPostHog() {
   window.__jaPhBeforeSend = scrubEvent;
   markPrivacy(location.pathname);
   // maskTextSelector: every page not in PUBLIC_PREFIXES sets body[data-ph-mask] (covers pop-up panels too); ph-no-capture blocks an element entirely.
-  const init = `posthog.init(${JSON.stringify(POSTHOG_KEY)},{api_host:${JSON.stringify(POSTHOG_HOST)},person_profiles:"identified_only",capture_pageview:"history_change",capture_pageleave:true,session_recording:{maskAllInputs:true,maskTextSelector:"[data-ph-mask], [data-ph-mask] *, .ph-mask",blockClass:"ph-no-capture"},before_send:function(e){return window.__jaPhBeforeSend?window.__jaPhBeforeSend(e):e}});`;
+  const init = `posthog.init(${JSON.stringify(POSTHOG_KEY)},{api_host:${JSON.stringify(POSTHOG_HOST)},person_profiles:"identified_only",capture_pageview:"history_change",capture_pageleave:true,capture_exceptions:true,session_recording:{maskAllInputs:true,maskTextSelector:"[data-ph-mask], [data-ph-mask] *, .ph-mask",blockClass:"ph-no-capture"},before_send:function(e){return window.__jaPhBeforeSend?window.__jaPhBeforeSend(e):e}});`;
   const s = document.createElement("script");
   s.textContent = POSTHOG_SNIPPET + init;
   document.head.appendChild(s);
@@ -141,4 +141,40 @@ function addScript(src: string) {
   const s = document.createElement("script");
   s.async = true; s.defer = true; s.src = src;
   document.head.appendChild(s);
+}
+
+/**
+ * Named funnel events (PostHog + GA4). Only on the real site (tags load there only); never names, emails, phones
+ * or free text — ids, slugs, counts, steps and product keys only. Event names: see TRACK_EVENTS.
+ */
+export const TRACK_EVENTS = [
+  "job_search", "job_viewed", "apply_started", "application_submitted", "job_alert_created",
+  "resume_started", "resume_step_completed", "resume_completed", "resume_uploaded",
+  "signup_completed", "login_completed",
+  "job_post_started", "job_post_preview", "job_post_submitted", "checkout_started", "payment_completed",
+  "assistant_question", "whatsapp_clicked",
+] as const;
+export type TrackEvent = (typeof TRACK_EVENTS)[number];
+const SAFE_PROP = /^(slug|job_id|category|sub|q|loc|results|step|step_name|source|role|product|kind|cents|featured|method|mode|page|has_resume|tier|guest|location)$/;
+export function trackProps(props: Record<string, unknown> = {}): Record<string, string | number | boolean> {
+  const out: Record<string, string | number | boolean> = {};
+  for (const [k, v] of Object.entries(props)) {
+    if (!SAFE_PROP.test(k) || v === undefined || v === null || v === "") continue;
+    if (typeof v === "number" || typeof v === "boolean") out[k] = v;
+    else if (typeof v === "string" && !/@|\d{7,}/.test(v)) out[k] = v.slice(0, 80);
+  }
+  return out;
+}
+export function track(event: TrackEvent, props?: Record<string, unknown>) {
+  if (typeof window === "undefined" || !tagsLoaded) return;
+  const p = trackProps(props);
+  try { window.posthog?.capture?.(event, p); } catch { /* analytics must never break the page */ }
+  try { window.gtag?.("event", event, p); } catch { /* ignore */ }
+}
+/** Links a signed-in user's events by their account id and role only (no email or name). */
+let pendingIdentity: { id: string; role?: string | null } | null = null;
+export function identifyUser(id: string | null, role?: string | null) {
+  if (typeof window === "undefined") return;
+  if (!tagsLoaded) { pendingIdentity = id ? { id, role } : null; return; }
+  try { if (id) window.posthog?.identify?.(id, role ? { role } : {}); else window.posthog?.reset?.(); } catch { /* ignore */ }
 }

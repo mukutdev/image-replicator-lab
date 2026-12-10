@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
+import { track } from "@/lib/site-analytics";
 import { ArrowLeft, ArrowRight, Loader2, Plus, Sparkles, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -25,6 +26,9 @@ export function Guided({ onCancel, onDone, guest, initial }: { onCancel: () => v
   const setJob = (i: number, p: Partial<GJob>) => set({ jobs: a.jobs.map((j, k) => (k === i ? { ...j, ...p } : j)) });
   // Aron Dec 9: start with the person; the job they want is asked last, next to the style choices.
   const steps = ["You", "Your work", "School", "Skills", "Job you want"];
+  // Analytics: started once, then each step left forward (skips count too), then completed after the draft.
+  useEffect(() => { track("resume_started", { guest: !!guest, source: "guided" }); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const next = (skipped: boolean) => { track("resume_step_completed", { step: step + 1, step_name: steps[step], mode: skipped ? "skipped" : "filled", guest: !!guest }); setStep(step + 1); };
 
   const write = async () => {
     if (busy) return;
@@ -35,8 +39,9 @@ export function Guided({ onCancel, onDone, guest, initial }: { onCancel: () => v
         jobs: a.jobs.filter((j) => j.title.trim() || j.company.trim() || j.notes.trim()).map((j) => ({ ...j, end: j.current ? "" : j.end })),
         education: a.education.filter((e) => e.school.trim() || e.degree.trim()),
       };
-      if (guest) { guest.onFinish(answers); return; }
+      if (guest) { track("resume_completed", { guest: true, source: "guided" }); guest.onFinish(answers); return; }
       const r = await draftResume(answers);
+      track("resume_completed", { guest: false, source: "guided" });
       const name = a.full_name?.trim();
       onDone?.(name ? { ...r.content, name } : r.content, r.ai_left);
     } catch (e) { setErr((e as Error).message); toast.error((e as Error).message); } finally { setBusy(false); }
@@ -147,8 +152,8 @@ export function Guided({ onCancel, onDone, guest, initial }: { onCancel: () => v
       <div className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-4">
         <Button variant="ghost" className="min-h-11" onClick={() => (step === 0 ? onCancel() : setStep(step - 1))}><ArrowLeft className="size-4" />Back</Button>
         <div className="flex gap-2">
-          {step < 4 ? <Button variant="ghost" className="min-h-11" onClick={() => { if (step === 1) set({ jobs: [blankGJob()] }); else if (step === 2) set({ education: [] }); setStep(step + 1); }}>Skip</Button> : null}
-          {step < 4 ? <Button className="min-h-11" onClick={() => setStep(step + 1)}>Next<ArrowRight className="size-4" /></Button> : null}
+          {step < 4 ? <Button variant="ghost" className="min-h-11" onClick={() => { if (step === 1) set({ jobs: [blankGJob()] }); else if (step === 2) set({ education: [] }); next(true); }}>Skip</Button> : null}
+          {step < 4 ? <Button className="min-h-11" onClick={() => next(false)}>Next<ArrowRight className="size-4" /></Button> : null}
         </div>
       </div>
     </div>

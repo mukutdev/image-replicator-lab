@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { track } from "@/lib/site-analytics";
 import { whatsappChatLink } from "@/config/contact";
 import { WhatsAppIcon } from "./WhatsAppIcon";
 import { useFeatureOn } from "@/lib/feature-switches";
@@ -58,6 +59,7 @@ export function WhatsAppChatButton({ placement = "public", pathname = "" }: { pl
       href={link}
       target="_blank"
       rel="noopener noreferrer"
+      onClick={() => track("whatsapp_clicked", { source: "chat_button", page: pathname })}
       aria-label="Chat with JobsAnytime on WhatsApp"
       className={`wa-chat fixed ${spot} right-[max(1rem,env(safe-area-inset-right))] z-30 flex size-12 items-center justify-center rounded-full bg-wa-green text-primary-foreground shadow-card-hover transition-transform hover:scale-105 lg:bottom-5 lg:right-5 lg:size-11`}
     >

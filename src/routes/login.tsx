@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { track } from "@/lib/site-analytics";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
@@ -35,6 +36,7 @@ function LoginPage() {
   const [notFound, setNotFound] = useState(false);
 
   const finish = async (user: User) => {
+    track("login_completed", { source: "login" });
     const info = await loadSignedInInfo(qc, user.id);
     if (!info) { await navigate({ to: "/" } as never); return; }
     // A job seeker invited to an employer team joins it on sign-in (employers and new users are handled on /welcome and /setup-company).

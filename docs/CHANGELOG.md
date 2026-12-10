@@ -1,3 +1,6 @@
+## 2026-12-10 — E44
+- Analytics: key steps (search, apply, resume builder, sign-up, job posting, payments) and site errors are now tracked. (E44).
+
 ## 2026-12-10 — E43
 - Terms and Privacy Policy updated: referral process, free posts, pay ranges, governing law, session recording, cookies and your privacy rights. (E43).
 

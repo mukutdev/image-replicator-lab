@@ -1,4 +1,5 @@
 import { PlanSection } from "./PlanBilling";
+import { track } from "@/lib/site-analytics";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -149,6 +150,7 @@ export function PostingCheckout({ userId, jobTitle, jobLocation, hasSalary, hasT
       if (r.jobId) {
         // Paid post saved as draft → open Stripe checkout.
         const url = await startCheckout(r.jobId, method as PaidProduct, window.location.origin, undefined, setRedirectAmount);
+        track("checkout_started", { product: String(method), kind: "post" });
         await new Promise(resolve => setTimeout(resolve, 300));
         window.location.assign(url);
         return; // keep the spinner while the browser navigates away
@@ -164,7 +166,9 @@ export function PostingCheckout({ userId, jobTitle, jobLocation, hasSalary, hasT
     setBuyingPack(true);
     try {
       onBeforeRedirect?.();
-      window.location.assign(await startPackCheckout("/employer/jobs/new?step=payment", undefined, offer?.key));
+      const packUrl = await startPackCheckout("/employer/jobs/new?step=payment", undefined, offer?.key);
+      track("checkout_started", { product: offer?.key ?? "pack", kind: "pack" });
+      window.location.assign(packUrl);
     } catch (e) { toast.error(e instanceof Error ? e.message : "Payment couldn't be started. Please try again."); setBuyingPack(false); }
   };
 

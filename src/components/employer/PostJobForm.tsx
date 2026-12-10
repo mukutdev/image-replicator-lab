@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { track } from "@/lib/site-analytics";
 import { FormLayout, PageContainer } from "@/components/app";
 import { PostJobAside } from "@/components/employer/PostJobAside";
 import { Link, useNavigate } from "@tanstack/react-router";
@@ -133,7 +134,10 @@ export function PostJobForm(props: PostJobFormProps) {
   useEffect(() => {
     if (firstStep.current) { firstStep.current = false; return; }
     topRef.current?.scrollIntoView({ block: "start" });
-  }, [step]);
+    // Analytics funnel: 1 = job written (AI or by hand), 2 = preview, 3 = choose how to post.
+    if (step === 1) track("job_post_started", { guest: !!guest });
+    else if (step === 2) track("job_post_preview", { guest: !!guest });
+  }, [step]); // eslint-disable-line react-hooks/exhaustive-deps
   // Warm the AI writer only once the employer starts describing the job, so the manual paths send no AI request.
   const warmUp = () => { if (warmed.current) return; warmed.current = true; warmUpJobWriter(); };
   // Manual path: free keyword category suggestion from the title (no AI).
@@ -321,7 +325,7 @@ export function PostJobForm(props: PostJobFormProps) {
   // Visitors never see the plan step here; prices appear only after sign-in, on the final step.
   // Aron C28: visitors see the same 4 steps (the last one shows options + prices, then sign-up).
   const shownSteps = steps;
-  const guestSubmit = () => { if (props.guest) { autosave.saveNow(); props.onGuestSubmit(); } };
+  const guestSubmit = () => { if (props.guest) { track("job_post_submitted", { guest: true, tier: "signup_first" }); autosave.saveNow(); props.onGuestSubmit(); } };
 
   return (
     <PageContainer size="default" className="mx-auto max-w-[1440px]">
@@ -522,7 +526,7 @@ export function PostJobForm(props: PostJobFormProps) {
           jobLocation={d.location}
           freeBlocked={freeBlocked}
           onSubmit={submit}
-          onSubmitted={() => { autosave.clear(); void qc.invalidateQueries({ queryKey: ["employer"] }); }}
+          onSubmitted={() => { track("job_post_submitted", { guest: false }); autosave.clear(); void qc.invalidateQueries({ queryKey: ["employer"] }); }}
           onBeforeRedirect={() => { autosave.saveNow(); }}
           returnSearch={search}
           onReturnHandled={() => void navigate({ to: "/employer/jobs/new", search: {}, replace: true })}

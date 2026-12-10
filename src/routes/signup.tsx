@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { track } from "@/lib/site-analytics";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import type { User } from "@supabase/supabase-js";
@@ -70,6 +71,7 @@ function SignupPage() {
     });
     clearPendingSignup();
     if (result.returning) toast.success("Welcome back — you already have an account.");
+    track(result.returning ? "login_completed" : "signup_completed", { role, source: "signup" });
     if (!result.returning && role === "exploring") toast.message("You can finish your profile any time.");
     // A job typed on /post-a-job continues on the employer form (company setup first for new employers).
     const employer = result.returning ? info.roles.includes("employer") : role === "employer" || role === "recruiter";

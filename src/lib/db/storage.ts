@@ -1,4 +1,5 @@
 import { authSession, sessionUser } from "@/lib/auth-session";
+import { track } from "@/lib/site-analytics";
 import { supabase } from "@/integrations/supabase/client";
 import { DbFriendlyError, unwrap } from "./errors";
 
@@ -67,6 +68,7 @@ export async function uploadResume(file: File, onProgress?: ProgressFn, signal?:
   if (!u.user) throw new DbFriendlyError("Please sign in to continue.");
   const path = `${u.user.id}/${crypto.randomUUID()}.${ext}`;
   await storageUpload("resumes", path, file, onProgress, signal);
+  track("resume_uploaded", { kind: ext });
   return path;
 }
 

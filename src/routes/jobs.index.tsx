@@ -1,4 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { track } from "@/lib/site-analytics";
 import { BrowseAlertBar } from "@/components/jobsanytime/BrowseAlertBar";
 import { useRoleShown } from "@/components/home/useWhoChoice";
 import { milesBetween } from "@/lib/area";
@@ -104,6 +105,13 @@ function JobsPage() {
   const activeData = currentQueryData(results);
   const total = activeData?.total ?? 0;
   const pages = Math.max(1, Math.ceil(total / DB_PAGE));
+  // Analytics: one job_search per distinct search (keyword, place, category) once results are in.
+  const searchKey = JSON.stringify([search.q ?? "", (search as Record<string, unknown>).loc ?? "", (search as Record<string, unknown>).category ?? "", (search as Record<string, unknown>).sub ?? ""]);
+  useEffect(() => {
+    if (!activeData) return;
+    const [q, loc, category, sub] = JSON.parse(searchKey) as string[];
+    track("job_search", { q, loc, category, sub, results: activeData.total });
+  }, [searchKey, !!activeData]); // eslint-disable-line react-hooks/exhaustive-deps
   const current = Math.min(page, pages);
   const visible = results.data?.rows ?? [];
   const marketOptions = markets.map((m) => ({ m, count: facets.data?.markets[m.slug] ?? 0 })).filter((x) => x.count > 0).sort((x, y) => y.count - x.count);

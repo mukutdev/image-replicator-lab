@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { track } from "@/lib/site-analytics";
 import { supabase } from "@/integrations/supabase/client";
 import { categoryBySlug, subBySlug } from "@/config/categories";
 import { markets } from "@/mocks/markets";
@@ -75,7 +76,9 @@ export async function createJobAlert(email: string, frequency: AlertFrequency, t
   if (target.marketSlug) args._market_slug = target.marketSlug;
   // Generated types mark the filters optional non-null; the RPC treats null as "any".
   const res = await supabase.rpc("create_job_alert", { ...args, ...alertFilterArgs(filters) } as unknown as typeof args);
-  return createResultSchema.parse(unwrap(res));
+  const out = createResultSchema.parse(unwrap(res));
+  track("job_alert_created", { method: frequency, category: target.categorySlug, sub: target.subcategorySlug, location: target.marketSlug });
+  return out;
 }
 
 const tokenResultSchema = z.object({

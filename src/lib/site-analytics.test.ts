@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BOT_UA, deviceFor, isCountedHost, isPublicPath, safeUrl, scrubEvent, utmSource, visitorIds } from "./site-analytics";
+import { BOT_UA, deviceFor, isCountedHost, isPublicPath, safeUrl, scrubEvent, utmSource, visitorIds, trackProps, TRACK_EVENTS } from "./site-analytics";
 
 function memoryStore(): Storage {
   const m = new Map<string, string>();
@@ -52,5 +52,17 @@ describe("site analytics", () => {
     expect(String(e?.properties?.$elements_chain)).not.toContain("Sarah");
     const pub = scrubEvent({ event: "$autocapture", properties: { $pathname: "/jobs", $el_text: "Apply now" } });
     expect(pub?.properties?.$el_text).toBe("Apply now");
+  });
+});
+
+describe("trackProps (named events)", () => {
+  it("keeps only safe keys and drops emails, phone-like numbers and empties", () => {
+    expect(trackProps({ slug: "bookkeeper-lakewood", q: "driver", results: 12, guest: true, email: "a@b.com", name: "Moshe", loc: "", step: 2 }))
+      .toEqual({ slug: "bookkeeper-lakewood", q: "driver", results: 12, guest: true, step: 2 });
+    expect(trackProps({ q: "call me 7325551234" })).toEqual({});
+    expect(trackProps({ q: "me@x.com" })).toEqual({});
+  });
+  it("lists every event name once", () => {
+    expect(new Set(TRACK_EVENTS).size).toBe(TRACK_EVENTS.length);
   });
 });

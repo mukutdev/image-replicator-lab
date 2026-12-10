@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { track } from "@/lib/site-analytics";
 import { Link } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { FileText } from "lucide-react";
@@ -91,7 +92,7 @@ export function QuickApplyDialog({ open, onOpenChange, jobId, jobTitle, company,
       const mine = results.find(r => r.job_id === jobId) ?? results.find(r => r.status === "applied") ?? results[0];
       const sentHere = results.some(r => r.status === "applied");
       if (sentHere) {
-        setOutcome(null); onApplied();
+        track("application_submitted", { job_id: jobId, method: "quick" }); setOutcome(null); onApplied();
         void import("@/lib/resume-parse").then(m => m.parseMyResume()).catch(() => { /* reading can be retried from the resume page */ });
         const appId = results.find(r => r.status === "applied")?.application_id;
         if (usesScreening && appId) void findInterviewSession(appId).then(id => { if (id) setInterviewId(id); }).catch(() => {});

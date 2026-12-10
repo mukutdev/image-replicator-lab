@@ -1,4 +1,5 @@
 import { BufferedTextarea } from "@/components/jobsanytime/BufferedField";
+import { track } from "@/lib/site-analytics";
 import { AnimatedCheck } from "@/components/motion/Framer";
 import { toast } from "sonner";
 import { useState } from "react";
@@ -72,7 +73,7 @@ export function ApplyDialog({ open, onOpenChange, jobId, jobTitle, company, uses
       return applyToJob(jobId, note);
     },
     onSuccess: (app) => {
-      noteDraft.clear(); setNote(""); setSent(true); toast.success(`Application sent to ${company}`); onApplied(); void qc.invalidateQueries({ queryKey: ["candidate"] });
+      track("application_submitted", { job_id: jobId, method: "signed_in" }); noteDraft.clear(); setNote(""); setSent(true); toast.success(`Application sent to ${company}`); onApplied(); void qc.invalidateQueries({ queryKey: ["candidate"] });
       // If this job has an interview, offer it as the next step.
       void (async () => {
         try {

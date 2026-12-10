@@ -1,4 +1,5 @@
 import { usePricing } from "@/config/plans";
+import { track } from "@/lib/site-analytics";
 import { AgencyVerificationDialog } from "./AgencyVerificationDialog";
 import { agencyVerificationQuery, planCardLabel, planCardTerms, planStartLabel, planTrialBadge, planTrialTerms } from "@/lib/package-access";
 import { createPlanCheckout, packChoices, packIncludes } from "@/lib/plans";
@@ -180,6 +181,7 @@ function PlanOffers({ data, userId, returnPath, onBeforeRedirect }: { data: Empl
       if (chosen.trial_days > 0 && result.trial_days === 0) {
         setChosen({ ...chosen, trial_days: 0 }); setCheckoutUrl(result.url); setAgree(false); setBusy(false); return;
       }
+      track("checkout_started", { product: chosen.key, kind: "plan" });
       onBeforeRedirect?.(); window.location.assign(result.url);
     } catch (e) { toast.error(errText(e)); setBusy(false); }
   };

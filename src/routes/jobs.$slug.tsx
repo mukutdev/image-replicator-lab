@@ -1,4 +1,5 @@
 import { CrumbSep } from "@/components/app/CrumbSep";
+import { track } from "@/lib/site-analytics";
 import { useRoleShown } from "@/components/home/useWhoChoice";
 import { RichDescription } from "@/components/jobsanytime/RichDescription";
 import { snippet } from "@/lib/rich-text";
@@ -119,6 +120,7 @@ function JobDetail({ jobOverride }: { jobOverride?: PublicJobDetail } = {}) {
   const { ref } = Route.useSearch();
   const { data: publicJob } = useSuspenseQuery(jobQuery(slug));
   const job = jobOverride ?? publicJob;
+  useEffect(() => { if (job && !job.is_demo) track("job_viewed", { slug: job.slug, category: job.category_slug ?? undefined, tier: job.post_type ?? undefined }); }, [job?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!job || !ref) return;
     saveReferral(job.id, ref);
@@ -171,6 +173,7 @@ function JobDetail({ jobOverride }: { jobOverride?: PublicJobDetail } = {}) {
   const share = sharePayload(job, employer.name ?? "JobsAnytime", currentOrigin());
   const onApply = () => {
     if (jobClosed) return;
+    if (job) track("apply_started", { slug: job.slug, mode: session ? "signed_in" : "quick" });
     // Signed-out visitors apply here; a referral link keeps the sign-in flow so the referral is kept.
     if (!session && !ref) { setQuickMode(true); setApplyOpen(true); return; }
     if (!session) {

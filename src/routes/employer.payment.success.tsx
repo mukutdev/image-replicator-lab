@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { track } from "@/lib/site-analytics";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
 import { Loader2, Mail } from "lucide-react";
@@ -26,6 +27,7 @@ function Success() {
   });
   useEffect(() => {
     if (!q.data) return;
+    track("payment_completed", { product: q.data.product, kind: q.data.kind, cents: q.data.amount_cents });
     const draft = readDraft(`ja:draft:post-job:${session.userId}`);
     const id = q.data.job_id ?? job;
     // Without a job id, don't discard a possibly unrelated local draft.

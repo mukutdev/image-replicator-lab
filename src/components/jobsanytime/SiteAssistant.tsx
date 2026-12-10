@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { track } from "@/lib/site-analytics";
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { MessageCircle, Send, Star } from "lucide-react";
@@ -34,6 +35,7 @@ export function SiteAssistant({ pathname = "" }: { pathname?: string }) {
     if (!content || busy) return;
     const next: Msg[] = [...msgs, { role: "user", content }];
     setMsgs(next); setText(""); setBusy(true); setErr(null);
+    track("assistant_question", { page: pathname });
     try {
       const { data, error } = await supabase.functions.invoke("site-assistant", { body: { messages: next.map(({ role, content: c }) => ({ role, content: c })) } });
       if (error) throw new Error(await aiSearchErrorMessage(error));
