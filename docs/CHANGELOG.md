@@ -1,3 +1,6 @@
+## 2026-12-10 — E39
+- Homepage and WhatsApp page now say 30,000+ job seekers on WhatsApp. (E39).
+
 ## 2026-12-09 — E38
 - Post a job: visitors go from Preview straight to sign-up and then choose how to post once. (E38).
 

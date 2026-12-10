@@ -11,7 +11,7 @@ import { pageHead } from "@/lib/seo";
 
 /** Public WhatsApp page (Aron C13): what the WhatsApp network is and one tap to chat. Number from src/config/contact.ts. */
 export const Route = createFileRoute("/whatsapp")({
-  head: () => pageHead("JobsAnytime on WhatsApp", "Get new jobs on WhatsApp and chat with JobsAnytime. Join 20,000+ job seekers on our WhatsApp network."),
+  head: () => pageHead("JobsAnytime on WhatsApp", "Get new jobs on WhatsApp and chat with JobsAnytime. Join 30,000+ job seekers on our WhatsApp network."),
   errorComponent: PublicRouteError,
   notFoundComponent: PublicRouteNotFound,
   component: WhatsAppPage,

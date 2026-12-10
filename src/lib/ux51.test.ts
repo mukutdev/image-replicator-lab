@@ -12,7 +12,7 @@ describe("UX-51", () => {
     expect(whatsappChatLink()).toContain("https://wa.me/13292363223");
   });
   it("hero badges carry the new numbers as text", () => {
-    expect(HERO_BADGES.seekers.value).toBe("20,000+");
+    expect(HERO_BADGES.seekers.value).toBe("30,000+");
     expect(`${HERO_BADGES.speed.value} ${HERO_BADGES.speed.label}`).toBe("10X faster hiring");
     expect(HERO_TEXT).toMatch(/^Find local jobs or hire across your community\./);
   });

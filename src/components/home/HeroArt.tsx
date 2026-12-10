@@ -9,7 +9,7 @@ export const heroPersonUrl = personUrl;
 /** Hero picture: teal arch + number-free photo, with the claims as real text badges on top. */
 export function HeroArt({ className }: { className?: string }) {
   // Aron Dec 7: no separate block under the picture (less scrolling). The person fills the middle ~27-74%
-  // of the image, so the claims sit in the empty side columns: 10X + 20,000+ on the left, checks on the right.
+  // of the image, so the claims sit in the empty side columns: 10X + 30,000+ on the left, checks on the right.
   return (
     <div className={cn("relative mx-auto w-full min-w-0 max-w-xl pb-2 lg:pb-12", className)}>
       <div className="relative aspect-[3/2] w-full">
