@@ -3,7 +3,8 @@ import { createClient } from "jsr:@supabase/supabase-js@2";
 
 // B10 "Ask JobsAnytime" chat assistant (visitors + signed-in users).
 //   { messages: [{ role: "user" | "assistant", content }] } -> { answer, jobs: [{ title, slug, city, state, featured }], left }
-// Answers only about JobsAnytime (help/FAQ + live prices) and suggests live jobs (search by keywords the AI picks).
+// Answers only about JobsAnytime (help/FAQ) and suggests live jobs (search by keywords the AI picks).
+// v2 (Dec 10): never quotes prices. Any price question gets PRICE_ANSWER word for word (Aron's text) + a link to the posting page.
 // Off unless feature switch chat_assistant is on. Limits: 20 messages per visitor per day, 1,500 a day site-wide.
 // Same AI keys as the other AI functions (OPENAI_API_KEY or OPENROUTER_API_KEY, AI_MODEL optional).
 const cors = {
@@ -13,10 +14,24 @@ const cors = {
 };
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
 const PER_VISITOR_DAY = 20, SITE_DAY = 1500, MAX_MSG = 500, MAX_TURNS = 8;
-const money = (c: number) => `$${(c / 100).toFixed(c % 100 ? 2 : 0)}`;
+// Aron's exact text (Dec 10). Do not reword.
+const PRICE_ANSWER = `Posting a job on JobsAnytime starts free. Your post goes live on JobsAnytime.net for 30 days, in front of candidates who are searching right now — no card, no catch.
+
+But the employers who actually hire don't stop there. A Blast post puts your job where our candidates really look:
+
+• Sent on WhatsApp to 30,000+ job seekers across NY & NJ
+• Featured in the weekly email blast and instant job alerts
+• 150 AI interview credits — our AI prescreens candidates before you ever pick up the phone
+• Every applicant tracked in one clean dashboard — or synced straight to your own ATS
+• Live for 30 days
+
+And 10% of every paid post goes to TorahAnytime — your hiring does a mitzvah too.
+
+Your next hire is already on JobsAnytime. The only question is whether they see your job today — or your competitor's. Post it free, or Blast it and watch the applications come in.`;
+const PRICE_LINK = { to: "/post-a-job", label: "See posting options" };
 
 // Copy of the public help answers (src/lib/help-faqs.ts) + how the site works. Keep short: it is sent with every message.
-const SITE_FACTS = `JobsAnytime is a job board for Jewish communities across America (NY/NJ area and more). Job seekers search and apply free; employers pay to post.
+const SITE_FACTS = `JobsAnytime is a job board for Jewish communities across America (NY/NJ area and more). Job seekers search and apply free. Posting a job starts free; employers can choose paid options for more reach.
 Job seekers: create a free account, upload a resume, get job matches (Strong / Good / Potential, based on work history, skills, location and chosen job fields), job alerts by email (instant or daily), save jobs, track applications (Applied, Reviewed, Interview, Hired or Not a fit). "Let employers find me" shows employers your first name, last initial, headline, city, skills and work history; full name, resume and contact details are shared only when you apply or reply. Some employers use short AI interviews (written, voice or video) after you apply. There is a free resume builder.
 Employers: complete a company profile, then Post new job. Jobs are reviewed by our team, usually within a few hours, and stay live 30 days. Payments use secure checkout; receipts are in Billing. Employers can see applicants, message them, find candidates, and invite team members. Packs of posts never expire. Monthly plans can be canceled any time.
 Safety: keep conversations on JobsAnytime; never send payment details or passwords in messages.
@@ -58,17 +73,13 @@ Deno.serve(async (req: Request) => {
   const endpoint = openaiKey ? "https://api.openai.com/v1/chat/completions" : "https://openrouter.ai/api/v1/chat/completions";
   const models = (Deno.env.get("AI_MODEL") ? [Deno.env.get("AI_MODEL")!] : ["gpt-4.1-mini", "gpt-5-mini"]).map((m) => (openaiKey || m.includes("/") ? m : `openai/${m}`));
 
-  // Live prices (list prices) so answers match Admin -> Pricing.
-  const { data: prices } = await admin.from("price_settings").select("label, cents, kind, note").in("kind", ["post", "pack", "plan"]).gte("cents", 100).order("sort_order");
-  const priceText = (prices ?? []).map((p) => `${p.label}: ${money(p.cents)}${p.kind === "plan" ? " a month" : ""}${p.note ? ` (${p.note})` : ""}`).join("; ");
-
   const system = `You are the JobsAnytime website assistant. Be warm, short (max 4 sentences) and practical. Answer ONLY about JobsAnytime and job searching/hiring on it.
 Facts you may use (never invent others):
 ${SITE_FACTS}
-Prices: ${priceText || "see the Pricing page"}.
+Prices: you never quote any price, amount or plan cost. If the question is about prices, cost, fees, plans, packs, credits or paying in any way, set about_prices to true (the website then shows the official answer and a link to the posting page, where prices are shown). Otherwise about_prices is false.
 Rules: Don't give legal, immigration, medical or financial advice. Don't ask for or repeat personal details (phone, email, ID). Don't promise jobs or outcomes. If you don't know, say so and point to the Help page. Never mention AI models or how you were built.
 If the person is looking for work, set job_query to 1-4 search keywords (role and/or town, e.g. "bookkeeper lakewood"); the website shows matching live jobs under your answer, so never list or invent specific jobs yourself. Otherwise job_query is null.
-Reply ONLY as JSON: {"answer": "...", "job_query": "..." | null}`;
+Reply ONLY as JSON: {"answer": "...", "job_query": "..." | null, "about_prices": true | false}`;
 
   let content: string | null = null;
   for (const model of models) {
@@ -81,15 +92,18 @@ Reply ONLY as JSON: {"answer": "...", "job_query": "..." | null}`;
     if (content) break;
   }
   if (!content) return json({ error: "The assistant is busy right now. Please try again." }, 502);
-  let out: { answer?: unknown; job_query?: unknown } = {};
+  let out: { answer?: unknown; job_query?: unknown; about_prices?: unknown } = {};
   try { out = JSON.parse(content); } catch { out = { answer: content }; }
-  const answer = typeof out.answer === "string" && out.answer.trim() ? out.answer.trim().replace(/<[^>]*>/g, "").slice(0, 1200) : "Sorry, I didn't catch that. Could you ask another way?";
-  const q = typeof out.job_query === "string" ? out.job_query.replace(/[^\p{L}\p{N}\s-]/gu, " ").trim().slice(0, 80) : "";
+  let answer = typeof out.answer === "string" && out.answer.trim() ? out.answer.trim().replace(/<[^>]*>/g, "").slice(0, 1200) : "Sorry, I didn't catch that. Could you ask another way?";
+  // Never a price from the model: price questions (or any $ amount slipping through) get the official text.
+  const priceAnswer = out.about_prices === true || (/\$\s?\d/.test(answer) && /post|plan|pack|blast|bomb|advanced|featured|credit|pric|cost|fee|pay to/i.test(answer));
+  if (priceAnswer) answer = PRICE_ANSWER;
+  const q = !priceAnswer && typeof out.job_query === "string" ? out.job_query.replace(/[^\p{L}\p{N}\s-]/gu, " ").trim().slice(0, 80) : "";
   let jobs: unknown[] = [];
   if (q) {
     const { data } = await admin.rpc("assistant_job_search", { _q: q, _limit: 3 });
     jobs = Array.isArray(data) ? data : [];
   }
   await admin.from("assistant_usage").insert({ visitor_hash: visitor, user_id: user?.id ?? null });
-  return json({ answer, jobs, left: Math.max(PER_VISITOR_DAY - (mine ?? 0) - 1, 0) });
+  return json({ answer, jobs, link: priceAnswer ? PRICE_LINK : null, left: Math.max(PER_VISITOR_DAY - (mine ?? 0) - 1, 0) });
 });

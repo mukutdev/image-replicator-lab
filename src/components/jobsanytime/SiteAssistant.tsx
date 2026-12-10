@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils";
 
 /** B10 "Ask JobsAnytime" chat (public pages). Only when the chat_assistant switch is ON (stays hidden while loading). Conversation lives in page memory only. */
 type Job = { title: string; slug: string; city: string | null; state: string | null; featured: boolean };
-type Msg = { role: "user" | "assistant"; content: string; jobs?: Job[] };
+type Msg = { role: "user" | "assistant"; content: string; jobs?: Job[]; link?: boolean };
 const GREETING = "Hi! Ask me anything about JobsAnytime: finding a job, applying, posting a job or prices.";
 const SUGGESTIONS = ["How do I apply for a job?", "How much does it cost to post a job?", "Show me bookkeeping jobs"];
 
@@ -37,9 +37,9 @@ export function SiteAssistant({ pathname = "" }: { pathname?: string }) {
     try {
       const { data, error } = await supabase.functions.invoke("site-assistant", { body: { messages: next.map(({ role, content: c }) => ({ role, content: c })) } });
       if (error) throw new Error(await aiSearchErrorMessage(error));
-      const d = data as { answer?: string; jobs?: Job[]; error?: string } | null;
+      const d = data as { answer?: string; jobs?: Job[]; link?: { to?: string } | null; error?: string } | null;
       if (!d?.answer) throw new Error(d?.error ?? "The assistant couldn't answer. Please try again.");
-      setMsgs([...next, { role: "assistant", content: d.answer, jobs: Array.isArray(d.jobs) ? d.jobs.slice(0, 3) : [] }]);
+      setMsgs([...next, { role: "assistant", content: d.answer, jobs: Array.isArray(d.jobs) ? d.jobs.slice(0, 3) : [], link: d.link?.to === "/post-a-job" }]);
     } catch (e) {
       setErr(e instanceof Error ? e.message : "The assistant couldn't answer. Please try again.");
     } finally { setBusy(false); }
@@ -70,6 +70,7 @@ export function SiteAssistant({ pathname = "" }: { pathname?: string }) {
                     {j.city || j.state ? <span className="block text-xs text-muted-foreground">{[j.city, j.state].filter(Boolean).join(", ")}</span> : null}
                   </Link></li>
                 ))}</ul> : null}
+                {m.link ? <Button asChild size="sm"><Link to="/post-a-job" onClick={() => setOpen(false)}>See posting options</Link></Button> : null}
               </div>
             ))}
             {busy ? <Bubble role="assistant"><span className="text-muted-foreground">Typing…</span></Bubble> : null}

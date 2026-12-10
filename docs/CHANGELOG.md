@@ -1,3 +1,6 @@
+## 2026-12-10 — E42
+- Chat assistant: price questions now get the official JobsAnytime answer and a "See posting options" button; it never quotes prices. (E42).
+
 ## 2026-12-10 — E41
 - Homepage search: white search card as before; the two text boxes now have a dark blue gradient rim. (E41).
 
