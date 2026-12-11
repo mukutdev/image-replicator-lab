@@ -10,7 +10,9 @@ import {
   Scripts,
   type ErrorRouteComponent,
   useHydrated,
+  redirect,
 } from "@tanstack/react-router";
+import { legacyRedirect } from "@/lib/legacy-redirects";
 import { Suspense, useEffect, type ReactNode } from "react";
 import { PageSkeleton } from "@/components/motion/Skeletons";
 
@@ -94,6 +96,8 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  // Old WordPress addresses (jobsanytime.net before the move) → the matching new page.
+  beforeLoad: ({ location }) => { const to = legacyRedirect(location.pathname); if (to) throw redirect({ href: to, statusCode: 301 }); },
   head: () => ({
     meta: [
       { charSet: "utf-8" },

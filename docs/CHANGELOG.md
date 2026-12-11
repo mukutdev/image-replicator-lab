@@ -1,3 +1,6 @@
+## 2026-12-11 — E46
+- Old JobsAnytime.net links (membership, submit your job, all jobs...) now open the matching new page. (E46).
+
 ## 2026-12-10 — E45
 - New help centre: searchable help articles that pop up while you type, on the Help page and in the chat. (E45).
 
