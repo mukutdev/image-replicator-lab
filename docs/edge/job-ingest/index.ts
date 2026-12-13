@@ -1,6 +1,28 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
+// ---- AI models (Dec 13, 2026): one shared setting, private.app_settings 'ai_models', read through ai_model_chain().
+// First model = main, the rest = automatic backups. Swap models there; no code change. Built-in list if the setting can't be read.
+const AI_FALLBACK = ["gpt-6-luna", "gpt-6.1-terra"];
+async function aiModels(task = "default"): Promise<string[]> {
+  try {
+    const url = Deno.env.get("SUPABASE_URL"), key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+    const r = await fetch(`${url}/rest/v1/rpc/ai_model_chain`, { method: "POST", headers: { apikey: key!, Authorization: `Bearer ${key}`, "Content-Type": "application/json" }, body: JSON.stringify({ _task: task }), signal: AbortSignal.timeout(3000) });
+    const m = r.ok ? await r.json() : null;
+    if (Array.isArray(m) && m.length && m.every((x) => typeof x === "string" && x)) return m;
+  } catch { /* use the built-in list */ }
+  return AI_FALLBACK;
+}
+/** Fits a chat-completions body to the model. gpt-4.x: temperature as given. Newer models: no temperature, max_completion_tokens, reasoning_effort "none" (fast). */
+function aiParams(model: string, body: Record<string, unknown>): Record<string, unknown> {
+  const b: Record<string, unknown> = { ...body, model };
+  if (/^(openai\/)?gpt-4/.test(model)) { delete b.reasoning_effort; return b; }
+  delete b.temperature;
+  if (b.max_tokens != null) { b.max_completion_tokens = Math.max(Number(b.max_tokens) * 2, 800); delete b.max_tokens; }
+  if (b.reasoning_effort == null || b.reasoning_effort === "minimal") b.reasoning_effort = "none";
+  return b;
+}
+
 // Receives jobs straight from the WhatsApp automation (n8n), the same fields n8n sends to WordPress,
 // and publishes them on the new site 1:1 (same title, same text, same recruiter email).
 // AI only picks the category, area, pay numbers and job type (WordPress keeps these as free text).
@@ -77,10 +99,8 @@ ${catList}
     const user = JSON.stringify([{ id: 1, title, location: meta.location, salary: meta.salary, job_type: meta.job_type, text: plain(description).slice(0, 1500) }]);
     const key = Deno.env.get("OPENAI_API_KEY");
     let content: string | null = null;
-    // gpt-5-mini was shut down by OpenAI on Dec 11, 2026; gpt-6.1-terra is its replacement (fallback only).
-    for (const model of key ? ["gpt-4.1-mini", "gpt-6.1-terra"] : []) {
-      const payload: Record<string, unknown> = { model, temperature: 0, response_format: { type: "json_object" }, messages: [{ role: "system", content: system }, { role: "user", content: user }] };
-      if (!model.startsWith("gpt-4")) delete payload.temperature;
+    for (const model of key ? await aiModels("filing") : []) {
+      const payload = aiParams(model, { temperature: 0, response_format: { type: "json_object" }, messages: [{ role: "system", content: system }, { role: "user", content: user }] });
       const ai = await fetch("https://api.openai.com/v1/chat/completions", { method: "POST", headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" }, body: JSON.stringify(payload), signal: AbortSignal.timeout(60000) }).catch(() => null);
       if (ai?.ok) { content = (await ai.json())?.choices?.[0]?.message?.content ?? null; if (content) break; }
     }

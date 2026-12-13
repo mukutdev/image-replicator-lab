@@ -1,6 +1,28 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
+// ---- AI models (Dec 13, 2026): one shared setting, private.app_settings 'ai_models', read through ai_model_chain().
+// First model = main, the rest = automatic backups. Swap models there; no code change. Built-in list if the setting can't be read.
+const AI_FALLBACK = ["gpt-6-luna", "gpt-6.1-terra"];
+async function aiModels(task = "default"): Promise<string[]> {
+  try {
+    const url = Deno.env.get("SUPABASE_URL"), key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+    const r = await fetch(`${url}/rest/v1/rpc/ai_model_chain`, { method: "POST", headers: { apikey: key!, Authorization: `Bearer ${key}`, "Content-Type": "application/json" }, body: JSON.stringify({ _task: task }), signal: AbortSignal.timeout(3000) });
+    const m = r.ok ? await r.json() : null;
+    if (Array.isArray(m) && m.length && m.every((x) => typeof x === "string" && x)) return m;
+  } catch { /* use the built-in list */ }
+  return AI_FALLBACK;
+}
+/** Fits a chat-completions body to the model. gpt-4.x: temperature as given. Newer models: no temperature, max_completion_tokens, reasoning_effort "none" (fast). */
+function aiParams(model: string, body: Record<string, unknown>): Record<string, unknown> {
+  const b: Record<string, unknown> = { ...body, model };
+  if (/^(openai\/)?gpt-4/.test(model)) { delete b.reasoning_effort; return b; }
+  delete b.temperature;
+  if (b.max_tokens != null) { b.max_completion_tokens = Math.max(Number(b.max_tokens) * 2, 800); delete b.max_tokens; }
+  if (b.reasoning_effort == null || b.reasoning_effort === "minimal") b.reasoning_effort = "none";
+  return b;
+}
+
 // B10 "Ask JobsAnytime" chat assistant (visitors + signed-in users).
 //   { messages: [{ role: "user" | "assistant", content }] } -> { answer, jobs: [{ title, slug, city, state, featured }], left }
 // Answers only about JobsAnytime (help/FAQ) and suggests live jobs (search by keywords the AI picks).
@@ -72,7 +94,7 @@ Deno.serve(async (req: Request) => {
   const routerKey = Deno.env.get("OPENROUTER_API_KEY");
   if (!openaiKey && !routerKey) return json({ error: "The assistant isn't set up yet." }, 503);
   const endpoint = openaiKey ? "https://api.openai.com/v1/chat/completions" : "https://openrouter.ai/api/v1/chat/completions";
-  const models = (Deno.env.get("AI_MODEL") ? [Deno.env.get("AI_MODEL")!] : ["gpt-4.1-mini", "gpt-5-mini"]).map((m) => (openaiKey || m.includes("/") ? m : `openai/${m}`));
+  const models = (Deno.env.get("AI_MODEL") ? [Deno.env.get("AI_MODEL")!] : await aiModels("assistant")).map((m) => (openaiKey || m.includes("/") ? m : `openai/${m}`));
 
   // Knowledge base: up to 3 articles matching the question, used as facts and shown as links under the answer.
   const lastQ = turns[turns.length - 1].content;
@@ -92,8 +114,7 @@ Reply ONLY as JSON: {"answer": "...", "job_query": "..." | null, "about_prices":
 
   let content: string | null = null;
   for (const model of models) {
-    const payload: Record<string, unknown> = { model, temperature: 0.3, max_tokens: 400, response_format: { type: "json_object" }, messages: [{ role: "system", content: system }, ...turns] };
-    if (/gpt-5|\bo\d/.test(model)) { payload.reasoning_effort = "minimal"; delete payload.temperature; delete payload.max_tokens; payload.max_completion_tokens = 600; }
+    const payload = aiParams(model, { temperature: 0.3, max_tokens: 400, response_format: { type: "json_object" }, messages: [{ role: "system", content: system }, ...turns] });
     const res = await fetch(endpoint, { method: "POST", headers: { Authorization: `Bearer ${openaiKey ?? routerKey}`, "Content-Type": "application/json" }, body: JSON.stringify(payload), signal: AbortSignal.timeout(30000) }).catch((e) => { console.error("AI fetch failed", model, String(e)); return null; });
     if (!res) continue;
     if (!res.ok) { console.error("AI error", model, res.status, (await res.text()).slice(0, 300)); continue; }

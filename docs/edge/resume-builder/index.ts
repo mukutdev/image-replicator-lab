@@ -3,6 +3,28 @@ import { createClient } from "jsr:@supabase/supabase-js@2";
 import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage, type RGB } from "npm:pdf-lib@1.17.1";
 import fontkit from "npm:@pdf-lib/fontkit@1.1.1";
 
+// ---- AI models (Dec 13, 2026): one shared setting, private.app_settings 'ai_models', read through ai_model_chain().
+// First model = main, the rest = automatic backups. Swap models there; no code change. Built-in list if the setting can't be read.
+const AI_FALLBACK = ["gpt-6-luna", "gpt-6.1-terra"];
+async function aiModels(task = "default"): Promise<string[]> {
+  try {
+    const url = Deno.env.get("SUPABASE_URL"), key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+    const r = await fetch(`${url}/rest/v1/rpc/ai_model_chain`, { method: "POST", headers: { apikey: key!, Authorization: `Bearer ${key}`, "Content-Type": "application/json" }, body: JSON.stringify({ _task: task }), signal: AbortSignal.timeout(3000) });
+    const m = r.ok ? await r.json() : null;
+    if (Array.isArray(m) && m.length && m.every((x) => typeof x === "string" && x)) return m;
+  } catch { /* use the built-in list */ }
+  return AI_FALLBACK;
+}
+/** Fits a chat-completions body to the model. gpt-4.x: temperature as given. Newer models: no temperature, max_completion_tokens, reasoning_effort "none" (fast). */
+function aiParams(model: string, body: Record<string, unknown>): Record<string, unknown> {
+  const b: Record<string, unknown> = { ...body, model };
+  if (/^(openai\/)?gpt-4/.test(model)) { delete b.reasoning_effort; return b; }
+  delete b.temperature;
+  if (b.max_tokens != null) { b.max_completion_tokens = Math.max(Number(b.max_tokens) * 2, 800); delete b.max_tokens; }
+  if (b.reasoning_effort == null || b.reasoning_effort === "minimal") b.reasoning_effort = "none";
+  return b;
+}
+
 // AI resume builder for job seekers (signed in, own data only).
 //   { action: "draft", answers }                   -> { ok, content, ai_left }        AI writes a resume from simple answers (not saved)
 //   { action: "improve", target, index?, content } -> { ok, content, tips, ai_left }  whole resume or one section (not saved)
@@ -18,7 +40,7 @@ const ANON = Deno.env.get("SUPABASE_ANON_KEY")!;
 const AI_PER_DAY = 25;
 const PDF_PER_HOUR = 20;
 const PRICE: Record<string, [number, number]> = { // USD per 1M tokens [in, out]
-  "gpt-4.1-mini": [0.4, 1.6], "gpt-4.1-nano": [0.1, 0.4], "gpt-5-mini": [0.25, 2.0], "gpt-5-nano": [0.05, 0.4],
+  "gpt-6-luna": [0.1, 0.5], "gpt-6.1-terra": [1.0, 5.0], "gpt-4.1-mini": [0.4, 1.6], "gpt-4.1-nano": [0.1, 0.4], "gpt-5-mini": [0.25, 2.0], "gpt-5-nano": [0.05, 0.4],
 };
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -74,7 +96,7 @@ async function callAI(system: string, user: string, schema: unknown, models: str
       model, messages: [{ role: "system", content: system }, { role: "user", content: user }],
       response_format: { type: "json_schema", json_schema: schema }, max_completion_tokens: maxTokens,
     };
-    if (model.startsWith("gpt-5")) body.reasoning_effort = "minimal"; else body.temperature = 0.3;
+    Object.assign(body, aiParams(model, { ...body, temperature: 0.3 }));
     let res: Response;
     try {
       res = await fetch("https://api.openai.com/v1/chat/completions", {
@@ -87,7 +109,7 @@ async function callAI(system: string, user: string, schema: unknown, models: str
     try {
       const result = JSON.parse(data?.choices?.[0]?.message?.content);
       const tin = Number(data?.usage?.prompt_tokens ?? 0), tout = Number(data?.usage?.completion_tokens ?? 0);
-      const p = PRICE[model] ?? [0.4, 1.6];
+      const p = PRICE[model] ?? [1.0, 5.0];
       return { result, usage: { model, tokens_in: tin, tokens_out: tout, cost_usd: Math.round(((tin * p[0] + tout * p[1]) / 1e6) * 1e6) / 1e6 } };
     } catch { lastErr = `${model} bad json`; }
   }
@@ -456,7 +478,7 @@ Deno.serve(async (req: Request) => {
     };
 
     // Build the request (only what each task needs).
-    let system = RULES, prompt = "", schema: unknown, models = ["gpt-4.1-mini", "gpt-5-mini"];
+    let system = RULES, prompt = "", schema: unknown, models = await aiModels("resume");
     // deno-lint-ignore no-explicit-any
     let finish: (r: any) => Record<string, unknown>;
     if (action === "draft") {
@@ -509,10 +531,10 @@ Deno.serve(async (req: Request) => {
         schema = SCHEMA.summary;
       } else if (target === "headline") {
         prompt = `Improve only the headline.\nFacts (JSON):\n${JSON.stringify({ headline: content.headline, summary: content.summary, job_titles: content.experience.map((e: Content) => e.title) })}`;
-        schema = SCHEMA.headline; models = ["gpt-4.1-nano", "gpt-4.1-mini"];
+        schema = SCHEMA.headline; models = await aiModels("resume");
       } else if (target === "skills") {
         prompt = `Clean up only the skills list: merge duplicates, Title Case, keep only concrete skills and tools supported by the resume.\nResume (JSON):\n${JSON.stringify({ skills: content.skills, job_titles: content.experience.map((e: Content) => e.title), certifications: content.certifications })}`;
-        schema = SCHEMA.skills; models = ["gpt-4.1-nano", "gpt-4.1-mini"];
+        schema = SCHEMA.skills; models = await aiModels("resume");
       } else {
         system += `\n${TIPS}`;
         prompt = `Improve only the bullets of this one job.\nJob (JSON):\n${JSON.stringify(jobsLite[index])}`;

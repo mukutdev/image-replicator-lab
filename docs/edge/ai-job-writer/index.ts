@@ -1,6 +1,28 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
+// ---- AI models (Dec 13, 2026): one shared setting, private.app_settings 'ai_models', read through ai_model_chain().
+// First model = main, the rest = automatic backups. Swap models there; no code change. Built-in list if the setting can't be read.
+const AI_FALLBACK = ["gpt-6-luna", "gpt-6.1-terra"];
+async function aiModels(task = "default"): Promise<string[]> {
+  try {
+    const url = Deno.env.get("SUPABASE_URL"), key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+    const r = await fetch(`${url}/rest/v1/rpc/ai_model_chain`, { method: "POST", headers: { apikey: key!, Authorization: `Bearer ${key}`, "Content-Type": "application/json" }, body: JSON.stringify({ _task: task }), signal: AbortSignal.timeout(3000) });
+    const m = r.ok ? await r.json() : null;
+    if (Array.isArray(m) && m.length && m.every((x) => typeof x === "string" && x)) return m;
+  } catch { /* use the built-in list */ }
+  return AI_FALLBACK;
+}
+/** Fits a chat-completions body to the model. gpt-4.x: temperature as given. Newer models: no temperature, max_completion_tokens, reasoning_effort "none" (fast). */
+function aiParams(model: string, body: Record<string, unknown>): Record<string, unknown> {
+  const b: Record<string, unknown> = { ...body, model };
+  if (/^(openai\/)?gpt-4/.test(model)) { delete b.reasoning_effort; return b; }
+  delete b.temperature;
+  if (b.max_tokens != null) { b.max_completion_tokens = Math.max(Number(b.max_tokens) * 2, 800); delete b.max_tokens; }
+  if (b.reasoning_effort == null || b.reasoning_effort === "minimal") b.reasoning_effort = "none";
+  return b;
+}
+
 // AI job writer: turns an employer's rough description into a structured job draft.
 // Signed-in employers/admins only, rate limited, output validated before it is returned.
 const cors = {
@@ -179,13 +201,12 @@ Deno.serve(async (req: Request) => {
   const routerKey = Deno.env.get("OPENROUTER_API_KEY");
   if (!openaiKey && !routerKey) return json({ error: "The AI writer isn't set up yet." }, 503);
   const endpoint = openaiKey ? "https://api.openai.com/v1/chat/completions" : "https://openrouter.ai/api/v1/chat/completions";
-  const models = (Deno.env.get("AI_MODEL") ? [Deno.env.get("AI_MODEL")!] : ["gpt-4.1-mini", "gpt-5-mini"]).map((m) => (openaiKey || m.includes("/") ? m : `openai/${m}`));
+  const models = (Deno.env.get("AI_MODEL") ? [Deno.env.get("AI_MODEL")!] : await aiModels("writer")).map((m) => (openaiKey || m.includes("/") ? m : `openai/${m}`));
   const effort = Deno.env.get("AI_REASONING") ?? "minimal"; // fast + cheap; the task needs no deep reasoning
 
   async function callOnce(model: string, system: string, user: string, jsonMode: boolean, temp = 0.4): Promise<string | null> {
-    const payload: Record<string, unknown> = { model, temperature: temp, messages: [{ role: "system", content: system }, { role: "user", content: user }] };
+    const payload = aiParams(model, { temperature: temp, reasoning_effort: effort, messages: [{ role: "system", content: system }, { role: "user", content: user }] });
     if (jsonMode) payload.response_format = { type: "json_object" };
-    if (/gpt-5|\bo\d/.test(model)) { payload.reasoning_effort = effort; delete payload.temperature; }
     const res = await fetch(endpoint, { method: "POST", headers: { Authorization: `Bearer ${openaiKey ?? routerKey}`, "Content-Type": "application/json" }, body: JSON.stringify(payload), signal: AbortSignal.timeout(30000) }).catch((e) => { console.error("AI fetch failed", model, String(e)); return null; });
     if (!res) return null;
     if (!res.ok) { console.error("AI error", model, res.status, (await res.text()).slice(0, 300)); return null; }
@@ -242,7 +263,7 @@ FACTS ARE FIXED: keep every stated fact (pay, schedule, days and hours, benefits
 The only things you may remove: requirements about a candidate's age, gender, marital/family status, pregnancy, religion or religious observance, race, national origin or disability. Remove such a requirement completely and do not replace it with anything. Schedule and benefit facts that mention Shabbos or Yom Tov are allowed and must stay. ${SHOMER_RULE}${hideSalary ? `\n${HIDDEN_PAY}` : ""}
 Return ONLY the rewritten description as HTML using just these tags: <p>, <strong>, <em>, <ul>, <ol>, <li>. No headings, no links, no attributes, no markdown (never **), no commentary. Keep it gender-neutral.`;
     const raw = mode === "elaborate"
-      ? (await callOnce(models.find((m) => m.includes("gpt-5-mini")) ?? models[0], sys, src, false, 0)) ?? (await callAI(sys, src, false, 0))
+      ? (await callOnce(models[0], sys, src, false, 0)) ?? (await callAI(sys, src, false, 0))
       : await callAI(sys, src, false, 0.2);
     if (!raw) return json({ error: "The AI writer is busy right now. Please try again." }, 502);
     let html = cleanHtml(raw.replace(/^```(html)?\s*/i, "").replace(/```\s*$/, ""));
