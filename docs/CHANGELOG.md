@@ -1,3 +1,6 @@
+## 2026-12-13 — E49
+- Sitemap now at jobsanytime.net/sitemap.xml (old sitemap address works too). (E49).
+
 ## 2026-12-13 — E48
 - Launch: canonical address is now jobsanytime.net and Google can index the site. (E48).
 

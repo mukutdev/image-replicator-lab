@@ -12,7 +12,7 @@ Disallow: /employer/
 Disallow: /admin/
 Disallow: /candidate/
 Disallow: /alerts/
-Sitemap: https://gipkdgvikgcgrvajruoj.supabase.co/functions/v1/sitemap
+Sitemap: https://jobsanytime.net/sitemap.xml
 `;
 
 /** Staging content for public/robots.txt (current). */
