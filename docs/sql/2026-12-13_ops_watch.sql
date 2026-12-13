@@ -40,3 +40,10 @@ returns text[] language sql stable security definer set search_path = '' as $$
 $$;
 revoke all on function public.ops_watch_stale(int) from public, anon, authenticated;
 grant execute on function public.ops_watch_stale(int) to service_role;
+
+-- Only the periodic WhatsApp watchdog ('waha') is expected to report regularly; 'jobflow' only reports failures.
+create or replace function public.ops_watch_stale(_minutes int default 40)
+returns text[] language sql stable security definer set search_path = '' as $$
+  select coalesce(array_agg(source || ' watchdog has not reported since ' || coalesce(to_char(last_check_at at time zone 'UTC', 'YYYY-MM-DD HH24:MI') || ' UTC', 'never')), '{}')
+  from private.ops_watch where source = 'waha' and (last_check_at is null or last_check_at < now() - make_interval(mins => _minutes));
+$$;

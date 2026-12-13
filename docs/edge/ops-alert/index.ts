@@ -13,6 +13,12 @@ const SOURCES: Record<string, { name: string; fix: string }> = {
 <li>If it stays STARTING or FAILED: in Hostinger → VPS → Docker Manager, open the menu of <b>waha-wrtm</b> and click <b>Update</b> (WhatsApp often stops accepting old versions), then check the dashboard again.</li></ol>
 <p>Until this is fixed, jobs posted in the WhatsApp groups do not reach jobsanytime.net and are not broadcast.</p>`,
   },
+  jobflow: {
+    name: "WhatsApp \u2192 website job automation (n8n workflow \"Jobsanytime\")",
+    fix: `<ol><li>Open n8n (n8n-sbdn.srv1765080.hstgr.cloud) \u2192 workflow <b>Jobsanytime</b> \u2192 Executions, and open the failed run to see which step failed.</li>
+<li>If the AI step failed with a "deprecated" or "not found" model error: open the <b>OpenAI Chat Model</b> step, pick a current model from the list, save and publish. Then use "Retry" on the failed run.</li></ol>
+<p>Until this is fixed, jobs posted in the WhatsApp groups do not reach jobsanytime.net.</p>`,
+  },
 };
 
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
@@ -53,7 +59,7 @@ Deno.serve(async (req: Request) => {
   if (error) return json({ ok: false, error: error.message }, 500);
 
   if (outcome === "alert") {
-    await email(`Action needed: ${info.name} is not working`, `<p>The automatic check found a problem with the ${esc(info.name)}:</p><p><b>${esc(detail || "problem reported")}</b></p>${info.fix}<p>You will get another email when it works again.</p>`)
+    await email(`Action needed: ${info.name} is not working`, `<p>The automatic check found a problem with the ${esc(info.name)}:</p><p><b>${esc(detail || "problem reported")}</b></p>${info.fix}${source === "waha" ? "<p>You will get another email when it works again.</p>" : ""}`)
       .catch((e) => console.error("alert email failed", String(e)));
   } else if (outcome === "recovered") {
     await email(`Resolved: ${info.name} is working again`, `<p>The ${esc(info.name)} is working again.</p>`)
