@@ -1,3 +1,6 @@
+## 2026-12-13 — E47
+- Terms: referral bonus section rewritten to the exact approved process. (E47).
+
 ## 2026-12-11 — E46
 - Old JobsAnytime.net links (membership, submit your job, all jobs...) now open the matching new page. (E46).
 

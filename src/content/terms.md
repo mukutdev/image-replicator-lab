@@ -1,8 +1,8 @@
-Last updated: December 10, 2026
+Last updated: December 12, 2026
 
 # Terms of Service
 
-Effective date: December 10, 2026
+Effective date: December 12, 2026
 
 These terms are an agreement between you and Networking Anytime LLC, which runs JobsAnytime ("JobsAnytime", "we", "us"). They explain how JobsAnytime works and the rules for using it. By creating an account, posting a job, applying for a job or otherwise using JobsAnytime (the website, its emails and its WhatsApp messages), you agree to these terms and to our Privacy Policy. If you don't agree, please don't use JobsAnytime.
 
@@ -71,14 +71,14 @@ JobsAnytime uses AI to help write job posts, match candidates to jobs and run op
 
 ## Referral bonuses
 
-Some jobs offer a referral bonus for referring a candidate who is hired. Referral bonuses are paid through JobsAnytime, not directly by the employer to the referrer. JobsAnytime keeps 15% of each bonus as its fee, and the referrer receives 85%.
+Some jobs offer a referral bonus for referring a candidate who is hired. Referral bonuses are paid through JobsAnytime, not directly by the employer to the referrer.
 
 - Before posting a job with a bonus, the employer keeps a valid payment method on file, accepts these referral terms, and authorizes JobsAnytime to charge that payment method for the bonus after a verified hire.
 - The first valid referral of a candidate to an employer owns that referral. A referral expires if the candidate is not hired within 12 months of being referred. If the employer hires the referred candidate within those 12 months, the bonus is owed, even if the hire happened outside JobsAnytime.
-- Hire first, charge second. We charge the employer only after the hire is verified. If the employer reports the hire, we confirm the start date with the candidate. If the candidate or the referrer reports it, we tell the employer, who has 5 business days to dispute it. With no dispute, the hire is approved. A dispute goes to JobsAnytime, and our decision is final.
-- Once the hire is approved, the full bonus is charged to the employer's payment method (or invoiced if none is on file). An employer with an unpaid referral bonus cannot publish new jobs until it is paid.
-- The referrer is paid after the candidate has worked 30 days, counted from the candidate's first day of work, and after the employer's payment has cleared.
-- There are no automatic refunds. If the candidate leaves within those 30 days, the employer can send a refund request with the departure date and reason, within 30 days of the departure. We review every request and approve or reject it. "Not a good fit" is not a reason for a refund. No refund is possible once the referrer has been paid.
+- Hire first, charge second. Every hire is verified before anyone is charged: the candidate confirms the hire and start date, and the employer gets 5 business days to dispute it. With no dispute, the hire is approved. A dispute goes to JobsAnytime, and our decision is final.
+- Once the hire is approved, the employer's saved card is charged the full bonus. An employer with an unpaid referral bonus cannot publish new jobs until it is paid.
+- JobsAnytime holds the money for 30 days from the candidate's start date. Then the referrer is paid 85% of the bonus and JobsAnytime keeps 15%.
+- There are no automatic refunds. If the candidate leaves within those 30 days, the employer submits a refund request with the departure date and reason, within 30 days of the departure, and we review it and approve or reject it. "Not a good fit" is not a reason for a refund. No refund is possible once the referrer has been paid.
 - We may cancel a referral that looks fraudulent, for example a self-referral, a fake hire or a candidate who did not agree to be referred.
 
 ## Content you share
