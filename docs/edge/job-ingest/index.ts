@@ -1,0 +1,121 @@
+import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import { createClient } from "jsr:@supabase/supabase-js@2";
+
+// Receives jobs straight from the WhatsApp automation (n8n), the same fields n8n sends to WordPress,
+// and publishes them on the new site 1:1 (same title, same text, same recruiter email).
+// AI only picks the category, area, pay numbers and job type (WordPress keeps these as free text).
+// Auth: header x-ingest-key must equal the JOB_INGEST_KEY secret. No duplicates: WordPress id or WhatsApp message id.
+// Body: { title, description, company, location, salary, job_type, recruiter_email,
+//         wp_id?, wp_slug?, wp_link?, message_id?, group_id?, index? }
+const SITE = (Deno.env.get("SITE_URL") ?? "https://staging.jobsanytime.net").replace(/\/$/, "");
+const EMPLOYMENT = ["full_time", "part_time", "temporary", "contract", "internship"];
+const ARRANGEMENT = ["on_site", "hybrid", "remote"];
+const PERIODS = ["hour", "day", "week", "month", "year"];
+const MARKETS = "Airmont, NY|Atlanta, GA|Aventura, FL|Bala Cynwyd, PA|Baltimore, MD|Belle Harbor, NY|Boca Raton, FL|Boro Park, NY|Brighton, MA|Brookline, MA|Catskills, NY|Cedarhurst, NY|Chicago, IL|Cincinnati, OH|Cleveland Heights, OH|Clifton, NJ|Dallas, TX|Detroit, MI|Elizabeth, NJ|Far Rockaway, NY|Flatbush, NY|Forest Hills, NY|Fort Lauderdale, FL|Fresh Meadows, NY|Great Neck, NY|Henderson, NV|Houston, TX|Inwood, NY|Jackson, NJ|Jacksonville, FL|Kensington, Brooklyn|Kew Garden Hills, NY|Kew Gardens, NY|Lakewood, NJ|Lawrence, NY|Linden, NJ|Long Beach, NY|Long Branch, NJ|Los Angeles, CA|Lower East Side, NY|Manhattan, NY|Marine Park, Brooklyn|Matawan, NJ|Miami Beach, FL|Minneapolis, MN|Monroe, NY|Monroe Township, NJ|Monsey, NY|Mountaindale, NY|New Rochelle, NY|New Square, NY|North Miami Beach, FL|North Plainfield, NJ|Norfolk, VA|Passaic, NJ|Peekskill, NY|Philadelphia, PA|Plano, TX|Pomona, NY|Providence, RI|Rego Park, NY|Rochester, NY|Roslyn Heights, NY|Savannah, GA|Scranton, PA|Seagate, Brooklyn|Seattle, WA|South Fallsburg, NY|South Bend, IN|Southfield, MI|Spring Valley, NY|St. Louis, MO|Staten Island, NY|Toms River, NJ|Union City, NJ|Upper West Side, Manhattan|Waterbury, CT|West Roxbury, MA|Williamsburg, Brooklyn|Woodmere, NY"
+  .split("|").map((n) => ({ name: n, slug: n.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") }));
+const MARKET_SLUGS = new Set(MARKETS.map((m) => m.slug));
+
+const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
+const plain = (h: string) => h.replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/&#8211;|&#8212;/g, "-").replace(/&#8217;/g, "'").replace(/&#038;|&amp;/g, "&").replace(/\s+/g, " ").trim();
+const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const str = (v: unknown, n: number) => (typeof v === "string" && v.trim() ? v.trim().slice(0, n) : null);
+// Same as WordPress's auto-paragraphs: blank line = new paragraph, single line break = <br>.
+function toHtml(t: string): string {
+  if (/<(p|br|ul|ol|li|strong|b|em|h\d)\b/i.test(t)) return t;
+  return t.replace(/\r/g, "").split(/\n\s*\n/).map((b) => b.trim()).filter(Boolean)
+    .map((b) => `<p>${esc(b).replace(/\n/g, "<br>\n")}</p>`).join("\n");
+}
+function sameKey(a: string, b: string): boolean {
+  const x = new TextEncoder().encode(a), y = new TextEncoder().encode(b);
+  if (x.length !== y.length) return false;
+  let d = 0; for (let i = 0; i < x.length; i++) d |= x[i] ^ y[i];
+  return d === 0;
+}
+
+Deno.serve(async (req: Request) => {
+  if (req.method !== "POST") return json({ ok: false, error: "Method not allowed" }, 405);
+  const expected = Deno.env.get("JOB_INGEST_KEY") ?? "";
+  if (expected.length < 16) return json({ ok: false, error: "not set up" }, 503);
+  if (!sameKey(req.headers.get("x-ingest-key") ?? "", expected)) return json({ ok: false, error: "not allowed" }, 403);
+
+  const b = await req.json().catch(() => null);
+  const job = Array.isArray(b) ? b[0] : b;
+  const title = str(job?.title, 200);
+  const description = typeof job?.description === "string" ? job.description.slice(0, 20000) : "";
+  if (!title || plain(description).length < 10) return json({ ok: false, error: "title and description are required" }, 400);
+  const wpId = Number(job?.wp_id) > 0 ? Number(job.wp_id) : null;
+  const messageId = str(job?.message_id, 200);
+  if (!wpId && !messageId) return json({ ok: false, error: "wp_id or message_id is required" }, 400);
+
+  const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
+  const meta = { company: str(job?.company, 200) ?? "", location: str(job?.location, 200) ?? "", salary: str(job?.salary, 200) ?? "", job_type: str(job?.job_type, 60) ?? "", recruiter_email: str(job?.recruiter_email, 200) ?? "" };
+
+  // AI files the job (category, area, pay numbers, job type). If the AI is down, the job still goes live under "Other".
+  let map: Record<string, unknown> = { category_slug: "other", subcategory_slug: "other" };
+  try {
+    const { data: cats } = await db.from("job_categories").select("slug, name, job_subcategories(slug, name, active)").eq("active", true);
+    const catMap = new Map<string, Set<string>>((cats ?? []).map((c: { slug: string; job_subcategories: { slug: string; active: boolean }[] }) =>
+      [c.slug, new Set(c.job_subcategories.filter((s) => s.active).map((s) => s.slug))]));
+    const catList = (cats ?? []).map((c: { slug: string; job_subcategories: { slug: string; active: boolean }[] }) =>
+      `${c.slug}: ${c.job_subcategories.filter((s) => s.active).map((s) => s.slug).join(", ")}`).join("\n");
+    const system = `You file job posts for JobsAnytime, a job board for Jewish communities in the US. For EACH post return one object.
+Return ONLY JSON: {"jobs":[{"id":number,"skip_reason":string|null,"title_fix":string|null,"category_slug":string,"subcategory_slug":string|null,
+"employment_type":"${EMPLOYMENT.join("|")}","work_arrangement":"${ARRANGEMENT.join("|")}","city":string|null,"state":"2-letter"|null,"market_slug":string|null,
+"salary_min":number|null,"salary_max":number|null,"salary_period":"${PERIODS.join("|")}"|null}]}
+Rules:
+- skip_reason: only when the post is empty or clearly not a job ad (e.g. "test"); otherwise null.
+- title_fix: a clean, professional title only if the given title is ALL CAPS, cut off mid-word, or messy; else null. Never change the meaning.
+- category_slug/subcategory_slug: from this list only (category: subcategories), by what the person does day to day:
+${catList}
+- employment_type from the job type / text (35+ h or "full time" = full_time). Commission-only sales or 1099 = contract.
+- work_arrangement: remote / hybrid only when stated; else on_site.
+- city/state: the job's town. Brooklyn neighborhoods (Boro Park, Williamsburg, Flatbush, Crown Heights...) -> that neighborhood or "Brooklyn", NY. Remote with no town -> city "Remote".
+- market_slug: the nearest community from this list, or null when none is within ~15 miles: ${MARKETS.map((m) => m.slug).join(", ")}.
+  Generic "Brooklyn" -> boro-park-ny. NYC / New York -> manhattan-ny. Five Towns / Valley Stream -> cedarhurst-ny. Rockland County / Chestnut Ridge -> monsey-ny. Remote -> null.
+- salary: only numbers that are stated. "$75K" -> 75000/75000/year. "$28-35/hr" -> 28/35/hour. One number = min and max. Commission only or no pay stated -> all null.`;
+
+    const user = JSON.stringify([{ id: 1, title, location: meta.location, salary: meta.salary, job_type: meta.job_type, text: plain(description).slice(0, 1500) }]);
+    const key = Deno.env.get("OPENAI_API_KEY");
+    let content: string | null = null;
+    for (const model of key ? ["gpt-4.1-mini", "gpt-5-mini"] : []) {
+      const payload: Record<string, unknown> = { model, temperature: 0, response_format: { type: "json_object" }, messages: [{ role: "system", content: system }, { role: "user", content: user }] };
+      if (model.startsWith("gpt-5")) { payload.reasoning_effort = "minimal"; delete payload.temperature; }
+      const ai = await fetch("https://api.openai.com/v1/chat/completions", { method: "POST", headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" }, body: JSON.stringify(payload), signal: AbortSignal.timeout(60000) }).catch(() => null);
+      if (ai?.ok) { content = (await ai.json())?.choices?.[0]?.message?.content ?? null; if (content) break; }
+    }
+    const a = content ? (JSON.parse(content)?.jobs ?? [])[0] : null;
+    if (a) {
+      const num = (v: unknown) => (typeof v === "number" && isFinite(v) && v > 0 && v < 10_000_000 ? Math.round(v * 100) / 100 : null);
+      let cat = typeof a.category_slug === "string" && catMap.has(a.category_slug) ? a.category_slug : "other";
+      let sub = typeof a.subcategory_slug === "string" && catMap.get(cat)?.has(a.subcategory_slug) ? a.subcategory_slug : null;
+      if (cat === "other") sub = catMap.get("other")?.has("other") ? "other" : null;
+      let min = num(a.salary_min), max = num(a.salary_max);
+      if (min !== null && max === null) max = min;
+      if (max !== null && min === null) min = max;
+      if (min !== null && max !== null && min > max) [min, max] = [max, min];
+      const period = min !== null && typeof a.salary_period === "string" && PERIODS.includes(a.salary_period) ? a.salary_period : null;
+      map = {
+        category_slug: cat, subcategory_slug: sub,
+        employment_type: typeof a.employment_type === "string" && EMPLOYMENT.includes(a.employment_type) ? a.employment_type : "full_time",
+        work_arrangement: typeof a.work_arrangement === "string" && ARRANGEMENT.includes(a.work_arrangement) ? a.work_arrangement : "on_site",
+        city: str(a.city, 80), state: typeof a.state === "string" && /^[A-Za-z]{2}$/.test(a.state.trim()) ? a.state.trim().toUpperCase() : null,
+        market_slug: typeof a.market_slug === "string" && MARKET_SLUGS.has(a.market_slug) ? a.market_slug : null,
+        salary_min: period ? min : null, salary_max: period ? max : null, salary_period: period,
+      };
+    }
+  } catch (e) {
+    console.error("filing failed", String(e));
+  }
+
+  const src = {
+    wp_id: wpId, slug: str(job?.wp_slug, 200), link: str(job?.wp_link, 500),
+    message_id: messageId, group_id: str(job?.group_id, 200), index: Number.isInteger(job?.index) ? job.index : 0,
+    title, content_html: toHtml(description), ...meta,
+  };
+  const { data, error } = await db.rpc("job_ingest_apply", { _src: src, _map: map });
+  if (error) { console.error("ingest failed", error.message); return json({ ok: false, error: "could not save the job" }, 500); }
+  const out = data as { outcome: string; job_id: string; slug?: string };
+  let slug = out.slug ?? null;
+  if (!slug && out.job_id) { const { data: j } = await db.from("jobs").select("slug").eq("id", out.job_id).maybeSingle(); slug = j?.slug ?? null; }
+  return json({ ok: true, outcome: out.outcome, job_id: out.job_id, link: slug ? `${SITE}/jobs/${slug}` : null });
+});
