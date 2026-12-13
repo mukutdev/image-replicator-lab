@@ -1,13 +1,13 @@
 import { describe, expect, it, vi } from "vitest";
 import { canonicalUrl, SITE_URL } from "./site";
 describe("canonical site URLs", () => {
-  it("defaults canonical URLs to the staging address", async () => {
+  it("defaults canonical URLs to the live address", async () => {
     vi.stubEnv("VITE_SITE_URL", "");
     vi.resetModules();
     try {
       const site = await import("./site");
-      expect(site.SITE_URL).toBe("https://staging.jobsanytime.net");
-      expect(site.canonicalUrl("/jobs/?q=sales")).toBe("https://staging.jobsanytime.net/jobs");
+      expect(site.SITE_URL).toBe("https://jobsanytime.net");
+      expect(site.canonicalUrl("/jobs/?q=sales")).toBe("https://jobsanytime.net/jobs");
     } finally {
       vi.unstubAllEnvs();
       vi.resetModules();

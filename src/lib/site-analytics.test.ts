@@ -8,8 +8,9 @@ function memoryStore(): Storage {
 
 describe("site analytics", () => {
   it("counts only the real site addresses", () => {
+    expect(isCountedHost("www.jobsanytime.net")).toBe(true);
+    expect(isCountedHost("staging.jobsanytime.net")).toBe(false);
     expect(isCountedHost("jobsanytime.net")).toBe(true);
-    expect(isCountedHost("staging.jobsanytime.net")).toBe(true);
     expect(isCountedHost("id-preview--x.lovable.app")).toBe(false);
     expect(isCountedHost("localhost")).toBe(false);
   });

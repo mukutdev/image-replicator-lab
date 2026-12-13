@@ -1,3 +1,6 @@
+## 2026-12-13 — E48
+- Launch: canonical address is now jobsanytime.net and Google can index the site. (E48).
+
 ## 2026-12-13 — E47
 - Terms: referral bonus section rewritten to the exact approved process. (E47).
 

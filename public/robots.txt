@@ -1,2 +1,7 @@
 User-agent: *
-Disallow: /
+Allow: /
+Disallow: /employer/
+Disallow: /admin/
+Disallow: /candidate/
+Disallow: /alerts/
+Sitemap: https://gipkdgvikgcgrvajruoj.supabase.co/functions/v1/sitemap

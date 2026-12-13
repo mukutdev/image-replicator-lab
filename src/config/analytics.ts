@@ -15,4 +15,4 @@ export const POSTHOG_KEY = "phc_mrDiZX57BS2Nm56hk8d7z3UsL6RFtE9qUrpXwQ7ZJo4p"; /
 export const POSTHOG_HOST = "https://us.i.posthog.com";
 
 /** Only real site addresses are counted (not the editor preview or a developer's computer). */
-export const ANALYTICS_HOSTS = ["jobsanytime.net", "www.jobsanytime.net", "staging.jobsanytime.net", "jobsanytime.mukutdev.site"] as const;
+export const ANALYTICS_HOSTS = ["jobsanytime.net", "www.jobsanytime.net"] as const; // live site only since launch (Dec 13); staging tests stay out of the numbers
