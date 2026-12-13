@@ -32,6 +32,8 @@ import { Route as ResumeRouteImport } from './routes/resume'
 import { Route as ResumeBuilderRouteImport } from './routes/resume-builder'
 import { Route as SetupCompanyRouteImport } from './routes/setup-company'
 import { Route as SignupRouteImport } from './routes/signup'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as Sitemap_indexDotxmlRouteImport } from './routes/sitemap_index[.]xml'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as WelcomeRouteImport } from './routes/welcome'
 import { Route as WhatsappRouteImport } from './routes/whatsapp'
@@ -46,10 +48,12 @@ import { Route as AdminAuditLogRouteImport } from './routes/admin.audit-log'
 import { Route as AdminCandidateAccessRouteImport } from './routes/admin.candidate-access'
 import { Route as AdminCandidatesRouteImport } from './routes/admin.candidates'
 import { Route as AdminCategoriesRouteImport } from './routes/admin.categories'
+import { Route as AdminEmployerNamesRouteImport } from './routes/admin.employer-names'
 import { Route as AdminEmployersRouteImport } from './routes/admin.employers'
 import { Route as AdminFeatureSwitchesRouteImport } from './routes/admin.feature-switches'
 import { Route as AdminFeaturedRouteImport } from './routes/admin.featured'
 import { Route as AdminHealthRouteImport } from './routes/admin.health'
+import { Route as AdminHelpArticlesRouteImport } from './routes/admin.help-articles'
 import { Route as AdminJobsRouteImport } from './routes/admin.jobs'
 import { Route as AdminMarketsRouteImport } from './routes/admin.markets'
 import { Route as AdminMessagesRouteImport } from './routes/admin.messages'
@@ -93,6 +97,7 @@ import { Route as EmployerRecruitRouteImport } from './routes/employer.recruit'
 import { Route as EmployerReferralsRouteImport } from './routes/employer.referrals'
 import { Route as EmployerSettingsRouteImport } from './routes/employer.settings'
 import { Route as EmployerTeamRouteImport } from './routes/employer.team'
+import { Route as HelpSlugRouteImport } from './routes/help_.$slug'
 import { Route as JobsIndexRouteImport } from './routes/jobs.index'
 import { Route as JobsSlugRouteImport } from './routes/jobs.$slug'
 import { Route as RecruitersIndexRouteImport } from './routes/recruiters.index'
@@ -225,6 +230,16 @@ const SignupRoute = SignupRouteImport.update({
   path: '/signup',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const Sitemap_indexDotxmlRoute = Sitemap_indexDotxmlRouteImport.update({
+  id: '/sitemap_index.xml',
+  path: '/sitemap_index.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TermsRoute = TermsRouteImport.update({
   id: '/terms',
   path: '/terms',
@@ -295,6 +310,11 @@ const AdminCategoriesRoute = AdminCategoriesRouteImport.update({
   path: '/categories',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminEmployerNamesRoute = AdminEmployerNamesRouteImport.update({
+  id: '/employer-names',
+  path: '/employer-names',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminEmployersRoute = AdminEmployersRouteImport.update({
   id: '/employers',
   path: '/employers',
@@ -313,6 +333,11 @@ const AdminFeaturedRoute = AdminFeaturedRouteImport.update({
 const AdminHealthRoute = AdminHealthRouteImport.update({
   id: '/health',
   path: '/health',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminHelpArticlesRoute = AdminHelpArticlesRouteImport.update({
+  id: '/help-articles',
+  path: '/help-articles',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminJobsRoute = AdminJobsRouteImport.update({
@@ -530,6 +555,11 @@ const EmployerTeamRoute = EmployerTeamRouteImport.update({
   path: '/team',
   getParentRoute: () => EmployerRoute,
 } as any)
+const HelpSlugRoute = HelpSlugRouteImport.update({
+  id: '/help_/$slug',
+  path: '/help/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const JobsIndexRoute = JobsIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -638,6 +668,8 @@ export interface FileRoutesByFullPath {
   '/resume-builder': typeof ResumeBuilderRoute
   '/setup-company': typeof SetupCompanyRoute
   '/signup': typeof SignupRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/sitemap_index.xml': typeof Sitemap_indexDotxmlRoute
   '/terms': typeof TermsRoute
   '/welcome': typeof WelcomeRoute
   '/whatsapp': typeof WhatsappRoute
@@ -651,10 +683,12 @@ export interface FileRoutesByFullPath {
   '/admin/candidate-access': typeof AdminCandidateAccessRoute
   '/admin/candidates': typeof AdminCandidatesRoute
   '/admin/categories': typeof AdminCategoriesRoute
+  '/admin/employer-names': typeof AdminEmployerNamesRoute
   '/admin/employers': typeof AdminEmployersRoute
   '/admin/feature-switches': typeof AdminFeatureSwitchesRoute
   '/admin/featured': typeof AdminFeaturedRoute
   '/admin/health': typeof AdminHealthRoute
+  '/admin/help-articles': typeof AdminHelpArticlesRoute
   '/admin/jobs': typeof AdminJobsRoute
   '/admin/markets': typeof AdminMarketsRoute
   '/admin/messages': typeof AdminMessagesRoute
@@ -696,6 +730,7 @@ export interface FileRoutesByFullPath {
   '/employer/referrals': typeof EmployerReferralsRoute
   '/employer/settings': typeof EmployerSettingsRoute
   '/employer/team': typeof EmployerTeamRoute
+  '/help/$slug': typeof HelpSlugRoute
   '/jobs/$slug': typeof JobsSlugRoute
   '/recruiters/paste': typeof RecruitersPasteRoute
   '/weekly-email/unsubscribe': typeof WeeklyEmailUnsubscribeRoute
@@ -735,6 +770,8 @@ export interface FileRoutesByTo {
   '/resume-builder': typeof ResumeBuilderRoute
   '/setup-company': typeof SetupCompanyRoute
   '/signup': typeof SignupRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/sitemap_index.xml': typeof Sitemap_indexDotxmlRoute
   '/terms': typeof TermsRoute
   '/welcome': typeof WelcomeRoute
   '/whatsapp': typeof WhatsappRoute
@@ -748,10 +785,12 @@ export interface FileRoutesByTo {
   '/admin/candidate-access': typeof AdminCandidateAccessRoute
   '/admin/candidates': typeof AdminCandidatesRoute
   '/admin/categories': typeof AdminCategoriesRoute
+  '/admin/employer-names': typeof AdminEmployerNamesRoute
   '/admin/employers': typeof AdminEmployersRoute
   '/admin/feature-switches': typeof AdminFeatureSwitchesRoute
   '/admin/featured': typeof AdminFeaturedRoute
   '/admin/health': typeof AdminHealthRoute
+  '/admin/help-articles': typeof AdminHelpArticlesRoute
   '/admin/jobs': typeof AdminJobsRoute
   '/admin/markets': typeof AdminMarketsRoute
   '/admin/messages': typeof AdminMessagesRoute
@@ -793,6 +832,7 @@ export interface FileRoutesByTo {
   '/employer/referrals': typeof EmployerReferralsRoute
   '/employer/settings': typeof EmployerSettingsRoute
   '/employer/team': typeof EmployerTeamRoute
+  '/help/$slug': typeof HelpSlugRoute
   '/jobs/$slug': typeof JobsSlugRoute
   '/recruiters/paste': typeof RecruitersPasteRoute
   '/weekly-email/unsubscribe': typeof WeeklyEmailUnsubscribeRoute
@@ -838,6 +878,8 @@ export interface FileRoutesById {
   '/resume-builder': typeof ResumeBuilderRoute
   '/setup-company': typeof SetupCompanyRoute
   '/signup': typeof SignupRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/sitemap_index.xml': typeof Sitemap_indexDotxmlRoute
   '/terms': typeof TermsRoute
   '/welcome': typeof WelcomeRoute
   '/whatsapp': typeof WhatsappRoute
@@ -851,10 +893,12 @@ export interface FileRoutesById {
   '/admin/candidate-access': typeof AdminCandidateAccessRoute
   '/admin/candidates': typeof AdminCandidatesRoute
   '/admin/categories': typeof AdminCategoriesRoute
+  '/admin/employer-names': typeof AdminEmployerNamesRoute
   '/admin/employers': typeof AdminEmployersRoute
   '/admin/feature-switches': typeof AdminFeatureSwitchesRoute
   '/admin/featured': typeof AdminFeaturedRoute
   '/admin/health': typeof AdminHealthRoute
+  '/admin/help-articles': typeof AdminHelpArticlesRoute
   '/admin/jobs': typeof AdminJobsRoute
   '/admin/markets': typeof AdminMarketsRoute
   '/admin/messages': typeof AdminMessagesRoute
@@ -896,6 +940,7 @@ export interface FileRoutesById {
   '/employer/referrals': typeof EmployerReferralsRoute
   '/employer/settings': typeof EmployerSettingsRoute
   '/employer/team': typeof EmployerTeamRoute
+  '/help_/$slug': typeof HelpSlugRoute
   '/jobs/$slug': typeof JobsSlugRoute
   '/recruiters/paste': typeof RecruitersPasteRoute
   '/weekly-email/unsubscribe': typeof WeeklyEmailUnsubscribeRoute
@@ -942,6 +987,8 @@ export interface FileRouteTypes {
     | '/resume-builder'
     | '/setup-company'
     | '/signup'
+    | '/sitemap.xml'
+    | '/sitemap_index.xml'
     | '/terms'
     | '/welcome'
     | '/whatsapp'
@@ -955,10 +1002,12 @@ export interface FileRouteTypes {
     | '/admin/candidate-access'
     | '/admin/candidates'
     | '/admin/categories'
+    | '/admin/employer-names'
     | '/admin/employers'
     | '/admin/feature-switches'
     | '/admin/featured'
     | '/admin/health'
+    | '/admin/help-articles'
     | '/admin/jobs'
     | '/admin/markets'
     | '/admin/messages'
@@ -1000,6 +1049,7 @@ export interface FileRouteTypes {
     | '/employer/referrals'
     | '/employer/settings'
     | '/employer/team'
+    | '/help/$slug'
     | '/jobs/$slug'
     | '/recruiters/paste'
     | '/weekly-email/unsubscribe'
@@ -1039,6 +1089,8 @@ export interface FileRouteTypes {
     | '/resume-builder'
     | '/setup-company'
     | '/signup'
+    | '/sitemap.xml'
+    | '/sitemap_index.xml'
     | '/terms'
     | '/welcome'
     | '/whatsapp'
@@ -1052,10 +1104,12 @@ export interface FileRouteTypes {
     | '/admin/candidate-access'
     | '/admin/candidates'
     | '/admin/categories'
+    | '/admin/employer-names'
     | '/admin/employers'
     | '/admin/feature-switches'
     | '/admin/featured'
     | '/admin/health'
+    | '/admin/help-articles'
     | '/admin/jobs'
     | '/admin/markets'
     | '/admin/messages'
@@ -1097,6 +1151,7 @@ export interface FileRouteTypes {
     | '/employer/referrals'
     | '/employer/settings'
     | '/employer/team'
+    | '/help/$slug'
     | '/jobs/$slug'
     | '/recruiters/paste'
     | '/weekly-email/unsubscribe'
@@ -1141,6 +1196,8 @@ export interface FileRouteTypes {
     | '/resume-builder'
     | '/setup-company'
     | '/signup'
+    | '/sitemap.xml'
+    | '/sitemap_index.xml'
     | '/terms'
     | '/welcome'
     | '/whatsapp'
@@ -1154,10 +1211,12 @@ export interface FileRouteTypes {
     | '/admin/candidate-access'
     | '/admin/candidates'
     | '/admin/categories'
+    | '/admin/employer-names'
     | '/admin/employers'
     | '/admin/feature-switches'
     | '/admin/featured'
     | '/admin/health'
+    | '/admin/help-articles'
     | '/admin/jobs'
     | '/admin/markets'
     | '/admin/messages'
@@ -1199,6 +1258,7 @@ export interface FileRouteTypes {
     | '/employer/referrals'
     | '/employer/settings'
     | '/employer/team'
+    | '/help_/$slug'
     | '/jobs/$slug'
     | '/recruiters/paste'
     | '/weekly-email/unsubscribe'
@@ -1244,6 +1304,8 @@ export interface RootRouteChildren {
   ResumeBuilderRoute: typeof ResumeBuilderRoute
   SetupCompanyRoute: typeof SetupCompanyRoute
   SignupRoute: typeof SignupRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  Sitemap_indexDotxmlRoute: typeof Sitemap_indexDotxmlRoute
   TermsRoute: typeof TermsRoute
   WelcomeRoute: typeof WelcomeRoute
   WhatsappRoute: typeof WhatsappRoute
@@ -1251,6 +1313,7 @@ export interface RootRouteChildren {
   AlertsUnsubscribeRoute: typeof AlertsUnsubscribeRoute
   CompaniesSlugRoute: typeof CompaniesSlugRoute
   DevUiRoute: typeof DevUiRoute
+  HelpSlugRoute: typeof HelpSlugRoute
   WeeklyEmailUnsubscribeRoute: typeof WeeklyEmailUnsubscribeRoute
 }
 
@@ -1417,6 +1480,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SignupRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap_index.xml': {
+      id: '/sitemap_index.xml'
+      path: '/sitemap_index.xml'
+      fullPath: '/sitemap_index.xml'
+      preLoaderRoute: typeof Sitemap_indexDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/terms': {
       id: '/terms'
       path: '/terms'
@@ -1515,6 +1592,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminCategoriesRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/employer-names': {
+      id: '/admin/employer-names'
+      path: '/employer-names'
+      fullPath: '/admin/employer-names'
+      preLoaderRoute: typeof AdminEmployerNamesRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/employers': {
       id: '/admin/employers'
       path: '/employers'
@@ -1541,6 +1625,13 @@ declare module '@tanstack/react-router' {
       path: '/health'
       fullPath: '/admin/health'
       preLoaderRoute: typeof AdminHealthRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/help-articles': {
+      id: '/admin/help-articles'
+      path: '/help-articles'
+      fullPath: '/admin/help-articles'
+      preLoaderRoute: typeof AdminHelpArticlesRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/jobs': {
@@ -1844,6 +1935,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EmployerTeamRouteImport
       parentRoute: typeof EmployerRoute
     }
+    '/help_/$slug': {
+      id: '/help_/$slug'
+      path: '/help/$slug'
+      fullPath: '/help/$slug'
+      preLoaderRoute: typeof HelpSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/jobs/': {
       id: '/jobs/'
       path: '/'
@@ -1970,10 +2068,12 @@ interface AdminRouteChildren {
   AdminCandidateAccessRoute: typeof AdminCandidateAccessRoute
   AdminCandidatesRoute: typeof AdminCandidatesRoute
   AdminCategoriesRoute: typeof AdminCategoriesRoute
+  AdminEmployerNamesRoute: typeof AdminEmployerNamesRoute
   AdminEmployersRoute: typeof AdminEmployersRoute
   AdminFeatureSwitchesRoute: typeof AdminFeatureSwitchesRoute
   AdminFeaturedRoute: typeof AdminFeaturedRoute
   AdminHealthRoute: typeof AdminHealthRoute
+  AdminHelpArticlesRoute: typeof AdminHelpArticlesRoute
   AdminJobsRoute: typeof AdminJobsRoute
   AdminMarketsRoute: typeof AdminMarketsRoute
   AdminMessagesRoute: typeof AdminMessagesRoute
@@ -2001,10 +2101,12 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminCandidateAccessRoute: AdminCandidateAccessRoute,
   AdminCandidatesRoute: AdminCandidatesRoute,
   AdminCategoriesRoute: AdminCategoriesRoute,
+  AdminEmployerNamesRoute: AdminEmployerNamesRoute,
   AdminEmployersRoute: AdminEmployersRoute,
   AdminFeatureSwitchesRoute: AdminFeatureSwitchesRoute,
   AdminFeaturedRoute: AdminFeaturedRoute,
   AdminHealthRoute: AdminHealthRoute,
+  AdminHelpArticlesRoute: AdminHelpArticlesRoute,
   AdminJobsRoute: AdminJobsRoute,
   AdminMarketsRoute: AdminMarketsRoute,
   AdminMessagesRoute: AdminMessagesRoute,
@@ -2167,6 +2269,8 @@ const rootRouteChildren: RootRouteChildren = {
   ResumeBuilderRoute: ResumeBuilderRoute,
   SetupCompanyRoute: SetupCompanyRoute,
   SignupRoute: SignupRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
+  Sitemap_indexDotxmlRoute: Sitemap_indexDotxmlRoute,
   TermsRoute: TermsRoute,
   WelcomeRoute: WelcomeRoute,
   WhatsappRoute: WhatsappRoute,
@@ -2174,6 +2278,7 @@ const rootRouteChildren: RootRouteChildren = {
   AlertsUnsubscribeRoute: AlertsUnsubscribeRoute,
   CompaniesSlugRoute: CompaniesSlugRoute,
   DevUiRoute: DevUiRoute,
+  HelpSlugRoute: HelpSlugRoute,
   WeeklyEmailUnsubscribeRoute: WeeklyEmailUnsubscribeRoute,
 }
 export const routeTree = rootRouteImport

@@ -1,3 +1,6 @@
+## 2026-12-13 — E51
+- Employer names: WhatsApp jobs can show the employer from the contact email domain, editable in admin (E51).
+
 ## 2026-12-13 — E50
 - Payments are live: the test-card notice is gone. (E50).
 
