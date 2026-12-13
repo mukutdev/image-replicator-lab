@@ -77,9 +77,10 @@ ${catList}
     const user = JSON.stringify([{ id: 1, title, location: meta.location, salary: meta.salary, job_type: meta.job_type, text: plain(description).slice(0, 1500) }]);
     const key = Deno.env.get("OPENAI_API_KEY");
     let content: string | null = null;
-    for (const model of key ? ["gpt-4.1-mini", "gpt-5-mini"] : []) {
+    // gpt-5-mini was shut down by OpenAI on Dec 11, 2026; gpt-6.1-terra is its replacement (fallback only).
+    for (const model of key ? ["gpt-4.1-mini", "gpt-6.1-terra"] : []) {
       const payload: Record<string, unknown> = { model, temperature: 0, response_format: { type: "json_object" }, messages: [{ role: "system", content: system }, { role: "user", content: user }] };
-      if (model.startsWith("gpt-5")) { payload.reasoning_effort = "minimal"; delete payload.temperature; }
+      if (!model.startsWith("gpt-4")) delete payload.temperature;
       const ai = await fetch("https://api.openai.com/v1/chat/completions", { method: "POST", headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" }, body: JSON.stringify(payload), signal: AbortSignal.timeout(60000) }).catch(() => null);
       if (ai?.ok) { content = (await ai.json())?.choices?.[0]?.message?.content ?? null; if (content) break; }
     }
@@ -98,7 +99,8 @@ ${catList}
         category_slug: cat, subcategory_slug: sub,
         employment_type: typeof a.employment_type === "string" && EMPLOYMENT.includes(a.employment_type) ? a.employment_type : "full_time",
         work_arrangement: typeof a.work_arrangement === "string" && ARRANGEMENT.includes(a.work_arrangement) ? a.work_arrangement : "on_site",
-        city: str(a.city, 80), state: typeof a.state === "string" && /^[A-Za-z]{2}$/.test(a.state.trim()) ? a.state.trim().toUpperCase() : null,
+        // The AI sometimes puts the community slug (e.g. "boro-park-ny") in city; fall back to the posted location then.
+        city: typeof a.city === "string" && !/^[a-z0-9]+(-[a-z0-9]+)+$/.test(a.city.trim()) ? str(a.city, 80) : str(meta.location.split(",")[0], 80), state: typeof a.state === "string" && /^[A-Za-z]{2}$/.test(a.state.trim()) ? a.state.trim().toUpperCase() : null,
         market_slug: typeof a.market_slug === "string" && MARKET_SLUGS.has(a.market_slug) ? a.market_slug : null,
         salary_min: period ? min : null, salary_max: period ? max : null, salary_period: period,
       };
