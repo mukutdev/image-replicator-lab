@@ -7,7 +7,7 @@ import { z } from "zod";
 export type PaidProduct = "standard" | "featured" | "bomb" | "credits";
 
 /** Flip to false when Stripe goes live — removes the test-card notice. */
-export const PAYMENTS_TEST_MODE = true;
+export const PAYMENTS_TEST_MODE = false; // Stripe live since Dec 13, 2026
 export const TEST_MODE_NOTICE = "Test mode: use card 4242 4242 4242 4242, any future date, any CVC";
 
 export const PAYMENT_SUCCESS = "Payment received. Your job is now waiting for approval.";

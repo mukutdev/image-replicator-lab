@@ -1,3 +1,6 @@
+## 2026-12-13 — E50
+- Payments are live: the test-card notice is gone. (E50).
+
 ## 2026-12-13 — E49
 - Sitemap now at jobsanytime.net/sitemap.xml (old sitemap address works too). (E49).
 
