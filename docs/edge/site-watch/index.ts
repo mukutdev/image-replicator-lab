@@ -2,7 +2,8 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
 // Watches jobsanytime.net (every 15 minutes from pg_cron).
-// Checks: jobsanytime.net and www point only at the site's host IP, and both open over https with a valid certificate.
+// Checks: jobsanytime.net and www point only at the site's host IP, and both open over https with a valid certificate,
+// and that the n8n WhatsApp watchdog is still reporting (ops_watch).
 // On a problem it emails the admins (at most once every 3 hours) with what is wrong and how to fix it; it emails again when fixed.
 const HOSTS = ["jobsanytime.net", "www.jobsanytime.net"];
 const IPV4 = "185.41.148.220";
@@ -60,19 +61,23 @@ Deno.serve(async (req: Request) => {
   if (problems.length) { await new Promise((r) => setTimeout(r, 60000)); problems = await check(); }
 
   const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
+  // Dead-man check: the n8n WhatsApp watchdog reports every 10 minutes; silence means n8n or the server is down.
+  const { data: stale } = await db.rpc("ops_watch_stale", { _minutes: 40 });
+  const siteProblems = problems.length;
+  for (const s of (stale as string[] | null) ?? []) problems.push(`${s} (n8n or the WhatsApp server may be down: check Hostinger \u2192 VPS \u2192 Docker Manager)`);
   const { data: outcome, error } = await db.rpc("site_watch_record", { _ok: problems.length === 0, _problem: problems.join("\n") || null });
   if (error) return json({ ok: false, error: error.message }, 500);
 
   if (outcome === "alert") {
-    await email("Action needed: jobsanytime.net is not reachable correctly",
-      `<p>The automatic check found a problem with jobsanytime.net:</p><ul>${problems.map((p) => `<li>${esc(p)}</li>`).join("")}</ul>
-<p><b>How to fix (Namecheap → Domain List → jobsanytime.net → Advanced DNS):</b></p>
-<ul><li>A Record, host <b>@</b> → <b>${IPV4}</b></li><li>A Record, host <b>www</b> → <b>${IPV4}</b></li>
-<li>AAAA Record, host <b>@</b> → <b>${IPV6}</b></li><li>AAAA Record, host <b>www</b> → <b>${IPV6}</b></li>
+    const dnsFix = siteProblems ? `<p><b>How to fix the website address (Namecheap \u2192 Domain List \u2192 jobsanytime.net \u2192 Advanced DNS):</b></p>
+<ul><li>A Record, host <b>@</b> \u2192 <b>${IPV4}</b></li><li>A Record, host <b>www</b> \u2192 <b>${IPV4}</b></li>
+<li>AAAA Record, host <b>@</b> \u2192 <b>${IPV6}</b></li><li>AAAA Record, host <b>www</b> \u2192 <b>${IPV6}</b></li>
 <li>Remove any other A, AAAA, ALIAS or CNAME record for <b>@</b> or <b>www</b> (for example ones pointing to easywp.com).</li></ul>
-<p>Do not connect jobsanytime.net to the old WordPress site in EasyWP.</p><p>You will get another email when the site is back to normal.</p>`).catch((e) => console.error("alert email failed", String(e)));
+<p>Do not connect jobsanytime.net to the old WordPress site in EasyWP.</p>` : "";
+    await email(siteProblems ? "Action needed: jobsanytime.net is not reachable correctly" : "Action needed: the WhatsApp job automation server is not reporting",
+      `<p>The automatic check found a problem:</p><ul>${problems.map((p) => `<li>${esc(p)}</li>`).join("")}</ul>${dnsFix}<p>You will get another email when everything is back to normal.</p>`).catch((e) => console.error("alert email failed", String(e)));
   } else if (outcome === "recovered") {
-    await email("Resolved: jobsanytime.net is back to normal", `<p>jobsanytime.net and www.jobsanytime.net point to the right place again and open normally over https.</p>`)
+    await email("Resolved: jobsanytime.net checks are back to normal", `<p>jobsanytime.net opens normally again and the WhatsApp automation server is reporting.</p>`)
       .catch((e) => console.error("recovered email failed", String(e)));
   }
   return json({ ok: true, problems, outcome });
