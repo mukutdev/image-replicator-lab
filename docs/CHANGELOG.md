@@ -1,3 +1,6 @@
+## 2026-12-14 — E58
+- Homepage New jobs list follows the location typed in the search box (E58).
+
 ## 2026-12-14 — E57
 - On phones the Ask JobsAnytime button steps aside while the search box is on screen (E57).
 

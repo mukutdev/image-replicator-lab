@@ -75,3 +75,20 @@ describe("homepage featured heading", () => {
     expect(featuredSectionTitle(0, 6, "Monsey, NY")).toBe("New jobs near Monsey, NY");
   });
 });
+
+import { areaForText } from "@/lib/area-groups";
+describe("areaForText (homepage Where? box, Aron Dec 13 #4)", () => {
+  it("maps a group name to its center with the group label", () => {
+    expect(areaForText("Brooklyn")?.label).toBe("Brooklyn");
+    expect(areaForText("Monsey area, NY")?.market.slug).toBe("monsey-ny");
+  });
+  it("maps a town or ZIP to its market", () => {
+    expect(areaForText("Lakewood, NJ")?.market.slug).toBe("lakewood-nj");
+    expect(areaForText("08701")?.market.slug).toBe("lakewood-nj");
+  });
+  it("ignores half-typed or unknown text", () => {
+    expect(areaForText("L")).toBeUndefined();
+    expect(areaForText("Lake")).toBeUndefined();
+    expect(areaForText("Timbuktu")).toBeUndefined();
+  });
+});

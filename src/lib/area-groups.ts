@@ -1,4 +1,4 @@
-import { findMarket, markets } from "@/mocks/markets";
+import { findMarket, markets, type Market } from "@/mocks/markets";
 import { activeCategories, type Category } from "@/config/categories";
 
 /**
@@ -30,6 +30,16 @@ export function searchLocFor(text: string): string | undefined {
   if (!t) return undefined;
   const g = AREA_GROUPS.find((x) => x.label.toLowerCase() === t);
   return g ? groupSearch(g).loc : findMarket(text)?.slug;
+}
+
+/** Aron Dec 13 #4: the place typed in the homepage "Where?" box, for the "New jobs near …" list. A group name
+ *  ("Brooklyn", "Monsey area") uses its center market with the group's label; otherwise one market (city or ZIP). */
+export function areaForText(text: string): { market: Market; label: string } | undefined {
+  const t = text.toLowerCase().replace(/[,.]/g, " ").replace(/\b(ny|new york|nj|new jersey|usa)\b/g, " ").replace(/\s+/g, " ").trim();
+  if (t.length < 2) return undefined;
+  const g = AREA_GROUPS.find((x) => x.label.toLowerCase() === t);
+  const m = g ? markets.find((x) => x.slug === g.center) : findMarket(text);
+  return m ? { market: m, label: g ? g.label : m.name } : undefined;
 }
 
 /** The group whose markets are exactly the chosen locations (order-free), if any. */

@@ -4,7 +4,7 @@ import { BrowseAlertBar } from "@/components/jobsanytime/BrowseAlertBar";
 import { useNavigate } from "@tanstack/react-router";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { findMarket, markets, type Market } from "@/mocks/markets";
-import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from "react";
+import { lazy, Suspense, useDeferredValue, useEffect, useRef, useState, type ReactNode } from "react";
 import { dbJobsNear, nearestMarket, useArea } from "@/lib/area";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useQuery } from "@tanstack/react-query";
@@ -13,7 +13,7 @@ import { publicCountsQuery } from "@/lib/public-queries";
 import { PublicJobCard } from "@/components/jobsanytime/PublicJobCard";
 import { JobCardSkeleton } from "@/components/motion/Skeletons";
 import { FEATURED_MAX, FEATURED_MAX_MOBILE, NEARBY_RADIUS_MILES, featuredSectionTitle, homeAudience } from "@/lib/home-config";
-import { popularAreas, popularCategoriesByCount, popularSubcategories, searchLocFor, type PopularArea } from "@/lib/area-groups";
+import { areaForText, popularAreas, popularCategoriesByCount, popularSubcategories, searchLocFor, type PopularArea } from "@/lib/area-groups";
 import { AreaLink } from "@/components/home/AreaLink";
 import {
   ArrowRight,
@@ -72,7 +72,11 @@ function Home() {
   const [searchLocation, setSearchLocation] = useState("");
   const facets = useQuery(publicCountsQuery());
   const homeJobs = useQuery({ queryKey: ["home-jobs"], queryFn: () => listHomeJobs(), staleTime: 60_000 });
-  const featured = dbJobsNear(homeJobs.data ?? [], area, FEATURED_MAX);
+  // Aron Dec 13 #4: a place typed in the "Where?" box above updates this list right away (nothing is saved).
+  const typed = areaForText(useDeferredValue(searchLocation));
+  const listArea = typed?.market ?? area;
+  const listAreaName = typed?.label ?? area?.name;
+  const featured = dbJobsNear(homeJobs.data ?? [], listArea, FEATURED_MAX);
   const featuredCount = featured.filter(({ job }) => job.post_type === "featured").length;
   // Live counts only: zero-job areas/categories are never offered.
   const liveCategories = facets.data ? popularCategoriesByCount(facets.data.categories, 12) : null;
@@ -182,10 +186,10 @@ function Home() {
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <h2 className="text-2xl font-bold leading-tight text-ink sm:text-[2.5rem]">
-              {featuredSectionTitle(featuredCount, featured.length, area?.name)}
+              {featuredSectionTitle(featuredCount, featured.length, listAreaName)}
             </h2>
             <p className="mt-1 text-sm text-muted-foreground sm:mt-2 sm:text-base">
-              {area ? `Hiring now within ${NEARBY_RADIUS_MILES} miles of ${area.city}.` : "From popular areas. Set your location above to see jobs near you."}
+              {listArea ? `Hiring now within ${NEARBY_RADIUS_MILES} miles of ${typed ? typed.label : listArea.city}.` : "From popular areas. Set your location above to see jobs near you."}
             </p>
           </div>
           <Link
@@ -206,7 +210,7 @@ function Home() {
               key={job.id}
               job={job}
               index={i}
-              note={area && nationwide ? "Featured nationwide" : undefined}
+              note={listArea && nationwide ? "Featured nationwide" : undefined}
               className={i >= FEATURED_MAX_MOBILE ? "hidden md:flex" : undefined}
             />
           ))}
