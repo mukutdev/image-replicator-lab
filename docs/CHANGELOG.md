@@ -1,3 +1,6 @@
+## 2026-12-14 — E59
+- Brooklyn has its own location; job pages link to the job's own place (E59).
+
 ## 2026-12-14 — E58
 - Homepage New jobs list follows the location typed in the search box (E58).
 

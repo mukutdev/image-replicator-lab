@@ -4,6 +4,7 @@ import { MapPin } from "lucide-react";
 import { PublicLayout } from "@/components/layout/PublicLayout";
 import { pageHead } from "@/lib/seo";
 import { marketsByState } from "@/mocks/markets";
+import { marketsCovered } from "@/lib/area-groups";
 
 import { useQuery } from "@tanstack/react-query";
 import { listLiveFacets } from "@/lib/db/jobs";
@@ -20,7 +21,9 @@ export const Route = createFileRoute("/locations")({
 
 function LocationsPage() {
   const facets = useQuery({ queryKey: ["public-facets"], queryFn: listLiveFacets });
-  const groups = marketsByState().map(g => ({ ...g, markets: facets.data ? g.markets.filter(m => (facets.data.markets[m.slug] ?? 0) > 0) : g.markets })).filter(g => g.markets.length);
+  // Brooklyn, NY counts every Brooklyn neighborhood (Aron Dec 13 #1); each neighborhood keeps its own count.
+  const count = (slug: string) => facets.data ? marketsCovered(slug).reduce((n, m) => n + (facets.data.markets[m] ?? 0), 0) : undefined;
+  const groups = marketsByState().map(g => ({ ...g, markets: facets.data ? g.markets.filter(m => (count(m.slug) ?? 0) > 0) : g.markets })).filter(g => g.markets.length);
   return (
     <PublicLayout>
       <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
@@ -32,7 +35,7 @@ function LocationsPage() {
               <h2 className="flex items-center gap-2 font-semibold text-ink"><MapPin className="size-4 text-primary" />{g.label}</h2>
               <ul className="mt-3 space-y-1.5">
                 {g.markets.map((m) => {
-                  const n = facets.data ? facets.data.markets[m.slug] ?? 0 : undefined;
+                  const n = count(m.slug);
                   return (
                     <li key={m.slug}>
                       <Link to="/jobs/location/$slug" params={{ slug: m.slug }} className="flex justify-between gap-2 pr-12 text-sm text-foreground hover:text-primary lg:pr-0">

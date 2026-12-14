@@ -5,7 +5,7 @@ export const NEARBY_RADIUS_MILES = 30;
 export const POPULAR_AREAS: { slug: string; label: string }[] = [
   { slug: "monsey-ny", label: "Monsey" },
   { slug: "lakewood-nj", label: "Lakewood" },
-  { slug: "boro-park-ny", label: "Brooklyn" },
+  { slug: "brooklyn-ny", label: "Brooklyn" },
   { slug: "passaic-nj", label: "Passaic" },
 ];
 export const FEATURED_MAX = 6;

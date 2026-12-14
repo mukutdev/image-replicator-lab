@@ -6,9 +6,11 @@ import { activeCategories, type Category } from "@/config/categories";
  * (no mixing states): Brooklyn neighborhoods, Rockland County NY, Ocean County NJ, etc.
  * `center` is the market used for "near me" distance.
  */
-export type AreaGroup = { id: string; label: string; center: string; markets: readonly string[] };
+export type AreaGroup = { id: string; label: string; center: string; markets: readonly string[]; whole?: string };
 export const AREA_GROUPS: readonly AreaGroup[] = [
-  { id: "brooklyn", label: "Brooklyn", center: "boro-park-ny", markets: ["boro-park-ny", "flatbush-ny", "kensington-brooklyn", "marine-park-brooklyn", "seagate-brooklyn", "williamsburg-brooklyn"] },
+  // `whole`: the market that stands for the whole area. Its location page and /locations count cover every market in the group
+  // (Aron Dec 13 #1: Brooklyn gets its own entry; general "Brooklyn" jobs are no longer filed under Boro Park).
+  { id: "brooklyn", label: "Brooklyn", center: "brooklyn-ny", whole: "brooklyn-ny", markets: ["brooklyn-ny", "boro-park-ny", "flatbush-ny", "kensington-brooklyn", "marine-park-brooklyn", "seagate-brooklyn", "williamsburg-brooklyn"] },
   { id: "monsey-area", label: "Monsey area", center: "monsey-ny", markets: ["monsey-ny", "spring-valley-ny", "airmont-ny", "new-square-ny", "pomona-ny"] },
   { id: "lakewood-area", label: "Lakewood area", center: "lakewood-nj", markets: ["lakewood-nj", "jackson-nj", "toms-river-nj"] },
   { id: "passaic-area", label: "Passaic area", center: "passaic-nj", markets: ["passaic-nj", "clifton-nj"] },
@@ -19,6 +21,42 @@ export const AREA_GROUPS: readonly AreaGroup[] = [
 
 const groupOf = new Map(AREA_GROUPS.flatMap((g) => g.markets.map((m) => [m, g] as const)));
 export const marketGroup = (slug: string) => groupOf.get(slug);
+
+/** Markets a location page / count covers: the whole group for a group's `whole` market, else just that market. */
+export function marketsCovered(slug: string): string[] {
+  const g = groupOf.get(slug);
+  return g?.whole === slug ? [...g.markets] : [slug];
+}
+
+/** Older links listed the Brooklyn group before Brooklyn, NY existed: add the group's `whole` market back. */
+export function withWholeMarkets(locs: readonly string[]): string[] {
+  const set = new Set(locs);
+  const out = [...locs];
+  for (const g of AREA_GROUPS) {
+    if (!g.whole || set.has(g.whole)) continue;
+    const rest = g.markets.filter((m) => m !== g.whole);
+    if (rest.length === set.size && rest.every((m) => set.has(m))) out.push(g.whole);
+  }
+  return out;
+}
+
+/**
+ * Job page "Jobs in …" link (Aron Dec 13 #1): always names the job's own place.
+ * Same town as its market -> "Jobs in <market>" (Brooklyn opens all of Brooklyn); a group name ("Five Towns") -> that group;
+ * otherwise "Jobs near <job's place>" opening the nearby area. No market -> no link.
+ */
+export type AreaLinkTarget = { label: string } & ({ kind: "location"; slug: string } | { kind: "jobs"; loc: string });
+export function jobAreaLink(job: { city?: string | null; state?: string | null; market_slug?: string | null }, placeName: string): AreaLinkTarget | null {
+  const market = job.market_slug ? markets.find((m) => m.slug === job.market_slug) : undefined;
+  if (!market) return null;
+  const city = (job.city ?? "").split(",")[0]!.trim().toLowerCase();
+  const open = (g: AreaGroup | undefined, label: string): AreaLinkTarget =>
+    g?.whole ? { label, kind: "location", slug: g.whole } : g ? { label, kind: "jobs", loc: groupSearch(g).loc } : { label, kind: "location", slug: market.slug };
+  if (market.city.toLowerCase() === city) return { label: `Jobs in ${market.name}`, kind: "location", slug: market.slug };
+  const named = AREA_GROUPS.find((g) => g.label.toLowerCase() === city);
+  if (named) return open(named, `Jobs in ${named.label}`);
+  return open(groupOf.get(market.slug), `Jobs near ${placeName}`);
+}
 
 /** /jobs search for a group: every market in loc (comma list, no empty items). */
 export const groupSearch = (g: AreaGroup) => ({ loc: g.markets.filter(Boolean).join(",") });

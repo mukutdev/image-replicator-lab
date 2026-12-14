@@ -1,4 +1,5 @@
 import { emptyFilters, type JobFilters } from "@/lib/job-filters";
+import { withWholeMarkets } from "@/lib/area-groups";
 
 /** /jobs URL state, e.g. /jobs?q=bookkeeper&loc=boro-park-ny&mode=remote.
  *  `market` is the alias used by the daily email's "See all matching jobs" button. */
@@ -18,7 +19,7 @@ const joined = (items: readonly string[]) => cleanList(items).join(",") || undef
 export function filtersFromSearch(s: JobsSearch): JobFilters {
   return {
     ...emptyFilters, category: s.category ?? "", subs: parseList(s.sub), jobTypes: parseList(s.type), workModes: parseList(s.mode),
-    locations: parseList(s.loc ?? s.market), distance: s.miles ?? 0, experience: s.exp ?? "any", posted: s.posted ?? "any",
+    locations: withWholeMarkets(parseList(s.loc ?? s.market)), distance: s.miles ?? 0, experience: s.exp ?? "any", posted: s.posted ?? "any",
   };
 }
 

@@ -28,6 +28,7 @@ import { TableSkeleton } from "@/components/motion/Skeletons";
 import { jobRowsFromCache, cachedRelatedJobs } from "@/lib/related-jobs";
 import { hasApplied } from "@/lib/db/applications";
 import { rememberReturnTo, useSessionInfo } from "@/lib/auth";
+import { jobAreaLink } from "@/lib/area-groups";
 import { ARRANGEMENT_LABEL, EMPLOYMENT_LABEL, formatSalary, jobLocationName, postedAgo, SAMPLE_CLOSED } from "@/lib/public-jobs";
 import { experienceLevelLabel } from "@/lib/employer-jobs";
 import { myApplyProfileKey } from "@/components/jobsanytime/ApplyDialog";
@@ -36,7 +37,6 @@ import { ShareMenu } from "@/components/jobsanytime/ShareMenu";
 import { currentOrigin, sharePayload } from "@/lib/share";
 import { buildJobPostingJsonLd, safeJsonLd } from "@/lib/job-jsonld";
 import { canonicalUrl } from "@/config/site";
-import { markets } from "@/mocks/markets";
 import { jobEmployer } from "@/lib/job-employer";
 
 import { publicJobQuery as jobQuery } from "@/lib/public-queries";
@@ -128,6 +128,7 @@ function JobDetail({ jobOverride }: { jobOverride?: PublicJobDetail } = {}) {
     if (shouldCountReferralClick(ref)) void import("@/integrations/supabase/client").then(({ supabase }) => (supabase.rpc as unknown as (n: string, a: Record<string, unknown>) => Promise<unknown>)("record_referral_click", { _code: ref })).catch(() => undefined);
   }, [job?.id, ref]);
   const { data: session } = useSessionInfo();
+  const areaLink = job ? jobAreaLink(job, jobLocationName(job)) : null;
   const navigate = useNavigate();
   const { href } = useLocation();
   const [applyOpen, setApplyOpen] = useState(false);
@@ -292,7 +293,9 @@ function JobDetail({ jobOverride }: { jobOverride?: PublicJobDetail } = {}) {
             <ul className="space-y-2 text-sm text-primary">
               <li><Link to="/jobs/category/$slug" params={{ slug: job.category_slug }}>{categoryName(job.category_slug)} jobs</Link></li>
               {job.subcategory_slug && <li><Link to="/jobs/category/$slug/$sub" params={{ slug: job.category_slug, sub: job.subcategory_slug }}>{categoryLabel(job.category_slug, job.subcategory_slug)} jobs</Link></li>}
-              {job.market_slug && <li><Link to="/jobs/location/$slug" params={{ slug: job.market_slug }}>Jobs in {markets.find(m => m.slug === job.market_slug)?.name ?? job.city}</Link></li>}
+              {areaLink ? <li>{areaLink.kind === "location"
+                ? <Link to="/jobs/location/$slug" params={{ slug: areaLink.slug }}>{areaLink.label}</Link>
+                : <Link to="/jobs" search={{ loc: areaLink.loc }}>{areaLink.label}</Link>}</li> : null}
             </ul>
           </Section>
         </article>

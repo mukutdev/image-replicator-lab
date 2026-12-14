@@ -2,7 +2,7 @@
 export const marketCoords: Record<string, [number, number]> = {
   "Airmont, NY": [41.10, -74.12], "Atlanta, GA": [33.75, -84.39], "Aventura, FL": [25.96, -80.14], "Bala Cynwyd, PA": [40.01, -75.23],
   "Baltimore, MD": [39.29, -76.61], "Belle Harbor, NY": [40.58, -73.85], "Boca Raton, FL": [26.37, -80.13], "Boro Park, NY": [40.63, -73.99],
-  "Brighton, MA": [42.35, -71.16], "Brookline, MA": [42.33, -71.12], "Catskills, NY": [41.70, -74.65], "Cedarhurst, NY": [40.62, -73.72],
+  "Brighton, MA": [42.35, -71.16], "Brookline, MA": [42.33, -71.12], "Brooklyn, NY": [40.65, -73.95], "Catskills, NY": [41.70, -74.65], "Cedarhurst, NY": [40.62, -73.72],
   "Chicago, IL": [41.88, -87.63], "Cincinnati, OH": [39.10, -84.51], "Cleveland Heights, OH": [41.52, -81.56], "Clifton, NJ": [40.86, -74.16],
   "Dallas, TX": [32.78, -96.80], "Detroit, MI": [42.33, -83.05], "Elizabeth, NJ": [40.66, -74.21], "Far Rockaway, NY": [40.60, -73.75],
   "Flatbush, NY": [40.64, -73.96], "Forest Hills, NY": [40.72, -73.84], "Fort Lauderdale, FL": [26.12, -80.14], "Fresh Meadows, NY": [40.73, -73.79],

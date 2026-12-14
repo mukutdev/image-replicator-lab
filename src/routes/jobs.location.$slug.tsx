@@ -8,6 +8,7 @@ import { listPublicJobs } from "@/lib/db/jobs";
 import { Button } from "@/components/ui/button";
 import { pageHead } from "@/lib/seo";
 import { markets } from "@/mocks/markets";
+import { marketsCovered } from "@/lib/area-groups";
 import { publicJobsQuery } from "@/lib/public-queries";
 import { seoPageQuery, seoPageHead, locationSeoDefaults } from "@/lib/seo-pages";
 import { PublicRouteError } from "@/components/jobsanytime/PublicRouteStates";
@@ -18,7 +19,7 @@ export const Route = createFileRoute("/jobs/location/$slug")({
     if (!market) throw notFound();
     const [seo] = await Promise.all([
       context.queryClient.ensureQueryData(seoPageQuery(`location:${params.slug}`)),
-      context.queryClient.ensureQueryData(publicJobsQuery({ markets: [params.slug] })),
+      context.queryClient.ensureQueryData(publicJobsQuery({ markets: marketsCovered(params.slug) })),
     ]);
     return { market, seo };
   },
@@ -37,7 +38,8 @@ function MarketNotFound() {
 
 function MarketJobs() {
   const { market } = Route.useLoaderData();
-  const q = useSuspenseQuery(publicJobsQuery({ markets: [market.slug] }));
+  // Brooklyn, NY covers all of Brooklyn (Aron Dec 13 #1); other locations are just themselves.
+  const q = useSuspenseQuery(publicJobsQuery({ markets: marketsCovered(market.slug) }));
   const list = q.data?.rows ?? [];
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">

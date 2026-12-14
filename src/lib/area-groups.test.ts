@@ -16,7 +16,7 @@ describe("location groups", () => {
   });
 
   it("Brooklyn is every Brooklyn neighborhood market", () => {
-    expect([...group("brooklyn").markets].sort()).toEqual(["boro-park-ny", "flatbush-ny", "kensington-brooklyn", "marine-park-brooklyn", "seagate-brooklyn", "williamsburg-brooklyn"]);
+    expect([...group("brooklyn").markets].sort()).toEqual(["boro-park-ny", "brooklyn-ny", "flatbush-ny", "kensington-brooklyn", "marine-park-brooklyn", "seagate-brooklyn", "williamsburg-brooklyn"]);
   });
 
   it("Monsey area is Rockland County NY only; Lakewood area is NJ only", () => {
@@ -90,5 +90,33 @@ describe("areaForText (homepage Where? box, Aron Dec 13 #4)", () => {
     expect(areaForText("L")).toBeUndefined();
     expect(areaForText("Lake")).toBeUndefined();
     expect(areaForText("Timbuktu")).toBeUndefined();
+  });
+});
+
+import { jobAreaLink, marketsCovered, withWholeMarkets } from "@/lib/area-groups";
+import { findMarket } from "@/mocks/markets";
+describe("Brooklyn, NY (Aron Dec 13 #1)", () => {
+  it("general Brooklyn is its own market; neighborhoods keep theirs", () => {
+    expect(findMarket("Brooklyn, NY")?.slug).toBe("brooklyn-ny");
+    expect(findMarket("Crown Heights, Brooklyn")?.slug).toBe("brooklyn-ny");
+    expect(findMarket("Boro Park, NY")?.slug).toBe("boro-park-ny");
+    expect(findMarket("Williamsburg, Brooklyn")?.slug).toBe("williamsburg-brooklyn");
+    expect(findMarket("Brookline, MA")?.slug).toBe("brookline-ma");
+  });
+  it("Brooklyn page covers all of Brooklyn; other pages only themselves", () => {
+    expect(marketsCovered("brooklyn-ny")).toContain("boro-park-ny");
+    expect(marketsCovered("boro-park-ny")).toEqual(["boro-park-ny"]);
+  });
+  it("old Brooklyn links get Brooklyn, NY added", () => {
+    const old = ["boro-park-ny", "flatbush-ny", "kensington-brooklyn", "marine-park-brooklyn", "seagate-brooklyn", "williamsburg-brooklyn"];
+    expect(withWholeMarkets(old)).toContain("brooklyn-ny");
+    expect(withWholeMarkets(["boro-park-ny"])).toEqual(["boro-park-ny"]);
+  });
+  it("job page link names the job's own place", () => {
+    expect(jobAreaLink({ city: "Brooklyn", state: "NY", market_slug: "brooklyn-ny" }, "Brooklyn, NY")).toEqual({ label: "Jobs in Brooklyn, NY", kind: "location", slug: "brooklyn-ny" });
+    expect(jobAreaLink({ city: "Boro Park", state: "NY", market_slug: "boro-park-ny" }, "Boro Park, NY")).toEqual({ label: "Jobs in Boro Park, NY", kind: "location", slug: "boro-park-ny" });
+    expect(jobAreaLink({ city: "Five Towns", state: "NY", market_slug: "cedarhurst-ny" }, "Five Towns, NY")?.label).toBe("Jobs in Five Towns");
+    expect(jobAreaLink({ city: "Ramsey", state: "NJ", market_slug: "monsey-ny" }, "Ramsey, NJ")?.label).toBe("Jobs near Ramsey, NJ");
+    expect(jobAreaLink({ city: "Remote", state: "NY", market_slug: null }, "Remote, NY")).toBeNull();
   });
 });
