@@ -1,3 +1,6 @@
+## 2026-12-14 — E63
+- For Recruiters page: hero picture no longer stuck to the screen edge (E63).
+
 ## 2026-12-14 — E62
 - Agency/Premium employers' jobs now go to the WhatsApp groups automatically (one message a day, never on Shabbos) (E62).
 

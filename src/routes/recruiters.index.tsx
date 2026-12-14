@@ -56,17 +56,21 @@ function RecruitersPage() {
       await navigate({ to: "/employer/recruiter/paste" });
     } catch (err) { setError(err instanceof Error ? err.message : String(err)); } finally { setBusy(false); }
   };
-  return <PublicLayout><section className="relative overflow-hidden bg-surface">
-    <HeroArt className="pointer-events-none absolute right-0 top-8 hidden w-[560px] lg:block" />
-    <div className="relative mx-auto max-w-7xl px-4 py-12 sm:px-6 md:py-16">
+  // Dec 14 (Mukut): the picture was pinned to the screen's right edge (cards cut off, big empty middle on wide screens).
+  // Now text and picture share one centered two-column row, like the homepage hero.
+  return <PublicLayout><section className="relative overflow-hidden bg-gradient-to-br from-primary/5 via-surface to-surface">
+    <div className="relative mx-auto grid max-w-7xl items-center gap-8 px-4 py-12 sm:px-6 md:py-16 lg:grid-cols-[1.1fr_0.9fr] lg:gap-10">
+    <div className="min-w-0">
       <p className="mb-4 text-sm font-semibold uppercase text-primary">For recruiters</p>
-      <h1 className="max-w-xl text-4xl font-bold text-ink sm:text-5xl">Hire faster with JobsAnytime</h1>
+      <h1 className="max-w-xl text-4xl font-bold leading-tight text-ink sm:text-5xl lg:text-[3.5rem]">Hire faster with JobsAnytime</h1>
       <p className="mt-5 max-w-lg text-lg text-muted-foreground">Post once, get matched candidates, prescreened interviews and community-wide reach.</p>
       <Button size="lg" className="mt-7 h-auto min-h-12 whitespace-normal" disabled={!known || waitingForTrial || (isEmployer && trial.isError)} loading={busy} loadingText="Opening your trial…" onClick={() => void begin()}>{action === "continue" ? "Go to your trial" : action === "plans" ? "See plans" : "Start 14-Day Free Trial"} <ArrowRight className="size-4 shrink-0" /></Button>
       <p className="mt-3 max-w-lg text-sm text-muted-foreground">{action === "continue" && trial.data ? `Free trial: ${trialDaysLeft(trial.data.ends_at)} days left · ${trial.data.active_posts} / 50 active jobs` : action === "plans" ? "Your free trial has ended." : "No card needed · Up to 50 active jobs · Trial jobs show on the website only — no WhatsApp or email distribution."}</p>
       {isEmployer && trial.error ? <p role="alert" className="mt-3 text-sm text-destructive">{trial.error.message}</p> : null}
       {!open && error ? <p role="alert" className="mt-3 text-sm text-destructive">{error}</p> : null}
       <Button asChild variant="link" className="mt-3 h-auto px-0"><Link to="/recruiters/paste">Paste your jobs first</Link></Button>
+    </div>
+    <HeroArt className="pointer-events-none hidden lg:block" />
     </div></section>
     <section className="mx-auto grid max-w-7xl gap-4 px-4 py-8 sm:grid-cols-2 sm:px-6 lg:grid-cols-4">
       {([{ title: "Post once", text: "Paste all your jobs at the same time.", Icon: ClipboardList }, { title: "Matched candidates", text: "Find people who fit your open roles.", Icon: Users }, { title: "Prescreened interviews", text: "Review interviews before you meet.", Icon: Video }, { title: "Reach across the community", text: "Active in NY & NJ communities now, expanding.", Icon: MessagesSquare }]).map(({ title, text, Icon }) => <article key={title} className="rounded-lg border border-border bg-surface p-5"><Icon className="mb-4 size-6 text-primary" /><h2 className="font-semibold text-ink">{title}</h2><p className="mt-2 text-sm text-muted-foreground">{text}</p></article>)}
