@@ -8,6 +8,7 @@ import { DataList, fmtDate } from "@/components/admin/AdminKit";
 import { FilterChip } from "@/components/app/FilterChip";
 import { ListState, StatTiles, useAdminId } from "@/components/admin/LiveAdmin";
 import { adminRpc } from "@/lib/admin-rpc";
+import { supabase } from "@/integrations/supabase/client";
 import { formatCents } from "@/lib/payments";
 import { planStatusLabel } from "@/lib/plans";
 import { pageHead } from "@/lib/seo";
@@ -52,6 +53,32 @@ function Page() {
         { label: "Period ends", render: (r) => fmtDate(r.current_period_end) },
         { label: "Started", render: (r) => fmtDate(r.created_at) },
       ]} /></div> : null}
+      <WhatsAppPlanPosts />
     </PageContainer>
+  );
+}
+
+// New RPC (not in the generated types yet); kept bound to the client.
+const rpcUntyped = supabase.rpc.bind(supabase) as unknown as (n: string) => Promise<{ data: unknown; error: { message: string } | null }>;
+const waRow = z.object({ sent_at: z.string(), company: z.string(), job_title: z.string(), job_slug: z.string(), delivered: z.boolean().nullable().default(null) });
+
+/** Dec 14: plan jobs sent to the WhatsApp groups (Agency 2/day, Premium 3/day; Sunday–Friday ~11:17 AM New York). */
+function WhatsAppPlanPosts() {
+  const id = useAdminId();
+  const q = useQuery({ queryKey: ["admin", "whatsapp-plan-posts", id], enabled: !!id, queryFn: async () => { const { data, error } = await rpcUntyped("admin_whatsapp_plan_posts"); if (error) throw new Error(error.message); return z.array(waRow).parse(data ?? []); } });
+  return (
+    <section className="space-y-3 pt-4">
+      <div>
+        <h2 className="text-lg font-semibold text-ink">WhatsApp posts from plans</h2>
+        <p className="text-sm text-muted-foreground">Each weekday except Saturday, every employer on Agency (2 jobs) or Premium (3 jobs) gets its next live jobs sent as one message to all WhatsApp groups. Last 30 days.</p>
+      </div>
+      <ListState loading={q.isLoading} error={q.error} retry={q.refetch} />
+      {q.data ? <DataList rows={q.data} rowKey={(r) => `${r.sent_at}-${r.job_slug}`} empty="Nothing sent yet." cols={[
+        { label: "Sent", render: (r) => fmtDate(r.sent_at) },
+        { label: "Company", render: (r) => <span className="font-medium text-ink">{r.company}</span> },
+        { label: "Job", render: (r) => <a className="text-primary hover:underline" href={`/jobs/${r.job_slug}`} target="_blank" rel="noopener noreferrer">{r.job_title}</a> },
+        { label: "Delivered", render: (r) => r.delivered == null ? "Sending…" : r.delivered ? "Yes" : <span className="text-destructive">Failed</span> },
+      ]} /> : null}
+    </section>
   );
 }

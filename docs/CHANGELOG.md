@@ -1,3 +1,6 @@
+## 2026-12-14 — E62
+- Agency/Premium employers' jobs now go to the WhatsApp groups automatically (one message a day, never on Shabbos) (E62).
+
 ## 2026-12-14 — E61
 - Menu shows a small FREE badge on Resume Builder and Search Candidates (E61).
 
