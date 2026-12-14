@@ -22,7 +22,7 @@ export function HeroArt({ className }: { className?: string }) {
         </div>
         <div className="w-full rounded-lg border-2 border-primary/40 bg-surface p-1.5 shadow-raised sm:p-2.5">
           <WhatsAppIcon className="size-4 text-whatsapp sm:size-6" />
-          <p className="nums mt-0.5 text-sm font-bold leading-none text-ink sm:text-2xl">{HERO_BADGES.seekers.value}</p>
+          <p className="nums mt-0.5 whitespace-nowrap text-sm font-bold leading-none text-ink sm:text-xl">{HERO_BADGES.seekers.value}</p>
           <p className="mt-0.5 text-[9px] leading-tight text-ink sm:text-xs">{HERO_BADGES.seekers.label}</p>
         </div>
       </div>

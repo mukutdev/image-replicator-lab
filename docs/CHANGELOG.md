@@ -1,3 +1,6 @@
+## 2026-12-14 — E64
+- "30,000+" fits inside its card (E64).
+
 ## 2026-12-14 — E63
 - For Recruiters page: hero picture no longer stuck to the screen edge (E63).
 
