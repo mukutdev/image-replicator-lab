@@ -1,3 +1,6 @@
+## 2026-12-14 — E65
+- Paid jobs now go to the WhatsApp groups (Bombard 3 times); WhatsApp job alerts are sent to seekers who asked (E65).
+
 ## 2026-12-14 — E64
 - "30,000+" fits inside its card (E64).
 

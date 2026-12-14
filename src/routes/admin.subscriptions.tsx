@@ -53,6 +53,7 @@ function Page() {
         { label: "Period ends", render: (r) => fmtDate(r.current_period_end) },
         { label: "Started", render: (r) => fmtDate(r.created_at) },
       ]} /></div> : null}
+      <WhatsAppBroadcasts />
       <WhatsAppPlanPosts />
     </PageContainer>
   );
@@ -77,7 +78,41 @@ function WhatsAppPlanPosts() {
         { label: "Sent", render: (r) => fmtDate(r.sent_at) },
         { label: "Company", render: (r) => <span className="font-medium text-ink">{r.company}</span> },
         { label: "Job", render: (r) => <a className="text-primary hover:underline" href={`/jobs/${r.job_slug}`} target="_blank" rel="noopener noreferrer">{r.job_title}</a> },
-        { label: "Delivered", render: (r) => r.delivered == null ? "Sending…" : r.delivered ? "Yes" : <span className="text-destructive">Failed</span> },
+        { label: "Delivered", render: (r) => deliveredText(r.delivered, r.sent_at) },
+      ]} /> : null}
+    </section>
+  );
+}
+
+/** Delivery answer is kept for a few hours only; after that an empty answer just means "not recorded". */
+function deliveredText(d: boolean | null, sentAt: string | null) {
+  if (d === true) return "Yes";
+  if (d === false) return <span className="text-destructive">Failed</span>;
+  return sentAt && Date.now() - Date.parse(sentAt) < 3600_000 ? "Sending…" : "—";
+}
+
+const bcRow = z.object({
+  created_at: z.string(), due_at: z.string(), sent_at: z.string().nullable().default(null), skipped: z.string().nullable().default(null),
+  round: z.number(), company: z.string(), job_title: z.string(), job_slug: z.string(), delivered: z.boolean().nullable().default(null),
+});
+
+/** Dec 14: paid website jobs sent to the WhatsApp groups (Blast/Advanced 1 round, Bombard 3 rounds; never on Shabbos). */
+function WhatsAppBroadcasts() {
+  const id = useAdminId();
+  const q = useQuery({ queryKey: ["admin", "whatsapp-broadcasts", id], enabled: !!id, queryFn: async () => { const { data, error } = await rpcUntyped("admin_whatsapp_broadcasts"); if (error) throw new Error(error.message); return z.array(bcRow).parse(data ?? []); } });
+  return (
+    <section className="space-y-3 pt-4">
+      <div>
+        <h2 className="text-lg font-semibold text-ink">WhatsApp posts of paid jobs</h2>
+        <p className="text-sm text-muted-foreground">Blast and Advanced jobs (and free posts upgraded to them) go to all WhatsApp groups once when they go live; Bombard goes 3 times (then 2 and 4 days later). Sent Sunday–Thursday 8 AM–9 PM and Friday 8 AM–1 PM New York time. Last 30 days.</p>
+      </div>
+      <ListState loading={q.isLoading} error={q.error} retry={q.refetch} />
+      {q.data ? <DataList rows={q.data} rowKey={(r) => `${r.job_slug}-${r.round}`} empty="Nothing yet." cols={[
+        { label: "When", render: (r) => r.sent_at ? fmtDate(r.sent_at) : r.skipped ? "Skipped" : `Waiting · ${fmtDate(r.due_at)}` },
+        { label: "Company", render: (r) => <span className="font-medium text-ink">{r.company}</span> },
+        { label: "Job", render: (r) => <a className="text-primary hover:underline" href={`/jobs/${r.job_slug}`} target="_blank" rel="noopener noreferrer">{r.job_title}</a> },
+        { label: "Round", render: (r) => <span className="tabular-nums">{r.round}</span> },
+        { label: "Delivered", render: (r) => r.skipped ? r.skipped : r.sent_at ? deliveredText(r.delivered, r.sent_at) : "—" },
       ]} /> : null}
     </section>
   );
