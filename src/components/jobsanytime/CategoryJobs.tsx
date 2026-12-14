@@ -30,7 +30,7 @@ export function CategoryJobs({ category, sub }: { category: Category; sub?: Subc
         {list.length ? (
           <div className="grid gap-4 md:grid-cols-2">{list.map((j, i) => <PublicJobCard key={j.id} job={j} index={i} />)}</div>
         ) : (
-          <EmptyState title="No jobs here yet" description="New jobs in this category will show up here." action={<Button asChild variant="outline"><Link to="/jobs" search={{ category: category.slug }}>Search all jobs</Link></Button>} />
+          <EmptyState title="No jobs here yet" description="New jobs in this category will show up here." action={<Button asChild variant="outline"><Link to="/jobs">Search all jobs</Link></Button>} />
         )}
       </div>
       {total > list.length || list.length ? <Button asChild variant="outline" className="mt-6"><Link to="/jobs" search={{ category: category.slug, sub: sub?.slug }}>{total > list.length ? `See all ${total} with filters` : "Refine with filters"}</Link></Button> : null}

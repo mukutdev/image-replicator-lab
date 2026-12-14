@@ -1,3 +1,6 @@
+## 2026-12-14 — E54
+- Empty category pages: "Search all jobs" now opens all jobs (E54).
+
 ## 2026-12-14 — E53
 - Footer "Post a job" now opens /post-a-job instead of the sign-in page (E53).
 
