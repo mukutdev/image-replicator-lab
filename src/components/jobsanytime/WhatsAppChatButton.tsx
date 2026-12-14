@@ -30,8 +30,8 @@ const PLACEMENT = {
 } as const;
 
 /** Walkthrough Dec 3: on phones the bubble covered the homepage Search button. Hide it (under 1024px) while any
- *  element marked data-wa-avoid (search boxes) is on screen. */
-function useAvoidedOnScreen(pathname: string) {
+ *  element marked data-wa-avoid (search boxes) is on screen. Also used by the "Ask JobsAnytime" button (Aron Dec 13 #5). */
+export function useAvoidedOnScreen(pathname: string) {
   const [covered, setCovered] = useState(false);
   useEffect(() => {
     if (typeof IntersectionObserver === "undefined") return;

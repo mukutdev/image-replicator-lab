@@ -10,7 +10,7 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "
 import { supabase } from "@/integrations/supabase/client";
 import { featureSwitchesQuery } from "@/lib/feature-switches";
 import { aiSearchErrorMessage } from "@/lib/matching";
-import { hasStickyApplyBar, whatsAppHiddenOn } from "./WhatsAppChatButton";
+import { hasStickyApplyBar, useAvoidedOnScreen, whatsAppHiddenOn } from "./WhatsAppChatButton";
 import { cn } from "@/lib/utils";
 
 /** B10 "Ask JobsAnytime" chat (public pages). Only when the chat_assistant switch is ON (stays hidden while loading). Conversation lives in page memory only. */
@@ -29,6 +29,7 @@ export function SiteAssistant({ pathname = "" }: { pathname?: string }) {
   const [err, setErr] = useState<string | null>(null);
   const end = useRef<HTMLDivElement>(null);
   useEffect(() => { end.current?.scrollIntoView({ block: "end" }); }, [msgs, busy]);
+  const covered = useAvoidedOnScreen(pathname);
   if (!on || whatsAppHiddenOn(pathname)) return null;
 
   const send = async (raw: string) => {
@@ -51,10 +52,12 @@ export function SiteAssistant({ pathname = "" }: { pathname?: string }) {
   const spot = hasStickyApplyBar(pathname) ? "bottom-[calc(5.75rem+env(safe-area-inset-bottom))]" : "bottom-[calc(1rem+env(safe-area-inset-bottom))]";
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} aria-label="Ask JobsAnytime a question"
+      {/* Aron Dec 13 #5: on phones the button covered the left end of the homepage Search button, so it steps aside
+          (like the WhatsApp bubble) while a search box marked data-wa-avoid is on screen. */}
+      {covered ? null : <button type="button" onClick={() => setOpen(true)} aria-label="Ask JobsAnytime a question"
         className={cn("fixed left-[max(1rem,env(safe-area-inset-left))] z-30 flex h-12 items-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-card-hover transition-transform hover:scale-105 lg:bottom-5 lg:left-5 lg:h-11", spot)}>
         <MessageCircle className="size-5" aria-hidden /><span className="hidden sm:inline">Ask JobsAnytime</span>
-      </button>
+      </button>}
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetContent className="flex w-full flex-col gap-0 p-0 sm:max-w-md">
           <SheetHeader className="border-b border-border p-4 text-left">

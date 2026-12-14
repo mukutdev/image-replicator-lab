@@ -1,3 +1,6 @@
+## 2026-12-14 — E57
+- On phones the Ask JobsAnytime button steps aside while the search box is on screen (E57).
+
 ## 2026-12-14 — E56
 - /whatsapp page is now linked from the menu, footer and job alert boxes (E56).
 
