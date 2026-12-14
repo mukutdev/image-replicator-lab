@@ -1,3 +1,6 @@
+## 2026-12-14 — E53
+- Footer "Post a job" now opens /post-a-job instead of the sign-in page (E53).
+
 ## 2026-12-14 — E52
 - Admin Custom prices (and feature switches, feedback names) work again; they failed with a 'this.rest' error (E52).
 

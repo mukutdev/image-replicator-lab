@@ -158,7 +158,7 @@ const footerCols = [
     title: "Employers",
     links: [
       { to: "/employers", label: "For employers" },
-      { to: "/employer/jobs/new", label: "Post a job" },
+      { to: GUEST_POST_PATH, label: "Post a job" },
       { to: "/employer/candidates", label: SHOW_UPCOMING ? "AI shortlists · Soon" : "Find candidates" },
     ],
   },
@@ -222,7 +222,7 @@ function Footer() {
                     <li key={l.label}>
                       <Link
                         {...(l.to === "/candidate/alerts" ? alertDestination(session?.roles) : { to: l.to })}
-                        onClick={l.to === "/employer/jobs/new" ? (e) => { e.preventDefault(); startHiring(); } : undefined}
+                        onClick={l.to === GUEST_POST_PATH ? (e) => { e.preventDefault(); startHiring(); } : undefined}
                         className="group inline-flex items-center gap-1 text-ink-foreground/85 hover:text-ink-foreground"
                       >
                         {l.label}
