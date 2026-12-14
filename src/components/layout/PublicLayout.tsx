@@ -68,6 +68,7 @@ function Navbar() {
             </Link>
           ))}
           <Link {...alertDestination(session?.roles)} className={navClass}>Job Alerts</Link>
+          <Link to="/whatsapp" className={navClass} activeProps={{ className: "text-ink-foreground" }}>WhatsApp Jobs</Link>
         </nav>
 
         <div className="flex items-center gap-2">
@@ -108,6 +109,7 @@ function Navbar() {
               <Link key={link.to} to={link.to} onClick={() => setOpen(false)} className="rounded-lg px-3 py-3 text-base font-medium text-ink hover:bg-background">{link.label}</Link>
             ))}
             <Link {...alertDestination(session?.roles)} onClick={() => setOpen(false)} className="rounded-lg px-3 py-3 text-base font-medium text-ink hover:bg-background">Job Alerts</Link>
+            <Link to="/whatsapp" onClick={() => setOpen(false)} className="rounded-lg px-3 py-3 text-base font-medium text-ink hover:bg-background">Jobs on WhatsApp</Link>
             <WhatsAppMenuLink className="rounded-lg px-3 py-3 text-base font-medium text-ink hover:bg-background" />
             {!known ? null : session ? (
               <>
@@ -152,6 +154,7 @@ const footerCols = [
       { to: "/candidate/matches", label: "Jobs for you" },
       { to: "/candidate/alerts", label: "Job Alerts" },
       { to: "/job-seekers", label: "Job seeker tools" },
+      { to: "/whatsapp", label: "Jobs on WhatsApp" },
     ],
   },
   {

@@ -1,6 +1,8 @@
 import { SHOW_UPCOMING } from "@/config/features";
 import { useEffect, useId, useState } from "react";
+import { Link } from "@tanstack/react-router";
 import { AlertCircle, Bell, Check } from "lucide-react";
+import { WhatsAppIcon } from "@/components/jobsanytime/WhatsAppIcon";
 import { emailOk } from "@/components/layout/AuthLayout";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -18,8 +20,10 @@ type Result = { kind: "pending" | "active" | "already"; label?: string | undefin
  * "Get alerts for jobs like this" signup box. Creates a real alert via create_job_alert.
  * dark = on the ink card (job page sidebar); light = inside dialogs / light surfaces.
  */
-export function JobAlertBox({ target: initialTarget, dark = false, heading = "Get alerts for jobs like this", subtext, chooseTarget = false }: {
+export function JobAlertBox({ target: initialTarget, dark = false, heading = "Get alerts for jobs like this", subtext, chooseTarget = false, whatsapp = true }: {
   target: AlertTarget;
+  /** Link to the /whatsapp join page under the box (Aron Dec 13). Off where a WhatsApp join button already sits next to it. */
+  whatsapp?: boolean;
   /** Show Category and Location pickers (starting from `target`), e.g. in the /jobs alert dialog. */
   chooseTarget?: boolean;
   dark?: boolean;
@@ -143,6 +147,11 @@ export function JobAlertBox({ target: initialTarget, dark = false, heading = "Ge
             {SHOW_UPCOMING ? <p className={cn("mt-3 text-xs", dark ? "text-ink-foreground/80" : "text-muted-foreground")}>WhatsApp alerts coming soon.</p> : null}
           </>
         )}
+        {whatsapp ? (
+          <Link to="/whatsapp" className={cn("mt-3 inline-flex min-h-11 items-center gap-2 text-sm font-medium underline-offset-4 hover:underline", dark ? "text-ink-foreground" : "text-primary")}>
+            <WhatsAppIcon className="size-4 text-wa-green" />Prefer WhatsApp? Join our WhatsApp job group
+          </Link>
+        ) : null}
       </div>
     </form>
   );

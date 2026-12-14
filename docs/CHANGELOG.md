@@ -1,3 +1,6 @@
+## 2026-12-14 — E56
+- /whatsapp page is now linked from the menu, footer and job alert boxes (E56).
+
 ## 2026-12-14 — E55
 - Upload Resume now says "Free account required" for visitors (E55).
 

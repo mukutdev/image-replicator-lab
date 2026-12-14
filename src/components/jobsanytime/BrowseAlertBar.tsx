@@ -40,7 +40,7 @@ export function BrowseAlertBar() {
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-h-[90dvh] overflow-y-auto">
           <DialogHeader><DialogTitle>{label}</DialogTitle></DialogHeader>
-          <JobAlertBox target={target} heading="Get these jobs by email" subtext="Free. Unsubscribe anytime." /><WhatsAppGroupButton size="sm" className="min-h-11 w-full" />
+          <JobAlertBox target={target} heading="Get these jobs by email" subtext="Free. Unsubscribe anytime." whatsapp={false} /><WhatsAppGroupButton size="sm" className="min-h-11 w-full" />
         </DialogContent>
       </Dialog>
     </>
