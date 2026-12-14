@@ -1,3 +1,6 @@
+## 2026-12-14 — E61
+- Menu shows a small FREE badge on Resume Builder and Search Candidates (E61).
+
 ## 2026-12-14 — E60
 - Desktop menu no longer wraps onto two lines on laptop screens (E60).
 

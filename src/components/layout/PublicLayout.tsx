@@ -10,6 +10,7 @@ import { AreaLink } from "@/components/home/AreaLink";
 import { useState, type ReactNode } from "react";
 import { whatsappChatLink } from "@/config/contact";
 import { WhatsAppIcon } from "@/components/jobsanytime/WhatsAppIcon";
+import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { BrandLogo } from "@/components/layout/BrandLogo";
 import { homeFor, useSessionInfo } from "@/lib/auth";
@@ -26,13 +27,25 @@ import { GUEST_POST_PATH, startHiring } from "@/lib/hiring-path";
 import { PLATFORM_DISCLAIMER } from "@/lib/home-copy";
 import { HiringPromptHost } from "@/components/home/HiringPromptHost";
 
-const navLinks = [
+// Dec 14 (Mukut): "Free" is a small badge on the link instead of " — Free" in the label.
+const navLinks: readonly { to: "/jobs" | "/resume" | "/employer/candidates" | "/employers" | "/recruiters"; label: string; free?: boolean }[] = [
   { to: "/jobs", label: "Find Jobs" },
-  { to: "/resume", label: "Resume Builder — Free" },
-  { to: "/employer/candidates", label: "Search Candidates — Free" },
+  { to: "/resume", label: "Resume Builder", free: true },
+  { to: "/employer/candidates", label: "Search Candidates", free: true },
   { to: "/employers", label: "For Employers" },
   { to: "/recruiters", label: "For Recruiters" },
-] as const;
+];
+
+/** Small "FREE" badge: sits above the link's top-right corner in the desktop menu, inline in the phone menu. */
+function FreeBadge({ inline = false }: { inline?: boolean }) {
+  return (
+    <span className={inline
+      ? "ml-2 inline-flex rounded-full bg-success-bg px-1.5 py-0.5 align-middle text-[10px] font-bold uppercase leading-none tracking-wide text-success-fg"
+      : "pointer-events-none absolute -top-1.5 right-0 rounded-full bg-hero-accent px-1.5 py-0.5 text-[9px] font-bold uppercase leading-none tracking-wide text-hero-accent-foreground shadow-sm"}>
+      Free
+    </span>
+  );
+}
 
 function Logo({ inverted = false, eager = false }: { inverted?: boolean; eager?: boolean }) {
   return (
@@ -63,10 +76,11 @@ function Navbar() {
             <Link
               key={link.to}
               to={link.to}
-              className={navClass}
+              className={cn(navClass, link.free && "relative")}
               activeProps={{ className: "text-ink-foreground" }}
             >
               {link.label}
+              {link.free ? <FreeBadge /> : null}
             </Link>
           ))}
           <Link {...alertDestination(session?.roles)} className={navClass}>Job Alerts</Link>
@@ -108,7 +122,7 @@ function Navbar() {
           className="absolute inset-x-3 top-full mt-1 max-h-[calc(100dvh-5rem)] overflow-y-auto sm:inset-x-6 rounded-2xl border border-border bg-surface p-3 pb-[max(1rem,calc(env(safe-area-inset-bottom)+0.75rem))] shadow-overlay xl:hidden">
           <nav className="flex flex-col">
             {navLinks.map((link) => (
-              <Link key={link.to} to={link.to} onClick={() => setOpen(false)} className="rounded-lg px-3 py-3 text-base font-medium text-ink hover:bg-background">{link.label}</Link>
+              <Link key={link.to} to={link.to} onClick={() => setOpen(false)} className="rounded-lg px-3 py-3 text-base font-medium text-ink hover:bg-background">{link.label}{link.free ? <FreeBadge inline /> : null}</Link>
             ))}
             <Link {...alertDestination(session?.roles)} onClick={() => setOpen(false)} className="rounded-lg px-3 py-3 text-base font-medium text-ink hover:bg-background">Job Alerts</Link>
             <Link to="/whatsapp" onClick={() => setOpen(false)} className="rounded-lg px-3 py-3 text-base font-medium text-ink hover:bg-background">Jobs on WhatsApp</Link>
