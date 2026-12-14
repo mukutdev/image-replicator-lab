@@ -62,7 +62,7 @@ const authorSchema = z.object({ application_id: z.string(), by_name: z.string().
 export type FeedbackAuthor = z.infer<typeof authorSchema>;
 export async function getFeedbackAuthors(ids: string[]): Promise<FeedbackAuthor[]> {
   if (!ids.length) return [];
-  const call = supabase.rpc as unknown as (n: string, a: Record<string, unknown>) => Promise<{ data: unknown; error: { message: string } | null }>;
+  const call = supabase.rpc.bind(supabase) as unknown as (n: string, a: Record<string, unknown>) => Promise<{ data: unknown; error: { message: string } | null }>;
   const { data, error } = await call("application_feedback_authors", { _ids: ids });
   if (error) throw new Error(error.message);
   return z.array(authorSchema).parse(data ?? []);

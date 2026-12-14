@@ -1,3 +1,6 @@
+## 2026-12-14 — E52
+- Admin Custom prices (and feature switches, feedback names) work again; they failed with a 'this.rest' error (E52).
+
 ## 2026-12-13 — E51
 - Employer names: WhatsApp jobs can show the employer from the contact email domain, editable in admin (E51).
 

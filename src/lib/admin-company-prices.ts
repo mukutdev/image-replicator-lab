@@ -10,7 +10,7 @@ export const companyPriceSchema = z.object({
 export type CompanyPrice = z.infer<typeof companyPriceSchema>;
 
 type Call = (n: string, a: Record<string, unknown>) => Promise<{ data: unknown; error: { message: string } | null }>;
-const call = supabase.rpc as unknown as Call;
+const call = supabase.rpc.bind(supabase) as unknown as Call;
 
 const KIND_ORDER: Record<string, number> = { post: 0, pack: 1, plan: 2 };
 /** Posts, then packs, then plans; cheapest first inside each group (keeps 3 / 5 / 10 packs in size order). */

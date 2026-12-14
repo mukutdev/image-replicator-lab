@@ -39,7 +39,7 @@ export function useFeatureStrictOn(key: FeatureKey): boolean {
 }
 
 export async function setFeatureSwitch(key: string, enabled: boolean): Promise<void> {
-  const call = supabase.rpc as unknown as (n: string, a: Record<string, unknown>) => Promise<{ error: { message: string } | null }>;
+  const call = supabase.rpc.bind(supabase) as unknown as (n: string, a: Record<string, unknown>) => Promise<{ error: { message: string } | null }>;
   const { error } = await call("admin_set_feature_switch", { _key: key, _enabled: enabled });
   if (error) throw new Error(error.message);
 }
