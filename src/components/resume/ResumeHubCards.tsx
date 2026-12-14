@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 const ICONS: Record<ResumeStart, typeof FileUp> = { upload: FileUp, guided: Sparkles, edit: PenLine };
 export const hubCardClass = "group flex h-full min-h-24 items-center gap-4 rounded-2xl border border-border bg-surface p-5 text-left shadow-card transition-colors hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:p-6";
 
-/** Upload / Build / Edit resume: one click for job seekers; visitors sign up (Upload) or sign in (Edit) and come back; a hint for employers. */
+/** Upload / Build / Edit resume: one click for job seekers; visitors sign up (Upload, marked "Free account required" — Aron Dec 13) or sign in (Edit) and come back; a hint for employers. */
 export function ResumeHubCards({ className }: { className?: string }) {
   const { data: session } = useSessionInfo();
   const navigate = useNavigate();
@@ -22,7 +22,7 @@ export function ResumeHubCards({ className }: { className?: string }) {
           const target = resumeHubTarget(roles, a.start);
           const body = <>
             <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary"><Icon className="size-6" aria-hidden /></span>
-            <span className="min-w-0 flex-1"><span className="block text-lg font-semibold text-ink">{a.title}</span><span className="mt-0.5 block text-sm text-muted-foreground">{a.text}</span></span>
+            <span className="min-w-0 flex-1"><span className="block text-lg font-semibold text-ink">{a.title}</span><span className="mt-0.5 block text-sm text-muted-foreground">{a.text}</span>{a.start === "upload" && target.kind === "signup" ? <span className="mt-1 block text-xs font-medium text-primary">Free account required</span> : null}</span>
             <ArrowRight className="size-5 shrink-0 text-primary transition-transform group-hover:translate-x-0.5" aria-hidden />
           </>;
           return (

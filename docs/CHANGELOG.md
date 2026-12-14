@@ -1,3 +1,6 @@
+## 2026-12-14 — E55
+- Upload Resume now says "Free account required" for visitors (E55).
+
 ## 2026-12-14 — E54
 - Empty category pages: "Search all jobs" now opens all jobs (E54).
 
