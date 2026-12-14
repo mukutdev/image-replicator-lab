@@ -49,14 +49,16 @@ function Navbar() {
   const { signOut, signingOut } = useSignOut();
   const postJob = known && showPostJob(session);
   const hire = (e: React.MouseEvent) => { e.preventDefault(); setOpen(false); startHiring(); };
-  const navClass = "rounded-lg px-3 py-2 text-sm font-medium text-ink-foreground/85 transition-colors hover:bg-ink-foreground/10 hover:text-ink-foreground";
+  // Dec 14: 7 links must stay on one line at 1280–1535px (labels were wrapping): no wrapping, tighter padding until 2xl,
+  // and "WhatsApp Jobs" reads "WhatsApp" there (full label from 1536px).
+  const navClass = "whitespace-nowrap rounded-lg px-2 py-2 text-sm font-medium text-ink-foreground/85 transition-colors hover:bg-ink-foreground/10 hover:text-ink-foreground 2xl:px-3";
 
   return (
     <header className="sticky top-0 z-40 border-b border-ink-foreground/10 bg-header-dark">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 2xl:gap-4">
         <Logo inverted eager />
 
-        <nav className="hidden items-center gap-1 xl:flex">
+        <nav className="hidden items-center gap-0.5 xl:flex 2xl:gap-1">
           {navLinks.map((link) => (
             <Link
               key={link.to}
@@ -68,15 +70,15 @@ function Navbar() {
             </Link>
           ))}
           <Link {...alertDestination(session?.roles)} className={navClass}>Job Alerts</Link>
-          <Link to="/whatsapp" className={navClass} activeProps={{ className: "text-ink-foreground" }}>WhatsApp Jobs</Link>
+          <Link to="/whatsapp" className={navClass} activeProps={{ className: "text-ink-foreground" }}>WhatsApp<span className="hidden 2xl:inline"> Jobs</span></Link>
         </nav>
 
         <div className="flex items-center gap-2">
         {known && session ? <PublicTourHelp /> : null}
         <div className="hidden items-center gap-2 xl:flex">
           {/* Neutral placeholder until the session is known, so signed-in visitors never see "Sign in" flash. */}
-          {!known ? <AccountPlaceholder tone="dark" /> : session ? <PublicAccountMenu session={session} tone="dark" /> : (
-            <Link to="/login" className="inline-flex h-10 w-36 items-center justify-center rounded-lg px-3 text-sm font-medium text-ink-foreground hover:bg-ink-foreground/10">Sign in</Link>
+          {!known ? <AccountPlaceholder tone="dark" className="w-24 2xl:w-36" /> : session ? <PublicAccountMenu session={session} tone="dark" /> : (
+            <Link to="/login" className="inline-flex h-10 w-24 items-center justify-center whitespace-nowrap rounded-lg px-3 text-sm font-medium text-ink-foreground hover:bg-ink-foreground/10 2xl:w-36">Sign in</Link>
           )}
           {!known ? <AccountPlaceholder tone="dark" className="w-40 rounded-xl" /> : postJob ? (
             <Button asChild className="rounded-xl bg-primary text-primary-foreground hover:bg-primary-hover">

@@ -1,3 +1,6 @@
+## 2026-12-14 — E60
+- Desktop menu no longer wraps onto two lines on laptop screens (E60).
+
 ## 2026-12-14 — E59
 - Brooklyn has its own location; job pages link to the job's own place (E59).
 
