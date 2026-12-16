@@ -75,7 +75,9 @@ Deno.serve(async (req: Request) => {
 
   // ---- Send queued alerts ----
   if (body?.action === "send") {
-    if (!sendWindowOpen()) return json({ ok: true, sent: 0, reason: "outside sending hours" });
+    // Dec 16 (Aron): one rule for all WhatsApp senders, incl. Yom Tov and Erev Yom Tov (private.whatsapp_send_open); local rule if the check fails.
+    const { data: open, error: openErr } = await db.rpc("whatsapp_send_open");
+    if (openErr ? !sendWindowOpen() : open !== true) return json({ ok: true, sent: 0, reason: "outside sending hours" });
     const { data: rows, error } = await db.rpc("whatsapp_alert_batch", { _limit: 30 });
     if (error) return json({ ok: false, error: error.message }, 500);
     let sent = 0; const failed: number[] = [];

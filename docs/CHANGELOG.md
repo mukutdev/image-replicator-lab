@@ -1,3 +1,6 @@
+## 2026-12-16 — E71
+- All WhatsApp senders share one rule: Sun–Thu 8 AM–9 PM, Fri and Erev Yom Tov 8 AM–1 PM, never Shabbat or Yom Tov (dates 2027–2030); plan WhatsApp digests switched on (E71).
+
 ## 2026-12-16 — E70
 - Job alert emails: the whole job box is one link, with View job (E70).
 
