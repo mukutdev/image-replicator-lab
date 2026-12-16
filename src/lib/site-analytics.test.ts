@@ -67,3 +67,16 @@ describe("trackProps (named events)", () => {
     expect(new Set(TRACK_EVENTS).size).toBe(TRACK_EVENTS.length);
   });
 });
+
+describe("PostHog error noise filter", () => {
+  const ex = (v: string) => ({ event: "$exception", properties: { $pathname: "/jobs", $exception_values: [v] } });
+  it("drops scanner, ResizeObserver and empty cross-site errors", () => {
+    expect(scrubEvent(ex("Non-Error promise rejection captured with value: Object Not Found Matching Id:14, MethodName:update, ParamCount:4"))).toBeNull();
+    expect(scrubEvent(ex("ResizeObserver loop completed with undelivered notifications."))).toBeNull();
+    expect(scrubEvent(ex("Script error."))).toBeNull();
+  });
+  it("keeps real errors and other events", () => {
+    expect(scrubEvent(ex("TypeError: Failed to fetch"))).not.toBeNull();
+    expect(scrubEvent({ event: "$pageview", properties: { $pathname: "/jobs" } })).not.toBeNull();
+  });
+});

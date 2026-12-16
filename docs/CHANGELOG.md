@@ -1,3 +1,6 @@
+## 2026-12-16 — E74
+- PostHog error list no longer records noise that is not a site bug: Microsoft/Outlook link scanner (Object Not Found Matching Id), ResizeObserver loop warning, empty cross-site Script error (E74).
+
 ## 2026-12-16 — E73
 - Suffolk Health logo added to the employer logo strip (E73).
 

@@ -61,9 +61,21 @@ export function safeUrl(url: unknown): unknown {
   } catch { return url.split("?")[0]; }
 }
 type PhEvent = { event?: string; properties?: Record<string, unknown> } | null;
+/**
+ * Error noise that is not a site bug (PostHog check, Dec 16): the Outlook/Microsoft link scanner opening job links
+ * from emails ("Object Not Found Matching Id"), the harmless browser "ResizeObserver loop" warning, and
+ * "Script error." from other sites' scripts (in-app browsers, extensions) that has no details.
+ */
+const NOISE = [/^Non-Error promise rejection captured with value: Object Not Found Matching Id:\d+/, /^ResizeObserver loop/, /^Script error\.?$/];
+export function isNoiseException(p: Record<string, unknown>): boolean {
+  const values = Array.isArray(p.$exception_values) ? p.$exception_values : [p.$exception_message];
+  const v = String(values[0] ?? "");
+  return NOISE.some((re) => re.test(v));
+}
 export function scrubEvent(e: PhEvent): PhEvent {
   if (!e?.properties) return e;
   const p = e.properties;
+  if (e.event === "$exception" && isNoiseException(p)) return null;
   const path = String(p.$pathname ?? "");
   if (path.startsWith("/admin")) return null;
   for (const k of ["$current_url", "$referrer", "$initial_current_url", "$initial_referrer", "$session_entry_url"]) if (k in p) p[k] = safeUrl(p[k]);
