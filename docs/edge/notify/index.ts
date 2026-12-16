@@ -5,9 +5,11 @@ import { button, esc, layout, quote, strong } from "./email.ts";
 
 // Sends one queued notification (public.notification_queue) by email through Brevo.
 // Safe to call publicly: it only ever sends a notification the database queued, once.
+// v32 (Dec 16, Aron): application copies go to adport26@gmail.com for every job; job alert boxes are fully clickable.
 // v25 (Dec 7, Aron): application_created also sends the job seeker a warm "Application received" email.
 const SITE = Deno.env.get("SITE_URL") ?? "https://jobsanytime.mukutdev.site";
 const SENDER_EMAIL = Deno.env.get("BREVO_SENDER_EMAIL") ?? "noreply@jobsanytime.ai";
+const COPY_EMAIL = (Deno.env.get("APPLICATION_COPY_EMAIL") ?? "adport26@gmail.com").trim();
 const WHATSAPP_CHAT = "https://wa.me/13292363223";
 
 
@@ -27,11 +29,16 @@ function salaryText(j: any): string {
 function jobCard(j: any): string {
   const where = [j.city, j.state].filter(Boolean).join(", ") + (j.work_arrangement === "remote" ? " · Remote" : j.work_arrangement === "hybrid" ? " · Hybrid" : "");
   const pay = salaryText(j);
+  // v32 (Dec 16, Aron): the whole box is one link, not only the title.
+  const url = esc(`${SITE}/jobs/${j.slug}`);
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:12px 0 0;border:1px solid #E5E9F0;border-radius:12px;">
-  <tr><td style="padding:14px 16px;font-family:${FONT};">
-    <a href="${esc(`${SITE}/jobs/${j.slug}`)}" target="_blank" style="font-size:16px;font-weight:700;color:#0F172A;text-decoration:none;">${esc(j.title)}</a>
-    <div style="font-size:14px;color:#475569;padding-top:4px;">${esc(shownEmployer(j, ""))}${where ? ` · ${esc(where)}` : ""}</div>
-    ${pay ? `<div style="font-size:14px;color:#0F172A;font-weight:600;padding-top:4px;">${esc(pay)}</div>` : ""}
+  <tr><td style="padding:0;font-family:${FONT};">
+    <a href="${url}" target="_blank" style="display:block;padding:14px 16px;text-decoration:none;color:#0F172A;border-radius:12px;">
+      <span style="display:block;font-size:16px;font-weight:700;color:#0F172A;">${esc(j.title)}</span>
+      <span style="display:block;font-size:14px;color:#475569;padding-top:4px;">${esc(shownEmployer(j, ""))}${where ? ` · ${esc(where)}` : ""}</span>
+      ${pay ? `<span style="display:block;font-size:14px;color:#0F172A;font-weight:600;padding-top:4px;">${esc(pay)}</span>` : ""}
+      <span style="display:block;font-size:14px;color:#2563EB;font-weight:600;padding-top:8px;">View job &rarr;</span>
+    </a>
   </td></tr></table>`;
 }
 const unsubFooter = (url: string) => `You&rsquo;re receiving this because you asked for job alerts on JobsAnytime.<br><a href="${esc(url)}" target="_blank" style="color:#64748B;text-decoration:underline;">Unsubscribe from this alert</a>`;
@@ -164,19 +171,15 @@ async function build(db: any, item: any): Promise<Mail[]> {
       // Optional hiring-manager address set on the job (kept private)
       const { data: fwd } = await db.rpc("job_applications_email_for_notify", { _job_id: app.job_id });
       if (typeof fwd === "string" && fwd && fwd.toLowerCase() !== to?.email?.toLowerCase()) out.push(mail({ email: fwd }));
-      // Jobs of the site's own company (imported / WhatsApp jobs): every admin gets a copy too (Aron, Dec 1).
+      // v32 (Aron, Dec 16): every application on every job (site jobs and employer jobs) is copied to ONE address,
+      // APPLICATION_COPY_EMAIL (default adport26@gmail.com), so results can be followed live. Site's own jobs no longer go to the admins.
       const ownerId = job?.companies?.owner_id as string | undefined;
-      if (ownerId) {
+      const sent = new Set(out.map((m) => m.to[0].email.toLowerCase()));
+      if (ownerId && out.length && to) {
         const { data: ownerIsAdmin } = await db.from("user_roles").select("user_id").eq("user_id", ownerId).eq("role", "admin").limit(1);
-        if (ownerIsAdmin?.length) {
-          const sent = new Set(out.map((m) => m.to[0].email.toLowerCase()));
-          const { data: admins } = await db.from("user_roles").select("user_id").eq("role", "admin");
-          for (const a of admins ?? []) {
-            const p = await profileEmail(a.user_id);
-            if (p && !sent.has(p.email.toLowerCase())) { out.push(mail(p)); sent.add(p.email.toLowerCase()); }
-          }
-        }
+        if (ownerIsAdmin?.length && out[0].to[0].email.toLowerCase() === to.email.toLowerCase()) { out.shift(); sent.delete(to.email.toLowerCase()); }
       }
+      if (COPY_EMAIL && !sent.has(COPY_EMAIL.toLowerCase())) out.push(mail({ email: COPY_EMAIL }));
       // The job seeker: "Application received" (Aron, Dec 7). Last, so a failure never re-sends employer copies first.
       const seeker = await profileEmail(app.candidate_id);
       if (seeker) out.push(await applicantReceipt(db, app, job, seeker, fullName));
@@ -473,3 +476,4 @@ async function build(db: any, item: any): Promise<Mail[]> {
   }
   return [];
 }
+

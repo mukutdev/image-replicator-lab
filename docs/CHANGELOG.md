@@ -1,3 +1,9 @@
+## 2026-12-16 — E70
+- Job alert emails: the whole job box is one link, with View job (E70).
+
+## 2026-12-16 — E69
+- Every application on every job is emailed to adport26@gmail.com; site-company jobs no longer go to the admin inboxes (E69).
+
 ## 2026-12-16 — E68
 - Every job description now has emails, phone numbers and links removed on save; the Executive Assistant (Jackson Holdings) post was cleaned (E68).
 
