@@ -1,3 +1,6 @@
+## 2026-12-16 — E68
+- Every job description now has emails, phone numbers and links removed on save; the Executive Assistant (Jackson Holdings) post was cleaned (E68).
+
 ## 2026-12-16 — E67
 - When a network blocks the database address, requests retry through jobsanytime.net/sb/ (reads always, writes only if blocked before sending) and the rest of the visit uses that path (E67).
 
