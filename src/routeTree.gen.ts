@@ -102,6 +102,7 @@ import { Route as JobsIndexRouteImport } from './routes/jobs.index'
 import { Route as JobsSlugRouteImport } from './routes/jobs.$slug'
 import { Route as RecruitersIndexRouteImport } from './routes/recruiters.index'
 import { Route as RecruitersPasteRouteImport } from './routes/recruiters.paste'
+import { Route as SbSplatRouteImport } from './routes/sb.$'
 import { Route as WeeklyEmailUnsubscribeRouteImport } from './routes/weekly-email.unsubscribe'
 import { Route as CandidateInterviewSessionIdRouteImport } from './routes/candidate.interview.$sessionId'
 import { Route as EmployerJobsIndexRouteImport } from './routes/employer.jobs.index'
@@ -580,6 +581,11 @@ const RecruitersPasteRoute = RecruitersPasteRouteImport.update({
   path: '/paste',
   getParentRoute: () => RecruitersRoute,
 } as any)
+const SbSplatRoute = SbSplatRouteImport.update({
+  id: '/sb/$',
+  path: '/sb/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const WeeklyEmailUnsubscribeRoute = WeeklyEmailUnsubscribeRouteImport.update({
   id: '/weekly-email/unsubscribe',
   path: '/weekly-email/unsubscribe',
@@ -733,6 +739,7 @@ export interface FileRoutesByFullPath {
   '/help/$slug': typeof HelpSlugRoute
   '/jobs/$slug': typeof JobsSlugRoute
   '/recruiters/paste': typeof RecruitersPasteRoute
+  '/sb/$': typeof SbSplatRoute
   '/weekly-email/unsubscribe': typeof WeeklyEmailUnsubscribeRoute
   '/admin/': typeof AdminIndexRoute
   '/candidate/': typeof CandidateIndexRoute
@@ -835,6 +842,7 @@ export interface FileRoutesByTo {
   '/help/$slug': typeof HelpSlugRoute
   '/jobs/$slug': typeof JobsSlugRoute
   '/recruiters/paste': typeof RecruitersPasteRoute
+  '/sb/$': typeof SbSplatRoute
   '/weekly-email/unsubscribe': typeof WeeklyEmailUnsubscribeRoute
   '/admin': typeof AdminIndexRoute
   '/candidate': typeof CandidateIndexRoute
@@ -943,6 +951,7 @@ export interface FileRoutesById {
   '/help_/$slug': typeof HelpSlugRoute
   '/jobs/$slug': typeof JobsSlugRoute
   '/recruiters/paste': typeof RecruitersPasteRoute
+  '/sb/$': typeof SbSplatRoute
   '/weekly-email/unsubscribe': typeof WeeklyEmailUnsubscribeRoute
   '/admin/': typeof AdminIndexRoute
   '/candidate/': typeof CandidateIndexRoute
@@ -1052,6 +1061,7 @@ export interface FileRouteTypes {
     | '/help/$slug'
     | '/jobs/$slug'
     | '/recruiters/paste'
+    | '/sb/$'
     | '/weekly-email/unsubscribe'
     | '/admin/'
     | '/candidate/'
@@ -1154,6 +1164,7 @@ export interface FileRouteTypes {
     | '/help/$slug'
     | '/jobs/$slug'
     | '/recruiters/paste'
+    | '/sb/$'
     | '/weekly-email/unsubscribe'
     | '/admin'
     | '/candidate'
@@ -1261,6 +1272,7 @@ export interface FileRouteTypes {
     | '/help_/$slug'
     | '/jobs/$slug'
     | '/recruiters/paste'
+    | '/sb/$'
     | '/weekly-email/unsubscribe'
     | '/admin/'
     | '/candidate/'
@@ -1314,6 +1326,7 @@ export interface RootRouteChildren {
   CompaniesSlugRoute: typeof CompaniesSlugRoute
   DevUiRoute: typeof DevUiRoute
   HelpSlugRoute: typeof HelpSlugRoute
+  SbSplatRoute: typeof SbSplatRoute
   WeeklyEmailUnsubscribeRoute: typeof WeeklyEmailUnsubscribeRoute
 }
 
@@ -1970,6 +1983,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RecruitersPasteRouteImport
       parentRoute: typeof RecruitersRoute
     }
+    '/sb/$': {
+      id: '/sb/$'
+      path: '/sb/$'
+      fullPath: '/sb/$'
+      preLoaderRoute: typeof SbSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/weekly-email/unsubscribe': {
       id: '/weekly-email/unsubscribe'
       path: '/weekly-email/unsubscribe'
@@ -2279,6 +2299,7 @@ const rootRouteChildren: RootRouteChildren = {
   CompaniesSlugRoute: CompaniesSlugRoute,
   DevUiRoute: DevUiRoute,
   HelpSlugRoute: HelpSlugRoute,
+  SbSplatRoute: SbSplatRoute,
   WeeklyEmailUnsubscribeRoute: WeeklyEmailUnsubscribeRoute,
 }
 export const routeTree = rootRouteImport

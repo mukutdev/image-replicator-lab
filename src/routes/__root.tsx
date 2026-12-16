@@ -31,6 +31,10 @@ import figtreeFont from "@fontsource-variable/figtree/files/figtree-latin-wght-n
 import { loadCategories, useCategories } from "@/config/categories";
 import { toast } from "sonner";
 import { loadAnalyticsTags, trackPageView } from "@/lib/site-analytics";
+import { installSupabaseFallback } from "@/lib/supabase-fallback";
+
+// Before any database request: retry through jobsanytime.net/sb/ on networks that block the database address.
+if (typeof window !== "undefined") installSupabaseFallback();
 
 function NotFoundComponent() {
   return (

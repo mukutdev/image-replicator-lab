@@ -1,3 +1,6 @@
+## 2026-12-16 — E67
+- When a network blocks the database address, requests retry through jobsanytime.net/sb/ (reads always, writes only if blocked before sending) and the rest of the visit uses that path (E67).
+
 ## 2026-12-16 — E66
 - Sign-in code screen tells people to check Spam/Promotions/Updates if the code email does not arrive (E66).
 
