@@ -1,3 +1,6 @@
+## 2026-12-16 — E73
+- Suffolk Health logo added to the employer logo strip (E73).
+
 ## 2026-12-16 — E72
 - Amerigroup Health logo added to the employer logo strip (E72).
 

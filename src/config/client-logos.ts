@@ -15,7 +15,7 @@ export const CLIENT_LOGOS: ClientLogo[] = [
   { file: "accurate-data-services.png" }, { file: "amerigroup-health.png", fill: true }, { file: "bh-photo.png" }, { file: "bhired.svg" }, { file: "culinary-depot.png", url: culinaryAsset.url },
   { file: "eisenstein-realty.png", dark: true }, { file: "elevate-career.svg", dark: true }, { file: "essek-recruiting.svg" }, { file: "fig.png", url: figAsset.url },
   { file: "gridpoint.png", url: gridpointAsset.url, dark: true }, { file: "hire-solutions.png", url: hireAsset.url, name: "Hire Partners", fill: true }, { file: "ice-breaker-recruiting.png", dark: true }, { file: "kosher-koupon.png" },
-  { file: "mai-placement.png", url: maiAsset.url, dark: true, fill: true }, { file: "nevut.png", dark: true }, { file: "ritas.png" }, { file: "sparks-center.png", tight: true }, { file: "yedei-chesed.png", tight: true },
+  { file: "mai-placement.png", url: maiAsset.url, dark: true, fill: true }, { file: "nevut.png", dark: true }, { file: "ritas.png" }, { file: "sparks-center.png", tight: true }, { file: "suffolk-health.png", tight: true }, { file: "yedei-chesed.png", tight: true },
 ];
 const SPECIAL: Record<string, string> = { bh: "B&H", bhired: "BHired", ritas: "Rita's" };
 /** Company name from the file name: "eisenstein-realty.png" → "Eisenstein Realty". */

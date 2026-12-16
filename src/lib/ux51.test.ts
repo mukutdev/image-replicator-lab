@@ -20,7 +20,7 @@ describe("UX-51", () => {
     expect(logoAlt("eisenstein-realty.png")).toBe("Eisenstein Realty");
     expect(logoAlt("bh-photo.png")).toBe("B&H Photo");
     expect(logoSrc("fig.png")).toBe("/logos/fig.png");
-    expect(CLIENT_LOGOS).toHaveLength(18);
+    expect(CLIENT_LOGOS).toHaveLength(19);
   });
   it("trial option needs started and active", () => {
     expect(showTrialOption({ started: true, active: true })).toBe(true);
