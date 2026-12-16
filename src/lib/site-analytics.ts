@@ -68,7 +68,7 @@ type PhEvent = { event?: string; properties?: Record<string, unknown> } | null;
  */
 const NOISE = [/^Non-Error promise rejection captured with value: Object Not Found Matching Id:\d+/, /^ResizeObserver loop/, /^Script error\.?$/];
 export function isNoiseException(p: Record<string, unknown>): boolean {
-  const values = Array.isArray(p.$exception_values) ? p.$exception_values : [p.$exception_message];
+  const values = Array.isArray(p["$exception_values"]) ? p["$exception_values"] : [p["$exception_message"]];
   const v = String(values[0] ?? "");
   return NOISE.some((re) => re.test(v));
 }
