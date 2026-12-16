@@ -56,6 +56,7 @@ export function EmailCodeStep({ email, resendAt, onResend, onResent, onDifferent
       <CodeInput ref={input} value={code} error={error} disabled={busy} onChange={value => { setCode(value); setError(null); if (value.length === 6) void verify(value); }} />
       <Button className="h-11 w-full" type="submit" loading={busy} loadingText="Please wait…" disabled={code.length !== 6}>Verify code</Button>
     </form>
+    <p className="text-center text-sm text-muted-foreground">No email after a minute? Check your Spam, Promotions or Updates folder. Codes come from JobsAnytime.</p>
     <Button variant="outline" className="h-11 w-full" disabled={busy || seconds > 0} onClick={() => void resend()}>{seconds > 0 ? `Send a new code in ${seconds}s` : "Send a new code"}</Button>
   </div>;
 }

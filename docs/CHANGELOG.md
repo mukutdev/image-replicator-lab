@@ -1,3 +1,6 @@
+## 2026-12-16 — E66
+- Sign-in code screen tells people to check Spam/Promotions/Updates if the code email does not arrive (E66).
+
 ## 2026-12-14 — E65
 - Paid jobs now go to the WhatsApp groups (Bombard 3 times); WhatsApp job alerts are sent to seekers who asked (E65).
 
