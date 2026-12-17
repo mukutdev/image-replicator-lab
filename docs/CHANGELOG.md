@@ -1,3 +1,6 @@
+## 2026-12-17 — E79
+- WhatsApp import safety net: n8n records every message (Record Message node) and sends the full text with each job; job-ingest v14 keeps every failed save; ingest-audit (every 10 min) compares jobs in each message with jobs saved and emails the admins about anything missing (E79).
+
 ## 2026-12-17 — E77
 - New favicon; WhatsApp import: short jobs always saved (v13), n8n keeps the shared heading/apply text in each job, beginner = Entry level; Clevel Staffing Secretary (Woodcliff Lake) recovered, Bookkeeper/Shipping set to Entry level (E77).
 

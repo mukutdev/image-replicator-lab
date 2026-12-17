@@ -62,9 +62,20 @@ Deno.serve(async (req: Request) => {
 
   const b = await req.json().catch(() => null);
   const job = Array.isArray(b) ? b[0] : b;
+  const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
+  // Dec 17 (Mukut: "every single job posted accurately"): every WhatsApp message is recorded (ingest_messages), every failed save
+  // is kept (ingest_failures), and the ingest-audit function compares the jobs in each message with the jobs saved, every 10 minutes.
+  const msgId = str(job?.message_id, 300);
+  const sourceText = typeof job?.source_text === "string" ? job.source_text.slice(0, 8000) : "";
+  if (msgId) await db.rpc("ingest_note_message", { _message_id: msgId, _group_id: str(job?.group_id, 200), _body: sourceText }).then(() => null, () => null);
+  if (job?.action === "seen") return json({ ok: true, seen: !!msgId });
+  const fail = async (status: number, error: string) => {
+    await db.rpc("ingest_note_failure", { _message_id: msgId, _idx: Number.isInteger(job?.index) ? job.index : null, _title: str(job?.title, 200), _error: error, _payload: job ?? null }).then(() => null, () => null);
+    return json({ ok: false, error }, status);
+  };
   const title = str(job?.title, 200);
   let description = typeof job?.description === "string" ? job.description.slice(0, 20000) : "";
-  if (!title) return json({ ok: false, error: "title is required" }, 400);
+  if (!title) return await fail(400, "title is required");
   // Dec 17 (Aron): short WhatsApp jobs were lost ("Secretary" / "Entry level" texts: under 10 characters -> 400, under 30 -> DB check).
   // A short text is kept and completed with a sentence from the title, town, pay and job type, so it always saves.
   if (plain(description).length < 60) {
@@ -75,9 +86,8 @@ Deno.serve(async (req: Request) => {
   }
   const wpId = Number(job?.wp_id) > 0 ? Number(job.wp_id) : null;
   const messageId = str(job?.message_id, 200);
-  if (!wpId && !messageId) return json({ ok: false, error: "wp_id or message_id is required" }, 400);
+  if (!wpId && !messageId) return await fail(400, "wp_id or message_id is required");
 
-  const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
   const meta = { company: str(job?.company, 200) ?? "", location: str(job?.location, 200) ?? "", salary: str(job?.salary, 200) ?? "", job_type: str(job?.job_type, 60) ?? "", recruiter_email: str(job?.recruiter_email, 200) ?? "" };
 
   // AI files the job (category, area, pay numbers, job type). If the AI is down, the job still goes live under "Other".
@@ -145,7 +155,7 @@ ${catList}
     title, content_html: toHtml(description), ...meta,
   };
   const { data, error } = await db.rpc("job_ingest_apply", { _src: src, _map: map });
-  if (error) { console.error("ingest failed", error.message); return json({ ok: false, error: "could not save the job" }, 500); }
+  if (error) { console.error("ingest failed", error.message); return await fail(500, `could not save the job: ${error.message}`); }
   const out = data as { outcome: string; job_id: string; slug?: string };
   let slug = out.slug ?? null;
   if (!slug && out.job_id) { const { data: j } = await db.from("jobs").select("slug").eq("id", out.job_id).maybeSingle(); slug = j?.slug ?? null; }
