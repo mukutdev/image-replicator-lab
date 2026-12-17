@@ -10,7 +10,7 @@ import { pageHead } from "@/lib/seo";
 
 /** C3: "Build My Resume — Free" for visitors. The questions open right away; sign-up comes at the end and the answers carry over. */
 export const Route = createFileRoute("/resume-builder")({
-  head: () => pageHead("Free Resume Builder — JobsAnytime", "Answer a few simple questions and we write your resume for you. Free."),
+  head: () => pageHead("Build Your Resume Free with AI — JobsAnytime", "Answer a few simple questions and we write your resume for you. Free."),
   errorComponent: PublicRouteError,
   notFoundComponent: PublicRouteNotFound,
   component: GuestResumeBuilder,

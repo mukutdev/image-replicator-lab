@@ -108,7 +108,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       // Staging: keep every page out of search indexes until launch (SEO_INDEXING in src/config/seo.ts).
       ...(SEO_INDEXING ? [] : [{ name: "robots", content: "noindex, nofollow" }]),
-      { title: "JobsAnytime: Jobs across Jewish communities" },
+      { title: "JobsAnytime — Jewish Jobs in NY & NJ | Post a free job" },
       {
         name: "description",
         content: "Find jobs or hire in Brooklyn, Lakewood, Monsey and beyond. Post a job free in minutes.",

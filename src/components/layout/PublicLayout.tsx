@@ -167,6 +167,7 @@ const footerCols = [
     title: "Job seekers",
     links: [
       { to: "/jobs", label: "Browse jobs" },
+      { to: "/resume", label: "Free AI Resume Builder" },
       { to: "/candidate/matches", label: "Jobs for you" },
       { to: "/candidate/alerts", label: "Job Alerts" },
       { to: "/job-seekers", label: "Job seeker tools" },

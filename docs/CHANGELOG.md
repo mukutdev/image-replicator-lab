@@ -1,3 +1,6 @@
+## 2026-12-16 — E75
+- Homepage title "JobsAnytime — Jewish Jobs in NY & NJ | Post a free job" + new description; clear titles on every public page; footer links Free AI Resume Builder (E75).
+
 ## 2026-12-16 — E74
 - PostHog error list no longer records noise that is not a site bug: Microsoft/Outlook link scanner (Object Not Found Matching Id), ResizeObserver loop warning, empty cross-site Script error (E74).
 

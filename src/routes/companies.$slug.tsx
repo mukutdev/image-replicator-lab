@@ -22,7 +22,7 @@ export const Route = createFileRoute("/companies/$slug")({
   },
   head: ({ loaderData, params }) => {
     if (!loaderData) return { meta: [{ title: "Company unavailable — JobsAnytime" }, { name: "robots", content: "noindex" }] };
-    const title = `${loaderData.name} careers — JobsAnytime`;
+    const title = `Jobs at ${loaderData.name} — JobsAnytime`;
     return {
       meta: [
         { title },

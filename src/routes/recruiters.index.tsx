@@ -16,7 +16,7 @@ import { recruiterTrialAction, startTrial, trialDaysLeft, trialQuery, TRIAL_POSI
 import { HeroArt } from "@/components/home/HeroArt";
 export const Route = createFileRoute("/recruiters/")({
   validateSearch: (s: Record<string, unknown>): { start?: string } => typeof s["start"] === "string" || typeof s["start"] === "number" ? { start: String(s["start"]) } : {},
-  head: () => pageHead("Recruiters · Hire faster", "Post once, get matched candidates, prescreened interviews and community-wide reach. Start a 14-day free trial with no card needed."), component: RecruitersPage,
+  head: () => pageHead("For Recruiters & Staffing Agencies", "Post once, get matched candidates, prescreened interviews and community-wide reach. Start a 14-day free trial with no card needed."), component: RecruitersPage,
 });
 function RecruitersPage() {
   useRoleShown();

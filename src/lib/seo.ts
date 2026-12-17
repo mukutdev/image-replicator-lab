@@ -1,5 +1,6 @@
 export function pageHead(title: string, description: string) {
-  const full = `${title} — JobsAnytime`;
+  // Never "… — JobsAnytime — JobsAnytime" (Dec 17 SEO fix).
+  const full = /JobsAnytime/.test(title) ? title : `${title} — JobsAnytime`;
   return {
     meta: [
       { title: full },

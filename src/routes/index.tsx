@@ -50,7 +50,7 @@ const WhoAreYouDialog = lazy(() => import("@/components/home/WhoAreYouDialog"));
 export const Route = createFileRoute("/")({
   loader: ({ context }) => context.queryClient.ensureQueryData(seoPageQuery("home")),
   head: ({ loaderData }) => {
-    const head = seoPageHead(loaderData, SEO_DEFAULTS["home"] ?? { title: "JobsAnytime", description: "Jobs across Jewish communities." }, "/");
+    const head = seoPageHead(loaderData, SEO_DEFAULTS["home"] ?? { title: "JobsAnytime — Jewish Jobs in NY & NJ | Post a free job", description: "Reach 30,000+ job seekers on WhatsApp and JobsAnytime.net. Post a job free, build a free AI resume, and get new jobs by email alerts and WhatsApp." }, "/");
     return { ...head, links: [...head.links, { rel: "preload", as: "image", href: heroHomeUrl, fetchPriority: "high" }] };
   },
   errorComponent: PublicRouteError,

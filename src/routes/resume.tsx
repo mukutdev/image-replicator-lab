@@ -6,7 +6,7 @@ import { RESUME_PRIVACY } from "@/lib/resume-hub";
 import { seoPageHead } from "@/lib/seo-pages";
 
 export const Route = createFileRoute("/resume")({
-  head: () => seoPageHead(null, { title: "Your resume — JobsAnytime", description: "Upload your resume, build one with AI help, or edit the one you have. Free for job seekers." }, "/resume"),
+  head: () => seoPageHead(null, { title: "Free AI Resume Builder — JobsAnytime", description: "Upload your resume, build one with AI help, or edit the one you have. Free for job seekers." }, "/resume"),
   component: ResumeHubPage,
 });
 

@@ -9,7 +9,7 @@ import { RESUME_PRIVACY } from "@/lib/resume-hub";
 import { seoPageHead } from "@/lib/seo-pages";
 
 export const Route = createFileRoute("/job-seekers")({
-  head: () => seoPageHead(null, { title: "For job seekers — JobsAnytime", description: "Upload or build your resume, browse local jobs, get job alerts by email and apply in Jewish communities." }, "/job-seekers"),
+  head: () => seoPageHead(null, { title: "For Job Seekers: Free Tools & Job Alerts — JobsAnytime", description: "Upload or build your resume, browse local jobs, get job alerts by email and apply in Jewish communities." }, "/job-seekers"),
   component: JobSeekersPage,
 });
 
