@@ -1,3 +1,6 @@
+## 2026-12-17 — E80
+- WhatsApp group posts: wrong session name fixed (posts failed since launch); every Auto Post run is now checked and a failed send emails the admins (E80).
+
 ## 2026-12-17 — E79
 - WhatsApp import safety net: n8n records every message (Record Message node) and sends the full text with each job; job-ingest v14 keeps every failed save; ingest-audit (every 10 min) compares jobs in each message with jobs saved and emails the admins about anything missing (E79).
 

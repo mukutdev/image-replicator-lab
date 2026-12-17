@@ -13,6 +13,14 @@ const SOURCES: Record<string, { name: string; fix: string }> = {
 <li>If it stays STARTING or FAILED: in Hostinger → VPS → Docker Manager, open the menu of <b>waha-wrtm</b> and click <b>Update</b> (WhatsApp often stops accepting old versions), then check the dashboard again.</li></ol>
 <p>Until this is fixed, jobs posted in the WhatsApp groups do not reach jobsanytime.net and are not broadcast.</p>`,
   },
+  // Dec 17: the group posts (n8n "Auto Post to multiple groups") failed silently for 2 days (wrong WAHA session name).
+  // Auto Post now reports after every run: ok when all groups got the post, a problem when any send failed.
+  broadcast: {
+    name: "WhatsApp group posts (n8n workflow \"Auto Post to multiple groups\")",
+    fix: `<ol><li>Open n8n (n8n-sbdn.srv1765080.hstgr.cloud) \u2192 workflow <b>Auto Post to multiple groups</b> \u2192 Executions, open the last run and look at the <b>WAHA sendText</b> step for the error.</li>
+<li>"Session ... does not exist": the session name in that step must be exactly <b>jobsAnytime</b>. "401": the WAHA API key changed \u2014 update the X-Api-Key in that step. "Not in WORKING status": see the WhatsApp connection email / WAHA dashboard.</li></ol>
+<p>Until this is fixed, jobs are saved on the website but are not posted to the WhatsApp groups.</p>`,
+  },
   jobflow: {
     name: "WhatsApp \u2192 website job automation (n8n workflow \"Jobsanytime\")",
     fix: `<ol><li>Open n8n (n8n-sbdn.srv1765080.hstgr.cloud) \u2192 workflow <b>Jobsanytime</b> \u2192 Executions, and open the failed run to see which step failed.</li>
