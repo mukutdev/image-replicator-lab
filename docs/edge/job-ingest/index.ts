@@ -65,11 +65,13 @@ Deno.serve(async (req: Request) => {
   const title = str(job?.title, 200);
   let description = typeof job?.description === "string" ? job.description.slice(0, 20000) : "";
   if (!title) return json({ ok: false, error: "title is required" }, 400);
-  // Dec 17 (Aron): a WhatsApp message with several short jobs lost the one whose text was only a word or two
-  // ("title and description are required"). A short or empty text now becomes the title (+ place / job type), never a lost job.
-  if (plain(description).length < 10) {
-    const loc = str(job?.location, 200), typ = str(job?.job_type, 60);
-    description = [esc(title), loc ? `Location: ${esc(loc)}` : "", typ ? `Job type: ${esc(typ)}` : "", plain(description) && plain(description) !== title ? esc(plain(description)) : ""].filter(Boolean).map((l) => `<p>${l}</p>`).join("\n");
+  // Dec 17 (Aron): short WhatsApp jobs were lost ("Secretary" / "Entry level" texts: under 10 characters -> 400, under 30 -> DB check).
+  // A short text is kept and completed with a sentence from the title, town, pay and job type, so it always saves.
+  if (plain(description).length < 60) {
+    const loc = str(job?.location, 200), typ = str(job?.job_type, 60), pay = str(job?.salary, 200), own = plain(description);
+    description = [own && own.toLowerCase() !== title.toLowerCase() ? esc(own) : "",
+      esc(`${title} position${loc ? ` in ${loc}` : ""}.`), pay ? `Pay: ${esc(pay)}.` : "", typ ? `Job type: ${esc(typ)}.` : "", "Apply on JobsAnytime."]
+      .filter(Boolean).map((l) => `<p>${l}</p>`).join("\n");
   }
   const wpId = Number(job?.wp_id) > 0 ? Number(job.wp_id) : null;
   const messageId = str(job?.message_id, 200);

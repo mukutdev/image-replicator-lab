@@ -1,3 +1,6 @@
+## 2026-12-17 — E77
+- New favicon; WhatsApp import: short jobs always saved (v13), n8n keeps the shared heading/apply text in each job, beginner = Entry level; Clevel Staffing Secretary (Woodcliff Lake) recovered, Bookkeeper/Shipping set to Entry level (E77).
+
 ## 2026-12-16 — E76
 - job-ingest v12: short job texts are kept (title + place + job type) instead of rejected; AI sets experience level (beginner/no experience = Entry level); job_ingest_apply saves it (E76).
 
