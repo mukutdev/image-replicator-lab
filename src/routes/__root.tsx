@@ -17,6 +17,7 @@ import { Suspense, useEffect, type ReactNode } from "react";
 import { PageSkeleton } from "@/components/motion/Skeletons";
 
 import { Toaster } from "@/components/ui/sonner";
+import { SiteNotice } from "@/components/app/SiteNotice";
 import appCss from "../styles.css?url";
 import { reportError } from "../lib/error-reporting";
 import { isChunkLoadError, reloadOnceForNewVersion } from "../lib/chunk-reload";
@@ -223,6 +224,7 @@ function RootComponent() {
       <TourRoot>
       <SkipLink />
       <NavigationFeedback />
+      <SiteNotice />
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Suspense fallback={<PageSkeleton />}><Outlet /></Suspense>
       <Toaster />
