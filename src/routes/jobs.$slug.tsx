@@ -22,7 +22,7 @@ import { DbCompanyLogo, FeaturedBadge, PublicJobCard } from "@/components/jobsan
 import { SampleTag } from "@/components/jobsanytime/SampleTag";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { type PublicJobDetail } from "@/lib/db/jobs";
+import { getJobBySlug, type PublicJobDetail } from "@/lib/db/jobs";
 import { getAppliedJob } from "@/lib/applied-job";
 import { TableSkeleton } from "@/components/motion/Skeletons";
 import { jobRowsFromCache, cachedRelatedJobs } from "@/lib/related-jobs";
@@ -95,8 +95,13 @@ function JobNotFound() {
   const { slug } = Route.useParams();
   const { data: session } = useSessionInfo();
   const appliedJob = useQuery({ queryKey: ["candidate", "applied-job", session?.userId, slug], queryFn: () => getAppliedJob(slug), enabled: !!session?.roles.includes("candidate") });
-  if (appliedJob.isLoading) return <TableSkeleton rows={4} />;
+  // E82 (Aron, Dec 17): admins (and the job's own employer) can preview a job that is not live yet, e.g. from the
+  // approval screen. RLS decides what this browser read returns; it never uses the public cache.
+  const canPreview = !!session && (session.roles.includes("admin") || session.roles.includes("employer"));
+  const previewJob = useQuery({ queryKey: ["staff", "job-preview", session?.userId, slug], queryFn: async () => { const j = await getJobBySlug(slug); return j && !j.is_demo ? j : null; }, enabled: canPreview });
+  if (appliedJob.isLoading || (canPreview && previewJob.isLoading)) return <TableSkeleton rows={4} />;
   if (appliedJob.data) return <JobDetail jobOverride={appliedJob.data} />;
+  if (previewJob.data) return <JobDetail jobOverride={previewJob.data} preview />;
   return (
     <div className="mx-auto max-w-xl px-4 py-24 text-center">
       <h1 className="text-2xl font-bold text-ink">This job is no longer available</h1>
@@ -115,12 +120,12 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-function JobDetail({ jobOverride }: { jobOverride?: PublicJobDetail } = {}) {
+function JobDetail({ jobOverride, preview = false }: { jobOverride?: PublicJobDetail; preview?: boolean } = {}) {
   const { slug } = Route.useParams();
   const { ref } = Route.useSearch();
   const { data: publicJob } = useSuspenseQuery(jobQuery(slug));
   const job = jobOverride ?? publicJob;
-  useEffect(() => { if (job && !job.is_demo) track("job_viewed", { slug: job.slug, category: job.category_slug ?? undefined, tier: job.post_type ?? undefined }); }, [job?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (job && !job.is_demo && !preview) track("job_viewed", { slug: job.slug, category: job.category_slug ?? undefined, tier: job.post_type ?? undefined }); }, [job?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!job || !ref) return;
     saveReferral(job.id, ref);
@@ -168,7 +173,7 @@ function JobDetail({ jobOverride }: { jobOverride?: PublicJobDetail } = {}) {
   const isApplied = justApplied || !!applied.data;
   // The server also blocks applying without a resume; this explains it up front.
   const jobClosed = job.status !== "active";
-  const closedLabel = seekerJobStatusLabel(job.status) ?? "Job closed";
+  const closedLabel = preview && job.status !== "active" && !seekerJobStatusLabel(job.status) ? "Not live yet" : seekerJobStatusLabel(job.status) ?? "Job closed";
   const needsResume = !jobClosed && !!job.require_resume && isCandidate && !!myProfile.data && !myProfile.data.resume_path;
 
   const share = sharePayload(job, employer.name ?? "JobsAnytime", currentOrigin());
@@ -187,6 +192,11 @@ function JobDetail({ jobOverride }: { jobOverride?: PublicJobDetail } = {}) {
 
   return (
     <div className="mx-auto max-w-7xl px-4 pt-8 pb-28 sm:px-6 sm:pt-10 lg:pb-10">
+      {preview && job.status !== "active" ? (
+        <p role="status" className="mb-4 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-900">
+          Preview: this job is not live yet ({job.status === "pending_approval" ? "waiting for approval" : job.status.replace(/_/g, " ")}). Only you can see this page.
+        </p>
+      ) : null}
       <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground">
         <Link to="/jobs" className="hover:text-primary">Jobs</Link>
         <CrumbSep />
