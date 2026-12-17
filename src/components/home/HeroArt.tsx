@@ -14,7 +14,7 @@ export function HeroArt({ className }: { className?: string }) {
     <div className={cn("relative mx-auto w-full min-w-0 max-w-xl pb-2 lg:pb-12", className)}>
       <div className="relative aspect-[3/2] w-full">
       <div className="absolute inset-x-[26%] bottom-[14%] top-[2%] rounded-t-full bg-hero-arch" aria-hidden />
-      <img src={personUrl} alt="Smiling job seeker with a laptop giving a thumbs up" width={1000} height={662} fetchPriority="high" decoding="async" className="relative h-full w-full object-contain drop-shadow-2xl" />
+      <img src={personUrl} alt="Smiling job seeker wearing a kippah, holding a laptop and giving a thumbs up" width={1000} height={662} fetchPriority="high" decoding="async" className="relative h-full w-full object-contain drop-shadow-2xl" />
       <div className="absolute inset-y-[3%] left-0 flex w-[25%] flex-col items-start justify-between">
         <div className="flex size-14 flex-col items-center justify-center rounded-full border-2 border-primary/40 bg-surface text-center shadow-raised sm:size-20">
           <span className="nums text-base font-bold leading-none text-ink sm:text-2xl">{HERO_BADGES.speed.value}</span>
