@@ -63,8 +63,14 @@ Deno.serve(async (req: Request) => {
   const b = await req.json().catch(() => null);
   const job = Array.isArray(b) ? b[0] : b;
   const title = str(job?.title, 200);
-  const description = typeof job?.description === "string" ? job.description.slice(0, 20000) : "";
-  if (!title || plain(description).length < 10) return json({ ok: false, error: "title and description are required" }, 400);
+  let description = typeof job?.description === "string" ? job.description.slice(0, 20000) : "";
+  if (!title) return json({ ok: false, error: "title is required" }, 400);
+  // Dec 17 (Aron): a WhatsApp message with several short jobs lost the one whose text was only a word or two
+  // ("title and description are required"). A short or empty text now becomes the title (+ place / job type), never a lost job.
+  if (plain(description).length < 10) {
+    const loc = str(job?.location, 200), typ = str(job?.job_type, 60);
+    description = [esc(title), loc ? `Location: ${esc(loc)}` : "", typ ? `Job type: ${esc(typ)}` : "", plain(description) && plain(description) !== title ? esc(plain(description)) : ""].filter(Boolean).map((l) => `<p>${l}</p>`).join("\n");
+  }
   const wpId = Number(job?.wp_id) > 0 ? Number(job.wp_id) : null;
   const messageId = str(job?.message_id, 200);
   if (!wpId && !messageId) return json({ ok: false, error: "wp_id or message_id is required" }, 400);
@@ -83,7 +89,7 @@ Deno.serve(async (req: Request) => {
     const system = `You file job posts for JobsAnytime, a job board for Jewish communities in the US. For EACH post return one object.
 Return ONLY JSON: {"jobs":[{"id":number,"skip_reason":string|null,"title_fix":string|null,"category_slug":string,"subcategory_slug":string|null,
 "employment_type":"${EMPLOYMENT.join("|")}","work_arrangement":"${ARRANGEMENT.join("|")}","city":string|null,"state":"2-letter"|null,"market_slug":string|null,
-"salary_min":number|null,"salary_max":number|null,"salary_period":"${PERIODS.join("|")}"|null}]}
+"salary_min":number|null,"salary_max":number|null,"salary_period":"${PERIODS.join("|")}"|null,"experience_level":"any|entry|mid|senior"}]}
 Rules:
 - skip_reason: only when the post is empty or clearly not a job ad (e.g. "test"); otherwise null.
 - title_fix: a clean, professional title only if the given title is ALL CAPS, cut off mid-word, or messy; else null. Never change the meaning.
@@ -94,6 +100,7 @@ ${catList}
 - city/state: the job's town. Brooklyn neighborhoods (Boro Park, Williamsburg, Flatbush, Crown Heights...) -> that neighborhood or "Brooklyn", NY. Remote with no town -> city "Remote".
 - market_slug: the nearest community from this list, or null when none is within ~15 miles: ${MARKETS.map((m) => m.slug).join(", ")}.
   Generic "Brooklyn" -> boro-park-ny. NYC / New York -> manhattan-ny. Five Towns / Valley Stream -> cedarhurst-ny. Rockland County / Chestnut Ridge -> monsey-ny. Remote -> null.
+- experience_level: "entry" when the post says beginner, no experience (needed), will train, entry level, junior or first job; "senior" for senior / lead roles or 7+ years; "mid" when 2-6 years are asked; else "any".
 - salary: only numbers that are stated. "$75K" -> 75000/75000/year. "$28-35/hr" -> 28/35/hour. One number = min and max. Commission only or no pay stated -> all null.`;
 
     const user = JSON.stringify([{ id: 1, title, location: meta.location, salary: meta.salary, job_type: meta.job_type, text: plain(description).slice(0, 1500) }]);
@@ -123,6 +130,7 @@ ${catList}
         city: typeof a.city === "string" && !/^[a-z0-9]+(-[a-z0-9]+)+$/.test(a.city.trim()) ? str(a.city, 80) : str(meta.location.split(",")[0], 80), state: typeof a.state === "string" && /^[A-Za-z]{2}$/.test(a.state.trim()) ? a.state.trim().toUpperCase() : null,
         market_slug: typeof a.market_slug === "string" && MARKET_SLUGS.has(a.market_slug) ? a.market_slug : null,
         salary_min: period ? min : null, salary_max: period ? max : null, salary_period: period,
+        experience_level: typeof a.experience_level === "string" && ["any", "entry", "mid", "senior"].includes(a.experience_level) ? a.experience_level : "any",
       };
     }
   } catch (e) {
@@ -141,3 +149,4 @@ ${catList}
   if (!slug && out.job_id) { const { data: j } = await db.from("jobs").select("slug").eq("id", out.job_id).maybeSingle(); slug = j?.slug ?? null; }
   return json({ ok: true, outcome: out.outcome, job_id: out.job_id, link: slug ? `${SITE}/jobs/${slug}` : null });
 });
+
