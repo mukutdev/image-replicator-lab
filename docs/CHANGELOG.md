@@ -1,6 +1,3 @@
-## 2026-12-17 — E78
-- Homepage and recruiters hero: the person now wears a dark kippah (E78).
-
 ## 2026-12-17 — E77
 - New favicon; WhatsApp import: short jobs always saved (v13), n8n keeps the shared heading/apply text in each job, beginner = Entry level; Clevel Staffing Secretary (Woodcliff Lake) recovered, Bookkeeper/Shipping set to Entry level (E77).
 
