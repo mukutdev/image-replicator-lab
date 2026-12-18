@@ -3,12 +3,45 @@
 // whether our number is an admin, to find which group refuses our posts (403 forbidden).
 // (Earlier versions: Brevo account/delivery stats, applicant export, Zoho test — see client-requests-2026-12-17.md.)
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { sendMail } from "./mailer.ts";
 
 Deno.serve(async (req) => {
   if (req.method !== "POST") return new Response("Method not allowed", { status: 405 });
   const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
-  let body: { waha_groups?: boolean } = {};
+  let body: { waha_groups?: boolean; email_restored?: "dry_run" | "send" } = {};
   try { body = await req.json(); } catch { /* empty */ }
+  // Dec 18 v10: one-off "you can sign in now" email to people stuck during the Dec 17 email outage
+  // (list from public.email_restored_recipients(); one email each; result per address saved to private.brevo_check).
+  if (body.email_restored === "dry_run" || body.email_restored === "send") {
+    const { data: rows, error } = await db.rpc("email_restored_recipients");
+    if (error) return Response.json({ ok: false, error: error.message }, { status: 500 });
+    const list = (rows ?? []) as { email: string; full_name: string | null }[];
+    if (body.email_restored === "dry_run") {
+      await db.rpc("brevo_check_save", { _data: { email_restored: "dry_run", n: list.length } });
+      return Response.json({ ok: true, n: list.length });
+    }
+    const esc = (t: string) => t.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
+    const results: { email: string; via?: string; error?: string }[] = [];
+    for (const r of list) {
+      const first = (r.full_name ?? "").split(/\s+/)[0] ?? "";
+      const hi = first && !first.includes("@") && first.length <= 30 ? `Hi ${esc(first)},` : "Hi,";
+      const html = `<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.6;color:#1f2937;max-width:560px">
+<p>${hi}</p>
+<p>You tried to sign in to JobsAnytime yesterday, but our sign-in emails were delayed. Sorry about that. It's fixed now.</p>
+<p>Just go to the sign-in page and request a new code. It arrives within a minute. (Old codes from yesterday have expired.)</p>
+<p><a href="https://jobsanytime.net/login" style="display:inline-block;background:#0e7490;color:#ffffff;text-decoration:none;padding:10px 18px;border-radius:8px;font-weight:bold">Sign in to JobsAnytime</a></p>
+<p>Thank you for your patience,<br>JobsAnytime</p></div>`;
+      try {
+        const via = await sendMail({ from: { name: "JobsAnytime", email: Deno.env.get("BREVO_SENDER_EMAIL") ?? "noreply@jobsanytime.net" }, to: [{ email: r.email }], subject: "You can sign in to JobsAnytime now", html, tag: "email_restored" });
+        results.push({ email: r.email, via });
+      } catch (e) {
+        results.push({ email: r.email, error: String(e).slice(0, 200) });
+      }
+      await new Promise((res) => setTimeout(res, 400));
+    }
+    await db.rpc("brevo_check_save", { _data: { email_restored: "send", results } });
+    return Response.json({ ok: true, n: list.length, sent: results.filter((x) => x.via).length, failed: results.filter((x) => x.error).length });
+  }
   if (body.waha_groups) {
     const { data: cfg } = await db.rpc("whatsapp_alerts_config");
     const c = (cfg ?? {}) as { waha_url?: string; session?: string };
