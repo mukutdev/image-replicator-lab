@@ -1,5 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
+import { sendMail } from "./mailer.ts";
 
 // Receives health reports from the n8n watchdog workflow "JobsAnytime watchdog" (every 10 minutes): { source: "waha", ok: boolean, detail: string }.
 // Emails the admins when a source reports a problem (at most once every 3 hours per source) and again when it is fixed.
@@ -39,15 +40,8 @@ function sameKey(a: string, b: string): boolean {
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 async function email(subject: string, html: string) {
-  const apiKey = Deno.env.get("BREVO_API_KEY");
-  if (!apiKey) throw new Error("BREVO_API_KEY missing");
-  const res = await fetch("https://api.brevo.com/v3/smtp/email", {
-    method: "POST",
-    headers: { "api-key": apiKey, "Content-Type": "application/json", accept: "application/json" },
-    body: JSON.stringify({ sender: { name: "JobsAnytime", email: SENDER_EMAIL }, to: ADMINS.map((email) => ({ email })), subject, htmlContent: html, tags: ["ops_alert"] }),
-    signal: AbortSignal.timeout(20000),
-  });
-  if (!res.ok) throw new Error(`Brevo ${res.status}`);
+  // Zoho CPaaS first (when ZEPTO_API_KEY is set), Brevo as backup — see mailer.ts.
+  await sendMail({ from: { name: "JobsAnytime", email: SENDER_EMAIL }, to: ADMINS.map((email) => ({ email })), subject, html, tag: "ops_alert" });
 }
 
 Deno.serve(async (req: Request) => {

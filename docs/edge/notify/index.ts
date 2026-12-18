@@ -2,6 +2,7 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import { encodeBase64 } from "jsr:@std/encoding@1/base64";
 import { button, esc, layout, quote, strong } from "./email.ts";
+import { sendMail } from "./mailer.ts";
 
 // Sends one queued notification (public.notification_queue) by email through Brevo.
 // Safe to call publicly: it only ever sends a notification the database queued, once.
@@ -112,16 +113,10 @@ Deno.serve(async (req: Request) => {
 
   try {
     const mails = await build(db, item);
-    const apiKey = Deno.env.get("BREVO_API_KEY");
-    if (!apiKey) throw new Error("BREVO_API_KEY secret is missing");
     for (const m of mails) {
       if (!m.to.length) continue;
-      const res = await fetch("https://api.brevo.com/v3/smtp/email", {
-        method: "POST",
-        headers: { "api-key": apiKey, "Content-Type": "application/json", accept: "application/json" },
-        body: JSON.stringify({ sender: { name: "JobsAnytime", email: SENDER_EMAIL }, to: m.to, subject: m.subject, htmlContent: m.html, tags: [item.kind], ...(m.headers ? { headers: m.headers } : {}), ...(m.attachment?.length ? { attachment: m.attachment } : {}) }),
-      });
-      if (!res.ok) throw new Error(`Brevo ${res.status}: ${(await res.text()).slice(0, 300)}`);
+      // Zoho CPaaS first (when ZEPTO_API_KEY is set), Brevo as backup — see mailer.ts.
+      await sendMail({ from: { name: "JobsAnytime", email: SENDER_EMAIL }, to: m.to, subject: m.subject, html: m.html, tag: item.kind, headers: m.headers, attachments: m.attachment });
     }
     await db.from("notification_queue").update({ sent_at: new Date().toISOString(), error: mails.length ? null : "skipped" }).eq("id", item.id);
     return Response.json({ ok: true, sent: mails.reduce((n, m) => n + m.to.length, 0) });

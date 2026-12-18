@@ -1,6 +1,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import { button, layout, strong } from "./email.ts";
+import { mailConfigured, sendMail } from "./mailer.ts";
 
 // B7: emails a team invite. Only the company owner (or an admin) can send it, for an open invite of their company.
 //   { invite_id } -> { ok }
@@ -35,8 +36,7 @@ Deno.serve(async (req: Request) => {
   // deno-lint-ignore no-explicit-any
   const company = String((inv as any).companies?.name ?? "a company");
   const who = String(me?.full_name ?? "").trim();
-  const apiKey = Deno.env.get("BREVO_API_KEY");
-  if (!apiKey) return json({ error: "Email isn't set up yet." }, 503);
+  if (!mailConfigured()) return json({ error: "Email isn't set up yet." }, 503);
   const html = layout({
     site: SITE, preheader: `Join ${company} on JobsAnytime.`, eyebrow: "Team invite", title: `Join ${company} on JobsAnytime`,
     intro: `${who ? strong(who) : "Your colleague"} invited you to join ${strong(company)}'s hiring team on JobsAnytime. You'll see the same jobs, applicants and messages.`,
@@ -44,11 +44,9 @@ Deno.serve(async (req: Request) => {
     note: `Create your login (choose Employer) or sign in with this email address, ${inv.email}, and you will join the team automatically. The invite is valid for 14 days.`,
     footer: "You&rsquo;re receiving this because someone invited this email address to their team on JobsAnytime.",
   });
-  const res = await fetch("https://api.brevo.com/v3/smtp/email", {
-    method: "POST",
-    headers: { "api-key": apiKey, "Content-Type": "application/json", accept: "application/json" },
-    body: JSON.stringify({ sender: { name: "JobsAnytime", email: SENDER_EMAIL }, to: [{ email: inv.email }], subject: who ? `${who} invited you to join ${company} on JobsAnytime` : `You're invited to join ${company} on JobsAnytime`, htmlContent: html, tags: ["team_invite"] }),
-  });
-  if (!res.ok) { console.error("brevo", res.status, (await res.text()).slice(0, 300)); return json({ error: "The invite was saved but the email couldn't be sent. Try Resend." }, 502); }
+  try {
+    // Zoho CPaaS first (when ZEPTO_API_KEY is set), Brevo as backup — see mailer.ts.
+    await sendMail({ from: { name: "JobsAnytime", email: SENDER_EMAIL }, to: [{ email: inv.email }], subject: who ? `${who} invited you to join ${company} on JobsAnytime` : `You're invited to join ${company} on JobsAnytime`, html, tag: "team_invite" });
+  } catch (e) { console.error("invite email", String((e as Error).message ?? e).slice(0, 300)); return json({ error: "The invite was saved but the email couldn't be sent. Try Resend." }, 502); }
   return json({ ok: true });
 });
