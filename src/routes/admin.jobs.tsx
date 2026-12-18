@@ -41,9 +41,12 @@ function JobCell({ j }: { j: Job }) {
   );
 }
 
+// Admins see the real status (employers see expired/rejected as "Closed").
+const ADMIN_JOB_STATUS_LABEL: Record<JobStatus, string> = { ...JOB_STATUS_LABEL, closed: "Closed", expired: "Expired", rejected: "Rejected" };
+
 function StatusBadge({ s }: { s: JobStatus }) {
   const v = s === "active" ? "success" : s === "pending_approval" ? "warning" : s === "rejected" ? "danger" : "neutral";
-  return <Badge variant={v}>{JOB_STATUS_LABEL[s]}</Badge>;
+  return <Badge variant={v}>{ADMIN_JOB_STATUS_LABEL[s]}</Badge>;
 }
 
 function Page() {
@@ -70,7 +73,7 @@ function Page() {
     setApproving(j.id);
     try { await approveJob(j.id); toast.success(`“${j.title}” is now live.`); await refresh(); } catch (e) { err(e); } finally { setApproving(null); }
   };
-  const statusOpts = (Object.keys(JOB_STATUS_LABEL) as JobStatus[]).map((s) => [s, JOB_STATUS_LABEL[s]] as [string, string]);
+  const statusOpts = (Object.keys(ADMIN_JOB_STATUS_LABEL) as JobStatus[]).map((s) => [s, ADMIN_JOB_STATUS_LABEL[s]] as [string, string]);
 
   return (
     <PageContainer size="default" className="space-y-6">
