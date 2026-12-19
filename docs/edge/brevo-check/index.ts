@@ -8,7 +8,7 @@ import { sendMail } from "./mailer.ts";
 Deno.serve(async (req) => {
   if (req.method !== "POST") return new Response("Method not allowed", { status: 405 });
   const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
-  let body: { waha_groups?: boolean; email_restored?: "dry_run" | "send" } = {};
+  let body: { waha_groups?: boolean; waha_me?: boolean; email_restored?: "dry_run" | "send" } = {};
   try { body = await req.json(); } catch { /* empty */ }
   // Dec 18 v10: one-off "you can sign in now" email to people stuck during the Dec 17 email outage
   // (list from public.email_restored_recipients(); one email each; result per address saved to private.brevo_check).
@@ -41,6 +41,16 @@ Deno.serve(async (req) => {
     }
     await db.rpc("brevo_check_save", { _data: { email_restored: "send", results } });
     return Response.json({ ok: true, n: list.length, sent: results.filter((x) => x.via).length, failed: results.filter((x) => x.error).length });
+  }
+  // v11: last 4 digits of the WAHA session's own phone number (to tell which number the bot runs on).
+  if (body.waha_me) {
+    const { data: cfg } = await db.rpc("whatsapp_alerts_config");
+    const c = (cfg ?? {}) as { waha_url?: string; session?: string };
+    const r = await fetch(`${c.waha_url}/api/sessions/${c.session}/me`, { headers: { accept: "application/json", "X-Api-Key": Deno.env.get("WAHA_API_KEY") ?? "" }, signal: AbortSignal.timeout(20000) });
+    const me = await r.json().catch(() => ({}));
+    const num = String(me?.id ?? "").split("@")[0].split(":")[0];
+    await db.rpc("brevo_check_save", { _data: { waha_me_last4: num.slice(-4), waha_me_len: num.length, status: r.status } });
+    return Response.json({ ok: true });
   }
   if (body.waha_groups) {
     const { data: cfg } = await db.rpc("whatsapp_alerts_config");
