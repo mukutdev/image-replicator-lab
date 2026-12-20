@@ -49,10 +49,10 @@ describe("site analytics", () => {
     expect(safeUrl("https://jobsanytime.net/employer/payment/success?session_id=cs_123")).toBe("https://jobsanytime.net/employer/payment/success");
     expect(scrubEvent({ event: "$pageview", properties: { $pathname: "/admin/users" } })).toBeNull();
     const e = scrubEvent({ event: "$autocapture", properties: { $pathname: "/employer/applicants", $el_text: "Sarah Cohen", $elements_chain: 'a:text="Sarah Cohen"nth-child="1"' } });
-    expect(e?.properties?.$el_text).toBeUndefined();
-    expect(String(e?.properties?.$elements_chain)).not.toContain("Sarah");
+    expect(e?.properties?.["$el_text"]).toBeUndefined();
+    expect(String(e?.properties?.["$elements_chain"])).not.toContain("Sarah");
     const pub = scrubEvent({ event: "$autocapture", properties: { $pathname: "/jobs", $el_text: "Apply now" } });
-    expect(pub?.properties?.$el_text).toBe("Apply now");
+    expect(pub?.properties?.["$el_text"]).toBe("Apply now");
   });
 });
 

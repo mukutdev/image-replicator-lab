@@ -76,18 +76,18 @@ export function scrubEvent(e: PhEvent): PhEvent {
   if (!e?.properties) return e;
   const p = e.properties;
   if (e.event === "$exception" && isNoiseException(p)) return null;
-  const path = String(p.$pathname ?? "");
+  const path = String(p["$pathname"] ?? "");
   if (path.startsWith("/admin")) return null;
   for (const k of ["$current_url", "$referrer", "$initial_current_url", "$initial_referrer", "$session_entry_url"]) if (k in p) p[k] = safeUrl(p[k]);
   if (!isPublicPath(path)) {
-    delete p.$el_text;
-    if (Array.isArray(p.$elements)) p.$elements = (p.$elements as Record<string, unknown>[]).map((el) => { const { $el_text: _t, ...rest } = el; return rest; });
-    if (typeof p.$elements_chain === "string") p.$elements_chain = p.$elements_chain.replace(/text="(?:[^"\\]|\\.)*"/g, "");
+    delete p["$el_text"];
+    if (Array.isArray(p["$elements"])) p["$elements"] = (p["$elements"] as Record<string, unknown>[]).map((el) => { const { $el_text: _t, ...rest } = el; return rest; });
+    if (typeof p["$elements_chain"] === "string") p["$elements_chain"] = p["$elements_chain"].replace(/text="(?:[^"\\]|\\.)*"/g, "");
   }
   return e;
 }
 function markPrivacy(path: string) {
-  try { if (isPublicPath(path)) delete document.body.dataset.phMask; else document.body.dataset.phMask = "1"; } catch { /* no body yet */ }
+  try { if (isPublicPath(path)) delete document.body.dataset["phMask"]; else document.body.dataset["phMask"] = "1"; } catch { /* no body yet */ }
 }
 
 let firstView = true;
@@ -105,7 +105,7 @@ export function trackPageView(pathname: string, search = "") {
   const utm = firstView ? utmSource(search) : null;
   firstView = false;
   void supabase.rpc("track_page_view", {
-    _visitor: visitor, _session: visit, _path: pathname, _referrer: referrer ?? undefined, _utm: utm ?? undefined,
+    _visitor: visitor, _session: visit, _path: pathname, ...(referrer ? { _referrer: referrer } : {}), ...(utm ? { _utm: utm } : {}),
     _device: deviceFor(window.innerWidth, navigator.userAgent),
   }).then(() => undefined, () => undefined);
   if (GA_MEASUREMENT_ID && typeof window.gtag === "function" && !pathname.startsWith("/admin")) {
@@ -187,6 +187,6 @@ export function track(event: TrackEvent, props?: Record<string, unknown>) {
 let pendingIdentity: { id: string; role?: string | null } | null = null;
 export function identifyUser(id: string | null, role?: string | null) {
   if (typeof window === "undefined") return;
-  if (!tagsLoaded) { pendingIdentity = id ? { id, role } : null; return; }
+  if (!tagsLoaded) { pendingIdentity = id ? { id, ...(role !== undefined ? { role } : {}) } : null; return; }
   try { if (id) window.posthog?.identify?.(id, role ? { role } : {}); else window.posthog?.reset?.(); } catch { /* ignore */ }
 }

@@ -11,6 +11,8 @@
  */
 
 @theme inline {
+  --color-announcement-start: #0B1E3F;
+  --color-announcement-end: #0EA5A4;
   --color-tour-scrim: oklch(0 0 0 / 50%);
   --color-profile-start: #1E3A8A;
   --color-profile-middle: #2563EB;

@@ -7,6 +7,7 @@ import { sendMail } from "./mailer.ts";
 // Sends one queued notification (public.notification_queue) by email through Brevo.
 // Safe to call publicly: it only ever sends a notification the database queued, once.
 // v32 (Dec 16, Aron): application copies go to adport26@gmail.com for every job; job alert boxes are fully clickable.
+// v35 (Dec 20, Aron): new-applicant emails set Reply-To to the applicant and show their email, so employer replies reach the candidate.
 // v25 (Dec 7, Aron): application_created also sends the job seeker a warm "Application received" email.
 const SITE = Deno.env.get("SITE_URL") ?? "https://jobsanytime.mukutdev.site";
 const SENDER_EMAIL = Deno.env.get("BREVO_SENDER_EMAIL") ?? "noreply@jobsanytime.ai";
@@ -46,7 +47,7 @@ const unsubFooter = (url: string) => `You&rsquo;re receiving this because you as
 const link = (label: string, url: string) => `<a href="${esc(url)}" target="_blank" style="color:#2563EB;text-decoration:underline;">${esc(label)}</a>`;
 
 type Attachment = { content: string; name: string };
-type Mail = { to: { email: string; name?: string }[]; subject: string; html: string; headers?: Record<string, string>; attachment?: Attachment[] };
+type Mail = { to: { email: string; name?: string }[]; subject: string; html: string; headers?: Record<string, string>; attachment?: Attachment[]; replyTo?: { email: string; name?: string } };
 
 const RESUME_MAX_BYTES = 5 * 1024 * 1024;
 const RESUME_TYPES = ["pdf", "doc", "docx"];
@@ -116,7 +117,7 @@ Deno.serve(async (req: Request) => {
     for (const m of mails) {
       if (!m.to.length) continue;
       // Zoho CPaaS first (when ZEPTO_API_KEY is set), Brevo as backup — see mailer.ts.
-      await sendMail({ from: { name: "JobsAnytime", email: SENDER_EMAIL }, to: m.to, subject: m.subject, html: m.html, tag: item.kind, headers: m.headers, attachments: m.attachment });
+      await sendMail({ from: { name: "JobsAnytime", email: SENDER_EMAIL }, to: m.to, subject: m.subject, html: m.html, tag: item.kind, headers: m.headers, attachments: m.attachment, ...(m.replyTo ? { replyTo: m.replyTo } : {}) });
     }
     await db.from("notification_queue").update({ sent_at: new Date().toISOString(), error: mails.length ? null : "skipped" }).eq("id", item.id);
     return Response.json({ ok: true, sent: mails.reduce((n, m) => n + m.to.length, 0) });
@@ -154,13 +155,23 @@ async function build(db: any, item: any): Promise<Mail[]> {
       const fullName = String(cand.data?.full_name ?? "").trim();
       const who = fullName ? strong(fullName) : "A new candidate";
       const attachment = await resumeAttachment(db, app.candidate_id, fullName);
+      // v35 (Dec 20): employer copies carry Reply-To = the applicant, so hitting Reply writes to the candidate directly.
+      const seeker = await profileEmail(app.candidate_id);
+      const replyTo = seeker ? { email: seeker.email, ...(fullName ? { name: fullName } : {}) } : undefined;
+      const firstName = fullName.split(/\s+/)[0] || "the applicant";
+      const contact = seeker
+        ? `<p style="margin:16px 0 0;"><strong style="color:#0F172A;">Applicant&rsquo;s email:</strong> <a href="mailto:${esc(seeker.email)}" style="color:#2563EB;text-decoration:underline;">${esc(seeker.email)}</a></p>`
+        : "";
       const mail = (recipient: { email: string; name?: string }): Mail => ({
         to: [recipient], subject: `New applicant for ${job?.title ?? "your job"}${fullName ? `: ${fullName}` : ""}`,
         html: layout({ site: SITE, preheader: `Someone applied to ${job?.title ?? "your job"}.`, eyebrow: "New applicant", title: "You have a new applicant",
           intro: `${who} applied to ${strong(job?.title)}${job?.companies?.name ? ` at ${strong(job.companies.name)}` : ""}.${attachment ? " Their resume is attached to this email." : ""}`,
-          extra: app.note ? quote(app.note) : "", action: button("Review applicants", `${SITE}/employer/applicants?job=${app.job_id}`),
-          note: "Reply quickly: candidates are most responsive in the first day or two." }),
+          extra: contact + (app.note ? quote(app.note) : ""), action: button("Review applicants", `${SITE}/employer/applicants?job=${app.job_id}`),
+          note: replyTo
+            ? `To contact ${esc(firstName)}, just reply to this email: your reply goes straight to them. Reply quickly: candidates are most responsive in the first day or two.`
+            : "Reply quickly: candidates are most responsive in the first day or two." }),
         ...(attachment ? { attachment } : {}),
+        ...(replyTo ? { replyTo } : {}),
       });
       const out: Mail[] = to ? [mail(to)] : [];
       // Optional hiring-manager address set on the job (kept private)
@@ -176,7 +187,6 @@ async function build(db: any, item: any): Promise<Mail[]> {
       }
       if (COPY_EMAIL && !sent.has(COPY_EMAIL.toLowerCase())) out.push(mail({ email: COPY_EMAIL }));
       // The job seeker: "Application received" (Aron, Dec 7). Last, so a failure never re-sends employer copies first.
-      const seeker = await profileEmail(app.candidate_id);
       if (seeker) out.push(await applicantReceipt(db, app, job, seeker, fullName));
       return out;
     }

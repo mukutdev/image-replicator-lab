@@ -1,3 +1,9 @@
+# Intro video announcement and notify reference
+- [x] Add public-only announcement, seven-day dismissal, and keyboard-accessible video dialog.
+- [x] Verify phone/desktop size, fallback, keyboard controls, playback and all close/reset methods; 15 targeted tests pass. Full suite: 760 pass, 3 pre-existing unrelated failures.
+- [x] Apply exactly the requested notify reference edits; no deployment.
+- [ ] Owner to supply public/videos/jobsanytime-intro.mp4 and jobsanytime-intro-poster.jpg; real intro content unverified.
+
 # UX-58 Main site address
 - [x] Set staging.jobsanytime.net fallback; retain VITE_SITE_URL support and unchanged noindex/robots/domain routing.
 - [x] Confirm live sitemap already uses staging.jobsanytime.net for all 284 URLs.

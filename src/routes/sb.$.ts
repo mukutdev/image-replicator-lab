@@ -22,7 +22,7 @@ export async function proxySupabase(request: Request): Promise<Response> {
   const res = await fetch(UPSTREAM + rest + url.search, {
     method,
     headers,
-    body: hasBody ? await request.arrayBuffer() : undefined,
+    ...(hasBody ? { body: await request.arrayBuffer() } : {}),
     redirect: "manual",
   });
   const out = new Headers();

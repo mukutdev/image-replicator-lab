@@ -1,3 +1,9 @@
+## 2026-12-20 — Intro video announcement
+- Public pages have a slim video bar with a seven-day dismissal and accessible video dialog.
+- Video and poster reference owner-supplied files; missing video shows Video coming soon.
+- Cleared existing strict type errors without changing tracking or search behavior.
+- Notify reference copy matches the requested applicant Reply-To edits; no deployment.
+
 ## 2026-12-17 — E80
 - WhatsApp group posts: wrong session name fixed (posts failed since launch); every Auto Post run is now checked and a failed send emails the admins (E80).
 

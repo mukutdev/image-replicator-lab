@@ -2,7 +2,7 @@ ID,Area,Feature,Route,Status,Last updated,Notes
 P-WEEKLY-UNSUBSCRIBE,Public site,Weekly email unsubscribe,/weekly-email/unsubscribe,Implemented,2026-11-26,Noindex UUID validation and one-call guard; real valid-token readback unverified
 P-WEEKLY-SETTINGS,Shared components,Weekly jobs email preference,/candidate/settings + /employer/settings,Implemented,2026-11-26,Shared account-scoped switch; original RPC errors; real signed-in saves unverified
 P-001,Public site,Home page,/,Implemented,2026-11-30,UX-56 keyword suggestions; title/category selection retains chosen location
-P-002,Public site,Job search,/jobs,Implemented,2026-12-03,Complete shared company logos; existing location helper type check and listing tests corrected; search unchanged
+P-002,Public site,Job search,/jobs,Implemented,2026-12-20,Existing strict analytics access corrected; search loading unchanged
 P-003,Public site,Job detail,/jobs/$slug,Implemented,2026-12-03,Complete company logos in header and company box; shared contain fit without cropping
 P-004,Public site,Jobs by location,/jobs/location/$slug,Implemented,2026-11-14,First-page real job cards in server HTML; loader SEO override; canonical and 404/noindex
 P-005,Public site,All locations,/locations,Implemented,2026-11-26,Only towns with live jobs shown after counts load
@@ -46,7 +46,7 @@ P-042,Admin,Audit log,/admin/audit-log,Functional,2026-11-02,User-scoped audit k
 P-043,Admin,Pricing,/admin/pricing,Implemented,2026-11-29,Live labels; trial-days and verified-only saves through existing RPCs
 P-044,Admin,Markets,/admin/markets,Implemented,2026-11-07,Read-only markets with singular/plural live-job counts
 P-045,Admin,Analytics,/admin/analytics,Not started,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
-P-046,Shared components,Public layout header/footer,—,Implemented,2026-11-26,Recruiters header and footer links; existing navigation retained
+P-046,Shared components,Public layout header/footer,—,Implemented,2026-12-20,Public-only intro announcement above header; workspace navigation unchanged
 P-047,Shared components,Dashboard layout and sidebars,—,Implemented,2026-11-30,UX-57a employer tour targets and shared help menu; existing data and actions unchanged; real account check unavailable
 P-048,Shared components,Auth split layout,—,Static UI,2026-11-03,Clear labels and help; unfinished UI hidden by default; account readback unverified
 P-049,Shared components,"Job, candidate,Implemented,2026-11-30,UX-57a employer tour targets and shared help menu; existing data and actions unchanged; real account check unavailable
@@ -293,3 +293,6 @@ P-UX57A,Shared components,Employer first-visit help tours,/employer + signed-in 
 P-UX58,Public site,Main site address,All public pages,Verified,2026-11-30,29 tests; live canonical and JSON-LD verified; 284 sitemap links already correct; no override configured; no redirects or robots changes
 P-UX57B,Job seeker and admin help tours,Done,2026-11-30,Tours via shared engine; employer tours unchanged
 P-UX57C,Anchored help tour steps,Done,2026-11-30,Real targets on seeker/admin pages; public ? button
+P-INTRO,Public site,Intro video announcement,All public pages,Verified,2026-12-20,Desktop/phone dismissal and fallback checked; playback/reset tested with temporary media; owner files pending
+P-INTRO-CHECKS,Shared components,Preview type corrections,—,Verified,2026-12-20,Existing analytics and proxy optional types corrected; 15 targeted tests pass; 3 unrelated existing full-suite failures
+P-NOTIFY-V35,Reference copy,Applicant Reply-To,docs/edge/notify/index.ts,Verified,2026-12-20,Exact requested edits only; no edge deployment

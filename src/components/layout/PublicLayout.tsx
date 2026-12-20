@@ -25,6 +25,7 @@ import { useCategories } from "@/config/categories";
 import { FACEBOOK_URL, INSTAGRAM_URL, validSocialUrl } from "@/config/contact";
 import { GUEST_POST_PATH, startHiring } from "@/lib/hiring-path";
 import { PLATFORM_DISCLAIMER } from "@/lib/home-copy";
+import { IntroAnnouncement } from "@/components/layout/IntroAnnouncement";
 import { HiringPromptHost } from "@/components/home/HiringPromptHost";
 
 // Dec 14 (Mukut): "Free" is a small badge on the link instead of " — Free" in the label.
@@ -289,6 +290,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
   const isHome = pathname === "/";
   return (
     <div className="flex min-h-screen flex-col bg-background">
+      <IntroAnnouncement pathname={pathname} />
       <Navbar />
       <main id="main-content" tabIndex={-1} className="flex-1 pb-20 outline-none lg:pb-0">{isHome ? children : <PageTransition>{children}</PageTransition>}</main>
       <Footer />
