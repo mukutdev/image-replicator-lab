@@ -171,6 +171,33 @@ export type Database = {
           },
         ]
       }
+      application_views: {
+        Row: {
+          application_id: string
+          viewed_at: string
+          viewed_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          application_id: string
+          viewed_at?: string
+          viewed_by?: string | null
+        }
+        Update: {
+          application_id?: string
+          viewed_at?: string
+          viewed_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "application_views_application_id_fkey"
+            columns: ["application_id"]
+            isOneToOne: true
+            referencedRelation: "applications"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       applications: {
         Row: {
           candidate_id: string
@@ -981,6 +1008,52 @@ export type Database = {
           key?: string
           label?: string
           sort_order?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      help_articles: {
+        Row: {
+          audience: string
+          body: string
+          id: string
+          keywords: string[]
+          published: boolean
+          search: unknown
+          slug: string
+          sort_order: number
+          summary: string
+          title: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          audience?: string
+          body?: string
+          id?: string
+          keywords?: string[]
+          published?: boolean
+          search?: never
+          slug: string
+          sort_order?: number
+          summary?: string
+          title: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          audience?: string
+          body?: string
+          id?: string
+          keywords?: string[]
+          published?: boolean
+          search?: never
+          slug?: string
+          sort_order?: number
+          summary?: string
+          title?: string
           updated_at?: string
           updated_by?: string | null
         }
@@ -2516,6 +2589,7 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: Json
       }
+      admin_delete_employer_domain: { Args: { _domain: string }; Returns: Json }
       admin_demo_data_counts: {
         Args: Record<PropertyKey, never>
         Returns: Json
@@ -2523,6 +2597,10 @@ export type Database = {
       admin_dismiss: {
         Args: { _kind: string; _ref_id: string }
         Returns: undefined
+      }
+      admin_employer_domains: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
       }
       admin_failed_emails: {
         Args: { _limit?: number }
@@ -2658,10 +2736,6 @@ export type Database = {
       }
       admin_retry_email: { Args: { _queue_id: string }; Returns: Json }
       admin_retry_review: { Args: { _session_id: string }; Returns: Json }
-      admin_site_analytics: {
-        Args: { _days?: number }
-        Returns: Json
-      }
       admin_save_category: {
         Args: {
           _active?: boolean
@@ -2670,6 +2744,24 @@ export type Database = {
           _name?: string
           _popular?: boolean
           _slug: string
+        }
+        Returns: Json
+      }
+      admin_save_employer_domain: {
+        Args: { _domain: string; _label: string; _old_domain?: string }
+        Returns: Json
+      }
+      admin_save_help_article: {
+        Args: {
+          _audience: string
+          _body: string
+          _id: string
+          _keywords: string[]
+          _published: boolean
+          _slug: string
+          _sort_order: number
+          _summary: string
+          _title: string
         }
         Returns: Json
       }
@@ -2725,6 +2817,7 @@ export type Database = {
         Args: { _suspended: boolean; _user_id: string }
         Returns: undefined
       }
+      admin_site_analytics: { Args: { _days?: number }; Returns: Json }
       admin_stuck_payments: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -2742,6 +2835,30 @@ export type Database = {
       admin_void_referral: {
         Args: { _application_id: string; _reason: string }
         Returns: Json
+      }
+      admin_whatsapp_broadcasts: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          company: string
+          created_at: string
+          delivered: boolean
+          due_at: string
+          job_slug: string
+          job_title: string
+          round: number
+          sent_at: string
+          skipped: string
+        }[]
+      }
+      admin_whatsapp_plan_posts: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          company: string
+          delivered: boolean
+          job_slug: string
+          job_title: string
+          sent_at: string
+        }[]
       }
       agency_clients_overview: {
         Args: Record<PropertyKey, never>
@@ -2762,6 +2879,8 @@ export type Database = {
         Args: { _ip_hash: string; _kind: string }
         Returns: boolean
       }
+      ai_model_chain: { Args: { _task?: string }; Returns: string[] }
+      ai_models_setting: { Args: Record<PropertyKey, never>; Returns: Json }
       application_feedback_authors: {
         Args: { _ids: string[] }
         Returns: {
@@ -2811,6 +2930,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      brevo_check_save: { Args: { _data: Json }; Returns: undefined }
       can_contact_candidates: {
         Args: Record<PropertyKey, never>
         Returns: boolean
@@ -2855,6 +2975,13 @@ export type Database = {
         Returns: Json
       }
       decline_job_invite: { Args: { _invite_id: string }; Returns: undefined }
+      email_restored_recipients: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          email: string
+          full_name: string
+        }[]
+      }
       embedding_job_source: {
         Args: { _queue_id: string }
         Returns: {
@@ -2998,6 +3125,10 @@ export type Database = {
       employer_mark_seen: {
         Args: { _ids: string[]; _kind: string }
         Returns: number
+      }
+      employer_mark_viewed: {
+        Args: { _application_id: string }
+        Returns: boolean
       }
       employer_match_summary: {
         Args: Record<PropertyKey, never>
@@ -3148,6 +3279,52 @@ export type Database = {
           referral_bonus: number
         }[]
       }
+      ingest_audit_mark: {
+        Args: {
+          _expected: number
+          _message_id: string
+          _problem: string
+          _saved: number
+        }
+        Returns: undefined
+      }
+      ingest_audit_todo: {
+        Args: { _limit?: number }
+        Returns: {
+          body: string
+          group_id: string
+          message_id: string
+          saved: number
+          saved_titles: string[]
+        }[]
+      }
+      ingest_failures_mark: { Args: { _ids: number[] }; Returns: undefined }
+      ingest_failures_open: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          at: string
+          body: string
+          error: string
+          id: number
+          idx: number
+          message_id: string
+          title: string
+        }[]
+      }
+      ingest_note_failure: {
+        Args: {
+          _error: string
+          _idx: number
+          _message_id: string
+          _payload: Json
+          _title: string
+        }
+        Returns: undefined
+      }
+      ingest_note_message: {
+        Args: { _body: string; _group_id: string; _message_id: string }
+        Returns: undefined
+      }
       invite_candidate: {
         Args: { _candidate_id: string; _job_id: string; _message?: string }
         Returns: string
@@ -3176,6 +3353,7 @@ export type Database = {
         Args: { _application_id: string; _paid_on?: string }
         Returns: Json
       }
+      model_watch_record: { Args: { _problem: string }; Returns: string }
       my_agency_verification: {
         Args: Record<PropertyKey, never>
         Returns: Json
@@ -3187,6 +3365,13 @@ export type Database = {
           application_id: string
           first_at: string
           to_status: Database["public"]["Enums"]["application_status"]
+        }[]
+      }
+      my_application_views: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          application_id: string
+          viewed_at: string
         }[]
       }
       my_contact_allowance: { Args: Record<PropertyKey, never>; Returns: Json }
@@ -3279,6 +3464,11 @@ export type Database = {
       my_trial: { Args: Record<PropertyKey, never>; Returns: Json }
       my_unread_messages: { Args: Record<PropertyKey, never>; Returns: number }
       my_weekly_email: { Args: Record<PropertyKey, never>; Returns: Json }
+      ops_watch_record: {
+        Args: { _ok: boolean; _problem: string; _source: string }
+        Returns: string
+      }
+      ops_watch_stale: { Args: { _minutes?: number }; Returns: string[] }
       plan_checkout_check: {
         Args: { _company: string; _plan: string }
         Returns: Json
@@ -3458,6 +3648,15 @@ export type Database = {
         Returns: string
       }
       save_resume_builder: { Args: { _content: Json }; Returns: Json }
+      search_help_articles: {
+        Args: { _limit?: number; _q: string }
+        Returns: {
+          audience: string
+          slug: string
+          summary: string
+          title: string
+        }[]
+      }
       seeker_dashboard: { Args: Record<PropertyKey, never>; Returns: Json }
       seeker_job_matches: {
         Args: { _limit?: number }
@@ -3512,6 +3711,10 @@ export type Database = {
         Returns: undefined
       }
       set_my_weekly_email: { Args: { _on: boolean }; Returns: Json }
+      site_watch_record: {
+        Args: { _ok: boolean; _problem: string }
+        Returns: string
+      }
       slugify: { Args: { _text: string }; Returns: string }
       start_conversation: {
         Args: { _candidate_id: string; _job_id?: string }
@@ -3576,6 +3779,16 @@ export type Database = {
           token: string
         }[]
       }
+      weekly_email_seeker_stats: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          active: number
+          applied_7d: number
+          email: string
+          interviews: number
+          viewed_7d: number
+        }[]
+      }
       weekly_email_start: { Args: { _test?: boolean }; Returns: number }
       weekly_unsubscribe: { Args: { _token: string }; Returns: Json }
       whatsapp_alert_batch: {
@@ -3591,6 +3804,12 @@ export type Database = {
         }[]
       }
       whatsapp_alert_stop: { Args: { _phone: string }; Returns: Json }
+      whatsapp_alert_unsend: { Args: { _ids: number[] }; Returns: number }
+      whatsapp_alerts_config: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      whatsapp_send_open: { Args: Record<PropertyKey, never>; Returns: boolean }
       wp_import_stage: { Args: { _key: string; _rows: Json }; Returns: number }
       wp_sync_apply: { Args: { _rows: Json }; Returns: Json }
       wp_sync_known: { Args: { _ids: number[] }; Returns: number[] }
