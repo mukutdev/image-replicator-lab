@@ -6,6 +6,9 @@ import { createClient } from "jsr:@supabase/supabase-js@2";
 //     Never on Shabbos: only Sun–Thu 8 AM–9 PM and Fri 8 AM–1 PM New York time (the queue keeps 3 days).
 //   WAHA webhook (POST ?token=..., event "message") -> a private chat saying STOP turns WhatsApp alerts off for that number.
 //   {"action":"setup", "key": <one-time ops key>} -> adds this function as a second WAHA webhook (keeps the n8n one).
+//   Dec 21 (Aron, paid): approval bot for Ariella. cron every 2 min POST {"action":"approval_send"} -> approval_bot_todo ->
+//     WhatsApp to her with the job + "reply 1 approve / 2 reject". Her replies (only her number) -> approval_bot_answer -> reply back.
+//     Settings: private.app_settings 'approval_bot' {enabled, phone, groups_for_free}; logic + checks in the database (docs/sql/2026-12-21_approval_bot.sql).
 // Secrets: WAHA_API_KEY (set by Mukut). Settings: private.app_settings 'whatsapp_alerts' {waha_url, session, token}.
 const URL_ = Deno.env.get("SUPABASE_URL")!;
 const SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -40,6 +43,10 @@ Deno.serve(async (req: Request) => {
     if (!c.token || url.searchParams.get("token") !== c.token) return json({ ok: false }, 403);
     const p = body?.payload ?? {};
     const from = String(p.from ?? "");
+    if (body?.event === "message" && !p.fromMe && wahaKey) {
+      const handled = await approvalReply(db, waha, c.session!, p).catch((e) => { console.error("approval", String(e)); return false; });
+      if (handled) return json({ ok: true, approval: true });
+    }
     const text = String(p.body ?? "").trim().toUpperCase().replace(/[^A-Z]/g, "");
     if (body?.event === "message" && !p.fromMe && from.endsWith("@c.us") && ["STOP", "UNSUBSCRIBE", "STOPALERTS"].includes(text)) {
       const phone = "+" + from.replace(/@c\.us$/, "").replace(/\D/g, "");
@@ -94,5 +101,91 @@ Deno.serve(async (req: Request) => {
     return json({ ok: true, sent, failed: failed.length });
   }
 
+  // ---- Approval bot: announce new jobs waiting for approval to Ariella ----
+  if (body?.action === "approval_send") {
+    const { data: bc } = await db.rpc("approval_bot_config");
+    const conf = (bc ?? {}) as { enabled?: boolean; phone?: string };
+    if (!conf.enabled || !conf.phone) return json({ ok: true, sent: 0, reason: "off" });
+    const { data: todo, error } = await db.rpc("approval_bot_todo", { _limit: 5 });  // empty outside sending hours
+    if (error) return json({ ok: false, error: error.message }, 500);
+    let sent = 0;
+    for (const j of (todo ?? []) as Job[]) {
+      const res = await waha("/api/sendText", { method: "POST", body: JSON.stringify({ session: c.session, chatId: `${conf.phone}@c.us`, text: approvalText(j) }) }).catch(() => null);
+      const out = res?.ok ? await res.json().catch(() => null) : null;
+      if (!res?.ok) { console.error("approval send failed", j.id, res?.status); continue; }
+      const id = msgId(out);
+      if (id) await db.rpc("approval_bot_save_msg", { _job: j.id, _msg: id });
+      sent++;
+      await sleep(1500);
+    }
+    return json({ ok: true, sent });
+  }
+
   return json({ ok: false, error: "unknown action" }, 400);
 });
+
+type Job = { id: string; title: string; slug: string; city: string | null; state: string | null; post_type: string; paid_at: string | null;
+  salary_min: number | null; salary_max: number | null; salary_period: string | null; commission_only: boolean | null; company: string | null };
+
+const money = (n: number) => `$${Number(n).toLocaleString("en-US", { maximumFractionDigits: 2 })}`;
+function approvalText(j: Job) {
+  const where = [j.city, j.state].filter((x) => x && String(x).trim()).join(", ");
+  const pay = j.commission_only ? "Commission only"
+    : j.salary_min != null || j.salary_max != null
+      ? [j.salary_min, j.salary_max].filter((x) => x != null).map((x) => money(x as number)).filter((v, i, a) => a.indexOf(v) === i).join(" – ") + (j.salary_period ? ` / ${j.salary_period}` : "")
+      : "";
+  const post = j.post_type === "free" ? "Free post" : j.post_type === "featured" ? "Paid: Advanced" : "Paid: Blast";
+  return [
+    "🔔 New job waiting for approval",
+    `*${j.title}*`,
+    [j.company, where].filter(Boolean).join(" · "),
+    pay,
+    post,
+    `Preview: https://jobsanytime.net/jobs/${j.slug}`,
+    "",
+    "Reply *1* to approve ✅ or *2* to reject ❌",
+    "(If several jobs are waiting, swipe-reply on this message.)",
+  ].filter((l, i) => l !== "" || i === 6).join("\n");
+}
+
+// deno-lint-ignore no-explicit-any
+function msgId(m: any): string {
+  const v = m?.id?._serialized ?? m?.id?.id ?? m?.key?.id ?? m?.id ?? m?._data?.id?._serialized ?? "";
+  return typeof v === "string" ? v : "";
+}
+
+// Only Ariella's own number counts. Newer WhatsApp may show a private chat as "<lid>@lid", so that is resolved to the phone.
+// deno-lint-ignore no-explicit-any
+async function approvalReply(db: any, waha: (p: string, i?: RequestInit) => Promise<Response>, session: string, p: any): Promise<boolean> {
+  const { data: bc } = await db.rpc("approval_bot_config");
+  const conf = (bc ?? {}) as { enabled?: boolean; phone?: string };
+  if (!conf.enabled || !conf.phone) return false;
+  const from = String(p.from ?? "");
+  if (!from || from.endsWith("@g.us") || from.includes("broadcast")) return false;
+  const digits = (v: unknown) => String(v ?? "").split("@")[0].split(":")[0].replace(/\D/g, "");
+  let phone = from.endsWith("@c.us") || from.endsWith("@s.whatsapp.net") ? digits(from) : "";
+  if (!phone) {
+    const alt = p._data?.key?.senderPn ?? p._data?.key?.remoteJidAlt ?? p._data?.Info?.SenderAlt ?? p._data?.Info?.Sender;
+    if (alt && !String(alt).includes("@lid")) phone = digits(alt);
+  }
+  if (!phone && from.endsWith("@lid")) {
+    const r = await waha(`/api/${session}/lids/${encodeURIComponent(from)}`).catch(() => null);
+    const l = r?.ok ? await r.json().catch(() => null) : null;
+    if (l?.pn) phone = digits(l.pn);
+  }
+  if (phone !== conf.phone) return false;
+  const text = String(p.body ?? "").trim();
+  if (!text) return true;
+  const quoted = String(p.replyTo?.id ?? p.replyTo ?? p._data?.quotedStanzaID ?? p._data?.message?.extendedTextMessage?.contextInfo?.stanzaId
+    ?? p._data?.Message?.extendedTextMessage?.contextInfo?.stanzaID ?? "");
+  const { data: ans, error } = await db.rpc("approval_bot_answer", { _quoted: quoted && quoted !== "[object Object]" ? quoted : null, _text: text });
+  const reply = error ? "Sorry, something went wrong. Please use the admin page for this job." : String(ans?.reply ?? "");
+  if (error) console.error("approval answer", error.message);
+  if (reply) {
+    const res = await waha("/api/sendText", { method: "POST", body: JSON.stringify({ session, chatId: from, text: reply }) }).catch(() => null);
+    const out = res?.ok ? await res.json().catch(() => null) : null;
+    const id = msgId(out);
+    if (id && ans?.job_id) await db.rpc("approval_bot_save_msg", { _job: ans.job_id, _msg: id });
+  }
+  return true;
+}
