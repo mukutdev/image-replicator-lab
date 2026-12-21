@@ -8,7 +8,7 @@ import { sendMail } from "./mailer.ts";
 Deno.serve(async (req) => {
   if (req.method !== "POST") return new Response("Method not allowed", { status: 405 });
   const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
-  let body: { waha_groups?: boolean; waha_me?: boolean; email_restored?: "dry_run" | "send" } = {};
+  let body: { waha_groups?: boolean; waha_me?: boolean; brevo_status?: boolean; email_restored?: "dry_run" | "send" } = {};
   try { body = await req.json(); } catch { /* empty */ }
   // Dec 18 v10: one-off "you can sign in now" email to people stuck during the Dec 17 email outage
   // (list from public.email_restored_recipients(); one email each; result per address saved to private.brevo_check).
@@ -41,6 +41,29 @@ Deno.serve(async (req) => {
     }
     await db.rpc("brevo_check_save", { _data: { email_restored: "send", results } });
     return Response.json({ ok: true, n: list.length, sent: results.filter((x) => x.via).length, failed: results.filter((x) => x.error).length });
+  }
+  // v12: Brevo plan credits + last 2 days of transactional events (counts by event; sign-in code deliveries).
+  if (body.brevo_status) {
+    const key = Deno.env.get("BREVO_API_KEY") ?? "";
+    const h = { accept: "application/json", "api-key": key };
+    const acc = await fetch("https://api.brevo.com/v3/account", { headers: h }).then((r) => r.json()).catch((e) => ({ error: String(e) }));
+    const since = new Date(Date.now() - 36 * 3600e3).toISOString().slice(0, 10);
+    const counts: Record<string, number> = {};
+    const hourly: Record<string, number> = {};
+    for (let off = 0; off < 5000; off += 2500) {
+      const ev = await fetch(`https://api.brevo.com/v3/smtp/statistics/events?limit=2500&offset=${off}&startDate=${since}&endDate=${new Date().toISOString().slice(0, 10)}&sort=desc`, { headers: h }).then((r) => r.json()).catch(() => ({}));
+      // deno-lint-ignore no-explicit-any
+      const list: any[] = ev?.events ?? [];
+      for (const e of list) {
+        counts[e.event] = (counts[e.event] ?? 0) + 1;
+        if (e.event === "requests") { const k = String(e.date).slice(0, 13); hourly[k] = (hourly[k] ?? 0) + 1; }
+      }
+      if (list.length < 2500) break;
+    }
+    // deno-lint-ignore no-explicit-any
+    const plan = (acc?.plan ?? []).map((p: any) => ({ type: p.type, credits: p.credits, creditsType: p.creditsType }));
+    await db.rpc("brevo_check_save", { _data: { brevo_status: true, plan, counts, hourly } });
+    return Response.json({ ok: true });
   }
   // v11: last 4 digits of the WAHA session's own phone number (to tell which number the bot runs on).
   if (body.waha_me) {
