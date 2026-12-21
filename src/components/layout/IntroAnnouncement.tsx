@@ -61,7 +61,7 @@ export function IntroAnnouncement({ pathname }: { pathname: string }) {
               className="mx-auto aspect-[9/16] max-h-[calc(96dvh-8rem)] w-full rounded-xl bg-ink object-contain sm:max-h-[80vh] sm:w-auto" />
           )}
           <div className="grid grid-cols-2 gap-3">
-            <Button asChild><Link to="/employer/jobs/new" onClick={() => changeOpen(false)}>Post a job</Link></Button>
+            <Button asChild><Link to="/post-a-job" onClick={() => changeOpen(false)}>Post a job</Link></Button>
             <Button asChild variant="outline"><Link to="/jobs" onClick={() => changeOpen(false)}>Browse jobs</Link></Button>
           </div>
         </DialogContent>
