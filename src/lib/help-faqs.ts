@@ -8,7 +8,7 @@ export const faqs = [
   { role: "Employers", items: [
     ["How do I post a job and when will it appear?", "Complete your company profile, then choose Post new job. Submitted jobs are reviewed by our team, usually within a few hours. We email you when your post is live. The posting step shows your free-post eligibility and next available date. Free posts must show salary."],
     ["Where are payments and receipts?", "Paid posts use secure checkout. Follow the payment confirmation back to your account; your recorded receipts are available in Billing. If a paid post needs changes, edit and resubmit it without paying again."],
-    ["Where do I find suggested candidates?", "Open Suggested candidates or select a live job in Applicants and choose the Suggested candidates tab. Find candidates searches job seekers who chose to be found. Free accounts can contact one new job seeker. Existing contacts and applicants remain available; paid posts and monthly plans allow more new contacts."],
+    ["Where do I find suggested candidates?", "Open Suggested candidates or select a live job in Applicants and choose the Suggested candidates tab. Find candidates searches job seekers who chose to be found. Free accounts can contact up to 25 new job seekers. Existing contacts and applicants remain available; paid posts and monthly plans allow more new contacts."],
   ] },
   { role: "Admins", adminOnly: true, items: [
     ["Where do I review jobs and applications?", "Use Jobs for the review queue and Applications for application activity. Pricing, Markets and Categories are grouped under Settings."],
