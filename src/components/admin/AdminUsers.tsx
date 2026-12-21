@@ -14,6 +14,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSepara
 import { MoreHorizontal } from "lucide-react";
 import { AdminCredit, AdminPackPosts } from "./AdminCredit";
 import { AdminCompanyPrices } from "./AdminCompanyPrices";
+import { AdminCompanyLogo } from "./AdminCompanyLogo";
 import { ConfirmDialog, DataList, FilterSelect, fmtDate, Pager, SearchBox } from "./AdminKit";
 import { AdminResume } from "./AdminResume";
 
@@ -80,6 +81,7 @@ export function AdminUsers({ role, initialQuery = "" }: { role: Role; initialQue
                 <Item k="Company" v={details.data.company ? <Link to="/companies/$slug" params={{ slug: details.data.company.slug }} className="text-primary">{details.data.company.name}</Link> : "Not set up yet"} />
                 <Item k="Type" v={details.data.company ? (details.data.company.account_type === "agency" ? "Recruiting agency" : "Company") : "—"} />
                 <Item k="Location" v={[details.data.company?.city, details.data.company?.state].filter(Boolean).join(", ") || "—"} />
+                {details.data.company && !view?.removed_at ? <Item k="Logo" v={<AdminCompanyLogo key={details.data.company.id} companyId={details.data.company.id} companyName={details.data.company.name} logoUrl={details.data.company.logo_url ?? null} />} /> : null}
                 <Item k="Jobs" v={details.data.jobs} />
                 {details.data.company?.trial_started_at ? <>
                   <Item k="Trial started" v={fmtDate(details.data.company.trial_started_at)} />
