@@ -143,7 +143,7 @@ function approvalText(j: Job) {
     post,
     `Preview: https://jobsanytime.net/jobs/${j.slug}`,
     "",
-    "Reply *1* to approve ✅ or *2* to reject ❌",
+    "Reply *1* to approve ✅, *2* to reject ❌ or *3* to hold ⏸️",
     "(If several jobs are waiting, swipe-reply on this message.)",
   ].filter((l, i) => l !== "" || i === 6).join("\n");
 }

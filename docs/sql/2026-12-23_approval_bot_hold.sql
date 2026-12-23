@@ -1,0 +1,1 @@
+-- Applied as migration approval_bot_hold (Dec 23): step 'hold' + approval_bot_answer 3 = hold; see Supabase migration history.
