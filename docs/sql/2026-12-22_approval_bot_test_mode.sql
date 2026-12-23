@@ -1,0 +1,3 @@
+-- Applied as migrations approval_bot_test_mode + approval_bot_answer_test_job_hidden (Dec 22):
+-- app_settings approval_bot.test_job = <uuid> → bot announces only that job (no send-window wait); approving it keeps it paused (hidden).
+-- Remove test_job to return to normal. See Supabase migration history for the full text.

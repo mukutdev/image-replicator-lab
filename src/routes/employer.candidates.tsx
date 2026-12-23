@@ -58,9 +58,6 @@ function CandidateSearch({ userId, companyId }: { userId: string; companyId: str
   const allowance = useQuery(contactAllowanceQuery(userId));
   const contacted = useQuery(contactedCandidatesQuery(userId, companyId));
   const canContact = (c: MatchedCandidate) => canContactPerson(allowance.data, c, invitedIds.has(c.candidate_id) || contacted.data?.has(c.candidate_id));
-  const contactButton = (c: MatchedCandidate) => (
-      <Button size="sm" variant="outline" disabled={!canContact(c)} onClick={() => setMessaging(c)}>Message</Button>
-    );
   const hasLivePaidPost = dashboard.jobs.some((j) => j.status === "active" && j.post_type !== "free");
 
   useEffect(() => {
@@ -160,14 +157,13 @@ function CandidateSearch({ userId, companyId }: { userId: string; companyId: str
                   ) : c.invited || invitedIds.has(c.candidate_id) ? (
                     <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary">Invited ✓</span>
                   ) : (
-                    <Button size="sm" disabled={!liveJobs.length || !canContact(c)} onClick={() => setInviting(c)}>Invite to apply</Button>
+                    // Dec 23 (Aron): one "Contact" button — opens a message (a live job can be attached); no live job needed.
+                    <Button size="sm" disabled={!canContact(c)} onClick={() => setMessaging(c)}>Contact</Button>
                   )
                 }
-                extraAction={contactButton(c)}
               />
             ))}
           </div>
-          {!liveJobs.length ? <p className="text-sm text-muted-foreground">You need a live job to send invites. <Link to="/employer/jobs/new" className="font-medium text-primary hover:underline">Post a job</Link></p> : null}
           {pages > 1 ? (
             <div className="flex items-center justify-between text-sm">
               <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage(page - 1)}>Previous</Button>
@@ -205,10 +201,9 @@ function CandidateSearch({ userId, companyId }: { userId: string; companyId: str
           ) : c.invited || invitedIds.has(c.candidate_id) ? (
             <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary">Invited ✓</span>
           ) : (
-            <Button size="sm" variant="outline" disabled={!liveJobs.length || !canContact(c)} onClick={() => setInviting(c)}>Invite to apply</Button>
+            <Button size="sm" disabled={!canContact(c)} onClick={() => setMessaging(c)}>Contact</Button>
           )
         }
-        extraAction={contactButton}
       />
     </PageContainer>
     </CandidateAvatars>

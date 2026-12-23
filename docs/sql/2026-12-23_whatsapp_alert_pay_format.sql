@@ -1,0 +1,2 @@
+-- Applied as migration whatsapp_alert_pay_format (Dec 23): private.fmt_money + whatsapp_alert_batch pay like "$60K–$350K/yr", "$20–$25/hr".
+-- See Supabase migration history for the full text.

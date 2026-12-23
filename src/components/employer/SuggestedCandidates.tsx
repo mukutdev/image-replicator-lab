@@ -97,7 +97,7 @@ export function SuggestedCandidates({ jobId, userId, jobStatus, postType }: { jo
               ) : isInvited(c) ? (
                 <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary">Invited ✓</span>
               ) : (
-                <Button size="sm" variant="outline" disabled={!canMessage(c)} onClick={() => setInviting(c)}>Invite to apply</Button>
+                <Button size="sm" variant="outline" disabled={!canMessage(c)} onClick={() => setInviting(c)}>Contact</Button>
               )
             }
             extraAction={
@@ -136,7 +136,7 @@ export function SuggestedCandidates({ jobId, userId, jobStatus, postType }: { jo
           ) : isInvited(c) ? (
             <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary">Invited ✓</span>
           ) : (
-            <Button size="sm" variant="outline" disabled={!canMessage(c)} onClick={() => setInviting(c)}>Invite to apply</Button>
+            <Button size="sm" variant="outline" disabled={!canMessage(c)} onClick={() => setInviting(c)}>Contact</Button>
           )
         }
         extraAction={(c) => (
