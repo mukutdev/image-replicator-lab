@@ -1,0 +1,13 @@
+-- Dec 24 (Aron: Health Insurance Advocate "It needs to come up as all the locations").
+-- Applied as migrations multi_town_location + multi_town_location_fix, plus in-place replaces:
+-- 1) private.multi_town(_loc text): "Lakewood, Brooklyn, Monsey" / "Brooklyn, NY | Monsey, NY | Lakewood, NJ" /
+--    "Cedarhurst, NY or Lakewood, NJ" -> "Lakewood, Brooklyn & Monsey" etc.; null for one place
+--    ("Flatbush, Brooklyn, NY") or vague text (remote/area/territory). See the migration for the body.
+-- 2) public.job_ingest_apply: city := left(coalesce(private.multi_town(_src->>'location'), nullif(_map->>'city',''), initcap(loc), 'New York'), 80)
+--    (market_slug still from the AI = first town, so area search uses the first town).
+-- 3) private.plan_whatsapp_digest and private.run_job_broadcasts: a city containing ',' OR '&' is shown without the state.
+-- 4) Live jobs updated (old values in brackets):
+--    9714d85c Health Insurance Advocate -> 'Lakewood, Brooklyn & Monsey', NJ, lakewood-nj   [Lakewood, NY, null]
+--    9a80a7dc Paralegal / Title Coordinator -> 'Cedarhurst & Lakewood'                     [Cedarhurst]
+--    56014e47 Medical Care Coordinator Oncology -> 'Brooklyn, Monsey & Lakewood'           [Brooklyn]
+--    109e2f3c COO ABA Healthcare -> 'Brooklyn & Howell/Lakewood'                           [Brooklyn]

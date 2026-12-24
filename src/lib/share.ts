@@ -1,3 +1,4 @@
+import { jobLocationName } from "@/lib/public-jobs";
 import { formatSalary, salaryVisible } from "@/lib/public-jobs";
 import type { PostType, SalaryPeriod } from "@/lib/db/types";
 import { SITE_URL } from "@/config/site";
@@ -31,7 +32,7 @@ export const APPLY_LINE = "Apply on JobsAnytime:";
 
 /** "*Title*\nCompany · City, ST\nSalary\n\nApply on JobsAnytime: https://…" — the salary line is skipped when hidden. */
 export function jobShareText(j: SharePayload): string {
-  const lines = [`*${j.title}*`, `${j.company} · ${j.city}, ${j.state}`];
+  const lines = [`*${j.title}*`, `${j.company} · ${jobLocationName({ city: j.city, state: j.state })}`];
   if (j.salary) lines.push(j.salary);
   lines.push("", `${APPLY_LINE} ${j.url}`);
   return lines.join("\n");
@@ -39,7 +40,7 @@ export function jobShareText(j: SharePayload): string {
 
 /** Plain text for the native share sheet — no WhatsApp asterisks, the link travels in its own field. */
 export function sheetShareText(j: SharePayload): string {
-  const lines = [j.title, `${j.company} · ${j.city}, ${j.state}`];
+  const lines = [j.title, `${j.company} · ${jobLocationName({ city: j.city, state: j.state })}`];
   if (j.salary) lines.push(j.salary);
   return lines.join("\n");
 }

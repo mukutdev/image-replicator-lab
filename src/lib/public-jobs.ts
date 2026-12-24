@@ -17,9 +17,10 @@ export function jobLocationName(job: { city?: string | null | undefined; state?:
   const state = (job.state ?? "").trim();
   const market = job.market_slug ? markets.find(m => m.slug === job.market_slug) : undefined;
   if (!city) return market?.name ?? state;
-  if (market && market.city.toLowerCase() === (city.split(",")[0] ?? "").trim().toLowerCase()) return market.name;
+  if (market && !city.includes("&") && market.city.toLowerCase() === (city.split(",")[0] ?? "").trim().toLowerCase()) return market.name;
   // "Crown Heights, Brooklyn" already names its borough; don't add the state twice.
-  return /,/.test(city) || !state ? city : `${city}, ${state}`;
+  // Several towns ("Lakewood, Brooklyn & Monsey", "Cedarhurst & Lakewood", Dec 24) also show as-is.
+  return /[,&]/.test(city) || !state ? city : `${city}, ${state}`;
 }
 /** Filter panel uses "onsite"; the database uses "on_site". */
 export const toDbArrangement = (v: string) => (v === "onsite" ? "on_site" : v);

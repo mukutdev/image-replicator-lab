@@ -120,7 +120,7 @@ function ActivePlan({ plan, userId }: { plan: CurrentPlan; userId: string }) {
             <span className={cn("rounded-full px-2.5 py-0.5 text-xs font-semibold", problem ? "bg-destructive/10 text-destructive" : plan.cancel_at_period_end ? "bg-featured/15 text-ink" : "bg-match-strong text-match-strong-foreground")}>{planStatusLabel(plan)}</span>
             {plan.test_mode ? <span className="rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">Test</span> : null}
           </p>
-          <p className="nums mt-1 text-sm text-ink">{dollars(plan.price_cents)} per month</p>
+          {plan.given ? <p className="mt-1 text-sm text-ink">Set up by JobsAnytime</p> : <p className="nums mt-1 text-sm text-ink">{dollars(plan.price_cents)} per month</p>}
           <p className="mt-0.5 text-sm text-muted-foreground">{plan.status === "trialing" ? `Free trial · first payment on ${shortDate(plan.current_period_end)}` : plan.cancel_at_period_end ? `Ends on ${shortDate(plan.current_period_end)}` : `Renews on ${shortDate(plan.current_period_end)}`}</p>
         </div>
       </div>
@@ -133,6 +133,7 @@ function ActivePlan({ plan, userId }: { plan: CurrentPlan; userId: string }) {
         </div>
         {plan.whatsapp_jobs_per_day ? <p className="text-sm text-ink">WhatsApp: {plan.whatsapp_jobs_per_day} {plan.whatsapp_jobs_per_day === 1 ? "job" : "jobs"} a day</p> : null}
       </div>
+      {plan.given ? <p className="mt-5 text-xs text-muted-foreground">To renew or change this plan, contact support.</p> : <>
       <div className="mt-5 flex flex-wrap gap-2">
         <Button variant="outline" loading={busy === "portal"} loadingText="Opening…" onClick={async () => { setBusy("portal"); try { window.location.assign(await openBillingPortal()); } catch (e) { toast.error(errText(e)); setBusy(null); } }}>Update card and invoices</Button>
         {plan.cancel_at_period_end
@@ -140,6 +141,7 @@ function ActivePlan({ plan, userId }: { plan: CurrentPlan; userId: string }) {
           : <Button data-tour="billing-cancel" variant="outline" onClick={() => setConfirmCancel(true)}>Cancel plan</Button>}
       </div>
       <p className="mt-3 text-xs text-muted-foreground">To change plans, contact support.</p>
+      </>}
       <Dialog open={confirmCancel} onOpenChange={setConfirmCancel}>
         <DialogContent className="max-w-[calc(100vw-2rem)] sm:max-w-md">
           <DialogHeader>

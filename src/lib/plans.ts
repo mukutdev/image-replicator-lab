@@ -29,7 +29,7 @@ export const planStatus = z.enum(["active", "trialing", "past_due", "unpaid"]).o
 export const currentPlanSchema = z.object({
   key: z.string(), label: z.string(), status: planStatus, price_cents: n,
   current_period_start: z.string().nullable().default(null), current_period_end: z.string().nullable().default(null),
-  cancel_at_period_end: z.boolean().default(false), test_mode: z.boolean().default(false),
+  cancel_at_period_end: z.boolean().default(false), test_mode: z.boolean().default(false), given: z.boolean().default(false) /* Dec 24: plan given by JobsAnytime (no card, never renews) */,
   max_active_posts: nn.default(null), active_posts: n.default(0), interviews_included: n.default(0), interviews_used: n.default(0),
   voice_free: z.boolean().default(false), whatsapp_jobs_per_day: nn.default(null), candidate_search: z.boolean().default(false),
   features: features.default([]), can_post: z.string().default("ok"),

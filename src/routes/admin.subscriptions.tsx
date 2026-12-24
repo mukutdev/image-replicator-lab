@@ -12,6 +12,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { formatCents } from "@/lib/payments";
 import { planStatusLabel } from "@/lib/plans";
 import { pageHead } from "@/lib/seo";
+import { getGivenPlans } from "@/lib/admin-given-plans";
 
 export const Route = createFileRoute("/admin/subscriptions")({
   head: () => pageHead("Admin · Subscriptions", "Monthly plans, renewals and pack posts outstanding."),
@@ -53,6 +54,7 @@ function Page() {
         { label: "Period ends", render: (r) => fmtDate(r.current_period_end) },
         { label: "Started", render: (r) => fmtDate(r.created_at) },
       ]} /></div> : null}
+      <GivenPlans />
       <WhatsAppBroadcasts />
       <WhatsAppPlanPosts />
     </PageContainer>
@@ -113,6 +115,29 @@ function WhatsAppBroadcasts() {
         { label: "Job", render: (r) => <a className="text-primary hover:underline" href={`/jobs/${r.job_slug}`} target="_blank" rel="noopener noreferrer">{r.job_title}</a> },
         { label: "Round", render: (r) => <span className="tabular-nums">{r.round}</span> },
         { label: "Delivered", render: (r) => r.skipped ? r.skipped : r.sent_at ? deliveredText(r.delivered, r.sent_at) : "—" },
+      ]} /> : null}
+    </section>
+  );
+}
+
+/** Dec 24: plans given by admin without a card (set per employer under Admin → Employers). */
+function GivenPlans() {
+  const id = useAdminId();
+  const q = useQuery({ queryKey: ["admin", "given-plans", id, "all"], enabled: !!id, queryFn: () => getGivenPlans() });
+  return (
+    <section className="space-y-3 pt-4">
+      <div>
+        <h2 className="text-lg font-semibold text-ink">Plans given by you</h2>
+        <p className="text-sm text-muted-foreground">Employers who pay you directly. They work like paid plans and end on their own. Give or end one from the employer's details under Employers.</p>
+      </div>
+      <ListState loading={q.isLoading} error={q.error} retry={q.refetch} />
+      {q.data ? <DataList rows={q.data} rowKey={(r) => r.id} empty="None yet." cols={[
+        { label: "Company", render: (r) => <span className="font-medium text-ink">{r.company}</span> },
+        { label: "Plan", render: (r) => r.plan },
+        { label: "Status", render: (r) => <span className="rounded bg-muted px-2 py-1 text-xs">{r.ended_at ? "Ended" : r.live ? "Active" : Date.parse(r.starts_at) > Date.now() ? "Starts later" : "Ended"}</span> },
+        { label: "Dates", render: (r) => `${fmtDate(r.starts_at)} – ${fmtDate(r.ended_at ?? r.ends_at)}` },
+        { label: "Paid", render: (r) => r.paid_cents == null ? "—" : <span className="tabular-nums">{formatCents(r.paid_cents)}</span> },
+        { label: "Note", render: (r) => r.note ?? "—" },
       ]} /> : null}
     </section>
   );

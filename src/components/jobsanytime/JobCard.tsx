@@ -4,6 +4,7 @@ import { useState } from "react";
 import { CompanyLogo } from "./CompanyLogo";
 import { MatchBadge } from "./MatchBadge";
 import { cn } from "@/lib/utils";
+import { jobLocationName } from "@/lib/public-jobs";
 import { ReferralBonusBadge } from "./ReferralBonus";
 import {
   companyById,
@@ -65,7 +66,7 @@ export function JobCard({ job, match, className, note, hideSave }: JobCardProps)
           {company ? (
             <Link to="/companies/$slug" params={{ slug: company.slug }} className="relative z-10 hover:text-primary">{company.name}</Link>
           ) : null}
-          {" · "}{job.city}, {job.state}
+          {" · "}{jobLocationName({ city: job.city, state: job.state })}
         </p>
         <div className="mt-0.5 flex items-center justify-between gap-2 text-xs text-muted-foreground">
           <p className="min-w-0 truncate">

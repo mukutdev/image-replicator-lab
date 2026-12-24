@@ -14,6 +14,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSepara
 import { MoreHorizontal } from "lucide-react";
 import { AdminCredit, AdminPackPosts } from "./AdminCredit";
 import { AdminCompanyPrices } from "./AdminCompanyPrices";
+import { AdminGivenPlan } from "./AdminGivenPlan";
 import { AdminCompanyLogo } from "./AdminCompanyLogo";
 import { ConfirmDialog, DataList, FilterSelect, fmtDate, Pager, SearchBox } from "./AdminKit";
 import { AdminResume } from "./AdminResume";
@@ -96,6 +97,7 @@ export function AdminUsers({ role, initialQuery = "" }: { role: Role; initialQue
                     <Item k="Interview credit" v={<AdminCredit userId={session?.userId} companyId={details.data.company.id} />} />
                     <Item k="Free job posts" v={<AdminPackPosts companyId={details.data.company.id} />} />
                     <Item k="Custom prices" v={<AdminCompanyPrices userId={session?.userId} companyId={details.data.company.id} />} />
+                    <Item k="Plan given by you" v={<AdminGivenPlan userId={session?.userId} companyId={details.data.company.id} />} />
                   </div>
                 ) : null}
               </>
