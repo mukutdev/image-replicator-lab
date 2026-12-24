@@ -9,6 +9,7 @@ import { createClient } from "jsr:@supabase/supabase-js@2";
 //   Dec 21 (Aron, paid): approval bot for Ariella. cron every 2 min POST {"action":"approval_send"} -> approval_bot_todo ->
 //     WhatsApp to her with the job + "reply 1 approve / 2 reject". Her replies (only her number) -> approval_bot_answer -> reply back.
 //     Settings: private.app_settings 'approval_bot' {enabled, phone, groups_for_free}; logic + checks in the database (docs/sql/2026-12-21_approval_bot.sql).
+//   v6 Dec 24 (paid): concierge posting. Ariella's message starting with POST -> AI (ai-job-split) -> find/create account -> concierge_post (docs/sql/2026-12-24_concierge.sql).
 // Secrets: WAHA_API_KEY (set by Mukut). Settings: private.app_settings 'whatsapp_alerts' {waha_url, session, token}.
 const URL_ = Deno.env.get("SUPABASE_URL")!;
 const SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -104,7 +105,7 @@ Deno.serve(async (req: Request) => {
   // ---- Approval bot: announce new jobs waiting for approval to Ariella ----
   if (body?.action === "approval_send") {
     const { data: bc } = await db.rpc("approval_bot_config");
-    const conf = (bc ?? {}) as { enabled?: boolean; phone?: string };
+    const conf = (bc ?? {}) as { enabled?: boolean; phone?: string; concierge_phones?: string[] };
     if (!conf.enabled || !conf.phone) return json({ ok: true, sent: 0, reason: "off" });
     const { data: todo, error } = await db.rpc("approval_bot_todo", { _limit: 5 });  // empty outside sending hours
     if (error) return json({ ok: false, error: error.message }, 500);
@@ -158,7 +159,7 @@ function msgId(m: any): string {
 // deno-lint-ignore no-explicit-any
 async function approvalReply(db: any, waha: (p: string, i?: RequestInit) => Promise<Response>, session: string, p: any): Promise<boolean> {
   const { data: bc } = await db.rpc("approval_bot_config");
-  const conf = (bc ?? {}) as { enabled?: boolean; phone?: string };
+  const conf = (bc ?? {}) as { enabled?: boolean; phone?: string; concierge_phones?: string[] };
   if (!conf.enabled || !conf.phone) return false;
   const from = String(p.from ?? "");
   if (!from || from.endsWith("@g.us") || from.includes("broadcast")) return false;
@@ -173,9 +174,22 @@ async function approvalReply(db: any, waha: (p: string, i?: RequestInit) => Prom
     const l = r?.ok ? await r.json().catch(() => null) : null;
     if (l?.pn) phone = digits(l.pn);
   }
-  if (phone !== conf.phone) return false;
+  // Extra numbers (approval_bot.concierge_phones) may only send concierge POSTs, never answer approvals.
+  const conciergeOnly = phone !== conf.phone && (conf.concierge_phones ?? []).includes(phone);
+  if (phone !== conf.phone && !conciergeOnly) return false;
   const text = String(p.body ?? "").trim();
   if (!text) return true;
+  if (conciergeOnly && !/^\s*\*?(post|concierge)\b/i.test(text)) return false;
+  // Dec 24 (paid): concierge posting. A message starting with POST = a job to publish for an employer.
+  if (/^\s*\*?(post|concierge)\b/i.test(text)) {
+    const send = (t: string) => waha("/api/sendText", { method: "POST", body: JSON.stringify({ session, chatId: from, text: t }) }).catch(() => null);
+    // Answer the webhook now (the AI can take a minute); the work carries on in the background.
+    // deno-lint-ignore no-explicit-any
+    const rt = (globalThis as any).EdgeRuntime;
+    const work = concierge(db, text).then(send).catch((e) => { console.error("concierge", String(e)); return send("❌ Something went wrong. Please try again, or post it from the admin site."); });
+    if (rt?.waitUntil) rt.waitUntil(work); else await work;
+    return true;
+  }
   const quoted = String(p.replyTo?.id ?? p.replyTo ?? p._data?.quotedStanzaID ?? p._data?.message?.extendedTextMessage?.contextInfo?.stanzaId
     ?? p._data?.Message?.extendedTextMessage?.contextInfo?.stanzaID ?? "");
   const { data: ans, error } = await db.rpc("approval_bot_answer", { _quoted: quoted && quoted !== "[object Object]" ? quoted : null, _text: text });
@@ -188,4 +202,99 @@ async function approvalReply(db: any, waha: (p: string, i?: RequestInit) => Prom
     if (id && ans?.job_id) await db.rpc("approval_bot_save_msg", { _job: ans.job_id, _msg: id });
   }
   return true;
+}
+
+// ---- Concierge posting (Dec 24) ----
+const SITE = "https://jobsanytime.net";
+const CONCIERGE_HELP = `To post a job for an employer, send:
+
+POST
+Email: boss@company.com
+Company: Company name (optional)
+Plan: Agency 1 month / Premium 1 month / Monthly 1 month / Blast / Advanced / Bombard / Free
+Paid: 450 (optional)
+(then paste the job)`;
+
+function conciergeParse(text: string) {
+  const field = (name: string) => text.match(new RegExp(`^\\s*\\*?${name}\\*?\\s*[:\\-]\\s*(.+)$`, "im"))?.[1]?.trim() ?? "";
+  const email = (field("e-?mail").match(/[A-Za-z0-9._%+'-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/)?.[0] ?? "").toLowerCase();
+  const company = field("company").slice(0, 120);
+  const plan = field("plan").slice(0, 60);
+  const monthsM = plan.match(/(\d{1,2})\s*(months?|mos?)\b/i);
+  const months = monthsM ? Math.min(12, Math.max(1, Number(monthsM[1]))) : null;
+  const paidRaw = field("paid").replace(/[$,\s]/g, "");
+  const paid = /^\d+(\.\d{1,2})?$/.test(paidRaw) ? Math.round(Number(paidRaw) * 100) : null;
+  const job = text.split("\n")
+    .filter((l, i) => !(i === 0 && /^\s*\*?(post|concierge)\b/i.test(l) && l.trim().length < 20))
+    .filter((l) => !/^\s*\*?(e-?mail|company|plan|paid)\*?\s*[:\-]/i.test(l))
+    .join("\n").replace(/^\s*\*?(post|concierge)\*?\s*[:\-]?\s*/i, "").trim();
+  return { email, company, plan, months, paid, job };
+}
+
+// deno-lint-ignore no-explicit-any
+async function concierge(db: any, text: string): Promise<string> {
+  const c = conciergeParse(text);
+  if (!c.email) return `❌ I need the employer's email.\n\n${CONCIERGE_HELP}`;
+  if (c.job.length < 40) return `❌ Please paste the full job under the details.\n\n${CONCIERGE_HELP}`;
+
+  // 1) AI: job text -> clean job fields (same AI as the bulk paste box).
+  const { data: key, error: kerr } = await db.rpc("mint_ops_key", { _purpose: "ai_test" });
+  if (kerr || !key) { console.error("mint", kerr?.message); return "❌ Couldn't start the AI. Please try again."; }
+  const { data: tree } = await db.rpc("category_tree");
+  // deno-lint-ignore no-explicit-any
+  const categories = (Array.isArray(tree) ? tree : []).map((x: any) => ({ slug: x.slug, name: x.name,
+    // deno-lint-ignore no-explicit-any
+    subcategories: (x.subcategories ?? []).map((y: any) => ({ slug: y.slug, name: y.name })) }));
+  const r = await fetch(`${URL_}/functions/v1/ai-job-split`, {
+    method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${SERVICE}`, apikey: SERVICE },
+    body: JSON.stringify({ text: c.job, categories, self_test_key: key }), signal: AbortSignal.timeout(130000),
+  }).catch(() => null);
+  const ai = r ? await r.json().catch(() => null) : null;
+  // deno-lint-ignore no-explicit-any
+  const jobs: any[] = Array.isArray(ai?.jobs) ? ai.jobs.slice(0, 5) : [];
+  if (!jobs.length) return `❌ ${ai?.error ?? "The AI couldn't read the job. Please try again."}`;
+
+  // 2) Find or create the employer's account (one account per email, never a duplicate).
+  const { data: prof } = await db.from("profiles").select("id").eq("email", c.email).maybeSingle();
+  let userId: string | null = prof?.id ?? null;
+  let newAccount = false;
+  if (!userId) {
+    const { data: created, error } = await db.auth.admin.createUser({ email: c.email, email_confirm: true, user_metadata: { created_by: "concierge" } });
+    if (error || !created?.user) {
+      console.error("createUser", error?.message);
+      return `❌ Couldn't create an account for ${c.email}.`;
+    }
+    userId = created.user.id;
+    newAccount = true;
+  }
+  const { data: roles } = await db.from("user_roles").select("role").eq("user_id", userId);
+  // deno-lint-ignore no-explicit-any
+  if (!(roles ?? []).some((x: any) => x.role === "employer")) {
+    const { error: rerr } = await db.from("user_roles").insert({ user_id: userId, role: "employer" });
+    if (rerr) console.error("role", rerr.message);
+  }
+
+  // 3) Post each job (the plan is given once, with the first job).
+  const lines: string[] = [];
+  // deno-lint-ignore no-explicit-any
+  let last: any = null;
+  for (let i = 0; i < jobs.length; i++) {
+    const { data, error } = await db.rpc("concierge_post", {
+      _user: userId, _email: c.email, _company: c.company || null, _plan: c.plan || null,
+      _months: i === 0 ? c.months : null, _paid_cents: i === 0 ? c.paid : null, _job: jobs[i], _raw: text,
+    });
+    if (error) { lines.push(`❌ ${jobs[i]?.title ?? "Job"}: ${error.message}`); continue; }
+    last = data;
+    lines.push(`✅ ${data.title}\n${SITE}/jobs/${data.slug}`);
+  }
+  if (!last) return lines.join("\n\n");
+  const fmt = (d: string) => new Date(d).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "America/New_York" });
+  const how = last.post_type === "plan"
+    ? `Plan: ${last.plan ?? "monthly"}${last.plan_until ? ` until ${fmt(last.plan_until)}` : ""}. Plan jobs go to the WhatsApp groups with the daily plan post.`
+    : last.post_type === "free" ? "Free post (website only)." : "It goes to the WhatsApp groups now.";
+  return [
+    `Posted for *${last.company}* (${c.email})${newAccount ? " · new account" : last.new_company ? " · new company" : ""}:`,
+    "", ...lines, "", how,
+    `They'll get an email that the job is live; they sign in with ${c.email} (email code).`,
+  ].join("\n");
 }

@@ -55,6 +55,7 @@ function Page() {
         { label: "Started", render: (r) => fmtDate(r.created_at) },
       ]} /></div> : null}
       <GivenPlans />
+      <ConciergePosts />
       <WhatsAppBroadcasts />
       <WhatsAppPlanPosts />
     </PageContainer>
@@ -138,6 +139,34 @@ function GivenPlans() {
         { label: "Dates", render: (r) => `${fmtDate(r.starts_at)} – ${fmtDate(r.ended_at ?? r.ends_at)}` },
         { label: "Paid", render: (r) => r.paid_cents == null ? "—" : <span className="tabular-nums">{formatCents(r.paid_cents)}</span> },
         { label: "Note", render: (r) => r.note ?? "—" },
+      ]} /> : null}
+    </section>
+  );
+}
+
+const cpRow = z.object({ created_at: z.string(), email: z.string(), company: z.string().nullable().default(null), job_title: z.string().nullable().default(null),
+  job_slug: z.string().nullable().default(null), plan: z.string().nullable().default(null), months: z.number().nullable().default(null),
+  paid_cents: z.number().nullable().default(null), new_company: z.boolean().default(false) });
+const PLAN_NAME: Record<string, string> = { recruiter_pro: "Agency", recruiter_agency: "Premium", employer_monthly: "Employer Monthly", standard: "Blast", featured: "Advanced", free: "Free", plan: "Their plan" };
+
+/** Dec 24: jobs Ariella posted for employers through the WhatsApp bot (message starting with POST). Last 90 days. */
+function ConciergePosts() {
+  const id = useAdminId();
+  const q = useQuery({ queryKey: ["admin", "concierge-posts", id], enabled: !!id, queryFn: async () => { const { data, error } = await rpcUntyped("admin_concierge_posts"); if (error) throw new Error(error.message); return z.array(cpRow).parse(data ?? []); } });
+  return (
+    <section className="space-y-3 pt-4">
+      <div>
+        <h2 className="text-lg font-semibold text-ink">Concierge posts</h2>
+        <p className="text-sm text-muted-foreground">Jobs posted for employers through the WhatsApp bot. Send the bot a message starting with POST, then Email:, Plan: (e.g. Agency 1 month, Blast) and the job. Last 90 days.</p>
+      </div>
+      <ListState loading={q.isLoading} error={q.error} retry={q.refetch} />
+      {q.data ? <DataList rows={q.data} rowKey={(r) => `${r.created_at}-${r.job_slug ?? r.email}`} empty="None yet." cols={[
+        { label: "When", render: (r) => fmtDate(r.created_at) },
+        { label: "Company", render: (r) => <span className="font-medium text-ink">{r.company ?? "—"}{r.new_company ? <span className="ml-2 rounded bg-muted px-1.5 py-0.5 text-xs text-muted-foreground">New</span> : null}</span> },
+        { label: "Email", render: (r) => r.email },
+        { label: "Job", render: (r) => r.job_slug ? <a className="text-primary hover:underline" href={`/jobs/${r.job_slug}`} target="_blank" rel="noopener noreferrer">{r.job_title}</a> : (r.job_title ?? "Removed") },
+        { label: "Plan", render: (r) => `${PLAN_NAME[r.plan ?? ""] ?? r.plan ?? "—"}${r.months ? ` · ${r.months} mo` : ""}` },
+        { label: "Paid", render: (r) => r.paid_cents == null ? "—" : <span className="tabular-nums">{formatCents(r.paid_cents)}</span> },
       ]} /> : null}
     </section>
   );
