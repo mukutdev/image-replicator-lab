@@ -153,3 +153,12 @@ begin
   return jsonb_build_object('reply', 'Please reply 1 or 2.');
 end $function$
 ;
+
+-- Dec 24 evening fix (Aron: replied 1 on "Executive Assistant", then an unswiped "2" got "Several jobs are waiting"):
+-- before counting waiting jobs, an unquoted reply goes to the ONE job that is mid-question
+-- (step groups / reason, or hold with a pending AI change). Applied by in-place replace:
+--   if b.job_id is null then
+--     select count(*) into n from private.approval_bot where step in ('groups','reason') or (step='hold' and pending_edit is not null);
+--     if n = 1 then select * into b from private.approval_bot where <same> limit 1; end if;
+--   end if;
+-- Tested (rolled back): unquoted "2" -> Executive Assistant live + groups.
