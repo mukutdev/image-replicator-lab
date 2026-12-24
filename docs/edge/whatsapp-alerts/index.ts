@@ -9,6 +9,7 @@ import { createClient } from "jsr:@supabase/supabase-js@2";
 //   Dec 21 (Aron, paid): approval bot for Ariella. cron every 2 min POST {"action":"approval_send"} -> approval_bot_todo ->
 //     WhatsApp to her with the job + "reply 1 approve / 2 reject". Her replies (only her number) -> approval_bot_answer -> reply back.
 //     Settings: private.app_settings 'approval_bot' {enabled, phone, groups_for_free}; logic + checks in the database (docs/sql/2026-12-21_approval_bot.sql).
+//   v9 Dec 24 (free): alert opt-in code "JA 1234" -> whatsapp_optin_confirm; AI edit of a held job (approval_bot_answer returns edit -> aiEdit -> approval_bot_propose_edit).
 //   v6 Dec 24 (paid): concierge posting. Ariella's message starting with POST -> AI (ai-job-split) -> find/create account -> concierge_post (docs/sql/2026-12-24_concierge.sql).
 // Secrets: WAHA_API_KEY (set by Mukut). Settings: private.app_settings 'whatsapp_alerts' {waha_url, session, token}.
 const URL_ = Deno.env.get("SUPABASE_URL")!;
@@ -47,6 +48,16 @@ Deno.serve(async (req: Request) => {
     if (body?.event === "message" && !p.fromMe && wahaKey) {
       const handled = await approvalReply(db, waha, c.session!, p).catch((e) => { console.error("approval", String(e)); return false; });
       if (handled) return json({ ok: true, approval: true });
+    }
+    // Dec 24: alert opt-in. A private chat sending "JA 1234" (the code shown under Job alerts) turns WhatsApp alerts on.
+    const optin = String(p.body ?? "").trim().match(/^\*?JA[\s\-#:]*([0-9]{4})\*?\s*$/i);
+    if (body?.event === "message" && !p.fromMe && optin && !from.endsWith("@g.us") && !from.includes("broadcast") && wahaKey) {
+      const phone = await senderPhone(waha, c.session!, p);
+      const { data: res, error } = await db.rpc("whatsapp_optin_confirm", { _phone: phone, _code: optin[1] });
+      if (error) console.error("optin", error.message);
+      const reply = error ? "Sorry, something went wrong. Please try again in a minute." : String(res?.reply ?? "");
+      if (reply) await waha("/api/sendText", { method: "POST", body: JSON.stringify({ session: c.session, chatId: from, text: reply }) }).catch(() => null);
+      return json({ ok: true, optin: !!res?.ok });
     }
     const text = String(p.body ?? "").trim().toUpperCase().replace(/[^A-Z]/g, "");
     if (body?.event === "message" && !p.fromMe && from.endsWith("@c.us") && ["STOP", "UNSUBSCRIBE", "STOPALERTS"].includes(text)) {
@@ -155,14 +166,10 @@ function msgId(m: any): string {
   return typeof v === "string" ? v : "";
 }
 
-// Only Ariella's own number counts. Newer WhatsApp may show a private chat as "<lid>@lid", so that is resolved to the phone.
+// Sender's phone (digits). Newer WhatsApp may show a private chat as "<lid>@lid", so that is resolved to the phone.
 // deno-lint-ignore no-explicit-any
-async function approvalReply(db: any, waha: (p: string, i?: RequestInit) => Promise<Response>, session: string, p: any): Promise<boolean> {
-  const { data: bc } = await db.rpc("approval_bot_config");
-  const conf = (bc ?? {}) as { enabled?: boolean; phone?: string; concierge_phones?: string[] };
-  if (!conf.enabled || !conf.phone) return false;
+async function senderPhone(waha: (p: string, i?: RequestInit) => Promise<Response>, session: string, p: any): Promise<string> {
   const from = String(p.from ?? "");
-  if (!from || from.endsWith("@g.us") || from.includes("broadcast")) return false;
   const digits = (v: unknown) => String(v ?? "").split("@")[0].split(":")[0].replace(/\D/g, "");
   let phone = from.endsWith("@c.us") || from.endsWith("@s.whatsapp.net") ? digits(from) : "";
   if (!phone) {
@@ -174,6 +181,18 @@ async function approvalReply(db: any, waha: (p: string, i?: RequestInit) => Prom
     const l = r?.ok ? await r.json().catch(() => null) : null;
     if (l?.pn) phone = digits(l.pn);
   }
+  return phone;
+}
+
+// Only Ariella's own number counts. Newer WhatsApp may show a private chat as "<lid>@lid", so that is resolved to the phone.
+// deno-lint-ignore no-explicit-any
+async function approvalReply(db: any, waha: (p: string, i?: RequestInit) => Promise<Response>, session: string, p: any): Promise<boolean> {
+  const { data: bc } = await db.rpc("approval_bot_config");
+  const conf = (bc ?? {}) as { enabled?: boolean; phone?: string; concierge_phones?: string[] };
+  if (!conf.enabled || !conf.phone) return false;
+  const from = String(p.from ?? "");
+  if (!from || from.endsWith("@g.us") || from.includes("broadcast")) return false;
+  const phone = await senderPhone(waha, session, p);
   // Extra numbers (approval_bot.concierge_phones) may only send concierge POSTs, never answer approvals.
   const conciergeOnly = phone !== conf.phone && (conf.concierge_phones ?? []).includes(phone);
   if (phone !== conf.phone && !conciergeOnly) return false;
@@ -193,6 +212,24 @@ async function approvalReply(db: any, waha: (p: string, i?: RequestInit) => Prom
   const quoted = String(p.replyTo?.id ?? p.replyTo ?? p._data?.quotedStanzaID ?? p._data?.message?.extendedTextMessage?.contextInfo?.stanzaId
     ?? p._data?.Message?.extendedTextMessage?.contextInfo?.stanzaID ?? "");
   const { data: ans, error } = await db.rpc("approval_bot_answer", { _quoted: quoted && quoted !== "[object Object]" ? quoted : null, _text: text });
+  if (!error && ans?.edit && ans?.job_id) {
+    // Dec 24: Ariella texted a change for a held job -> AI proposes it -> she confirms with 1.
+    const send = (t: string) => waha("/api/sendText", { method: "POST", body: JSON.stringify({ session, chatId: from, text: t }) }).catch(() => null);
+    // deno-lint-ignore no-explicit-any
+    const rt = (globalThis as any).EdgeRuntime;
+    const work = (async () => {
+      const patch = await aiEdit(ans.job, String(ans.edit));
+      if (!patch) return send("Sorry, the AI couldn't make that change. Please try again, or fix it on the admin page.");
+      const { data: pr, error: perr } = await db.rpc("approval_bot_propose_edit", { _job: ans.job_id, _patch: patch });
+      if (perr) { console.error("propose", perr.message); return send("Sorry, something went wrong. Please fix it on the admin page."); }
+      const res = await send(String(pr?.reply ?? ""));
+      const out = res?.ok ? await res.json().catch(() => null) : null;
+      const id = msgId(out);
+      if (id) await db.rpc("approval_bot_save_msg", { _job: ans.job_id, _msg: id });
+    })().catch((e) => { console.error("ai edit", String(e)); });
+    if (rt?.waitUntil) rt.waitUntil(work); else await work;
+    return true;
+  }
   const reply = error ? "Sorry, something went wrong. Please use the admin page for this job." : String(ans?.reply ?? "");
   if (error) console.error("approval answer", error.message);
   if (reply) {
@@ -297,4 +334,33 @@ async function concierge(db: any, text: string): Promise<string> {
     "", ...lines, "", how,
     `They'll get an email that the job is live; they sign in with ${c.email} (email code).`,
   ].join("\n");
+}
+
+// ---- AI edit of a held job (Dec 24) ----
+// deno-lint-ignore no-explicit-any
+async function aiEdit(job: any, instruction: string): Promise<Record<string, unknown> | null> {
+  const openaiKey = Deno.env.get("OPENAI_API_KEY");
+  const routerKey = Deno.env.get("OPENROUTER_API_KEY");
+  if (!openaiKey && !routerKey) return null;
+  const endpoint = openaiKey ? "https://api.openai.com/v1/chat/completions" : "https://openrouter.ai/api/v1/chat/completions";
+  let models = ["gpt-6-luna", "gpt-6.1-terra"];
+  try {
+    const r = await fetch(`${URL_}/rest/v1/rpc/ai_model_chain`, { method: "POST", headers: { apikey: SERVICE, Authorization: `Bearer ${SERVICE}`, "Content-Type": "application/json" }, body: JSON.stringify({ _task: "default" }), signal: AbortSignal.timeout(3000) });
+    const m = r.ok ? await r.json() : null;
+    if (Array.isArray(m) && m.length && m.every((x) => typeof x === "string" && x)) models = m;
+  } catch { /* built-in list */ }
+  models = models.map((m) => (openaiKey || m.includes("/") ? m : `openai/${m}`));
+  const system = `You edit a job post for an admin. Apply ONLY the change the admin asks for; never invent facts.
+Return JSON with ONLY the fields that change, from: title, description (HTML using only <p>, <strong>, <ul>, <li>; return the whole updated description), city, state (2-letter), salary_min (number), salary_max (number), salary_period (hour|day|week|month|year), hide_salary (boolean), employment_type (full_time|part_time|temporary|contract|internship), work_arrangement (on_site|hybrid|remote).
+Never put phone numbers, emails or links in the description. If the request is unclear, return {}.`;
+  for (const model of models) {
+    const b: Record<string, unknown> = { model, response_format: { type: "json_object" },
+      messages: [{ role: "system", content: system }, { role: "user", content: `Job:\n${JSON.stringify(job)}\n\nChange: ${instruction}` }] };
+    if (/^(openai\/)?gpt-4/.test(model)) b.temperature = 0.1; else b.reasoning_effort = "none";
+    const res = await fetch(endpoint, { method: "POST", headers: { Authorization: `Bearer ${openaiKey ?? routerKey}`, "Content-Type": "application/json" }, body: JSON.stringify(b), signal: AbortSignal.timeout(90000) }).catch(() => null);
+    if (!res?.ok) { console.error("ai edit model", model, res?.status); continue; }
+    const content = (await res.json().catch(() => null))?.choices?.[0]?.message?.content;
+    try { const out = JSON.parse(content ?? ""); if (out && typeof out === "object" && !Array.isArray(out)) return out; } catch { /* next model */ }
+  }
+  return null;
 }

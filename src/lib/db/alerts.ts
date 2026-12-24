@@ -129,7 +129,8 @@ export async function updateMyJobAlert(id: string, update: { frequency?: AlertFr
 }
 
 /* C20: WhatsApp job alerts (opt-in per alert). The site queues matching jobs; the WhatsApp sender delivers them. */
-const whatsappSchema = z.object({ phone: z.string().nullable(), alert_ids: z.array(z.string()) });
+/* Dec 24 (#42): WhatsApp only sends to a phone after its owner messaged us the code "JA 1234" (confirmed). */
+const whatsappSchema = z.object({ phone: z.string().nullable(), alert_ids: z.array(z.string()), confirmed: z.boolean().default(true), code: z.string().nullable().default(null) });
 export type AlertWhatsApp = z.infer<typeof whatsappSchema>;
 type RpcFn = (n: string, a?: Record<string, unknown>) => Promise<{ data: unknown; error: { message: string } | null }>;
 export async function myAlertWhatsApp(): Promise<AlertWhatsApp> {
@@ -137,9 +138,12 @@ export async function myAlertWhatsApp(): Promise<AlertWhatsApp> {
   if (error) throw new Error(error.message);
   return whatsappSchema.parse(data);
 }
-export async function setAlertWhatsApp(id: string, on: boolean, phone?: string) {
-  const { error } = await (supabase.rpc as unknown as RpcFn)("set_my_alert_whatsapp", { _id: id, _on: on, ...(phone ? { _phone: phone } : {}) });
+export async function setAlertWhatsApp(id: string, on: boolean, phone?: string): Promise<{ confirmed: boolean; code: string | null }> {
+  const { data, error } = await (supabase.rpc as unknown as RpcFn)("set_my_alert_whatsapp", { _id: id, _on: on, ...(phone ? { _phone: phone } : {}) });
   if (error) throw new Error(error.message);
+  return z.object({ confirmed: z.boolean().default(true), code: z.string().nullable().default(null) }).parse(data ?? {});
 }
+/** Opens WhatsApp to our number with the opt-in code typed in. */
+export const whatsappOptinLink = (number: string, code: string) => `https://wa.me/${number.replace(/\D/g, "")}?text=${encodeURIComponent(`JA ${code}`)}`;
 /** 10-digit US number (or 11 starting with 1). */
 export const whatsappPhoneOk = (p: string) => { const d = p.replace(/\D/g, ""); return d.length === 10 || (d.length === 11 && d.startsWith("1")); };
