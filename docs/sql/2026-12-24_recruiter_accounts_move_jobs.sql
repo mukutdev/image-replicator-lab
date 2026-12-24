@@ -1,0 +1,5 @@
+-- Applied Dec 24 as migrations recruiter_accounts_move_jobs + bhired_merge_duplicate_account (see Supabase history for full text).
+-- 83 WhatsApp jobs moved into recruiter accounts (B&H 17, Mai Placement 62, Bhired 4 from Mon Dec 21 on), 194 applications follow job_id.
+-- Undo: update public.jobs j set company_id = m.from_company, employer_label = m.from_label from private.job_moves m where m.job_id = j.id;
+-- Moved jobs got private.whatsapp_plan_posts markers so the plan digest never re-posts them.
+-- Bhired duplicate account 01eb4913 (Chaya) removed; Chaya = member of ace49ee8 (info@bhirednyc.com).
