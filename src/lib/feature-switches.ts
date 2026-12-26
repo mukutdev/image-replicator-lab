@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { useContext } from "react";
+import { useContext, useEffect } from "react";
 import { QueryClientContext, queryOptions, useQuery } from "@tanstack/react-query";
 import { QueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -42,4 +42,15 @@ export async function setFeatureSwitch(key: string, enabled: boolean): Promise<v
   const call = supabase.rpc.bind(supabase) as unknown as (n: string, a: Record<string, unknown>) => Promise<{ error: { message: string } | null }>;
   const { error } = await call("admin_set_feature_switch", { _key: key, _enabled: enabled });
   if (error) throw new Error(error.message);
+}
+
+/** Off until the switches have loaded and this one is ON (chat assistant, Google sign-in).
+ *  Dec 26: on some loads the first read was cancelled and never retried (query left pending + idle), which hid
+ *  the Ask button and the Google button for good. A stuck read is fetched again. */
+export function useFeatureStrict(key: FeatureKey): boolean {
+  const q = useQuery(featureSwitchesQuery());
+  const stuck = q.isPending && q.fetchStatus === "idle";
+  const { refetch } = q;
+  useEffect(() => { if (stuck) void refetch(); }, [stuck, refetch]);
+  return q.data?.find((s) => s.key === key)?.enabled === true;
 }

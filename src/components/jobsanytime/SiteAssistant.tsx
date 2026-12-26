@@ -1,13 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { track } from "@/lib/site-analytics";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
 import { LifeBuoy, MessageCircle, RotateCcw, Send, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { supabase } from "@/integrations/supabase/client";
-import { featureSwitchesQuery } from "@/lib/feature-switches";
+import { useFeatureStrict } from "@/lib/feature-switches";
 import { aiSearchErrorMessage } from "@/lib/matching";
 import { whatsappChatLink } from "@/config/contact";
 import { formatSalary, jobLocationName, postedAgo } from "@/lib/public-jobs";
@@ -43,8 +42,7 @@ function save(s: Saved) {
 }
 
 export function SiteAssistant({ pathname = "" }: { pathname?: string }) {
-  const q = useQuery(featureSwitchesQuery());
-  const on = q.data?.find((s) => s.key === "chat_assistant")?.enabled === true;
+  const on = useFeatureStrict("chat_assistant");
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const [state, setState] = useState<Saved>({ msgs: [], left: null, limited: false });

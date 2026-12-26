@@ -1,13 +1,11 @@
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
-import { featureSwitchesQuery } from "@/lib/feature-switches";
+import { useFeatureStrict } from "@/lib/feature-switches";
 
 /** B3: "Continue with Google" (Sign in + Sign up). Hidden unless the google_sign_in feature switch is ON — unlike other switches this one stays off while loading or when the read fails. */
 export function GoogleSignInButton({ label = "Continue with Google" }: { label?: string }) {
-  const q = useQuery(featureSwitchesQuery());
-  const on = q.data?.find((s) => s.key === "google_sign_in")?.enabled === true;
+  const on = useFeatureStrict("google_sign_in");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   if (!on) return null;
