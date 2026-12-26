@@ -1,0 +1,8 @@
+-- Dec 26 Batch A (Bhired):
+-- notify v36: a job's own "send applications to" address gets the application INSTEAD of the account email (Aron #2).
+-- employer_job_application_emails(uuid[]): dashboard shows "Applications emailed to …" on every job.
+-- concierge_post: team member insert used column "role" -> fixed to member_role (domain-linked recruiters). Tested (rolled back).
+-- team_accept_invites: email match is case/space-insensitive; signup now joins the team right after the code (any role picked). Tested.
+-- ats-sync v13: Recruiterflow 409 "already exists" -> reuse existing candidate (id from error body, else candidate/search) and add to job;
+--   else a clear reason. 18 failed sends re-queued (ats-sync-retry picks them up).
+-- #6 Bhired company page: shows 10 open jobs (fixed by the Dec 24 move; checked live).

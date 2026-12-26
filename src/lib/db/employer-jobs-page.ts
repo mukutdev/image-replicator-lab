@@ -83,6 +83,15 @@ export async function getJobClosedDates(ids: string[]) {
   const rows = unwrap(await supabase.from("jobs").select("id, updated_at").in("id", ids)) as Array<{ id: string; updated_at: string }>;
   return Object.fromEntries(rows.map(r => [r.id, r.updated_at])) as Record<string, string>;
 }
+/** Dec 26 (Aron #2): where each job's applications are emailed (job's own address, else the account email). */
+export const jobApplicationEmailsQuery = (userId: string, ids: string[]) => queryOptions({
+  queryKey: ["employer", "jobs", "application-emails", userId, ids], enabled: ids.length > 0, staleTime: 60_000,
+  queryFn: async () => {
+    const { data, error } = await (supabase.rpc as unknown as (n: string, a: Record<string, unknown>) => Promise<{ data: unknown; error: { message: string } | null }>)("employer_job_application_emails", { _job_ids: ids });
+    if (error) throw new Error(error.message);
+    return (data && typeof data === "object" ? data : {}) as Record<string, string | null>;
+  },
+});
 export const jobClosedDatesQuery = (userId: string, ids: string[]) => queryOptions({
   queryKey: ["employer", "jobs", "closed-dates", userId, ids], queryFn: () => getJobClosedDates(ids), enabled: ids.length > 0,
 });

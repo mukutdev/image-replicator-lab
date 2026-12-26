@@ -12,6 +12,7 @@ import { pageHead } from "@/lib/seo";
 import { supabase } from "@/integrations/supabase/client";
 import { loadSignedInInfo, safeRedirect, sessionQueryKey, takeReturnTo } from "@/lib/auth";
 import { setMyRole, updateMyProfile } from "@/lib/db/profiles";
+import { acceptTeamInvites } from "@/lib/team";
 import { EmailCodeStep } from "@/components/auth/EmailCodeStep";
 import { GUEST_RETURN_PATH, GUEST_SAVED_NOTE, guestContinueTarget, hasGuestDraft } from "@/lib/guest-post";
 import { CODE_RESEND_SECONDS, clearPendingSignup, readPendingSignup, savePendingSignup, signupDestination, signupRoleFromParam, takeSignupEmail, type SignupRole } from "@/lib/email-code";
@@ -73,6 +74,11 @@ function SignupPage() {
     if (result.returning) toast.success("Welcome back — you already have an account.");
     track(result.returning ? "login_completed" : "signup_completed", { role, source: "signup" });
     if (!result.returning && role === "exploring") toast.message("You can finish your profile any time.");
+    // Dec 26 (Aron #1): a team invite for this email joins the inviting company right away, new or returning account,
+    // whichever role was picked, so the person lands in that company's employer area.
+    const team = await acceptTeamInvites(qc);
+    if (team.joined > 0) { toast.success("You've joined your team on JobsAnytime."); await navigate({ to: "/employer" } as never); return; }
+    if (team.message) toast.message(team.message);
     // A job typed on /post-a-job continues on the employer form (company setup first for new employers).
     const employer = result.returning ? info.roles.includes("employer") : role === "employer" || role === "recruiter";
     if (returnPath && employer) {

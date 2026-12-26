@@ -173,10 +173,11 @@ async function build(db: any, item: any): Promise<Mail[]> {
         ...(attachment ? { attachment } : {}),
         ...(replyTo ? { replyTo } : {}),
       });
-      const out: Mail[] = to ? [mail(to)] : [];
-      // Optional hiring-manager address set on the job (kept private)
+      // v36 (Dec 26, Aron #2): a job with its own "send applications to" address (the recruiter for that job) goes ONLY there;
+      // the account email gets applications only for jobs without one.
       const { data: fwd } = await db.rpc("job_applications_email_for_notify", { _job_id: app.job_id });
-      if (typeof fwd === "string" && fwd && fwd.toLowerCase() !== to?.email?.toLowerCase()) out.push(mail({ email: fwd }));
+      const jobEmail = typeof fwd === "string" && fwd.includes("@") ? fwd.trim() : "";
+      const out: Mail[] = jobEmail ? [mail({ email: jobEmail })] : to ? [mail(to)] : [];
       // v32 (Aron, Dec 16): every application on every job (site jobs and employer jobs) is copied to ONE address,
       // APPLICATION_COPY_EMAIL (default adport26@gmail.com), so results can be followed live. Site's own jobs no longer go to the admins.
       const ownerId = job?.companies?.owner_id as string | undefined;

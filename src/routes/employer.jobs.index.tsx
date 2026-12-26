@@ -27,7 +27,7 @@ import { JobStatusTracker } from "@/components/employer/JobStatusTracker";
 import { JobPreviewDialog } from "@/components/employer/JobPreviewDialog";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { employerDashboardQuery, employerTabCounts } from "@/lib/db/dashboards";
-import { employerJobsPageQuery, getEmployerJobsTabAll, jobClosedDatesQuery, jobExpiry, jobPageNumbers, jobPageParams, MANAGE_TABS, type EmployerJobRow as Job, type ManageTab, type ManageSort } from "@/lib/db/employer-jobs-page";
+import { employerJobsPageQuery, getEmployerJobsTabAll, jobApplicationEmailsQuery, jobClosedDatesQuery, jobExpiry, jobPageNumbers, jobPageParams, MANAGE_TABS, type EmployerJobRow as Job, type ManageTab, type ManageSort } from "@/lib/db/employer-jobs-page";
 import { agencyClientsQuery, filterJobsByClient, jobClientMapQuery, parseClientParam } from "@/lib/agency-clients";
 import { employerJobLabel, employerJobState } from "@/lib/job-status";
 
@@ -86,6 +86,7 @@ function EmployerJobs() {
   const data = filtering ? (filtered.data ?? { total: 0, limit: 20, offset: (params.page - 1) * 20, jobs: [] }) : page.data;
   const closedIds = useMemo(() => data.jobs.filter(j => employerJobState(j) === "closed").map(j => j.id), [data.jobs]);
   const { data: closedDates } = useQuery(jobClosedDatesQuery(session.userId, closedIds));
+  const { data: appEmails } = useQuery(jobApplicationEmailsQuery(session.userId, data.jobs.map(x => x.id)));
   const qc = useQueryClient();
   const navigate = useNavigate({ from: Route.fullPath });
   const [text, setText] = useState(params.q);
@@ -217,6 +218,7 @@ function EmployerJobs() {
                 {isAgency && jobClients.data?.[j.id] && clientById.get(jobClients.data[j.id]!) ? <span className="rounded bg-primary/10 px-2 py-0.5 text-primary">{clientById.get(jobClients.data[j.id]!)}</span> : null}
               </div>
               <p className={cn("mt-2 text-xs leading-relaxed text-muted-foreground", expiry.urgent && "text-warning")}>{[j.city, j.state].filter(Boolean).join(", ")} · {labelOf(EMPLOYMENT, j.employment_type)}{expiry.text ? ` · ${expiry.text}` : ""}</p>
+              {appEmails?.[j.id] ? <p className="mt-1 break-all text-xs text-muted-foreground">Applications emailed to <span className="font-medium text-ink">{appEmails[j.id]}</span></p> : null}
             </div>
             <div data-tour="jobs-applicants" className="flex flex-wrap gap-x-6 gap-y-2 xl:border-l xl:border-border xl:pl-6"><Stat label="Applicants" value={j.applicants} extra={j.applicants_new ? `+${j.applicants_new} new` : undefined} />{j.waiting > 0 ? <Stat label="Waiting 7+ days" value={j.waiting} warning /> : null}{j.interview_mode !== "off" ? <Stat label="Screenings done" value={j.interviews_done} /> : null}</div>
             <div className="flex items-center justify-end gap-2">{primary(j)}{actions(j)}</div>
