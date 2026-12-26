@@ -2,7 +2,6 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
 // ---- AI models (Dec 13, 2026): one shared setting, private.app_settings 'ai_models', read through ai_model_chain().
-// First model = main, the rest = automatic backups. Swap models there; no code change. Built-in list if the setting can't be read.
 const AI_FALLBACK = ["gpt-6-luna", "gpt-6.1-terra"];
 async function aiModels(task = "default"): Promise<string[]> {
   try {
@@ -13,7 +12,6 @@ async function aiModels(task = "default"): Promise<string[]> {
   } catch { /* use the built-in list */ }
   return AI_FALLBACK;
 }
-/** Fits a chat-completions body to the model. gpt-4.x: temperature as given. Newer models: no temperature, max_completion_tokens, reasoning_effort "none" (fast). */
 function aiParams(model: string, body: Record<string, unknown>): Record<string, unknown> {
   const b: Record<string, unknown> = { ...body, model };
   if (/^(openai\/)?gpt-4/.test(model)) { delete b.reasoning_effort; return b; }
@@ -23,42 +21,46 @@ function aiParams(model: string, body: Record<string, unknown>): Record<string, 
   return b;
 }
 
-// B10 "Ask JobsAnytime" chat assistant (visitors + signed-in users).
-//   { messages: [{ role: "user" | "assistant", content }] } -> { answer, jobs: [{ title, slug, city, state, featured }], left }
-// Answers only about JobsAnytime (help/FAQ) and suggests live jobs (search by keywords the AI picks).
-// v2 (Dec 10): never quotes prices. Any price question gets PRICE_ANSWER word for word (Aron's text) + a link to the posting page.
-// v3 (Dec 10, E45): answers also use the best-matching help articles (knowledge base) and returns links to them.
-// Off unless feature switch chat_assistant is on. Limits: 20 messages per visitor per day, 1,500 a day site-wide.
-// Same AI keys as the other AI functions (OPENAI_API_KEY or OPENROUTER_API_KEY, AI_MODEL optional).
+// "Ask JobsAnytime" chat assistant, v12 (Dec 26): approved answers only.
+//   { messages: [{ role, content }], page? } -> { answer, link: {to,label}|null, jobs: [...], left, handoff, n }
+// The AI only CLASSIFIES the question: it picks the number of one approved answer (public.assistant_answers, edited
+// by admins at /admin/assistant) and, for job searches, structured filters. The visitor always gets the approved text
+// word for word, its one link, and live job cards from assistant_job_cards. Anything that doesn't match is logged to
+// public.assistant_unanswered and handed to a person (support email / WhatsApp). The model never writes the answer.
 const cors = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
-const PER_VISITOR_DAY = 20, SITE_DAY = 1500, MAX_MSG = 500, MAX_TURNS = 8;
-// Aron's exact text (Dec 10). Do not reword.
-const PRICE_ANSWER = `Posting a job on JobsAnytime starts free. Your post goes live on JobsAnytime.net for 30 days, in front of candidates who are searching right now — no card, no catch.
+const PER_VISITOR_DAY = 20, SITE_DAY = 1500, MAX_MSG = 500, MAX_TURNS = 6;
+const HANDOFF = "I'm not sure about that one. A person on our team can help — email support@jobsanytime.net or message us on WhatsApp.";
+const GREETING = "Hi! I can help with finding a job, applying, resumes, job alerts, posting a job, and plans. What would you like to know?";
+const NO_JOBS = "I couldn't find open jobs that match that right now. Browse all jobs, or set a job alert and we'll send new matches as they're posted.";
+const JOBS_FOUND = "Here are current openings that match.";
+const CATEGORIES = "accounting-bookkeeping-payroll,automotive,beauty-wellness,childcare-babysitting,cleaning-housekeeping,construction-skilled-trades,customer-service-call-center,design-writing-creative,driving-transportation,education-teaching,engineering-architecture,events-entertainment,executive-project-management,food-service-hospitality-catering,healthcare-nursing,home-care-personal-care,hr-recruiting,insurance-banking,jewish-education-religious-services,legal-compliance,marketing-advertising,medical-office-healthcare-support,office-clerical,real-estate-property-management,research-quality-assurance,retail-showroom-sales,sales-business-development,social-services-nonprofit,technology-it-data-ai,warehouse-manufacturing";
+const CAT_SET = new Set(CATEGORIES.split(","));
+const TYPES = new Set(["full_time", "part_time", "temporary", "contract", "internship"]);
+const MODES = new Set(["remote", "hybrid", "on_site"]);
+const EXPS = new Set(["entry", "mid", "senior"]);
 
-But the employers who actually hire don't stop there. A Blast post puts your job where our candidates really look:
-
-• Sent on WhatsApp to 30,000+ job seekers across NY & NJ
-• Featured in the weekly email blast and instant job alerts
-• 150 AI interview credits — our AI prescreens candidates before you ever pick up the phone
-• Every applicant tracked in one clean dashboard — or synced straight to your own ATS
-• Live for 30 days
-
-And 10% of every paid post goes to TorahAnytime — your hiring does a mitzvah too.
-
-Your next hire is already on JobsAnytime. The only question is whether they see your job today — or your competitor's. Post it free, or Blast it and watch the applications come in.`;
-const PRICE_LINK = { to: "/post-a-job", label: "See posting options" };
-
-// Copy of the public help answers (src/lib/help-faqs.ts) + how the site works. Keep short: it is sent with every message.
-const SITE_FACTS = `JobsAnytime is a job board for Jewish communities across America (NY/NJ area and more). Job seekers search and apply free. Posting a job starts free; employers can choose paid options for more reach.
-Job seekers: create a free account, upload a resume, get job matches (Strong / Good / Potential, based on work history, skills, location and chosen job fields), job alerts by email (instant or daily), save jobs, track applications (Applied, Reviewed, Interview, Hired or Not a fit). "Let employers find me" shows employers your first name, last initial, headline, city, skills and work history; full name, resume and contact details are shared only when you apply or reply. Some employers use short AI interviews (written, voice or video) after you apply. There is a free resume builder.
-Employers: complete a company profile, then Post new job. Jobs are reviewed by our team, usually within a few hours, and stay live 30 days. Payments use secure checkout; receipts are in Billing. Employers can see applicants, message them, find candidates, and invite team members. Packs of posts never expire. Monthly plans can be canceled any time.
-Safety: keep conversations on JobsAnytime; never send payment details or passwords in messages.
-Help: the Help page (/help) has guides; contact support from the Help page.`;
+type Filters = { q?: string; category?: string; location?: string; type?: string; mode?: string; exp?: string; sort?: string };
+const clean = (s: unknown, max = 60) => typeof s === "string" ? s.replace(/[^\p{L}\p{N}\s-]/gu, " ").replace(/\s+/g, " ").trim().slice(0, max) : "";
+function pickFilters(raw: unknown): Filters | null {
+  if (!raw || typeof raw !== "object") return null;
+  const r = raw as Record<string, unknown>;
+  const f: Filters = {};
+  const q = clean(r.q); if (q) f.q = q;
+  if (typeof r.category === "string" && CAT_SET.has(r.category)) f.category = r.category;
+  const loc = clean(r.location, 40).toLowerCase(); if (loc) f.location = loc;
+  if (typeof r.type === "string" && TYPES.has(r.type)) f.type = r.type;
+  if (typeof r.mode === "string" && MODES.has(r.mode)) f.mode = r.mode;
+  if (typeof r.exp === "string" && EXPS.has(r.exp)) f.exp = r.exp;
+  if (r.sort === "pay") f.sort = "pay";
+  return Object.keys(f).length ? f : null;
+}
+/** Plain text only: no markdown or HTML reaches the chat bubble. */
+const plain = (s: string) => s.replace(/<[^>]*>/g, "").replace(/\*\*|__|`|^#+\s*/gm, "").trim();
 
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
@@ -68,13 +70,12 @@ Deno.serve(async (req: Request) => {
   const body = await req.json().catch(() => ({}));
 
   const { data: sw } = await admin.from("feature_switches").select("enabled").eq("key", "chat_assistant").maybeSingle();
-  if (sw?.enabled !== true) return json({ error: "The assistant is off right now." }, 503);
+  if (sw?.enabled !== true) return json({ error: "The assistant is off right now.", handoff: true }, 503);
 
-  // Who: signed-in user, else the visitor's IP (hashed, never stored raw).
   const userClient = createClient(url, Deno.env.get("SUPABASE_ANON_KEY")!, { global: { headers: { Authorization: req.headers.get("Authorization") ?? "" } }, auth: { persistSession: false } });
   const { data: { user } } = await userClient.auth.getUser().catch(() => ({ data: { user: null } }));
   const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || req.headers.get("x-real-ip") || "";
-  if (!user && !ip) return json({ error: "Please sign in to use the assistant." }, 401);
+  if (!user && !ip) return json({ error: "Please sign in to use the assistant.", handoff: true }, 401);
   const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`ja-assistant:${user?.id ?? ip}`));
   const visitor = [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, "0")).join("");
   const dayAgo = new Date(Date.now() - 86400_000).toISOString();
@@ -82,58 +83,97 @@ Deno.serve(async (req: Request) => {
     admin.from("assistant_usage").select("id", { count: "exact", head: true }).eq("visitor_hash", visitor).gte("created_at", dayAgo),
     admin.from("assistant_usage").select("id", { count: "exact", head: true }).gte("created_at", dayAgo),
   ]);
-  if ((mine ?? 0) >= PER_VISITOR_DAY) return json({ error: "You've reached today's limit for the assistant. Please try again tomorrow, or visit the Help page." }, 429);
-  if ((all ?? 0) >= SITE_DAY) return json({ error: "The assistant is busy right now. Please visit the Help page or try again later." }, 429);
+  if ((mine ?? 0) >= PER_VISITOR_DAY) return json({ error: "You've used today's questions. For more help, email support@jobsanytime.net or message us on WhatsApp.", limit: true, handoff: true, left: 0 }, 429);
+  if ((all ?? 0) >= SITE_DAY) return json({ error: "The assistant is busy right now. Email support@jobsanytime.net or message us on WhatsApp.", handoff: true }, 429);
 
   const turns = (Array.isArray(body.messages) ? body.messages : []).slice(-MAX_TURNS)
     .filter((m: { role?: unknown; content?: unknown }) => (m?.role === "user" || m?.role === "assistant") && typeof m?.content === "string" && m.content.trim())
     .map((m: { role: string; content: string }) => ({ role: m.role, content: m.content.trim().slice(0, MAX_MSG) }));
   if (!turns.length || turns[turns.length - 1].role !== "user") return json({ error: "Please type a question." }, 400);
+  const lastQ = turns[turns.length - 1].content;
+  const page = typeof body.page === "string" ? body.page.slice(0, 120) : null;
+
+  const { data: rows } = await admin.from("assistant_answers").select("n, question, answer, link_label, link_to, cards").eq("enabled", true).order("n");
+  const answers = (rows ?? []) as { n: number; question: string; answer: string; link_label: string | null; link_to: string | null; cards: Filters | null }[];
 
   const openaiKey = Deno.env.get("OPENAI_API_KEY");
   const routerKey = Deno.env.get("OPENROUTER_API_KEY");
-  if (!openaiKey && !routerKey) return json({ error: "The assistant isn't set up yet." }, 503);
+  if (!openaiKey && !routerKey) return json({ error: "The assistant isn't set up yet.", handoff: true }, 503);
   const endpoint = openaiKey ? "https://api.openai.com/v1/chat/completions" : "https://openrouter.ai/api/v1/chat/completions";
   const models = (Deno.env.get("AI_MODEL") ? [Deno.env.get("AI_MODEL")!] : await aiModels("assistant")).map((m) => (openaiKey || m.includes("/") ? m : `openai/${m}`));
 
-  // Knowledge base: up to 3 articles matching the question, used as facts and shown as links under the answer.
-  const lastQ = turns[turns.length - 1].content;
-  const { data: hits } = await admin.rpc("search_help_articles", { _q: lastQ, _limit: 3 });
-  const slugs = (Array.isArray(hits) ? hits : []).map((h: { slug: string }) => h.slug);
-  const { data: arts } = slugs.length ? await admin.from("help_articles").select("slug, title, body").in("slug", slugs) : { data: [] };
-  const articles = slugs.map((s: string) => (arts ?? []).find((a: { slug: string }) => a.slug === s)).filter(Boolean) as { slug: string; title: string; body: string }[];
-  const articleText = articles.map((a) => `### ${a.title}\n${a.body.slice(0, 1500)}`).join("\n\n");
+  const system = `You route questions on the JobsAnytime job website (Jewish communities, mostly NY/NJ) to approved answers. You never write answers yourself.
+Approved questions (number: question):
+${answers.map((a) => `${a.n}: ${a.question}`).join("\n")}
 
-  const system = `You are the JobsAnytime website assistant. Be warm, short (max 4 sentences) and practical. Answer ONLY about JobsAnytime and job searching/hiring on it.
-Facts you may use (never invent others):
-${SITE_FACTS}
-${articleText ? `Help articles (most relevant first):\n${articleText}\n` : ""}Prices: you never quote any price, amount or plan cost. If the question is about prices, cost, fees, plans, packs, credits or paying in any way, set about_prices to true (the website then shows the official answer and a link to the posting page, where prices are shown). Otherwise about_prices is false.
-Rules: Don't give legal, immigration, medical or financial advice. Don't ask for or repeat personal details (phone, email, ID). Don't promise jobs or outcomes. If you don't know, say so and point to the Help page. Never mention AI models or how you were built.
-If the person is looking for work, set job_query to 1-4 search keywords (role and/or town, e.g. "bookkeeper lakewood"); the website shows matching live jobs under your answer, so never list or invent specific jobs yourself. Otherwise job_query is null.
-Reply ONLY as JSON: {"answer": "...", "job_query": "..." | null, "about_prices": true | false}`;
+Read the visitor's LAST message (earlier messages are context, e.g. "what about Lakewood?" after a job search).
+- kind "answer": the message means the same as one approved question (any wording, typos, any language). Set n to its number. Price, cost, fee or plan-price questions → 36.
+- kind "jobs": the person wants to see job openings with details no single approved question covers (e.g. "bookkeeping jobs in Lakewood", "driver jobs", "part time jobs in Monsey"). Fill filters; leave out what they didn't say.
+  filters: q = 1-3 role keywords (e.g. "bookkeeper", "driver"), category = one of [${CATEGORIES}] only if clearly that field, location = town/neighborhood in lowercase (e.g. "lakewood", "williamsburg", "monsey", "boro park"), type = full_time|part_time|temporary|contract|internship, mode = remote|hybrid|on_site, exp = entry|mid|senior, sort = "pay" for highest-paying.
+  If an approved question fits exactly with nothing extra (e.g. "remote jobs?"), use kind "answer" instead.
+- kind "greeting": only a greeting or thanks with no question.
+- kind "none": anything else (unclear, off-topic, personal, legal/medical, or no approved question fits). Do not guess a loosely related number.
+Reply ONLY as JSON: {"kind": "answer"|"jobs"|"greeting"|"none", "n": number|null, "filters": {...}|null}`;
 
   let content: string | null = null;
   for (const model of models) {
-    const payload = aiParams(model, { temperature: 0.3, max_tokens: 400, response_format: { type: "json_object" }, messages: [{ role: "system", content: system }, ...turns] });
-    const res = await fetch(endpoint, { method: "POST", headers: { Authorization: `Bearer ${openaiKey ?? routerKey}`, "Content-Type": "application/json" }, body: JSON.stringify(payload), signal: AbortSignal.timeout(30000) }).catch((e) => { console.error("AI fetch failed", model, String(e)); return null; });
+    const payload = aiParams(model, { temperature: 0, max_tokens: 200, response_format: { type: "json_object" }, messages: [{ role: "system", content: system }, ...turns] });
+    const res = await fetch(endpoint, { method: "POST", headers: { Authorization: `Bearer ${openaiKey ?? routerKey}`, "Content-Type": "application/json" }, body: JSON.stringify(payload), signal: AbortSignal.timeout(25000) }).catch((e) => { console.error("AI fetch failed", model, String(e)); return null; });
     if (!res) continue;
     if (!res.ok) { console.error("AI error", model, res.status, (await res.text()).slice(0, 300)); continue; }
     content = (await res.json())?.choices?.[0]?.message?.content ?? null;
     if (content) break;
   }
-  if (!content) return json({ error: "The assistant is busy right now. Please try again." }, 502);
-  let out: { answer?: unknown; job_query?: unknown; about_prices?: unknown } = {};
-  try { out = JSON.parse(content); } catch { out = { answer: content }; }
-  let answer = typeof out.answer === "string" && out.answer.trim() ? out.answer.trim().replace(/<[^>]*>/g, "").slice(0, 1200) : "Sorry, I didn't catch that. Could you ask another way?";
-  // Never a price from the model: price questions (or any $ amount slipping through) get the official text.
-  const priceAnswer = out.about_prices === true || (/\$\s?\d/.test(answer) && /post|plan|pack|blast|bomb|advanced|featured|credit|pric|cost|fee|pay to/i.test(answer));
-  if (priceAnswer) answer = PRICE_ANSWER;
-  const q = !priceAnswer && typeof out.job_query === "string" ? out.job_query.replace(/[^\p{L}\p{N}\s-]/gu, " ").trim().slice(0, 80) : "";
-  let jobs: unknown[] = [];
-  if (q) {
-    const { data } = await admin.rpc("assistant_job_search", { _q: q, _limit: 3 });
-    jobs = Array.isArray(data) ? data : [];
+  if (!content) return json({ error: "The assistant is busy right now. Please try again.", retry: true }, 502);
+  let out: { kind?: unknown; n?: unknown; filters?: unknown } = {};
+  try { out = JSON.parse(content); } catch { out = {}; }
+
+  const cards = async (f: Filters) => {
+    const { data } = await admin.rpc("assistant_job_cards", { _q: f.q ?? null, _category: f.category ?? null, _location: f.location ?? null, _type: f.type ?? null, _mode: f.mode ?? null, _exp: f.exp ?? null, _sort: f.sort ?? null, _limit: 3 });
+    return Array.isArray(data) ? data : [];
+  };
+  const logMiss = (reason: string) => admin.from("assistant_unanswered").insert({ question: lastQ.slice(0, 500), page, reason }).then(() => {}, () => {});
+
+  let answer = HANDOFF, link: { to: string; label: string } | null = null, jobs: unknown[] = [], handoff = false, n: number | null = null;
+  const hit = out.kind === "answer" && Number.isInteger(out.n) ? answers.find((a) => a.n === out.n) : undefined;
+  const filters = out.kind === "jobs" ? pickFilters(out.filters) : null;
+  if (hit) {
+    n = hit.n;
+    answer = plain(hit.answer);
+    if (hit.link_to) link = { to: hit.link_to, label: hit.link_label || "Open" };
+    if (hit.cards) {
+      jobs = await cards(hit.cards);
+      if (!jobs.length && hit.cards && Object.keys(hit.cards).length) { answer = NO_JOBS; link = { to: "/candidate/alerts", label: "Set a job alert" }; }
+    }
+    if (n === 100) { handoff = true; await logMiss("catch_all"); }
+  } else if (filters) {
+    // Keywords AND a category is often too narrow ("bookkeeping" + accounting finds nothing when posts say "bookkeeper").
+    // Relax step by step, always keeping the place, job type and work mode the person asked for.
+    const tries: Filters[] = [filters];
+    if (filters.q && filters.category) tries.push({ ...filters, q: undefined }, { ...filters, category: undefined });
+    if (filters.exp) tries.push({ ...filters, exp: undefined, ...(filters.q && filters.category ? { q: undefined } : {}) });
+    let used = filters;
+    for (const f of tries) { jobs = await cards(f); used = f; if (jobs.length) break; }
+    // A link to the same search on the jobs page (location only when it is one of our markets).
+    const p = new URLSearchParams();
+    if (used.q) p.set("q", used.q);
+    if (used.category) p.set("category", used.category);
+    if (used.type) p.set("type", used.type);
+    if (used.mode) p.set("mode", used.mode);
+    if (used.exp) p.set("exp", used.exp);
+    if (used.location) {
+      const { data: m } = await admin.from("jobs").select("market_slug").ilike("market_slug", `${used.location.replace(/\s+/g, "-")}%`).not("market_slug", "is", null).limit(1);
+      if (m?.[0]?.market_slug) p.set("loc", m[0].market_slug); else if (!used.q) p.set("q", used.location);
+    }
+    if (jobs.length) { answer = JOBS_FOUND; link = { to: `/jobs${p.toString() ? `?${p}` : ""}`, label: "See all matching jobs" }; }
+    else { answer = NO_JOBS; link = { to: "/candidate/alerts", label: "Set a job alert" }; await logMiss("no_jobs"); }
+  } else if (out.kind === "greeting") {
+    answer = GREETING;
+  } else {
+    handoff = true;
+    await logMiss("no_match");
   }
+
   await admin.from("assistant_usage").insert({ visitor_hash: visitor, user_id: user?.id ?? null });
-  return json({ answer, jobs, link: priceAnswer ? PRICE_LINK : null, articles: articles.map((a) => ({ slug: a.slug, title: a.title })), left: Math.max(PER_VISITOR_DAY - (mine ?? 0) - 1, 0) });
+  return json({ answer, link, jobs, handoff, n, left: Math.max(PER_VISITOR_DAY - (mine ?? 0) - 1, 0) });
 });

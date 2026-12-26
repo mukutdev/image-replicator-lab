@@ -44,6 +44,7 @@ import { Route as AdminAiContentRouteImport } from './routes/admin.ai-content'
 import { Route as AdminAlertsRouteImport } from './routes/admin.alerts'
 import { Route as AdminAnalyticsRouteImport } from './routes/admin.analytics'
 import { Route as AdminApplicationsRouteImport } from './routes/admin.applications'
+import { Route as AdminAssistantRouteImport } from './routes/admin.assistant'
 import { Route as AdminAuditLogRouteImport } from './routes/admin.audit-log'
 import { Route as AdminCandidateAccessRouteImport } from './routes/admin.candidate-access'
 import { Route as AdminCandidatesRouteImport } from './routes/admin.candidates'
@@ -289,6 +290,11 @@ const AdminAnalyticsRoute = AdminAnalyticsRouteImport.update({
 const AdminApplicationsRoute = AdminApplicationsRouteImport.update({
   id: '/applications',
   path: '/applications',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminAssistantRoute = AdminAssistantRouteImport.update({
+  id: '/assistant',
+  path: '/assistant',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminAuditLogRoute = AdminAuditLogRouteImport.update({
@@ -685,6 +691,7 @@ export interface FileRoutesByFullPath {
   '/admin/alerts': typeof AdminAlertsRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/applications': typeof AdminApplicationsRoute
+  '/admin/assistant': typeof AdminAssistantRoute
   '/admin/audit-log': typeof AdminAuditLogRoute
   '/admin/candidate-access': typeof AdminCandidateAccessRoute
   '/admin/candidates': typeof AdminCandidatesRoute
@@ -788,6 +795,7 @@ export interface FileRoutesByTo {
   '/admin/alerts': typeof AdminAlertsRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/applications': typeof AdminApplicationsRoute
+  '/admin/assistant': typeof AdminAssistantRoute
   '/admin/audit-log': typeof AdminAuditLogRoute
   '/admin/candidate-access': typeof AdminCandidateAccessRoute
   '/admin/candidates': typeof AdminCandidatesRoute
@@ -897,6 +905,7 @@ export interface FileRoutesById {
   '/admin/alerts': typeof AdminAlertsRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/applications': typeof AdminApplicationsRoute
+  '/admin/assistant': typeof AdminAssistantRoute
   '/admin/audit-log': typeof AdminAuditLogRoute
   '/admin/candidate-access': typeof AdminCandidateAccessRoute
   '/admin/candidates': typeof AdminCandidatesRoute
@@ -1007,6 +1016,7 @@ export interface FileRouteTypes {
     | '/admin/alerts'
     | '/admin/analytics'
     | '/admin/applications'
+    | '/admin/assistant'
     | '/admin/audit-log'
     | '/admin/candidate-access'
     | '/admin/candidates'
@@ -1110,6 +1120,7 @@ export interface FileRouteTypes {
     | '/admin/alerts'
     | '/admin/analytics'
     | '/admin/applications'
+    | '/admin/assistant'
     | '/admin/audit-log'
     | '/admin/candidate-access'
     | '/admin/candidates'
@@ -1218,6 +1229,7 @@ export interface FileRouteTypes {
     | '/admin/alerts'
     | '/admin/analytics'
     | '/admin/applications'
+    | '/admin/assistant'
     | '/admin/audit-log'
     | '/admin/candidate-access'
     | '/admin/candidates'
@@ -1575,6 +1587,13 @@ declare module '@tanstack/react-router' {
       path: '/applications'
       fullPath: '/admin/applications'
       preLoaderRoute: typeof AdminApplicationsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/assistant': {
+      id: '/admin/assistant'
+      path: '/assistant'
+      fullPath: '/admin/assistant'
+      preLoaderRoute: typeof AdminAssistantRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/audit-log': {
@@ -2084,6 +2103,7 @@ interface AdminRouteChildren {
   AdminAlertsRoute: typeof AdminAlertsRoute
   AdminAnalyticsRoute: typeof AdminAnalyticsRoute
   AdminApplicationsRoute: typeof AdminApplicationsRoute
+  AdminAssistantRoute: typeof AdminAssistantRoute
   AdminAuditLogRoute: typeof AdminAuditLogRoute
   AdminCandidateAccessRoute: typeof AdminCandidateAccessRoute
   AdminCandidatesRoute: typeof AdminCandidatesRoute
@@ -2117,6 +2137,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminAlertsRoute: AdminAlertsRoute,
   AdminAnalyticsRoute: AdminAnalyticsRoute,
   AdminApplicationsRoute: AdminApplicationsRoute,
+  AdminAssistantRoute: AdminAssistantRoute,
   AdminAuditLogRoute: AdminAuditLogRoute,
   AdminCandidateAccessRoute: AdminCandidateAccessRoute,
   AdminCandidatesRoute: AdminCandidatesRoute,
