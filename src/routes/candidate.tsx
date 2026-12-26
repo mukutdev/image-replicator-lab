@@ -7,7 +7,7 @@ import { referralSettingsQuery } from "@/lib/referrals";
 import { buildNav, otherWorkspaces } from "@/components/layout/nav-types";
 import { Building, Gift } from "lucide-react";
 import { Search } from "lucide-react";
-import { createFileRoute, Outlet } from "@tanstack/react-router";
+import { createFileRoute, Outlet, useLocation } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import {
   Bell,
@@ -72,6 +72,7 @@ export const Route = createFileRoute("/candidate")({
 function CandidateShell() {
   const { session } = Route.useRouteContext();
   const { signOut, signingOut } = useSignOut();
+  const pathname = useLocation({ select: (l) => l.pathname });
   const invites = useQuery(myInvitesQuery(session.userId));
   const newInvites = invites.data ? newInviteCount(invites.data) : undefined;
   const unread = useQuery(unreadMessagesQuery(session.userId));
@@ -90,7 +91,7 @@ function CandidateShell() {
   );
   return (
     <DashboardLayout
-      floating={<WhatsAppChatButton placement="workspace" />}
+      floating={<WhatsAppChatButton placement="workspace" pathname={pathname} />}
       className="candidate-workspace"
       userId={session.userId}
       workspaceLabel="Job seeker"

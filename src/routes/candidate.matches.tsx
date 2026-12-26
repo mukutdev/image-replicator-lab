@@ -35,11 +35,12 @@ function MatchesPage() {
 
   return (
     <PageContainer size="default">
-      <PageHeader title="Jobs for you" description={MATCHES_DESCRIPTION} />
+      {/* Aron #11: never say "picked from your profile" while the profile is empty. */}
+      <PageHeader title="Jobs for you" description={profileEmpty || !matches.length ? "Newest jobs on JobsAnytime. Complete your profile and we'll pick jobs that fit you." : MATCHES_DESCRIPTION} />
 
       {profileEmpty ? (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-primary/30 bg-primary/5 p-4">
-          <p className="text-sm text-ink">Add your resume to get better matches.</p>
+          <p className="text-sm text-ink">These aren't matched to you yet. Add your resume and the fields you want, and we'll match jobs to you.</p>
           <Button asChild size="sm" variant="outline"><Link to="/candidate/profile">Go to profile</Link></Button>
         </div>
       ) : null}

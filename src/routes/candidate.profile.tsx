@@ -9,7 +9,7 @@ import { photoChecklist, seekerChecklist } from "@/lib/get-started";
 import { profileProgress } from "@/lib/candidate-workspace";
 import { resumeFileName } from "@/components/candidate/ResumeFileCard";
 import { HelpTip } from "@/components/jobsanytime/HelpTip";
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Eye, EyeOff, Pencil, ShieldCheck, Heart, CircleUserRound, BriefcaseBusiness } from "lucide-react";
 import { toast } from "sonner";
@@ -99,7 +99,7 @@ function ProfileForm({ data }: { data: { p: Awaited<ReturnType<typeof getMyProfi
     setTimeout(() => { const section = document.getElementById(id); section?.scrollIntoView({ block: "start", behavior: "instant" }); section?.querySelector<HTMLInputElement | HTMLTextAreaElement>("input:not([disabled]), textarea")?.focus({ preventScroll: true }); }, 0);
   };
   const [form, setForm] = useState({
-    name: data.p?.full_name ?? "", email: session.email, phone: data.p?.phone ?? "",
+    name: data.p?.full_name || session.fullName || "", email: session.email, phone: data.p?.phone ?? "",
     city: c?.city ? `${c.city}${c.state ? `, ${c.state}` : ""}` : "", headline: c?.headline ?? "",
   });
   const resume = c?.resume_path ?? null;
@@ -114,16 +114,25 @@ function ProfileForm({ data }: { data: { p: Awaited<ReturnType<typeof getMyProfi
   const snapshot = JSON.stringify({ form, share, es: cleanExperienceSkills(es), prefCats, visible });
   const [saved, setSaved] = useState(snapshot);
   const changed = snapshot !== saved;
+  // Aron #9: "Done" only folded the section, so people clicked again and again looking for a save. Each open section
+  // now has Save and Cancel; Cancel puts back the last saved values.
+  const lastSaved = useRef({ form, share, es, prefCats, visible });
+  const cancelEdit = () => {
+    const v = lastSaved.current;
+    setForm(v.form); setShare(v.share); setEs(v.es); setPreferredCategories(v.prefCats); setVisible(v.visible); setErrors({}); setEditing(null);
+  };
+  const saveAndClose = async () => { if (!changed) { setEditing(null); return; } if (await save()) setEditing(null); };
 
-  const save = async () => {
+  const save = async (): Promise<boolean> => {
     const r = schema.safeParse(form);
     if (!r.success) {
       setErrors(Object.fromEntries(r.error.issues.map((i) => [String(i.path[0]), i.message])));
-      return;
+      toast.error("Please fix the highlighted field.");
+      return false;
     }
     if (es.years_experience.trim() !== "" && (Number.isNaN(Number(es.years_experience)) || Number(es.years_experience) < 0 || Number(es.years_experience) > 60)) {
       toast.error("Years of experience must be between 0 and 60.");
-      return;
+      return false;
     }
     setErrors({});
     setSaving(true);
@@ -138,11 +147,14 @@ function ProfileForm({ data }: { data: { p: Awaited<ReturnType<typeof getMyProfi
         ...cleanExperienceSkills(es),
       });
       setSaved(snapshot);
+      lastSaved.current = { form, share, es, prefCats, visible };
       toast.success("Profile saved");
       void qc.invalidateQueries({ queryKey: ["candidate"] });
       void qc.invalidateQueries({ queryKey: ["session-info"] });
+      return true;
     } catch (e) {
       toast.error(friendlyError(e));
+      return false;
     } finally {
       setSaving(false);
     }
@@ -170,7 +182,7 @@ function ProfileForm({ data }: { data: { p: Awaited<ReturnType<typeof getMyProfi
         actions={<Button variant="outline" className={profileHeroButton} onClick={() => editSection("about")}><Pencil className="size-4" />Edit profile</Button>} />
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <div className="profile-stagger min-w-0 space-y-5">
-      <EditableSection id="about" title="Personal details" icon={CircleUserRound} open={editing === "about"} onToggle={() => setEditing(editing === "about" ? null : "about")} summary={<dl className="grid gap-2 sm:grid-cols-2"><Item k="Name" v={form.name || none} /><Item k="City" v={form.city || none} /><Item k="Headline" v={form.headline || none} wide /></dl>}>
+      <EditableSection id="about" title="Personal details" icon={CircleUserRound} open={editing === "about"} onToggle={() => setEditing(editing === "about" ? null : "about")} onSave={saveAndClose} onCancel={cancelEdit} saving={saving} summary={<dl className="grid gap-2 sm:grid-cols-2"><Item k="Name" v={form.name || none} /><Item k="City" v={form.city || none} /><Item k="Headline" v={form.headline || none} wide /></dl>}>
         <div className="grid gap-4 sm:grid-cols-2">{f("name", "Full name")}{f("city", "City")}</div>
         <div className="mt-4 space-y-1.5">
           <Label htmlFor="headline">Headline</Label>
@@ -180,7 +192,7 @@ function ProfileForm({ data }: { data: { p: Awaited<ReturnType<typeof getMyProfi
         </div>
       </EditableSection>
 
-          {editing === "experience" ? (      <EditableSection id="experience" title="Edit experience & skills" open onToggle={() => setEditing(null)} icon={BriefcaseBusiness} summary={null}>
+          {editing === "experience" ? (      <EditableSection id="experience" title="Edit experience & skills" open onToggle={() => setEditing(null)} onSave={saveAndClose} onCancel={cancelEdit} saving={saving} icon={BriefcaseBusiness} summary={null}>
         <div className="[&>section]:rounded-none [&>section]:border-0 [&>section]:bg-transparent [&>section]:p-0 [&>section>h2]:hidden"><ExperienceSkillsCard value={es} onChange={setEs} showParsedBanner={false} /></div>
       </EditableSection>
 ) : <ProfileSections content={es} onEdit={() => editSection("experience")} />}
@@ -191,7 +203,7 @@ function ProfileForm({ data }: { data: { p: Awaited<ReturnType<typeof getMyProfi
         {resume ? <div className="mt-4"><ResumeViewer path={resume} name={form.name || "Your"} /></div> : null}
       </ProfileCard>
 
-      <EditableSection id="privacy" title="Contact & privacy" icon={ShieldCheck} open={editing === "privacy"} onToggle={() => setEditing(editing === "privacy" ? null : "privacy")} summary={<dl className="grid gap-2 sm:grid-cols-2"><Item k="Email" v={form.email} /><Item k="Phone" v={form.phone || none} /><Item k="Employers can find me" v={visible ? "Yes" : "No"} /><Item k="Share phone and email" v={share ? "Yes, when I apply" : "No"} /></dl>}>
+      <EditableSection id="privacy" title="Contact & privacy" icon={ShieldCheck} open={editing === "privacy"} onToggle={() => setEditing(editing === "privacy" ? null : "privacy")} onSave={saveAndClose} onCancel={cancelEdit} saving={saving} summary={<dl className="grid gap-2 sm:grid-cols-2"><Item k="Email" v={form.email} /><Item k="Phone" v={form.phone || none} /><Item k="Employers can find me" v={visible ? "Yes" : "No"} /><Item k="Share phone and email" v={share ? "Yes, when I apply" : "No"} /></dl>}>
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-1.5"><Label htmlFor="email">Email</Label><Input id="email" value={form.email} disabled /><p className="text-xs text-muted-foreground">Your sign-in email.</p></div>
           {f("phone", "Phone", "tel")}
@@ -213,7 +225,7 @@ function ProfileForm({ data }: { data: { p: Awaited<ReturnType<typeof getMyProfi
         </div>
       </EditableSection>
 
-      <EditableSection id="preferences" title="Job preferences" icon={Heart} open={editing === "preferences"} onToggle={() => setEditing(editing === "preferences" ? null : "preferences")} summary={prefCats.length ? <div className="flex flex-wrap gap-1.5">{prefCats.map(p => <span key={p.category + (p.sub ?? "")} className="rounded-full bg-muted px-2.5 py-1 text-xs text-ink">{categoryLabel(p.category, p.sub)}</span>)}</div> : <p className="text-sm text-muted-foreground">No job fields chosen yet.</p>}>
+      <EditableSection id="preferences" title="Job preferences" icon={Heart} open={editing === "preferences"} onToggle={() => setEditing(editing === "preferences" ? null : "preferences")} onSave={saveAndClose} onCancel={cancelEdit} saving={saving} summary={prefCats.length ? <div className="flex flex-wrap gap-1.5">{prefCats.map(p => <span key={p.category + (p.sub ?? "")} className="rounded-full bg-muted px-2.5 py-1 text-xs text-ink">{categoryLabel(p.category, p.sub)}</span>)}</div> : <p className="text-sm text-muted-foreground">No job fields chosen yet.</p>}>
         <div className="space-y-2">
           <Label>Preferred categories</Label>
           <CategoryPicker value={undefined} onChange={(v) => { if (!prefCats.some((p) => p.category === v.category && p.sub === v.sub)) setPreferredCategories([...prefCats, v]); }} />
@@ -231,7 +243,7 @@ function ProfileForm({ data }: { data: { p: Awaited<ReturnType<typeof getMyProfi
           <ProfileCard title="Profile strength" icon={CircleUserRound}><p className="text-sm text-foreground">{progress.percent === 100 ? "Your profile is complete." : `${progress.percent}% complete`}</p>{progress.open.length ? <ul className="mt-3 space-y-2 text-sm">{progress.open.map(i => <li key={i.id}><Link to={i.to} className="text-profile-accent hover:underline">{i.label}</Link></li>)}</ul> : null}<p className="mt-4 text-xs leading-5 text-muted-foreground">Optional. Employers see your photo only after you apply to their job.</p></ProfileCard>
         </aside>
       </div>
-      {changed ? <div className="sticky bottom-20 z-20 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-surface p-3 shadow-md lg:bottom-4"><p className="text-sm text-muted-foreground">Unsaved changes</p><Button className="min-h-11" loading={saving} loadingText="Saving…" onClick={() => void save()}>Save changes</Button></div> : null}
+      {changed ? <div className="sticky bottom-20 z-20 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-surface p-3 shadow-md lg:bottom-4"><p className="text-sm text-muted-foreground">Unsaved changes</p><Button className="min-h-11" loading={saving} loadingText="Saving…" onClick={() => void saveAndClose()}>Save changes</Button></div> : null}
     </PageContainer>
   );
 }
@@ -241,6 +253,8 @@ function Item({ k, v, wide }: { k: string; v: ReactNode; wide?: boolean }) {
 }
 
 /** All editors retain unsaved state in ProfileForm; presentation only. */
-function EditableSection({ id, title, summary, children, open = false, onToggle, icon }: { id: string; title: string; summary: ReactNode; children: ReactNode; open?: boolean; onToggle: () => void; icon?: import("lucide-react").LucideIcon }) {
-  return <ProfileCard id={id} title={title} {...(icon ? { icon } : {})} action={<Button variant="ghost" className="min-h-11 text-profile-accent" aria-expanded={open} onClick={onToggle}>{open ? "Done" : "Edit"}</Button>}>{open ? children : summary}</ProfileCard>;
+function EditableSection({ id, title, summary, children, open = false, onToggle, onSave, onCancel, saving = false, icon }: { id: string; title: string; summary: ReactNode; children: ReactNode; open?: boolean; onToggle: () => void; onSave: () => void | Promise<void>; onCancel: () => void; saving?: boolean; icon?: import("lucide-react").LucideIcon }) {
+  return <ProfileCard id={id} title={title} {...(icon ? { icon } : {})} action={open ? null : <Button variant="ghost" className="min-h-11 text-profile-accent" aria-expanded={open} onClick={onToggle}>Edit</Button>}>
+    {open ? <>{children}<div className="mt-5 flex flex-wrap justify-end gap-2 border-t border-border pt-4"><Button variant="outline" className="min-h-11" disabled={saving} onClick={onCancel}>Cancel</Button><Button className="min-h-11" loading={saving} loadingText="Saving…" onClick={() => void onSave()}>Save</Button></div></> : summary}
+  </ProfileCard>;
 }

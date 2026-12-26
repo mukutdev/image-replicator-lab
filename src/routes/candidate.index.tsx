@@ -1,7 +1,7 @@
 import { NextSteps } from "@/components/candidate/NextSteps";
 import { PageContainer, SectionCard } from "@/components/app";
 import { SHOW_UPCOMING } from "@/config/features";
-import { seekerChecklist } from "@/lib/get-started";
+import { photoChecklist, seekerChecklist } from "@/lib/get-started";
 import { profileProgress } from "@/lib/candidate-workspace";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
@@ -48,8 +48,12 @@ function CandidateDashboard() {
   const cp = useQuery({ queryKey: candidateProfileKey(session.userId), queryFn: getMyCandidateProfile });
   // Same fields the Profile page shows, so tips never point at something already done.
   const live = cp.data;
-  const progress = profileProgress(seekerChecklist(live ? { ...d, profile: { ...d.profile, has_resume: !!live.resume_path || d.profile.has_resume, preferred_categories: live.preferred_categories ?? d.profile.preferred_categories, visible_to_employers: !!live.visible_to_employers } } : d));
-  const summary = [d.recommended_jobs.length ? plural(d.recommended_jobs.length, "job for you", "jobs for you") : null, newInvites ? plural(newInvites, "new invite", "new invites") : null, d.counts.interviews ? plural(d.counts.interviews, "interview", "interviews") : null].filter(Boolean).join(" · ");
+  // Aron #10: same checklist as the Profile page (photo included), so "N things left" matches what Profile lists.
+  const progress = profileProgress([...seekerChecklist(live ? { ...d, profile: { ...d.profile, has_resume: !!live.resume_path || d.profile.has_resume, preferred_categories: live.preferred_categories ?? d.profile.preferred_categories, visible_to_employers: !!live.visible_to_employers } } : d), ...(live ? [photoChecklist(live.avatar_path)] : [])]);
+  // The heading counts the same list the "Jobs for you" cards come from.
+  const matches = useQuery(seekerMatchesQuery(session.userId));
+  const jobCount = matches.data?.length ?? 0;
+  const summary = [jobCount ? plural(jobCount, "job for you", "jobs for you") : null, newInvites ? plural(newInvites, "new invite", "new invites") : null, d.counts.interviews ? plural(d.counts.interviews, "interview", "interviews") : null].filter(Boolean).join(" · ");
   const firstOpen = progress.open[0];
   const file = live?.resume_path;
   return <PageContainer size="wide" className="space-y-6">
@@ -57,7 +61,7 @@ function CandidateDashboard() {
     <NextSteps userId={session.userId} profileStep={progress.percent < 100 && firstOpen ? { left: progress.open.length, to: firstOpen.to } : null} />
     <div className="grid gap-6 lg:grid-cols-3">
       <div className="min-w-0 space-y-6 lg:col-span-2">
-        <SectionCard tourTarget="seeker-recommended" title="Jobs for you" description="Picked from your profile, work history and the fields you chose." action={<Button asChild variant="link" className="min-h-11"><Link to="/candidate/matches">See all</Link></Button>}>
+        <SectionCard tourTarget="seeker-recommended" title="Jobs for you" description={matches.data?.length && matches.data.every((m) => m.tier == null) ? "Newest jobs. Complete your profile to get jobs matched to you." : "Picked from your profile, work history and the fields you chose."} action={<Button asChild variant="link" className="min-h-11"><Link to="/candidate/matches">{jobCount > 5 ? `See all ${jobCount}` : "See all"}</Link></Button>}>
           <RecommendedJobs userId={session.userId} limit={5} />
         </SectionCard>
         <SectionCard tourTarget="seeker-applications" title="Your applications" action={<Button asChild variant="link" className="min-h-11"><Link to="/candidate/applications">See all</Link></Button>}>

@@ -29,7 +29,8 @@ function visibleTarget(selector: string): HTMLElement | null {
 
 /** True while a site pop-up (dialog) is open. Tours must not point at the page behind it (Aron Dec 6: "Apply in one tap" step showed behind the Apply pop-up). */
 function pageDialogOpen(): boolean {
-  try { return !!document.querySelector('[role="dialog"][data-state="open"], [role="alertdialog"][data-state="open"]'); } catch { return false; }
+  // Aron #12: the tour card is itself a dialog; it must not count, or the tour closed itself 0.4 s after opening.
+  try { return !!document.querySelector('[role="dialog"][data-state="open"]:not(.tour-card), [role="alertdialog"][data-state="open"]'); } catch { return false; }
 }
 
 /** UI-only tour state; no account records, navigation side effects or seen keys during SSR. */
@@ -134,11 +135,17 @@ function TourOverlay({ active, close, move }: { active: ActiveTour; close: () =>
     const observer = new ResizeObserver(update);
     if (target) observer.observe(target);
     if (card.current) observer.observe(card.current);
-    const mutations = new MutationObserver(() => { if (step.target && !visibleTarget(step.target)) move(1); });
+    // Skip a step only when its target stays gone (a re-render briefly removes it; that used to race the tour to its end).
+    let gone: number | undefined;
+    const mutations = new MutationObserver(() => {
+      if (!step.target) return;
+      if (visibleTarget(step.target)) { window.clearTimeout(gone); gone = undefined; return; }
+      if (gone === undefined) gone = window.setTimeout(() => { if (step.target && !visibleTarget(step.target)) move(1); }, 800);
+    });
     mutations.observe(document.getElementById("main-content") ?? document.body, { childList: true, subtree: true });
     window.addEventListener("scroll", update, true); window.addEventListener("resize", update);
     window.visualViewport?.addEventListener("resize", update);
-    return () => { window.clearInterval(dialogWatch); observer.disconnect(); mutations.disconnect(); window.removeEventListener("scroll", update, true); window.removeEventListener("resize", update); window.visualViewport?.removeEventListener("resize", update); };
+    return () => { window.clearInterval(dialogWatch); window.clearTimeout(gone); observer.disconnect(); mutations.disconnect(); window.removeEventListener("scroll", update, true); window.removeEventListener("resize", update); window.visualViewport?.removeEventListener("resize", update); };
   }, [step]); // move always acts on the current step; tracking listeners are rebuilt for each step.
   if (!step) return null;
   const position = tourCardPosition(rect, viewport, cardHeight, step.placement);
@@ -158,9 +165,9 @@ function TourOverlay({ active, close, move }: { active: ActiveTour; close: () =>
           <DialogPrimitive.Title className="mt-2 text-lg font-bold leading-snug">{step.title}</DialogPrimitive.Title></div>
         <div role="progressbar" aria-label="Tour progress" aria-valuemin={0} aria-valuemax={active.steps.length} aria-valuenow={active.index + 1} className="mt-3 h-1 overflow-hidden rounded-full bg-muted"><div className="h-full bg-primary" style={{ width: `${(active.index + 1) / active.steps.length * 100}%` }} /></div>
         <DialogPrimitive.Description id="tour-body" className="mt-4 text-sm leading-relaxed text-muted-foreground">{step.body}</DialogPrimitive.Description>
-        <div className="mt-5 flex items-center justify-between gap-2">
-          <Button variant="link" size="sm" className="min-h-11 px-0 text-muted-foreground" onClick={close}>Skip tour</Button>
-          <div className="flex gap-1"><Button variant="ghost" size="sm" className="min-h-11" disabled={active.index === 0} onClick={() => move(-1)}><ChevronLeft className="size-3" />Back</Button>
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+          <Button variant="link" size="sm" className="min-h-11 shrink-0 px-0 text-muted-foreground" onClick={close}>Skip tour</Button>
+          <div className="ml-auto flex gap-1"><Button variant="ghost" size="sm" className="min-h-11" disabled={active.index === 0} onClick={() => move(-1)}><ChevronLeft className="size-3" />Back</Button>
             <Button size="sm" className="min-h-11" onClick={() => move(1)}>{active.index === active.steps.length - 1 ? "Got it" : <>Next<ChevronRight className="size-3" /></>}</Button></div>
         </div>
         <Button variant="ghost" size="icon" className="absolute right-2 top-2" aria-label="Close tour" onClick={close}><X className="size-4" /></Button>

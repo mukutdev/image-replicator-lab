@@ -5,7 +5,8 @@ import { WhatsAppIcon } from "./WhatsAppIcon";
 import { useFeatureOn } from "@/lib/feature-switches";
 
 /** Pages where the floating button would sit over a form or its submit buttons. */
-const HIDDEN_PATHS = ["/post-a-job", "/employer/jobs/new", "/login", "/signup", "/forgot-password", "/reset-password", "/welcome", "/setup-company"];
+// Aron #13: also the profile and resume editors, where it covered the Save / Done buttons on phones.
+const HIDDEN_PATHS = ["/post-a-job", "/employer/jobs/new", "/login", "/signup", "/forgot-password", "/reset-password", "/welcome", "/setup-company", "/candidate/profile", "/candidate/resume"];
 export function whatsAppHiddenOn(pathname: string) {
   const path = pathname.replace(/\/+$/, "") || "/";
   return HIDDEN_PATHS.some((p) => path === p || path.startsWith(`${p}/`));

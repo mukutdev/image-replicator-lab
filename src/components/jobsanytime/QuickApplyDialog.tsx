@@ -165,7 +165,7 @@ export function QuickApplyDialog({ open, onOpenChange, jobId, jobTitle, company,
                 <div className="flex flex-wrap items-center gap-3 rounded-lg border border-dashed border-border bg-background p-3">
                   <Button type="button" variant="outline" onClick={() => fileInput.current?.click()}>{file ? "Replace" : "Choose file"}</Button>
                   {file ? <span className="flex min-w-0 items-center gap-1.5 text-sm text-ink"><FileText className="size-4 shrink-0 text-primary" aria-hidden /><span className="truncate">{file.name}</span></span>
-                    : <span className="text-xs text-muted-foreground">PDF or Word (.docx), up to 5 MB</span>}
+                    : <label htmlFor="qa-resume" className="cursor-pointer text-xs text-muted-foreground">PDF or Word (.docx), up to 5 MB</label>}
                   <input ref={fileInput} id="qa-resume" type="file" className="sr-only" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" onChange={e => { pickFile(e.target.files?.[0]); e.target.value = ""; }} />
                 </div>
               </div>

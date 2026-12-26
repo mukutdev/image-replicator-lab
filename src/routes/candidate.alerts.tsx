@@ -167,6 +167,9 @@ function CreateAlertCard({ email, onCreated, defaults }: { email: string; onCrea
   useCategories();
   const [category, setCategory] = useState(defaults?.category ?? "");
   const [sub, setSub] = useState("");
+  // Aron #14: no "Create" with nothing picked. A category is needed, unless the person chose "All categories" on purpose.
+  const [allCats, setAllCats] = useState(false);
+  const ready = !!category || allCats;
   const [market, setMarket] = useState(defaults?.market ?? "");
   const [freq, setFreq] = useState<AlertFrequency>("daily");
   const [busy, setBusy] = useState(false);
@@ -176,7 +179,7 @@ function CreateAlertCard({ email, onCreated, defaults }: { email: string; onCrea
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (busy) return;
+    if (busy || !ready) return;
     if (!email) {
       toast.error("Your account email is missing. Please sign in again.");
       return;
@@ -206,7 +209,7 @@ function CreateAlertCard({ email, onCreated, defaults }: { email: string; onCrea
     <form onSubmit={submit} className="min-w-0 space-y-3">
       {defaults ? <p className="rounded-lg bg-muted p-3 text-sm text-muted-foreground">Filled in from your profile. Add a job type or minimum pay below if you want only those jobs.</p> : null}
       <div className="mt-4 grid gap-3 sm:grid-cols-2">
-        <div className="space-y-1 sm:col-span-2"><p className="text-xs font-medium text-muted-foreground">Category</p><CategoryPicker value={category ? { category, sub } : undefined} onChange={v => { setCategory(v.category); setSub(v.sub ?? ""); }} />{category ? <Button variant="link" className="min-h-11" onClick={() => { setCategory(""); setSub(""); }}>Use all categories</Button> : null}</div>
+        <div className="space-y-1 sm:col-span-2"><p className="text-xs font-medium text-muted-foreground">Category</p><CategoryPicker value={category ? { category, sub } : undefined} onChange={v => { setCategory(v.category); setSub(v.sub ?? ""); setAllCats(false); }} />{allCats && !category ? <p className="text-sm text-ink">All categories</p> : null}{!allCats || category ? <Button type="button" variant="link" className="min-h-11 px-0" onClick={() => { setCategory(""); setSub(""); setAllCats(true); }}>Use all categories</Button> : null}</div>
         <div className="space-y-1.5">
           <Label className="text-xs font-medium text-muted-foreground">Location</Label>
           <Select value={market || "any"} onValueChange={(v) => setMarket(v === "any" ? "" : v)}>
@@ -233,8 +236,9 @@ function CreateAlertCard({ email, onCreated, defaults }: { email: string; onCrea
         </div>
       </div>
       <AlertMoreFilters value={filters} onChange={setFilters} />
-      <div className="mt-4 flex justify-end">
-        <Button type="submit" disabled={busy} className="min-h-11">
+      <div className="mt-4 flex flex-wrap items-center justify-end gap-3">
+        {!ready ? <p className="text-sm text-muted-foreground">Pick a category first.</p> : null}
+        <Button type="submit" disabled={busy || !ready} className="min-h-11">
           {busy ? "Creating…" : "Create alert"}
         </Button>
       </div>

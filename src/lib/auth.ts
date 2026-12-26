@@ -56,6 +56,15 @@ export async function requireRole(role: AppRole, href: string, client?: QueryCli
   const user = await sessionUser();
   const info = user ? (client ? await client.fetchQuery(sessionInfoQuery(user.id)) : await getSessionInfo()) : null;
   if (!info) throw redirect({ to: "/login", search: { redirect: href } });
+  // Aron #8: a signed-in account with no role that opens the job-seeker area (dashboard, profile) used to bounce to
+  // /welcome again and again. Job seeker is the default role: set it once and let them in.
+  if (!info.roles.length && role === "candidate" && user) {
+    const { error } = await supabase.rpc("set_my_role", { _role: "candidate" });
+    if (!error) {
+      const fresh = client ? (client.removeQueries({ queryKey: sessionQueryKey }), await client.fetchQuery(sessionInfoQuery(user.id))) : await getSessionInfo();
+      if (fresh?.roles.includes("candidate")) return { session: fresh };
+    }
+  }
   if (!info.roles.includes(role)) {
     throw redirect({ to: info.roles.length ? homeFor(info.roles) : "/welcome" } as never);
   }
