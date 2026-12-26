@@ -1,0 +1,12 @@
+-- Dec 26 Phase 0 (Aron Dec 24–26 + audit). Applied live:
+-- 1) approval_bot_reason_guard (BUG G6): unswiped replies are never routed to a job waiting for a rejection reason;
+--    in 'reason' a bare number (not 0) is refused; 9 cancels the rejection. Reason prompt says "or 9 to cancel".
+--    Tested (rolled back). Floor Assistant – Fish Store (af3d879e) restored to pending_approval + bot step 'decide'.
+--    Stale bot rows (Purchaser, Warehouse Operations Manager, Inbound Sales Account Executive) marked done.
+-- 2) Public Records & Due Diligence Specialist closed (1 applicant gets the normal "job closed" update).
+-- 3) private.plan_whatsapp_digest header: '*New jobs on JobsAnytime*' (never the company name).
+-- 4) strip_contacts_dangling_apply: hiding emails no longer leaves "To apply: / Email a resume to" behind.
+--    27 live jobs re-cleaned (+ lost apostrophes "don t" -> "don't"); backup: private.job_text_backup_20261226.
+--    Account Manger -> 'Account Manager – Bookkeeping (Part-Time)', hybrid, part time.
+-- n8n "Auto Post to multiple groups" (version 48355112): the 2 no-link groups get no automatic posts.
+-- quick-apply v13: unreadable/too-large body now says so instead of "Please enter your full name."

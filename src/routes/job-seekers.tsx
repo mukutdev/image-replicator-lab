@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useRoleShown } from "@/components/home/useWhoChoice";
-import { ArrowRight, BellRing, MousePointerClick, Search, ShieldCheck } from "lucide-react";
+import { ArrowRight, BellRing, MessageCircle, Search, ShieldCheck } from "lucide-react";
 import { PublicLayout } from "@/components/layout/PublicLayout";
 import { ResumeHubCards, hubCardClass } from "@/components/resume/ResumeHubCards";
 import { alertDestination } from "@/lib/audit-behavior";
@@ -34,7 +34,7 @@ function JobSeekersPage() {
         <ul className="mt-3 grid gap-3 md:grid-cols-3">
           <li><Link to="/jobs" className={hubCardClass}>{body(Search, "Browse Jobs", "See every open job near you")}</Link></li>
           <li><Link {...alertDestination(session?.roles)} className={hubCardClass}>{body(BellRing, "Get Job Alerts", "New jobs by email")}</Link></li>
-          <li><Link to="/jobs" className={hubCardClass}>{body(MousePointerClick, "Apply to Jobs", "Find a job and tap Apply")}</Link></li>
+          <li><Link to="/whatsapp" className={hubCardClass}>{body(MessageCircle, "Jobs on WhatsApp", "New jobs sent to your WhatsApp")}</Link></li>
         </ul>
 
         <p className="mt-6 flex items-start gap-2 text-sm text-muted-foreground"><ShieldCheck className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />{RESUME_PRIVACY}</p>

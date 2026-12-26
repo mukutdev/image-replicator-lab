@@ -19,7 +19,7 @@ export function CategoryJobs({ category, sub }: { category: Category; sub?: Subc
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
       <Link to="/categories" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-primary"><ArrowLeft className="size-4" />All categories</Link>
       <h1 className="mt-3 text-3xl font-bold text-ink">{sub ? `${sub.name} jobs` : `${category.name} jobs`}</h1>
-      <p className="nums mt-1 text-muted-foreground">{sub ? `${category.name} · ` : ""}{total} open jobs</p>
+      <p className="nums mt-1 text-muted-foreground">{sub ? `${category.name} · ` : ""}{total} open {total === 1 ? "job" : "jobs"}</p>
       <div className="mt-5 flex flex-wrap gap-2">
         <Link to="/jobs/category/$slug" params={{ slug: category.slug }} className={cn("rounded-full border px-3 py-1 text-sm", !sub ? "border-primary bg-primary/10 text-ink" : "border-border bg-surface text-ink hover:border-primary")}>All</Link>
         {category.subcategories.map((s) => (

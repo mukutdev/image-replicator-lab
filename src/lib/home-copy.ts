@@ -8,7 +8,6 @@ export const EMPLOYER_POINTS = [
   "Post jobs and review real applications in one place.",
   "Matches ranked Strong / Good / Potential — with the reason why.",
   "AI writes your job post for you, from a few bullet points (even messy notes).",
-  "Active in NY & NJ communities now, expanding.",
   "AI voice & video prescreening — candidates screened before you ever get on a call.",
   "Every paid job featured in our WhatsApp network and weekly email blast.",
 ] as const;
@@ -23,7 +22,7 @@ export function matchLabel(tier: "strong" | "good" | "potential"): MatchTierLabe
 }
 
 /** Hero paragraph under the rotating headline (Aron, Dec 1: no subhead, exactly this text). */
-export const HERO_TEXT = "Find local jobs or hire across your community. New jobs sent daily by email alerts and WhatsApp. Explore jobs matched to your profile in a click, anytime.";
+export const HERO_TEXT = "Find local jobs or hire across your community. New jobs sent daily by email alerts and WhatsApp. Explore jobs matched to your profile in one click, anytime.";
 /** Hero picture badges (real text, so they can be edited without a new image). */
 export const HERO_BADGES = { seekers: { value: "30,000+", label: "job seekers on WhatsApp" }, speed: { value: "10X", label: "faster hiring" } } as const;
 /** Small checkmark badges under the hero picture (never over the person). */

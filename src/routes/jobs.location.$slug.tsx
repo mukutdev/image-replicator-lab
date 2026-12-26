@@ -45,7 +45,7 @@ function MarketJobs() {
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
       <Link to="/locations" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-primary"><ArrowLeft className="size-4" />All locations</Link>
       <h1 className="mt-3 text-3xl font-bold text-ink">Jobs in {market.name}</h1>
-      <p className="nums mt-1 text-muted-foreground">{q.data.total} open jobs</p>
+      <p className="nums mt-1 text-muted-foreground">{q.data.total} open {q.data.total === 1 ? "job" : "jobs"}</p>
       <div className="mt-8">
         {list.length ? (
           <div className="grid gap-4 md:grid-cols-2">{list.map((j, i) => <PublicJobCard key={j.id} job={j} index={i} />)}</div>
