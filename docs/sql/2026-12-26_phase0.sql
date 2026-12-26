@@ -10,3 +10,13 @@
 --    Account Manger -> 'Account Manager – Bookkeeping (Part-Time)', hybrid, part time.
 -- n8n "Auto Post to multiple groups" (version 48355112): the 2 no-link groups get no automatic posts.
 -- quick-apply v13: unreadable/too-large body now says so instead of "Please enter your full name."
+-- Recheck (Dec 26 ~16:30 UTC):
+-- * approval_bot_groups_reask: a swipe on the ORIGINAL job message while "Where should it go?" is open re-asks
+--   instead of meaning "website only"; the question now says "Just reply (no need to swipe)".
+--   Full rollback test: swipe-needed with 2 jobs, approve->groups->unswiped 2 = live+groups, reject->reason guard->real reason,
+--   swipe original during groups = re-ask, hold, AI edit payload. All OK.
+-- * strip_contacts also catches "To apply, email resume to" / "To Apply Please email your resume to:" (comma, please);
+--   3 more live jobs cleaned (Property Manager, Social Media Manager, Sales & Account Coordinator), backed up.
+-- * Floor Assistant bot row removed so the bot re-sends a fresh approval message at the next open time.
+-- * Digest dry run OK ("New jobs on JobsAnytime", no company). n8n Build Messages compiles; 12 groups (no-link 2 excluded).
+-- * Crons all succeeding; 0 failed notifications in 2 days; only test requests failed.
