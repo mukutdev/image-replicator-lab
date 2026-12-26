@@ -244,7 +244,7 @@ function JobsPage() {
           </div>
 
           <Dialog open={alertOpen} onOpenChange={(open) => { setAlertOpen(open); if (!open && search.alert) void navigate({ search: (prev: JobsSearch) => cleanSearch({ ...prev, alert: undefined }), replace: true }); }}>
-            <DialogContent className="max-w-md">
+            <DialogContent className="max-w-md p-4 sm:p-6">
               <DialogHeader>
                 <DialogTitle>Get these jobs by email</DialogTitle>
               </DialogHeader>

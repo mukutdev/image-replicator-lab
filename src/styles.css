@@ -717,3 +717,9 @@ body:has([role="dialog"][data-state="open"]) .wa-chat, body:has([role="alertdial
 .tour-cutout { transition: x 180ms ease, y 180ms ease, width 180ms ease, height 180ms ease; }
 .tour-card { transition: top 180ms ease, left 180ms ease; }
 @media (prefers-reduced-motion: reduce) { .tour-cutout, .tour-card { transition: none; } }
+
+/* Dec 26 (Aron #63): iPhone Safari zooms the whole page when a form field's text is under 16px, which pushed
+   the job-alerts popup to the side with a black bar and made it impossible to scroll. Phones: fields use 16px. */
+@media (max-width: 767px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea { font-size: 16px; }
+}

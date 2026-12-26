@@ -68,7 +68,7 @@ export function JobAlertBox({ target: initialTarget, dark = false, heading = "Ge
   };
 
   return (
-    <form onSubmit={submit} noValidate className={cn("relative overflow-hidden rounded-2xl p-6", dark ? "bg-ink text-ink-foreground" : "border border-border bg-surface")}>
+    <form onSubmit={submit} noValidate className={cn("relative overflow-hidden rounded-2xl p-4 sm:p-6", dark ? "bg-ink text-ink-foreground" : "border border-border bg-surface")}>
       {dark ? <div className="absolute inset-0 bg-grid" aria-hidden /> : null}
       <div className="relative">
         <span className={cn("flex size-10 items-center justify-center rounded-xl", dark ? "bg-ink-foreground/10" : "bg-primary/10")}>
