@@ -9,11 +9,24 @@ const MAX_SKILLS = 6;
 const MAX_EXPERIENCE = 3;
 const MAX_REASONS = 4;
 
-function formatSpan(start?: string | null, end?: string | null) {
-  const s = start?.trim();
-  const e = end?.trim();
+/** Aron #48: resume dates in the future are shown as "present" (end) or left out (start). */
+const yearOf = (v?: string) => { const m = v?.match(/(19|20)\d{2}/); return m ? Number(m[0]) : null; };
+export function formatSpan(start?: string | null, end?: string | null, now = new Date()) {
+  const thisYear = now.getFullYear();
+  let s = start?.trim();
+  let e = end?.trim();
+  if (s && (yearOf(s) ?? 0) > thisYear) s = "";
+  if (e && (yearOf(e) ?? 0) > thisYear) e = "";
   if (!s && !e) return "";
   return `${s || "—"}–${e || "present"}`;
+}
+/** Aron #48: a headline cut at the 120-character limit ends on a whole word with "…". */
+export function cleanCut(text: string, limit = 120) {
+  const t = text.trim();
+  if (t.length < limit) return t;
+  const cut = t.slice(0, limit);
+  const at = cut.lastIndexOf(" ");
+  return `${(at > limit * 0.6 ? cut.slice(0, at) : cut).replace(/[\s,;:.-]+$/, "")}…`;
 }
 
 /**
@@ -41,7 +54,7 @@ export function MatchCandidateCard({ candidate, showTier = false, maxReasons = M
                 <span role="img" aria-label="Active in the last 14 days" title="Active in the last 14 days" className="size-2 shrink-0 rounded-full bg-success-dot" />
               ) : null}
             </p>
-            {c.headline ? <p className="truncate text-sm text-muted-foreground">{c.headline}</p> : null}
+            {c.headline ? <p className="truncate text-sm text-muted-foreground" title={c.headline}>{cleanCut(c.headline)}</p> : null}
             <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted-foreground">
               {place ? <span className="inline-flex items-center gap-1"><MapPin className="size-3" aria-hidden />{place}</span> : null}
               {c.years_experience != null ? <span className="nums">{c.years_experience} yrs experience</span> : null}

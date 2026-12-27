@@ -100,7 +100,10 @@ export const jobFormSchema = z
 export type JobFormErrors = Partial<Record<"title" | "description" | "category" | "employment" | "location" | "min" | "max" | "salary", string>>;
 
 export const SALARY_ZERO_MIN = "The minimum can't be $0. For a commission-only job, tick Commission only.";
-export function validateSalary(min: string, max: string, postType?: PostType, commission = false): JobFormErrors {
+/** Aron #45: lowest believable pay per period ($1–2 a year was accepted). */
+export const SALARY_FLOOR: Record<string, number> = { hour: 5, day: 40, week: 150, month: 500, year: 5000 };
+const PERIOD_WORD: Record<string, string> = { hour: "an hour", day: "a day", week: "a week", month: "a month", year: "a year" };
+export function validateSalary(min: string, max: string, postType?: PostType, commission = false, period?: string): JobFormErrors {
   const errors: JobFormErrors = {};
   if (commission) return errors; // Commission only: no numbers needed (shown as "Commission only")
   if (min && (!Number.isFinite(Number(min)) || Number(min) < 0)) errors.min = "Enter a valid minimum salary.";
@@ -108,6 +111,12 @@ export function validateSalary(min: string, max: string, postType?: PostType, co
   if (max && (!Number.isFinite(Number(max)) || Number(max) < 0)) errors.max = "Enter a valid maximum salary.";
   else if (max && Number(max) === 0) errors.max = "The maximum can't be $0.";
   if (min && max && Number(max) < Number(min)) errors.max = "Maximum salary must be at least the minimum";
+  const floor = period ? SALARY_FLOOR[period] : undefined;
+  if (floor) {
+    const low = `That looks too low for pay ${PERIOD_WORD[period!]}. Check the amount or change "per ${period}".`;
+    if (!errors.min && min && Number(min) > 0 && Number(min) < floor) errors.min = low;
+    if (!errors.max && max && Number(max) > 0 && Number(max) < floor) errors.max = low;
+  }
   if (postType === "free" && (!min || !max)) {
     errors.salary = "Free posts need a salary range, shown on the listing.";
     if (!min) errors.min = "Enter the minimum salary for a free post.";
@@ -117,11 +126,11 @@ export function validateSalary(min: string, max: string, postType?: PostType, co
 }
 
 /** Validates the form; free posts also need both salary numbers. */
-export function validateJobForm(v: z.input<typeof jobFormSchema>, postType?: PostType): JobFormErrors {
+export function validateJobForm(v: z.input<typeof jobFormSchema>, postType?: PostType, period?: string): JobFormErrors {
   const r = jobFormSchema.safeParse(v);
   const errs: JobFormErrors = {};
   if (!r.success) for (const i of r.error.issues) errs[i.path[0] as keyof JobFormErrors] ??= i.message;
-  return { ...errs, ...validateSalary(v.min, v.max, postType, !!v.commission) };
+  return { ...errs, ...validateSalary(v.min, v.max, postType, !!v.commission, period) };
 }
 
 /** Joins the extra sections into one HTML description. */

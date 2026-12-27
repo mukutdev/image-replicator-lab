@@ -11,6 +11,7 @@ import { cloneElement, isValidElement, type ReactElement, type ReactNode } from 
 import { Slot } from "@radix-ui/react-slot";
 import { PageContainer, SectionCard, StatCard } from "@/components/app";
 import { creditsQuery } from "@/lib/credits";
+import { trialQuery } from "@/lib/recruiter-trial";
 import { formatCents } from "@/lib/payments";
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -64,7 +65,9 @@ function EmployerDashboard() {
   const navigate = useNavigate();
   const creditsQ = useQuery(creditsQuery(session.userId));
   const newThisWeek = d.counts.applicants_week;
-  const firstName = (session.fullName ?? d.name ?? "").trim().split(/\s+/)[0] ?? "";
+  const rawFirst = (session.fullName ?? d.name ?? "").trim().split(/\s+/)[0] ?? "";
+  // Aron #49: "Good morning, aron" → "Aron".
+  const firstName = rawFirst ? rawFirst.charAt(0).toUpperCase() + rawFirst.slice(1) : "";
   const hour = new Date().getHours();
   const greeting = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
   const summary = `${d.counts.live} live ${d.counts.live === 1 ? "job" : "jobs"} · ${d.counts.applicants} ${d.counts.applicants === 1 ? "applicant" : "applicants"}`;
@@ -87,16 +90,20 @@ function EmployerDashboard() {
     onError: (e) => toast.error(e instanceof Error ? e.message : "Please try again."),
   });
   const att = attQ.data;
+  // Aron #41: "all caught up" must not show while the free trial has ended and there is no plan.
+  const trialQ = useQuery(trialQuery(session.userId));
+  const trialEnded = !!trialQ.data?.started && !trialQ.data.active && !planQ.data?.plan;
   const firstReadyJob = readyQ.data?.[0]?.job_id;
   const attention: { key: string; icon: LucideIcon; tone: "warning" | "info"; text: string; count: number; link: ReactNode }[] = att ? [
-    { key: "new", icon: Users, tone: "info" as const, text: "New applicants to review", count: att.new_applicants, link: <Link to="/employer/applicants" search={{ status: "applied" }} /> },
+    { key: "new", icon: Users, tone: "info" as const, text: "New applicants you haven't opened", count: att.new_applicants, link: <Link to="/employer/applicants" search={{ status: "applied" }} /> },
     { key: "ready", icon: CalendarCheck, tone: "info" as const, text: "Screening results ready", count: att.screenings_ready, link: firstReadyJob ? <Link to="/employer/prescreening/$jobId" params={{ jobId: firstReadyJob }} search={{ tab: "results" }} /> : <Link to="/employer/interviews" /> },
-    { key: "wait", icon: Clock, tone: "warning" as const, text: "Applicants waiting 7+ days", count: att.waiting_7_days, link: <Link to="/employer/applicants" search={{ waiting: true }} /> },
+    { key: "wait", icon: Clock, tone: "warning" as const, text: "Not reviewed for 7+ days", count: att.waiting_7_days, link: <Link to="/employer/applicants" search={{ waiting: true }} /> },
     { key: "msg", icon: MessageSquare, tone: "info" as const, text: "Unread messages", count: att.unread_messages, link: <Link to="/employer/messages" /> },
     { key: "chg", icon: AlertTriangle, tone: "warning" as const, text: "Closed jobs need changes", count: att.jobs_need_changes, link: <Link to="/employer/jobs" search={{ tab: "closed" }} /> },
     { key: "pay", icon: CreditCard, tone: "warning" as const, text: "Drafts waiting for payment", count: att.drafts_waiting_payment, link: <Link to="/employer/jobs" search={{ tab: "drafts" }} /> },
     // Not "seen"-based: it clears once the job is renewed or closed.
     { key: "exp", icon: CalendarCheck, tone: "warning" as const, text: att.jobs_expiring_soon === 1 ? "Job ends in the next 3 days" : "Jobs end in the next 3 days", count: att.jobs_expiring_soon, link: <Link to="/employer/jobs" search={{ tab: "live", sort: "expiring" }} /> },
+    { key: "trial", icon: CreditCard, tone: "warning" as const, text: "Your free trial has ended — choose a plan to keep posting", count: trialEnded ? 1 : 0, link: <Link to="/employer/billing" hash="plans" /> },
   ].filter((item) => item.count > 0) : [];
   const canMarkAll = !!att && att.new_applicants + att.screenings_ready > 0;
   return <PageContainer size="wide" className="space-y-6">
@@ -106,8 +113,8 @@ function EmployerDashboard() {
     <GetStartedChecklist userId={session.userId} role="employer" items={employerChecklist({ ...d, companies: d.companies.map(c => c.id === company.id ? { ...c, logo_url: company.logo_url, about: company.about } : c) }, checkedMatches)} />
     <section data-tour="dashboard-stats" aria-label="Hiring numbers" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
       <StatCard index={0} label="Live jobs" value={d.counts.live} icon={Briefcase} hint={d.counts.paused ? `${d.counts.paused} paused` : "Taking applications"} onClick={() => void navigate({ to: "/employer/jobs", search: { tab: "live" } })} />
-      <StatCard index={1} label="New applicants" value={d.counts.applicants_new} icon={Users} hint={newThisWeek == null ? "To review" : `${newThisWeek} this week`} onClick={() => void navigate({ to: "/employer/applicants", search: { status: "applied" } })} />
-      <StatCard index={2} label="Interviews" value={d.counts.interviews} icon={CalendarCheck} hint="At interview stage" onClick={() => void navigate({ to: "/employer/applicants", search: { status: "interview" } })} />
+      <StatCard index={1} label="Not reviewed" value={d.counts.applicants_new} icon={Users} hint={newThisWeek == null ? "Applicants still to review" : `${newThisWeek} applied this week`} onClick={() => void navigate({ to: "/employer/applicants", search: { status: "applied" } })} />
+      <StatCard index={2} label="Interview stage" value={d.counts.interviews} icon={CalendarCheck} hint="Moved to Interview by you" onClick={() => void navigate({ to: "/employer/applicants", search: { status: "interview" } })} />
       <StatCard index={3} label="In review" value={d.counts.in_review} icon={FileText} hint="Waiting for approval" onClick={() => void navigate({ to: "/employer/jobs", search: { tab: "in_review" } })} />
     </section>
     <div className="grid gap-6 lg:grid-cols-3">

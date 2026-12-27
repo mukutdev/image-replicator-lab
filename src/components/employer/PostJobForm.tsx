@@ -36,7 +36,7 @@ import { DbFriendlyError, friendlyError } from "@/lib/db/errors";
 import type { PostType } from "@/lib/db/types";
 import { ARRANGEMENT, composeDescription, EMPLOYMENT, locationFields, PAID_DRAFT, SUBMITTED_FOR_REVIEW, validateJobForm, type JobFormErrors } from "@/lib/employer-jobs";
 import { formatSalary } from "@/lib/public-jobs";
-import { validateSalary } from "@/lib/employer-jobs";
+import { parseLocation, validateSalary } from "@/lib/employer-jobs";
 import { postTypeFor } from "@/lib/employer-launch";
 import { LocationField } from "@/components/employer/LocationField";
 import { AI_GENERIC_ERROR, AiWriterMessage, descriptionShowsPay, HIDDEN_SALARY_IN_TEXT, generateJobPost, toFormFields, validPair, warmUpJobWriter, type SalaryPeriod } from "@/lib/ai-job-writer";
@@ -125,7 +125,7 @@ export function PostJobForm(props: PostJobFormProps) {
   const [errs, setErrs] = useState<JobFormErrors>({});
   const [salaryTouched, setSalaryTouched] = useState(false);
   const selectedType = postTypeFor(checkout.method);
-  const salaryErrors = salaryTouched ? validateSalary(d.min, d.max, selectedType, !!d.commission) : {};
+  const salaryErrors = salaryTouched ? validateSalary(d.min, d.max, selectedType, !!d.commission, period) : {};
   const [freeBlocked, setFreeBlocked] = useState(false);
   const warmed = useRef(false);
   // Every step (e.g. "Preview job", "Continue to publish") opens at the top, not where the last step was scrolled to (Aron Dec 9).
@@ -185,7 +185,7 @@ export function PostJobForm(props: PostJobFormProps) {
     const bonusIssue = referralError(d.referralBonus);
     if (bonusIssue) { toast.error(bonusIssue); return; }
     setSalaryTouched(true);
-    const e = validateJobForm(form(), selectedType);
+    const e = validateJobForm(form(), selectedType, period);
     if (cat?.category === OTHER_SLUG && !otherDesc.trim()) e.category = "Describe the job type";
     setErrs(e);
     if (Object.keys(e).length) { toast.error(Object.values(e)[0] ?? "Check the job details."); return; }
@@ -194,7 +194,7 @@ export function PostJobForm(props: PostJobFormProps) {
   const submit = async ({ postType, hideSalary }: { postType: PostType; hideSalary: boolean }): Promise<SubmitOutcome | null> => {
     const bonusIssue = referralError(d.referralBonus);
     if (bonusIssue) { toast.error(bonusIssue); return null; }
-    const e = validateJobForm(form(), postType);
+    const e = validateJobForm(form(), postType, period);
     if (Object.keys(e).length) { toast.error(Object.values(e)[0] ?? "Check the job details."); return null; }
     const category = cat;
     const employment = EMPLOYMENT[d.job_type];
@@ -435,7 +435,7 @@ export function PostJobForm(props: PostJobFormProps) {
             {cat?.category === OTHER_SLUG ? (
               <Field label="Describe the job type" className="sm:col-span-2"><BufferedInput value={otherDesc} maxLength={80} placeholder="e.g. Sukkah builder" onValueChange={setOtherDesc} /></Field>
             ) : null}
-            <div data-tour="post-location"><LocationField value={d.location} onChange={set("location")} />{errs.location ? <Err>{errs.location}</Err> : null}</div>
+            <div data-tour="post-location"><LocationField value={d.location} onChange={(v) => { set("location")(v); if (errs.location && parseLocation(v)) setErrs(({ location: _gone, ...rest }) => rest); }} />{errs.location ? <Err>{errs.location}</Err> : null}</div>
             <Field label="Salary period"><Select disabled={!!d.commission} value={period} onValueChange={(v) => setPeriod(v as SalaryPeriod)}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{(["hour", "day", "week", "month", "year"] as const).map((p) => <SelectItem key={p} value={p}>Per {p}</SelectItem>)}</SelectContent></Select></Field>
             <Field tourTarget="post-salary" label="Salary min ($)" required={selectedType === "free" && !d.commission}><BufferedInput disabled={!!d.commission} aria-label="Salary minimum" aria-invalid={!!salaryErrors.min} inputMode="numeric" className="nums" value={d.min} onBlur={() => setSalaryTouched(true)} transform={(v) => v.replace(/\D/g, "")} onValueChange={set("min")} />{salaryErrors.min && d.min ? <Err>{salaryErrors.min}</Err> : null}</Field>
             <Field label="Salary max ($)" required={selectedType === "free" && !d.commission}><BufferedInput disabled={!!d.commission} aria-label="Salary maximum" aria-invalid={!!salaryErrors.max} inputMode="numeric" className="nums" value={d.max} onBlur={() => setSalaryTouched(true)} transform={(v) => v.replace(/\D/g, "")} onValueChange={set("max")} />{salaryErrors.max && d.max ? <Err>{salaryErrors.max}</Err> : null}</Field>

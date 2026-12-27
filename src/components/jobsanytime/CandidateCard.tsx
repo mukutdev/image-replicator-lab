@@ -1,3 +1,4 @@
+import { cleanCut } from "./MatchCandidateCard";
 import { Briefcase, MapPin, Sparkles } from "lucide-react";
 import { MatchBadge } from "./MatchBadge";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -39,7 +40,7 @@ export function CandidateCard({ candidate, match, className }: CandidateCardProp
         </Avatar>
         <div className="min-w-0 flex-1">
           <h3 className="text-lg font-semibold">{candidate.full_name}</h3>
-          <p className="text-sm text-muted-foreground">{candidate.headline}</p>
+          <p className="text-sm text-muted-foreground">{cleanCut(candidate.headline)}</p>
         </div>
       </div>
 

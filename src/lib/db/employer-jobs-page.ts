@@ -92,6 +92,15 @@ export const jobApplicationEmailsQuery = (userId: string, ids: string[]) => quer
     return (data && typeof data === "object" ? data : {}) as Record<string, string | null>;
   },
 });
+/** Aron #43: people who opened each job page (site page views), kept after the job closes. Admin visits are left out. */
+export const jobViewsQuery = (userId: string, ids: string[]) => queryOptions({
+  queryKey: ["employer", "jobs", "views", userId, ids], enabled: ids.length > 0, staleTime: 5 * 60_000,
+  queryFn: async () => {
+    const { data, error } = await (supabase.rpc as unknown as (n: string, a: Record<string, unknown>) => Promise<{ data: unknown; error: { message: string } | null }>)("employer_job_views", { _job_ids: ids });
+    if (error) throw new Error(error.message);
+    return (data && typeof data === "object" ? data : {}) as Record<string, number>;
+  },
+});
 export const jobClosedDatesQuery = (userId: string, ids: string[]) => queryOptions({
   queryKey: ["employer", "jobs", "closed-dates", userId, ids], queryFn: () => getJobClosedDates(ids), enabled: ids.length > 0,
 });

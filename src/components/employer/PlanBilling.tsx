@@ -85,7 +85,15 @@ export function PlanSection({ userId, returnPath, onBeforeRedirect }: { userId: 
       <h2 className="text-lg font-semibold text-ink">Plan</h2>
       {q.isLoading ? <TableSkeleton rows={2} /> : q.isError || !q.data ? (
         <div role="alert" className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">{errText(q.error)} <Button size="sm" variant="outline" className="ml-2" onClick={() => void q.refetch()}>Try again</Button></div>
-      ) : q.data.plan ? <ActivePlan plan={q.data.plan} userId={userId} /> : <PlanOffers data={q.data} userId={userId} returnPath={returnPath} onBeforeRedirect={onBeforeRedirect} />}
+      ) : q.data.plan ? <ActivePlan plan={q.data.plan} userId={userId} /> : <>
+        {/* Aron #47: say plainly what the current status is before the offers. */}
+        <p className="rounded-lg border border-border bg-muted/40 px-4 py-3 text-sm text-ink">
+          <span className="font-semibold">Current plan: none.</span>{" "}
+          {q.data.last_plan ? `Your ${q.data.last_plan.label} plan ended${q.data.last_plan.ended_at ? ` on ${shortDate(q.data.last_plan.ended_at)}` : ""}. ` : ""}
+          You pay per post. A card saved with our payment provider is only kept for checkout and is never charged without a purchase; to remove it, email support@jobsanytime.net.
+        </p>
+        <PlanOffers data={q.data} userId={userId} returnPath={returnPath} onBeforeRedirect={onBeforeRedirect} />
+      </>}
     </section>
   );
 }

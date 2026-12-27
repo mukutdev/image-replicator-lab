@@ -18,7 +18,7 @@ export function LocationField({ value, onChange }: { value: string; onChange: (v
 
   return (
     <div className="relative space-y-1.5">
-      <Label htmlFor="job-location" className="text-sm font-medium text-ink">Job location</Label>
+      <Label htmlFor="job-location" className="text-sm font-medium text-ink">Job location<span className="ml-0.5 text-destructive" aria-hidden="true">*</span></Label>
       <div className="relative">
         <MapPin className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
         <Input

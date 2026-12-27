@@ -1,0 +1,4 @@
+-- Dec 27 Batch E (applied live)
+-- #43 employer_job_views(uuid[]) + index private.page_views(path)  (migration employer_job_views)
+-- #49 private.inapp_from_event: "1 applicant is waiting for your answer" (singular); 4 existing notifications reworded
+-- #49 companies: Bhired state NEW YORK -> NY; 330HIRE city all/TRI STATE -> Tri-State Area, NY
