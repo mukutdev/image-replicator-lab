@@ -52,7 +52,7 @@ JobsAnytime uses AI to help write job posts, match candidates to jobs and run op
 - Post packs give you a number of posts to use whenever you like; unused posts do not expire.
 - Interview credits pay for AI prescreening interviews. Paid posts and monthly plans include a set number of interview credits, shown on each option before you pay, and you can buy more in Billing. Credits are used as candidates complete interviews.
 - Promo codes have their own terms, shown when the code is offered.
-- TorahAnytime: 10% of the amount paid for each paid job post and post pack goes to TorahAnytime.
+- TorahAnytime: 10% of JobsAnytime's profits go to TorahAnytime.
 
 ## Monthly plans, renewal and cancellation
 

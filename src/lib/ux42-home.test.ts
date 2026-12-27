@@ -30,7 +30,7 @@ describe("employer list", () => {
     expect(EMPLOYER_POINTS.join(" ")).not.toMatch(/Active in NY/); // Dec 26: duplicate of the hero line, removed (audit #11)
     expect(EMPLOYER_POINTS).toHaveLength(5);
     expect(EMPLOYER_POINTS[1]).toBe("Matches ranked Strong / Good / Potential — with the reason why.");
-    expect(EMPLOYER_SPECIAL).toBe("Something special: 10% of proceeds goes to TorahAnytime.");
+    expect(EMPLOYER_SPECIAL).toBe("Something special: 10% of our profits go to TorahAnytime.");
   });
   it("does not mention the WhatsApp network or weekly email blast yet", () => {
     expect(EMPLOYER_POINTS.join(" ")).not.toMatch(/whatsapp|weekly|email blast/i);

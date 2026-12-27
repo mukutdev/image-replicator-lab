@@ -12,7 +12,7 @@ export const EMPLOYER_POINTS = [
   "Every paid job featured in our WhatsApp network and weekly email blast.",
 ] as const;
 
-export const EMPLOYER_SPECIAL = "Something special: 10% of proceeds goes to TorahAnytime.";
+export const EMPLOYER_SPECIAL = "Something special: 10% of our profits go to TorahAnytime.";
 
 /** A candidate match is always a tier plus a reason, never a percentage. */
 export const MATCH_TIERS = ["Strong Match", "Good Match", "Potential Match"] as const;

@@ -307,7 +307,7 @@ function Row({ k, v, bold }: { k: string; v: string; bold?: boolean }) {
 }
 
 /** Client mockup: TorahAnytime note + "View all benefits" toggle under paid cards (kept outside the radio card button). */
-const PROCEEDS_NOTE = "10% of proceeds go to TorahAnytime";
+const PROCEEDS_NOTE = "10% of our profits go to TorahAnytime";
 function BenefitsExtras({ open, more, onToggle }: { open: boolean; more: boolean; onToggle: () => void }) {
   return <div className="mt-2 space-y-2">
     <p className="rounded-md bg-primary/5 px-3 py-1.5 text-xs font-semibold text-primary">{PROCEEDS_NOTE}</p>
