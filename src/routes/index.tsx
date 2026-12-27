@@ -256,14 +256,14 @@ function Home() {
             <h2 className="text-2xl font-bold leading-tight text-ink sm:text-[2.5rem]">
               Browse by location
             </h2>
-            <p className="mt-1 text-sm text-muted-foreground sm:mt-2 sm:text-base">Popular areas, close to home.</p>
+            <p className="mt-1 text-sm text-muted-foreground sm:mt-2 sm:text-base">Popular areas, close to home. “All …” totals include every neighborhood in that area.</p>
           </div>
           <div className="mx-auto mt-4 grid max-w-3xl grid-cols-2 gap-2 md:mt-6 md:grid-cols-4">
             {!liveAreas ? Array.from({ length: 4 }, (_, i) => <Skeleton key={i} className="h-9 rounded-full" />) : null}
             {liveAreas?.map((p) => (
               <AreaLink key={p.key} area={p} className="flex items-center gap-1.5 rounded-full border border-border bg-background px-3 py-1.5 text-sm transition-colors hover:border-primary hover:bg-surface">
                 <MapPin className="size-4 shrink-0 text-primary" aria-hidden />
-                <span className="min-w-0 flex-1 truncate font-semibold text-ink">{p.label}</span>
+                <span className="min-w-0 flex-1 truncate font-semibold text-ink" title={p.group ? `All of ${p.label}, every neighborhood` : undefined}>{p.group ? `All ${p.label}` : p.label}</span>
                 <span className="nums text-xs text-muted-foreground">{jobCount(p.count)}</span>
               </AreaLink>
             ))}

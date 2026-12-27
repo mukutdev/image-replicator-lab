@@ -22,7 +22,7 @@ type Job = {
   title: string; slug: string; company: string | null; city: string | null; state: string | null;
   salary_min: number | null; salary_max: number | null; salary_period: string | null; hide_salary: boolean; published_at: string | null; featured: boolean;
 };
-type Msg = { role: "user" | "assistant"; content: string; jobs?: Job[]; link?: { to: string; label: string } | null; handoff?: boolean };
+type Msg = { role: "user" | "assistant"; content: string; jobs?: Job[]; link?: { to: string; label: string } | null; links?: { to: string; label: string }[]; handoff?: boolean };
 type Saved = { msgs: Msg[]; left: number | null; limited: boolean };
 const STORE = "ja-assistant-v2";
 const GREETING = "Hi! I can help with finding a job, applying, resumes, job alerts, posting a job, and plans.";
@@ -70,11 +70,12 @@ export function SiteAssistant({ pathname = "" }: { pathname?: string }) {
         setErr({ message: body?.error ?? await aiSearchErrorMessage(error), retry: true });
         return;
       }
-      const d = data as { answer?: string; jobs?: Job[]; link?: { to?: string; label?: string } | null; handoff?: boolean; left?: number } | null;
+      const d = data as { answer?: string; jobs?: Job[]; link?: { to?: string; label?: string } | null; links?: { to?: string; label?: string }[]; handoff?: boolean; left?: number } | null;
       if (!d?.answer) { setErr({ message: FAILED, retry: true }); return; }
       const link = d.link?.to && d.link.to.startsWith("/") ? { to: d.link.to, label: d.link.label || "Open" } : null;
+      const links = (Array.isArray(d.links) ? d.links : []).filter((l) => typeof l?.to === "string" && l.to.startsWith("/")).slice(0, 2).map((l) => ({ to: l.to!, label: l.label || "Open" }));
       const nextLeft = typeof d.left === "number" ? d.left : left;
-      update({ msgs: [...history, { role: "assistant", content: d.answer, jobs: Array.isArray(d.jobs) ? d.jobs.slice(0, 3) : [], link, handoff: d.handoff === true }], left: nextLeft, limited: nextLeft === 0 });
+      update({ msgs: [...history, { role: "assistant", content: d.answer, jobs: Array.isArray(d.jobs) ? d.jobs.slice(0, 3) : [], link, ...(links.length > 1 ? { links } : {}), handoff: d.handoff === true }], left: nextLeft, limited: nextLeft === 0 });
     } catch {
       setErr({ message: FAILED, retry: true });
     } finally { setBusy(false); }
@@ -122,7 +123,9 @@ export function SiteAssistant({ pathname = "" }: { pathname?: string }) {
               <div key={i} className="space-y-2">
                 <Bubble role={m.role}>{m.content}</Bubble>
                 {m.jobs?.length ? <ul className="space-y-2">{m.jobs.map((j) => <JobCard key={j.slug} job={j} onOpen={() => setOpen(false)} />)}</ul> : null}
-                {m.link ? <Button size="sm" variant={m.jobs?.length ? "outline" : "default"} onClick={() => go(m.link!.to)}>{m.link.label}</Button> : null}
+                {m.links && m.links.length > 1
+                  ? <div className="flex flex-wrap gap-2">{m.links.map((l, j) => <Button key={l.to} size="sm" variant={j === 0 && !m.jobs?.length ? "default" : "outline"} onClick={() => go(l.to)}>{l.label}</Button>)}</div>
+                  : m.link ? <Button size="sm" variant={m.jobs?.length ? "outline" : "default"} onClick={() => go(m.link!.to)}>{m.link.label}</Button> : null}
                 {m.handoff ? <HelpButtons /> : null}
               </div>
             ))}

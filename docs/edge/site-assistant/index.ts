@@ -21,7 +21,7 @@ function aiParams(model: string, body: Record<string, unknown>): Record<string, 
   return b;
 }
 
-// "Ask JobsAnytime" chat assistant, v12 (Dec 26): approved answers only.
+// "Ask JobsAnytime" chat assistant, v14 (Dec 27: two-part answers; v12 Dec 26): approved answers only.
 //   { messages: [{ role, content }], page? } -> { answer, link: {to,label}|null, jobs: [...], left, handoff, n }
 // The AI only CLASSIFIES the question: it picks the number of one approved answer (public.assistant_answers, edited
 // by admins at /admin/assistant) and, for job searches, structured filters. The visitor always gets the approved text
@@ -107,13 +107,13 @@ Approved questions (number: question):
 ${answers.map((a) => `${a.n}: ${a.question}`).join("\n")}
 
 Read the visitor's LAST message (earlier messages are context, e.g. "what about Lakewood?" after a job search).
-- kind "answer": the message means the same as one approved question (any wording, typos, any language). Set n to its number. Price, cost, fee or plan-price questions → 36.
+- kind "answer": the message means the same as one approved question (any wording, typos, any language). Set n to its number. Price, cost, fee or plan-price questions → 36. If the message asks TWO different things that each match an approved question (e.g. "how do I apply and can I get alerts?"), set n to an array of both numbers, most important first.
 - kind "jobs": the person wants to see job openings with details no single approved question covers (e.g. "bookkeeping jobs in Lakewood", "driver jobs", "part time jobs in Monsey"). Fill filters; leave out what they didn't say.
   filters: q = 1-3 role keywords (e.g. "bookkeeper", "driver"), category = one of [${CATEGORIES}] only if clearly that field, location = town/neighborhood in lowercase (e.g. "lakewood", "williamsburg", "monsey", "boro park"), type = full_time|part_time|temporary|contract|internship, mode = remote|hybrid|on_site, exp = entry|mid|senior, sort = "pay" for highest-paying.
   If an approved question fits exactly with nothing extra (e.g. "remote jobs?"), use kind "answer" instead.
 - kind "greeting": only a greeting or thanks with no question.
 - kind "none": anything else (unclear, off-topic, personal, legal/medical, or no approved question fits). Do not guess a loosely related number.
-Reply ONLY as JSON: {"kind": "answer"|"jobs"|"greeting"|"none", "n": number|null, "filters": {...}|null}`;
+Reply ONLY as JSON: {"kind": "answer"|"jobs"|"greeting"|"none", "n": number|number[]|null, "filters": {...}|null}`;
 
   let content: string | null = null;
   for (const model of models) {
@@ -135,7 +135,12 @@ Reply ONLY as JSON: {"kind": "answer"|"jobs"|"greeting"|"none", "n": number|null
   const logMiss = (reason: string) => admin.from("assistant_unanswered").insert({ question: lastQ.slice(0, 500), page, reason }).then(() => {}, () => {});
 
   let answer = HANDOFF, link: { to: string; label: string } | null = null, jobs: unknown[] = [], handoff = false, n: number | null = null;
-  const hit = out.kind === "answer" && Number.isInteger(out.n) ? answers.find((a) => a.n === out.n) : undefined;
+  // Aron Dec 27 (A4): a two-part question gets both approved answers, each with its link.
+  const ns = (Array.isArray(out.n) ? out.n : [out.n]).filter((x): x is number => Number.isInteger(x)).slice(0, 2);
+  const hits = out.kind === "answer" ? [...new Set(ns)].map((x) => answers.find((a) => a.n === x)).filter((a): a is typeof answers[number] => !!a) : [];
+  const hit = hits[0];
+  const extra = hits[1];
+  let links: { to: string; label: string }[] = [];
   const filters = out.kind === "jobs" ? pickFilters(out.filters) : null;
   if (hit) {
     n = hit.n;
@@ -144,6 +149,11 @@ Reply ONLY as JSON: {"kind": "answer"|"jobs"|"greeting"|"none", "n": number|null
     if (hit.cards) {
       jobs = await cards(hit.cards);
       if (!jobs.length && hit.cards && Object.keys(hit.cards).length) { answer = NO_JOBS; link = { to: "/candidate/alerts", label: "Set a job alert" }; }
+    }
+    if (extra) {
+      answer = `${answer}\n\n${plain(extra.answer)}`;
+      if (!hit.cards && extra.cards) { jobs = await cards(extra.cards); }
+      if (extra.link_to && extra.link_to !== hit.link_to) links.push({ to: extra.link_to, label: extra.link_label || "Open" });
     }
     if (n === 100) { handoff = true; await logMiss("catch_all"); }
   } else if (filters) {
@@ -175,5 +185,6 @@ Reply ONLY as JSON: {"kind": "answer"|"jobs"|"greeting"|"none", "n": number|null
   }
 
   await admin.from("assistant_usage").insert({ visitor_hash: visitor, user_id: user?.id ?? null });
-  return json({ answer, link, jobs, handoff, n, left: Math.max(PER_VISITOR_DAY - (mine ?? 0) - 1, 0) });
+  links = [...(link ? [link] : []), ...links];
+  return json({ answer, link, links, jobs, handoff, n, left: Math.max(PER_VISITOR_DAY - (mine ?? 0) - 1, 0) });
 });
