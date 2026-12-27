@@ -269,7 +269,7 @@ function Footer() {
         </section>
 
         <p
-          className="mt-10 select-none text-center text-[9vw] font-extrabold leading-none tracking-tighter text-gradient opacity-90 lg:text-[4.5rem]"
+          className="mt-10 select-none pb-[0.12em] text-center text-[9vw] font-extrabold leading-[1.15] tracking-tighter text-gradient opacity-90 lg:text-[4.5rem]"
           aria-hidden
         >
           JobsAnytime

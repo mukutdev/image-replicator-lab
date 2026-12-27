@@ -366,7 +366,9 @@ function JobsPage() {
           ) : null}
         </div>
       </div>
-      <BrowseAlertBar />
+      <BrowseAlertBar current={filters.category || filters.locations[0] ? { categorySlug: filters.category || undefined, subcategorySlug: filters.subs[0], marketSlug: filters.locations[0] } : null} />
+      {/* The alerts bar sits over the bottom of the page; leave room so the last cards stay reachable. */}
+      <div className="h-24 sm:h-16" aria-hidden />
     </div>
   );
 }

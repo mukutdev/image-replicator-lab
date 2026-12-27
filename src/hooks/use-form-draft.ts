@@ -18,7 +18,8 @@ export function useFormDraft<T>({ storageKey, value, onRestore, onReset, enabled
   const checkoutJobId = useRef<string | undefined>(undefined);
   const [restoredAt, setRestoredAt] = useState<number | null>(null);
   const [revision, setRevision] = useState(0);
-  const [status, setStatus] = useState("All changes saved");
+  // Aron #36: no "All changes saved" until something has actually been saved.
+  const [status, setStatus] = useState("");
   const serialized = JSON.stringify(value);
   const dirty = useRef(false);
   dirty.current = enabled && !!storageKey && activeKey.current === storageKey && !cleared.current && !resetting.current && serialized !== baseline.current;
@@ -68,7 +69,7 @@ export function useFormDraft<T>({ storageKey, value, onRestore, onReset, enabled
     if (timerRef.current) { clearTimeout(timerRef.current); timerRef.current = null; }
     if (storageKey) removeDraft(storageKey);
     cleared.current = true; dirty.current = false; versions.current = []; checkoutJobId.current = undefined;
-    baseline.current = JSON.stringify(latest.current); setRestoredAt(null); setStatus("All changes saved");
+    baseline.current = JSON.stringify(latest.current); setRestoredAt(null); setStatus("");
   };
   return {
     get checkoutJobId() { return checkoutJobId.current; },

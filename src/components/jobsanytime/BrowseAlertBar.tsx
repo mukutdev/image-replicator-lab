@@ -20,12 +20,18 @@ export function RememberBrowse({ target }: { target: AlertTarget }) {
  * Audit R3 p.4: small bar at the bottom of the page (never blocks it) for signed-out visitors who already opened a job:
  * "Get new Bookkeeper jobs in Brooklyn". One tap opens the usual alert form; X hides it for that kind of job.
  */
-export function BrowseAlertBar() {
+/** Aron #33: on the jobs page the bar follows the filters on screen (`current`), never an older job the visitor opened;
+ *  with no filter it stays away there (the page has its own "Get these jobs by email" button). */
+export function BrowseAlertBar({ current }: { current?: AlertTarget | null } = {}) {
   useCategories();
   const session = useSessionInfo();
   const [target, setTarget] = useState<AlertTarget | null>(null);
   const [open, setOpen] = useState(false);
-  useEffect(() => { const t = lastBrowse(); if (t && !browseBarDismissed(t)) setTarget(t); }, []);
+  const cKey = current === undefined ? "none" : JSON.stringify(current);
+  useEffect(() => {
+    const t = current === undefined ? lastBrowse() : current;
+    setTarget(t && !browseBarDismissed(t) ? t : null);
+  }, [cKey]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!target || !session.known || session.data) return null;
   const label = buildAlertLabel(target);
   const close = () => { dismissBrowseBar(target); setTarget(null); };
