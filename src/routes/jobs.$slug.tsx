@@ -152,7 +152,7 @@ function JobDetail({ jobOverride, preview = false }: { jobOverride?: PublicJobDe
   const { ref } = Route.useSearch();
   const { data: publicJob } = useSuspenseQuery(jobQuery(slug));
   const job = jobOverride ?? publicJob;
-  useEffect(() => { if (job && !job.is_demo && !preview) track("job_viewed", { slug: job.slug, category: job.category_slug ?? undefined, tier: job.post_type ?? undefined }); }, [job?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (job && !job.is_demo && !preview) track("job_viewed", { job_id: job.id, title: job.title, slug: job.slug, category: job.category_slug ?? undefined, tier: job.post_type ?? undefined }); }, [job?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!job || !ref) return;
     saveReferral(job.id, ref);
@@ -206,7 +206,7 @@ function JobDetail({ jobOverride, preview = false }: { jobOverride?: PublicJobDe
   const share = sharePayload(job, employer.name ?? "JobsAnytime", currentOrigin());
   const onApply = () => {
     if (jobClosed) return;
-    if (job) track("apply_started", { slug: job.slug, mode: session ? "signed_in" : "quick" });
+    if (job) track("apply_started", { job_id: job.id, title: job.title, slug: job.slug, mode: session ? "signed_in" : "quick" });
     // Signed-out visitors apply here; a referral link keeps the sign-in flow so the referral is kept.
     if (!session && !ref) { setQuickMode(true); setApplyOpen(true); return; }
     if (!session) {

@@ -65,7 +65,7 @@ function LoginPage() {
   }, []);
 
   const finish = async (user: User, method: "code" | "password" = "code") => {
-    track("login_completed", { source: "login" });
+    track("login_completed", { source: "login", method });
     saveLoginPref(method, user.email ?? email.trim());
     if (method === "password" && user.user_metadata?.["password_set"] !== true)
       void supabase.auth.updateUser({ data: { password_set: true } });

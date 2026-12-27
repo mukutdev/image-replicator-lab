@@ -114,6 +114,7 @@ export function trackPageView(pathname: string, search = "") {
   markPrivacy(pathname);
   if (pathname === lastPath) return;
   lastPath = pathname;
+  maybeRecord(pathname);
   const { visitor, visit } = visitorIds();
   const referrer = firstView ? document.referrer || null : null;
   const utm = firstView ? utmSource(search) : null;
@@ -144,7 +145,8 @@ export function loadAnalyticsTags() {
     window.gtag("config", GA_MEASUREMENT_ID, { send_page_view: false, anonymize_ip: true });
     addScript(`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(GA_MEASUREMENT_ID)}`);
   }
-  if (POSTHOG_KEY) { loadPostHog(); if (pendingIdentity) { const p = pendingIdentity; pendingIdentity = null; identifyUser(p.id, p.role); } }
+  // Aron #21: only the real site sends to PostHog (staging / test addresses keep our own page counts only).
+  if (POSTHOG_KEY && location.hostname.toLowerCase().replace(/^www\./, "") === "jobsanytime.net") { loadPostHog(); if (pendingIdentity) { const p = pendingIdentity; pendingIdentity = null; identifyUser(p.id, p.role); } }
   if (LUCKY_ORANGE_SITE_ID) addScript(`https://tools.luckyorange.com/core/lo.js?site-id=${encodeURIComponent(LUCKY_ORANGE_SITE_ID)}`);
 }
 /**
@@ -157,7 +159,9 @@ function loadPostHog() {
   window.__jaPhBeforeSend = scrubEvent;
   markPrivacy(location.pathname);
   // maskTextSelector: every page not in PUBLIC_PREFIXES sets body[data-ph-mask] (covers pop-up panels too); ph-no-capture blocks an element entirely.
-  const init = `posthog.init(${JSON.stringify(POSTHOG_KEY)},{api_host:${JSON.stringify(POSTHOG_HOST)},person_profiles:"identified_only",capture_pageview:"history_change",capture_pageleave:true,capture_exceptions:true,session_recording:{maskAllInputs:true,maskTextSelector:"[data-ph-mask], [data-ph-mask] *, .ph-mask",blockClass:"ph-no-capture"},before_send:function(e){return window.__jaPhBeforeSend?window.__jaPhBeforeSend(e):e}});`;
+  // Aron #21: autocapture only clicks, form submits and changes; recordings are started by us (see maybeRecord):
+  // every employer / posting / checkout visit, and 10% of other visits.
+  const init = `posthog.init(${JSON.stringify(POSTHOG_KEY)},{api_host:${JSON.stringify(POSTHOG_HOST)},person_profiles:"identified_only",capture_pageview:"history_change",capture_pageleave:true,capture_exceptions:true,autocapture:{dom_event_allowlist:["click","submit","change"]},disable_session_recording:true,session_recording:{maskAllInputs:true,maskTextSelector:"[data-ph-mask], [data-ph-mask] *, .ph-mask",blockClass:"ph-no-capture"},before_send:function(e){return window.__jaPhBeforeSend?window.__jaPhBeforeSend(e):e}});`;
   const s = document.createElement("script");
   s.textContent = POSTHOG_SNIPPET + init;
   document.head.appendChild(s);
@@ -197,10 +201,25 @@ export function track(event: TrackEvent, props?: Record<string, unknown>) {
   try { window.posthog?.capture?.(event, p); } catch { /* analytics must never break the page */ }
   try { window.gtag?.("event", event, p); } catch { /* ignore */ }
 }
+const RECORD_ALWAYS = /^\/(employer|post-a-job|pricing)(\/|$)/;
+/** Starts a session recording for employer / posting / checkout pages, and for 10% of other visits (chosen once per visit). */
+export function maybeRecord(pathname: string) {
+  if (typeof window === "undefined" || !tagsLoaded) return;
+  const ph = window.posthog as unknown as { startSessionRecording?: () => void; sessionRecordingStarted?: () => boolean } | undefined;
+  if (!ph?.startSessionRecording || ph.sessionRecordingStarted?.()) return;
+  let sampled = false;
+  try {
+    const v = window.sessionStorage.getItem("ja:rec");
+    sampled = v ? v === "1" : Math.random() < 0.1;
+    if (!v) window.sessionStorage.setItem("ja:rec", sampled ? "1" : "0");
+  } catch { sampled = false; }
+  if (sampled || RECORD_ALWAYS.test(pathname)) { try { ph.startSessionRecording(); } catch { /* ignore */ } }
+}
 /** Links a signed-in user's events by their account id and role only (no email or name). */
 let pendingIdentity: { id: string; role?: string | null } | null = null;
-export function identifyUser(id: string | null, role?: string | null) {
+export function identifyUser(id: string | null, role?: string | null, extra?: Record<string, unknown>) {
   if (typeof window === "undefined") return;
   if (!tagsLoaded) { pendingIdentity = id ? { id, ...(role !== undefined ? { role } : {}) } : null; return; }
-  try { if (id) window.posthog?.identify?.(id, role ? { role } : {}); else window.posthog?.reset?.(); } catch { /* ignore */ }
+  // Aron #18: person properties = role (+ company / plan when known); never names or emails.
+  try { if (id) window.posthog?.identify?.(id, { ...(role ? { role } : {}), ...trackProps(extra) }); else window.posthog?.reset?.(); } catch { /* ignore */ }
 }
