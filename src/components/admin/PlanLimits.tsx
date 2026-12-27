@@ -71,6 +71,10 @@ function PlanForm({ plan }: { plan: AdminPlan }) {
   const [features, setFeatures] = useState(plan.features.join("\n"));
   const [trialDays, setTrialDays] = useState(String(plan.trial_days));
   const [verifiedOnly, setVerifiedOnly] = useState(plan.verified_only);
+  // Aron #58: Save stays off until something changes.
+  const changed = maxPosts !== (plan.max_active_posts == null ? "" : String(plan.max_active_posts)) || interviews !== String(plan.interviews_included)
+    || voiceFree !== plan.voice_free || whatsapp !== (plan.whatsapp_jobs_per_day == null ? "" : String(plan.whatsapp_jobs_per_day))
+    || search !== plan.candidate_search || features !== plan.features.join("\n") || trialDays !== String(plan.trial_days) || verifiedOnly !== plan.verified_only;
   const accessValid = planAccessSchema.safeParse({ trial_days: Number(trialDays), verified_only: verifiedOnly }).success && trialDays.trim() !== "";
   const max = optionalCount(maxPosts), wa = optionalCount(whatsapp), iv = optionalCount(interviews), lines = featureLines(features);
   const errors = [max === undefined && "Active posts must be a whole number or empty.", wa === undefined && "WhatsApp jobs must be a whole number or empty.", (iv === undefined || iv === null) && "Interviews must be a whole number.", lines.length > 10 && "Up to 10 feature lines."].filter(Boolean) as string[];
@@ -102,7 +106,7 @@ function PlanForm({ plan }: { plan: AdminPlan }) {
       <div><Label htmlFor={id("f")}>Features (one per line, up to 10)</Label><Textarea id={id("f")} rows={4} value={features} onChange={(e) => setFeatures(e.target.value)} /></div>
       {errors.length ? <p className="text-xs text-destructive">{errors[0]}</p> : null}
       {!accessValid ? <p className="text-xs text-destructive">Free trial must be a whole number between 0 and 30 days.</p> : null}
-      <Button type="submit" loading={action.pending} disabled={!!errors.length || !accessValid}>Save plan</Button>
+      <Button type="submit" loading={action.pending} disabled={!changed || !!errors.length || !accessValid}>Save plan</Button>
     </form>
   );
 }

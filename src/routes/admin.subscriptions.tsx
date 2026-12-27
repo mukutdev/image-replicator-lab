@@ -91,7 +91,9 @@ function WhatsAppPlanPosts() {
 function deliveredText(d: boolean | null, sentAt: string | null) {
   if (d === true) return "Yes";
   if (d === false) return <span className="text-destructive">Failed</span>;
-  return sentAt && Date.now() - Date.parse(sentAt) < 3600_000 ? "Sending…" : "—";
+  // Aron #57: WhatsApp gives no delivery report for group posts; say so instead of a blank.
+  if (!sentAt) return "—";
+  return Date.now() - Date.parse(sentAt) < 3600_000 ? "Sending…" : <span className="text-muted-foreground">Sent · no delivery report</span>;
 }
 
 const bcRow = z.object({

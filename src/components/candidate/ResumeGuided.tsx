@@ -22,6 +22,9 @@ export function Guided({ onCancel, onDone, guest, initial }: { onCancel: () => v
   const [a, setA] = useState<DraftAnswers>(initial ?? { target_title: "", location: "", about: "", jobs: [blankGJob()], education: [{ school: "", degree: "", field: "", end: "" }], skills: "", languages: "", certifications: "" });
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  // Aron #35: warn once before writing a resume from (almost) nothing.
+  const [warnedEmpty, setWarnedEmpty] = useState(false);
+  const isEmpty = !a.jobs.some((j) => j.title.trim() || j.company.trim() || j.notes.trim()) && !a.education.some((e) => e.school.trim() || e.degree.trim()) && !a.skills.trim() && !a.certifications.trim() && !(a.extra ?? "").trim();
   const set = (p: Partial<DraftAnswers>) => setA((x) => ({ ...x, ...p }));
   const setJob = (i: number, p: Partial<GJob>) => set({ jobs: a.jobs.map((j, k) => (k === i ? { ...j, ...p } : j)) });
   // Aron Dec 9: start with the person; the job they want is asked last, next to the style choices.
@@ -32,6 +35,7 @@ export function Guided({ onCancel, onDone, guest, initial }: { onCancel: () => v
 
   const write = async () => {
     if (busy) return;
+    if (isEmpty && !warnedEmpty) { setWarnedEmpty(true); return; }
     setBusy(true); setErr(null);
     try {
       const answers: DraftAnswers = {
@@ -144,6 +148,7 @@ export function Guided({ onCancel, onDone, guest, initial }: { onCancel: () => v
               </div>
             </div>
             {err ? <p className="text-sm text-destructive" role="alert">{err}</p> : null}
+            {isEmpty && warnedEmpty ? <p className="rounded-lg border border-warning-dot/40 bg-warning-bg px-3 py-2 text-sm text-warning-fg" role="alert">You haven't added any work, school or skills yet, so the resume will be almost empty. <button type="button" className="font-semibold underline" onClick={() => setStep(1)}>Add your work</button>, or press the button again to continue anyway.</p> : null}
             <Button className="min-h-11" onClick={write} disabled={busy}><Sparkles className="size-4" />{guest ? "Create free account & write my resume" : "Write my resume"}</Button>
           </>
         ) : null}

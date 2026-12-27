@@ -5,7 +5,8 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { PageHeader } from "@/components/jobsanytime";
 import { SampleTag } from "@/components/jobsanytime/SampleTag";
-import { DataList, FilterSelect, fmtDate, Pager } from "@/components/admin/AdminKit";
+import { DataList, FilterSelect, fmtDate, Pager, SearchBox } from "@/components/admin/AdminKit";
+import { useDebounced } from "@/components/jobsanytime/HelpSuggestions";
 import { listApplicationsForAdmin } from "@/lib/db/admin";
 import type { ApplicationStatus } from "@/lib/db/types";
 import { APPLICATION_STATUS_LABEL } from "@/lib/employer-jobs";
@@ -21,13 +22,15 @@ function Page() {
   const { session } = Route.useRouteContext();
   const [status, setStatus] = useState("");
   const [page, setPage] = useState(1);
-  const list = useQuery({ queryKey: ["admin", "applications", session.userId, status, page], queryFn: () => listApplicationsForAdmin({ status, page }) });
+  const [search, setSearch] = useState("");
+  const q = useDebounced(search, 350).trim();
+  const list = useQuery({ queryKey: ["admin", "applications", session.userId, status, page, q], queryFn: () => listApplicationsForAdmin({ status, page, q }) });
   const opts = (Object.keys(APPLICATION_STATUS_LABEL) as ApplicationStatus[]).map((s) => [s, APPLICATION_STATUS_LABEL[s]] as [string, string]);
   return (
     <CandidateAvatars ids={(list.data?.rows ?? []).map(a => a.candidate_id)}>
     <PageContainer size="default" className="space-y-4">
       <PageHeader title="Applications" description={`${list.data ? list.data.total : "…"} total`} />
-      <div data-tour="admin-app-status"><FilterSelect label="Status" value={status} onChange={(v) => { setStatus(v); setPage(1); }} options={opts} /></div>
+      <div className="flex flex-wrap items-end gap-3"><SearchBox value={search} onChange={(v) => { setSearch(v); setPage(1); }} placeholder="Name, email, job or company" /><div data-tour="admin-app-status"><FilterSelect label="Status" value={status} onChange={(v) => { setStatus(v); setPage(1); }} options={opts} /></div></div>
       <DataList
         rows={list.data?.rows ?? []} rowKey={(a) => a.id} loading={list.isLoading} error={list.error} empty="No applications yet."
         cols={[

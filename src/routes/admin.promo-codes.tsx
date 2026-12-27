@@ -37,7 +37,9 @@ function Page() {
     onError: (e) => toast.error((e as Error).message),
   });
   const value = Number(f.value);
-  const valid = /^[A-Za-z0-9_-]{3,30}$/.test(f.code.trim()) && Number.isFinite(value) && value > 0 && (f.kind === "percent" ? value <= 100 : value >= 1 && value <= 1000) && (!f.maxUses.trim() || (Number.isInteger(Number(f.maxUses)) && Number(f.maxUses) >= 1));
+  const free = f.kind === "percent" && value >= 100;
+  const valid = /^[A-Za-z0-9_-]{3,30}$/.test(f.code.trim()) && Number.isFinite(value) && value > 0 && (f.kind === "percent" ? value <= 100 : value >= 1 && value <= 1000) && (!f.maxUses.trim() || (Number.isInteger(Number(f.maxUses)) && Number(f.maxUses) >= 1)) && !(free && !f.endsOn);
+  // Aron #56: a 100%-off code must have an end date, so a leaked code can't give free posts forever.
 
   return (
     <PageContainer size="default" className="space-y-5">
@@ -51,7 +53,7 @@ function Page() {
           </div>
           <div className="space-y-1.5"><Label htmlFor="promo-value">{f.kind === "percent" ? "Percent (1–100)" : "Dollars ($1–$1,000)"}</Label><Input id="promo-value" inputMode="decimal" className="nums" value={f.value} onChange={e => set("value")(e.target.value.replace(/[^\d.]/g, ""))} /></div>
           <div className="space-y-1.5"><Label htmlFor="promo-max">Max uses (optional)</Label><Input id="promo-max" inputMode="numeric" className="nums" value={f.maxUses} placeholder="Unlimited" onChange={e => set("maxUses")(e.target.value.replace(/\D/g, ""))} /></div>
-          <div className="space-y-1.5"><Label htmlFor="promo-end">Ends on (optional)</Label><Input id="promo-end" type="date" value={f.endsOn} onChange={e => set("endsOn")(e.target.value)} /></div>
+          <div className="min-w-0 space-y-1.5"><Label htmlFor="promo-end">{free ? "Ends on (required for 100% off)" : "Ends on (optional)"}</Label><Input id="promo-end" type="date" className="w-full min-w-0 max-w-full" min={new Date().toISOString().slice(0, 10)} value={f.endsOn} onChange={e => set("endsOn")(e.target.value)} aria-invalid={free && !f.endsOn} />{free && !f.endsOn ? <p className="text-xs text-destructive">Pick an end date for a 100% code.</p> : null}</div>
           <label className="flex items-center gap-2 self-end pb-2 text-sm"><Checkbox checked={f.firstTimeOnly} onCheckedChange={v => set("firstTimeOnly")(v === true)} />First purchase only</label>
         </div>
         <p className="mt-3 text-xs text-muted-foreground">Each code applies once per payment. For monthly plans it discounts the first month only.</p>

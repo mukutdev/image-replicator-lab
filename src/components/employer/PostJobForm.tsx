@@ -187,6 +187,9 @@ export function PostJobForm(props: PostJobFormProps) {
     setSalaryTouched(true);
     const e = validateJobForm(form(), selectedType, period);
     if (cat?.category === OTHER_SLUG && !otherDesc.trim()) e.category = "Describe the job type";
+    // Aron #36: the optional applications email is checked here too, before the preview.
+    if (d.appEmail.trim() && !/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(d.appEmail.trim())) e.appEmail = "Enter a valid email, e.g. hiring@yourcompany.com";
+    else if (d.appEmail.trim() && /\.(con|cmo|ocm|vom|xom|comm)$/i.test(d.appEmail.trim())) e.appEmail = "Check the end of the email — did you mean .com?";
     setErrs(e);
     if (Object.keys(e).length) { toast.error(Object.values(e)[0] ?? "Check the job details."); return; }
     setStep(2);
@@ -452,7 +455,8 @@ export function PostJobForm(props: PostJobFormProps) {
               </div>
             </div>
             <Field label="Send applications to (optional)" className="sm:col-span-2">
-              <BufferedInput type="email" inputMode="email" maxLength={200} placeholder="you@example.com" value={d.appEmail} onValueChange={set("appEmail")} />
+              <BufferedInput type="email" inputMode="email" maxLength={200} placeholder="you@example.com" value={d.appEmail} onValueChange={(v) => { set("appEmail")(v); if (errs.appEmail) setErrs(({ appEmail: _gone, ...rest }) => rest); }} aria-invalid={!!errs.appEmail} />
+              {errs.appEmail ? <span className="text-xs text-destructive" role="alert">{errs.appEmail}</span> : null}
               <span className="text-xs text-muted-foreground">We'll also email each new applicant to this address. It's never shown on the job.</span>
             </Field>
           </div>

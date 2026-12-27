@@ -31,7 +31,7 @@ function AgencyVerificationPage() {
   return <PageContainer className="space-y-5"><PageHeader title="Agency verification" />
     <Tabs value={status} onValueChange={setStatus}><TabsList data-tour="admin-agency-tabs" className="flex h-auto flex-wrap">{["requested", "verified", "rejected", "all"].map(s => <TabsTrigger key={s} value={s}>{s[0]?.toUpperCase()}{s.slice(1)}</TabsTrigger>)}</TabsList></Tabs>
     <ListState loading={q.isLoading} error={q.error} retry={q.refetch} />
-    {q.data?.length === 0 ? <p className="text-sm text-muted-foreground">No agency verifications to show.</p> : null}
+    {q.data?.length === 0 ? <p className="text-sm text-muted-foreground">{status === "requested" ? "No agency is waiting for verification. Agencies already checked are on the Verified tab." : "No agency verifications to show."}</p> : null}
     <div className="divide-y divide-border">{q.data?.map(r => <article key={r.company_id} className="grid gap-3 py-4 lg:grid-cols-[2fr_1fr_2fr_auto]">
       <div className="min-w-0"><h2 className="font-semibold text-ink">{r.company_name}</h2><p className="text-sm text-muted-foreground">{r.account_type} · {[r.city, r.state].filter(Boolean).join(", ")}</p>{r.website ? <p className="break-words text-sm">{r.website}</p> : null}</div>
       <dl className="text-sm"><dt className="text-xs text-muted-foreground">Requested</dt><dd>{shortDate(r.requested_at)}</dd><dt className="mt-1 text-xs text-muted-foreground">Status</dt><dd>{r.status}</dd></dl>

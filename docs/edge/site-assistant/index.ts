@@ -69,11 +69,18 @@ Deno.serve(async (req: Request) => {
   const admin = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
   const body = await req.json().catch(() => ({}));
 
-  const { data: sw } = await admin.from("feature_switches").select("enabled").eq("key", "chat_assistant").maybeSingle();
-  if (sw?.enabled !== true) return json({ error: "The assistant is off right now.", handoff: true }, 503);
-
+  // Dec 27: independent reads run together (the answer used to wait on each one in turn).
   const userClient = createClient(url, Deno.env.get("SUPABASE_ANON_KEY")!, { global: { headers: { Authorization: req.headers.get("Authorization") ?? "" } }, auth: { persistSession: false } });
-  const { data: { user } } = await userClient.auth.getUser().catch(() => ({ data: { user: null } }));
+  const answersP = admin.from("assistant_answers").select("n, question, answer, link_label, link_to, cards").eq("enabled", true).order("n").then((r) => r); // .then starts it now
+  const modelsP = Deno.env.get("AI_MODEL") ? Promise.resolve([Deno.env.get("AI_MODEL")!]) : aiModels("assistant");
+  const authz = req.headers.get("Authorization") ?? "";
+  const anon = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
+  const [{ data: sw }, { data: { user } }] = await Promise.all([
+    admin.from("feature_switches").select("enabled").eq("key", "chat_assistant").maybeSingle(),
+    // A visitor who isn't signed in sends the public key; skip the sign-in lookup for them.
+    authz && !(anon && authz.endsWith(anon)) ? userClient.auth.getUser().catch(() => ({ data: { user: null } })) : Promise.resolve({ data: { user: null } }),
+  ]);
+  if (sw?.enabled !== true) return json({ error: "The assistant is off right now.", handoff: true }, 503);
   const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || req.headers.get("x-real-ip") || "";
   if (!user && !ip) return json({ error: "Please sign in to use the assistant.", handoff: true }, 401);
   const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`ja-assistant:${user?.id ?? ip}`));
@@ -93,14 +100,14 @@ Deno.serve(async (req: Request) => {
   const lastQ = turns[turns.length - 1].content;
   const page = typeof body.page === "string" ? body.page.slice(0, 120) : null;
 
-  const { data: rows } = await admin.from("assistant_answers").select("n, question, answer, link_label, link_to, cards").eq("enabled", true).order("n");
+  const { data: rows } = await answersP;
   const answers = (rows ?? []) as { n: number; question: string; answer: string; link_label: string | null; link_to: string | null; cards: Filters | null }[];
 
   const openaiKey = Deno.env.get("OPENAI_API_KEY");
   const routerKey = Deno.env.get("OPENROUTER_API_KEY");
   if (!openaiKey && !routerKey) return json({ error: "The assistant isn't set up yet.", handoff: true }, 503);
   const endpoint = openaiKey ? "https://api.openai.com/v1/chat/completions" : "https://openrouter.ai/api/v1/chat/completions";
-  const models = (Deno.env.get("AI_MODEL") ? [Deno.env.get("AI_MODEL")!] : await aiModels("assistant")).map((m) => (openaiKey || m.includes("/") ? m : `openai/${m}`));
+  const models = (await modelsP).map((m) => (openaiKey || m.includes("/") ? m : `openai/${m}`));
 
   const system = `You route questions on the JobsAnytime job website (Jewish communities, mostly NY/NJ) to approved answers. You never write answers yourself.
 Approved questions (number: question):

@@ -36,12 +36,22 @@ function Page() {
         cols={[
           { label: "When", className: "nums whitespace-nowrap", render: (r) => fmtDateTime(r.created_at) },
           { label: "Who", render: (r) => r.actor },
-          { label: "Action", render: (r) => <span className="font-medium text-ink">{LABEL[r.action] ?? r.action}</span> },
-          { label: "Target", render: (r) => <span className="text-xs text-muted-foreground break-all">{r.target_type}{r.target_id ? ` · ${r.target_id.slice(0, 8)}` : ""}</span> },
+          { label: "Action", render: (r) => <span className="font-medium text-ink">{LABEL[r.action] ?? humanAction(r.action)}</span> },
+          { label: "Target", render: (r) => <span className="text-xs text-muted-foreground break-all">{humanAction(r.target_type ?? "")}{r.target_id ? ` · ${r.target_id.slice(0, 8)}` : ""}</span> },
           { label: "Details", render: (r) => <span className="text-xs text-muted-foreground">{detailText(r.details) || "—"}</span> },
         ]}
       />
       <Pager page={page} total={list.data?.total ?? 0} onPage={setPage} />
     </PageContainer>
   );
+}
+
+/** Aron #60: codes the label list doesn't know yet still read as words ("job.plan_post" → "Job: plan post"). */
+function humanAction(code: string) {
+  if (!code) return "";
+  const [head, ...rest] = code.split(".");
+  const word = (w: string) => w.replace(/_/g, " ");
+  const first = word(head ?? "");
+  const cap = first.charAt(0).toUpperCase() + first.slice(1);
+  return rest.length ? `${cap}: ${word(rest.join(" "))}` : cap;
 }

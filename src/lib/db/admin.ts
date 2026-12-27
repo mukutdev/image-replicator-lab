@@ -162,7 +162,7 @@ export async function userDetails(userId: string, role: "candidate" | "employer"
   return { kind: "employer" as const, company: unwrap(c), jobs: jobs.count ?? 0 };
 }
 
-export async function listApplicationsForAdmin(f: { status?: string; page?: number } = {}) {
+export async function listApplicationsForAdmin(f: { status?: string; page?: number; q?: string } = {}) {
   const { from, to } = pageRange(f.page ?? 1);
   let q = supabase
     .from("applications")
@@ -170,6 +170,21 @@ export async function listApplicationsForAdmin(f: { status?: string; page?: numb
     .order("created_at", { ascending: false })
     .range(from, to);
   if (f.status) q = q.eq("status", f.status as never);
+  // Aron #55: search by job seeker name or email, job title or company.
+  const term = (f.q ?? "").trim().replace(/[%,()*\\]/g, " ").replace(/\s+/g, " ").slice(0, 60);
+  if (term) {
+    const like = `%${term}%`;
+    const [people, jobs, cos] = await Promise.all([
+      supabase.from("profiles").select("id").or(`full_name.ilike.${like},email.ilike.${like}`).limit(200).then((r) => unwrap(r) ?? []),
+      supabase.from("jobs").select("id").ilike("title", like).limit(200).then((r) => unwrap(r) ?? []),
+      supabase.from("companies").select("id").ilike("name", like).limit(50).then((r) => unwrap(r) ?? []),
+    ]);
+    const coJobs = cos.length ? await supabase.from("jobs").select("id").in("company_id", cos.map((c) => c.id)).limit(500).then((r) => unwrap(r) ?? []) : [];
+    const jobIds = [...new Set([...jobs, ...coJobs].map((j) => j.id))];
+    const parts = [people.length ? `candidate_id.in.(${people.map((p) => p.id).join(",")})` : "", jobIds.length ? `job_id.in.(${jobIds.join(",")})` : ""].filter(Boolean);
+    if (!parts.length) return { total: 0, rows: [] };
+    q = q.or(parts.join(","));
+  }
   const res = await q;
   const { rows } = rangeOrEmpty(res);
   const ids = [...new Set(rows.map((r) => r.candidate_id))];

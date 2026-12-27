@@ -97,7 +97,7 @@ export const jobFormSchema = z
   })
   .refine((v) => !v.min || !v.max || +v.max >= +v.min, { message: "Maximum salary must be at least the minimum", path: ["max"] });
 
-export type JobFormErrors = Partial<Record<"title" | "description" | "category" | "employment" | "location" | "min" | "max" | "salary", string>>;
+export type JobFormErrors = Partial<Record<"title" | "description" | "category" | "employment" | "location" | "min" | "max" | "salary" | "appEmail", string>>;
 
 export const SALARY_ZERO_MIN = "The minimum can't be $0. For a commission-only job, tick Commission only.";
 /** Aron #45: lowest believable pay per period ($1–2 a year was accepted). */

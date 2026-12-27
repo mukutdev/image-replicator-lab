@@ -31,7 +31,7 @@ function Page() {
     <ListState loading={list.isLoading} error={list.error} retry={list.refetch} />
     {!list.isLoading && !list.error && !rows.length && <p className="py-8 text-center text-muted-foreground">No employer names yet. Every WhatsApp job shows “Private employer”.</p>}
     <ul className="divide-y divide-border rounded-lg border border-border bg-surface">{rows.map(r => <li key={r.domain} className="flex flex-wrap items-center gap-3 p-4">
-      <div className="min-w-0 flex-1"><p className="font-semibold text-ink">{r.label}</p><p className="break-all text-sm text-muted-foreground">@{r.domain} · {countLabel(r.jobs_live, "live job")}</p></div>
+      <div className="min-w-0 flex-1"><p className="font-semibold text-ink">{r.label}</p><p className="break-words text-sm text-muted-foreground [overflow-wrap:anywhere]">@{r.domain} · {countLabel(r.jobs_live, "live job")}</p></div>
       <Button variant="outline" disabled={action.pending} onClick={() => setEdit({ row: r })}><Pencil className="size-4" />Edit</Button>
       <Button variant="ghost" size="icon" aria-label={`Remove ${r.label}`} disabled={action.pending} onClick={() => setRemove(r)}><Trash2 className="size-4" /></Button>
     </li>)}</ul>
