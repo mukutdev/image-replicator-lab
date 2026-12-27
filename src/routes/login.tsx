@@ -59,7 +59,7 @@ function LoginPage() {
   useEffect(() => {
     const pref = loginPref();
     if (pref) {
-      setEmail(pref.email);
+      // Aron #61: after signing out (shared computers) the email box starts empty; only the sign-in method is remembered.
       setMode(pref.method);
     }
   }, []);

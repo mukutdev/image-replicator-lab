@@ -24,7 +24,7 @@ export const Route = createFileRoute("/admin/jobs")({
 });
 
 type Job = Awaited<ReturnType<typeof searchJobsForAdmin>>["rows"][number];
-type Act = { kind: "reject" | "close" | "delete"; job: Job } | null;
+type Act = { kind: "approve" | "reject" | "close" | "delete"; job: Job } | null;
 const err = (e: unknown) => toast.error(e instanceof Error ? e.message : "Something went wrong.");
 const appCount = (j: Job) => (j.applications as unknown as { count: number }[] | null)?.[0]?.count ?? 0;
 
@@ -90,7 +90,7 @@ function Page() {
           ]}
           actions={(j) => (
             <>
-              <Button data-tour="admin-approve" size="sm" className="h-7" loading={approving === j.id} loadingText="Approving…" onClick={() => approve(j)}>Approve</Button>
+              <Button data-tour="admin-approve" size="sm" className="h-7" loading={approving === j.id} loadingText="Approving…" onClick={() => setAct({ kind: "approve", job: j })}>Approve</Button>
               <Button data-tour="admin-reject" size="sm" variant="outline" className="h-7" onClick={() => setAct({ kind: "reject", job: j })}>Reject</Button>
               <Button size="sm" variant="ghost" className="h-7 text-destructive" onClick={() => setAct({ kind: "close", job: j })}>Close permanently</Button>
             </>
@@ -116,7 +116,7 @@ function Page() {
           ]}
           actions={(j) => (
             <>
-              {j.status === "pending_approval" && <Button size="sm" loading={approving === j.id} disabled={approving !== null} onClick={() => approve(j)}>Approve</Button>}
+              {j.status === "pending_approval" && <Button size="sm" loading={approving === j.id} disabled={approving !== null} onClick={() => setAct({ kind: "approve", job: j })}>Approve</Button>}
               {!["closed", "expired"].includes(j.status) ? <Button size="sm" variant="outline" className="h-7" onClick={() => setAct({ kind: "close", job: j })}>Close</Button> : null}
               <Button size="sm" variant="ghost" className="h-7 text-destructive" onClick={() => setAct({ kind: "delete", job: j })}>Delete</Button>
             </>
@@ -151,6 +151,13 @@ function Page() {
           </> : null}
         </SheetContent>
       </Sheet>
+      {/* Aron #54: Approve asks first, like Reject, so a stray click never puts a job live. */}
+      <ConfirmDialog
+        open={act?.kind === "approve"} onOpenChange={(o) => !o && setAct(null)}
+        title={`Approve “${act?.job.title}”?`} description={act && !act.job.paid_at && !["free", "trial", "plan"].includes(act.job.post_type) ? "It goes live on the site now. Note: this paid post has no card payment recorded." : "It goes live on the site now."}
+        confirmLabel="Approve" loadingText="Approving…"
+        onConfirm={async () => { if (!act) return; await approve(act.job); setAct(null); setOpen(null); }}
+      />
       <ConfirmDialog
         open={act?.kind === "reject"} onOpenChange={(o) => !o && setAct(null)}
         title={`Reject “${act?.job.title}”?`} description="The employer sees this reason and can edit and resubmit."

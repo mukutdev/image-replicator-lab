@@ -66,6 +66,7 @@ export async function requireRole(role: AppRole, href: string, client?: QueryCli
     }
   }
   if (!info.roles.includes(role)) {
+    if (role === "admin") throw redirect({ to: "/access-denied" } as never);
     throw redirect({ to: info.roles.length ? homeFor(info.roles) : "/welcome" } as never);
   }
   return { session: info };

@@ -26,9 +26,11 @@ export function AttentionCard() {
     {query.data && (query.data.total === 0 ? <p className="flex items-center gap-2 text-sm text-success-fg"><CheckCircle2 className="size-5" />All clear. Nothing needs you right now.</p>
       : <ul className="divide-y divide-border">{items.map(i => { const Icon = iconFor(i.key); return <li key={i.key} className="flex flex-wrap items-center gap-3 py-3 first:pt-0 last:pb-0">
         <span className={`flex size-9 shrink-0 items-center justify-center rounded-lg ${i.severity === "high" ? "bg-danger-bg text-danger-fg" : i.severity === "medium" ? "bg-warning-bg text-warning-fg" : "bg-muted text-muted-foreground"}`}><Icon className="size-4" aria-hidden /></span>
-        <div className="min-w-0 flex-1"><p className="text-sm font-medium text-ink"><span className="nums mr-1.5 inline-flex rounded-full bg-destructive px-2 text-xs font-semibold text-destructive-foreground">{i.count}</span>{i.label}</p>{i.oldest_at && <p className="text-xs text-muted-foreground">Oldest {timeAgo(i.oldest_at)}</p>}</div>
+        <div className="min-w-0 flex-1"><p className="text-sm font-medium text-ink"><span className={`nums mr-1.5 inline-flex rounded-full px-2 text-xs font-semibold ${i.severity === "low" ? "bg-muted text-ink" : "bg-destructive text-destructive-foreground"}`}>{i.count}</span>{i.label}</p>{i.oldest_at && <p className="text-xs text-muted-foreground">Oldest {timeAgo(i.oldest_at)}</p>}</div>
         <Action i={i} />
       </li>; })}</ul>)}
+    {/* Aron #52: the red number counts urgent items only; grey items are low priority and not in it. */}
+    {query.data && items.some((i) => i.severity === "low") ? <p className="mt-3 text-xs text-muted-foreground">The red number counts urgent items only. Grey items are low priority.</p> : null}
   </SectionCard>;
 }
 

@@ -48,7 +48,8 @@ const when = (r: AdminPayment) => fmtDate(r.paid_at ?? r.created_at);
 
 function Page() {
   const id = useAdminId();
-  const [status, setStatus] = useState("paid");
+  // Aron #51: open on All so unpaid and failed checkouts are visible too.
+  const [status, setStatus] = useState("");
   const [kind, setKind] = useState("");
   const [days, setDays] = useState("90");
   const [promoOnly, setPromoOnly] = useState(false);

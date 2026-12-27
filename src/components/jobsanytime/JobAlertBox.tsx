@@ -158,9 +158,13 @@ export function JobAlertBox({ target: initialTarget, dark = false, heading = "Ge
 }
 
 /** Inline message for the alert email, or null when it can be sent. */
+/** Aron #59: common domain typos (gmail.con, yahoo.cmo) never become alerts that bounce forever. */
+const TYPO_TLD = /\.(con|cmo|ocm|vom|xom|comm)$/i;
 export function alertEmailError(email: string): string | null {
   if (!email.trim()) return "Enter your email";
-  return emailOk(email) ? null : "That doesn't look like a valid email";
+  if (!emailOk(email)) return "That doesn't look like a valid email";
+  if (TYPO_TLD.test(email.trim())) return "Check the end of your email — did you mean .com?";
+  return null;
 }
 
 /** Category (+ optional subcategory) and Location for a new alert; empty means "any". */

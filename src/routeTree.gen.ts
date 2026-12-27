@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AccessDeniedRouteImport } from './routes/access-denied'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as CandidateRouteImport } from './routes/candidate'
 import { Route as CategoriesRouteImport } from './routes/categories'
@@ -120,6 +121,11 @@ import { Route as JobsCategorySlugSubRouteImport } from './routes/jobs.category.
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AccessDeniedRoute = AccessDeniedRouteImport.update({
+  id: '/access-denied',
+  path: '/access-denied',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminRoute = AdminRouteImport.update({
@@ -658,6 +664,7 @@ const JobsCategorySlugSubRoute = JobsCategorySlugSubRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/access-denied': typeof AccessDeniedRoute
   '/admin': typeof AdminRouteWithChildren
   '/candidate': typeof CandidateRouteWithChildren
   '/categories': typeof CategoriesRoute
@@ -767,6 +774,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/access-denied': typeof AccessDeniedRoute
   '/categories': typeof CategoriesRoute
   '/employers': typeof EmployersRoute
   '/forgot-password': typeof ForgotPasswordRoute
@@ -872,6 +880,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/access-denied': typeof AccessDeniedRoute
   '/admin': typeof AdminRouteWithChildren
   '/candidate': typeof CandidateRouteWithChildren
   '/categories': typeof CategoriesRoute
@@ -983,6 +992,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/access-denied'
     | '/admin'
     | '/candidate'
     | '/categories'
@@ -1092,6 +1102,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/access-denied'
     | '/categories'
     | '/employers'
     | '/forgot-password'
@@ -1196,6 +1207,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/access-denied'
     | '/admin'
     | '/candidate'
     | '/categories'
@@ -1306,6 +1318,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AccessDeniedRoute: typeof AccessDeniedRoute
   AdminRoute: typeof AdminRouteWithChildren
   CandidateRoute: typeof CandidateRouteWithChildren
   CategoriesRoute: typeof CategoriesRoute
@@ -1349,6 +1362,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/access-denied': {
+      id: '/access-denied'
+      path: '/access-denied'
+      fullPath: '/access-denied'
+      preLoaderRoute: typeof AccessDeniedRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin': {
@@ -2288,6 +2308,7 @@ const RecruitersRouteWithChildren = RecruitersRoute._addFileChildren(
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AccessDeniedRoute: AccessDeniedRoute,
   AdminRoute: AdminRouteWithChildren,
   CandidateRoute: CandidateRouteWithChildren,
   CategoriesRoute: CategoriesRoute,

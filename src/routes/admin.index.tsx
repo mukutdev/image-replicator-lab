@@ -119,7 +119,7 @@ function Overview() {
           <>
             <StatCard index={0} label="Waiting for approval" value={n(d.totals.jobs_pending)} hint={d.totals.jobs_pending > 0 ? "Open the queue" : "Nothing waiting"} icon={Clock} onClick={() => void navigate({ to: "/admin/jobs", search: { status: "pending_approval" } })} />
             <StatCard index={1} label="Live jobs" value={n(d.totals.jobs_live)} hint={`+${n(d.totals.jobs_posted_7d)} posted this week`} icon={Briefcase} onClick={() => void navigate({ to: "/admin/jobs", search: { status: "active" } })} />
-            <StatCard index={2} label="New sign-ups · 7 days" value={n(d.totals.signups_7d)} hint={`${n(d.totals.employers)} employers · ${n(d.totals.candidates)} job seekers`} icon={Users} onClick={() => void navigate({ to: "/admin/candidates" })} />
+            <StatCard index={2} label="New sign-ups · 7 days" value={n(d.totals.signups_7d)} hint={`All time: ${n(d.totals.employers)} employers · ${n(d.totals.candidates)} job seekers`} icon={Users} onClick={() => void navigate({ to: "/admin/candidates" })} />
             <StatCard index={3} label="Applications · 7 days" value={n(d.totals.applications_7d)} hint={`${n(d.totals.applications)} in total`} icon={FileText} onClick={() => void navigate({ to: "/admin/applications" })} />
           </>
         )}
