@@ -167,7 +167,7 @@ export function PostingCheckout({ userId, jobTitle, jobLocation, hasSalary, hasT
     try {
       onBeforeRedirect?.();
       const packUrl = await startPackCheckout("/employer/jobs/new?step=payment", undefined, offer?.key);
-      track("checkout_started", { product: offer?.key ?? "pack", kind: "pack" });
+      track("checkout_started", { product: offer?.key ?? "pack", kind: "pack", ...(offer?.price_cents ? { cents: offer.price_cents } : {}) });
       window.location.assign(packUrl);
     } catch (e) { toast.error(e instanceof Error ? e.message : "Payment couldn't be started. Please try again."); setBuyingPack(false); }
   };

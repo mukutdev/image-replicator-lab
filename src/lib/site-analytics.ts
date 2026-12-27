@@ -78,6 +78,20 @@ export function scrubEvent(e: PhEvent): PhEvent {
   if (e.event === "$exception" && isNoiseException(p)) return null;
   const path = String(p["$pathname"] ?? "");
   if (path.startsWith("/admin")) return null;
+  // Aron #19: every exception carries its message and type (some arrived with only $exception_list).
+  if (e.event === "$exception") {
+    const first = Array.isArray(p["$exception_list"]) ? (p["$exception_list"] as Record<string, unknown>[])[0] : undefined;
+    if (!p["$exception_message"] && first?.["value"]) p["$exception_message"] = String(first["value"]).slice(0, 300);
+    if (!p["$exception_type"] && first?.["type"]) p["$exception_type"] = String(first["type"]).slice(0, 80);
+    p["error_message"] = String(p["$exception_message"] ?? "Unknown error").slice(0, 300);
+    p["error_type"] = String(p["$exception_type"] ?? "Error").slice(0, 80);
+  }
+  // Aron #20: name the element of a rage click (tag, label or tour target; text only on public pages).
+  if (e.event === "$rageclick" && Array.isArray(p["$elements"]) && p["$elements"].length) {
+    const el = (p["$elements"] as Record<string, unknown>[])[0]!;
+    const label = el["attr__aria-label"] ?? el["attr__data-tour"] ?? el["attr__name"] ?? el["attr__id"] ?? (isPublicPath(path) ? el["$el_text"] : undefined);
+    p["rage_element"] = [el["tag_name"], label ? `“${String(label).slice(0, 60)}”` : null].filter(Boolean).join(" ");
+  }
   for (const k of ["$current_url", "$referrer", "$initial_current_url", "$initial_referrer", "$session_entry_url"]) if (k in p) p[k] = safeUrl(p[k]);
   if (!isPublicPath(path)) {
     delete p["$el_text"];

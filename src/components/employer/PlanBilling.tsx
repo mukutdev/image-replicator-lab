@@ -47,7 +47,9 @@ export function useBillingReturn(userId: string, search: BillingReturn) {
     if (value === "success" && search.session_id) {
       (toast.loading(PAYMENT_PROCESSING, { id: "payment-processing" }), confirmPayment(search.session_id))
         .then(async (r) => {
-          const receipt = (r as { receipt?: { label?: string; quantity?: number } } | null)?.receipt;
+          const receipt = (r as { receipt?: { label?: string; quantity?: number; amount_cents?: number; key?: string } } | null)?.receipt;
+          // Aron #17: plan and pack payments return here, not to the payment page, so count them here too.
+          track("payment_completed", { kind, product: receipt?.key ?? receipt?.label ?? kind, ...(typeof receipt?.amount_cents === "number" ? { cents: receipt.amount_cents } : {}) });
           if (kind === "plan") {
             const fresh = await qc.fetchQuery(employerPlanQuery(userId)).catch(() => null);
             toast.success(`Your ${fresh?.plan?.label ?? receipt?.label ?? "monthly"} plan is active`);
@@ -191,7 +193,7 @@ function PlanOffers({ data, userId, returnPath, onBeforeRedirect }: { data: Empl
       if (chosen.trial_days > 0 && result.trial_days === 0) {
         setChosen({ ...chosen, trial_days: 0 }); setCheckoutUrl(result.url); setAgree(false); setBusy(false); return;
       }
-      track("checkout_started", { product: chosen.key, kind: "plan" });
+      track("checkout_started", { product: chosen.key, kind: "plan", cents: chosen.price_cents });
       onBeforeRedirect?.(); window.location.assign(result.url);
     } catch (e) { toast.error(errText(e)); setBusy(false); }
   };
