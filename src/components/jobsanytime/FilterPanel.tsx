@@ -133,9 +133,10 @@ function FilterBody({ value, onChange, facets, showCounts = true }: Pick<FilterP
           <SelectTrigger aria-label="Category" className="w-full">
             <SelectValue placeholder="All categories" />
           </SelectTrigger>
-          <SelectContent>
+          {/* Aron #34: open below the box (not over the header) and list only categories with open jobs. */}
+          <SelectContent position="popper" side="bottom" align="start" sideOffset={4} avoidCollisions={false} className="max-h-[min(22rem,var(--radix-select-content-available-height))]">
             <SelectItem value="all">All categories</SelectItem>
-            {activeCategories().map((c) => (
+            {activeCategories().filter((c) => !counted || !facets || (facets.categories[c.slug] ?? 0) > 0 || c.slug === value.category).map((c) => (
               <SelectItem key={c.slug} value={c.slug}>{counted ? `${c.name} (${facets?.categories[c.slug] ?? 0})` : c.name}</SelectItem>
             ))}
           </SelectContent>

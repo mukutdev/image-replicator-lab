@@ -124,7 +124,7 @@ export function useOpenNotification(userId: string, after?: () => void) {
   };
 }
 
-function Panel({ userId, onClose }: { userId: string; onClose: () => void }) {
+function Panel({ userId, onClose, inSheet = false }: { userId: string; onClose: () => void; inSheet?: boolean }) {
   const list = useQuery(recentNotificationsQuery(userId));
   const mark = useMarkRead(userId);
   const count = useQuery(unreadCountQuery(userId));
@@ -133,7 +133,8 @@ function Panel({ userId, onClose }: { userId: string; onClose: () => void }) {
   const items = list.data ?? [];
   return (
     <div className="flex h-full max-h-[inherit] flex-col">
-      <div className="flex items-center justify-between border-b border-border px-4 py-3">
+      {/* Aron #40: on phones the sheet's close (X) sat over "Mark all as read"; keep the row clear of it. */}
+      <div className={cn("flex items-center justify-between gap-3 border-b border-border px-4 py-3", inSheet && "min-h-14 pr-14")}>
         <h2 className="font-semibold text-ink">Notifications</h2>
         <Button type="button" variant="link" className="h-auto p-0 text-sm"
           disabled={!count.data || updating} onClick={() => mark.mutate(null)}>Mark all as read</Button>
@@ -179,7 +180,7 @@ export function NotificationBell({ userId }: { userId: string }) {
         <Sheet open={open} onOpenChange={setOpen}>
           <SheetContent side="right" className="w-full p-0 sm:max-w-full">
             <SheetTitle className="sr-only">Notifications</SheetTitle>
-            <div className="h-full pt-8"><Panel userId={userId} onClose={() => setOpen(false)} /></div>
+            <div className="h-full"><Panel userId={userId} onClose={() => setOpen(false)} inSheet /></div>
           </SheetContent>
         </Sheet>
       </>

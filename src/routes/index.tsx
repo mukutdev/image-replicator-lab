@@ -130,7 +130,7 @@ function Home() {
             >
               <div className="flex min-w-0 flex-1 flex-col gap-1.5 px-1 pt-1">
                 <label htmlFor="home-search-keyword" className="text-xs font-semibold text-ink">What kind of work are you looking for?</label>
-                <JobSearchSuggest id="home-search-keyword" label="What kind of work are you looking for?" placeholder="e.g. Bookkeeper, driver, sales" value={keyword} onChange={setKeyword} className="field-ring field-rim rounded-lg px-3 py-2.5 transition focus-within:ring-2 focus-within:ring-primary/25"
+                <JobSearchSuggest id="home-search-keyword" label="What kind of work are you looking for?" placeholder="e.g. Bookkeeper, driver" value={keyword} onChange={setKeyword} className="field-ring field-rim rounded-lg px-3 py-2.5 transition focus-within:ring-2 focus-within:ring-primary/25"
                   onChoose={(choice) => {
                     const loc = searchLocFor(searchLocation);
                     if (choice.kind === "category") setKeyword(""); else setKeyword(choice.text);

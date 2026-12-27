@@ -7,6 +7,8 @@ export interface JobsSearch {
   q?: string | undefined; alert?: boolean | undefined; category?: string | undefined; sub?: string | undefined;
   type?: string | undefined; mode?: string | undefined; loc?: string | undefined; market?: string | undefined;
   miles?: number | undefined; exp?: string | undefined; posted?: string | undefined; page?: number | undefined;
+  /** Aron #37: the sort lives in the URL (Back/links keep it; Clear filters drops it). Default "featured" is left out. */
+  sort?: "newest" | "pay" | undefined;
 }
 
 /** Comma list without empty items or repeats ("" and ",boro-park-ny" never reach the URL). */

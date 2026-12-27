@@ -39,7 +39,7 @@ import { buildJobPostingJsonLd, safeJsonLd } from "@/lib/job-jsonld";
 import { canonicalUrl } from "@/config/site";
 import { jobEmployer } from "@/lib/job-employer";
 
-import { publicJobQuery as jobQuery } from "@/lib/public-queries";
+import { publicJobQuery as jobQuery, publicJobsQuery as jobsSearchQuery } from "@/lib/public-queries";
 import { publicPrescreenQuery, publicPrescreenText } from "@/lib/prescreen";
 import { seekerMatchesQuery } from "@/lib/matching";
 import { matchReasons } from "@/lib/candidate-workspace";
@@ -102,11 +102,38 @@ function JobNotFound() {
   if (appliedJob.isLoading || (canPreview && previewJob.isLoading)) return <TableSkeleton rows={4} />;
   if (appliedJob.data) return <JobDetail jobOverride={appliedJob.data} />;
   if (previewJob.data) return <JobDetail jobOverride={previewJob.data} preview />;
+  return <JobGone slug={slug} />;
+}
+
+/** Aron #23/#28: a closed, expired or mistyped job link is never a dead end. It shows open jobs like the one asked
+ *  for (words from the link), a search for those words, and a job-alert signup. */
+const STOP = new Set(["and", "the", "for", "with", "job", "jobs", "full", "time", "part", "remote", "hybrid", "ny", "nj", "brooklyn", "lakewood", "monsey"]);
+function slugWords(slug: string) {
+  return slug.toLowerCase().split("-").filter((w) => /^[a-z]{3,}$/.test(w) && !STOP.has(w)).slice(0, 4);
+}
+function JobGone({ slug }: { slug: string }) {
+  const words = slugWords(slug);
+  const q = words.join(" or ");
+  const like = useQuery({ ...jobsSearchQuery({ q, pageSize: 3 }), enabled: words.length > 0 });
+  const newest = useQuery({ ...jobsSearchQuery({ pageSize: 3 }), enabled: !words.length || (like.isSuccess && !like.data.rows.length) });
+  const rows = like.data?.rows.length ? like.data.rows : newest.data?.rows ?? [];
   return (
-    <div className="mx-auto max-w-xl px-4 py-24 text-center">
-      <h1 className="text-2xl font-bold text-ink">This job is no longer available</h1>
-      <p className="mt-2 text-muted-foreground">It may have been filled or removed by the employer.</p>
-      <Button asChild className="mt-6 bg-primary text-primary-foreground hover:bg-primary-hover"><Link to="/jobs">Browse open jobs</Link></Button>
+    <div className="mx-auto max-w-3xl px-4 py-16">
+      <div className="text-center">
+        <h1 className="text-2xl font-bold text-ink">This job is no longer available</h1>
+        <p className="mt-2 text-muted-foreground">It may have been filled, closed by the employer, or the link was cut off.</p>
+        <div className="mt-6 flex flex-wrap justify-center gap-2">
+          {words.length ? <Button asChild className="bg-primary text-primary-foreground hover:bg-primary-hover"><Link to="/jobs" search={{ q: words.join(" ") } as never}>Search “{words.join(" ")}”</Link></Button> : null}
+          <Button asChild variant={words.length ? "outline" : "default"}><Link to="/jobs">Browse all open jobs</Link></Button>
+        </div>
+      </div>
+      {rows.length ? (
+        <section className="mt-10">
+          <h2 className="text-lg font-semibold text-ink">{like.data?.rows.length ? "Similar open jobs" : "Newest jobs"}</h2>
+          <div className="mt-4 grid gap-3">{rows.map((j) => <PublicJobCard key={j.id} job={j} />)}</div>
+        </section>
+      ) : null}
+      <div className="mt-10"><JobAlertBox target={{}} chooseTarget heading="Get new jobs by email" subtext="Pick a category and area. Free, unsubscribe anytime." /></div>
     </div>
   );
 }
@@ -235,7 +262,7 @@ function JobDetail({ jobOverride, preview = false }: { jobOverride?: PublicJobDe
               <dl className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground sm:mt-4 sm:gap-x-5 sm:gap-y-2 sm:text-sm">
                 <dd className="flex items-center gap-1"><MapPin className="size-3.5 shrink-0 sm:size-4" aria-hidden />{jobLocationName(job)} · {ARRANGEMENT_LABEL[job.work_arrangement]}</dd>
                 <dd className="flex items-center gap-1"><Briefcase className="size-3.5 shrink-0 sm:size-4" aria-hidden />{EMPLOYMENT_LABEL[job.employment_type]}</dd>
-                <dd className="flex items-center gap-1"><Clock className="size-3.5 shrink-0 sm:size-4" aria-hidden />{postedAgo(job.published_at)}</dd>
+                <dd className="flex items-center gap-1"><Clock className="size-3.5 shrink-0 sm:size-4" aria-hidden />{job.published_at ? <time dateTime={job.published_at} title={`Posted ${new Date(job.published_at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}`}>{postedAgo(job.published_at)}</time> : postedAgo(job.published_at)}</dd>
               </dl>
               {salary ? <p className="nums mt-2 text-base font-bold text-ink sm:mt-4 sm:text-xl">{salary}</p> : null}
               {match?.tier ? <div className="mt-3 flex flex-wrap items-center gap-1.5"><MatchBadge tier={match.tier} reasons={matchReasonList} />{matchReasonList.map(reason => <span key={reason} className="rounded-md bg-muted px-2 py-1 text-xs text-foreground">{reason}</span>)}</div> : null}

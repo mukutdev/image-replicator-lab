@@ -36,17 +36,29 @@ export function HelpArticleHits({ text, limit = 3, onOpen, className, compact = 
   );
 }
 
-/** Help page search box: articles appear while typing. */
+/** Help page search box: articles appear while typing. Aron #29: Enter searches too, and there is always feedback
+ *  (searching, nothing found with a way to reach a person). */
 export function HelpSearchBox() {
   const [text, setText] = useState("");
+  const q = useDebounced(text);
+  const ready = q.trim().length >= 3;
+  const hits = useQuery({ ...helpSearchQuery(q, 5), enabled: ready });
   return (
-    <div className="space-y-3">
+    <form role="search" className="space-y-3" onSubmit={(e) => e.preventDefault()}>
       <label htmlFor="help-search" className="text-sm font-semibold text-ink">What do you need help with?</label>
       <div className="relative">
         <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-        <Input id="help-search" value={text} onChange={(e) => setText(e.target.value)} placeholder="e.g. upload my resume, post a job, delete my account" className="h-11 pl-9" autoComplete="off" />
+        <Input id="help-search" type="search" enterKeyHint="search" value={text} onChange={(e) => setText(e.target.value)} placeholder="e.g. upload my resume, post a job, delete my account" className="h-11 pl-9" autoComplete="off" />
       </div>
+      {text.trim().length > 0 && text.trim().length < 3 ? <p className="text-xs text-muted-foreground">Keep typing…</p> : null}
+      {ready && (hits.isLoading || q !== text) && !hits.data?.length ? <p className="text-xs text-muted-foreground" aria-live="polite">Searching…</p> : null}
+      {ready && hits.isSuccess && !hits.data.length && q === text ? (
+        <p className="rounded-lg border border-border bg-muted/50 px-3 py-2 text-sm text-ink" aria-live="polite">
+          No articles match “{q.trim()}”. Try other words, or browse the questions below. You can also email <a className="font-medium text-primary underline" href="mailto:support@jobsanytime.net">support@jobsanytime.net</a>.
+        </p>
+      ) : null}
+      {ready && hits.isError ? <p className="text-sm text-destructive">Search isn't working right now. Please browse the questions below.</p> : null}
       <HelpArticleHits text={text} limit={5} />
-    </div>
+    </form>
   );
 }

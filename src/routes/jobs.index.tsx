@@ -53,6 +53,7 @@ export const Route = createFileRoute("/jobs/")({
     exp: typeof s["exp"] === "string" ? s["exp"] : undefined,
     posted: typeof s["posted"] === "string" ? s["posted"] : undefined,
     page: Number.isInteger(Number(s["page"])) && Number(s["page"]) > 1 ? Number(s["page"]) : undefined,
+    sort: s["sort"] === "newest" || s["sort"] === "pay" ? s["sort"] : undefined,
   }),
   component: JobsPage,
 });
@@ -78,9 +79,11 @@ function JobsPage() {
   const [q, setQ] = useState(query.q);
   useEffect(() => { setQ(search.q ?? ""); }, [search.q]);
   const [searchOpen, setSearchOpen] = useState(false);
-  const setPage = (n: number) => void navigate({ search: (prev: JobsSearch) => cleanSearch({ ...prev, page: n > 1 ? n : undefined }), replace: true });
+  // Aron #37: filters, sort and pages each add a history step, so Back returns to the previous filtered page.
+  const setPage = (n: number) => void navigate({ search: (prev: JobsSearch) => cleanSearch({ ...prev, page: n > 1 ? n : undefined }) });
   const [alertOpen, setAlertOpen] = useState(false);
-  const [sort, setSort] = useState<PublicSort>("featured");
+  const sort: PublicSort = search.sort ?? "featured";
+  const setSort = (v: PublicSort) => void navigate({ search: (prev: JobsSearch) => cleanSearch({ ...prev, sort: v === "newest" || v === "pay" ? v : undefined, page: undefined }) });
   useEffect(() => { if (search.alert) setAlertOpen(true); }, [search.alert]);
   const [area] = useArea();
   // Start with the visitor's remembered area from the home page.
@@ -103,8 +106,18 @@ function JobsPage() {
   });
   const facets = useQuery(publicCountsQuery());
   const activeData = currentQueryData(results);
+  // Aron #32: the header count (facets) and "N jobs found" must agree. When a fresh unfiltered list disagrees with
+  // cached counts, refresh the counts.
+  const listTotal = unfiltered && results.isFetchedAfterMount && !results.isPlaceholderData ? results.data?.total : undefined;
+  useEffect(() => {
+    if (listTotal != null && facets.data && facets.data.total !== listTotal && !facets.isFetching) void facets.refetch();
+  }, [listTotal, facets.data?.total]); // eslint-disable-line react-hooks/exhaustive-deps
   const total = activeData?.total ?? 0;
   const pages = Math.max(1, Math.ceil(total / DB_PAGE));
+  // Aron #38: a link to a page past the end (or one left from a bigger result) jumps to the last real page instead of
+  // "N jobs found" over an empty list.
+  const pastEnd = !!activeData && total > 0 && page > pages;
+  useEffect(() => { if (pastEnd) void navigate({ search: (prev: JobsSearch) => cleanSearch({ ...prev, page: pages > 1 ? pages : undefined }), replace: true }); }, [pastEnd, pages]); // eslint-disable-line react-hooks/exhaustive-deps
   // Analytics: one job_search per distinct search (keyword, place, category) once results are in.
   const searchKey = JSON.stringify([search.q ?? "", (search as Record<string, unknown>)["loc"] ?? "", (search as Record<string, unknown>)["category"] ?? "", (search as Record<string, unknown>)["sub"] ?? ""]);
   useEffect(() => {
@@ -116,7 +129,7 @@ function JobsPage() {
   const visible = results.data?.rows ?? [];
   const marketOptions = markets.map((m) => ({ m, count: facets.data?.markets[m.slug] ?? 0 })).filter((x) => x.count > 0).sort((x, y) => y.count - x.count);
 
-  const updateFilters = (next: JobFilters) => void navigate({ search: (prev: JobsSearch) => mergeFilters(prev, next), replace: true });
+  const updateFilters = (next: JobFilters) => void navigate({ search: (prev: JobsSearch) => mergeFilters(prev, next) });
   const submitSearch = (keyword: string) => {
     setSearchOpen(false);
     void navigate({ search: (prev: JobsSearch) => cleanSearch({ ...prev, q: keyword.trim().slice(0, 200) || undefined, page: undefined }) });
@@ -233,7 +246,7 @@ function JobsPage() {
                 facets={facets.data ?? { categories: {}, subs: {}, markets: {} }}
               />
             </div>
-            <Select value={sort} onValueChange={(v) => { setSort(v as PublicSort); setPage(1); }}>
+            <Select value={sort} onValueChange={(v) => setSort(v as PublicSort)}>
               <SelectTrigger className="h-11 w-full sm:w-44" aria-label="Sort jobs"><SelectValue /></SelectTrigger>
               <SelectContent><SelectItem value="featured">{query.q ? "Best match" : "Featured first"}</SelectItem><SelectItem value="newest">Newest</SelectItem><SelectItem value="pay">Highest pay</SelectItem></SelectContent>
             </Select>
