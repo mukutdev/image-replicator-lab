@@ -1,7 +1,7 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { CategoryJobs } from "@/components/jobsanytime";
 import { categoriesQuery, categoryIcon } from "@/config/categories";
-import { seoPageQuery, seoPageHead, categorySeoDefaults } from "@/lib/seo-pages";
+import { noindexWhenEmpty, seoPageQuery, seoPageHead, categorySeoDefaults } from "@/lib/seo-pages";
 import { publicJobsQuery } from "@/lib/public-queries";
 import { PublicRouteError, PublicRouteNotFound } from "@/components/jobsanytime/PublicRouteStates";
 
@@ -12,14 +12,14 @@ export const Route = createFileRoute("/jobs/category/$slug/")({
     if (!row) throw notFound();
     const category = { ...row, id: row.slug, icon: row.icon, sortOrder: row.sort_order, active: true, subcategories: row.subcategories.map(s => ({ ...s, id: `${row.slug}_${s.slug}` })) };
 
-    const [seo] = await Promise.all([
+    const [seo, jobs] = await Promise.all([
       context.queryClient.ensureQueryData(seoPageQuery(`category:${params.slug}`)),
       context.queryClient.ensureQueryData(publicJobsQuery({ category: params.slug })),
     ]);
-    return { category,  seo };
+    return { category, seo, empty: jobs.total === 0 };
   },
   head: ({ loaderData, params }) => loaderData
-    ? seoPageHead(loaderData.seo, categorySeoDefaults(loaderData.category.name), `/jobs/category/${params.slug}`)
+    ? noindexWhenEmpty(seoPageHead(loaderData.seo, categorySeoDefaults(loaderData.category.name), `/jobs/category/${params.slug}`), loaderData.empty)
     : { meta: [{ title: "Category not found — JobsAnytime" }, { name: "robots", content: "noindex" }] },
   errorComponent: PublicRouteError,
   notFoundComponent: PublicRouteNotFound,

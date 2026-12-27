@@ -59,8 +59,21 @@ export function isProductionHost(host: string): boolean {
   return h === new URL(SITE_URL).hostname || /^(www\.)?jobsanytime\.[a-z0-9.-]+$/.test(h);
 }
 
+/** Only jobsanytime.net (and www) may be indexed; preview and old staging addresses copy the live site. */
+export function isIndexableHost(host: string): boolean {
+  const h = host.toLowerCase().split(":")[0] ?? "";
+  return h === "jobsanytime.net" || h === "www.jobsanytime.net";
+}
+
 function withSecurityHeaders(request: Request, response: Response): Response {
-  if (!isProductionHost(new URL(request.url).hostname)) return response;
+  const host = new URL(request.url).hostname;
+  if (!isIndexableHost(host) && host !== "localhost") {
+    // Aron #25 (Dec 27): staging / preview copies stay out of Google.
+    const res = new Response(response.body, response);
+    res.headers.set("X-Robots-Tag", "noindex, nofollow");
+    response = res;
+  }
+  if (!isProductionHost(host)) return response;
   const res = new Response(response.body, response);
   for (const [k, v] of Object.entries(SECURITY_HEADERS)) res.headers.set(k, v);
   return res;

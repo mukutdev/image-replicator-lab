@@ -10,22 +10,22 @@ import { pageHead } from "@/lib/seo";
 import { markets } from "@/mocks/markets";
 import { marketsCovered } from "@/lib/area-groups";
 import { publicJobsQuery } from "@/lib/public-queries";
-import { seoPageQuery, seoPageHead, locationSeoDefaults } from "@/lib/seo-pages";
+import { noindexWhenEmpty, seoPageQuery, seoPageHead, locationSeoDefaults } from "@/lib/seo-pages";
 import { PublicRouteError } from "@/components/jobsanytime/PublicRouteStates";
 
 export const Route = createFileRoute("/jobs/location/$slug")({
   loader: async ({ params, context }) => {
     const market = markets.find((m) => m.slug === params.slug);
     if (!market) throw notFound();
-    const [seo] = await Promise.all([
+    const [seo, jobs] = await Promise.all([
       context.queryClient.ensureQueryData(seoPageQuery(`location:${params.slug}`)),
       context.queryClient.ensureQueryData(publicJobsQuery({ markets: marketsCovered(params.slug) })),
     ]);
-    return { market, seo };
+    return { market, seo, empty: jobs.total === 0 };
   },
   head: ({ loaderData }) =>
     loaderData
-      ? seoPageHead(loaderData.seo, locationSeoDefaults(loaderData.market.name), `/jobs/location/${loaderData.market.slug}`)
+      ? noindexWhenEmpty(seoPageHead(loaderData.seo, locationSeoDefaults(loaderData.market.name), `/jobs/location/${loaderData.market.slug}`), loaderData.empty)
       : { meta: [{ title: "Location not found — JobsAnytime" }, { name: "robots", content: "noindex" }] },
   notFoundComponent: MarketNotFound,
   errorComponent: PublicRouteError,

@@ -35,6 +35,10 @@ export function seoPageHead(row: SeoRow | null | undefined, defaults: SeoDefault
     { name: "twitter:card", content: "summary_large_image" },
   ], links: [{ rel: "canonical", href: url }] };
 }
+/** Aron #24 (Dec 27): a listing page with no live jobs stays out of Google (it is also left out of the sitemap). */
+export function noindexWhenEmpty<H extends { meta: Record<string, string>[] }>(head: H, empty: boolean): H {
+  return empty ? { ...head, meta: [...head.meta, { name: "robots", content: "noindex, follow" }] } : head;
+}
 export const seoPageQuery = (key: string) => queryOptions({
   queryKey: ["public", "seo-page", key], staleTime: 60_000,
   queryFn: async () => seoRowSchema.nullable().parse(await readSeoPage({ data: key })),
