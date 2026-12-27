@@ -123,7 +123,7 @@ function JobGone({ slug }: { slug: string }) {
         <h1 className="text-2xl font-bold text-ink">This job is no longer available</h1>
         <p className="mt-2 text-muted-foreground">It may have been filled, closed by the employer, or the link was cut off.</p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
-          {words.length ? <Button asChild className="bg-primary text-primary-foreground hover:bg-primary-hover"><Link to="/jobs" search={{ q: words.join(" ") } as never}>Search “{words.join(" ")}”</Link></Button> : null}
+          {words.length ? <Button asChild className="bg-primary text-primary-foreground hover:bg-primary-hover"><Link to="/jobs" search={{ q: words.slice(0, 2).join(" ") } as never}>Search “{words.slice(0, 2).join(" ")}”</Link></Button> : null}
           <Button asChild variant={words.length ? "outline" : "default"}><Link to="/jobs">Browse all open jobs</Link></Button>
         </div>
       </div>
