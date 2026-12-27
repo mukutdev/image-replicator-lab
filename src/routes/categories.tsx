@@ -18,13 +18,18 @@ export const Route = createFileRoute("/categories")({
 
 function CategoriesPage() {
   useCategories();
-  const cats = activeCategories();
+  const all = activeCategories();
   const facets = useQuery({ queryKey: ["public-facets"], queryFn: listLiveFacets });
+  // Aron Dec 27: like the jobs dropdown, hide categories and subcategories with no live jobs (all show while counts load).
+  const subCount = (c: string, s: string) => facets.data?.subs[s] ?? facets.data?.subs[`${c}/${s}`] ?? 0;
+  const cats = facets.data
+    ? all.filter((c) => (facets.data.categories[c.slug] ?? 0) > 0).map((c) => ({ ...c, subcategories: c.subcategories.filter((s) => subCount(c.slug, s.slug) > 0) }))
+    : all;
   return (
     <PublicLayout>
       <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
         <h1 className="text-3xl font-bold text-ink sm:text-4xl">All categories</h1>
-        <p className="mt-2 text-muted-foreground">{cats.length} categories. Pick one to see matching jobs.</p>
+        <p className="mt-2 text-muted-foreground">{cats.length} categories with open jobs. Pick one to see matching jobs.</p>
         <div className="mt-10 columns-1 gap-6 sm:columns-2 lg:columns-3">
           {cats.map((c) => {
             const n = facets.data ? facets.data.categories[c.slug] ?? 0 : undefined;
@@ -34,9 +39,9 @@ function CategoriesPage() {
                   <c.icon className="size-4 text-primary" aria-hidden /><span className="flex-1">{c.name}</span>
                   <span className="nums text-xs font-normal text-muted-foreground">{jobCount(n)}</span>
                 </Link>
-                <ul className="mt-3 space-y-1.5">
+                <ul className={c.subcategories.length ? "mt-3 space-y-1.5" : "hidden"}>
                   {c.subcategories.map((s) => {
-                    const k = facets.data?.subs[s.slug] ?? facets.data?.subs[`${c.slug}/${s.slug}`] ?? 0;
+                    const k = subCount(c.slug, s.slug);
                     return (
                       <li key={s.slug}>
                         <Link to="/jobs/category/$slug/$sub" params={{ slug: c.slug, sub: s.slug }} className="flex justify-between gap-2 text-sm text-foreground hover:text-primary">

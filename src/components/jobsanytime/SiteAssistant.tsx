@@ -73,7 +73,7 @@ export function SiteAssistant({ pathname = "" }: { pathname?: string }) {
       const d = data as { answer?: string; jobs?: Job[]; link?: { to?: string; label?: string } | null; links?: { to?: string; label?: string }[]; handoff?: boolean; left?: number } | null;
       if (!d?.answer) { setErr({ message: FAILED, retry: true }); return; }
       const link = d.link?.to && d.link.to.startsWith("/") ? { to: d.link.to, label: d.link.label || "Open" } : null;
-      const links = (Array.isArray(d.links) ? d.links : []).filter((l) => typeof l?.to === "string" && l.to.startsWith("/")).slice(0, 2).map((l) => ({ to: l.to!, label: l.label || "Open" }));
+      const links = (Array.isArray(d.links) ? d.links : []).filter((l) => typeof l?.to === "string" && l.to.startsWith("/")).slice(0, 3).map((l) => ({ to: l.to!, label: l.label || "Open" }));
       const nextLeft = typeof d.left === "number" ? d.left : left;
       update({ msgs: [...history, { role: "assistant", content: d.answer, jobs: Array.isArray(d.jobs) ? d.jobs.slice(0, 3) : [], link, ...(links.length > 1 ? { links } : {}), handoff: d.handoff === true }], left: nextLeft, limited: nextLeft === 0 });
     } catch {
