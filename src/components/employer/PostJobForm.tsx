@@ -62,6 +62,12 @@ interface Draft {
   commission?: boolean;
 }
 
+/** Aron Dec 29 (#11): a pasted job often names where to send resumes; use that address (not no-reply ones) as the application email. */
+export function emailFromText(text: string): string {
+  const found = text.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi) ?? [];
+  const ok = found.map((e) => e.replace(/[.,;:]+$/, "")).find((e) => !/^(no-?reply|do-?not-?reply|mailer-daemon)@/i.test(e));
+  return ok ? ok.toLowerCase() : "";
+}
 const emptyDraft: Draft = { title: "", category: "", location: "", min: "", max: "", job_type: "Full-time", work_mode: "On-site", description: "", responsibilities: "", requirements: "", benefits: "", experience: "Any level", requireResume: false, appEmail: "", referralBonus: "", aiWritten: jobAiOrigin("manual") };
 
 const steps = ["Describe", "Review details", "Preview", "Choose how to post"];
@@ -285,7 +291,7 @@ export function PostJobForm(props: PostJobFormProps) {
       const res = await generateJobPost(prompt.trim(), checkout.hideSalary);
       const f = toFormFields(res);
       setRawTitle("");
-      const generated = { ...emptyDraft, aiWritten: jobAiOrigin("generate"), title: f.title, description: f.description, job_type: f.job_type, work_mode: f.work_mode, location: f.location, min: f.min, max: f.max, responsibilities: "", requirements: "", benefits: "" };
+      const generated = { ...emptyDraft, appEmail: emailFromText(prompt), aiWritten: jobAiOrigin("generate"), title: f.title, description: f.description, job_type: f.job_type, work_mode: f.work_mode, location: f.location, min: f.min, max: f.max, responsibilities: "", requirements: "", benefits: "" };
       setD(generated);
       setNotices(f.notices); setSeparateLists(false);
       setPeriod(f.period);
@@ -315,11 +321,12 @@ export function PostJobForm(props: PostJobFormProps) {
       const hits = suggestCategories(titleGuess, prompt);
       const toV = (h: (typeof hits)[number]) => ({ category: h.category.slug, sub: h.sub?.slug });
       const top = hits[0] ? toV(hits[0]) : undefined;
-      setD((x) => ({ ...x, title: titleGuess || x.title }));
+      const pastedEmail = emailFromText(prompt);
+      setD((x) => ({ ...x, title: titleGuess || x.title, appEmail: x.appEmail || pastedEmail }));
       setCat(top); setAiPick(top); setAlts(hits.slice(1, 3).map(toV));
       setStep(1);
       setNotices([]);
-      autosave.saveNow({ ...snapshot, d: { ...d, title: titleGuess || d.title }, cat: top, aiPick: top, alts: hits.slice(1, 3).map(toV), rawTitle: firstLine, step: 1, notices: [] }, d.description);
+      autosave.saveNow({ ...snapshot, d: { ...d, title: titleGuess || d.title, appEmail: d.appEmail || pastedEmail }, cat: top, aiPick: top, alts: hits.slice(1, 3).map(toV), rawTitle: firstLine, step: 1, notices: [] }, d.description);
     }
   };
   // Aron C24: once "Hide salary" is chosen (paid options only), the preview hides it too.
