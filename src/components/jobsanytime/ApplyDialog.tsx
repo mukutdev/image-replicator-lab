@@ -61,7 +61,8 @@ export function ApplyDialog({ open, onOpenChange, jobId, jobTitle, company, uses
     mutationFn: async () => {
       const p = prof.data?.p;
       const finalName = (name ?? p?.full_name ?? "").trim();
-      if (!finalName) throw new DbFriendlyError("Enter your full name so the employer knows who you are.");
+      // Dec 28: the database needs at least 2 characters (a Google account named "K" was blocked with a vague error).
+      if (finalName.length < 2) throw new DbFriendlyError("Enter your full name so the employer knows who you are.");
       const finalPhone = (phone ?? p?.phone ?? "").trim();
       const finalShare = share ?? storedShare ?? true;
       if (finalName !== (p?.full_name ?? "") || finalPhone !== (p?.phone ?? "")) {
@@ -92,8 +93,10 @@ export function ApplyDialog({ open, onOpenChange, jobId, jobTitle, company, uses
     },
   });
 
-  const savedName = prof.data?.p?.full_name?.trim();
-  const nameValue = name ?? savedName ?? "";
+  const storedName = prof.data?.p?.full_name?.trim();
+  // A one-letter name (e.g. from a Google account) is not enough to apply: ask for the full name right here.
+  const savedName = storedName && storedName.length >= 2 && name === null ? storedName : undefined;
+  const nameValue = name ?? (storedName && storedName.length >= 2 ? storedName : "");
   const phoneValue = phone ?? prof.data?.p?.phone ?? "";
   const shareValue = share ?? storedShare ?? true;
   const c = prof.data?.c;
