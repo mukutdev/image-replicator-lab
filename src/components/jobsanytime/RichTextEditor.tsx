@@ -8,6 +8,13 @@ import { sanitizeDescription, sanitizePastedHtml, toEditorHtml } from "@/lib/ric
 import { AiProgress, AI_REWRITE_STEPS } from "@/components/jobsanytime/AiProgress";
 import { AiWriterMessage, rewriteDescription, type RewriteMode } from "@/lib/ai-job-writer";
 
+// Dec 29 (PostHog React #185): built once. A new StarterKit / editorProps object on every render made the editor
+// re-apply its options each render, which can loop renders ("Maximum update depth exceeded").
+const EXTENSIONS = [StarterKit.configure({
+  heading: false, blockquote: false, code: false, codeBlock: false, horizontalRule: false, strike: false,
+  link: false, underline: false,
+})];
+
 const PILLS: { mode: RewriteMode; label: string; icon: typeof Bold }[] = [
   { mode: "shorten", label: "Shorten", icon: Minimize2 },
   { mode: "elaborate", label: "Elaborate", icon: AlignLeft },
@@ -26,20 +33,22 @@ export function RichTextEditor({ value, onChange, id, ai = true, invalid, onAiCo
   const aiCompleteRef = useRef(onAiComplete);
   aiCompleteRef.current = onAiComplete;
 
+  const hasUndoRef = useRef(hasRecoveredUndo);
+  hasUndoRef.current = hasRecoveredUndo;
+  const restoreRef = useRef<() => void>(() => {});
+  const editorRef = useRef<ReturnType<typeof useEditor>>(null);
+
   const editor = useEditor({
     immediatelyRender: false,
     shouldRerenderOnTransaction: true,
-    extensions: [StarterKit.configure({
-      heading: false, blockquote: false, code: false, codeBlock: false, horizontalRule: false, strike: false,
-      link: false, underline: false,
-    })],
+    extensions: EXTENSIONS,
     content: toEditorHtml(value),
     editorProps: {
       attributes: { class: "ProseMirror px-3 py-2.5 text-sm", ...(id ? { id } : {}), "aria-label": "Job description" },
       transformPastedHTML: (html) => sanitizePastedHtml(html),
       handleKeyDown: (_view, event) => {
-        if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "z" && !event.shiftKey && !editor?.can().undo() && hasRecoveredUndo) {
-          event.preventDefault(); restoreUndo(); return true;
+        if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "z" && !event.shiftKey && !editorRef.current?.can().undo() && hasUndoRef.current) {
+          event.preventDefault(); restoreRef.current(); return true;
         }
         return false;
       },
@@ -51,7 +60,8 @@ export function RichTextEditor({ value, onChange, id, ai = true, invalid, onAiCo
       onChangeRef.current(html);
     },
     onCreate: ({ editor: e }) => setTextLen(e.getText().trim().length),
-  });
+  }, [id ?? "rte"]); // options are applied once; later values reach the editor through refs and the effect below
+  editorRef.current = editor;
 
   // external value change (e.g. AI generate)
   useEffect(() => {
@@ -86,6 +96,7 @@ export function RichTextEditor({ value, onChange, id, ai = true, invalid, onAiCo
     } finally { setBusy(null); }
   };
 
+  restoreRef.current = () => restoreUndo();
   const restoreUndo = () => {
     const previous = onRecoveredUndo?.();
     if (previous === undefined || !editor) return;
