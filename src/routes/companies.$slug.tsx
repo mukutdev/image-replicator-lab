@@ -1,5 +1,5 @@
 import { CrumbSep } from "@/components/app/CrumbSep";
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound, redirect } from "@tanstack/react-router";
 import { queryOptions, useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { Building2, Globe, MapPin } from "lucide-react";
 import { PublicLayout } from "@/components/layout/PublicLayout";
@@ -8,7 +8,7 @@ import { DbCompanyLogo, PublicJobCard } from "@/components/jobsanytime/PublicJob
 import { SampleTag } from "@/components/jobsanytime/SampleTag";
 import { JobCardSkeleton } from "@/components/motion/Skeletons";
 import { Button } from "@/components/ui/button";
-import { getCompanyBySlug } from "@/lib/db/companies";
+import { findCompanySlugFallback, getCompanyBySlug } from "@/lib/db/companies";
 import { listPublicJobs } from "@/lib/db/jobs";
 import { canonicalUrl } from "@/config/site";
 
@@ -17,7 +17,11 @@ const companyQuery = (slug: string) => queryOptions({ queryKey: ["public-company
 export const Route = createFileRoute("/companies/$slug")({
   loader: async ({ params, context }) => {
     const c = await context.queryClient.ensureQueryData({ ...companyQuery(params.slug), revalidateIfStale: true });
-    if (!c) throw notFound();
+    if (!c) {
+      const other = await findCompanySlugFallback(params.slug).catch(() => null);
+      if (other && other !== params.slug) throw redirect({ to: "/companies/$slug", params: { slug: other }, statusCode: 301 });
+      throw notFound();
+    }
     return { name: c.name, about: (c.about ?? `Open jobs at ${c.name} on JobsAnytime.`).slice(0, 160) };
   },
   head: ({ loaderData, params }) => {

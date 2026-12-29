@@ -10,6 +10,35 @@ export async function getCompanyBySlug(slug: string) {
   return unwrap(await supabase.from("companies").select(PUBLIC_COLS).eq("slug", slug).eq("is_demo", false).maybeSingle());
 }
 
+/** Plain words of a name or address part: "Bhired NYC" and "bhired-nyc" both give "bhired nyc". */
+export const nameKey = (v: string) => v.toLowerCase().replace(/-[0-9a-f]{6}$/, "").replace(/[^a-z0-9]+/g, " ").trim();
+
+/** Of several companies, the one an unknown company address most likely meant: names that match the address word for
+ *  word, or where one starts with the other ("bhired nyc" → "Bhired"), and only companies with live jobs. Most live jobs wins. */
+export function pickCompanyForSlug(slug: string, rows: { slug: string; name: string; live: number }[]): string | null {
+  const want = nameKey(slug);
+  if (!want) return null;
+  const fits = rows.filter((r) => {
+    const have = nameKey(r.name);
+    return r.live > 0 && !!have && (have === want || want.startsWith(`${have} `) || have.startsWith(`${want} `));
+  });
+  fits.sort((a, b) => b.live - a.live);
+  return fits[0]?.slug ?? null;
+}
+
+/** Aron #4: an old or hand-typed company address (/companies/bhired-nyc) finds the real company page instead of "couldn't find". */
+export async function findCompanySlugFallback(slug: string): Promise<string | null> {
+  const first = nameKey(slug).split(" ")[0];
+  if (!first || first.length < 3) return null;
+  const cos = unwrap(await supabase.from("companies").select("id, slug, name").eq("is_demo", false).ilike("name", `${first}%`).limit(10)) ?? [];
+  if (!cos.length) return null;
+  const jobs = unwrap(await supabase.from("jobs").select("company_id").in("company_id", cos.map((c) => c.id))
+    .eq("status", "active").eq("is_demo", false).is("employer_label", null).gt("expires_at", new Date().toISOString()).limit(1000)) ?? [];
+  const live = new Map<string, number>();
+  for (const j of jobs) live.set(j.company_id, (live.get(j.company_id) ?? 0) + 1);
+  return pickCompanyForSlug(slug, cos.filter((c) => c.slug).map((c) => ({ slug: c.slug as string, name: c.name, live: live.get(c.id) ?? 0 })));
+}
+
 /** Company the signed-in user belongs to (via company_members). */
 export async function getMyCompany() {
   const u = { user: await sessionUser() };
