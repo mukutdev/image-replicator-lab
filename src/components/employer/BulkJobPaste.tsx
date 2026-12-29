@@ -81,7 +81,6 @@ export function BulkJobPaste({ userId, companyId }: { userId?: string; companyId
   return <div className="space-y-6">
     <header><h1 className="text-3xl font-bold text-ink">Paste your jobs</h1><p className="mt-2 text-muted-foreground">About 20 jobs at a time.</p></header>
     {userId ? <TrialBanner userId={userId} /> : null}
-    {userId && trial.data && !trial.data.started ? <Button asChild variant="outline"><Link to="/recruiters" search={{ start: "1" }}>Start 14-Day Free Trial</Link></Button> : null}
     <div className="space-y-2"><Label htmlFor="bulk-text">Paste all your jobs here — lists, WhatsApp messages, notes, anything.</Label>
       <Textarea id="bulk-text" rows={10} maxLength={BULK_MAX_CHARS} value={text} onChange={event => setText(event.target.value)} disabled={!!busy} />
       <p className="text-right text-xs text-muted-foreground" aria-live="polite">{text.length.toLocaleString()} / {BULK_MAX_CHARS.toLocaleString()} characters</p>

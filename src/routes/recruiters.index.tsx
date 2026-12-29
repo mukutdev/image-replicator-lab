@@ -15,9 +15,13 @@ import { getMyCompany } from "@/lib/db/companies";
 import { pageHead } from "@/lib/seo";
 import { recruiterTrialAction, startTrial, trialDaysLeft, trialQuery, TRIAL_POSITION_LABEL, TRIAL_POSITIONS } from "@/lib/recruiter-trial";
 import { HeroArt } from "@/components/home/HeroArt";
+import { WHATSAPP_NUMBER } from "@/config/contact";
+
+const TRIAL_DIGITS = WHATSAPP_NUMBER.replace(/\D/g, "");
+const TRIAL_CHAT = TRIAL_DIGITS ? `https://wa.me/${TRIAL_DIGITS}?text=${encodeURIComponent("Hi, I'm a recruiter and I'd like to ask about a free trial on JobsAnytime.")}` : null;
 export const Route = createFileRoute("/recruiters/")({
   validateSearch: (s: Record<string, unknown>): { start?: string } => typeof s["start"] === "string" || typeof s["start"] === "number" ? { start: String(s["start"]) } : {},
-  head: () => ({ ...pageHead("For Recruiters & Staffing Agencies", "Post once, get matched candidates, prescreened interviews and community-wide reach. Start a 14-day free trial with no card needed."), links: [{ rel: "canonical", href: canonicalUrl("/recruiters") }] }), component: RecruitersPage,
+  head: () => ({ ...pageHead("For Recruiters & Staffing Agencies", "Post once, get matched candidates, prescreened interviews and community-wide reach. Monthly plans for verified agencies. Ask us about a free trial."), links: [{ rel: "canonical", href: canonicalUrl("/recruiters") }] }), component: RecruitersPage,
 });
 function RecruitersPage() {
   useRoleShown();
@@ -65,11 +69,16 @@ function RecruitersPage() {
       <p className="mb-4 text-sm font-semibold uppercase text-primary">For recruiters</p>
       <h1 className="max-w-xl text-4xl font-bold leading-tight text-ink sm:text-5xl lg:text-[3.5rem]">Hire faster with JobsAnytime</h1>
       <p className="mt-5 max-w-lg text-lg text-muted-foreground">Post once, get matched candidates, prescreened interviews and community-wide reach.</p>
-      <Button size="lg" className="mt-7 h-auto min-h-12 whitespace-normal" disabled={!known || waitingForTrial || (isEmployer && trial.isError)} loading={busy} loadingText="Opening your trial…" onClick={() => void begin()}>{action === "continue" ? "Go to your trial" : action === "plans" ? "See plans" : "Start 14-Day Free Trial"} <ArrowRight className="size-4 shrink-0" /></Button>
-      <p className="mt-3 max-w-lg text-sm text-muted-foreground">{action === "continue" && trial.data ? `Free trial: ${trialDaysLeft(trial.data.ends_at)} days left · ${trial.data.active_posts} / 50 active jobs` : action === "plans" ? "Your free trial has ended." : "No card needed · Up to 50 active jobs · Trial jobs show on the website only — no WhatsApp or email distribution."}</p>
+      {/* Aron (Dec 30): no self-serve trial button. Recruiters see the plans and ask us for a trial; a trial already running keeps its button. */}
+      {action === "continue" ? <>
+        <Button size="lg" className="mt-7 h-auto min-h-12 whitespace-normal" disabled={!known || waitingForTrial || (isEmployer && trial.isError)} loading={busy} loadingText="Opening your trial…" onClick={() => void begin()}>Go to your trial <ArrowRight className="size-4 shrink-0" /></Button>
+        {trial.data ? <p className="mt-3 max-w-lg text-sm text-muted-foreground">{`Free trial: ${trialDaysLeft(trial.data.ends_at)} days left · ${trial.data.active_posts} / 50 active jobs`}</p> : null}
+      </> : <div className="mt-7 flex flex-wrap gap-3">
+        <Button asChild size="lg" className="h-auto min-h-12 whitespace-normal"><Link to="/pricing">See plans and pricing <ArrowRight className="size-4 shrink-0" /></Link></Button>
+        {TRIAL_CHAT ? <Button asChild size="lg" variant="outline" className="h-auto min-h-12 whitespace-normal"><a href={TRIAL_CHAT} target="_blank" rel="noopener noreferrer">Ask about a free trial</a></Button> : null}
+      </div>}
       {isEmployer && trial.error ? <p role="alert" className="mt-3 text-sm text-destructive">{trial.error.message}</p> : null}
       {!open && error ? <p role="alert" className="mt-3 text-sm text-destructive">{error}</p> : null}
-      <Button asChild variant="link" className="mt-3 h-auto px-0"><Link to="/recruiters/paste">Paste your jobs first</Link></Button>
     </div>
     <HeroArt className="pointer-events-none hidden lg:block" />
     </div></section>
