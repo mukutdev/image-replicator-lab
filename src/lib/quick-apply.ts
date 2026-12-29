@@ -52,6 +52,9 @@ export function validateResumeFile(file: { name: string; size: number }): string
   return null;
 }
 export const validEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim());
+/** Aron #6: a full name is at least two words, letters only (hyphen, apostrophe and dot allowed inside a word). */
+export const validFullName = (v: string) => /^\p{L}[\p{L}\p{M}'’.-]*(?:\s+\p{L}[\p{L}\p{M}'’.-]*)+$/u.test(v.trim());
+export const FULL_NAME_ERROR = "Enter your first and last name, letters only (for example Sarah Cohen).";
 
 export async function fileToBase64(file: Blob): Promise<string> {
   const bytes = new Uint8Array(await file.arrayBuffer());

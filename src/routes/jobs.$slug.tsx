@@ -292,7 +292,7 @@ function JobDetail({ jobOverride, preview = false }: { jobOverride?: PublicJobDe
               <ApplyDialog open={applyOpen} onOpenChange={setApplyOpen} jobId={job.id} jobTitle={job.title} company={employer.name ?? "the employer"} usesScreening={!!prescreen.data && prescreen.data.mode !== "off"} onApplied={() => setJustApplied(true)} />
             ) : null}
             {!job.is_demo && !ref && (!session || quickMode) ? (
-              <QuickApplyDialog open={applyOpen} onOpenChange={setApplyOpen} jobId={job.id} jobTitle={job.title} company={employer.name ?? "the employer"} usesScreening={!!prescreen.data && prescreen.data.mode !== "off"} resumeSaved={savedQuick} onApplied={() => setJustApplied(true)} />
+              <QuickApplyDialog open={applyOpen} onOpenChange={setApplyOpen} jobId={job.id} jobTitle={job.title} company={employer.name ?? "the employer"} usesScreening={!!prescreen.data && prescreen.data.mode !== "off"} resumeSaved={savedQuick} alertTarget={{ categorySlug: job.category_slug ?? undefined, marketSlug: job.market_slug ?? undefined }} onApplied={() => setJustApplied(true)} />
             ) : null}
             {!job.is_demo ? <span data-tour="job-save" className="max-sm:hidden"><SaveJobButton jobId={job.id} title={job.title} /></span> : null}
             <ShareMenu share={share}>

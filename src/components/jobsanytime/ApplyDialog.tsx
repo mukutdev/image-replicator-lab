@@ -1,3 +1,4 @@
+import { FULL_NAME_ERROR, validFullName } from "@/lib/quick-apply";
 import { BufferedTextarea } from "@/components/jobsanytime/BufferedField";
 import { track } from "@/lib/site-analytics";
 import { AnimatedCheck } from "@/components/motion/Framer";
@@ -63,8 +64,10 @@ export function ApplyDialog({ open, onOpenChange, jobId, jobTitle, company, uses
       const finalName = (name ?? p?.full_name ?? "").trim();
       // Dec 28: the database needs at least 2 characters (a Google account named "K" was blocked with a vague error).
       if (finalName.length < 2) throw new DbFriendlyError("Enter your full name so the employer knows who you are.");
+      // Aron #6: a name typed here must be first + last name, letters only (names already on the account are left alone).
+      if (name !== null && name.trim() !== (p?.full_name ?? "").trim() && !validFullName(name)) throw new DbFriendlyError(FULL_NAME_ERROR);
       const finalPhone = (phone ?? p?.phone ?? "").trim();
-      const finalShare = share ?? storedShare ?? true;
+      const finalShare = share ?? storedShare ?? false;
       if (finalName !== (p?.full_name ?? "") || finalPhone !== (p?.phone ?? "")) {
         await updateMyProfile({ full_name: finalName, phone: finalPhone || null });
       }
@@ -98,7 +101,7 @@ export function ApplyDialog({ open, onOpenChange, jobId, jobTitle, company, uses
   const savedName = storedName && storedName.length >= 2 && name === null ? storedName : undefined;
   const nameValue = name ?? (storedName && storedName.length >= 2 ? storedName : "");
   const phoneValue = phone ?? prof.data?.p?.phone ?? "";
-  const shareValue = share ?? storedShare ?? true;
+  const shareValue = share ?? storedShare ?? false;
   const c = prof.data?.c;
 
   return (

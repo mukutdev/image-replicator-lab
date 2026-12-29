@@ -15,18 +15,20 @@ import { HelpTip } from "./HelpTip";
 import { authSession } from "@/lib/auth-session";
 import { CODE_RESEND_SECONDS, codeSchema, resendSeconds } from "@/lib/email-code";
 import { findInterviewSession } from "@/lib/prescreen";
-import { completeQuickApply, entryForJob, QUICK_APPLY_MESSAGE, quickApplyInline, readEntries, saveEntry, sendQuickApplyCode, startQuickApply, validateResumeFile, validEmail } from "@/lib/quick-apply";
+import { completeQuickApply, entryForJob, QUICK_APPLY_MESSAGE, quickApplyInline, readEntries, saveEntry, sendQuickApplyCode, startQuickApply, validateResumeFile, validEmail, validFullName, FULL_NAME_ERROR } from "@/lib/quick-apply";
+import { createJobAlert } from "@/lib/db/alerts";
 
 type Step = "form" | "code" | "done";
 
 /** Signed-out apply on the job page: form → email code → sent. The application is saved before the code is sent. */
-export function QuickApplyDialog({ open, onOpenChange, jobId, jobTitle, company, usesScreening = false, onApplied, resumeSaved = false }: {
+export function QuickApplyDialog({ open, onOpenChange, jobId, jobTitle, company, usesScreening = false, onApplied, resumeSaved = false, alertTarget }: {
+  alertTarget?: { categorySlug?: string | undefined; marketSlug?: string | undefined } | undefined;
   open: boolean; onOpenChange: (v: boolean) => void; jobId: string; jobTitle: string; company: string; usesScreening?: boolean; onApplied: () => void; resumeSaved?: boolean;
 }) {
   const qc = useQueryClient();
   const [step, setStep] = useState<Step>("form");
   const [name, setName] = useState(""); const [phone, setPhone] = useState(""); const [email, setEmail] = useState("");
-  const [note, setNote] = useState(""); const [share, setShare] = useState(true); const [file, setFile] = useState<File | null>(null);
+  const [note, setNote] = useState(""); const [share, setShare] = useState(false); const [alertsOptIn, setAlertsOptIn] = useState(false); const [file, setFile] = useState<File | null>(null);
   const [err, setErr] = useState<string | null>(null); const [busy, setBusy] = useState(false);
   const [code, setCode] = useState(""); const [codeErr, setCodeErr] = useState<string | null>(null);
   const [resendAt, setResendAt] = useState(0); const [seconds, setSeconds] = useState(0);
@@ -56,7 +58,8 @@ export function QuickApplyDialog({ open, onOpenChange, jobId, jobTitle, company,
   async function submit() {
     setErr(null);
     if (!name.trim()) return setErr("Enter your full name so the employer knows who you are.");
-    if (!validEmail(email)) return setErr("Enter a valid email address.");
+    if (!validFullName(name)) return setErr(FULL_NAME_ERROR);
+    if (!validEmail(email)) return setErr("Enter a valid email address, like name@example.com.");
     if (!file) return setErr("Add your resume to apply.");
     setBusy(true);
     try {
@@ -93,6 +96,7 @@ export function QuickApplyDialog({ open, onOpenChange, jobId, jobTitle, company,
       const sentHere = results.some(r => r.status === "applied");
       if (sentHere) {
         track("application_submitted", { job_id: jobId, method: "quick" }); setOutcome(null); onApplied();
+        if (alertsOptIn && alertTarget) void createJobAlert(email, "daily", alertTarget).catch(() => { /* the application went through; alerts can be set up later */ });
         void import("@/lib/resume-parse").then(m => m.parseMyResume()).catch(() => { /* reading can be retried from the resume page */ });
         const appId = results.find(r => r.status === "applied")?.application_id;
         if (usesScreening && appId) void findInterviewSession(appId).then(id => { if (id) setInterviewId(id); }).catch(() => {});
@@ -176,6 +180,11 @@ export function QuickApplyDialog({ open, onOpenChange, jobId, jobTitle, company,
                 Share my phone and email
                 <HelpTip text="When enabled, employers you apply to can see your phone and email. Otherwise, they can reach you only through JobsAnytime." />
               </label>
+              {alertTarget ? <label className="flex items-center gap-2 text-xs text-ink">
+                <Checkbox checked={alertsOptIn} onCheckedChange={v => setAlertsOptIn(v === true)} />
+                Email me new jobs like this
+              </label> : null}
+              <p className="text-xs text-muted-foreground">We create your free account so you can track applications.</p>
               {err ? <p role="alert" className="rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive">{err}</p> : null}
             </form>
             <DialogFooter className="flex-col gap-2 sm:flex-col">
