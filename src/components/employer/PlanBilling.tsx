@@ -49,7 +49,8 @@ export function useBillingReturn(userId: string, search: BillingReturn) {
         .then(async (r) => {
           const receipt = (r as { receipt?: { label?: string; quantity?: number; amount_cents?: number; key?: string } } | null)?.receipt;
           // Aron #17: plan and pack payments return here, not to the payment page, so count them here too.
-          track("payment_completed", { kind, product: receipt?.key ?? receipt?.label ?? kind, ...(typeof receipt?.amount_cents === "number" ? { cents: receipt.amount_cents } : {}) });
+          // payment_completed is sent by the database when the payment turns paid (counts even if the buyer never comes back).
+          track("payment_confirmed_page", { kind, product: receipt?.key ?? receipt?.label ?? kind });
           if (kind === "plan") {
             const fresh = await qc.fetchQuery(employerPlanQuery(userId)).catch(() => null);
             toast.success(`Your ${fresh?.plan?.label ?? receipt?.label ?? "monthly"} plan is active`);

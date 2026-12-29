@@ -72,7 +72,8 @@ function SignupPage() {
     });
     clearPendingSignup();
     if (result.returning) toast.success("Welcome back — you already have an account.");
-    track(result.returning ? "login_completed" : "signup_completed", { role, source: "signup", method: "email_code" });
+    // signup_completed is sent by the database for every new account (form, Google, apply), so only logins are tracked here.
+    if (result.returning) track("login_completed", { role, source: "signup", method: "email_code" });
     if (!result.returning && role === "exploring") toast.message("You can finish your profile any time.");
     // Dec 26 (Aron #1): a team invite for this email joins the inviting company right away, new or returning account,
     // whichever role was picked, so the person lands in that company's employer area.

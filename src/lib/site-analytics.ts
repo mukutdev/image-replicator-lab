@@ -182,7 +182,7 @@ export const TRACK_EVENTS = [
   "job_search", "job_viewed", "apply_started", "application_submitted", "job_alert_created",
   "resume_started", "resume_step_completed", "resume_completed", "resume_uploaded",
   "signup_completed", "login_completed",
-  "job_post_started", "job_post_preview", "job_post_submitted", "checkout_started", "payment_completed",
+  "job_post_started", "job_post_preview", "job_post_submitted", "checkout_started", "payment_completed", "payment_confirmed_page",
   "assistant_question", "whatsapp_clicked",
 ] as const;
 export type TrackEvent = (typeof TRACK_EVENTS)[number];

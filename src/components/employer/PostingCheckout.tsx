@@ -149,8 +149,9 @@ export function PostingCheckout({ userId, jobTitle, jobLocation, hasSalary, hasT
       }
       if (r.jobId) {
         // Paid post saved as draft → open Stripe checkout.
-        const url = await startCheckout(r.jobId, method as PaidProduct, window.location.origin, undefined, setRedirectAmount);
-        track("checkout_started", { product: String(method), kind: "post" });
+        let cents: number | null = null;
+        const url = await startCheckout(r.jobId, method as PaidProduct, window.location.origin, undefined, (c) => { cents = c; setRedirectAmount(c); });
+        track("checkout_started", { product: String(method), kind: "post", job_id: r.jobId, ...(cents !== null ? { cents } : {}) });
         await new Promise(resolve => setTimeout(resolve, 300));
         window.location.assign(url);
         return; // keep the spinner while the browser navigates away

@@ -27,7 +27,8 @@ function Success() {
   });
   useEffect(() => {
     if (!q.data) return;
-    track("payment_completed", { product: q.data.product, kind: q.data.kind, cents: q.data.amount_cents });
+    // payment_completed itself is sent by the database; this only marks that the buyer saw the receipt.
+    track("payment_confirmed_page", { product: q.data.product, kind: q.data.kind });
     const draft = readDraft(`ja:draft:post-job:${session.userId}`);
     const id = q.data.job_id ?? job;
     // Without a job id, don't discard a possibly unrelated local draft.
