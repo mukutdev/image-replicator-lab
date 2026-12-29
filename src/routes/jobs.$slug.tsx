@@ -14,6 +14,7 @@ import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { ArrowRight, Briefcase, Check, Clock, Lock, MapPin, Share2 } from "lucide-react";
 import { ApplyDialog } from "@/components/jobsanytime/ApplyDialog";
 import { QuickApplyDialog } from "@/components/jobsanytime/QuickApplyDialog";
+import { ReportJobButton } from "@/components/jobsanytime/ReportJobDialog";
 import { entryForJob, readEntries } from "@/lib/quick-apply";
 import { SaveJobButton } from "@/components/jobsanytime/SaveJobButton";
 import { JobAlertBox } from "@/components/jobsanytime/JobAlertBox";
@@ -335,6 +336,7 @@ function JobDetail({ jobOverride, preview = false }: { jobOverride?: PublicJobDe
                 : <Link to="/jobs" search={{ loc: areaLink.loc }}>{areaLink.label}</Link>}</li> : null}
             </ul>
           </Section>
+          {!job.is_demo && !jobClosed ? <div className="border-t border-border pt-4"><ReportJobButton jobId={job.id} signedIn={!!session} /></div> : null}
         </article>
 
         <aside className="space-y-6 lg:sticky lg:top-24 lg:h-fit">
