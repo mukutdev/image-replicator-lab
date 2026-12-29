@@ -48,7 +48,16 @@ import { suggestionSearch } from "@/lib/job-search-suggest";
 const WhoAreYouDialog = lazy(() => import("@/components/home/WhoAreYouDialog"));
 
 export const Route = createFileRoute("/")({
-  loader: ({ context }) => context.queryClient.ensureQueryData(seoPageQuery("home")),
+  // SEO (#3/#26): the new-jobs list and counts load on the server too, so the first HTML has real job links for Google.
+  // They never block the page: a failed read just leaves the browser to load them as before.
+  loader: async ({ context }) => {
+    const [seo] = await Promise.all([
+      context.queryClient.ensureQueryData(seoPageQuery("home")),
+      context.queryClient.ensureQueryData({ queryKey: ["home-jobs"], queryFn: () => listHomeJobs(), staleTime: 60_000 }).catch(() => null),
+      context.queryClient.ensureQueryData(publicCountsQuery()).catch(() => null),
+    ]);
+    return seo;
+  },
   head: ({ loaderData }) => {
     const head = seoPageHead(loaderData, SEO_DEFAULTS["home"] ?? { title: "JobsAnytime — Jewish Jobs in NY & NJ | Post a free job", description: "Reach 30,000+ job seekers on WhatsApp and JobsAnytime.net. Post a job free, build a free AI resume, and get new jobs by email alerts and WhatsApp." }, "/");
     return { ...head, links: [...head.links, { rel: "preload", as: "image", href: heroHomeUrl, fetchPriority: "high" }] };
