@@ -6,6 +6,7 @@ import { PageHeader } from "@/components/jobsanytime";
 import { pageHead } from "@/lib/seo";
 import { AtsSection } from "@/components/employer/AtsSection";
 import { WeeklyEmailSwitch } from "@/components/jobsanytime/WeeklyEmailSwitch";
+import { DeleteAccountRequest } from "@/components/jobsanytime/AccountPrivacy";
 
 export const Route = createFileRoute("/employer/settings")({
   head: () => pageHead("Employer account settings", "Manage optional password sign-in for your JobsAnytime employer account."),
@@ -21,6 +22,7 @@ function EmployerSettings() {
         <SectionCard title="Sign-in"><OptionalPassword /></SectionCard>
         <SectionCard title="Email preferences"><WeeklyEmailSwitch userId={session.userId} /></SectionCard>
         <AtsSection userId={session.userId} />
+        <SectionCard title="Delete account"><DeleteAccountRequest email={session.email} /></SectionCard>
       </FormLayout>
     </PageContainer>
   );
