@@ -18,7 +18,7 @@ export const Route = createFileRoute("/welcome")({
   head: () => pageHead("What brings you here?", "Tell JobsAnytime whether you're looking for work or hiring."),
   beforeLoad: async ({ location, context }) => {
     const ctx = await requireSignedIn(location.href, context.queryClient);
-    if (ctx.session.roles.length) throw redirect({ to: homeFor(ctx.session.roles) } as never);
+    if (ctx.session.roles.length) { const back = takeReturnTo(); throw redirect(back ? { href: back } : ({ to: homeFor(ctx.session.roles) } as never)); }
     // Invited to a company's team: join it and go straight to the employer area.
     if ((await acceptTeamInvites(context.queryClient)).joined > 0) throw redirect({ to: "/employer" } as never);
     return ctx;
@@ -55,9 +55,12 @@ function WelcomePage() {
       await qc.invalidateQueries({ queryKey: sessionQueryKey });
       setOk(true);
       await wait(SUCCESS_MS);
-      const back = role === "candidate" ? takeReturnTo() : undefined;
-      if (back) await navigate({ href: back });
-      else await navigate({ to: role === "employer" ? "/setup-company" : "/candidate" });
+      const back = takeReturnTo();
+      // Aron #12: new employers set up their company, then continue to what they started (posting, candidate search).
+      const employerBack = back && /^\/(employer|post-a-job)(\/|\?|$)/.test(back) ? back : undefined;
+      if (role === "employer") await navigate({ to: "/setup-company", search: employerBack ? { redirect: employerBack } : {} } as never);
+      else if (back) await navigate({ href: back });
+      else await navigate({ to: "/candidate" });
     } catch (e) {
       setErr(friendlyError(e));
       setBusy(false);

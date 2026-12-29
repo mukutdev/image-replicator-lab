@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useFeatureStrict } from "@/lib/feature-switches";
+import { rememberReturnTo } from "@/lib/auth";
 
 /** B3: "Continue with Google" (Sign in + Sign up). Hidden unless the google_sign_in feature switch is ON — unlike other switches this one stays off while loading or when the read fails. */
 export function GoogleSignInButton({ label = "Continue with Google" }: { label?: string }) {
@@ -11,6 +12,8 @@ export function GoogleSignInButton({ label = "Continue with Google" }: { label?:
   if (!on) return null;
   const go = async () => {
     setBusy(true); setErr(null);
+    // Aron #12: keep where the person was going (posting a job, candidate search…) through the Google round trip.
+    try { const back = new URLSearchParams(window.location.search).get("redirect"); if (back) rememberReturnTo(back); } catch { /* ignore */ }
     // New Google users pick Job seeker / Employer on /welcome; returning users are sent on to their dashboard from there.
     const { error } = await supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo: `${window.location.origin}/welcome` } });
     if (error) { setErr("Google sign-in isn't available right now. Please use your email instead."); setBusy(false); }
