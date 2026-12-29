@@ -54,6 +54,8 @@ interface ApplicantsSearch {
   waiting?: boolean | undefined;
 }
 
+const APPLICANTS_LIST_CAP = 500;
+
 export const Route = createFileRoute("/employer/applicants")({
   head: () => pageHead("Applicants", "Review everyone who applied to your jobs."),
   validateSearch: (s: Record<string, unknown>): ApplicantsSearch => ({
@@ -83,7 +85,8 @@ function EmployerApplicants() {
   const navigate = useNavigate({ from: Route.fullPath });
   const { session } = Route.useRouteContext();
   const [notFit, setNotFit] = useState<{ id: string; name: string | null | undefined } | null>(null);
-  const q = useQuery({ queryKey: ["employer", "applicants", session.userId, "all"], queryFn: () => listEmployerApplicants() });
+  // The list holds the newest 500, so a picked job loads its own applicants in full.
+  const q = useQuery({ queryKey: ["employer", "applicants", session.userId, search.job ?? "all"], queryFn: () => listEmployerApplicants(search.job) });
   const dashQ = useQuery(employerDashboardQuery(session.userId));
   const jobId = search.job;
   const jobQ = useQuery({ queryKey: ["employer", "job", session.userId, jobId], queryFn: () => getJobById(jobId!), enabled: !!jobId });
@@ -196,6 +199,7 @@ function EmployerApplicants() {
 
       {!search.waiting && tab !== "all" && STAGE_HINT[tab] ? <p className="text-sm text-muted-foreground">{STAGE_HINT[tab]}</p> : null}
       {search.waiting ? <p className="text-sm text-muted-foreground">These applicants have waited more than {WAITING_DAYS} days. Give them an answer.</p> : null}
+      {!search.job && all.length >= APPLICANTS_LIST_CAP ? <p className="text-sm text-muted-foreground">Showing your newest {APPLICANTS_LIST_CAP} applicants. Pick a job to see all of its applicants.</p> : null}
 
       {guide ? (
         <div className="relative rounded-xl border border-primary/30 bg-primary/5 p-4 pr-10">
