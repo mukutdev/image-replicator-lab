@@ -1,0 +1,5 @@
+-- Dec 29 (Mukut approved): team_accept_invites() — an invitee who signed up first and got an EMPTY company of their own
+-- (only them, no jobs, no ATS, no subscription, nobody else ever joined) leaves it and joins the inviting team.
+-- Nothing is deleted. A company with any real data still blocks the join with the old message.
+-- Applied as migration team_accept_invites_leave_empty_company; helper private.team_company_is_empty(company, user).
+-- Tested in a rolled-back transaction: empty case joined=1 (left own co, row kept); company with a job -> blocked.
