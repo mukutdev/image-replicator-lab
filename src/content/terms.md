@@ -1,4 +1,4 @@
-Last updated: December 12, 2026
+Last updated: December 29, 2026
 
 # Terms of Service
 
@@ -14,6 +14,7 @@ JobsAnytime provides a platform where employers post and distribute jobs, and ca
 
 - You must be at least 18 years old to create an account.
 - Give us true information and keep it up to date. One person or company per account, unless you use our team features.
+- When you apply to a job without an account, we create a free job seeker account for you with the email you gave, so you can track your applications. Applying means you agree to these terms for that account. You can ask us to delete it at any time.
 - Keep your sign-in private. You are responsible for what happens in your account. Tell us right away at support@jobsanytime.net if you think someone else is using it.
 - We may pause or close an account that breaks these terms, misleads people, or puts other users at risk.
 
@@ -35,7 +36,8 @@ We may review posts before or after they go live, and we may edit wording to mee
 - An employer can publish one free job post every 6 months.
 - A free post appears on the JobsAnytime website for 30 days. It is not sent on WhatsApp, in the weekly email or in job alerts, and it does not include AI interview credits.
 - Free posts must show a salary range.
-- A free account can start a conversation with one job seeker. Contacting more job seekers needs a paid post or a monthly plan.
+- A free account can contact up to 10 new job seekers a month. People who applied to your jobs, and people you already contacted, don't count. Contacting more job seekers needs a paid post or a monthly plan.
+- You can post a job confidentially. The listing then shows "Private employer" instead of your company name, and your name is not shown or used in search.
 
 ## How jobs are shared
 
@@ -72,6 +74,8 @@ JobsAnytime uses AI to help write job posts, match candidates to jobs and run op
 ## Referral bonuses
 
 Some jobs offer a referral bonus for referring a candidate who is hired. Referral bonuses are paid through JobsAnytime, not directly by the employer to the referrer.
+
+- The minimum referral bonus is $75.
 
 - Before posting a job with a bonus, the employer keeps a valid payment method on file, accepts these referral terms, and authorizes JobsAnytime to charge that payment method for the bonus after a verified hire.
 - The first valid referral of a candidate to an employer owns that referral. A referral expires if the candidate is not hired within 12 months of being referred. If the employer hires the referred candidate within those 12 months, the bonus is owed, even if the hire happened outside JobsAnytime.

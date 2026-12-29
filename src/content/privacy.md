@@ -1,4 +1,4 @@
-Last updated: December 10, 2026
+Last updated: December 29, 2026
 
 # Privacy Policy
 
@@ -43,7 +43,8 @@ We do not sell your personal information.
 
 ## What employers can see
 
-- "Share my phone and email" is on by default, so employers you apply to can see your phone number and email. You can turn it off on your profile or when you apply; then they contact you through JobsAnytime messages.
+- "Share my phone and email" is off by default. If you turn it on (on your profile or when you apply), employers you apply to can see your phone number and email; otherwise they contact you through JobsAnytime messages.
+- When you apply without an account, we create a free account for you with your name and email so you can track your applications. You can ask us to delete it at any time.
 - Your resume file is sent as you uploaded it, so it shows any contact details you put in it.
 - If you turn on "Let employers find me", employers can find your first name and last initial, headline, city, skills and work history.
 - When you apply to a job, that employer can see your full name, profile, resume and any interview answers for that application.
