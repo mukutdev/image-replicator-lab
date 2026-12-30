@@ -32,8 +32,8 @@ describe("employer list", () => {
     expect(EMPLOYER_POINTS[1]).toBe("Matches ranked Strong / Good / Potential — with the reason why.");
     expect(EMPLOYER_SPECIAL).toBe("Something special: 10% of our profits go to TorahAnytime.");
   });
-  it("does not mention the WhatsApp network or weekly email blast yet", () => {
-    expect(EMPLOYER_POINTS.join(" ")).not.toMatch(/whatsapp|weekly|email blast/i);
+  it("promises the WhatsApp network and weekly email blast for paid jobs only", () => {
+    expect(EMPLOYER_POINTS[4]).toBe("Every paid job featured in our WhatsApp network and weekly email blast.");
   });
 });
 

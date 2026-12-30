@@ -36,7 +36,7 @@ describe("recruiter trial contracts", () => {
   it("retains active and ended already-running responses", async () => {
     for (const active of [true, false]) {
       rpc.mockResolvedValueOnce({ data: { ok: true, already: true, active, ends_at: "2026-12-10T12:00:00Z" }, error: null });
-      expect(await startTrial("200+")).toMatchObject({ already: true, active });
+      expect(await startTrial("50+")).toMatchObject({ already: true, active });
     }
   });
   it("uses the server trial counts and supports a company not yet set up", async () => {
