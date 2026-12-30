@@ -1,0 +1,7 @@
+-- Dec 30 (Aron): Bhired invited name+ja@bhirednyc.com (their application-inbox aliases); people signed up as
+-- name@bhirednyc.com and got their own empty company instead of joining. team_accept_invites now also matches an
+-- invite to name+anything@domain for name@domain (same inbox), and marks duplicate invites for a team you are
+-- already on as accepted. Applied as migration "team_invites_match_plus_alias". Tested (rolled back): ari@ and sapo@
+-- both join Bhired on their next sign-in (their empty companies are left, not deleted).
+-- Matching clause:
+--   where (lower(btrim(i.email)) = e or regexp_replace(lower(btrim(i.email)), '\+[^@]*@', '@') = regexp_replace(e, '\+[^@]*@', '@'))
