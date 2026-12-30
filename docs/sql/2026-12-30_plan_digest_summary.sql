@@ -1,0 +1,4 @@
+-- Applied live 2026-12-30 (migration plan_digest_add_summary).
+-- Aron: the daily 8 AM plan text had no summary. Each job now also shows the job type (💼) and a short summary (📝, ~220 chars,
+-- same HTML cleanup as single group posts). Timing, daily limit and approval rule unchanged.
+-- Verified with a rolled-back preview: Bhired / Clinical Director renders title, location, type, pay, summary, apply link.
