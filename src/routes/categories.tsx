@@ -9,7 +9,7 @@ import { seoPageQuery, seoPageHead, SEO_DEFAULTS } from "@/lib/seo-pages";
 import { PublicRouteError, PublicRouteNotFound } from "@/components/jobsanytime/PublicRouteStates";
 
 export const Route = createFileRoute("/categories")({
-  loader: ({ context }) => context.queryClient.ensureQueryData(seoPageQuery("categories")),
+  loader: async ({ context }) => { await context.queryClient.prefetchQuery({ queryKey: ["public-facets"], queryFn: listLiveFacets }); return context.queryClient.ensureQueryData(seoPageQuery("categories")); },
   head: ({ loaderData }) => seoPageHead(loaderData, SEO_DEFAULTS["categories"] ?? { title: "All job categories", description: "Browse job categories." }, "/categories"),
   errorComponent: PublicRouteError,
   notFoundComponent: PublicRouteNotFound,

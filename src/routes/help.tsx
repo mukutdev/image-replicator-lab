@@ -10,7 +10,7 @@ import { HelpSearchBox } from "@/components/jobsanytime/HelpSuggestions";
 import { Skeleton } from "@/components/ui/skeleton";
 import { seoPageQuery, seoPageHead, SEO_DEFAULTS } from "@/lib/seo-pages";
 import { PublicRouteError, PublicRouteNotFound } from "@/components/jobsanytime/PublicRouteStates";
-export const Route = createFileRoute("/help")({ loader: ({ context }) => context.queryClient.ensureQueryData(seoPageQuery("help")), head: ({ loaderData }) => seoPageHead(loaderData, SEO_DEFAULTS["help"] ?? { title: "Help", description: "JobsAnytime help." }, "/help"), errorComponent: PublicRouteError, notFoundComponent: PublicRouteNotFound, component: HelpPage });
+export const Route = createFileRoute("/help")({ loader: async ({ context }) => { await context.queryClient.prefetchQuery(helpArticlesQuery()); return context.queryClient.ensureQueryData(seoPageQuery("help")); }, head: ({ loaderData }) => seoPageHead(loaderData, SEO_DEFAULTS["help"] ?? { title: "Help", description: "JobsAnytime help." }, "/help"), errorComponent: PublicRouteError, notFoundComponent: PublicRouteNotFound, component: HelpPage });
 function HelpPage() {
   const { data: session } = useSessionInfo();
   const articles = useQuery(helpArticlesQuery());

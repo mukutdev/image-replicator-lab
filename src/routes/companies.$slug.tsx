@@ -14,6 +14,8 @@ import { canonicalUrl } from "@/config/site";
 
 const companyQuery = (slug: string) => queryOptions({ queryKey: ["public-company", slug], queryFn: () => getCompanyBySlug(slug) });
 
+const companyJobsQuery = (companyId: string) => queryOptions({ queryKey: ["public-jobs", "company", companyId], queryFn: () => listPublicJobs({ companyId }), staleTime: 60_000 });
+
 export const Route = createFileRoute("/companies/$slug")({
   loader: async ({ params, context }) => {
     const c = await context.queryClient.ensureQueryData({ ...companyQuery(params.slug), revalidateIfStale: true });
@@ -22,6 +24,8 @@ export const Route = createFileRoute("/companies/$slug")({
       if (other && other !== params.slug) throw redirect({ to: "/companies/$slug", params: { slug: other }, statusCode: 301 });
       throw notFound();
     }
+    // QA Dec 30: load the job list on the server too, so the page (and Google / link previews) never shows "0 open jobs" while loading.
+    await context.queryClient.prefetchQuery(companyJobsQuery(c.id));
     return { name: c.name, about: (c.about ?? `Open jobs at ${c.name} on JobsAnytime.`).slice(0, 160) };
   },
   head: ({ loaderData, params }) => {
@@ -59,7 +63,7 @@ function CompanyNotFound() {
 function CompanyDetail() {
   const { slug } = Route.useParams();
   const { data: company } = useSuspenseQuery(companyQuery(slug));
-  const jobs = useQuery({ queryKey: ["public-jobs", "company", company?.id], queryFn: () => listPublicJobs({ companyId: company!.id }), enabled: !!company });
+  const jobs = useQuery({ ...companyJobsQuery(company?.id ?? ""), enabled: !!company });
   if (!company) return <CompanyNotFound />;
   const list = jobs.data?.rows ?? [];
   const total = jobs.data?.total ?? 0;
@@ -88,7 +92,7 @@ function CompanyDetail() {
               </div>
             </div>
             <Button asChild size="lg" className="bg-primary text-primary-foreground hover:bg-primary-hover">
-              <a href="#open-jobs"><span className="nums">{`See ${total} open ${total === 1 ? "job" : "jobs"}`}</span></a>
+              <a href="#open-jobs"><span className="nums">{jobs.data ? `See ${total} open ${total === 1 ? "job" : "jobs"}` : "See open jobs"}</span></a>
             </Button>
           </div>
         </div>
@@ -103,7 +107,7 @@ function CompanyDetail() {
             </section>
           ) : null}
           <section id="open-jobs" className="scroll-mt-24">
-            <h2 className="text-xl font-semibold text-ink">Open jobs <span className="nums text-muted-foreground">({total})</span></h2>
+            <h2 className="text-xl font-semibold text-ink">Open jobs {jobs.data ? <span className="nums text-muted-foreground">({total})</span> : null}</h2>
             {jobs.isLoading ? (
               <div className="mt-4 space-y-3">{[0, 1].map((i) => <JobCardSkeleton key={i} />)}</div>
             ) : list.length ? (
