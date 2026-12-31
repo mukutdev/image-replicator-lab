@@ -1,0 +1,8 @@
+-- Applied live 2026-12-31 (migration plan_digest_one_company_90min_apart).
+-- Aron (agreed Dec 29): each company's post goes out 1.5 hours apart.
+-- private.plan_whatsapp_digest(_send, _at): one company per run, from 09:30 NY, >= 90 min after the previous company's text
+-- that day (5 min tolerance), each company at most one text a day; Friday/erev 13:00 cutoff, Shabbat/Yom Tov via whatsapp_send_open(_at).
+-- Config in app_settings 'whatsapp_plan_digest': start (default 09:30), gap_minutes (default 90). Company order = by name.
+-- Cron 15: '0,30 13-23 * * *' (every 30 min UTC); NY time handled inside, so no manual DST change on Mar 8.
+-- Verified with rolled-back simulation of Dec 31: 08:00-09:00 none, 09:30 Bhired (2), 10:00-10:30 none, 11:00 Mai (2), then none.
+-- Approval deadline for same-day posting is now 9:30 AM NY.
