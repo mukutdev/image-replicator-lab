@@ -8,6 +8,7 @@ import { sendMail } from "./mailer.ts";
 // Safe to call publicly: it only ever sends a notification the database queued, once.
 // v32 (Dec 16, Aron): application copies go to adport26@gmail.com for every job; job alert boxes are fully clickable.
 // v35 (Dec 20, Aron): new-applicant emails set Reply-To to the applicant and show their email, so employer replies reach the candidate.
+// v37 (Jan 1, 2027, Aron): free_post_followup — 24 h after a free post goes live, offer the WhatsApp Blast.
 // v25 (Dec 7, Aron): application_created also sends the job seeker a warm "Application received" email.
 const SITE = Deno.env.get("SITE_URL") ?? "https://jobsanytime.mukutdev.site";
 const SENDER_EMAIL = Deno.env.get("BREVO_SENDER_EMAIL") ?? "noreply@jobsanytime.ai";
@@ -471,6 +472,29 @@ async function build(db: any, item: any): Promise<Mail[]> {
         intro: `We couldn't charge the card for ${strong(sub.companies?.name ?? "your company")}'s ${strong(`${label} plan`)}. Your posts that are already live stay up.`,
         action: button("Update card", `${SITE}/employer/billing`),
         note: "We'll try the card again over the next few days. Until the payment goes through, new posts can't use the plan." }) }];
+    }
+    case "free_post_followup": {
+      // v37 (Jan 1, Aron): 24 h after a free post goes live — offer to send it to the WhatsApp job network.
+      // Rechecked here so nothing goes out for a job that was upgraded, paid or closed after it was queued.
+      const { data: job } = await db.from("jobs").select("id, title, slug, status, post_type, paid_at, expires_at, created_by, company_id, companies(name, owner_id)").eq("id", item.ref_id).maybeSingle();
+      if (!job || job.post_type !== "free" || job.paid_at || job.status !== "active" || (job.expires_at && new Date(job.expires_at).getTime() <= Date.now())) return [];
+      const to = await employerRecipient(job);
+      if (!to) return [];
+      const { data: prices } = await db.from("price_settings").select("key, cents").in("key", ["offer_free_blast", "offer_free_blast_featured"]);
+      const cents = (k: string) => Number(prices?.find((x: { key: string }) => x.key === k)?.cents ?? 0);
+      const blast = cents("offer_free_blast"), both = cents("offer_free_blast_featured");
+      if (blast < 100 && both < 100) return [];
+      const usd = (c: number) => `$${(c / 100).toFixed(c % 100 ? 2 : 0)}`;
+      const { count: applicants } = await db.from("applications").select("id", { count: "exact", head: true }).eq("job_id", job.id);
+      const n = Number(applicants ?? 0);
+      const first = String(to.name ?? "").trim().split(/\s+/)[0];
+      const offers = [blast >= 100 ? `<li style="margin:0 0 8px;">${strong(`Blast – ${usd(blast)}`)}: sent to our WhatsApp job network, where job seekers see new jobs every day.</li>` : "",
+        both >= 100 ? `<li>${strong(`Blast + Featured – ${usd(both)}`)}: the WhatsApp network, plus your job pinned at the top of the website.</li>` : ""].join("");
+      return [{ to: [to], subject: `Get more applicants for ${job.title}`, html: layout({ site: SITE, preheader: "Send your job to the JobsAnytime WhatsApp network.", eyebrow: "Your free post", title: "Want more applicants?",
+        intro: `${first ? `Hi ${esc(first)},<br><br>` : ""}Your free post ${strong(job.title)} has been live for a day${n ? ` and has ${strong(`${n} applicant${n === 1 ? "" : "s"}`)} so far` : ""}. Free posts show only on the website.`,
+        extra: `<p style="margin:16px 0 0;">Reach many more people by sending it out to job seekers directly:</p><ul style="margin:8px 0 0;padding-left:20px;">${offers}</ul>`,
+        action: button("Get my job blasted", `${SITE}/employer/jobs?offer=${job.id}`),
+        note: `It's a one-time payment for this job, no subscription. Questions? ${link("Message us on WhatsApp", WHATSAPP_CHAT)}.` }) }];
     }
     case "job_rejected": {
       const job = await jobWithCompany(item.ref_id);

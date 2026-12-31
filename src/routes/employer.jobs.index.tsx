@@ -33,16 +33,19 @@ import { employerJobLabel, employerJobState } from "@/lib/job-status";
 
 import { canUpgradeToFeatured, UPGRADE_CANCELED, UPGRADE_SUCCESS } from "@/lib/featured-upgrade";
 import { useUpgradeCheckout, useUpgradeLabel } from "@/components/employer/UpgradeFeaturedButton";
+import { FreePostOffer } from "@/components/employer/FreePostOffer";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 
 export const Route = createFileRoute("/employer/jobs/")({
   head: () => pageHead("Jobs", "Manage your job posts and applicants."),
-  validateSearch: (s: Record<string, unknown>): { tab?: ManageTab; page?: number; q?: string; sort?: ManageSort; highlight?: string; payment?: string; upgrade?: string; session_id?: string; job?: string; client?: string } => ({ ...jobPageParams({ tab: s["tab"], page: s["page"], q: s["q"], sort: s["sort"], highlight: s["highlight"] }),
+  validateSearch: (s: Record<string, unknown>): { tab?: ManageTab; page?: number; q?: string; sort?: ManageSort; highlight?: string; payment?: string; upgrade?: string; session_id?: string; job?: string; client?: string; offer?: string } => ({ ...jobPageParams({ tab: s["tab"], page: s["page"], q: s["q"], sort: s["sort"], highlight: s["highlight"] }),
     ...(typeof s["highlight"] === "string" ? { highlight: s["highlight"] } : {}),
     ...(typeof s["payment"] === "string" ? { payment: s["payment"] } : {}),
     ...(typeof s["upgrade"] === "string" ? { upgrade: s["upgrade"] } : {}),
     ...(typeof s["session_id"] === "string" ? { session_id: s["session_id"] } : {}),
     ...(typeof s["job"] === "string" ? { job: s["job"] } : {}),
     ...(typeof s["client"] === "string" ? { client: s["client"] } : {}),
+    ...(typeof s["offer"] === "string" && /^[0-9a-f-]{36}$/i.test(s["offer"]) ? { offer: s["offer"] } : {}),
   }),
   loaderDeps: ({ search }) => jobPageParams(search),
   loader: async ({ context, deps }) => {
@@ -90,6 +93,8 @@ function EmployerJobs() {
   const { data: views } = useQuery(jobViewsQuery(session.userId, data.jobs.filter(x => !["draft", "pending_approval"].includes(x.status)).map(x => x.id)));
   const qc = useQueryClient();
   const navigate = useNavigate({ from: Route.fullPath });
+  // Free-post follow-up email (Jan 1): ?offer=<job id> opens the same Blast offer shown after posting. The server checks the job.
+  const closeOffer = () => void navigate({ search: ({ offer: _o, ...rest }) => rest, replace: true });
   const [text, setText] = useState(params.q);
   const [highlight, setHighlight] = useState(search.highlight);
   const [preview, setPreview] = useState<string | null>(null);
@@ -229,6 +234,7 @@ function EmployerJobs() {
       })}</ul>
       <div className="flex flex-col items-center justify-between gap-3 text-sm sm:flex-row"><p className="nums text-muted-foreground">Showing {data.offset + 1}–{data.offset + data.jobs.length} of {data.total}</p><nav aria-label="Job pages" className="flex flex-wrap items-center justify-center gap-1"><Button size="sm" variant="outline" disabled={params.page <= 1} onClick={() => change({ page: params.page - 1 })}>Previous</Button>{jobPageNumbers(params.page, pages).map((n, i, ns) => <span key={n} className="flex items-center gap-1">{i > 0 && n > (ns[i - 1] ?? 0) + 1 ? <span className="px-1 text-muted-foreground">…</span> : null}<Button size="sm" variant={n === params.page ? "default" : "ghost"} aria-current={n === params.page ? "page" : undefined} onClick={() => change({ page: n })}>{n}</Button></span>)}<Button size="sm" variant="outline" disabled={params.page >= pages} onClick={() => change({ page: params.page + 1 })}>Next</Button></nav></div>
     </>}
+    <Dialog open={!!search.offer} onOpenChange={v => { if (!v) closeOffer(); }}><DialogContent className="max-w-lg"><DialogTitle className="sr-only">Get more applicants for your free post</DialogTitle>{search.offer ? <FreePostOffer jobId={search.offer} onSkip={closeOffer} /> : null}</DialogContent></Dialog>
     <SectionBoundary label="edit job"><JobPreviewDialog jobId={preview} onClose={() => setPreview(null)} /><EditJobDialog job={edit} onClose={() => setEdit(null)} /></SectionBoundary>
     <AlertDialog open={!!ask} onOpenChange={v => { if (!v) setAsk(null); }}><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>{ask?.to === "closed" ? "Close this job?" : "Pause this job?"}</AlertDialogTitle><AlertDialogDescription>{ask?.to === "closed" ? "It stops taking applications and is removed from job search. Applicants keep their history." : "It's hidden from job seekers until you resume it."}</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction className={ask?.to === "closed" ? "bg-destructive text-destructive-foreground hover:bg-destructive/90" : undefined} onClick={() => { if (ask) move.mutate(ask); setAsk(null); }}>{ask?.to === "closed" ? "Close job" : "Pause job"}</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
     <AlertDialog open={!!del} onOpenChange={v => { if (!v) { setDel(null); setDelBlocked(false); } }}><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>{delBlocked ? "This job has applicants" : "Delete this job?"}</AlertDialogTitle><AlertDialogDescription>{delBlocked ? "It can't be deleted, so applicants keep their history. You can close it instead — it stops taking applications." : "This can't be undone. Applicants will no longer see it."}</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel>{delBlocked ? <Button variant="destructive" disabled={del?.status === "closed"} onClick={() => { if (del) move.mutate({ j: del, to: "closed" }); setDel(null); setDelBlocked(false); }}>Close job</Button> : <AlertDialogAction className="bg-destructive text-destructive-foreground hover:bg-destructive/90" disabled={remove.isPending} onClick={e => { e.preventDefault(); if (del) remove.mutate(del); }}>{remove.isPending ? "Deleting…" : "Delete job"}</AlertDialogAction>}</AlertDialogFooter></AlertDialogContent></AlertDialog>
