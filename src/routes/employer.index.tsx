@@ -103,6 +103,8 @@ function EmployerDashboard() {
     { key: "pay", icon: CreditCard, tone: "warning" as const, text: "Drafts waiting for payment", count: att.drafts_waiting_payment, link: <Link to="/employer/jobs" search={{ tab: "drafts" }} /> },
     // Not "seen"-based: it clears once the job is renewed or closed.
     { key: "exp", icon: CalendarCheck, tone: "warning" as const, text: att.jobs_expiring_soon === 1 ? "Job ends in the next 3 days" : "Jobs end in the next 3 days", count: att.jobs_expiring_soon, link: <Link to="/employer/jobs" search={{ tab: "live", sort: "expiring" }} /> },
+    // Item 2: ATS job closed / close match to confirm / applicants waiting for an open ATS job.
+    { key: "ats", icon: AlertTriangle, tone: "warning" as const, text: att.ats_needs_link === 1 ? "A job needs attention in your ATS link" : "Jobs need attention in your ATS links", count: att.ats_needs_link, link: <Link to="/employer/settings" /> },
     { key: "trial", icon: CreditCard, tone: "warning" as const, text: "Your free trial has ended — choose a plan to keep posting", count: trialEnded ? 1 : 0, link: <Link to="/employer/billing" hash="plans" /> },
   ].filter((item) => item.count > 0) : [];
   const canMarkAll = !!att && att.new_applicants + att.screenings_ready > 0;

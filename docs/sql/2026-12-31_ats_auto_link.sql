@@ -256,3 +256,35 @@ revoke all on function private.ats_requeue_job(uuid) from public, anon, authenti
 grant execute on function public.ats_store_ext_jobs(uuid, jsonb, boolean), public.ats_auto_link(uuid), public.ats_cron_token_ok(text), public.ats_refresh_companies() to service_role;
 revoke all on function public.employer_ats_link_states(), public.employer_ats_ext_jobs() from public, anon;
 grant execute on function public.employer_ats_link_states(), public.employer_ats_ext_jobs() to authenticated;
+
+-- 11) Dashboard "Needs attention": jobs that need an ATS link decision (close match to confirm, ATS job closed) or have
+--     applicants waiting because the linked ATS job is closed. Same function as live + one key (ats_needs_link).
+create or replace function public.employer_attention()
+ RETURNS jsonb LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path TO 'public'
+AS $function$
+declare uid uuid := auth.uid(); r jsonb;
+begin
+  if uid is null or not private.is_active_user() then raise exception 'Please sign in'; end if;
+  with my_companies as (select company_id from public.company_members where user_id = uid),
+       my_jobs as (select j.id, j.status, j.company_id, j.post_type, j.paid_at, j.expires_at from public.jobs j where j.company_id in (select company_id from my_companies) and not j.is_demo)
+  select jsonb_build_object(
+    'new_applicants', (select count(*) from public.applications a join my_jobs j on j.id = a.job_id
+                        where a.status = 'applied'
+                          and not exists (select 1 from public.employer_seen s where s.company_id = j.company_id and s.kind = 'application' and s.ref_id = a.id)),
+    'screenings_ready', (select count(*) from public.prescreen_sessions ps join my_jobs j on j.id = ps.job_id
+                          where ps.status = 'processed'
+                            and not exists (select 1 from public.employer_seen s where s.company_id = j.company_id and s.kind = 'screening' and s.ref_id = ps.id)),
+    'waiting_7_days', (select count(*) from public.applications a join my_jobs j on j.id = a.job_id
+                        where a.status = 'applied' and a.created_at < now() - interval '7 days' and j.status in ('active', 'paused')),
+    'unread_messages', public.my_unread_messages(),
+    'jobs_need_changes', (select count(*) from my_jobs where status = 'rejected'),
+    'drafts_waiting_payment', (select count(*) from my_jobs where status = 'draft' and post_type <> 'free' and paid_at is null),
+    'jobs_expiring_soon', (select count(*) from my_jobs where status = 'active' and expires_at > now() and expires_at <= now() + interval '3 days'),
+    'ats_needs_link', (select count(*) from (
+        select s.job_id from private.ats_link_state s join my_jobs j on j.id = s.job_id
+         where s.state in ('suggested', 'not_open', 'linked_closed') and j.status in ('active', 'paused', 'pending_approval')
+        union
+        select sy.job_id from public.ats_syncs sy join my_jobs j on j.id = sy.job_id where sy.status = 'held') x)
+  ) into r;
+  return r;
+end $function$;
