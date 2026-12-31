@@ -69,6 +69,7 @@ import { Route as AdminSensitiveRouteImport } from './routes/admin.sensitive'
 import { Route as AdminSeoRouteImport } from './routes/admin.seo'
 import { Route as AdminSettingsRouteImport } from './routes/admin.settings'
 import { Route as AdminSubscriptionsRouteImport } from './routes/admin.subscriptions'
+import { Route as AdminWhatsappQueueRouteImport } from './routes/admin.whatsapp-queue'
 import { Route as AlertsConfirmRouteImport } from './routes/alerts.confirm'
 import { Route as AlertsUnsubscribeRouteImport } from './routes/alerts.unsubscribe'
 import { Route as CandidateIndexRouteImport } from './routes/candidate.index'
@@ -99,6 +100,7 @@ import { Route as EmployerRecruitRouteImport } from './routes/employer.recruit'
 import { Route as EmployerReferralsRouteImport } from './routes/employer.referrals'
 import { Route as EmployerSettingsRouteImport } from './routes/employer.settings'
 import { Route as EmployerTeamRouteImport } from './routes/employer.team'
+import { Route as EmployerWhatsappQueueRouteImport } from './routes/employer.whatsapp-queue'
 import { Route as HelpSlugRouteImport } from './routes/help_.$slug'
 import { Route as JobsIndexRouteImport } from './routes/jobs.index'
 import { Route as JobsSlugRouteImport } from './routes/jobs.$slug'
@@ -418,6 +420,11 @@ const AdminSubscriptionsRoute = AdminSubscriptionsRouteImport.update({
   path: '/subscriptions',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminWhatsappQueueRoute = AdminWhatsappQueueRouteImport.update({
+  id: '/whatsapp-queue',
+  path: '/whatsapp-queue',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AlertsConfirmRoute = AlertsConfirmRouteImport.update({
   id: '/alerts/confirm',
   path: '/alerts/confirm',
@@ -566,6 +573,11 @@ const EmployerSettingsRoute = EmployerSettingsRouteImport.update({
 const EmployerTeamRoute = EmployerTeamRouteImport.update({
   id: '/team',
   path: '/team',
+  getParentRoute: () => EmployerRoute,
+} as any)
+const EmployerWhatsappQueueRoute = EmployerWhatsappQueueRouteImport.update({
+  id: '/whatsapp-queue',
+  path: '/whatsapp-queue',
   getParentRoute: () => EmployerRoute,
 } as any)
 const HelpSlugRoute = HelpSlugRouteImport.update({
@@ -722,6 +734,7 @@ export interface FileRoutesByFullPath {
   '/admin/seo': typeof AdminSeoRoute
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/subscriptions': typeof AdminSubscriptionsRoute
+  '/admin/whatsapp-queue': typeof AdminWhatsappQueueRoute
   '/alerts/confirm': typeof AlertsConfirmRoute
   '/alerts/unsubscribe': typeof AlertsUnsubscribeRoute
   '/candidate/alerts': typeof CandidateAlertsRoute
@@ -750,6 +763,7 @@ export interface FileRoutesByFullPath {
   '/employer/referrals': typeof EmployerReferralsRoute
   '/employer/settings': typeof EmployerSettingsRoute
   '/employer/team': typeof EmployerTeamRoute
+  '/employer/whatsapp-queue': typeof EmployerWhatsappQueueRoute
   '/help/$slug': typeof HelpSlugRoute
   '/jobs/$slug': typeof JobsSlugRoute
   '/recruiters/paste': typeof RecruitersPasteRoute
@@ -827,6 +841,7 @@ export interface FileRoutesByTo {
   '/admin/seo': typeof AdminSeoRoute
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/subscriptions': typeof AdminSubscriptionsRoute
+  '/admin/whatsapp-queue': typeof AdminWhatsappQueueRoute
   '/alerts/confirm': typeof AlertsConfirmRoute
   '/alerts/unsubscribe': typeof AlertsUnsubscribeRoute
   '/candidate/alerts': typeof CandidateAlertsRoute
@@ -855,6 +870,7 @@ export interface FileRoutesByTo {
   '/employer/referrals': typeof EmployerReferralsRoute
   '/employer/settings': typeof EmployerSettingsRoute
   '/employer/team': typeof EmployerTeamRoute
+  '/employer/whatsapp-queue': typeof EmployerWhatsappQueueRoute
   '/help/$slug': typeof HelpSlugRoute
   '/jobs/$slug': typeof JobsSlugRoute
   '/recruiters/paste': typeof RecruitersPasteRoute
@@ -938,6 +954,7 @@ export interface FileRoutesById {
   '/admin/seo': typeof AdminSeoRoute
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/subscriptions': typeof AdminSubscriptionsRoute
+  '/admin/whatsapp-queue': typeof AdminWhatsappQueueRoute
   '/alerts/confirm': typeof AlertsConfirmRoute
   '/alerts/unsubscribe': typeof AlertsUnsubscribeRoute
   '/candidate/alerts': typeof CandidateAlertsRoute
@@ -966,6 +983,7 @@ export interface FileRoutesById {
   '/employer/referrals': typeof EmployerReferralsRoute
   '/employer/settings': typeof EmployerSettingsRoute
   '/employer/team': typeof EmployerTeamRoute
+  '/employer/whatsapp-queue': typeof EmployerWhatsappQueueRoute
   '/help_/$slug': typeof HelpSlugRoute
   '/jobs/$slug': typeof JobsSlugRoute
   '/recruiters/paste': typeof RecruitersPasteRoute
@@ -1050,6 +1068,7 @@ export interface FileRouteTypes {
     | '/admin/seo'
     | '/admin/settings'
     | '/admin/subscriptions'
+    | '/admin/whatsapp-queue'
     | '/alerts/confirm'
     | '/alerts/unsubscribe'
     | '/candidate/alerts'
@@ -1078,6 +1097,7 @@ export interface FileRouteTypes {
     | '/employer/referrals'
     | '/employer/settings'
     | '/employer/team'
+    | '/employer/whatsapp-queue'
     | '/help/$slug'
     | '/jobs/$slug'
     | '/recruiters/paste'
@@ -1155,6 +1175,7 @@ export interface FileRouteTypes {
     | '/admin/seo'
     | '/admin/settings'
     | '/admin/subscriptions'
+    | '/admin/whatsapp-queue'
     | '/alerts/confirm'
     | '/alerts/unsubscribe'
     | '/candidate/alerts'
@@ -1183,6 +1204,7 @@ export interface FileRouteTypes {
     | '/employer/referrals'
     | '/employer/settings'
     | '/employer/team'
+    | '/employer/whatsapp-queue'
     | '/help/$slug'
     | '/jobs/$slug'
     | '/recruiters/paste'
@@ -1265,6 +1287,7 @@ export interface FileRouteTypes {
     | '/admin/seo'
     | '/admin/settings'
     | '/admin/subscriptions'
+    | '/admin/whatsapp-queue'
     | '/alerts/confirm'
     | '/alerts/unsubscribe'
     | '/candidate/alerts'
@@ -1293,6 +1316,7 @@ export interface FileRouteTypes {
     | '/employer/referrals'
     | '/employer/settings'
     | '/employer/team'
+    | '/employer/whatsapp-queue'
     | '/help_/$slug'
     | '/jobs/$slug'
     | '/recruiters/paste'
@@ -1777,6 +1801,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminSubscriptionsRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/whatsapp-queue': {
+      id: '/admin/whatsapp-queue'
+      path: '/whatsapp-queue'
+      fullPath: '/admin/whatsapp-queue'
+      preLoaderRoute: typeof AdminWhatsappQueueRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/alerts/confirm': {
       id: '/alerts/confirm'
       path: '/alerts/confirm'
@@ -1987,6 +2018,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EmployerTeamRouteImport
       parentRoute: typeof EmployerRoute
     }
+    '/employer/whatsapp-queue': {
+      id: '/employer/whatsapp-queue'
+      path: '/whatsapp-queue'
+      fullPath: '/employer/whatsapp-queue'
+      preLoaderRoute: typeof EmployerWhatsappQueueRouteImport
+      parentRoute: typeof EmployerRoute
+    }
     '/help_/$slug': {
       id: '/help_/$slug'
       path: '/help/$slug'
@@ -2147,6 +2185,7 @@ interface AdminRouteChildren {
   AdminSeoRoute: typeof AdminSeoRoute
   AdminSettingsRoute: typeof AdminSettingsRoute
   AdminSubscriptionsRoute: typeof AdminSubscriptionsRoute
+  AdminWhatsappQueueRoute: typeof AdminWhatsappQueueRoute
   AdminIndexRoute: typeof AdminIndexRoute
 }
 
@@ -2181,6 +2220,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminSeoRoute: AdminSeoRoute,
   AdminSettingsRoute: AdminSettingsRoute,
   AdminSubscriptionsRoute: AdminSubscriptionsRoute,
+  AdminWhatsappQueueRoute: AdminWhatsappQueueRoute,
   AdminIndexRoute: AdminIndexRoute,
 }
 
@@ -2236,6 +2276,7 @@ interface EmployerRouteChildren {
   EmployerReferralsRoute: typeof EmployerReferralsRoute
   EmployerSettingsRoute: typeof EmployerSettingsRoute
   EmployerTeamRoute: typeof EmployerTeamRoute
+  EmployerWhatsappQueueRoute: typeof EmployerWhatsappQueueRoute
   EmployerIndexRoute: typeof EmployerIndexRoute
   EmployerJobsNewRoute: typeof EmployerJobsNewRoute
   EmployerPaymentCanceledRoute: typeof EmployerPaymentCanceledRoute
@@ -2260,6 +2301,7 @@ const EmployerRouteChildren: EmployerRouteChildren = {
   EmployerReferralsRoute: EmployerReferralsRoute,
   EmployerSettingsRoute: EmployerSettingsRoute,
   EmployerTeamRoute: EmployerTeamRoute,
+  EmployerWhatsappQueueRoute: EmployerWhatsappQueueRoute,
   EmployerIndexRoute: EmployerIndexRoute,
   EmployerJobsNewRoute: EmployerJobsNewRoute,
   EmployerPaymentCanceledRoute: EmployerPaymentCanceledRoute,

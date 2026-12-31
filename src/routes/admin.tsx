@@ -2,7 +2,7 @@ import { ShellSkeleton } from "@/components/layout/ShellSkeleton";
 import { NameNotice } from "@/components/layout/NameNotice";
 import { displayName } from "@/lib/display-name";
 import { visibleNavigation } from "@/config/features";
-import { Gift, Mic, Tags, TicketPercent, ToggleRight, UserCog, BookOpen, AtSign, MessagesSquare } from "lucide-react";
+import { Gift, ListOrdered, Mic, Tags, TicketPercent, ToggleRight, UserCog, BookOpen, AtSign, MessagesSquare } from "lucide-react";
 import { createFileRoute, Outlet } from "@tanstack/react-router";
 import { Eye, Map, DollarSign, BarChart3, Bell, Flag, MessageSquareWarning, ShieldAlert, ScrollText, Briefcase, Building2, CreditCard, ReceiptText, FileText, LayoutDashboard, Settings, Sparkles, Star, Users } from "lucide-react";
 import { PausedNotice, useSignOut } from "@/components/layout/AccountChrome";
@@ -21,6 +21,7 @@ export const adminNavItems: DashboardNavItem[] = [
   { section: "Review", to: "/admin/sensitive", label: "Sensitive information", icon: ShieldAlert },
   { section: "Review", to: "/admin/ai-content", label: "AI content", icon: Sparkles },
   { section: "Review", to: "/admin/agency-verification", label: "Agency verification", icon: Building2 },
+  { section: "Review", to: "/admin/whatsapp-queue", label: "WhatsApp queue", icon: ListOrdered },
   { section: "People", to: "/admin/candidates", label: "Job seekers", icon: Users },
   { section: "People", to: "/admin/employers", label: "Employers", icon: Building2 },
   { section: "People", to: "/admin/applications", label: "Applications", icon: FileText },

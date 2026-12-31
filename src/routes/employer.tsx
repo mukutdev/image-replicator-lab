@@ -3,7 +3,7 @@ import { PasswordNotice } from "@/components/layout/PasswordNotice";
 import { NameNotice } from "@/components/layout/NameNotice";
 import { displayName } from "@/lib/display-name";
 import { visibleNavigation } from "@/config/features";
-import { Contact, Gift, Mic, Plus, Settings, UsersRound } from "lucide-react";
+import { Contact, Gift, ListOrdered, Mic, Plus, Settings, UsersRound } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { employerSoon } from "@/lib/employer-launch";
 import { createFileRoute, Outlet, redirect, useLocation } from "@tanstack/react-router";
@@ -41,6 +41,7 @@ export const employerNavItems: DashboardNavItem[] = [
     tooltip: "Pick a job to open its screening setup",
   },
   { section: "Hiring", to: "/employer/messages", label: "Messages", icon: MessageSquare },
+  { section: "Hiring", to: "/employer/whatsapp-queue", label: "WhatsApp queue", icon: ListOrdered },
   {
     section: "Talent",
     to: "/employer/matches",
