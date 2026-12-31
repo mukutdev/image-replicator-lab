@@ -1,0 +1,5 @@
+-- Applied live 2026-12-31 (migration plan_digest_summary_first_sentence).
+-- New helper private.job_summary(description, max): summary starts at the first real paragraph (>= 80 chars containing a
+-- full sentence) so descriptions that open with a title/location/pay heading block don't repeat it. Falls back to the whole text.
+-- private.plan_whatsapp_digest now uses it (220 chars). Timing, limits and job selection unchanged.
+-- Verified (read-only preview): Bhired 2 jobs + Mai 2 jobs read as real descriptions.
