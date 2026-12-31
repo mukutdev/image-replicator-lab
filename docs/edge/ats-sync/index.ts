@@ -1,6 +1,9 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
+// v14 (Dec 31, item 2): { action: "refresh_jobs", token } (cron) -> reads every Recruiterflow job page slowly, stores a compact
+//   copy (ats_store_ext_jobs) and runs ats_auto_link. Closed Recruiterflow job -> applicant "held" (re-sent when re-linked).
+//   Resume is attached before add-to-job. "jobs" uses the full stored list (Recruiterflow ignores only_open, 100 per page).
 // v13 Dec 26: Recruiterflow 409 "already exists" -> reuse the existing candidate and add to the job (Aron #3/#5).
 // ATS connect: sends JobsAnytime applicants to the employer's own Crelate or Recruiterflow account.
 //   { sync_id }          -> send one queued applicant (called by the database on apply / "Send to ATS" / retries; safe to call twice)
@@ -28,6 +31,9 @@ type Any = any;
 class AtsError extends Error {
   constructor(message: string, public retry: boolean, public status = 0, public data: Any = null) { super(message); }
 }
+// The linked ATS job is closed: keep the applicant waiting ("held") instead of failing; re-sent when the job is re-linked.
+class HeldError extends Error {}
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 function shortText(v: unknown, n = 160) {
   return String(v ?? "").replace(/\s+/g, " ").trim().slice(0, n);
@@ -115,14 +121,7 @@ async function sendRecruiterflow(svc: Any, w: Any): Promise<{ id: string; warnin
     }
   }
   const warnings: string[] = [];
-  if (w.external_job_id) {
-    if (!/^\d+$/.test(String(w.external_job_id))) throw new AtsError("The linked Recruiterflow job id must be a number. Link the job again.", false);
-    try {
-      await atsCall("recruiterflow", w.key, "POST", "/candidate/add-to-job", { body: { id: Number(id), job_id: Number(w.external_job_id), applied: 1 } });
-    } catch (e) {
-      if (!(e instanceof AtsError) || !/already/i.test(e.message)) throw e;
-    }
-  } else warnings.push("Not linked to a Recruiterflow job, so the candidate was added without a job.");
+  // Resume first: if adding to the job fails later, the retry reuses this candidate (created = false) and would skip it.
   if (created) {
     const file = await resumeBlob(svc, c.resume_path ?? null, c.full_name);
     if (file) {
@@ -134,6 +133,17 @@ async function sendRecruiterflow(svc: Any, w: Any): Promise<{ id: string; warnin
       catch (e) { warnings.push("Resume not attached: " + (e as Error).message); }
     } else if (c.resume_path) warnings.push("Resume file couldn't be read, so it wasn't attached.");
   }
+  if (w.external_job_id) {
+    if (!/^\d+$/.test(String(w.external_job_id))) throw new AtsError("The linked Recruiterflow job id must be a number. Link the job again.", false);
+    try {
+      await atsCall("recruiterflow", w.key, "POST", "/candidate/add-to-job", { body: { id: Number(id), job_id: Number(w.external_job_id), applied: 1 } });
+    } catch (e) {
+      if (e instanceof AtsError && /closed job/i.test(e.message)) {
+        throw new HeldError("The linked Recruiterflow job is closed. This applicant is waiting and will be sent when the job is linked to an open Recruiterflow job.");
+      }
+      if (!(e instanceof AtsError) || !/already/i.test(e.message)) throw e;
+    }
+  } else warnings.push("Not linked to a Recruiterflow job, so the candidate was added without a job.");
   return { id, warning: warnings.join(" ") || null };
 }
 
@@ -223,7 +233,7 @@ async function employerContext(req: Request) {
   const { data: st, error } = await user.rpc("employer_ats_status");
   if (error) return { error: json({ ok: false, error: error.message }, 400) };
   if (!st?.connected) return { error: json({ ok: false, error: "Connect your ATS first." }, 400) };
-  return { status: st as Any };
+  return { status: st as Any, user };
 }
 
 async function testConnection(svc: Any, companyId: string) {
@@ -252,14 +262,19 @@ async function testConnection(svc: Any, companyId: string) {
   }
 }
 
-async function listJobs(svc: Any, companyId: string) {
+async function listJobs(svc: Any, companyId: string, user: Any) {
   const { data: sec } = await svc.rpc("ats_secret", { _company_id: companyId });
   if (!sec?.key) return { ok: false, error: "No key saved." };
   const prov = sec.provider as Prov;
   try {
     if (prov === "recruiterflow") {
-      const r = await atsCall(prov, sec.key, "GET", "/job/list?only_open=true&items_per_page=100&current_page=1");
-      const list = Array.isArray(r) ? r : Array.isArray(r?.data) ? r.data : [];
+      // Full open list from the stored copy (refreshed every 30 min); live page 1 only if nothing is stored yet.
+      const { data: stored } = await user.rpc("employer_ats_ext_jobs");
+      if (Array.isArray(stored) && stored.length) {
+        return { ok: true, jobs: stored.map((j: Any) => ({ id: String(j.id), name: shortText(j.name, 200), location: null })) };
+      }
+      const r = await atsCall(prov, sec.key, "GET", "/job/list?items_per_page=100&current_page=1");
+      const list = (Array.isArray(r) ? r : Array.isArray(r?.data) ? r.data : []).filter((j: Any) => j?.is_open !== false);
       return { ok: true, jobs: list.filter((j: Any) => j?.id !== undefined).map((j: Any) => ({
         id: String(j.id), name: shortText(j.name ?? j.title ?? `Job ${j.id}`, 200),
         location: shortText([j.locations?.[0]?.city, j.locations?.[0]?.state].filter(Boolean).join(", "), 80) || null,
@@ -273,17 +288,70 @@ async function listJobs(svc: Any, companyId: string) {
   }
 }
 
+// ---------- cron: refresh the stored Recruiterflow job list + auto-link ----------
+async function refreshCompany(svc: Any, companyId: string) {
+  const { data: sec } = await svc.rpc("ats_secret", { _company_id: companyId });
+  if (!sec?.key || sec.provider !== "recruiterflow") return { company_id: companyId, ok: false, error: "No Recruiterflow key." };
+  const jobs: Any[] = [];
+  let complete = false;
+  for (let page = 1; page <= 60; page++) {
+    let r: Any = null;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try { r = await atsCall("recruiterflow", sec.key, "GET", `/job/list?items_per_page=100&current_page=${page}`); break; }
+      catch (e) {
+        if (e instanceof AtsError && e.retry && attempt < 2) { await sleep(8000 * (attempt + 1)); continue; }
+        r = null; break;
+      }
+    }
+    if (r === null) break; // stop; store what we have without closing missing jobs
+    const list: Any[] = Array.isArray(r) ? r : Array.isArray(r?.data) ? r.data : [];
+    for (const j of list) {
+      if (j?.id === undefined || j?.id === null) continue;
+      jobs.push({
+        id: String(j.id), title: shortText(j.title ?? j.name, 300), name: shortText(j.name ?? j.title, 300),
+        is_open: j.is_open !== false && j.is_open !== 0,
+        team: (Array.isArray(j.hiring_team) ? j.hiring_team : []).map((h: Any) => h?.email).filter(Boolean).slice(0, 20),
+        salary_min: j.salary_range_start ?? null, salary_max: j.salary_range_end ?? null,
+      });
+    }
+    if (list.length < 100) { complete = true; break; }
+    await sleep(700);
+  }
+  if (!jobs.length) return { company_id: companyId, ok: false, error: "No jobs read from Recruiterflow." };
+  const { data: stored, error: e1 } = await svc.rpc("ats_store_ext_jobs", { _company_id: companyId, _jobs: jobs, _complete: complete });
+  if (e1) return { company_id: companyId, ok: false, error: e1.message };
+  if (!complete) return { company_id: companyId, ok: false, stored, error: "Partial read; matching skipped this round." };
+  const { data: summary, error: e2 } = await svc.rpc("ats_auto_link", { _company_id: companyId });
+  if (e2) return { company_id: companyId, ok: false, stored, error: e2.message };
+  return { company_id: companyId, ok: true, read: jobs.length, open: jobs.filter((j) => j.is_open).length, summary };
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return json({ ok: false, error: "Method not allowed" }, 405);
   const body = await req.json().catch(() => ({}));
   const svc = createClient(URL_, SERVICE, { auth: { persistSession: false } });
 
+  if (body?.action === "refresh_jobs") {
+    const { data: okTok } = await svc.rpc("ats_cron_token_ok", { _t: String(body?.token ?? "") });
+    if (okTok !== true) return json({ ok: false, error: "Not allowed." }, 403);
+    const { data: list } = await svc.rpc("ats_refresh_companies");
+    const ids: string[] = (Array.isArray(list) ? list : []).map((r: Any) => String(r.company_id ?? r))
+      .filter((id) => UUID.test(id) && (!body?.company_id || id === String(body.company_id)));
+    const results = [];
+    for (const id of ids) {
+      try { results.push(await refreshCompany(svc, id)); }
+      catch (e) { results.push({ company_id: id, ok: false, error: String((e as Error)?.message ?? e).slice(0, 160) }); }
+    }
+    console.log("refresh_jobs", JSON.stringify(results).slice(0, 900));
+    return json({ ok: true, results });
+  }
+
   if (body?.action === "test" || body?.action === "jobs") {
     const ctx = await employerContext(req);
     if ("error" in ctx) return ctx.error!;
     const companyId = String(ctx.status.company_id);
-    return json(body.action === "test" ? await testConnection(svc, companyId) : await listJobs(svc, companyId));
+    return json(body.action === "test" ? await testConnection(svc, companyId) : await listJobs(svc, companyId, ctx.user));
   }
 
   // Send one queued applicant
@@ -297,6 +365,11 @@ Deno.serve(async (req: Request) => {
     await svc.rpc("ats_finish", { _sync_id: syncId, _ok: true, _error: null, _warning: out.warning, _external_candidate_id: out.id });
     return json({ ok: true, sent: true });
   } catch (e) {
+    if (e instanceof HeldError) {
+      await svc.rpc("ats_finish", { _sync_id: syncId, _ok: false, _error: e.message, _warning: null, _external_candidate_id: w._created_id ?? w.external_candidate_id ?? null });
+      await svc.from("ats_syncs").update({ status: "held", last_error: e.message, updated_at: new Date().toISOString() }).eq("id", syncId).in("status", ["queued", "failed"]);
+      return json({ ok: true, held: true });
+    }
     const msg = e instanceof AtsError ? e.message : "Unexpected problem while sending. Will try again.";
     if (!(e instanceof AtsError)) console.error("ats-sync", String((e as Error)?.message ?? e).slice(0, 200));
     // Errors that won't fix themselves (bad key, refused data) stop retrying straight away.

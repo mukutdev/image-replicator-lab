@@ -29,6 +29,14 @@ async function rpc<T>(name: string, args?: Record<string, unknown>): Promise<T> 
 
 export const atsStatusQuery = (userId: string) => queryOptions({ queryKey: ["employer", "ats", userId, "status"], queryFn: () => rpc<AtsStatus>("employer_ats_status"), staleTime: 30_000 });
 export const atsLinksQuery = (userId: string) => queryOptions({ queryKey: ["employer", "ats", userId, "links"], queryFn: () => rpc<{ job_id: string; title: string; status: string; external_job_id: string | null; external_job_name: string | null }[]>("employer_ats_job_links") });
+export type AtsSuggestion = { id: string; name: string };
+export type AtsLinkState = { job_id: string; link_source: "auto" | "manual" | null; state: "suggested" | "not_found" | "not_open" | "linked_closed" | null; suggestions: AtsSuggestion[]; checked_at: string | null };
+/** Auto-link status per job. Empty (never an error) while the auto-link isn't available, so the screen works as before. */
+export const atsLinkStatesQuery = (userId: string) => queryOptions({
+  queryKey: ["employer", "ats", userId, "link-states"],
+  queryFn: async () => { try { return await rpc<AtsLinkState[]>("employer_ats_link_states"); } catch { return [] as AtsLinkState[]; } },
+  staleTime: 60_000,
+});
 export const atsLogQuery = (userId: string, status: string | null, limit = 50) => queryOptions({ queryKey: ["employer", "ats", userId, "log", status, limit], queryFn: () => rpc<AtsLogRow[]>("employer_ats_log", { _status: status ?? undefined, _limit: limit }) });
 
 export const atsConnect = (provider: AtsProvider, key: string) => rpc<AtsStatus>("employer_ats_connect", { _provider: provider, _api_key: key });
@@ -59,6 +67,7 @@ export function atsChip(row?: Pick<AtsLogRow, "status" | "last_error"> | null): 
   if (!row) return null;
   if (row.status === "sent") return { label: "In ATS", tone: "ok" };
   if (row.status === "queued" || row.status === "sending") return { label: "Sending…", tone: "wait" };
+  if (row.status === "held") return { label: "Waiting · ATS job closed", tone: "wait", ...(row.last_error ? { tip: row.last_error } : {}) };
   if (row.status === "failed") return { label: "ATS failed", tone: "fail", ...(row.last_error ? { tip: row.last_error } : {}) };
   return null;
 }

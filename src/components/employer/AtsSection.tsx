@@ -13,7 +13,8 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/component
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { TimeAgo } from "@/components/ui/time-ago";
 import { cn } from "@/lib/utils";
-import { ATS_PROVIDERS, atsConnect, atsDisconnect, atsLinkJob, atsLinksQuery, atsLogQuery, atsName, atsSend, atsSetAuto, atsStatusQuery, atsSync, sendToast, type AtsProvider } from "@/lib/ats";
+import type { AtsLinkState, AtsSuggestion } from "@/lib/ats";
+import { ATS_PROVIDERS, atsConnect, atsDisconnect, atsLinkJob, atsLinkStatesQuery, atsLinksQuery, atsLogQuery, atsName, atsSend, atsSetAuto, atsStatusQuery, atsSync, sendToast, type AtsProvider } from "@/lib/ats";
 
 type TestResult = { ok?: boolean; error?: string; message?: string; account_label?: string };
 const err = (e: unknown) => (e instanceof Error ? e.message : "That didn't go through. Try again.");
@@ -128,19 +129,26 @@ function JobLinks({ userId }: { userId: string }) {
   const qc = useQueryClient();
   const links = useQuery(atsLinksQuery(userId));
   const ext = useQuery({ queryKey: ["employer", "ats", userId, "ext-jobs"], queryFn: () => atsSync<{ ok?: boolean; error?: string; jobs?: { id: string; name: string; location?: string }[] }>("jobs"), staleTime: Infinity });
+  const states = useQuery(atsLinkStatesQuery(userId));
   const link = useMutation({ mutationFn: ({ job, e }: { job: string; e: { id: string; name: string } | null }) => atsLinkJob(job, e),
-    onSuccess: () => { toast.success("Saved"); void qc.invalidateQueries({ queryKey: atsLinksQuery(userId).queryKey }); }, onError: (e) => toast.error(err(e)) });
+    onSuccess: () => { toast.success("Saved"); void qc.invalidateQueries({ queryKey: ["employer", "ats", userId] }); }, onError: (e) => toast.error(err(e)) });
   const options = ext.data?.ok ? ext.data.jobs ?? [] : [];
+  const stateOf = new Map((states.data ?? []).map((x) => [x.job_id, x]));
   return (
     <div className="space-y-2 border-t border-border pt-4">
       <p className="font-semibold text-ink">Link jobs</p>
       <p className="text-xs text-muted-foreground">Linked jobs put the applicant straight into that job's pipeline. Without a link they're added as a candidate only.</p>
+      {states.data?.length ? <p className="text-xs text-muted-foreground">Jobs are linked automatically when the title matches an open job in your ATS. Close matches wait for you to confirm.</p> : null}
       {ext.data && !ext.data.ok ? <p role="alert" className="text-sm text-destructive">{ext.data.error ?? "Couldn't load your ATS jobs."}</p> : null}
       {links.isLoading ? <Skeleton className="h-20 w-full" /> : links.isError ? <p role="alert" className="text-sm text-destructive">{err(links.error)}</p> : !links.data?.length ? <p className="text-sm text-muted-foreground">No jobs yet.</p> : (
         <ul className="divide-y divide-border rounded-lg border border-border">
           {links.data.map((j) => (
             <li key={j.job_id} className="flex flex-col gap-2 p-3 sm:flex-row sm:items-center">
-              <div className="min-w-0 flex-1"><p className="truncate text-sm font-medium text-ink">{j.title}</p><p className="text-xs capitalize text-muted-foreground">{j.status.replace(/_/g, " ")}</p></div>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-medium text-ink">{j.title}{j.external_job_id && stateOf.get(j.job_id)?.link_source === "auto" ? <span className="ml-2 rounded-full bg-success-bg px-2 py-0.5 text-[11px] font-semibold text-success-fg">Auto-linked</span> : null}</p>
+                <p className="text-xs capitalize text-muted-foreground">{j.status.replace(/_/g, " ")}</p>
+                <LinkNote s={stateOf.get(j.job_id)} busy={link.isPending} onConfirm={(o) => link.mutate({ job: j.job_id, e: o })} />
+              </div>
               <Select value={j.external_job_id ?? NOT_LINKED} disabled={ext.isLoading || link.isPending}
                 onValueChange={(v) => { const o = options.find((x) => x.id === v); link.mutate({ job: j.job_id, e: v === NOT_LINKED ? null : { id: v, name: o?.name ?? "" } }); }}>
                 <SelectTrigger className="w-full sm:w-64" aria-label={`ATS job for ${j.title}`}><SelectValue placeholder={ext.isLoading ? "Loading…" : "Not linked"} /></SelectTrigger>
@@ -154,6 +162,23 @@ function JobLinks({ userId }: { userId: string }) {
           ))}
         </ul>
       )}
+    </div>
+  );
+}
+
+function LinkNote({ s, busy, onConfirm }: { s: AtsLinkState | undefined; busy: boolean; onConfirm: (o: AtsSuggestion) => void }) {
+  if (!s?.state) return null;
+  if (s.state === "not_found") return <p className="mt-1 text-xs text-muted-foreground">No matching open job in your ATS. Choose one, or applicants are added as candidates only.</p>;
+  if (s.state === "not_open") return <p className="mt-1 text-xs text-warning-fg">This job is closed in your ATS. Reopen it there or choose another job.</p>;
+  const list = s.suggestions.slice(0, 3);
+  return (
+    <div className="mt-1.5 space-y-1">
+      <p className={cn("text-xs", s.state === "linked_closed" ? "text-warning-fg" : "text-muted-foreground")}>
+        {s.state === "linked_closed" ? "The linked ATS job is closed. New applicants wait until it's linked to an open job." : "Close match found. Confirm the right job:"}
+      </p>
+      {list.length ? <div className="flex flex-wrap gap-1.5">{list.map((o) => (
+        <Button key={o.id} type="button" size="sm" variant="outline" className="h-auto max-w-full whitespace-normal py-1 text-left text-xs" disabled={busy} onClick={() => onConfirm(o)}>Link to {o.name}</Button>
+      ))}</div> : null}
     </div>
   );
 }
@@ -179,6 +204,7 @@ function Activity({ userId, provider }: { userId: string; provider?: string | un
                   <p className="text-xs text-muted-foreground"><span className="capitalize">{r.status}</span> · {r.source === "auto" ? "Automatic" : "Sent by you"} · {r.attempts} {r.attempts === 1 ? "try" : "tries"} · <TimeAgo iso={r.sent_at ?? r.created_at} /></p>
                   {r.warning ? <p className="mt-1 text-xs text-warning-fg">{r.warning}</p> : null}
                   {r.status === "failed" && r.last_error ? <p className="mt-1 text-xs text-destructive">{r.last_error}</p> : null}
+                  {r.status === "held" ? <p className="mt-1 text-xs text-warning-fg">{r.last_error ?? "Waiting: the linked ATS job is closed. Sent automatically once the job is linked to an open one."}</p> : null}
                 </div>
                 {r.status === "failed" ? <Button size="sm" variant="outline" disabled={again.isPending} onClick={() => again.mutate(r.application_id)}>Send again</Button> : null}
               </li>

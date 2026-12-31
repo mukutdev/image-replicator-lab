@@ -8,6 +8,7 @@ describe("ATS rules", () => {
     expect(atsChip({ status: "sent", last_error: null })?.label).toBe("In ATS");
     expect(atsChip({ status: "queued", last_error: null })?.label).toBe("Sending…");
     expect(atsChip({ status: "failed", last_error: "Bad key" })).toEqual({ label: "ATS failed", tone: "fail", tip: "Bad key" });
+    expect(atsChip({ status: "held", last_error: "Job closed" })).toEqual({ label: "Waiting · ATS job closed", tone: "wait", tip: "Job closed" });
   });
   it("keeps the newest row per applicant", () => {
     const base = { id: "", applicant_name: "", job_title: "", source: "auto", attempts: 1, last_error: null, warning: null, sent_at: null };
